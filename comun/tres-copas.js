@@ -138,7 +138,7 @@ const TresCopas = (() => {
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= D.ante);
     D.tope = Math.min(...pjs.map(s => s.f));
     D.sillas.forEach(s => {
-      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false});
+      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false, robo: 0});
       s.juega = s.tipo === 'pj' ? s.f >= D.ante : Math.min(s.f, D.tope) >= D.ante;
       s.fuera = !s.juega;
       if(s.juega){ s.f -= D.ante; s.total = D.ante; D.pozo += D.ante; }
@@ -241,6 +241,8 @@ const TresCopas = (() => {
   function ganar(D){
     const mostrar = vivos(D).length > 1;
     D.mostrar = mostrar; D.fase = 'fin'; D.turno = -1;
+    const robado = D.sillas.reduce((a, s) => a + (s.juega ? (s.robo || 0) : 0), 0);
+    if(robado > 0) log(D, `🪙 Al contar el pozo faltan ${robado} monedas… nadie vio quién fue.`);
     if(mostrar) log(D, `Se levantan las copas. ${vivos(D).map(i => `${D.sillas[i].n}: ${suma(D.sillas[i])}`).join(' · ')}.`);
     const reparto = repartir(D);
     reparto.forEach(({i, gana}) => { D.sillas[i].f += gana; });
@@ -497,13 +499,41 @@ const TresCopas = (() => {
     evento(D, {tipo: 'tirar', a: s.id, ok, ta: a, tb: b, k, antes: antes.d + antes.x, nuevo: nuevo.d + nuevo.x, queda: queda.d + queda.x});
     return {ok: true, gana: ok};
   }
+  // 🪙 Robar del pozo (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie
+  // subió todavía, la entrada), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el tabernero.
+  // Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa
+  // cantidad en el pozo.
+  function maxRobo(D, i){
+    const s = D.sillas[i];
+    if(!s) return 0;
+    const ref = D.apuesta > 0 ? D.apuesta : D.ante;
+    return Math.max(0, Math.min(Math.floor(ref / 2), efectivo(D, i), s.total));
+  }
+  function robar(D, i, cuanto, rnd){
+    const p = puedeMana(D, i);
+    if(p.error) return p;
+    const max = maxRobo(D, i), n = Math.round(Number(cuanto) || 0);
+    if(max < 1) return {error: 'Ahora no hay de dónde robar.'};
+    if(n < 1 || n > max) return {error: `Podés intentar robar entre 1 y ${max}.`};
+    const s = D.sillas[i], a = tir(20, rnd), b = tir(20, rnd), ok = a > b;
+    s.mana = true;
+    if(ok){ s.f += n; s.total -= n; D.pozo -= n; s.robo = (s.robo || 0) + n; }
+    else{
+      s.f -= n; s.total += n; D.pozo += n;
+      log(D, `🚨 ¡El tabernero pescó a ${s.n} con la mano en el pozo! Pone ${n} de multa.`);
+      tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
+    }
+    evento(D, {tipo: 'robar', a: s.id, ok, ta: a, tb: b, k: D.copa, cuanto: n});
+    return {ok: true, gana: ok};
+  }
   // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). Devuelve el resultado o null.
   const MANA_PERS = {ventajera: 0.3, timbero: 0.12, borracho: 0.12, bocon: 0.1, rico: 0.06, prudente: 0.04};
   function manaParro(D, i, rnd){
     rnd = rnd || Math.random;
     const s = D.sillas[i], p = puedeMana(D, i);
     if(p.error || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
-    const k = D.copa;
+    const k = D.copa, mr = maxRobo(D, i);
+    if(mr >= 2 && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return robar(D, i, 1 + Math.floor(rnd() * mr), rnd);
     if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return volverATirar(D, i, rnd);
     return espiar(D, i, azar(p.vecinos, rnd), rnd);
   }
@@ -542,6 +572,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, manaParro, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

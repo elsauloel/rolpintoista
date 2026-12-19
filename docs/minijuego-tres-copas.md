@@ -148,6 +148,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
+- **🪙 Robar del pozo** (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie
+  subió todavía, la mitad de la entrada), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el
+  tabernero. Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie lo nota: los demás siguen viendo el pozo, tu «Puso» y tus
+  monedas como antes; al terminar la mano, la crónica dice «Al contar el pozo faltan N monedas… nadie vio quién fue». Si te pesca, en vez
+  de sacar ponés vos esa cantidad en el pozo (y se entera toda la mesa). Los parroquianos también roban, sobre todo el Ventajero y el Timbero.
 - **Cartel privado**: cada maña muestra un cartel solo a los que están metidos (y al GM) con las dos tiradas y lo que se vio.
 - **Los parroquianos que se enteran de un dado** (lo espiaron o se lo mostraron) lo usan según su personalidad: el Prudente y el
   Ventajero lo usan para decidir; la Bocona lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
@@ -156,3 +161,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (Ventajero 30 %, Timbero y Borracha
   12 %, Bocona 10 %, Rica 6 %, Prudente 4 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
 - Lo que sabe cada uno queda en `D.sabe` (como el resto de lo escondido, se podría leer desde la base: es un juego entre amigos).
+- **Cuánto piensa cada parroquiano cuando juegan solos** (dueño, 2026-12-19, «probémoslo así»): Prudente 4 a 7 s (y 1,5 s más si le
+  subieron), Ventajero 2 a 6 s al azar (para no delatarse), Timbero 1 a 2,5 s (y más rápido si viene de racha), Borracha 1 a 8 s, Bocona
+  1,5 a 3 s, Rica aburrida 4 a 6 s. A eso se suma hasta 2,5 s del reloj del tabernero. `PIENSA` y `pensar()` en taberna.js.

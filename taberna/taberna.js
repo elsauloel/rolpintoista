@@ -123,8 +123,8 @@ function animarJugadas(A, B){
     else if(b.id === quien && !b.fuera) marcarAsiento(b.id, 'toc', '✊ toc toc · pasa', 1300);
   });
   if(llega > 0){
-    const ahora = Date.now(), desde = rodillo && ahora < rodillo.t0 + rodillo.dur ? rodillo.hasta : A.pozo;
-    rodillo = {desde, hasta: B.pozo, t0: ahora + (sinMovimiento() ? 0 : 850), dur: sinMovimiento() ? 0 : 1300};
+    const ahora = Date.now(), desde = rodillo && ahora < rodillo.t0 + rodillo.dur ? rodillo.hasta : pozoVisto(A);
+    rodillo = {desde, hasta: pozoVisto(B), t0: ahora + (sinMovimiento() ? 0 : 850), dur: sinMovimiento() ? 0 : 1300};
     setTimeout(pintarSala, rodillo.t0 - ahora + 10);
     setTimeout(pintarSala, rodillo.t0 - ahora + rodillo.dur + 60);
   }
@@ -151,9 +151,15 @@ function vuelanMonedas(id, n){
   a.onfinish = () => el.remove();
 }
 // El número del pozo: quieto, o girando como un rodillo (cada cifra es una tira de 0 a 9 que corre hasta la nueva).
+// Lo robado del pozo con una maña no se nota hasta contar el pozo al final (lo ven el que robó y el tabernero).
+function pozoVisto(X){
+  if(!X || X.fase !== 'apuesta' || soyGM) return X ? X.pozo : 0;
+  return X.pozo + X.sillas.reduce((a, s) => a + (s.tipo === 'pj' && s.uid === yo ? 0 : (s.robo || 0)), 0);
+}
+const totalVisto = (s, mio) => s.total + (mio || soyGM || D.fase !== 'apuesta' ? 0 : (s.robo || 0));
 function pozoHtml(){
   const ahora = Date.now(), r = rodillo;
-  if(!r || ahora >= r.t0 + r.dur) return `${D.pozo}`;
+  if(!r || ahora >= r.t0 + r.dur) return `${pozoVisto(D)}`;
   if(ahora < r.t0) return `${r.desde}`;
   const nuevo = String(r.hasta), viejo = String(r.desde).padStart(nuevo.length, ' ');
   const tira = Array.from({length: 30}, (_, k) => `<span>${k % 10}</span>`).join('');
@@ -167,7 +173,7 @@ function pozoHtml(){
 // (dueño, 2026-12-18: «un cartel celebratorio GANÓ FULANO, el montículo de oro se arrastra hasta su tarjeta y un +N dorado aparece ahí, y una
 // lluvia de monedas»). Cada pantalla la muestra una vez por mano, cuando ya se ven las copas; al abrir la página en una mano terminada, no.
 let celebrada = -1, celebrando = -1;   // la mano cuyo pozo ya se entregó en esta pantalla / la que se está celebrando
-const pozoEnMesa = () => D.fase === 'fin' ? (celebrada === D.mano ? 0 : (D.pozoFin || 0)) : D.pozo;
+const pozoEnMesa = () => D.fase === 'fin' ? (celebrada === D.mano ? 0 : (D.pozoFin || 0)) : pozoVisto(D);
 function premiosDe(){
   if(Array.isArray(D.premios)) return D.premios;
   return D.sillas.filter(s => s.juega).map(s => ({id: s.id, gana: Math.max(0, s.f - (s.fIni - (s.total || 0)))})).filter(p => p.gana > 0);
@@ -377,9 +383,10 @@ function asientoHtml(s, i){
   const g = globos.get(s.id);
   // Las monedas de un parroquiano, solo el GM (dueño, 2026-12-19: «que los jugadores no vean cuánto tienen en su total los parroquianos»).
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
-  const ponTxt = enJuego && s.total ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${s.total}</div>` : '';
+  const tv = totalVisto(s, mio);
+  const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
-    ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
+    ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f - (tv - s.total)}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
 }
 // ¿Alguna de mis sillas sabe ese dado? (lo espió, o se lo mostraron)
@@ -462,6 +469,7 @@ function manasHtml(t){
   const dado = TC.DADO[p.k];
   return `<div class="manas"><h3>🫣 Mañas <span class="chico">(una por mano)</span></h3>
     <div class="botones">${p.vecinos.map(id => `<button class="mini" data-espiar="${esc(id)}" title="d20 contra d20 (el empate lo gana él). Si ganás, ves su ${dado}; si perdés, él ve el tuyo y se entera toda la mesa">👁 Espiar el ${dado} de ${esc(nombreSilla(id))}</button>`).join('')}
+      ${TC.maxRobo(D, t) >= 1 ? `<span class="fila"><button class="mini" id="btn-robar" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te las llevás y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" id="in-robar" min="1" max="${TC.maxRobo(D, t)}" value="${Math.max(1, Math.floor(TC.maxRobo(D, t) / 2))}"><span class="chico">(hasta ${TC.maxRobo(D, t)})</span></span>` : ''}
       <button class="mini" id="btn-retirar-dado" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos">🎲 Volver a tirar mi ${dado}</button></div>
     <p class="chico">Todo es d20 contra d20. Si sale bien no se entera nadie; si te pescan, toda la mesa.</p></div>`;
 }
@@ -487,6 +495,10 @@ function mostrarMana(ev){
       txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Tu ${ev.ta} contra su ${ev.tb}: ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
     else if(soyB && !ev.ok){ tit = `👀 ¡${a.n} quiso espiarte!`; txt = `Su ${ev.ta} contra tu ${ev.tb}: lo pescaste. Su ${dado} es un <b>${dl(a)}</b>.`; }
     else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; txt = `${ev.ta} contra ${ev.tb}${ev.ok ? ': lo vio y nadie se enteró.' : ': lo pescaron.'}`; }
+  } else if(ev.tipo === 'robar'){
+    if(soyA){ tit = ev.ok ? '🪙 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!';
+      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: te llevás <b>${ev.cuanto}</b> del pozo. Nadie lo nota hasta contarlo al final.` : `Tu ${ev.ta} contra su ${ev.tb}: en vez de sacar, ponés <b>${ev.cuanto}</b> en el pozo.`; }
+    else if(soyGM){ tit = `🪙 ${a.n} ${ev.ok ? 'robó' : 'quiso robar'} ${ev.cuanto} del pozo`; txt = `${ev.ta} contra ${ev.tb}${ev.ok ? ': nadie lo vio.' : ': lo pescaste y pone la multa.'}`; }
   } else {
     if(soyA){ tit = ev.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!';
       txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: tu ${dado} pasa de ${ev.antes} a <b>${ev.nuevo}</b>.` : `Tu ${ev.ta} contra su ${ev.tb}: tiraste de nuevo (${ev.antes} y ${ev.nuevo}) y te quedás con el peor: <b>${ev.queda}</b>.`; }
@@ -562,6 +574,7 @@ function conectarPanel(){
   document.querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => jugar('sub', num(b.dataset.sub)); });
   document.querySelectorAll('[data-espiar]').forEach(b => { b.onclick = () => hacerMana((M, i) => TC.espiar(M, i, b.dataset.espiar)); });
   on('#btn-retirar-dado', () => hacerMana((M, i) => TC.volverATirar(M, i)));
+  on('#btn-robar', () => hacerMana((M, i) => TC.robar(M, i, num(($('#in-robar') || {}).value))));
   on('#btn-mano', otraMano);
   document.querySelectorAll('[data-sorteo]').forEach(b => { b.onclick = () => tirarParaAbrir(b.dataset.sorteo, b); });
   document.querySelectorAll('[data-ppt]').forEach(b => { b.onclick = () => conMesa(M => TC.elegirPPT(M, b.dataset.quien, b.dataset.ppt)).then(avisar); });
@@ -871,7 +884,15 @@ async function confirmarParro(tipo, m){
   if(r && !r.error) ['#gm-par-tipo', '#gm-par-m'].forEach(q => { const e = $(q); if(e) delete e.dataset.tocado; });
 }
 
-const PIENSA = {prudente: [3, 5.5], ventajera: [2.5, 5], rico: [2.5, 4.5], timbero: [1.5, 3.5], bocon: [1.5, 3.5], borracho: [1.5, 5]};   // segundos (más hasta 2,5 s del reloj del anfitrión)   // segundos
+// Cuánto piensa cada personalidad cuando juegan solos (dueño, 2026-12-19, «probémoslo así»), en segundos (más hasta 2,5 s del reloj).
+const PIENSA = {prudente: [4, 7], ventajera: [2, 6], rico: [4, 6], timbero: [1, 2.5], bocon: [1.5, 3], borracho: [1, 8]};
+function pensar(s){
+  const [min, max] = PIENSA[s.pers] || [3, 6];
+  let t = min + Math.random() * (max - min);
+  if(s.pers === 'prudente' && D.apuesta > s.puesto) t += 1.5;            // si le subieron, lo piensa más
+  if(s.pers === 'timbero') t = Math.max(0.6, t - 0.3 * (s.racha || 0));   // de racha, más rápido
+  return t;
+}
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
@@ -881,8 +902,7 @@ function anfitrion(){
       const paso = D.paso, i = D.turno, ref = mesaDoc.ref;
       parroPaso = paso;
       // Aunque jueguen solos, se toman su tiempo (dueño, 2026-12-18): cada personalidad piensa a su ritmo.
-      const [min, max] = PIENSA[s.pers] || [3, 6];
-      setTimeout(() => juegaParro(ref, paso, i), (min + Math.random() * (max - min)) * 1000);
+      setTimeout(() => juegaParro(ref, paso, i), pensar(s) * 1000);
     }
   }
 }

@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=manas1219"></script>
+<script src="tres-copas.js?v=robo1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16470,6 +16470,25 @@ grupo('Tres copas');
     F.sillas[0].d[0] = 15; F.sillas[0].x[0] = 0;
     TresCopas.volverATirar(F, 0, seq(0.1, 0.9, 0.2));   // pescado, tira 5: se queda con 5
     igual(F.sillas[0].d[0], 5);
+  });
+  prueba('mañas · robar del pozo: hasta la mitad de la apuesta (o de la entrada) y de lo que podés poner; si te pescan, ponés vos', () => {
+    const D = enMano([30, 30]);
+    igual(TresCopas.maxRobo(D, 0), 2);   // nadie subió: la mitad de la entrada (5)
+    D.apuesta = 12; D.sillas[0].total = 17;
+    igual(TresCopas.maxRobo(D, 0), 6);
+    cierto(!!TresCopas.robar(D, 0, 7).error);
+    const pozo = D.pozo, logAntes = D.log.length;
+    TresCopas.robar(D, 0, 6, seq(0.9, 0.1));
+    igual([D.sillas[0].f, D.sillas[0].total, D.pozo, D.sillas[0].robo, D.log.length], [31, 11, pozo - 6, 6, logAntes]);
+    const E = enMano([30, 30]);
+    TresCopas.robar(E, 0, 2, seq(0.1, 0.9));
+    igual([E.sillas[0].f, E.sillas[0].total, E.pozo], [23, 7, 12]);
+    cierto(/mano en el pozo/.test(E.log[0]));
+    const F = enMano([30, 30]);
+    TresCopas.robar(F, 0, 2, seq(0.9, 0.1));
+    TresCopas.accion(F, 0, 'ret', 0);   // se retira con lo robado: el otro se lleva el pozo que quedó
+    igual([F.fase, F.sillas.map(s => s.f)], ['fin', [27, 32]]);
+    cierto(F.log.some(t => /faltan 2 monedas/.test(t)));
   });
   prueba('mañas · lo espiado cuenta para el parroquiano; el Timbero solo si es buena noticia', () => {
     const D = enMano([30], [[30, 'prudente']]);

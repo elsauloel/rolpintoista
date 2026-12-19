@@ -74,8 +74,9 @@ const TresCopas = (() => {
   function log(D, t){ D.log = [String(t), ...(D.log || [])].slice(0, LOG_MAX); }
 
   // ---------- La mesa ----------
-  function mesaNueva({ante} = {}){
-    return {v: 1, ante: Math.max(1, Math.round(Number(ante) || 5)), casa: CASA, mano: 0, dealer: 0, fase: 'espera', copa: 0, turno: -1, apuesta: 0,
+  // `aMano` (dueño, 2026-12-19: «que no se tiren solos»): cada uno tira su dado de cada copa con un botón (ver `tirarDado`).
+  function mesaNueva({ante, aMano} = {}){
+    return {v: 1, dadosAMano: !!aMano, ante: Math.max(1, Math.round(Number(ante) || 5)), casa: CASA, mano: 0, dealer: 0, fase: 'espera', copa: 0, turno: -1, apuesta: 0,
       act: [], pozo: 0, tope: 0, sillas: [], log: ['El tabernero abre la mesa de Tres copas.'], ganan: [], mostrar: false, liquidada: true, paso: 0, tiro: {n: 0, copa: 0}, pagos: [], sorteo: null, abre: '', abrioAntes: ''};
   }
   function silla({tipo, uid, fichaId, n, f, pers}){
@@ -103,6 +104,7 @@ const TresCopas = (() => {
         if(D.turno === i) return accion(D, i, 'ret', 0);
         s.fuera = true; log(D, `${s.n} se levanta de la mesa y deja lo apostado.`);
         if(vivos(D).length === 1) return {ok: true, ...ganar(D)};
+        return revisarTiro(D);
       }
       return {ok: true};
     }
@@ -161,12 +163,20 @@ const TresCopas = (() => {
     if(rnd && (rnd() < 0.35)) log(D, azar(FR.tabernero, rnd));
     log(D, `Cada uno pone ${D.ante} en el pozo; el tabernero se guarda ${D.casa}.`);
     tirarCopa(D, 0, rnd);
-    ronda(D, rnd);
+    if(!porTirar(D).length) ronda(D, rnd);
     D.paso = (D.paso || 0) + 1;
     return {ok: true};
   }
   function tirarCopa(D, k, rnd){
     D.copa = k;
+    if(D.dadosAMano){
+      D.sillas.forEach(s => { if(s.juega && !s.fuera){ s.d[k] = null; s.x[k] = 0; } });
+      D.porTirar = D.sillas.filter(s => s.juega && !s.fuera).map(s => s.id);
+      D.turno = -1; D.esperaTiro = true;
+      D.tiro = {n: ((D.tiro && D.tiro.n) || 0) + 1, copa: k, aMano: true};
+      log(D, k < 2 ? `${COPA[k]} · ${DADO[k]}: cada uno tira su dado y lo espía debajo del cubilete.` : `${COPA[k]} · ${DADO[k]}: cada uno tira su dado, a la vista.`);
+      return;
+    }
     D.sillas.forEach(s => {
       if(!s.juega || s.fuera) return;
       const v = tir(CARAS[k], rnd);
@@ -176,6 +186,33 @@ const TresCopas = (() => {
     D.tiro = {n: ((D.tiro && D.tiro.n) || 0) + 1, copa: k};
     log(D, k < 2 ? `${COPA[k]} · ${DADO[k]}: cada uno espía su dado debajo del cubilete.` : `${COPA[k]} · ${DADO[k]}: los dados quedan a la vista.`);
     if(k === 2) D.sillas.forEach(s => { if(s.juega && !s.fuera && s.x[2]) log(D, `¡Invita la casa! ${s.n} sacó un 6 y vuelve a tirar: +${s.x[2]}.`); });
+  }
+  // Los que todavía tienen que tirar el dado de esta copa (mesa con dados a mano).
+  function porTirar(D){
+    if(!D.dadosAMano || D.fase !== 'apuesta') return [];
+    return (D.porTirar || []).filter(id => D.sillas.some(s => s.id === id && s.juega && !s.fuera));
+  }
+  // Uno tira su dado de la copa de ahora: `v` lo que salió y `x` la tirada de más si sacó el máximo (invita la casa). Cuando tiraron todos,
+  // arranca la ronda de apuestas.
+  function tirarDado(D, id, v, x, rnd){
+    const k = D.copa, c = CARAS[k], faltan = porTirar(D);
+    if(!faltan.includes(id)) return {error: D.fase === 'apuesta' ? 'Ese dado ya está tirado.' : 'No hay una mano en juego.'};
+    const s = D.sillas.find(o => o.id === id);
+    s.d[k] = Math.max(1, Math.min(c, Math.round(Number(v) || 1)));
+    s.x[k] = s.d[k] === c ? Math.max(1, Math.min(c, Math.round(Number(x) || 1))) : 0;
+    D.porTirar = faltan.filter(o => o !== id);
+    if(k === 2){ log(D, `🎲 ${s.n} saca un ${s.d[k]} en el ${DADO[k]}.`); if(s.x[k]) log(D, `¡Invita la casa! ${s.n} sacó un 6 y vuelve a tirar: +${s.x[k]}.`); }
+    else log(D, `🎲 ${s.n} tira su ${DADO[k]}.`);
+    return revisarTiro(D, rnd);
+  }
+  // Si ya no falta nadie (tiraron todos, o se fue el que faltaba), empieza la ronda de apuestas.
+  function revisarTiro(D, rnd){
+    if(!D.esperaTiro || D.fase !== 'apuesta') return {ok: true};
+    D.porTirar = porTirar(D);
+    if(D.porTirar.length) return {ok: true};
+    D.esperaTiro = false;
+    D.paso = (D.paso || 0) + 1;
+    return {ok: true, ...ronda(D, rnd)};
   }
   function necesita(D, i){
     const s = D.sillas[i];
@@ -201,7 +238,7 @@ const TresCopas = (() => {
     if(vivos(D).length <= 1) return ganar(D);
     const j = D.turno >= 0 ? siguiente(D, D.turno) : -1;
     if(j < 0){
-      if(D.copa < 2){ tirarCopa(D, D.copa + 1, rnd); return ronda(D, rnd); }
+      if(D.copa < 2){ tirarCopa(D, D.copa + 1, rnd); return porTirar(D).length ? {} : ronda(D, rnd); }
       return ganar(D);
     }
     D.turno = j;
@@ -256,7 +293,7 @@ const TresCopas = (() => {
   }
   function ganar(D){
     const mostrar = vivos(D).length > 1;
-    D.mostrar = mostrar; D.fase = 'fin'; D.turno = -1;
+    D.mostrar = mostrar; D.fase = 'fin'; D.turno = -1; D.porTirar = []; D.esperaTiro = false;
     const robado = D.sillas.reduce((a, s) => a + (s.juega ? (s.robo || 0) : 0), 0);
     if(robado > 0) log(D, `🪙 Al contar el pozo faltan ${robado} monedas… nadie vio quién fue.`);
     if(mostrar) log(D, `Se levantan las copas. ${vivos(D).map(i => `${D.sillas[i].n}: ${suma(D.sillas[i])}`).join(' · ')}.`);
@@ -708,7 +745,7 @@ const TresCopas = (() => {
     return {ok: true};
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
-    suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
+    suma, vivos, porTirar, tirarDado, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
     PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

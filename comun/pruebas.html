@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=espiar1219"></script>
+<script src="tres-copas.js?v=dados1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16576,6 +16576,24 @@ grupo('Tres copas');
     cierto(E.sillas[1].orgullo);
     E.turno = 1;
     igual(TresCopas.decidir(E, 1, seq(0.99)).tipo, 'sub');
+  });
+  prueba('dados a mano: cada uno tira su dado; la ronda arranca cuando tiraron todos (y si se va el que falta)', () => {
+    const D = mesa([30, 30, 30]); D.dadosAMano = true;
+    TresCopas.manoNueva(D, semilla(5));
+    igual([D.turno, TresCopas.porTirar(D).length, D.sillas[0].d[0]], [-1, 3, null]);
+    cierto(!!TresCopas.accion(D, 0, 'igu').error);
+    TresCopas.tirarDado(D, 'f-f0', 20, 4);
+    igual([D.sillas[0].d[0], D.sillas[0].x[0]], [20, 4]);
+    cierto(!!TresCopas.tirarDado(D, 'f-f0', 3).error);
+    TresCopas.tirarDado(D, 'f-f1', 7);
+    igual(D.turno, -1);
+    TresCopas.levantar(D, 'f-f2');
+    cierto(D.turno >= 0);
+    // pasan todos: llega el d12, otra vez a mano
+    let vueltas = 0; while(D.copa === 0 && vueltas++ < 5) TresCopas.accion(D, D.turno, 'igu');
+    igual([D.copa, D.turno, TresCopas.porTirar(D).length], [1, -1, 2]);
+    TresCopas.tirarDado(D, 'f-f0', 5); TresCopas.tirarDado(D, 'f-f1', 6);
+    cierto(D.turno >= 0);
   });
   prueba('el tope es para todos: un jugador rico tampoco pone más que lo del más pobre', () => {
     const D = mesa([12, 90]);

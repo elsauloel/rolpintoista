@@ -240,3 +240,8 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .slot.visto-por .dado{filter:drop-shadow(0 0 2px #ff4a3a) drop-shadow(0 0 5px #ff4a3a)}
 @keyframes ojoRojo{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){.slot .ojo.rojo{animation:none}}
+
+/* 🎲 El dado que falta tirar (dados a mano, 2026-12-19) */
+.slot.por-tirar .vacio{border-color:var(--brass);color:var(--brass);animation:latePorTirar 1.4s ease-in-out infinite}
+.slot.por-tirar .falta{position:absolute;right:-6px;top:-8px;font-size:13px}
+@keyframes latePorTirar{50%{box-shadow:0 0 10px rgba(212,170,90,.6)}}

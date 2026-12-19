@@ -85,7 +85,7 @@ function llegoMesa(doc){
   if(n > visto.n && D.mano > 0 && !anim){
     const desde = D.mano !== visto.mano ? 0 : visto.copa + 1, hasta = (D.tiro || {}).copa || 0;
     visto = {mano: D.mano, n, copa: hasta};
-    if(desde <= hasta){ animarCopas(desde, hasta); return; }
+    if(desde <= hasta && !(D.tiro || {}).aMano){ animarCopas(desde, hasta); return; }
   }
   if(!anim){ visto = {mano: D.mano, n, copa: (D.tiro || {}).copa || 0}; logMostrado = D.log || []; }
   pintar();
@@ -434,6 +434,7 @@ function asientoHtml(s, i){
   const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : 'Parroquiano') : 'Personaje';   // la personalidad, solo el GM
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const slots = [0, 1, 2].map(k => {
+    if(k === D.copa && faltaTirar(s.id)) return `<div class="slot por-tirar" title="Todavía no tiró su ${TC.DADO[k]}"><div class="vacio">D${TC.CARAS[k]}</div><span class="falta">🎲</span></div>`;
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
     if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
     if(k > copaVista() && !(anim && anim.casa && k === anim.copa)) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
@@ -452,7 +453,8 @@ function asientoHtml(s, i){
     return `<div class="slot${tapado ? ' alzado espiado' : ''}${sabido ? ' sabido' : ''}${vistoPor.length ? ' visto-por' : ''}"${tituloSlot ? ` title="${esc(tituloSlot)}"` : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}${vistoPor.length ? '<span class="ojo rojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
   let puesto = '';
-  if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
+  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = mio ? `🎲 Tirá tu ${TC.DADO[D.copa]}` : `🎲 Tiene que tirar el ${TC.DADO[D.copa]}`;
+  else if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
   else if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
   else if(D.fase === 'sorteo' && D.sorteo && s.tipo === 'pj'){
@@ -536,6 +538,7 @@ function pintarPanel0(){
   // Mi turno
   const t = D.fase === 'apuesta' && !anim ? D.turno : -1;
   const miTurno = t >= 0 && D.sillas[t] && D.sillas[t].tipo === 'pj' && D.sillas[t].uid === yo;
+  if(D.fase === 'apuesta' && !anim) yoSillas.forEach(i => { if(faltaTirar(D.sillas[i].id)) h += tirarHtml(D.sillas[i]); });
   if(D.fase === 'apuesta' && !anim && D.maniobra && D.maniobra.paso === 'duelo' && defensor(D.maniobra) && esMia(D.maniobra.b) && D.maniobra.tb == null) h += defensaHtml();
   if(miTurno && D.maniobra) h += maniobraHtml();
   else if(miTurno){
@@ -550,6 +553,9 @@ function pintarPanel0(){
       </div>
       ${ef > dif ? `<div class="botones">${[1, 5, 10].filter(v => v <= ef - dif).map(v => `<button class="mini" data-sub="${v}">+${v}</button>`).join('')}<button class="mini" data-sub="${ef - dif}">${ef < s.f ? 'Al tope' : 'Todo'} (${ef - dif})</button></div>` : ''}
       <p class="chico">«Subir» pone lo que hay que igualar más lo que elijas.</p>${manasHtml(t)}`;
+  }
+  else if(D.fase === 'apuesta' && !anim && TC.porTirar(D).length){
+    if(!yoSillas.some(i => faltaTirar(D.sillas[i].id))) h += `<h2>🎲 Tiran el ${TC.DADO[D.copa]}</h2><p class="chico">Falta: ${esc(TC.porTirar(D).map(nombreSilla).join(', '))}.</p>`;
   }
   else if(D.fase === 'apuesta'){
     const s = D.sillas[t];
@@ -627,6 +633,38 @@ function maniobraHtml(){
   return `<h2>${m.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'}</h2>
     <p>${m.ok ? `Volvé a tirar tu ${dado}: te quedás con lo que salga.` : `De castigo tirás de nuevo tu ${dado} (tu dado más grande), y te quedás con el peor de los dos.`}</p>
     <div class="botones"><button class="prin" id="btn-mana-retiro">🎲 Tirar el ${dado} de nuevo</button></div>`;
+}
+// 🎲 Los dados de cada copa, a mano (dueño, 2026-12-19: «que aparezca el botón "tirar d20", también el d12 y el d6; que no se tiren solos»).
+const faltaTirar = id => !!D && TC.porTirar(D).includes(id);
+function tirarHtml(s){
+  const k = D.copa, dado = TC.DADO[k];
+  return `<h2>🎲 ${TC.COPA ? esc(TC.COPA[k]) : 'Copa'}: tirá tu ${dado}</h2>
+    <p class="chico">${k < 2 ? 'Queda debajo de tu cubilete: lo ves vos solo.' : 'Este queda a la vista de todos.'}${TC.porTirar(D).length > 1 ? ` Cuando tiren todos, arrancan las apuestas.` : ''}</p>
+    <div class="botones"><button class="prin" data-tirar-dado="${esc(s.id)}">🎲 Tirar ${dado}${yoSillasN() > 1 ? ` de ${esc(s.n)}` : ''}</button></div>`;
+}
+const yoSillasN = () => mios().length;
+let tirandoDados = false;
+// Tira los dados de esta copa de esas sillas (los suyos un jugador; los de los parroquianos, o por alguien que no contesta, el GM).
+async function tirarDados(ids, solo){
+  if(tirandoDados || !D || !ids.length) return;
+  const k = D.copa, c = TC.CARAS[k], mano = D.mano;
+  tirandoDados = true;
+  const t = ids.map(id => { const v = 1 + Math.floor(Math.random() * c); return {id, v, x: v === c ? 1 + Math.floor(Math.random() * c) : 0}; });
+  try{
+    if(!solo || !sinMovimiento()){
+      await rodar(t.map(o => o.v), c, 1100);
+      const ex = t.filter(o => o.x);
+      if(ex.length){ cartel(`¡Invita la casa! ${ex.map(o => nombreSilla(o.id)).join(', ')}`); await dormir(400); await rodar(ex.map(o => o.x), c, 900); }
+    }
+    const r = await conMesa(M => {
+      if(M.mano !== mano || M.copa !== k) return {error: 'La copa ya cambió.'};
+      let res = {ok: true};
+      for(const o of t){ const q = TC.tirarDado(M, o.id, o.v, o.x); if(q.error && !solo) return q; if(!q.error) res = q; }
+      return res;
+    });
+    if(!solo) avisar(r);
+    if(r && !r.error && ids.length === 1 && esMia(ids[0])) cartel(`🎲 Sacaste ${t[0].v}${t[0].x ? ` (+${t[0].x})` : ''}`);
+  }finally{ tirandoDados = false; }
 }
 // El espiado (un personaje) se defiende con su d20.
 function defensaHtml(){
@@ -789,6 +827,7 @@ function conectarPanel(){
   on('#btn-robar', () => hacerMana((M, i) => TC.iniciarMana(M, i, 'robar', {cuanto: num(($('#in-robar') || {}).value)})));
   on('#btn-mana-d20', () => tirarD20Mana('a'));
   on('#btn-mana-def', () => tirarD20Mana('b'));
+  document.querySelectorAll('[data-tirar-dado]').forEach(b => { b.onclick = () => tirarDados([b.dataset.tirarDado]); });
   on('#btn-mana-retiro', () => retirarDado());
   on('#btn-mano', otraMano);
   document.querySelectorAll('[data-sorteo]').forEach(b => { b.onclick = () => tirarParaAbrir(b.dataset.sorteo, b); });
@@ -918,7 +957,7 @@ async function abrirMesa(){
   if(mesaDoc) return toast('Ya hay una mesa abierta.');
   try{
     await col().add({tipo: 'taberna', icono: '🍺', titulo: 'Tres copas', estado: 'abierta', resultado: 'Mesa abierta',
-      datos: TC.mesaNueva({}), creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      datos: TC.mesaNueva({aMano: true}), creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
 }
 let editandoSilla = '';
@@ -962,6 +1001,7 @@ function pintarGM0(){
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
     ${filaSentar}
+    ${tirarGMHtml()}
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
@@ -1019,6 +1059,8 @@ function pintarGM0(){
     okp.onclick = () => confirmarParro(tipoSel.value, num(mIn.value));
   }
   if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
+  if($('#gm-tirar-parros')) $('#gm-tirar-parros').onclick = () => tirarDados(TC.porTirar(D).filter(id => (D.sillas.find(s => s.id === id) || {}).tipo === 'parro'));
+  p.querySelectorAll('[data-gm-tirar]').forEach(b => { b.onclick = () => tirarDados([b.dataset.gmTirar]); });
   if($('#gm-mana-parro')) $('#gm-mana-parro').onclick = () => tirarD20Mana('a');
   if($('#gm-mana-retiro')) $('#gm-mana-retiro').onclick = () => retirarDado();
   const ap = $('#btn-apurar');
@@ -1098,6 +1140,17 @@ function sugerenciaParro(){
   return sugParro.dec;
 }
 const jugadaTxt = (dec, dif) => dec.tipo === 'ret' ? 'se retira' : dec.tipo === 'sub' ? `sube ${dec.m}` : dif > 0 ? `iguala (${dif})` : 'pasa';
+// Los que faltan tirar el dado de esta copa: los parroquianos los tira el GM (o solos); por un jugador que no contesta, también.
+function tirarGMHtml(){
+  if(!D || D.fase !== 'apuesta' || anim) return '';
+  const faltan = TC.porTirar(D).map(id => D.sillas.find(s => s.id === id)).filter(Boolean);
+  if(!faltan.length) return '';
+  const dado = TC.DADO[D.copa], parros = faltan.filter(s => s.tipo === 'parro'), pjs = faltan.filter(s => s.tipo === 'pj');
+  return `<div class="turno-parro"><h3>🎲 Falta tirar el ${dado}: ${esc(faltan.map(s => s.n).join(', '))}</h3><div class="botones">
+    ${parros.length && !parroAuto ? `<button class="prin" id="gm-tirar-parros">🎲 Tirar el ${dado} de ${parros.length > 1 ? 'los parroquianos' : esc(parros[0].n)}</button>` : ''}
+    ${pjs.map(s => `<button class="mini" data-gm-tirar="${esc(s.id)}" title="Por si no está mirando la pantalla">🎲 Tirarlo por ${esc(s.n)}</button>`).join('')}</div>
+    ${parros.length && parroAuto ? '<p class="chico">Los parroquianos tiran solos.</p>' : ''}</div>`;
+}
 function turnoParroHtml(){
   if(D.fase !== 'apuesta' || anim) return '';
   const i = D.turno, s = D.sillas[i];
@@ -1149,6 +1202,12 @@ function anfitrion(){
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
   if(D.fase === 'apuesta' && !anim){
     const s = D.sillas[D.turno];
+    const fp = parroAuto && !D.maniobra ? TC.porTirar(D).filter(id => (D.sillas.find(o => o.id === id) || {}).tipo === 'parro') : [];
+    if(fp.length){
+      const cl = `tiro:${D.mano}:${D.copa}:${fp.join(',')}`;
+      if(parroPaso !== cl){ parroPaso = cl; setTimeout(() => tirarDados(fp, true), 1200); }
+      return;
+    }
     const m = D.maniobra, clave = `${D.paso}:${D.maniobraN || 0}:${m ? m.paso + (m.ta != null ? 'a' : '') + (m.tb != null ? 'b' : '') : ''}`;
     if(m){
       // La maña de un parroquiano que juega solo: su d20 y su volver a tirar, solos (con su tiempo). El d20 del tabernero, siempre a mano.

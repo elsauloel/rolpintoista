@@ -211,3 +211,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   quedado abiertas: si se repartía otra mano mientras el GM confirmaba, la nueva quedaba abierta y la mesa siguiente arrancaba en
   «Mano 5».
 - **Personalidades en masculino**: el Bocón, el Borracho, el Rico aburrido.
+- **🎲 Los dados de cada copa, a mano** (dueño, 2026-12-19: «que aparezca el botón "tirar d20", también el d12 y el d6; que no se tiren
+  solos»): al empezar cada copa nadie tiene dado; cada jugador tiene su botón «🎲 Tirar d20» (después d12 y d6) y el dado que falta late en
+  su tarjeta. Los de los parroquianos los tira el GM («🎲 Tirar el d20 de…») o solos con «juegan solos»; el GM puede tirar por un jugador
+  que no contesta. Cuando tiraron todos (o se fue el que faltaba), arrancan las apuestas. En el motor: `mesaNueva({aMano: true})`,
+  `D.porTirar`, `TC.tirarDado(D, id, v, x)` (x: invita la casa). Las mesas sin `dadosAMano` (y las pruebas) siguen tirando solas.

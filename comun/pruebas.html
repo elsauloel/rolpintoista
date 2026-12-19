@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=frases1219"></script>
+<script src="tres-copas.js?v=masc1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16566,7 +16566,7 @@ grupo('Tres copas');
     const dec = TresCopas.decidir(D, 1, seq(0.99));
     cierto(dec.tipo !== 'ret');
   });
-  prueba('mañas · la Bocona canta lo que vio; la Rica, si la quieren espiar, sube por orgullo', () => {
+  prueba('mañas · el Bocón canta lo que vio; el Rico, si lo quieren espiar, sube por orgullo', () => {
     const D = enMano([30], [[30, 'bocon']]);
     D.sillas[0].d[0] = 7; D.sillas[0].x[0] = 0;
     TresCopas.espiar(D, 0, D.sillas[1].id, seq(0.1, 0.9));   // la pescan

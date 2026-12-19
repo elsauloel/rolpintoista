@@ -29,15 +29,15 @@ const TresCopas = (() => {
   const PERSONAS = {
     prudente: {nombre: 'El Prudente', icono: '🧐', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se acomoda en la silla, sin apuro.', '{n} deja de golpetear la mesa.', '{n} acomoda sus monedas en pilas prolijas.', '{n} pide un vaso de agua y se lo toma despacio.'], mal: ['{n} mira la puerta.', '{n} suspira y cuenta sus monedas.', '{n} mira el reloj de la pared.', '{n} se seca la frente con un pañuelo.', '{n}: «Mejor no hacerse ilusiones.»']}},
-    bocon: {nombre: 'La Bocona', icono: '🗣', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
+    bocon: {nombre: 'El Bocón', icono: '🗣', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
       tic: {bien: ['{n}: «¡Esta mano ya es mía, muchachos!»', '{n} se ríe fuerte y pide otra ronda para todos.', '{n}: «¡Vayan juntando para pagarme!»', '{n} le guiña el ojo a toda la mesa.'], mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.', '{n}: «¿Quién mezcló estos dados, el tabernero?»', '{n}: «Esto no es justo, che.»', '{n} se queja en voz alta de su suerte.']}},
     ventajera: {nombre: 'El Ventajero', icono: '🃏', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.', mienteTic: true,
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.', '{n} se acomoda el sombrero sin mirar a nadie.', '{n} mira a cada uno a los ojos, tranquilo.'], mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.']}},
     timbero: {nombre: 'El Timbero', icono: '🎰', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»'], mal: ['{n}: «Ya va a dar vuelta…»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
-    borracho: {nombre: 'La Borracha', icono: '🍺', desc: 'Apuesta a lo loco, sin mirar sus dados: a veces sube (1 a 8), a veces iguala y, de vez en cuando, se retira porque sí. Lo que dice no sirve para leerle la mano.', ticAzar: true,
+    borracho: {nombre: 'El Borracho', icono: '🍺', desc: 'Apuesta a lo loco, sin mirar sus dados: a veces sube (1 a 8), a veces iguala y, de vez en cuando, se retira porque sí. Lo que dice no sirve para leerle la mano.', ticAzar: true,
       tic: {bien: ['{n} canta una canción de marineros.', '{n} abraza al de al lado.', '{n} brinda con nadie.', '{n} pide «la del estribo».', '{n} confunde al de al lado con un primo.'], mal: ['Se le cae la jarra a {n}.', '{n} hipa y se ríe sin motivo.', 'A {n} se le escapa una carcajada.', '{n} cabecea y se despierta de golpe.', '{n} le habla a su jarra.']}},
-    rico: {nombre: 'La Rica aburrida', icono: '💎', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
+    rico: {nombre: 'El Rico aburrido', icono: '💎', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
       tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
   };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
@@ -413,7 +413,7 @@ const TresCopas = (() => {
     rnd = rnd || Math.random;
     const s = D.sillas[i], P = PERSONAS[s.pers] || PERSONAS.prudente;
     const dif = D.apuesta - s.puesto, ef = efectivo(D, i), libre = Math.max(0, ef - dif);
-    // El Timbero solo usa lo que espió si es una buena noticia (dueño, 2026-12-19); la Borracha no mira ni sus dados.
+    // El Timbero solo usa lo que espió si es una buena noticia (dueño, 2026-12-19); el Borracho no mira ni sus dados.
     let q = s.pers === 'timbero' ? Math.max(fuerza(D, i), fuerza(D, i, false)) : fuerza(D, i);
     let tipo = 'igu', m = 0;
     const k = escala(D);
@@ -426,7 +426,7 @@ const TresCopas = (() => {
       case 'rico': if(rnd() < 0.3) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
       default: if(q < -2 && dif > 0) tipo = 'ret'; else if(q > 6) sube(2 + rnd() * 3);
     }
-    // La Rica aburrida, si la quisieron espiar, sube por orgullo.
+    // El Rico aburrido, si lo quisieron espiar, sube por orgullo.
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
     if(tipo === 'ret' && dif === 0) tipo = 'igu';   // nadie se retira si puede pasar gratis
     let tic = '';

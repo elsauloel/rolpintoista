@@ -27,13 +27,13 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Cómo juega cada personalidad** (`TresCopas.decidir`): mide «cómo viene» = su suma (lo que no salió todavía cuenta como el promedio)
   menos la del mejor rival (de los rivales solo cuenta el d6 que está a la vista). Nadie se retira si puede pasar gratis.
   - 🧐 El Prudente: se retira si viene apenas peor (más de 2) y le toca poner; sube 2 a 4 solo si viene más de 6 arriba. Sus gestos dicen la verdad.
-  - 🗣 La Bocona: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
+  - 🗣 El Bocón: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
   - 🃏 El Ventajero: una de cada cinco veces juega como si tuviera 8 más (farolea); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
     arriba; se retira si viene más de 4 abajo y le piden más de 2. Sus gestos mienten (dicen lo contrario).
   - 🎰 El Timbero: sube si viene aunque sea un poco arriba, o al azar (15 % por cada mano seguida que ganó), 2 + 2 por mano ganada + 0 a 3;
     se retira solo si viene más de 8 abajo y le piden más del 60 % de lo que tiene. Dice la verdad.
-  - 🍺 La Borracha: no mira sus dados: 10 % se retira (si hay que poner), 35 % sube 1 a 8, si no iguala. Sus gestos son al azar.
-  - 💎 La Rica aburrida: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
+  - 🍺 El Borracho: no mira sus dados: 10 % se retira (si hay que poner), 35 % sube 1 a 8, si no iguala. Sus gestos son al azar.
+  - 💎 El Rico aburrido: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
   - Paridad (dueño, 2026-12-18): tres roles en masculino y tres en femenino; el rol no tiene nada que ver con el nombre que ven los
     jugadores (20 para elegir, o uno escrito), así que las frases no llevan adjetivos con género.
   - Siempre con el tope del GM: nunca pone en la mano más que el personaje que menos tiene.
@@ -68,7 +68,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con
   «▶ Jugar y pasar el turno» se juega. La casilla «⚡ Que los parroquianos jueguen solos» vuelve a lo automático (se recuerda en ese navegador).
   Aunque jueguen solos, **se toman unos segundos** antes de jugar (dueño: «la sensación de estar jugando con alguien que toma una decisión»): `PIENSA`
-  en `taberna.js`, según la personalidad (la Prudente 3–5,5 s; el Timbero y el Bocón 1,5–3,5 s; la Borracha, al azar entre 1,5 y 5 s), más lo que tarde el
+  en `taberna.js`, según la personalidad (el Prudente 3–5,5 s; el Timbero y el Bocón 1,5–3,5 s; el Borracho, al azar entre 1,5 y 5 s), más lo que tarde el
   reloj del anfitrión (hasta 2,5 s).
 - **Lo que se ve en la mesa** (dueño, 2026-12-18): al subir o igualar, un puñado de monedas «+N» va del asiento al pozo y el número del pozo
   gira como un rodillo hasta el nuevo; al pasar, «✊ toc toc» y el asiento golpetea; al retirarse, se sacude y dice «🙅 Se retira». Cada
@@ -125,14 +125,14 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   - que los parroquianos **jueguen solos según su personalidad** (el GM los sienta y les pone voz, pero no decide las apuestas), o que el
     GM tome uno a mano con ese tope;
   - **personalidades** con su forma de apostar y un **tic** que sale en la crónica y delata (o miente) cómo viene su mano: el Prudente, el
-    Bocón, la Ventajera, el Timbero, el Borracho, el Rico aburrido (dueño: «me gusta la idea de parroquianos con personalidades»; el
+    Bocón, el Ventajero, el Timbero, el Borracho, el Rico aburrido (dueño: «me gusta la idea de parroquianos con personalidades»; el
     Borracho **no** pierde el turno: apuesta a lo loco y su tic no sirve para leerlo; el Timbero no se sabe retirar y sube más cuando viene
     ganando);
   - ganarle a un parroquiano puede dar, además de doblones, **un rumor o una pista** (gancho para la historia).
 
 - **Con cuánto se sienta un parroquiano** (dueño, 2026-12-19): el sugerido es el promedio de lo que trajeron los jugadores
-  sentados (40 si no hay ninguno), por un porcentaje al azar según la personalidad — Prudente 80–100 %, Bocona 90–120 %,
-  Ventajero 100–130 %, Timbero 60–150 %, Borracha 40–90 %, Rica aburrida 200–300 % —, de a 5 y nunca menos de dos entradas.
+  sentados (40 si no hay ninguno), por un porcentaje al azar según la personalidad — Prudente 80–100 %, Bocón 90–120 %,
+  Ventajero 100–130 %, Timbero 60–150 %, Borracho 40–90 %, Rico aburrido 200–300 % —, de a 5 y nunca menos de dos entradas.
   Cambia al elegir otra personalidad; el GM lo puede cambiar a mano antes de sentarlo.
 - **El gesto, en un globo** (dueño, 2026-12-19): cada gesto de un parroquiano, además de la crónica, sale 5 segundos en un
   globo de diálogo con piquito sobre su tarjeta (encima de «Puso N» y del resto de las tarjetas).
@@ -155,15 +155,15 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   de sacar ponés vos esa cantidad en el pozo (y se entera toda la mesa). Los parroquianos también roban, sobre todo el Ventajero y el Timbero.
 - **Cartel privado**: cada maña muestra un cartel solo a los que están metidos (y al GM) con las dos tiradas y lo que se vio.
 - **Los parroquianos que se enteran de un dado** (lo espiaron o se lo mostraron) lo usan según su personalidad: el Prudente y el
-  Ventajero lo usan para decidir; la Bocona lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
-  (si va perdiendo, hace como que no vio nada); a la Borracha se le olvida, pero una de cada tres veces se le escapa en voz alta; la Rica
-  aburrida, si la quisieron espiar, se ofende y sube por orgullo en su próxima jugada.
-- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (Ventajero 30 %, Timbero y Borracha
-  12 %, Bocona 10 %, Rica 6 %, Prudente 4 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
+  Ventajero lo usan para decidir; el Bocón lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
+  (si va perdiendo, hace como que no vio nada); al Borracho se le olvida, pero una de cada tres veces se le escapa en voz alta; el Rico
+  aburrido, si lo quisieron espiar, se ofende y sube por orgullo en su próxima jugada.
+- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (Ventajero 30 %, Timbero y Borracho
+  12 %, Bocón 10 %, Rico 6 %, Prudente 4 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
 - Lo que sabe cada uno queda en `D.sabe` (como el resto de lo escondido, se podría leer desde la base: es un juego entre amigos).
 - **Cuánto piensa cada parroquiano cuando juegan solos** (dueño, 2026-12-19, «probémoslo así»): Prudente 4 a 7 s (y 1,5 s más si le
-  subieron), Ventajero 2 a 6 s al azar (para no delatarse), Timbero 1 a 2,5 s (y más rápido si viene de racha), Borracha 1 a 8 s, Bocona
-  1,5 a 3 s, Rica aburrida 4 a 6 s. A eso se suma hasta 2,5 s del reloj del tabernero. `PIENSA` y `pensar()` en taberna.js.
+  subieron), Ventajero 2 a 6 s al azar (para no delatarse), Timbero 1 a 2,5 s (y más rápido si viene de racha), Borracho 1 a 8 s, Bocón
+  1,5 a 3 s, Rico aburrido 4 a 6 s. A eso se suma hasta 2,5 s del reloj del tabernero. `PIENSA` y `pensar()` en taberna.js.
 - **Nadie ve el oro de los demás** (dueño, 2026-12-19, por el robo del pozo): cada jugador ve solo sus monedas; las de los otros
   jugadores y las de los parroquianos, solo el GM. Al terminar la mano, el «+N / −N» de cada tarjeta también es solo para su dueño
   (y el GM), y la crónica ya no dice con cuánto se levanta alguien. El «Puso N» de los demás no cambia con lo robado.
@@ -194,7 +194,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Uno solo para abrir**: si el único que puede tirar para abrir es uno (el otro abrió la mano anterior), la crónica lo dice: «X es el único que puede abrir: no hace falta tirar».
 - **➕➖ Doblones entre manos** (dueño): sentado, fuera de una mano en juego, cada jugador puede **traer más de su ficha** (hasta lo que tiene en la ficha) o **guardar parte** en la ficha, sin levantarse. La crónica avisa que trajo o guardó, sin decir cuánto (el oro de cada uno es secreto).
 - **🎲 Ubicación al azar** (dueño): botón en el panel del tabernero mientras se arma la mesa (no en medio de una mano). Mezcla los lugares y en todas las pantallas las tarjetas dan vueltas alrededor de la mesa, girando como un rodillo, y frenan cada una en su lugar nuevo.
-- **Personalidad sugerida por nombre** (dueño, 2026-12-19): cada nombre de la lista trae una (`PERS_DE` en `comun/tres-copas.js`). Al elegir o escribir el nombre se marca sola, y el GM la puede cambiar antes de sentarlo. «🎲 Al azar», o el nombre vacío, da un nombre de la personalidad marcada. Reparto: Borracha 8 (con Coco Auto, El enano Gavino, El Pity y Fabián Show), Rica aburrida 6 (Mirtha Legrand…), Bocona 7 (Iorio, Lautaro Rivero…), Ventajero 7 (El Mosqui…), Timbero 7 (con el viajante con ojeras y el tipo sin afeitar con la corbata floja; sus gestos: prende un cigarro con otro, se come las uñas…), Prudente 7 (Damián Rieme, el oficinista pelado, el contador y la bibliotecaria…).
+- **Personalidad sugerida por nombre** (dueño, 2026-12-19): cada nombre de la lista trae una (`PERS_DE` en `comun/tres-copas.js`). Al elegir o escribir el nombre se marca sola, y el GM la puede cambiar antes de sentarlo. «🎲 Al azar», o el nombre vacío, da un nombre de la personalidad marcada. Reparto: Borracho 8 (con Coco Auto, El enano Gavino, El Pity y Fabián Show), Rico aburrido 6 (Mirtha Legrand…), Bocón 7 (Iorio, Lautaro Rivero…), Ventajero 7 (El Mosqui…), Timbero 7 (con el viajante con ojeras y el tipo sin afeitar con la corbata floja; sus gestos: prende un cigarro con otro, se come las uñas…), Prudente 7 (Damián Rieme, el oficinista pelado, el contador y la bibliotecaria…).
 - **Apuesta de la ronda en el centro** (dueño, 2026-12-19): abajo del pozo, una pastilla dice «Apuesta de la ronda: N» (o «Nadie subió: se pasa gratis»), siempre a la vista durante las apuestas.
 - **Tarjetas que se achican solas** (dueño, 2026-12-19): si no entran (pantalla baja, seis sillas, zoom del navegador), se achican lo justo para no pisarse entre sí ni pisar el centro (`ajustarEscala`, hasta un 55 %).
 - **Sentar un parroquiano, arriba**: el nombre, las DDE y «Sentarlo» van primero en el panel del tabernero; abajo, la personalidad.

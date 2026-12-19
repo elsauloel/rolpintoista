@@ -1,7 +1,7 @@
 /* =========================================================
    🍺 TRES COPAS — las reglas del minijuego de la taberna, puras (2026-12-18)
    Sin pantalla ni Firebase: reciben la mesa (`D`, lo que se guarda en `datos` del momento tipo 'taberna') y la cambian.
-   Las usa taberna/taberna.js; probadas en comun/pruebas.html. Diseño: docs/minijuego-tres-copas.md (primera versión, sin mañas).
+   Las usa taberna/taberna.js; probadas en comun/pruebas.html. Diseño: docs/minijuego-tres-copas.md (con las mañas: espiar y volver a tirar).
 
    - Entrada (`ante`) cada uno; el tabernero se guarda `casa` (1) del pozo.
    - Tres copas: d20 escondido → ronda de apuestas → d12 escondido → ronda → d6 a la vista → última ronda.
@@ -134,11 +134,11 @@ const TresCopas = (() => {
     if(D.mano > 0 && D.sillas.length) D.dealer = (D.dealer + 1) % D.sillas.length;
     if(antes !== D.sillas.length) D.dealer = 0;
     if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
-    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = [];
+    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = [];
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= D.ante);
     D.tope = Math.min(...pjs.map(s => s.f));
     D.sillas.forEach(s => {
-      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f});
+      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false});
       s.juega = s.tipo === 'pj' ? s.f >= D.ante : Math.min(s.f, D.tope) >= D.ante;
       s.fuera = !s.juega;
       if(s.juega){ s.f -= D.ante; s.total = D.ante; D.pozo += D.ante; }
@@ -206,6 +206,7 @@ const TresCopas = (() => {
       else log(D, dif > 0 ? fr('iguala', s.n, pagar, rnd) : fr('pasa', s.n, '', rnd));
       if(efectivo(D, i) === 0 && pagar > 0) log(D, fr('todo', s.n, '', rnd));
     }
+    s.orgullo = false;
     D.act.push(i);
     D.paso = (D.paso || 0) + 1;
     const r = seguir(D, rnd);
@@ -286,7 +287,7 @@ const TresCopas = (() => {
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= 1).map(s => s.id);
     const sin = pjs.filter(id => id !== D.abrioAntes);
     const quienes = sin.length ? sin : pjs;
-    D.fase = 'sorteo'; D.abre = ''; D.turno = -1; D.ganan = []; D.mostrar = false; D.pozo = 0;
+    D.fase = 'sorteo'; D.abre = ''; D.turno = -1; D.ganan = []; D.mostrar = false; D.pozo = 0; D.sabe = [];
     D.sillas.forEach(s => { Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, juega: false, fuera: true}); });
     D.sorteo = {quienes, tiros: {}, ppt: null};
     log(D, `— Mano ${D.mano + 1}: ¿quién abre? —`);
@@ -379,12 +380,13 @@ const TresCopas = (() => {
 
   // ---------- Los parroquianos ----------
   // Qué tan bien viene (lo que sabe de su mano contra lo que se ve de los demás): positivo = mejor que el mejor rival.
-  function fuerza(D, i){
+  // `conSabe`: los dados ajenos que espió (o que le mostraron) cuentan con su valor; los demás, con lo esperado.
+  function fuerza(D, i, conSabe = true){
     const s = D.sillas[i];
     const mio = [0, 1, 2].reduce((a, k) => a + (s.d[k] != null ? s.d[k] + s.x[k] : ESPERADO[k]), 0);
     const rivales = vivos(D).filter(j => j !== i).map(j => {
       const r = D.sillas[j];
-      return [0, 1, 2].reduce((a, k) => a + (k === 2 && r.d[2] != null ? r.d[2] + r.x[2] : ESPERADO[k]), 0);
+      return [0, 1, 2].reduce((a, k) => a + (r.d[k] != null && (k === 2 || (conSabe && sabe(D, s.id, r.id, k))) ? r.d[k] + r.x[k] : ESPERADO[k]), 0);
     });
     return rivales.length ? mio - Math.max(...rivales) : 0;
   }
@@ -393,7 +395,8 @@ const TresCopas = (() => {
     rnd = rnd || Math.random;
     const s = D.sillas[i], P = PERSONAS[s.pers] || PERSONAS.prudente;
     const dif = D.apuesta - s.puesto, ef = efectivo(D, i), libre = Math.max(0, ef - dif);
-    let q = fuerza(D, i);
+    // El Timbero solo usa lo que espió si es una buena noticia (dueño, 2026-12-19); la Borracha no mira ni sus dados.
+    let q = s.pers === 'timbero' ? Math.max(fuerza(D, i), fuerza(D, i, false)) : fuerza(D, i);
     let tipo = 'igu', m = 0;
     const k = escala(D);
     const sube = n => { const v = Math.min(libre, Math.max(1, Math.round(n * k))); if(v > 0){ tipo = 'sub'; m = v; } };
@@ -405,6 +408,8 @@ const TresCopas = (() => {
       case 'rico': if(rnd() < 0.3) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
       default: if(q < -2 && dif > 0) tipo = 'ret'; else if(q > 6) sube(2 + rnd() * 3);
     }
+    // La Rica aburrida, si la quisieron espiar, sube por orgullo.
+    if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
     if(tipo === 'ret' && dif === 0) tipo = 'igu';   // nadie se retira si puede pasar gratis
     let tic = '';
     if(rnd() < 0.5){
@@ -414,6 +419,93 @@ const TresCopas = (() => {
       tic = azar(P.tic[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
     }
     return {tipo, m, tic};
+  }
+
+  // ---------- 🫣 Las mañas (dueño, 2026-12-19) ----------
+  // Una por mano, en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
+  // gana el que se defiende. Si te pescan, se entera toda la mesa; si sale bien, nadie (solo vos y el tabernero).
+  //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado). Si perdés, él ve el tuyo.
+  //  - Volver a tirar tu dado de esta copa, contra el tabernero. Si te pesca, lo tirás igual y te quedás con el peor de los dos.
+  // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última maña, para los carteles.
+  const sabe = (D, q, de, k) => (D.sabe || []).some(x => x.q === q && x.de === de && x.k === k);
+  function vecinos(D, i){
+    const n = D.sillas.length, vs = [];
+    [-1, 1].forEach(dir => {
+      for(let p = 1; p < n; p++){
+        const j = (i + dir * p + n * n) % n, s = D.sillas[j];
+        if(j === i) break;
+        if(s.juega && !s.fuera){ if(!vs.includes(j)) vs.push(j); break; }
+      }
+    });
+    return vs;
+  }
+  function puedeMana(D, i){
+    const s = D.sillas[i];
+    if(D.fase !== 'apuesta' || D.turno !== i || !s || !s.juega || s.fuera) return {error: 'Las mañas, en tu turno.'};
+    if(s.mana) return {error: 'Ya hiciste una maña en esta mano.'};
+    if(D.copa > 1) return {error: 'Con la tercera copa a la vista ya no hay mañas.'};
+    return {ok: true, vecinos: vecinos(D, i).map(j => D.sillas[j].id), k: D.copa};
+  }
+  function tic(D, id, txt){
+    D.ticN = (D.ticN || 0) + 1;
+    D.tics = [...(D.tics || []), {n: D.ticN, id, txt}].slice(-4);
+  }
+  function evento(D, ev){ D.manaN = (D.manaN || 0) + 1; D.manaEv = {n: D.manaN, ...ev}; }
+  const valor = (s, k) => s.d[k] + (s.x[k] || 0);
+  // Un parroquiano se entera de un dado (lo espió, o se lo mostraron): lo usa según su personalidad.
+  function enterarse(D, iq, ide, k, rnd){
+    const q = D.sillas[iq], o = D.sillas[ide];
+    if(q.tipo !== 'parro') return;
+    const dice = `«¡${o.n} tiene un ${valor(o, k)} en el ${DADO[k]}!»`;
+    if(q.pers === 'bocon'){ log(D, `🗣 ${q.n}: ${dice}`); tic(D, q.id, `${q.n}: ${dice}`); }
+    else if(q.pers === 'borracho'){
+      if((rnd || Math.random)() < 1 / 3){ log(D, `🍺 A ${q.n} se le escapa en voz alta: ${dice}`); tic(D, q.id, `${q.n}: ${dice}`); }
+      else tic(D, q.id, `${q.n}: «¿Qué te vi? Ya ni me acuerdo…»`);
+    }
+  }
+  function espiar(D, i, idObj, rnd){
+    const p = puedeMana(D, i);
+    if(p.error) return p;
+    const j = D.sillas.findIndex(x => x.id === idObj);
+    if(j < 0 || !p.vecinos.includes(idObj)) return {error: 'Solo se espía a un vecino de silla que siga en la mano.'};
+    const s = D.sillas[i], o = D.sillas[j], k = D.copa, a = tir(20, rnd), b = tir(20, rnd), ok = a > b;
+    s.mana = true;
+    D.sabe = D.sabe || [];
+    if(ok){ D.sabe.push({q: s.id, de: o.id, k}); enterarse(D, i, j, k, rnd); }
+    else{
+      D.sabe.push({q: o.id, de: s.id, k});
+      log(D, `👀 ¡${o.n} pescó a ${s.n} queriendo espiarle los dados!`);
+      tic(D, o.id, `${o.n}: «¡Eh! ¿Qué mirás?»`);
+      if(o.tipo === 'parro' && o.pers === 'rico'){ o.orgullo = true; tic(D, o.id, `${o.n} se ofende: «¿A mí me vas a espiar?»`); }
+      enterarse(D, j, i, k, rnd);
+    }
+    evento(D, {tipo: 'espiar', a: s.id, b: o.id, ok, ta: a, tb: b, k});
+    return {ok: true, gana: ok};
+  }
+  function volverATirar(D, i, rnd){
+    const p = puedeMana(D, i);
+    if(p.error) return p;
+    const s = D.sillas[i], k = D.copa, a = tir(20, rnd), b = tir(20, rnd), ok = a > b;
+    const antes = {d: s.d[k], x: s.x[k]}, v = tir(CARAS[k], rnd), nuevo = {d: v, x: v === CARAS[k] ? tir(CARAS[k], rnd) : 0};
+    const queda = ok || nuevo.d + nuevo.x < antes.d + antes.x ? nuevo : antes;
+    s.mana = true; s.d[k] = queda.d; s.x[k] = queda.x;
+    if(queda !== antes) D.sabe = (D.sabe || []).filter(x => !(x.de === s.id && x.k === k));   // el que lo había visto ya no sabe el nuevo
+    if(!ok){
+      log(D, `🚨 ¡El tabernero pescó a ${s.n} queriendo volver a tirar! Tira de nuevo y se queda con el peor.`);
+      tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
+    }
+    evento(D, {tipo: 'tirar', a: s.id, ok, ta: a, tb: b, k, antes: antes.d + antes.x, nuevo: nuevo.d + nuevo.x, queda: queda.d + queda.x});
+    return {ok: true, gana: ok};
+  }
+  // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). Devuelve el resultado o null.
+  const MANA_PERS = {ventajera: 0.3, timbero: 0.12, borracho: 0.12, bocon: 0.1, rico: 0.06, prudente: 0.04};
+  function manaParro(D, i, rnd){
+    rnd = rnd || Math.random;
+    const s = D.sillas[i], p = puedeMana(D, i);
+    if(p.error || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
+    const k = D.copa;
+    if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return volverATirar(D, i, rnd);
+    return espiar(D, i, azar(p.vecinos, rnd), rnd);
   }
   function nombreParro(D, rnd){
     const usados = new Set(D.sillas.map(s => s.n));
@@ -450,6 +542,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, manaParro, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

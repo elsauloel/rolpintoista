@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=celebra1218"></script>
+<script src="tres-copas.js?v=manas1219"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16431,6 +16431,66 @@ grupo('Tres copas');
     TresCopas.manoNueva(D, semilla(7));
     igual([D.pozo, D.sillas.map(s => s.f), D.fase, D.copa], [10, [25, 15], 'apuesta', 0]);
     cierto(D.sillas.every(s => s.d[0] >= 1 && s.d[0] <= 20 && (s.d[0] === 20 ? s.x[0] >= 1 : s.x[0] === 0)));
+  });
+  // 🫣 Las mañas (dueño, 2026-12-19). `seq`: devuelve esos números en orden (d20: 1 + floor(r * 20)).
+  const seq = (...xs) => { let k = 0; return () => xs[k++ % xs.length]; };
+  const enMano = (fs, parros) => { const D = mesa(fs, parros); TresCopas.manoNueva(D, semilla(5)); D.turno = 0; return D; };
+  prueba('mañas · espiar y ganar: ve el dado del vecino; nadie más se entera; una sola por mano', () => {
+    const D = enMano([30, 30, 30]), logAntes = D.log.length;
+    igual(TresCopas.puedeMana(D, 0).vecinos, ['f-f2', 'f-f1']);
+    const r = TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));   // 19 contra 3
+    igual([r.gana, D.sabe, D.log.length, D.manaEv.tipo, D.manaEv.ok], [true, [{q: 'f-f0', de: 'f-f1', k: 0}], logAntes, 'espiar', true]);
+    cierto(!!TresCopas.volverATirar(D, 0).error);
+  });
+  prueba('mañas · espiar y perder (o empatar): el espiado ve el tuyo y la mesa se entera', () => {
+    const D = enMano([30, 30, 30]);
+    const r = TresCopas.espiar(D, 0, 'f-f1', seq(0.5, 0.5));   // empate: gana el que se defiende
+    igual([r.gana, D.sabe], [false, [{q: 'f-f1', de: 'f-f0', k: 0}]]);
+    cierto(/pescó a J0/.test(D.log[0]));
+  });
+  prueba('mañas · solo vecinos que siguen en la mano, y no con la tercera copa a la vista', () => {
+    const D = enMano([30, 30, 30, 30]);
+    D.sillas[1].fuera = true;
+    igual(TresCopas.puedeMana(D, 0).vecinos, ['f-f3', 'f-f2']);
+    cierto(!!TresCopas.espiar(D, 0, 'f-f1').error);
+    D.copa = 2; cierto(!!TresCopas.puedeMana(D, 0).error);
+    D.copa = 0; D.turno = 1; cierto(!!TresCopas.puedeMana(D, 0).error);
+  });
+  prueba('mañas · volver a tirar: si ganás te quedás con la nueva; si te pescan, con la peor de las dos', () => {
+    const D = enMano([30, 30]);
+    D.sillas[0].d[0] = 8; D.sillas[0].x[0] = 0; D.sabe = [{q: 'f-f1', de: 'f-f0', k: 0}];
+    TresCopas.volverATirar(D, 0, seq(0.9, 0.1, 0.8));   // 19 contra 3 → tira 17
+    igual([D.sillas[0].d[0], D.sabe, D.manaEv.queda], [17, [], 17]);
+    const E = enMano([30, 30]);
+    E.sillas[0].d[0] = 8; E.sillas[0].x[0] = 0;
+    TresCopas.volverATirar(E, 0, seq(0.1, 0.9, 0.8));   // 3 contra 19 → tira 17, se queda con 8
+    igual([E.sillas[0].d[0], E.manaEv.ok, E.manaEv.nuevo, E.manaEv.queda], [8, false, 17, 8]);
+    cierto(/pescó a J0/.test(E.log[0]));
+    const F = enMano([30, 30]);
+    F.sillas[0].d[0] = 15; F.sillas[0].x[0] = 0;
+    TresCopas.volverATirar(F, 0, seq(0.1, 0.9, 0.2));   // pescado, tira 5: se queda con 5
+    igual(F.sillas[0].d[0], 5);
+  });
+  prueba('mañas · lo espiado cuenta para el parroquiano; el Timbero solo si es buena noticia', () => {
+    const D = enMano([30], [[30, 'prudente']]);
+    D.sillas[0].d[0] = 20; D.sillas[0].x[0] = 0; D.sillas[1].d[0] = 10; D.sillas[1].x[0] = 0;
+    const sin = TresCopas.fuerza(D, 1);
+    D.sabe = [{q: D.sillas[1].id, de: 'f-f0', k: 0}];
+    cierto(TresCopas.fuerza(D, 1) < sin);
+    D.sillas[1].pers = 'timbero';
+    const dec = TresCopas.decidir(D, 1, seq(0.99));
+    cierto(dec.tipo !== 'ret');
+  });
+  prueba('mañas · la Bocona canta lo que vio; la Rica, si la quieren espiar, sube por orgullo', () => {
+    const D = enMano([30], [[30, 'bocon']]);
+    D.sillas[0].d[0] = 7; D.sillas[0].x[0] = 0;
+    TresCopas.espiar(D, 0, D.sillas[1].id, seq(0.1, 0.9));   // la pescan
+    cierto(/tiene un 7 en el d20/.test(D.log[0]));
+    const E = enMano([30], [[30, 'rico']]);
+    TresCopas.espiar(E, 0, E.sillas[1].id, seq(0.1, 0.9));
+    cierto(E.sillas[1].orgullo);
+    E.turno = 1;
+    igual(TresCopas.decidir(E, 1, seq(0.99)).tipo, 'sub');
   });
   prueba('el tope es para todos: un jugador rico tampoco pone más que lo del más pobre', () => {
     const D = mesa([12, 90]);

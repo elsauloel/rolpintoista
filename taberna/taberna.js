@@ -78,6 +78,7 @@ function llegoMesa(doc){
   if(antes && D.fase === 'apertura' && antes.fase !== 'apertura') cartel(`👑 ${nombreSilla(D.abre)} abre la mano`);
   else if(antes && D.sorteo && D.sorteo.ppt && !(antes.sorteo && antes.sorteo.ppt)) cartel('¡Empate! Piedra, papel o tijera');
   if(antes) animarJugadas(antes, D);
+  if(D.manaEv && D.manaEv.n > manaVista){ if(antes) mostrarMana(D.manaEv); manaVista = D.manaEv.n; }
   if(antes && Array.isArray(D.tics)) D.tics.forEach(t => { if(t && t.n > ((antes.ticN) || 0)){ globo(t.id, t.txt); gesto(t.id, t.txt); } });
   if(!visto){ visto = {mano: D.mano, n: (D.tiro || {}).n || 0, copa: D.copa}; logMostrado = D.log || []; if(D.fase === 'fin') celebrada = celebrando = D.mano; pintar(); return; }
   const n = (D.tiro || {}).n || 0;
@@ -94,7 +95,8 @@ const GESTOS = [[/bostez/i, '🥱', 'lento'], [/reloj/i, '⌚', 'lento'], [/vino
   [/hipa/i, '🥴', 'tambalea'], [/jarra/i, '🍺', 'tambalea'], [/canta/i, '🎶', 'salta'], [/abraza/i, '🤗', 'salta'], [/ríe|ronda/i, '😆', 'salta'],
   [/putea/i, '🤬', 'tiembla'], [/suspira/i, '😮‍💨', 'lento'], [/puerta/i, '🚪', 'lento'], [/frota/i, '🤲', 'salta'], [/besa/i, '😘', 'salta'],
   [/racha|mía/i, '🔥', 'salta'], [/vuelta/i, '🤞', 'tiembla'], [/sonríe/i, '😏', 'lento'], [/moneda/i, '🪙', 'salta'], [/ceño/i, '😠', 'tiembla'],
-  [/acomoda/i, '😌', 'lento'], [/suerte/i, '🙄', 'tiembla']];
+  [/acomoda/i, '😌', 'lento'], [/suerte/i, '🙄', 'tiembla'], [/mirás/i, '😠', 'tiembla'], [/pescaron/i, '🚨', 'tiembla'], [/ofende/i, '😤', 'tiembla'],
+  [/acuerdo/i, '🥴', 'tambalea'], [/tiene un/i, '🗣', 'salta']];
 const gestos = new Map();   // id de silla → {ico, mov, t0, hasta}
 function gesto(id, txt){
   const g = GESTOS.find(([re]) => re.test(txt)) || [null, '💬', 'salta'];
@@ -349,12 +351,13 @@ function asientoHtml(s, i){
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
     if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
     if(k > copaVista() && !(anim && anim.casa && k === anim.copa)) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
-    const ve = k === 2 || mio || revela || (soyGM && s.tipo === 'parro');   // el GM ve siempre los dados de sus parroquianos
+    const sabido = !mio && !revela && k < 2 && sabeYo(s.id, k);   // 🫣 lo espié (o me lo mostró al pescarme)
+    const ve = k === 2 || mio || revela || (soyGM && s.tipo === 'parro') || sabido;   // el GM ve siempre los dados de sus parroquianos
     const casaRodando = anim && anim.casa && k === anim.copa;
     if(!ve) return `<div class="slot"><div class="cubilete"></div></div>`;
     const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
     const tapado = k < 2 && !revela;
-    return `<div class="slot${tapado ? ' alzado espiado' : ''}"><div class="cubilete"></div><div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
+    return `<div class="slot${tapado ? ' alzado espiado' : ''}${sabido ? ' sabido' : ''}"${sabido ? ' title="Lo viste con una maña: los demás no lo saben"' : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
   let puesto = '';
   if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
@@ -368,7 +371,7 @@ function asientoHtml(s, i){
   }
   else if(D.fase === 'apertura' && s.id === D.abre) puesto = '👑 Abre la mano';
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
-  const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela));
+  const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
   const g = globos.get(s.id);
@@ -379,6 +382,8 @@ function asientoHtml(s, i){
     ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
 }
+// ¿Alguna de mis sillas sabe ese dado? (lo espió, o se lo mostraron)
+const sabeYo = (id, k) => !!D && mios().some(i => TC.sabe(D, D.sillas[i].id, id, k));
 function pintarCronica(){
   const L = (anim ? logMostrado : (D && D.log)) || [];
   $('#cronica').innerHTML = `<h3>Crónica de la mesa</h3><ol>${L.map(t => `<li${/^— Mano/.test(t) ? ' class="mano"' : ''}>${esc(t)}</li>`).join('') || '<li>Todavía no pasó nada.</li>'}</ol>`;
@@ -412,7 +417,7 @@ function pintarPanel0(){
         ${dif > 0 ? '<button class="peligro" id="btn-ret">Retirarme</button>' : ''}
       </div>
       ${ef > dif ? `<div class="botones">${[1, 5, 10].filter(v => v <= ef - dif).map(v => `<button class="mini" data-sub="${v}">+${v}</button>`).join('')}<button class="mini" data-sub="${ef - dif}">${ef < s.f ? 'Al tope' : 'Todo'} (${ef - dif})</button></div>` : ''}
-      <p class="chico">«Subir» pone lo que hay que igualar más lo que elijas.</p>`;
+      <p class="chico">«Subir» pone lo que hay que igualar más lo que elijas.</p>${manasHtml(t)}`;
   }
   else if(D.fase === 'apuesta'){
     const s = D.sillas[t];
@@ -450,6 +455,52 @@ function pintarPanel0(){
   p.innerHTML = h;
   conectarPanel();
 }
+// ---------- 🫣 Las mañas ----------
+function manasHtml(t){
+  const p = TC.puedeMana(D, t);
+  if(p.error) return D.sillas[t].mana ? '<p class="chico manas-ya">🫣 Ya hiciste tu maña de esta mano.</p>' : '';
+  const dado = TC.DADO[p.k];
+  return `<div class="manas"><h3>🫣 Mañas <span class="chico">(una por mano)</span></h3>
+    <div class="botones">${p.vecinos.map(id => `<button class="mini" data-espiar="${esc(id)}" title="d20 contra d20 (el empate lo gana él). Si ganás, ves su ${dado}; si perdés, él ve el tuyo y se entera toda la mesa">👁 Espiar el ${dado} de ${esc(nombreSilla(id))}</button>`).join('')}
+      <button class="mini" id="btn-retirar-dado" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos">🎲 Volver a tirar mi ${dado}</button></div>
+    <p class="chico">Todo es d20 contra d20. Si sale bien no se entera nadie; si te pescan, toda la mesa.</p></div>`;
+}
+async function hacerMana(fn){
+  if(!D) return;
+  const i = D.turno, paso = D.paso;
+  const r = await conMesa(M => {
+    if(M.paso !== paso || M.turno !== i) return {error: 'La mesa cambió: mirá de nuevo.'};
+    return fn(M, i);
+  });
+  avisar(r);
+}
+// El cartel de una maña: lo ven los que están metidos (y el GM, que es el tabernero).
+let manaVista = 0;
+function mostrarMana(ev){
+  const a = D.sillas.find(x => x.id === ev.a), b = ev.b ? D.sillas.find(x => x.id === ev.b) : null;
+  if(!a) return;
+  const soyA = esMia(ev.a), soyB = ev.b && esMia(ev.b), dado = TC.DADO[ev.k];
+  const dl = s => s ? (s.d[ev.k] || 0) + ((s.x && s.x[ev.k]) || 0) : '?';
+  let tit = '', txt = '';
+  if(ev.tipo === 'espiar'){
+    if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó ${b.n}!`;
+      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Tu ${ev.ta} contra su ${ev.tb}: ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
+    else if(soyB && !ev.ok){ tit = `👀 ¡${a.n} quiso espiarte!`; txt = `Su ${ev.ta} contra tu ${ev.tb}: lo pescaste. Su ${dado} es un <b>${dl(a)}</b>.`; }
+    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; txt = `${ev.ta} contra ${ev.tb}${ev.ok ? ': lo vio y nadie se enteró.' : ': lo pescaron.'}`; }
+  } else {
+    if(soyA){ tit = ev.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!';
+      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: tu ${dado} pasa de ${ev.antes} a <b>${ev.nuevo}</b>.` : `Tu ${ev.ta} contra su ${ev.tb}: tiraste de nuevo (${ev.antes} y ${ev.nuevo}) y te quedás con el peor: <b>${ev.queda}</b>.`; }
+    else if(soyGM){ tit = `🎲 ${a.n} ${ev.ok ? 'volvió a tirar' : 'quiso volver a tirar'} su ${dado}`; txt = `${ev.ta} contra ${ev.tb}: ${ev.ok ? `de ${ev.antes} a ${ev.nuevo}` : `lo pescaste; tenía ${ev.antes}, sacó ${ev.nuevo}, se queda ${ev.queda}`}.`; }
+  }
+  if(!tit) return;
+  let el = $('#aviso-mana');
+  if(!el){ el = document.createElement('div'); el.id = 'aviso-mana'; document.body.appendChild(el); el.onclick = () => { el.hidden = true; }; }
+  el.className = 'aviso-mana' + (ev.ok ? ' sale' : ' pescado');
+  el.innerHTML = `<b>${esc(tit)}</b><span>${txt}</span><small>tocá para cerrar</small>`;
+  el.hidden = true; void el.offsetWidth; el.hidden = false;
+  clearTimeout(mostrarMana.t); mostrarMana.t = setTimeout(() => { el.hidden = true; }, 7000);
+}
+
 // ---------- 🎲 Quién abre ----------
 const nombreSilla = id => ((D && D.sillas.find(s => s.id === id)) || {}).n || '…';
 const esMia = id => !!(D && D.sillas.some(s => s.id === id && s.tipo === 'pj' && s.uid === yo));
@@ -509,6 +560,8 @@ function conectarPanel(){
   on('#btn-sub', () => jugar('sub', num(($('#in-sub') || {}).value)));
   on('#btn-ret', () => jugar('ret', 0));
   document.querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => jugar('sub', num(b.dataset.sub)); });
+  document.querySelectorAll('[data-espiar]').forEach(b => { b.onclick = () => hacerMana((M, i) => TC.espiar(M, i, b.dataset.espiar)); });
+  on('#btn-retirar-dado', () => hacerMana((M, i) => TC.volverATirar(M, i)));
   on('#btn-mano', otraMano);
   document.querySelectorAll('[data-sorteo]').forEach(b => { b.onclick = () => tirarParaAbrir(b.dataset.sorteo, b); });
   document.querySelectorAll('[data-ppt]').forEach(b => { b.onclick = () => conMesa(M => TC.elegirPPT(M, b.dataset.quien, b.dataset.ppt)).then(avisar); });
@@ -806,6 +859,7 @@ async function confirmarParro(tipo, m){
   const i = D.turno, paso = D.paso, dec = sugParro && sugParro.dec;
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: 'La mesa cambió: mirá de nuevo.'};
+    TC.manaParro(M, i);
     if(dec && dec.tic && dec.tipo === tipo){
       TC.log(M, '💬 ' + dec.tic);
       M.ticN = (M.ticN || 0) + 1;
@@ -835,6 +889,7 @@ function anfitrion(){
 async function juegaParro(ref, paso, i){
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: ''};
+    TC.manaParro(M, i);
     const dec = TC.decidir(M, i);
     if(dec.tic){
       TC.log(M, '💬 ' + dec.tic);

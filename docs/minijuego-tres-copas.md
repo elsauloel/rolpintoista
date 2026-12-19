@@ -137,3 +137,22 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **El gesto, en un globo** (dueño, 2026-12-19): cada gesto de un parroquiano, además de la crónica, sale 5 segundos en un
   globo de diálogo con piquito sobre su tarjeta (encima de «Puso N» y del resto de las tarjetas).
 - **La crónica resalta lo último** (dueño, 2026-12-19): el renglón más nuevo va con fondo verde y una raya al costado.
+
+## 🫣 Las mañas (dueño, 2026-12-19)
+
+Una por mano, en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay mañas).
+Todo es de igual a igual: d20 contra d20, tirados solos por la página, y **el empate lo gana el que se defiende**.
+Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te pescan, se entera toda la mesa** (crónica y globo).
+
+- **👁 Espiar**: el dado de esta copa de un vecino de silla (el más cercano de cada lado que sigue en la mano). Si ganás, lo ves en su
+  tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
+- **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
+  quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
+- **Cartel privado**: cada maña muestra un cartel solo a los que están metidos (y al GM) con las dos tiradas y lo que se vio.
+- **Los parroquianos que se enteran de un dado** (lo espiaron o se lo mostraron) lo usan según su personalidad: el Prudente y el
+  Ventajero lo usan para decidir; la Bocona lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
+  (si va perdiendo, hace como que no vio nada); a la Borracha se le olvida, pero una de cada tres veces se le escapa en voz alta; la Rica
+  aburrida, si la quisieron espiar, se ofende y sube por orgullo en su próxima jugada.
+- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (Ventajero 30 %, Timbero y Borracha
+  12 %, Bocona 10 %, Rica 6 %, Prudente 4 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
+- Lo que sabe cada uno queda en `D.sabe` (como el resto de lo escondido, se podría leer desde la base: es un juego entre amigos).

@@ -329,6 +329,28 @@ function moverMezcla(){
   });
   if(!vivas) mezclaAnim = null;
 }
+// Si no entran (pantalla baja, muchas sillas, zoom del navegador), las tarjetas se achican lo justo para no pisarse entre sí ni pisar el
+// centro de la mesa (dueño, 2026-12-19). Se mide con todo a tamaño real y se busca la escala más grande que deja todo separado.
+function ajustarEscala(){
+  const sala = $('#sala'); if(!sala) return;
+  sala.style.setProperty('--esc', 1);
+  const caja = e => { const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + 16, h: r.height + 30}; };   // + las ✕ y ◀ ▶ que asoman
+  const B = [...sala.querySelectorAll('.asiento')].map(caja);
+  if(!B.length) return;
+  let esc = 1;
+  for(let i = 0; i < B.length; i++) for(let j = i + 1; j < B.length; j++){
+    const a = B[i], b = B[j];
+    esc = Math.min(esc, Math.max(Math.abs(a.x - b.x) / ((a.w + b.w) / 2), Math.abs(a.y - b.y) / ((a.h + b.h) / 2)));
+  }
+  const c = $('#centro');
+  if(c && c.firstElementChild){
+    const r = c.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    B.forEach(a => { esc = Math.min(esc, Math.max((Math.abs(a.x - cx) - r.width / 2) * 2 / a.w, (Math.abs(a.y - cy) - r.height / 2) * 2 / a.h)); });
+  }
+  esc = Math.max(.55, Math.min(1, esc));
+  sala.style.setProperty('--esc', esc.toFixed(3));
+}
+window.addEventListener('resize', () => { clearTimeout(ajustarEscala.t); ajustarEscala.t = setTimeout(ajustarEscala, 150); });
 // Quién soy, en el encabezado (dueño, 2026-12-19: «en ningún lado de la pantalla dice nombre de usuario ni nombre del personaje»).
 function pintarQuienSoy(){
   const el = $('#quien-soy'); if(!el) return;
@@ -336,7 +358,7 @@ function pintarQuienSoy(){
   const usuario = (fbMiembro && fbMiembro.nombre) || '';
   el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(n => `<span class="pj">⭐ ${esc(n)}</span>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
 }
-function pintar(){ pintarQuienSoy(); pintarSala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
+function pintar(){ pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -450,7 +472,7 @@ function asientoHtml(s, i){
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}</div>
-    ${!mio && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
+    ${!mio && !soyGM ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
 // 🦊 El pillómetro en la tarjeta: lo positivo lo ven solo el dueño y el GM (las mañas que salen bien son secretas); lo negativo, todos.
@@ -906,19 +928,23 @@ function pintarGM0(){
   const t = D.turno, st = D.fase === 'apuesta' ? D.sillas[t] : null;
   // 🪑 (dueño, 2026-12-18: «una vez que empezó la partida esta parte del menú ya no se debe ver»; «al terminar una ronda el GM puede elegir si sumar o
   // quitar a alguien»): sentar y mandar a la barra a un parroquiano, solo entre manos (mesa abierta, o la mano ya pagada).
-  const sentarHtml = entreManos ? `<h3>Sentar un parroquiano</h3>
-    <p class="chico">Elegí cómo juega (los jugadores no lo ven):</p>
-    <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
-      <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
+  // Arriba de todo, el nombre y «Sentarlo» (dueño, 2026-12-19); abajo, las personalidades para elegir cómo juega.
+  const filaSentar = entreManos ? `<h3>🪑 Sentar un parroquiano</h3>
     <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
       <button type="button" class="mini" id="btn-nombre-azar" title="Un nombre al azar de la personalidad marcada (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
       <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}"${TC.PERS_DE[x] ? ` label="${esc(TC.PERSONAS[TC.PERS_DE[x]].icono + ' ' + TC.PERSONAS[TC.PERS_DE[x]].nombre)}"` : ''}>`).join('')}</datalist>
-      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> monedas</label>
+      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> DDE</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
-    <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>`
+    <p class="chico">Los jugadores solo ven el nombre: la personalidad (abajo) la sabés vos.</p>` : '';
+  const sentarHtml = entreManos ? `<h3>Su personalidad</h3>
+    <p class="chico">Cómo juega (los jugadores no lo ven). Cada nombre trae una sugerida.</p>
+    <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
+      <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
+`
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
+    ${filaSentar}
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>

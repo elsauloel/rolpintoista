@@ -363,7 +363,7 @@ aside{
   display:flex;align-items:center;justify-content:center;font-size:21px;line-height:1;
   box-shadow:4px 4px 14px rgba(0,0,0,.45)
 }
-#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:hover,#toolkit-taberna:hover,#toolkit-dar:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
+#toolkit-pestana:hover,#toolkit-dados:hover,#toolkit-tokens:hover,#toolkit-tienda:not(:disabled):hover,#toolkit-taberna:not(:disabled):hover,#toolkit-dar:hover,#toolkit-mapas:hover,#toolkit-botin:not(:disabled):hover{background:var(--panel2);color:var(--paper)}
 /* El botón de tokens va arriba de los dados, del mismo tamaño y forma; su menú se despliega al costado. */
 #toolkit-tokens.activo{color:var(--paper);border-color:var(--copper)}
 /* 🎁 Despojos: arriba de 🎭, del mismo tamaño y forma; apagado hasta que haya botín publicado. */
@@ -377,7 +377,16 @@ aside{
 /* 🗺 Mapas: arriba de 🎁, del mismo tamaño y forma; su menú se despliega al costado (mapas guardados + fondo). */
 #toolkit-mapas[hidden],#toolkit-tienda[hidden],#toolkit-taberna[hidden]{display:none}
 /* 🍺 Taberna (2026-12-18): con una mesa de Tres copas abierta, late como el botín. */
-#toolkit-taberna.abierta{color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
+#toolkit-taberna.abierta{position:relative;color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
+#toolkit-taberna:disabled,#toolkit-tienda:disabled{opacity:.35;cursor:not-allowed}
+#toolkit-tienda.abierta{position:relative;color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
+#toolkit-tienda.abierta::after{content:'🏪 TIENDA ABIERTA';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
+  font:700 12px/1 "Space Mono",monospace;letter-spacing:.06em;color:var(--paper);background:rgba(15,12,14,.94);border:1px solid var(--copper);border-radius:8px;padding:7px 10px;
+  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none;animation:flotaMesa 2.4s ease-in-out infinite}
+#toolkit-taberna.abierta::after{content:'🍺 MESA ABIERTA';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
+  font:700 12px/1 "Space Mono",monospace;letter-spacing:.06em;color:var(--paper);background:rgba(15,12,14,.94);border:1px solid var(--copper);border-radius:8px;padding:7px 10px;
+  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none;animation:flotaMesa 2.4s ease-in-out infinite}
+@keyframes flotaMesa{50%{transform:translate(4px,-50%)}}
 #toolkit-mapas.activo{color:var(--paper);border-color:var(--copper)}
 #toolkit-mapas.distinto{color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
 /* mapas-menu y tokens-menu: ancladas de arriba Y de abajo del panel

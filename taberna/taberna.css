@@ -188,3 +188,13 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .aviso-mana.pescado > b{color:#ff8a80}
 @keyframes avisoMana{0%{opacity:0;transform:translate(-50%,-14px) scale(.9)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.aviso-mana{animation:none}}
+/* 🦊 El pillómetro: una lucecita de feria al costado de la tarjeta */
+.asiento .pillo{position:absolute;left:-50px;z-index:4;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:52px;pointer-events:auto}
+.asiento .pillo .foco{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 12%,#ff5a4a 30%,#b3120a 75%);box-shadow:0 0 10px 3px rgba(255,60,40,.75),0 0 22px 8px rgba(255,40,20,.35);animation:feria 1.1s ease-in-out infinite}
+.asiento .pillo b{font-size:13px;color:#ff8a7a;text-shadow:0 1px 2px #000}
+.asiento .pillo small{font-size:10px;line-height:1.1;color:#f0c869;text-align:center;text-shadow:0 1px 2px #000}
+.asiento .pillo.menos .foco{background:radial-gradient(circle at 35% 30%,#bbb 0 10%,#555 40%,#222 80%);box-shadow:none;animation:none}
+.asiento .pillo.menos b{color:#9aa}
+.asiento .pillo.menos small{color:#ff8a80}
+@keyframes feria{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.55;filter:brightness(.7)}}
+@media(prefers-reduced-motion:reduce){.asiento .pillo .foco{animation:none}}

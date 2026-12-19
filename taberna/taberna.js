@@ -295,6 +295,7 @@ async function rodar(valores, caras, espera){
 // 🎲 La mezcla de lugares (dueño, 2026-12-19: «las tarjetas mezclándose, cambiándose de lugar, girando en rodillo»): cada tarjeta sale de
 // su lugar viejo, da casi dos vueltas alrededor de la mesa girando sobre sí misma y frena en el nuevo, cada una a su ritmo.
 const angDe = new Map();
+const RX = 40, RY = 37;   // el óvalo donde se sientan (en % del ancho y del alto de la sala)
 let mezclaVista = null, mezclaAnim = null;
 function mezclaSiToca(){
   const mz = D && D.mezcla;
@@ -322,7 +323,7 @@ function moverMezcla(){
     const e = 1 - Math.pow(1 - t, 3);   // frena al final
     let d = fin - ini; while(d < 0) d += 2 * Math.PI;
     const ang = ini + (d + 2 * Math.PI * (A.vueltas.get(id) || 1)) * e;
-    el.style.left = (50 + 41 * Math.cos(ang)) + '%'; el.style.top = (50 + 41 * Math.sin(ang)) + '%';
+    el.style.left = (50 + RX * Math.cos(ang)) + '%'; el.style.top = (50 + RY * Math.sin(ang)) + '%';
     el.style.transform = t < 1 ? `translate(-50%,-50%) rotateY(${(1 - e) * 1080}deg) scale(${1 - .18 * Math.sin(Math.PI * t)})` : '';
     el.style.zIndex = t < 1 ? 5 : '';
   });
@@ -385,7 +386,7 @@ function pintarSala(){
   for(let p = 0; p < n; p++){
     const i = (p + giro) % n;
     const ang = Math.PI / 2 + p * 2 * Math.PI / n;
-    const x = 50 + 41 * Math.cos(ang), y = 50 + 41 * Math.sin(ang);
+    const x = 50 + RX * Math.cos(ang), y = 50 + RY * Math.sin(ang);
     const s = D.sillas[i];
     const el = document.createElement('div');
     el.style.left = x + '%'; el.style.top = y + '%';
@@ -918,8 +919,8 @@ function pintarGM0(){
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
-    ${sentarHtml}
     ${D.fase !== 'apuesta' && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🎲 Ubicación al azar</button></div>' : ''}
+    ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
       ${st && st.tipo === 'pj' && !anim ? `<button id="btn-apurar" title="Si no contesta: pasa si puede, si no se retira">⏩ Apurar a ${esc(st.n)}</button>` : ''}

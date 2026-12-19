@@ -509,7 +509,8 @@ function pintarPillometro(){
     focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}${TC.tituloPillo(k) ? ' · ' + TC.tituloPillo(k) : ' · Ni fu ni fa'}${k === v ? ' (vos, ahora)' : ''}"></span>`);
   }
   const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
-  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima maña">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐑</div>`;
+  const html = `<div class="pm-caja"><div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima maña">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}</div>
+    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐑</div></div>`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima maña`;
   el.hidden = false;
@@ -580,7 +581,8 @@ function pintarPanel0(){
     h += yoSillas.map(i => { const s = D.sillas[i]; return `<div class="priv">${esc(s.n)}: tenés <b>${s.f}</b> doblones en la mesa${s.fIni && (D.fase === 'apuesta' || D.fase === 'fin') ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button>
       ${(D.fase === 'apuesta' && s.juega) || (D.fase === 'fin' && !D.liquidada) || anim ? '' : `<div class="fila fondo"><input type="number" min="1" value="10" data-fondo-n="${esc(s.id)}" title="Cuántos doblones">
         <button class="mini" data-fondo="${esc(s.id)}" data-signo="1" title="Los trae de la ficha de ${esc(s.n)}">➕ Traer de la ficha</button>
-        <button class="mini" data-fondo="${esc(s.id)}" data-signo="-1" title="Vuelven a quedar solo en la ficha">➖ Guardar en la ficha</button></div>`}</div>`; }).join('');
+        <button class="mini" data-fondo="${esc(s.id)}" data-signo="-1" title="Vuelven a quedar solo en la ficha">➖ Guardar en la ficha</button>
+        <span class="chico en-ficha">${quedaFichaTxt(s)}</span></div>`}</div>`; }).join('');
   }
   // Sentarse
   const libres = misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id));
@@ -907,6 +909,19 @@ async function sentarme(){
   const f = misFichas.find(x => x.id === fichaId);
   avisar(await conMesa(M => TC.sentar(M, TC.silla({tipo: 'pj', uid: yo, fichaId, n: f ? f.nombre : 'Personaje', f: traer}))));
 }
+// Cuántas DDE le quedan en la ficha, además de las que tiene en la mesa (dueño, 2026-12-19: «te tiene que mostrar cuántos dde te quedan ahí»).
+const bolsaJ = new Map(), bolsaJPedida = new Set();
+let bolsaJMano = '';   // se vuelve a mirar cuando se paga una mano o se mueven doblones (la ficha cambió)
+function quedaFichaTxt(s){
+  const clave = `${D.mano}:${D.liquidada ? 1 : 0}`;
+  if(bolsaJMano !== clave){ bolsaJMano = clave; refrescarBolsaJ(); }
+  if(!bolsaJ.has(s.fichaId)){
+    if(!bolsaJPedida.has(s.fichaId)){ bolsaJPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaJ.set(s.fichaId, b); pintarPanel(); }).catch(() => {}); }
+    return 'En la ficha: …';
+  }
+  return `En la ficha te quedan <b>${Math.max(0, bolsaJ.get(s.fichaId) - s.f)}</b> DDE`;
+}
+function refrescarBolsaJ(){ bolsaJ.clear(); bolsaJPedida.clear(); }
 // ➕➖ Entre manos: traer más doblones de la ficha o guardar parte (dueño, 2026-12-19).
 async function cambiarFondo(id, signo){
   const s = D && D.sillas.find(x => x.id === id); if(!s) return;
@@ -920,6 +935,7 @@ async function cambiarFondo(id, signo){
   }
   const r = await conMesa(M => TC.cambiarFondo(M, id, nf));
   avisar(r);
+  if(r && !r.error) refrescarBolsaJ();
   if(r && !r.error) toast(signo > 0 ? `Trajiste ${n}: ahora tenés ${nf} en la mesa.` : `Guardaste ${n} en la ficha: te quedan ${nf} en la mesa.`);
 }
 async function levantarse(id){

@@ -216,3 +216,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   su tarjeta. Los de los parroquianos los tira el GM («🎲 Tirar el d20 de…») o solos con «juegan solos»; el GM puede tirar por un jugador
   que no contesta. Cuando tiraron todos (o se fue el que faltaba), arrancan las apuestas. En el motor: `mesaNueva({aMano: true})`,
   `D.porTirar`, `TC.tirarDado(D, id, v, x)` (x: invita la casa). Las mesas sin `dadosAMano` (y las pruebas) siguen tirando solas.
+- **Pillómetro en dos piezas** (dueño, 2026-12-19, con un dibujo): arriba una cajita con la carita, el número y el nombre; abajo la barra
+  con el 🦊, las siete luces y la 🐑.
+- **«En la ficha te quedan N DDE»** al lado de ➕ Traer / ➖ Guardar: lo que tiene la ficha menos lo que ya está en la mesa (se vuelve a
+  mirar al pagarse cada mano y al mover doblones).

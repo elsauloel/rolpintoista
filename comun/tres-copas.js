@@ -442,7 +442,8 @@ const TresCopas = (() => {
   // ---------- 🫣 Las mañas (dueño, 2026-12-19) ----------
   // Una por mano, en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
   // gana el que se defiende. Si te pescan, se entera toda la mesa; si sale bien, nadie (solo vos y el tabernero).
-  //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado). Si perdés, él ve el tuyo.
+  //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado), d20 contra el d20 del espiado
+  //    (dueño, 2026-12-19; el de un parroquiano lo tira el GM). Si perdés, él ve el tuyo.
   //  - Volver a tirar tu dado de esta copa, contra el tabernero. Si te pesca, lo tirás igual y te quedás con el peor de los dos.
   // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última maña, para los carteles.
   const sabe = (D, q, de, k) => (D.sabe || []).some(x => x.q === q && x.de === de && x.k === k);
@@ -535,13 +536,13 @@ const TresCopas = (() => {
     D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
     return {ok: true};
   }
-  // quien: 'a' (el que hace la maña) | 'b' (el tabernero). `v`: lo que salió en el d20 (sin el bono).
+  // quien: 'a' (el que hace la maña) | 'b' (el que defiende: el espiado al espiar, el tabernero en las otras). `v`: lo que salió en el d20 (sin el bono).
   function tirarMana(D, quien, v, rnd){
     const m = D.maniobra;
     if(!m || m.paso !== 'duelo') return {error: 'No hay una tirada de maña pendiente.'};
     const t = Math.max(1, Math.min(20, Math.round(Number(v) || 1)));
     if(quien === 'a'){ if(m.ta != null) return {error: 'Ya tiraste.'}; m.ta = t + (m.bono || 0); m.da = t; }
-    else{ if(m.tb != null) return {error: 'El tabernero ya tiró.'}; m.tb = t; }
+    else{ if(m.tb != null) return {error: 'Ya tiró.'}; m.tb = t; }
     if(m.ta == null || m.tb == null) return {ok: true};
     return resolverDuelo(D, rnd);
   }

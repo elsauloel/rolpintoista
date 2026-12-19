@@ -146,6 +146,9 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 
 - **👁 Espiar**: el dado de esta copa de un vecino de silla (el más cercano de cada lado que sigue en la mano). Si ganás, lo ves en su
   tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
+  **Es un duelo contra el espiado** (dueño, 2026-12-19): tu d20 contra el suyo (el empate lo gana él). Si es un personaje, le aparece
+  «👀 ¡X quiere espiarte!» con su botón «🎲 Tirar mi d20» (el GM puede tirarlo por él si no está mirando); si es un parroquiano, lo tira
+  el GM (o solo, con «juegan solos»). El espiado se entera del intento, le salga o no. Robar y volver a tirar siguen contra el tabernero.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
 - **🪙 Robar del pozo** (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie
@@ -200,3 +203,10 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Sentar un parroquiano, arriba**: el nombre, las DDE y «Sentarlo» van primero en el panel del tabernero; abajo, la personalidad.
 - **💰 DDE** en las tarjetas (sin la vela): «💰 DDE: 85» o «💰 Te quedan: 25 DDE».
 - **En el mapa**, para los jugadores, el 🍺 y el 🏪 están apagados mientras no haya mesa o tienda abierta; abiertas, quedan en verde y, al pasar el mouse, muestran un cartel al costado («🍺 MESA ABIERTA», «🏪 TIENDA ABIERTA»). El GM los tiene siempre a mano. (Reemplaza lo del 2026-10-22 de poder mirar la tienda cerrada.)
+- **La mesa, igual para todos** (dueño, 2026-12-19): ya no gira para que cada uno se vea abajo; tu tarjeta se reconoce por el verde agua
+  y «⭐ Vos». El lugar libre (el círculo punteado) se ve solo antes de arrancar; arrancada la partida, solo las tarjetas de los que
+  están sentados, y si el GM suma a alguien entre mano y mano, se reacomodan.
+- **«🎲 Arrancar la partida»** en lugar de «Otra mano» antes de la primera mano. **Cerrar la mesa cierra todas** las que hubieran
+  quedado abiertas: si se repartía otra mano mientras el GM confirmaba, la nueva quedaba abierta y la mesa siguiente arrancaba en
+  «Mano 5».
+- **Personalidades en masculino**: el Bocón, el Borracho, el Rico aburrido.

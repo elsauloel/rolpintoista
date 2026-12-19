@@ -156,7 +156,7 @@ function pozoVisto(X){
   if(!X || X.fase !== 'apuesta' || soyGM) return X ? X.pozo : 0;
   return X.pozo + X.sillas.reduce((a, s) => a + (s.tipo === 'pj' && s.uid === yo ? 0 : (s.robo || 0)), 0);
 }
-const totalVisto = (s, mio) => s.total + (mio || soyGM || D.fase !== 'apuesta' ? 0 : (s.robo || 0));
+const totalVisto = (s, mio) => s.total + (mio || soyGM ? 0 : (s.robo || 0));
 function pozoHtml(){
   const ahora = Date.now(), r = rodillo;
   if(!r || ahora >= r.t0 + r.dur) return `${pozoVisto(D)}`;
@@ -368,7 +368,7 @@ function asientoHtml(s, i){
   let puesto = '';
   if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
-  else if(D.fase === 'fin' && s.juega && !anim){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
+  else if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
   else if(D.fase === 'sorteo' && D.sorteo && s.tipo === 'pj'){
     const S = D.sorteo, P = S.ppt;
     if(P && P.quienes.includes(s.id)) puesto = P.elige[s.id] ? '✊✋✌ ya eligió' : '✊✋✌ eligiendo…';
@@ -381,12 +381,13 @@ function asientoHtml(s, i){
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
   const g = globos.get(s.id);
-  // Las monedas de un parroquiano, solo el GM (dueño, 2026-12-19: «que los jugadores no vean cuánto tienen en su total los parroquianos»).
+  // Las monedas de los demás (jugadores y parroquianos), solo el GM (dueño, 2026-12-19: «que los jugadores no puedan ver cuánto oro le
+  // queda al otro», si no se deduce quién robó del pozo).
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
-    ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f - (tv - s.total)}</b></div>`}
+    ${!mio && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
 }
 // ¿Alguna de mis sillas sabe ese dado? (lo espió, o se lo mostraron)

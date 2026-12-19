@@ -94,7 +94,7 @@ const TresCopas = (() => {
     }
     if(D.fase === 'fin' && !D.liquidada) return {error: 'Esperá a que el tabernero pague la mano.'};
     D.sillas.splice(i, 1);
-    log(D, `${s.n} se levanta de la mesa${s.tipo === 'pj' ? ` con ${s.f} doblones` : ''}.`);
+    log(D, `${s.n} se levanta de la mesa.`);   // sin decir con cuánto: nadie ve el oro de los demás
     if(D.fase === 'sorteo' || D.fase === 'apertura') revisarSorteo(D, id);
     return {ok: true};
   }

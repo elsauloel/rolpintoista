@@ -164,3 +164,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Cuánto piensa cada parroquiano cuando juegan solos** (dueño, 2026-12-19, «probémoslo así»): Prudente 4 a 7 s (y 1,5 s más si le
   subieron), Ventajero 2 a 6 s al azar (para no delatarse), Timbero 1 a 2,5 s (y más rápido si viene de racha), Borracha 1 a 8 s, Bocona
   1,5 a 3 s, Rica aburrida 4 a 6 s. A eso se suma hasta 2,5 s del reloj del tabernero. `PIENSA` y `pensar()` en taberna.js.
+- **Nadie ve el oro de los demás** (dueño, 2026-12-19, por el robo del pozo): cada jugador ve solo sus monedas; las de los otros
+  jugadores y las de los parroquianos, solo el GM. Al terminar la mano, el «+N / −N» de cada tarjeta también es solo para su dueño
+  (y el GM), y la crónica ya no dice con cuánto se levanta alguien. El «Puso N» de los demás no cambia con lo robado.

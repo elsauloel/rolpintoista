@@ -199,4 +199,4 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Tarjetas que se achican solas** (dueño, 2026-12-19): si no entran (pantalla baja, seis sillas, zoom del navegador), se achican lo justo para no pisarse entre sí ni pisar el centro (`ajustarEscala`, hasta un 55 %).
 - **Sentar un parroquiano, arriba**: el nombre, las DDE y «Sentarlo» van primero en el panel del tabernero; abajo, la personalidad.
 - **💰 DDE** en las tarjetas (sin la vela): «💰 DDE: 85» o «💰 Te quedan: 25 DDE».
-- **En el mapa**, para los jugadores, el 🍺 y el 🏪 están apagados mientras no haya mesa o tienda abierta; abiertas, laten con un cartel al costado («🍺 MESA ABIERTA», «🏪 TIENDA ABIERTA»). El GM los tiene siempre a mano. (Reemplaza lo del 2026-10-22 de poder mirar la tienda cerrada.)
+- **En el mapa**, para los jugadores, el 🍺 y el 🏪 están apagados mientras no haya mesa o tienda abierta; abiertas, quedan en verde y, al pasar el mouse, muestran un cartel al costado («🍺 MESA ABIERTA», «🏪 TIENDA ABIERTA»). El GM los tiene siempre a mano. (Reemplaza lo del 2026-10-22 de poder mirar la tienda cerrada.)

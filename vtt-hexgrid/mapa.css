@@ -376,16 +376,20 @@ aside{
 @keyframes latidoBotin{50%{box-shadow:0 0 0 4px rgba(184,115,51,.35)}}
 /* 🗺 Mapas: arriba de 🎁, del mismo tamaño y forma; su menú se despliega al costado (mapas guardados + fondo). */
 #toolkit-mapas[hidden],#toolkit-tienda[hidden],#toolkit-taberna[hidden]{display:none}
-/* 🍺 Taberna (2026-12-18): con una mesa de Tres copas abierta, late como el botín. */
-#toolkit-taberna.abierta{position:relative;color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
+/* 🍺 Taberna y 🏪 tienda: abiertas, el botón queda verde; el cartel sale al pasar el mouse. */
+#toolkit-taberna.abierta{position:relative;color:var(--paper);background:linear-gradient(#2f7a4a,#1d5432);border-color:#6fd39a;box-shadow:0 0 12px rgba(111,211,154,.45),4px 4px 14px rgba(0,0,0,.45)}
+#toolkit-taberna.abierta:hover{background:linear-gradient(#3a8f58,#246a3e)}
 #toolkit-taberna:disabled,#toolkit-tienda:disabled{opacity:.35;cursor:not-allowed}
-#toolkit-tienda.abierta{position:relative;color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}
+#toolkit-tienda.abierta{position:relative;color:var(--paper);background:linear-gradient(#2f7a4a,#1d5432);border-color:#6fd39a;box-shadow:0 0 12px rgba(111,211,154,.45),4px 4px 14px rgba(0,0,0,.45)}
+#toolkit-tienda.abierta:hover{background:linear-gradient(#3a8f58,#246a3e)}
+#toolkit-tienda.abierta:not(:hover)::after{display:none}
 #toolkit-tienda.abierta::after{content:'🏪 TIENDA ABIERTA';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
   font:700 12px/1 "Space Mono",monospace;letter-spacing:.06em;color:var(--paper);background:rgba(15,12,14,.94);border:1px solid var(--copper);border-radius:8px;padding:7px 10px;
-  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none;animation:flotaMesa 2.4s ease-in-out infinite}
+  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none}
+#toolkit-taberna.abierta:not(:hover)::after{display:none}
 #toolkit-taberna.abierta::after{content:'🍺 MESA ABIERTA';position:absolute;left:calc(100% + 10px);top:50%;transform:translateY(-50%);white-space:nowrap;
   font:700 12px/1 "Space Mono",monospace;letter-spacing:.06em;color:var(--paper);background:rgba(15,12,14,.94);border:1px solid var(--copper);border-radius:8px;padding:7px 10px;
-  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none;animation:flotaMesa 2.4s ease-in-out infinite}
+  box-shadow:4px 4px 14px rgba(0,0,0,.45);pointer-events:none}
 @keyframes flotaMesa{50%{transform:translate(4px,-50%)}}
 #toolkit-mapas.activo{color:var(--paper);border-color:var(--copper)}
 #toolkit-mapas.distinto{color:var(--paper);border-color:var(--copper);animation:latidoBotin 1.6s ease-in-out infinite}

@@ -21,7 +21,12 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 .copa-txt b{color:var(--ivory)}
 
 .asiento{position:absolute;transform:translate(-50%,-50%);width:156px;background:rgba(25,16,10,.88);border:1px solid #5b4127;border-radius:14px;padding:8px 8px 10px;text-align:center;transition:box-shadow .3s}
-.asiento.mio{border-color:#8a6a3a}
+.asiento.mio{border:2px solid #4fb3a0;background:linear-gradient(180deg,rgba(30,70,62,.95),rgba(20,40,34,.95));box-shadow:0 0 0 3px rgba(79,179,160,.25),0 0 22px rgba(79,179,160,.3)}
+.asiento.mio .quien{color:#8fe0cf;font-weight:700}
+.quien-soy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.quien-soy span{background:rgba(25,16,10,.8);border:1px solid #5b4127;border-radius:999px;padding:4px 12px;font-size:15px;color:var(--ivory)}
+.quien-soy span.pj{border-color:#4fb3a0;color:#8fe0cf}
+.quien-soy span.chico{color:var(--muted);font-size:13px}
 .asiento.turno{animation:en-vilo 2.6s ease-in-out infinite;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
 .asiento.fuera{opacity:.55}
 .asiento.espera{opacity:.7;border-style:dashed}
@@ -120,7 +125,9 @@ label{display:block;margin-top:8px}
 @keyframes en-vilo{0%,100%{transform:translate(-50%,-50%) rotate(0) scale(1)}25%{transform:translate(-50%,calc(-50% - 3px)) rotate(-1.2deg) scale(1.03)}50%{transform:translate(-50%,-50%) rotate(0) scale(1.01)}75%{transform:translate(-50%,calc(-50% - 3px)) rotate(1.2deg) scale(1.03)}}
 .turno-parro{border:1px solid var(--brass);border-radius:10px;padding:8px 12px;margin:8px 0;background:rgba(220,171,79,.1)}
 .turno-parro h3{margin:0 0 4px}
-.op-auto{display:block;font-size:14px;margin:4px 0 8px}
+.op-auto{display:block;width:100%;text-align:left;font-size:15px;margin:6px 0 10px;padding:9px 12px;border-radius:10px;border:2px solid #8a6a3a;background:#2a1d12;color:#f3e3c2;cursor:pointer}
+.op-auto.prendido{border-color:#d9a63a;background:#3a2a10}
+.op-auto u{color:#e8c070;font-size:13px}
 
 .gesto-ico{position:absolute;right:-14px;top:-16px;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:gesto-ico 1.8s ease forwards}
 @keyframes gesto-ico{0%{opacity:0;transform:scale(.3) rotate(-20deg)}15%{opacity:1;transform:scale(1.25) rotate(8deg)}30%{transform:scale(1) rotate(-6deg)}45%{transform:scale(1.1) rotate(4deg)}80%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:translateY(-14px) scale(.9)}}
@@ -185,7 +192,7 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .aviso-mana span b{font-size:22px;color:#7fd1ff;font-family:inherit}
 .aviso-mana small{color:var(--muted);font-size:12px}
 .aviso-mana.pescado{border-color:#d9534f}
-.aviso-mana.pescado > b{color:#ff8a80}
+.aviso-mana.pescado .veredicto > b{color:#ff8a80}
 @keyframes avisoMana{0%{opacity:0;transform:translate(-50%,-14px) scale(.9)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.aviso-mana{animation:none}}
 /* 🦊 El pillómetro: siete focos de feria al costado de la pantalla */
@@ -211,3 +218,20 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .asiento .ctl-quitar{position:absolute;top:-11px;right:-11px;border-color:#d9534f;color:#ff8a80;font-weight:700}
 .asiento .ctl-quitar:hover{background:#6a1f1c}
 .asiento .ctl-mover{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+/* 🫣 La maña paso a paso: las dos tiradas a la vista y el veredicto con suspenso */
+.duelo{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.duelo-lado{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dado-duelo{width:54px;height:54px;border-radius:12px;background:#f1e7d0;color:#2a1a0e;display:flex;align-items:center;justify-content:center;font:700 26px/1 Grenze,serif;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.duelo-vs{font-style:italic;color:var(--muted)}
+.dado-duelo.gira{animation:giraDado .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes giraDado{0%{transform:rotate(-540deg) scale(.4);opacity:0}70%{transform:rotate(15deg) scale(1.12);opacity:1}100%{transform:rotate(0) scale(1)}}
+.aviso-mana.con-duelo .veredicto{opacity:0;animation:veredicto .5s ease 1.2s forwards}
+.aviso-mana .veredicto{display:flex;flex-direction:column;gap:6px}
+@keyframes veredicto{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.dado-duelo.gira,.aviso-mana.con-duelo .veredicto{animation:none;opacity:1}}
+.aviso-mana .dado-duelo{color:#2a1a0e;font:700 26px/1 Grenze,serif}
+#pillometro .pm-cara{font-size:22px;line-height:1}
+.slot .ojo.rojo{filter:drop-shadow(0 0 4px #ff2a1a) sepia(1) saturate(8) hue-rotate(-30deg);animation:ojoRojo 1.6s ease-in-out infinite}
+.slot.visto-por .dado{box-shadow:0 0 0 2px #ff4a3a,0 0 12px #ff4a3a}
+@keyframes ojoRojo{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.slot .ojo.rojo{animation:none}}

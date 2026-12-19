@@ -292,7 +292,14 @@ async function rodar(valores, caras, espera){
 }
 
 // ---------- Dibujo ----------
-function pintar(){ pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
+// Quién soy, en el encabezado (dueño, 2026-12-19: «en ningún lado de la pantalla dice nombre de usuario ni nombre del personaje»).
+function pintarQuienSoy(){
+  const el = $('#quien-soy'); if(!el) return;
+  const mias = D ? D.sillas.filter(s => s.tipo === 'pj' && s.uid === yo).map(s => s.n) : [];
+  const usuario = (fbMiembro && fbMiembro.nombre) || '';
+  el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(n => `<span class="pj">⭐ ${esc(n)}</span>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
+}
+function pintar(){ pintarQuienSoy(); pintarSala(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -374,7 +381,10 @@ function asientoHtml(s, i){
     if(!ve) return `<div class="slot"><div class="cubilete"></div></div>`;
     const extra = s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
     const tapado = k < 2 && !revela;
-    return `<div class="slot${tapado ? ' alzado espiado' : ''}${sabido ? ' sabido' : ''}"${sabido ? ' title="Lo viste con una maña: los demás no lo saben"' : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
+    // 👁 rojo (dueño, 2026-12-19): mi dado que alguien vio (me pescaron espiando y se lo mostré). Lo ve el dueño del dado y el GM.
+    const vistoPor = mio || soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
+    const tituloSlot = sabido ? 'Lo viste con una maña: los demás no lo saben' : vistoPor.length ? `Visto por ${vistoPor.join(', ')}` : '';
+    return `<div class="slot${tapado ? ' alzado espiado' : ''}${sabido ? ' sabido' : ''}${vistoPor.length ? ' visto-por' : ''}"${tituloSlot ? ` title="${esc(tituloSlot)}"` : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}${vistoPor.length ? '<span class="ojo rojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
   let puesto = '';
   if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
@@ -397,7 +407,7 @@ function asientoHtml(s, i){
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
+  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}</div>
     ${!mio && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
@@ -431,7 +441,8 @@ function pintarPillometro(){
     const prendido = k === 0 || (v > 0 && k > 0 && k <= v) || (v < 0 && k < 0 && k >= v);
     focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}"></span>`);
   }
-  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐸</div>`;
+  const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
+  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-cara">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐑</div>`;
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima maña`;
   el.hidden = false;
@@ -460,7 +471,8 @@ function pintarPanel0(){
   // Mi turno
   const t = D.fase === 'apuesta' && !anim ? D.turno : -1;
   const miTurno = t >= 0 && D.sillas[t] && D.sillas[t].tipo === 'pj' && D.sillas[t].uid === yo;
-  if(miTurno){
+  if(miTurno && D.maniobra) h += maniobraHtml();
+  else if(miTurno){
     const s = D.sillas[t], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t);
     const igu = Math.min(dif, ef);
     h += `<h2>Te toca, ${esc(s.n)}</h2>
@@ -528,6 +540,64 @@ async function hacerMana(fn){
   });
   avisar(r);
 }
+// ---- La maña paso a paso (dueño, 2026-12-19: «cada paso tiene que tener su momento para generar clima») ----
+const NOMBRE_MANA = m => m.tipo === 'espiar' ? `espiar el ${TC.DADO[m.k]} de ${nombreSilla(m.b)}` : m.tipo === 'robar' ? `robar ${m.cuanto} del pozo` : `volver a tirar el ${TC.DADO[m.kQuiso != null ? m.kQuiso : m.k]}`;
+function maniobraHtml(){
+  const m = D.maniobra, dado = TC.DADO[m.k];
+  if(m.paso === 'duelo'){
+    const bono = m.bono ? ` (${m.bono > 0 ? '+' : ''}${m.bono})` : '';
+    return `<h2>🫣 Vas a ${esc(NOMBRE_MANA(m))}</h2>
+      <p>Es tu d20${bono} contra el del tabernero. Si empatan, gana él.</p>
+      <div class="duelo"><div class="duelo-lado"><span>Vos</span><b class="dado-duelo">${m.ta != null ? m.ta : '?'}</b></div><div class="duelo-vs">contra</div>
+        <div class="duelo-lado"><span>🍺 Tabernero</span><b class="dado-duelo">${m.tb != null ? '✔' : '?'}</b></div></div>
+      ${m.ta == null ? '<div class="botones"><button class="prin" id="btn-mana-d20">🎲 Tirar mi d20</button></div>' : '<p class="chico">Esperando que el tabernero tire…</p>'}`;
+  }
+  return `<h2>${m.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'}</h2>
+    <p>${m.ok ? `Volvé a tirar tu ${dado}: te quedás con lo que salga.` : `De castigo tirás de nuevo tu ${dado} (tu dado más grande), y te quedás con el peor de los dos.`}</p>
+    <div class="botones"><button class="prin" id="btn-mana-retiro">🎲 Tirar el ${dado} de nuevo</button></div>`;
+}
+let tirandoMana = false;
+// quien 'a': el que hace la maña (o el GM por un parroquiano); 'b': el tabernero.
+async function tirarD20Mana(quien, solo){
+  if(tirandoMana || !D || !D.maniobra) return;
+  const m = D.maniobra, n = m.n;
+  if(quien === 'a' ? m.ta != null : m.tb != null) return;
+  tirandoMana = true;
+  const v = 1 + Math.floor(Math.random() * 20);
+  if(!solo || !sinMovimiento()) await rodar([v], 20, 1100);
+  const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.tirarMana(M, quien, v) : {error: 'La maña ya terminó.'});
+  tirandoMana = false;
+  if(r && !r.error) cartel(`🎲 ${quien === 'b' ? 'El tabernero saca' : 'Sacaste'} ${v}`);
+  if(!solo) avisar(r);
+}
+async function retirarDado(solo){
+  if(tirandoMana || !D || !D.maniobra || D.maniobra.paso !== 'retiro') return;
+  const m = D.maniobra, n = m.n, c = TC.CARAS[m.k];
+  tirandoMana = true;
+  const v = 1 + Math.floor(Math.random() * c), x = v === c ? 1 + Math.floor(Math.random() * c) : 0;
+  await rodar([v], c, 1100);
+  const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.retirarMana(M, v, x) : {error: 'La maña ya terminó.'});
+  tirandoMana = false;
+  if(!solo) avisar(r);
+}
+// En la pantalla del GM: la tirada del tabernero (siempre a mano) y, si un parroquiano no juega solo, las suyas.
+function maniobraGMHtml(){
+  const m = D && D.maniobra;
+  if(!m) return '';
+  const a = D.sillas.find(x => x.id === m.a);
+  if(!a) return '';
+  const parro = a.tipo === 'parro';
+  let h = `<div class="turno-parro maniobra-gm"><h3>🫣 ${esc(a.n)} quiere ${esc(NOMBRE_MANA(m))}</h3>`;
+  if(m.paso === 'duelo'){
+    h += `<p class="chico">Su d20: <b>${m.ta != null ? m.ta : '…'}</b>${m.bono ? ` (pillo ${m.bono > 0 ? '+' : ''}${m.bono})` : ''} · Tabernero: <b>${m.tb != null ? m.tb : '…'}</b> (si empatan, gana el tabernero)</p><div class="botones">`;
+    if(m.tb == null) h += '<button class="prin" id="gm-mana-tab">🎲 Tirar el d20 del tabernero</button>';
+    if(parro && m.ta == null && !parroAuto) h += `<button id="gm-mana-parro">🎲 Tirar el d20 de ${esc(a.n)}</button>`;
+    h += '</div>';
+  } else if(parro && !parroAuto) h += `<p class="chico">${m.ok ? 'Le salió' : 'Lo pescaste'}.</p><div class="botones"><button class="prin" id="gm-mana-retiro">🎲 Volver a tirar su ${TC.DADO[m.k]}</button></div>`;
+  else h += `<p class="chico">${m.ok ? 'Le salió: ahora vuelve a tirar su dado.' : 'Lo pescaste: tira de nuevo y se queda con el peor.'}</p>`;
+  return h + '</div>';
+}
+
 // El cartel de una maña: lo ven los que están metidos (y el GM, que es el tabernero).
 let manaVista = 0;
 function mostrarMana(ev){
@@ -535,20 +605,25 @@ function mostrarMana(ev){
   if(!a) return;
   const soyA = esMia(ev.a), soyB = ev.b && esMia(ev.b), dado = TC.DADO[ev.k];
   const dl = s => s ? (s.d[ev.k] || 0) + ((s.x && s.x[ev.k]) || 0) : '?';
-  let tit = '', txt = '';
+  // Las dos tiradas, a la vista, y el veredicto con un poco de suspenso (dueño: «cada paso tiene que tener su momento»).
+  const duelo = (yo, otro) => `<div class="duelo aviso"><div class="duelo-lado"><span>${esc(yo)}</span><b class="dado-duelo gira">${ev.ta}</b></div><div class="duelo-vs">contra</div><div class="duelo-lado"><span>${esc(otro)}</span><b class="dado-duelo gira">${ev.tb}</b></div></div>`;
+  let tit = '', txt = '', sub = '';
   if(ev.tipo === 'espiar'){
-    if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó ${b.n}!`;
-      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Tu ${ev.ta} contra su ${ev.tb}: ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
-    else if(soyB && !ev.ok){ tit = `👀 ¡${a.n} quiso espiarte!`; txt = `Su ${ev.ta} contra tu ${ev.tb}: lo pescaste. Su ${dado} es un <b>${dl(a)}</b>.`; }
-    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; txt = `${ev.ta} contra ${ev.tb}${ev.ok ? ': lo vio y nadie se enteró.' : ': lo pescaron.'}`; }
+    if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó ${b.n}!`; sub = duelo('Vos', '🍺 Tabernero');
+      txt = ev.ok ? `Su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
+    else if(soyB && !ev.ok){ tit = `👀 ¡${a.n} quiso espiarte!`; txt = `Lo pescaron. Su ${dado} es un <b>${dl(a)}</b>.`; }
+    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? 'Lo vio y nadie se enteró.' : 'Lo pescaste.'; }
   } else if(ev.tipo === 'robar'){
-    if(soyA){ tit = ev.ok ? '🪙 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!';
-      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: te llevás <b>${ev.cuanto}</b> del pozo. Nadie lo nota hasta contarlo al final.` : `Tu ${ev.ta} contra su ${ev.tb}: en vez de sacar, ponés <b>${ev.cuanto}</b> en el pozo.`; }
-    else if(soyGM){ tit = `🪙 ${a.n} ${ev.ok ? 'robó' : 'quiso robar'} ${ev.cuanto} del pozo`; txt = `${ev.ta} contra ${ev.tb}${ev.ok ? ': nadie lo vio.' : ': lo pescaste y pone la multa.'}`; }
-  } else {
-    if(soyA){ tit = ev.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!';
-      txt = ev.ok ? `Tu ${ev.ta} contra su ${ev.tb}: tu ${dado} pasa de ${ev.antes} a <b>${ev.nuevo}</b>.` : `Tu ${ev.ta} contra su ${ev.tb}: tiraste de nuevo (${ev.antes} y ${ev.nuevo}) y te quedás con el peor: <b>${ev.queda}</b>.`; }
-    else if(soyGM){ tit = `🎲 ${a.n} ${ev.ok ? 'volvió a tirar' : 'quiso volver a tirar'} su ${dado}`; txt = `${ev.ta} contra ${ev.tb}: ${ev.ok ? `de ${ev.antes} a ${ev.nuevo}` : `lo pescaste; tenía ${ev.antes}, sacó ${ev.nuevo}, se queda ${ev.queda}`}.`; }
+    if(soyA){ tit = ev.ok ? '🪙 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'; sub = duelo('Vos', '🍺 Tabernero');
+      txt = ev.ok ? `Te llevás <b>${ev.cuanto}</b> del pozo. Nadie lo nota hasta contarlo al final.` : `En vez de sacar, ponés <b>${ev.cuanto}</b> en el pozo.`; }
+    else if(soyGM){ tit = `🪙 ${a.n} ${ev.ok ? 'robó' : 'quiso robar'} ${ev.cuanto} del pozo`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? 'Nadie lo vio.' : 'Lo pescaste y pone la multa.'; }
+  } else if(ev.tipo === 'duelo'){   // volver a tirar: primero el duelo…
+    if(soyA){ tit = ev.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'; sub = duelo('Vos', '🍺 Tabernero');
+      txt = ev.ok ? `Volvé a tirar tu ${dado}.` : `De castigo tirás de nuevo tu ${dado}, tu dado más grande, y te quedás con el peor.`; }
+    else if(soyGM){ tit = `🎲 ${a.n} ${ev.ok ? 'vuelve a tirar' : 'quiso volver a tirar'} su ${TC.DADO[ev.kQuiso != null ? ev.kQuiso : ev.k]}`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? 'Nadie lo vio.' : `Lo pescaste: de castigo vuelve a tirar su ${dado} y se queda con el peor.`; }
+  } else {                          // …después, el dado de nuevo
+    if(soyA){ tit = `🎲 Tu ${dado}`; txt = ev.ok ? `Pasa de ${ev.antes} a <b>${ev.nuevo}</b>.` : `Salieron ${ev.antes} y ${ev.nuevo}: te quedás con <b>${ev.queda}</b>.`; }
+    else if(soyGM){ tit = `🎲 El ${dado} de ${a.n}`; txt = ev.ok ? `De ${ev.antes} a ${ev.nuevo}.` : `Tenía ${ev.antes}, sacó ${ev.nuevo}: se queda ${ev.queda}.`; }
   }
   // 🦊 El pillómetro, sin explicar de más (dueño, 2026-12-19): lo que pasa al perder, se aprende jugando.
   const pts = v => `${Math.abs(v)} punto${Math.abs(v) === 1 ? '' : 's'} de pillo`;
@@ -557,14 +632,14 @@ function mostrarMana(ev){
     else if(ev.ok) txt += `<br>🟢 Tenés ${pts(ev.pillo)}: <b>+${ev.pillo}</b> a tu próxima maña.`;
   }
   else if(soyGM && ev.pasado) txt += `<br>🦊 Se pasó de pillo: de +${ev.antes} a ${ev.pillo}${ev.multa ? `, deja ${ev.multa}` : ''}.`;
-  else if(ev.pasado && !soyA){ cartel(`🦊 ¡${a.n} se pasó de pillo!`); }
+  else if(ev.pasado && !soyA) setTimeout(() => cartel(`🦊 ¡${a.n} se pasó de pillo!`), sinMovimiento() ? 0 : 1400);
   if(!tit) return;
   let el = $('#aviso-mana');
   if(!el){ el = document.createElement('div'); el.id = 'aviso-mana'; document.body.appendChild(el); el.onclick = () => { el.hidden = true; }; }
-  el.className = 'aviso-mana' + (ev.ok ? ' sale' : ' pescado');
-  el.innerHTML = `<b>${esc(tit)}</b><span>${txt}</span><small>tocá para cerrar</small>`;
+  el.className = 'aviso-mana' + (ev.ok ? ' sale' : ' pescado') + (sub ? ' con-duelo' : '');
+  el.innerHTML = `${sub}<div class="veredicto"><b>${esc(tit)}</b><span>${txt}</span></div><small>tocá para cerrar</small>`;
   el.hidden = true; void el.offsetWidth; el.hidden = false;
-  clearTimeout(mostrarMana.t); mostrarMana.t = setTimeout(() => { el.hidden = true; }, 7000);
+  clearTimeout(mostrarMana.t); mostrarMana.t = setTimeout(() => { el.hidden = true; }, sub ? 8500 : 6000);
 }
 
 // ---------- 🎲 Quién abre ----------
@@ -626,9 +701,11 @@ function conectarPanel(){
   on('#btn-sub', () => jugar('sub', num(($('#in-sub') || {}).value)));
   on('#btn-ret', () => jugar('ret', 0));
   document.querySelectorAll('[data-sub]').forEach(b => { b.onclick = () => jugar('sub', num(b.dataset.sub)); });
-  document.querySelectorAll('[data-espiar]').forEach(b => { b.onclick = () => hacerMana((M, i) => TC.espiar(M, i, b.dataset.espiar)); });
-  on('#btn-retirar-dado', () => hacerMana((M, i) => TC.volverATirar(M, i)));
-  on('#btn-robar', () => hacerMana((M, i) => TC.robar(M, i, num(($('#in-robar') || {}).value))));
+  document.querySelectorAll('[data-espiar]').forEach(b => { b.onclick = () => hacerMana((M, i) => TC.iniciarMana(M, i, 'espiar', {b: b.dataset.espiar})); });
+  on('#btn-retirar-dado', () => hacerMana((M, i) => TC.iniciarMana(M, i, 'tirar')));
+  on('#btn-robar', () => hacerMana((M, i) => TC.iniciarMana(M, i, 'robar', {cuanto: num(($('#in-robar') || {}).value)})));
+  on('#btn-mana-d20', () => tirarD20Mana('a'));
+  on('#btn-mana-retiro', () => retirarDado());
   on('#btn-mano', otraMano);
   document.querySelectorAll('[data-sorteo]').forEach(b => { b.onclick = () => tirarParaAbrir(b.dataset.sorteo, b); });
   document.querySelectorAll('[data-ppt]').forEach(b => { b.onclick = () => conMesa(M => TC.elegirPPT(M, b.dataset.quien, b.dataset.ppt)).then(avisar); });
@@ -781,8 +858,9 @@ function pintarGM0(){
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
-    ${turnoParroHtml()}
-    <label class="op-auto"><input type="checkbox" id="gm-parro-auto" ${parroAuto ? 'checked' : ''}> ⚡ Que los parroquianos jueguen solos (con la jugada sugerida, sin preguntarme)</label>
+    ${maniobraGMHtml()}
+    ${D.maniobra ? '' : turnoParroHtml()}
+    <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
     ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
@@ -820,7 +898,7 @@ function pintarGM0(){
     };
   }
   p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
-  $('#gm-parro-auto').onchange = e => { parroAuto = e.target.checked; try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
+  $('#gm-parro-auto').onclick = () => { parroAuto = !parroAuto; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
   const okp = $('#gm-par-ok');
   if(okp){
     const tipoSel = $('#gm-par-tipo'), mIn = $('#gm-par-m');
@@ -828,10 +906,14 @@ function pintarGM0(){
     tipoSel.addEventListener('change', ver); ver();
     okp.onclick = () => confirmarParro(tipoSel.value, num(mIn.value));
   }
+  if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
+  if($('#gm-mana-parro')) $('#gm-mana-parro').onclick = () => tirarD20Mana('a');
+  if($('#gm-mana-retiro')) $('#gm-mana-retiro').onclick = () => retirarDado();
   const ap = $('#btn-apurar');
   if(ap) ap.onclick = () => { const paso = D.paso; conMesa(M => {
     if(M.paso !== paso) return {error: 'Ya jugó.'};
     const i = M.turno, s = M.sillas[i];
+    M.maniobra = null;   // si estaba en medio de una maña, se le pasa
     TC.log(M, `El tabernero apura a ${s.n}.`);
     return TC.accion(M, i, M.apuesta - s.puesto > 0 ? 'ret' : 'igu', 0);
   }).then(avisar); };
@@ -924,7 +1006,6 @@ async function confirmarParro(tipo, m){
   const i = D.turno, paso = D.paso, dec = sugParro && sugParro.dec;
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: 'La mesa cambió: mirá de nuevo.'};
-    TC.manaParro(M, i);
     if(dec && dec.tic && dec.tipo === tipo){
       TC.log(M, '💬 ' + dec.tic);
       M.ticN = (M.ticN || 0) + 1;
@@ -950,9 +1031,18 @@ function anfitrion(){
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
   if(D.fase === 'apuesta' && !anim){
     const s = D.sillas[D.turno];
-    if(parroAuto && s && s.tipo === 'parro' && parroPaso !== D.paso){
+    const m = D.maniobra, clave = `${D.paso}:${D.maniobraN || 0}:${m ? m.paso + (m.ta != null ? 'a' : '') : ''}`;
+    if(m){
+      // La maña de un parroquiano que juega solo: su d20 y su volver a tirar, solos (con su tiempo). El d20 del tabernero, siempre a mano.
+      const a = D.sillas.find(x => x.id === m.a);
+      if(parroAuto && a && a.tipo === 'parro' && parroPaso !== clave && ((m.paso === 'duelo' && m.ta == null) || m.paso === 'retiro')){
+        parroPaso = clave;
+        setTimeout(() => m.paso === 'retiro' ? retirarDado(true) : tirarD20Mana('a', true), 1800);
+      }
+    }
+    else if(parroAuto && s && s.tipo === 'parro' && parroPaso !== clave){
       const paso = D.paso, i = D.turno, ref = mesaDoc.ref;
-      parroPaso = paso;
+      parroPaso = clave;
       // Aunque jueguen solos, se toman su tiempo (dueño, 2026-12-18): cada personalidad piensa a su ritmo.
       setTimeout(() => juegaParro(ref, paso, i), pensar(s) * 1000);
     }
@@ -960,8 +1050,8 @@ function anfitrion(){
 }
 async function juegaParro(ref, paso, i){
   const r = await conMesa(M => {
-    if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: ''};
-    TC.manaParro(M, i);
+    if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta' || M.maniobra) return {error: ''};
+    if(TC.manaParro(M, i)) return {ok: true, mana: true};   // primero la maña (paso a paso); después vuelve a pensar su jugada
     const dec = TC.decidir(M, i);
     if(dec.tic){
       TC.log(M, '💬 ' + dec.tic);

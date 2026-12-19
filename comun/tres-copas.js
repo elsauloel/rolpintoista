@@ -84,6 +84,7 @@ const TresCopas = (() => {
     const i = D.sillas.findIndex(s => s.id === id);
     if(i < 0) return {error: 'No está sentado.'};
     const s = D.sillas[i];
+    if(D.maniobra && D.maniobra.a === id) D.maniobra = null;   // se fue en medio de su maña: queda sin hacer
     if(D.fase === 'apuesta' && s.juega){
       s.sale = true;
       if(!s.fuera){
@@ -135,7 +136,7 @@ const TresCopas = (() => {
     if(D.mano > 0 && D.sillas.length) D.dealer = (D.dealer + 1) % D.sillas.length;
     if(antes !== D.sillas.length) D.dealer = 0;
     if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
-    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = [];
+    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = []; D.maniobra = null;
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= D.ante);
     D.tope = Math.min(...pjs.map(s => s.f));
     D.sillas.forEach(s => {
@@ -198,6 +199,7 @@ const TresCopas = (() => {
   function accion(D, i, tipo, m, rnd){
     if(D.fase !== 'apuesta') return {error: 'No hay una mano en juego.'};
     if(D.turno !== i) return {error: 'No es tu turno.'};
+    if(D.maniobra) return {error: 'Primero terminá la maña.'};
     const s = D.sillas[i], dif = D.apuesta - s.puesto, ef = efectivo(D, i);
     if(tipo === 'ret'){ s.fuera = true; log(D, fr('ret', s.n, '', rnd)); }
     else{
@@ -315,7 +317,7 @@ const TresCopas = (() => {
     }
     S.quienes = S.quienes.filter(sentado);
     if(!S.quienes.length){ const r = iniciarSorteo(D); return r.error ? (D.fase = 'espera', r) : r; }
-    if(S.quienes.length === 1) return ganaSorteo(D, S.quienes[0]);
+    if(S.quienes.length === 1){ log(D, `${nombreDe(D, S.quienes[0])} es el único que puede abrir: no hace falta tirar.`); return ganaSorteo(D, S.quienes[0]); }
     if(S.ppt){
       S.ppt.quienes = S.ppt.quienes.filter(sentado);
       if(S.ppt.quienes.length === 1) return ganaSorteo(D, S.ppt.quienes[0]);
@@ -454,7 +456,8 @@ const TresCopas = (() => {
     D.ticN = (D.ticN || 0) + 1;
     D.tics = [...(D.tics || []), {n: D.ticN, id, txt}].slice(-4);
   }
-  function evento(D, ev){ D.manaN = (D.manaN || 0) + 1; D.manaEv = {n: D.manaN, ...ev}; }
+  // Sin campos `undefined`: Firestore no los guarda y la transacción entera falla.
+  function evento(D, ev){ D.manaN = (D.manaN || 0) + 1; D.manaEv = {n: D.manaN}; for(const k in ev) if(ev[k] !== undefined) D.manaEv[k] = ev[k]; }
   const valor = (s, k) => s.d[k] + (s.x[k] || 0);
   // Un parroquiano se entera de un dado (lo espió, o se lo mostraron): lo usa según su personalidad.
   function enterarse(D, iq, ide, k, rnd){
@@ -488,77 +491,140 @@ const TresCopas = (() => {
     tic(D, s.id, `🦊 ¡${s.n} se pasó de pillo!`);
     return {pillo: s.pillo, pasado: true, multa, antes};
   }
-  function espiar(D, i, idObj, rnd){
+  // ---- Paso a paso (dueño, 2026-12-19: «la tirada contra el tabernero tiene que lanzarse a mano y verse… cada paso tiene que tener su
+  // momento»): `iniciarMana` deja la maña en `D.maniobra` (paso 'duelo'); el que la hace tira su d20 (`tirarMana(D, 'a', v)`) y el
+  // tabernero el suyo (`tirarMana(D, 'b', v)`: también defiende al espiado, así el espiado no se entera si sale bien). Con las dos tiradas se
+  // resuelve. En «volver a tirar» queda el paso 'retiro': el que la hizo vuelve a tirar su dado a mano (`retirarMana`). Mientras hay una
+  // maniobra, no se apuesta. Las versiones de un solo golpe (`espiar`, `volverATirar`, `robar`, con `rnd`) quedan para las pruebas.
+  function validarMana(D, i, tipo, o){
     const p = puedeMana(D, i);
     if(p.error) return p;
-    const j = D.sillas.findIndex(x => x.id === idObj);
-    if(j < 0 || !p.vecinos.includes(idObj)) return {error: 'Solo se espía a un vecino de silla que siga en la mano.'};
-    const s = D.sillas[i], o = D.sillas[j], k = D.copa, a = tir(20, rnd) + bono(s), b = tir(20, rnd), ok = a > b;
+    if(D.maniobra) return {error: 'Hay una maña en curso.'};
+    if(tipo === 'espiar'){
+      const j = D.sillas.findIndex(x => x.id === o.b);
+      if(j < 0 || !p.vecinos.includes(o.b)) return {error: 'Solo se espía a un vecino de silla que siga en la mano.'};
+      return {ok: true, j};
+    }
+    if(tipo === 'robar'){
+      const max = maxRobo(D, i), n = Math.round(Number(o.cuanto) || 0);
+      if(max < 1) return {error: 'Ahora no hay de dónde robar.'};
+      if(n < 1 || n > max) return {error: `Podés intentar robar entre 1 y ${max}.`};
+      return {ok: true, n};
+    }
+    if(tipo === 'tirar') return {ok: true};
+    return {error: '¿Qué maña?'};
+  }
+  function iniciarMana(D, i, tipo, o = {}){
+    const v = validarMana(D, i, tipo, o);
+    if(v.error) return v;
+    const s = D.sillas[i];
     s.mana = true;
-    D.sabe = D.sabe || [];
-    if(ok){ D.sabe.push({q: s.id, de: o.id, k}); enterarse(D, i, j, k, rnd); }
-    else{
-      D.sabe.push({q: o.id, de: s.id, k});
-      log(D, `👀 ¡${o.n} pescó a ${s.n} queriendo espiarle los dados!`);
-      tic(D, o.id, `${o.n}: «¡Eh! ¿Qué mirás?»`);
-      if(o.tipo === 'parro' && o.pers === 'rico'){ o.orgullo = true; tic(D, o.id, `${o.n} se ofende: «¿A mí me vas a espiar?»`); }
-      enterarse(D, j, i, k, rnd);
+    D.maniobraN = (D.maniobraN || 0) + 1;
+    D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
+    return {ok: true};
+  }
+  // quien: 'a' (el que hace la maña) | 'b' (el tabernero). `v`: lo que salió en el d20 (sin el bono).
+  function tirarMana(D, quien, v, rnd){
+    const m = D.maniobra;
+    if(!m || m.paso !== 'duelo') return {error: 'No hay una tirada de maña pendiente.'};
+    const t = Math.max(1, Math.min(20, Math.round(Number(v) || 1)));
+    if(quien === 'a'){ if(m.ta != null) return {error: 'Ya tiraste.'}; m.ta = t + (m.bono || 0); m.da = t; }
+    else{ if(m.tb != null) return {error: 'El tabernero ya tiró.'}; m.tb = t; }
+    if(m.ta == null || m.tb == null) return {ok: true};
+    return resolverDuelo(D, rnd);
+  }
+  function resolverDuelo(D, rnd){
+    const m = D.maniobra, i = D.sillas.findIndex(x => x.id === m.a);
+    if(i < 0){ D.maniobra = null; return {ok: true}; }
+    const s = D.sillas[i], k = m.k, ok = m.ta > m.tb;
+    m.ok = ok;
+    if(m.tipo === 'espiar'){
+      const j = D.sillas.findIndex(x => x.id === m.b), o = D.sillas[j];
+      if(j >= 0){
+        D.sabe = D.sabe || [];
+        if(ok){ D.sabe.push({q: s.id, de: o.id, k}); enterarse(D, i, j, k, rnd); }
+        else{
+          D.sabe.push({q: o.id, de: s.id, k});
+          log(D, `👀 ¡${o.n} pescó a ${s.n} queriendo espiarle los dados!`);
+          tic(D, o.id, `${o.n}: «¡Eh! ¿Qué mirás?»`);
+          if(o.tipo === 'parro' && o.pers === 'rico'){ o.orgullo = true; tic(D, o.id, `${o.n} se ofende: «¿A mí me vas a espiar?»`); }
+          enterarse(D, j, i, k, rnd);
+        }
+      }
+      evento(D, {bono: m.bono, tipo: 'espiar', a: s.id, b: m.b, ok, ta: m.ta, tb: m.tb, k, ...pillar(D, i, ok)});
+      D.maniobra = null;
+    } else if(m.tipo === 'robar'){
+      const n = m.cuanto;
+      if(ok){ s.f += n; s.total -= n; D.pozo -= n; s.robo = (s.robo || 0) + n; }
+      else{
+        const pone = Math.min(n, s.f);
+        s.f -= pone; s.total += pone; D.pozo += pone;
+        log(D, `🚨 ¡El tabernero pescó a ${s.n} con la mano en el pozo! Pone ${pone} de multa.`);
+        tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
+      }
+      evento(D, {bono: m.bono, tipo: 'robar', a: s.id, ok, ta: m.ta, tb: m.tb, k, cuanto: n, ...pillar(D, i, ok)});
+      D.maniobra = null;
+    } else {
+      if(!ok){
+        // Castigo (dueño, 2026-12-19): vuelve a tirar el dado más grande que tiene (el d20), no el que quería: ese ya era bajo.
+        m.kQuiso = k; m.k = 0;
+        log(D, `🚨 ¡El tabernero pescó a ${s.n} queriendo volver a tirar! Tira de nuevo su ${DADO[0]} y se queda con el peor.`);
+        tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
+      }
+      Object.assign(m, pillar(D, i, ok));
+      m.paso = 'retiro';
+      evento(D, {bono: m.bono, tipo: 'duelo', a: s.id, ok, ta: m.ta, tb: m.tb, k: m.k, kQuiso: m.kQuiso, pillo: m.pillo, pasado: m.pasado, multa: m.multa, antes: m.antes, vuelta: m.vuelta});
     }
-    evento(D, {bono: bono(s), tipo: 'espiar', a: s.id, b: o.id, ok, ta: a, tb: b, k, ...pillar(D, i, ok)});
     return {ok: true, gana: ok};
   }
-  function volverATirar(D, i, rnd){
-    const p = puedeMana(D, i);
-    if(p.error) return p;
-    const s = D.sillas[i], k = D.copa, a = tir(20, rnd) + bono(s), b = tir(20, rnd), ok = a > b;
-    const antes = {d: s.d[k], x: s.x[k]}, v = tir(CARAS[k], rnd), nuevo = {d: v, x: v === CARAS[k] ? tir(CARAS[k], rnd) : 0};
-    const queda = ok || nuevo.d + nuevo.x < antes.d + antes.x ? nuevo : antes;
-    s.mana = true; s.d[k] = queda.d; s.x[k] = queda.x;
-    if(queda !== antes) D.sabe = (D.sabe || []).filter(x => !(x.de === s.id && x.k === k));   // el que lo había visto ya no sabe el nuevo
-    if(!ok){
-      log(D, `🚨 ¡El tabernero pescó a ${s.n} queriendo volver a tirar! Tira de nuevo y se queda con el peor.`);
-      tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
-    }
-    evento(D, {bono: bono(s), tipo: 'tirar', a: s.id, ok, ta: a, tb: b, k, antes: antes.d + antes.x, nuevo: nuevo.d + nuevo.x, queda: queda.d + queda.x, ...pillar(D, i, ok)});
-    return {ok: true, gana: ok};
+  // Volver a tirar el dado (el que hizo la maña, a mano). `v`: lo que salió; `x`: la tirada de «invita la casa» si salió el máximo.
+  function retirarMana(D, v, x){
+    const m = D.maniobra;
+    if(!m || m.paso !== 'retiro') return {error: 'No hay un dado para volver a tirar.'};
+    const i = D.sillas.findIndex(y => y.id === m.a);
+    if(i < 0){ D.maniobra = null; return {ok: true}; }
+    const s = D.sillas[i], k = m.k, c = CARAS[k], d = Math.max(1, Math.min(c, Math.round(Number(v) || 1)));
+    const antes = {d: s.d[k], x: s.x[k] || 0}, nuevo = {d, x: d === c ? Math.max(1, Math.min(c, Math.round(Number(x) || 1))) : 0};
+    const queda = m.ok || nuevo.d + nuevo.x < antes.d + antes.x ? nuevo : antes;
+    s.d[k] = queda.d; s.x[k] = queda.x;
+    if(queda !== antes) D.sabe = (D.sabe || []).filter(y => !(y.de === s.id && y.k === k));   // el que lo había visto ya no sabe el nuevo
+    evento(D, {tipo: 'tirar', a: s.id, ok: m.ok, ta: m.ta, tb: m.tb, k, antes: antes.d + antes.x, nuevo: nuevo.d + nuevo.x, queda: queda.d + queda.x});
+    D.maniobra = null;
+    return {ok: true};
   }
+  // De un solo golpe (las pruebas): la misma maña con las tiradas de `rnd`.
+  function deUnGolpe(D, i, tipo, o, rnd){
+    const r = iniciarMana(D, i, tipo, o);
+    if(r.error) return r;
+    tirarMana(D, 'a', tir(20, rnd), rnd);
+    const g = tirarMana(D, 'b', tir(20, rnd), rnd);
+    if(D.maniobra && D.maniobra.paso === 'retiro'){ const c = CARAS[D.maniobra.k], v = tir(c, rnd); retirarMana(D, v, v === c ? tir(c, rnd) : 0); }
+    return {ok: true, gana: g.gana};
+  }
+  const espiar = (D, i, idObj, rnd) => deUnGolpe(D, i, 'espiar', {b: idObj}, rnd);
+  const volverATirar = (D, i, rnd) => deUnGolpe(D, i, 'tirar', {}, rnd);
   // 🪙 Robar del pozo (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie
-  // subió todavía, la entrada), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el tabernero.
-  // Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa
-  // cantidad en el pozo.
+  // subió todavía, la mitad de la entrada), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el
+  // tabernero. Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie se entera hasta contar el pozo al final; si te pesca, ponés
+  // vos esa cantidad en el pozo.
   function maxRobo(D, i){
     const s = D.sillas[i];
     if(!s) return 0;
     const ref = D.apuesta > 0 ? D.apuesta : D.ante;
     return Math.max(0, Math.min(Math.floor(ref / 2), efectivo(D, i), s.total));
   }
-  function robar(D, i, cuanto, rnd){
-    const p = puedeMana(D, i);
-    if(p.error) return p;
-    const max = maxRobo(D, i), n = Math.round(Number(cuanto) || 0);
-    if(max < 1) return {error: 'Ahora no hay de dónde robar.'};
-    if(n < 1 || n > max) return {error: `Podés intentar robar entre 1 y ${max}.`};
-    const s = D.sillas[i], a = tir(20, rnd) + bono(s), b = tir(20, rnd), ok = a > b;
-    s.mana = true;
-    if(ok){ s.f += n; s.total -= n; D.pozo -= n; s.robo = (s.robo || 0) + n; }
-    else{
-      s.f -= n; s.total += n; D.pozo += n;
-      log(D, `🚨 ¡El tabernero pescó a ${s.n} con la mano en el pozo! Pone ${n} de multa.`);
-      tic(D, s.id, `🚨 ¡Pescaron a ${s.n}!`);
-    }
-    evento(D, {bono: bono(s), tipo: 'robar', a: s.id, ok, ta: a, tb: b, k: D.copa, cuanto: n, ...pillar(D, i, ok)});
-    return {ok: true, gana: ok};
-  }
-  // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). Devuelve el resultado o null.
+  const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
+  // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
+  // tabernero) y devuelve {ok}, o null si no hace ninguna.
   const MANA_PERS = {ventajera: 0.3, timbero: 0.12, borracho: 0.12, bocon: 0.1, rico: 0.06, prudente: 0.04};
   function manaParro(D, i, rnd){
     rnd = rnd || Math.random;
     const s = D.sillas[i], p = puedeMana(D, i);
-    if(p.error || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
+    if(p.error || D.maniobra || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
     const k = D.copa, mr = maxRobo(D, i);
-    if(mr >= 2 && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return robar(D, i, 1 + Math.floor(rnd() * mr), rnd);
-    if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return volverATirar(D, i, rnd);
-    return espiar(D, i, azar(p.vecinos, rnd), rnd);
+    if(mr >= 2 && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return iniciarMana(D, i, 'robar', {cuanto: 1 + Math.floor(rnd() * mr)});
+    if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return iniciarMana(D, i, 'tirar');
+    return iniciarMana(D, i, 'espiar', {b: azar(p.vecinos, rnd)});
   }
   function nombreParro(D, rnd){
     const usados = new Set(D.sillas.map(s => s.n));
@@ -595,6 +661,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
+    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

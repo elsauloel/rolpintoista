@@ -181,4 +181,14 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show, Billordo, Mirtha Legrand, El Pity, Iorio (lista `NOMBRES_PARRO` en comun/tres-copas.js).
 - **Los controles del GM, sobre la tarjeta** (dueño, 2026-12-19): ✏️ (editar el parroquiano) y ✕ (a la barra / levantar) en las esquinas
   de arriba; ◀ ▶ (cambiar de lugar) sobre el borde de abajo. La lista «En la mesa» del panel quedó sin botones.
-- **🐸 abajo del pillómetro** (dueño): el zorro arriba, la rana abajo.
+- **🐑 abajo del pillómetro** (dueño): el zorro arriba, la oveja abajo; y una carita según el rango, arriba del número (😎 😏 🙂 😐 😅 🤡 🥴).
+
+## Mañas paso a paso, castigo y detalles (2026-12-19)
+
+- **Cada paso a mano**: el que hace la maña tira su d20 (botón), el tabernero tira el suyo desde su panel (siempre a mano) y se anuncia quién ganó. Si sale bien al volver a tirar, el jugador tira el dado de nuevo con su propio botón. Los parroquianos que «juegan solos» hacen sus tiradas solos; el d20 del tabernero, siempre lo tira el GM.
+- **Castigo al volver a tirar** (dueño): si te pescan, volvés a tirar **tu dado más grande (el d20)**, no el que querías (ese ya era bajo), y te quedás con el peor de los dos.
+- **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM).
+- **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
+- **⚡ Juegan solos**: es un botón grande en el panel del tabernero; se prende y apaga en cualquier momento, también en medio de la mano.
+- **Quién soy**: el encabezado muestra tu usuario y tus personajes sentados (⭐); tu tarjeta tiene marco y fondo verde agua y dice «⭐ Vos».
+- **Uno solo para abrir**: si el único que puede tirar para abrir es uno (el otro abrió la mano anterior), la crónica lo dice: «X es el único que puede abrir: no hace falta tirar».

@@ -136,3 +136,4 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   Cambia al elegir otra personalidad; el GM lo puede cambiar a mano antes de sentarlo.
 - **El gesto, en un globo** (dueño, 2026-12-19): cada gesto de un parroquiano, además de la crónica, sale 5 segundos en un
   globo de diálogo con piquito sobre su tarjeta (encima de «Puso N» y del resto de las tarjetas).
+- **La crónica resalta lo último** (dueño, 2026-12-19): el renglón más nuevo va con fondo verde y una raya al costado.

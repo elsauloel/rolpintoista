@@ -310,6 +310,17 @@ function conservando(caja, fn){
 const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
 function pintarSala(){
   const sala = $('#sala');
+  if(!sala.dataset.ctl){
+    sala.dataset.ctl = '1';
+    sala.addEventListener('click', ev => {
+      const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
+      if(!b || !soyGM) return;
+      ev.stopPropagation();
+      if(b.dataset.gmMover) conMesa(M => TC.moverSilla(M, b.dataset.gmMover, Number(b.dataset.paso))).then(avisar);
+      else if(b.dataset.gmEditar){ soltarEdicion(); editandoSilla = editandoSilla === b.dataset.gmEditar ? '' : b.dataset.gmEditar; pintarGM(); const e = $('#ed-n'); if(e){ e.scrollIntoView({block: 'center'}); e.focus(); } }
+      else if(b.dataset.gmLevantar) conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar);
+    });
+  }
   sala.querySelectorAll('.asiento,.silla-vacia').forEach(e => e.remove());
   const centro = $('#centro');
   if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
@@ -388,9 +399,20 @@ function asientoHtml(s, i){
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
     ${!mio && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
-    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}`;
+    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
 // 🦊 El pillómetro en la tarjeta: lo positivo lo ven solo el dueño y el GM (las mañas que salen bien son secretas); lo negativo, todos.
+// 🪑 Armando la mesa, el GM maneja cada silla desde la misma tarjeta (dueño, 2026-12-19): ✏️ y ✕ en las esquinas de arriba, ◀ ▶ sobre el
+// borde de abajo. Mientras se juega una mano no se mueve nadie (y a un parroquiano no se lo manda a la barra).
+function controlesGM(s){
+  if(!soyGM || !D || anim) return '';
+  const entreManos = D.fase === 'espera' || (D.fase === 'fin' && D.liquidada);
+  const mover = D.fase !== 'apuesta' && D.sillas.length > 1;
+  const quitar = s.tipo === 'pj' || entreManos;
+  return `${s.tipo === 'parro' ? `<button type="button" class="ctl ctl-editar" data-gm-editar="${esc(s.id)}" title="Nombre, personalidad y monedas">✏️</button>` : ''}
+    ${quitar ? `<button type="button" class="ctl ctl-quitar" data-gm-levantar="${esc(s.id)}" title="${s.tipo === 'parro' ? 'Mandarlo a la barra' : 'Levantarlo de la mesa'}">✕</button>` : ''}
+    ${mover ? `<div class="ctl-mover"><button type="button" class="ctl" data-gm-mover="${esc(s.id)}" data-paso="-1" title="Cambiarlo de lugar con el de al lado">◀</button><button type="button" class="ctl" data-gm-mover="${esc(s.id)}" data-paso="1" title="Cambiarlo de lugar con el de al lado">▶</button></div>` : ''}`;
+}
 function pilloHtml(s){   // en la tarjeta, solo para el GM (cada jugador tiene el suyo al costado de la pantalla)
   const v = s.pillo || 0;
   if(!v || !soyGM) return '';
@@ -409,7 +431,7 @@ function pintarPillometro(){
     const prendido = k === 0 || (v > 0 && k > 0 && k <= v) || (v < 0 && k < 0 && k >= v);
     focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}"></span>`);
   }
-  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}`;
+  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐸</div>`;
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima maña`;
   el.hidden = false;
@@ -734,9 +756,7 @@ function pintarGM0(){
   const mover = D.fase !== 'apuesta' && D.sillas.length > 1;
   const entreManos = !anim && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada));
   const lista = D.sillas.map((s, i) => {
-    const btns = `${mover ? `<button class="mini" data-gm-mover="${esc(s.id)}" data-paso="-1" title="Lo cambia de lugar con el de al lado (para un lado)">◀</button><button class="mini" data-gm-mover="${esc(s.id)}" data-paso="1" title="Lo cambia de lugar con el de al lado (para el otro)">▶</button>` : ''}
-      ${s.tipo === 'parro' ? `<button class="mini" data-gm-editar="${esc(s.id)}" title="Nombre, personalidad y monedas">✏️</button>` : ''}
-      ${s.tipo === 'parro' && !entreManos ? '' : `<button class="mini" data-gm-levantar="${esc(s.id)}">${s.tipo === 'parro' ? 'A la barra' : 'Levantar'}</button>`}`;
+    const btns = '';   // (los botones de cada silla están en su tarjeta: controlesGM)
     const fila = `<li><span>${s.tipo === 'parro' ? TC.PERSONAS[s.pers].icono : '🧑'} ${esc(s.n)}${s.tipo === 'parro' ? ` <i>(${esc(TC.PERSONAS[s.pers].nombre)})</i> · ${s.f} monedas` : ` · <b>${s.f}</b> doblones en la mesa${bolsaCache.has(s.fichaId) ? ` · ${bolsaCache.get(s.fichaId)} en la ficha` : ''}`}</span><span class="acciones">${btns}</span></li>`;
     if(editandoSilla !== s.id || s.tipo !== 'parro') return fila;
     const bloq = D.fase === 'apuesta' && s.juega;

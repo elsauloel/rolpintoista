@@ -179,3 +179,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
     siempre prendido. Se prenden del medio hasta donde estás, y el de tu valor titila. El GM ve el de cada uno en las tarjetas.
   - **Sin explicar de más**: al ganar, el aviso solo dice «Tenés N puntos de pillo: +N a tu próxima maña»; lo demás se aprende jugando.
 - **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show, Billordo, Mirtha Legrand, El Pity, Iorio (lista `NOMBRES_PARRO` en comun/tres-copas.js).
+- **Los controles del GM, sobre la tarjeta** (dueño, 2026-12-19): ✏️ (editar el parroquiano) y ✕ (a la barra / levantar) en las esquinas
+  de arriba; ◀ ▶ (cambiar de lugar) sobre el borde de abajo. La lista «En la mesa» del panel quedó sin botones.
+- **🐸 abajo del pillómetro** (dueño): el zorro arriba, la rana abajo.

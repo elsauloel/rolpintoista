@@ -204,3 +204,10 @@ button.persona.elegida{border-color:#e3b04b;box-shadow:0 0 0 2px #e3b04b inset;b
 .asiento .pillo-gm{margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;display:inline-block}
 .asiento .pillo-gm.mas{color:#7bd44a;border:1px solid #7bd44a}
 .asiento .pillo-gm.menos{color:#ff8a80;border:1px solid #d9534f}
+/* 🪑 Los controles del GM sobre la tarjeta */
+.asiento .ctl{width:28px;height:28px;min-width:28px;min-height:0;max-height:28px;flex:0 0 28px;box-sizing:border-box;padding:0;margin:0;border-radius:50%;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;background:#3a2716;border:1px solid #c9a35a;color:var(--ivory);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5);z-index:6}
+.asiento .ctl:hover{background:#5a3d22}
+.asiento .ctl-editar{position:absolute;top:-11px;left:-11px}
+.asiento .ctl-quitar{position:absolute;top:-11px;right:-11px;border-color:#d9534f;color:#ff8a80;font-weight:700}
+.asiento .ctl-quitar:hover{background:#6a1f1c}
+.asiento .ctl-mover{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;gap:6px;z-index:6}

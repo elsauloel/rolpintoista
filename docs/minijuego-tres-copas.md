@@ -60,6 +60,9 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   «🏆 ¡GANÓ X!» (o «¡GANARON X Y Z!»), el montículo del centro viaja en arco a la tarjeta de cada uno que se lleva algo, sale el +N dorado y
   llueven monedas (`celebrar`, `taberna.js`). El motor guarda `D.premios` ([{id, gana}]) y `D.pozoFin` (el pozo antes de vaciarlo) en `ganar`
   (`comun/tres-copas.js`). Al abrir la página en una mano ya terminada, no se repite. Con «reducir movimiento», solo el cartel y el +N.
+- **La tarjeta durante la mano** (dueño, 2026-12-19): sobre el borde de arriba, «🪙 Pusiste N» / «Puso N» (lo puesto en la mano); abajo del nombre,
+  «Te quedan / Le quedan: N». Fuera de la mano, «Doblones: N» como siempre.
+- **Las monedas de los parroquianos, solo el GM** (dueño, 2026-12-19): los jugadores no ven cuántas le quedan a un parroquiano (sí lo que pone).
 - **El GM ve siempre los dados de sus parroquianos** (dueño, 2026-12-18), también los tapados durante la mano (`asientoHtml`); los jugadores no.
 - **El turno de un parroquiano lo juega el GM** (dueño, 2026-12-18): en su pantalla aparece «🎭 Le toca a X» con la personalidad, sus dados,
   la **jugada sugerida** por la automatización (y su frase) y un menú para cambiarla (pasar/igualar, subir cuánto, retirarse); recién con

@@ -357,7 +357,7 @@ function asientoHtml(s, i){
     return `<div class="slot${tapado ? ' alzado espiado' : ''}"><div class="cubilete"></div><div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
   let puesto = '';
-  if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + (s.total && !s.fuera ? ` · ${s.total} en la mano` : '');
+  if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
   else if(D.fase === 'fin' && s.juega && !anim){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
   else if(D.fase === 'sorteo' && D.sorteo && s.tipo === 'pj'){
@@ -369,10 +369,14 @@ function asientoHtml(s, i){
   else if(D.fase === 'apertura' && s.id === D.abre) puesto = '👑 Abre la mano';
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela));
+  const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
   const g = globos.get(s.id);
-  return `${g ? `<div class="globo">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
-    <div class="fichas"><span class="vela"></span>${s.tipo === 'pj' ? 'Doblones' : 'Monedas'}: <b>${s.f}</b></div>
+  // Las monedas de un parroquiano, solo el GM (dueño, 2026-12-19: «que los jugadores no vean cuánto tienen en su total los parroquianos»).
+  // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
+  const ponTxt = enJuego && s.total ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${s.total}</div>` : '';
+  return `${ponTxt}${g ? `<div class="globo">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
+    ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
 }
 function pintarCronica(){

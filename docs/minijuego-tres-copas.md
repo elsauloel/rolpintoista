@@ -192,6 +192,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Castigo al volver a tirar** (dueño): si te pescan, volvés a tirar **tu dado más grande (el d20)**, no el que querías (ese ya era bajo), y te quedás con el peor de los dos.
 - **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM; el GM lo ve sobre el cubilete, aunque no vea el dado).
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
+  Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es un botón grande en el panel del tabernero; se prende y apaga en cualquier momento, también en medio de la mano.
 - **Quién soy**: el encabezado muestra tu usuario y tus personajes sentados (⭐); tu tarjeta tiene marco y fondo verde agua y dice «⭐ Vos».
 - **Uno solo para abrir**: si el único que puede tirar para abrir es uno (el otro abrió la mano anterior), la crónica lo dice: «X es el único que puede abrir: no hace falta tirar».

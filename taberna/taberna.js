@@ -504,10 +504,10 @@ function pintarPillometro(){
   const focos = [];
   for(let k = M; k >= -M; k--){
     const prendido = k === 0 || (v > 0 && k > 0 && k <= v) || (v < 0 && k < 0 && k >= v);
-    focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}"></span>`);
+    focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}${TC.tituloPillo(k) ? ' · ' + TC.tituloPillo(k) : ' · Ni fu ni fa'}${k === v ? ' (vos, ahora)' : ''}"></span>`);
   }
   const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
-  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-cara">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐑</div>`;
+  const html = `<div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima maña">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}<div class="pm-tit">🐑</div>`;
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima maña`;
   el.hidden = false;

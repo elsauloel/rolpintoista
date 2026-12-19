@@ -53,8 +53,11 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 @keyframes rueda{0%{transform:translateY(-14px) rotate(-200deg) scale(.6)}70%{transform:translateY(2px) rotate(15deg)}100%{transform:none}}
 .puesto{font-size:12px;color:var(--ivory);margin-top:6px;min-height:16px}
 .suma{font:700 16px/1 Grenze,serif;color:#ffe08a;margin-top:4px}
-.globo{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);width:200px;background:#efe5cd;color:#2a1a0e;border-radius:10px;padding:6px 9px;font-size:13px;line-height:1.3;box-shadow:0 6px 16px var(--shadow);animation:globo 4s ease forwards;pointer-events:none}
-@keyframes globo{0%{opacity:0;transform:translate(-50%,6px)}8%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+.globo{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);width:max-content;max-width:230px;background:#f6ecd2;color:#2a1a0e;border:2px solid #c9a35a;border-radius:14px;padding:8px 12px;font-size:14.5px;font-style:italic;line-height:1.3;text-align:center;box-shadow:0 8px 22px var(--shadow);animation:globo 5s ease forwards;pointer-events:none;z-index:30}
+.asiento:has(.globo){z-index:25}
+.globo::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:10px solid transparent;border-top-color:#c9a35a}
+.globo::before{content:'';position:absolute;left:50%;top:calc(100% - 3px);transform:translateX(-50%);border:8px solid transparent;border-top-color:#f6ecd2;z-index:1}
+@keyframes globo{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}7%{opacity:1;transform:translate(-50%,0) scale(1.06)}12%{transform:translate(-50%,0) scale(1)}88%{opacity:1}100%{opacity:0}}
 
 /* El panel */
 .panel{background:rgba(25,16,10,.82);border:1px solid #4a3520;border-radius:16px;padding:18px;margin-bottom:16px}

@@ -129,3 +129,10 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
     Borracho **no** pierde el turno: apuesta a lo loco y su tic no sirve para leerlo; el Timbero no se sabe retirar y sube más cuando viene
     ganando);
   - ganarle a un parroquiano puede dar, además de doblones, **un rumor o una pista** (gancho para la historia).
+
+- **Con cuánto se sienta un parroquiano** (dueño, 2026-12-19): el sugerido es el promedio de lo que trajeron los jugadores
+  sentados (40 si no hay ninguno), por un porcentaje al azar según la personalidad — Prudente 80–100 %, Bocona 90–120 %,
+  Ventajero 100–130 %, Timbero 60–150 %, Borracha 40–90 %, Rica aburrida 200–300 % —, de a 5 y nunca menos de dos entradas.
+  Cambia al elegir otra personalidad; el GM lo puede cambiar a mano antes de sentarlo.
+- **El gesto, en un globo** (dueño, 2026-12-19): cada gesto de un parroquiano, además de la crónica, sale 5 segundos en un
+  globo de diálogo con piquito sobre su tarjeta (encima de «Puso N» y del resto de las tarjetas).

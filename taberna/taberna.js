@@ -103,8 +103,8 @@ function gesto(id, txt){
 }
 
 function globo(id, txt){
-  globos.set(id, {txt, hasta: Date.now() + 4000});
-  setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 4100);
+  globos.set(id, {txt, t0: Date.now(), hasta: Date.now() + 5000});
+  setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 5100);
 }
 
 // ---------- Las jugadas, a la vista ----------
@@ -375,7 +375,7 @@ function asientoHtml(s, i){
   // Las monedas de un parroquiano, solo el GM (dueño, 2026-12-19: «que los jugadores no vean cuánto tienen en su total los parroquianos»).
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const ponTxt = enJuego && s.total ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${s.total}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
+  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${esc(quien)}</div>
     ${s.tipo === 'parro' && !soyGM ? '' : `<div class="fichas"><span class="vela"></span>${enJuego ? (mio ? 'Te quedan' : 'Le quedan') : (s.tipo === 'pj' ? 'Doblones' : 'Monedas')}: <b>${s.f}</b></div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}`;
 }
@@ -657,7 +657,7 @@ function pintarGM0(){
     <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
       <button type="button" class="mini" id="btn-nombre-azar" title="Pone un nombre de la lista al azar (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
       <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}">`).join('')}</datalist>
-      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="40"> monedas</label>
+      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> monedas</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
     <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>`
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
@@ -675,6 +675,7 @@ function pintarGM0(){
   p.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => {
     persElegida = b.dataset.pers;
     p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x === b));
+    if($('#in-parro')){ $('#in-parro').value = montoParro(persElegida, true); delete $('#in-parro').dataset.tocado; }
   }; });
   if($('#btn-nombre-azar')) $('#btn-nombre-azar').onclick = () => {
     const campo = $('#in-nombre-parro'), libres = TC.NOMBRES_PARRO.filter(x => x !== campo.value && !D.sillas.some(s => s.n === x));
@@ -684,6 +685,7 @@ function pintarGM0(){
   if($('#btn-parro')) $('#btn-parro').onclick = () => {
     const f = Math.max(1, Math.round(num($('#in-parro').value) || 40)), pers = persElegida;
     const campo = $('#in-nombre-parro'), n = (campo.value || '').trim(); delete campo.dataset.tocado;
+    montoVisto = null; delete $('#in-parro').dataset.tocado;
     conMesa(M => TC.sentar(M, TC.silla({tipo: 'parro', n: n && !M.sillas.some(x => x.n === n) ? n : TC.nombreParro(M), f, pers}))).then(avisar);
   };
   p.querySelectorAll('[data-gm-mover]').forEach(b => { b.onclick = () => conMesa(M => TC.moverSilla(M, b.dataset.gmMover, Number(b.dataset.paso))).then(avisar); });
@@ -750,6 +752,20 @@ async function cerrarMesa(){
 }
 // Cada 2,5 s y con cada cambio: los parroquianos juegan, se paga la mano terminada.
 let parroPaso = -1, pagando = false;
+// Con cuánto se sienta un parroquiano (dueño, 2026-12-19): el promedio de lo que trajeron los jugadores sentados (40 si no hay),
+// por un porcentaje al azar según su personalidad; de a 5 y nunca menos de dos entradas. El GM lo puede cambiar.
+const MONTO_PERS = {prudente: [0.8, 1.0], bocon: [0.9, 1.2], ventajera: [1.0, 1.3], timbero: [0.6, 1.5], borracho: [0.4, 0.9], rico: [2.0, 3.0]};
+let montoVisto = null;   // {clave, v}: el sugerido no cambia con cada repintado, solo si cambia la personalidad o lo que trajeron
+function montoParro(pers, nuevo){
+  const pjs = (D && D.sillas || []).filter(s => s.tipo === 'pj');
+  const base = pjs.length ? pjs.reduce((a, s) => a + (Number(s.f) || 0), 0) / pjs.length : 40;
+  const clave = pers + '|' + base + '|' + ((D && D.ante) || 5);
+  if(!nuevo && montoVisto && montoVisto.clave === clave) return montoVisto.v;
+  const [lo, hi] = MONTO_PERS[pers] || [0.8, 1.2];
+  const v = Math.max(2 * ((D && D.ante) || 5), Math.round(base * (lo + Math.random() * (hi - lo)) / 5) * 5);
+  montoVisto = {clave, v};
+  return v;
+}
 let persElegida = 'prudente';   // la personalidad marcada para el próximo parroquiano
 // ---------- El turno de un parroquiano lo maneja el GM (dueño, 2026-12-18) ----------
 // La automatización sugiere la jugada; el GM la acepta o la cambia, y recién al confirmar se juega (y se ve en la mesa).

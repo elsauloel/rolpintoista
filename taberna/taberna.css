@@ -274,3 +274,7 @@ label{display:block;margin-top:8px}
 .reglas-sub{font:700 20px/1.2 Grenze,serif;color:var(--brass);margin:16px 0 4px}
 .pers-lista{list-style:none;padding-left:0}
 .pers-lista li{margin:7px 0}
+.caja-reglas.solo-pers > h2,.caja-reglas.solo-pers > ol{display:none}
+.caja-reglas.solo-pers .reglas-sub{margin-top:0}
+.pers-ayuda{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin:0 0 0 5px;padding:0;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass);font:700 11px/1 sans-serif;cursor:pointer;vertical-align:1px}
+.pers-ayuda:hover{background:var(--brass);color:#1d130b}

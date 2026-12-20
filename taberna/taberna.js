@@ -134,7 +134,7 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
   $('#sub').textContent = `${fbPartida.nombre || 'La partida'} · Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.`;
   // Las personalidades, a la vista de todos (dueño, 2026-12-20): la actitud general, sin los detalles de cuándo se retira o cuánto sube.
   $('#reglas-pers').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.actitud)}</li>`).join('');
-  $('#btn-reglas').onclick = () => { $('#velo-reglas').hidden = false; };
+  $('#btn-reglas').onclick = () => abrirReglas(false);
   $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
   $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
@@ -210,6 +210,12 @@ function textoGlobo(id, txt){
     return m ? m[1] : r;
   }
   return t;
+}
+// El «?» de arriba abre todas las reglas; el de la tarjeta de un parroquiano, solo «🎭 Los parroquianos» (dueño, 2026-12-20: «que esté bien a mano»).
+function abrirReglas(soloPers){
+  $('.caja-reglas').classList.toggle('solo-pers', !!soloPers);
+  $('#velo-reglas').hidden = false;
+  $('.caja-reglas').scrollTop = 0;
 }
 function globo(id, txt){
   txt = textoGlobo(id, txt);
@@ -498,6 +504,7 @@ function pintarSala(){
   if(!sala.dataset.ctl){
     sala.dataset.ctl = '1';
     sala.addEventListener('click', ev => {
+      if(ev.target.closest('[data-pers-ayuda]')){ ev.stopPropagation(); abrirReglas(true); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
       if(!b || !soyGM) return;
       ev.stopPropagation();
@@ -605,7 +612,7 @@ function asientoHtml(s, i){
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
+  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
     ${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }

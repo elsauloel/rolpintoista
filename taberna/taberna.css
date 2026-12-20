@@ -303,11 +303,19 @@ label{display:block;margin-top:8px}
 .vacio{height:26px;margin-top:20px;font-size:12.5px}
 .pers-ayuda{width:20px;height:20px;font-size:13px}
 .asiento .pillo-gm{font-size:14px}
-/* 🎲 El botón de tirar sobre la propia tarjeta (dueño, 2026-12-20) */
-.tirar-tarjeta{display:block;margin:8px auto 0;min-height:34px;padding:0 16px;border-radius:999px;border:1px solid #fff0b8;background:linear-gradient(#f4cf72,#b8862c);color:#2a1a0b;font:700 16px/1 Grenze,serif;cursor:pointer;box-shadow:0 0 0 0 rgba(244,207,114,.7);animation:tirar-late 1.6s ease-in-out infinite}
-.tirar-tarjeta:hover{filter:brightness(1.1)}
-@keyframes tirar-late{50%{box-shadow:0 0 0 7px rgba(244,207,114,0)}}
-@media(prefers-reduced-motion:reduce){.tirar-tarjeta{animation:none}}
+/* 🎲 El botón de tirar sobre la propia tarjeta (dueño, 2026-12-20): ocupa toda la tarjeta y tiene la forma del dado que toca */
+.tirar-tarjeta{position:absolute;inset:0;z-index:4;width:100%;border:0;border-radius:inherit;padding:10px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(circle at 50% 45%,rgba(60,40,18,.55),rgba(12,8,4,.86));color:#ffe7a8;cursor:pointer;font:700 19px/1 Grenze,serif;backdrop-filter:blur(1.5px)}
+.tirar-tarjeta .tt-sombra{filter:drop-shadow(0 0 10px rgba(244,207,114,.75)) drop-shadow(0 5px 6px rgba(0,0,0,.6));animation:tt-late 1.6s ease-in-out infinite}
+.tirar-tarjeta .tt-forma{display:grid;place-items:center;width:108px;height:108px;font:700 38px/1 Grenze,serif;color:#2a1a0e;background:linear-gradient(160deg,#fff6d8,#f0c860 55%,#b8862c)}
+.tirar-tarjeta .tt-forma.d20{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.tirar-tarjeta .tt-forma.d12{clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%);padding-top:12px;box-sizing:border-box}
+.tirar-tarjeta .tt-forma.d6{width:92px;height:92px;border-radius:16px}
+.tirar-tarjeta .tt-txt{text-shadow:0 2px 4px #000}
+.tirar-tarjeta:hover .tt-forma{background:linear-gradient(160deg,#fffbe8,#f6d579 55%,#c99a3c)}
+.tirar-tarjeta:hover .tt-sombra{transform:scale(1.06)}
+@keyframes tt-late{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.tirar-tarjeta .tt-sombra{animation:none}}
 /* 👋 Se va de la mesa (dueño, 2026-12-20): el globo de despedida y la tarjeta que se desliza hacia afuera mientras se desvanece */
 .asiento.se-va{pointer-events:none;z-index:20;animation:se-va 1.4s ease-in var(--espera,300ms) forwards}
 .asiento.se-va .globo{animation:none}
@@ -315,3 +323,4 @@ label{display:block;margin-top:8px}
 @keyframes se-va{0%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) translate(calc(var(--sx) * -.08),calc(var(--sy) * -.08)) rotate(-2deg)}
   100%{transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) rotate(6deg) scale(.85);opacity:0}}
 @keyframes se-va-quieto{to{opacity:0}}
+.asiento .puso-borde{z-index:5}

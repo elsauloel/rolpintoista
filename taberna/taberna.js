@@ -647,7 +647,7 @@ function asientoHtml(s, i){
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
   // 🎲 El botón de tirar, sobre la propia tarjeta (dueño, 2026-12-20: «quiero que aparezca un botón sobre la misma tarjeta del personaje»).
   const tirarEnTarjeta = mio && D.fase === 'apuesta' && !anim && faltaTirar(s.id)
-    ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</button>` : '';
+    ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}" title="Tirar tu ${TC.DADO[D.copa]}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[D.copa]}">${TC.CARAS[D.copa]}</span></span><span class="tt-txt">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</span></button>` : '';   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';

@@ -729,6 +729,7 @@ const TresCopas = (() => {
     [D.sillas[i], D.sillas[j]] = [D.sillas[j], D.sillas[i]];
     const pos = x => D.sillas.findIndex(y => y.id === x);
     D.ganan = gan.map(pos).filter(k => k >= 0); D.dealer = Math.max(0, pos(dea));
+    D.mezcla = {n: ((D.mezcla || {}).n || 0) + 1, antes: ids, cambio: true};   // las dos tarjetas se deslizan a su lugar nuevo (dueño, 2026-12-19)
     return {ok: true};
   }
   // 🎲 Ubicación al azar (dueño, 2026-12-19): el GM mezcla los lugares mientras se arma la mesa. `D.mezcla` le dice a las pantallas

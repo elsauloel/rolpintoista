@@ -227,3 +227,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   programa viejo (los dados se tiraban solos). Ahora toda jugada deja la mesa con `dadosAMano` y anota `ver` (la versión de la pantalla,
   `TABERNA_VER`); una pestaña con una versión anterior muestra «🔄 Hay una versión nueva de la taberna · Recargar». Subir `TABERNA_VER`
   cuando cambien las reglas de la mesa.
+- **⭐ El nombre del personaje, arriba a la derecha, abre su ficha** en otra pestaña (dueño, 2026-12-19).
+- **◀ ▶ con animación** (dueño, 2026-12-19): al cambiar a alguien de lugar, las dos tarjetas se deslizan alrededor de la mesa por el
+  camino más corto, levantándose un poco (`D.mezcla` con `cambio: true`; la mezcla al azar sigue con sus vueltas y giros).

@@ -28,7 +28,8 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 .asiento.mio .quien{color:#8fe0cf;font-weight:700}
 .quien-soy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .quien-soy span{background:rgba(25,16,10,.8);border:1px solid #5b4127;border-radius:999px;padding:4px 12px;font-size:15px;color:var(--ivory)}
-.quien-soy span.pj{border-color:#4fb3a0;color:#8fe0cf}
+.quien-soy a.pj{background:rgba(25,16,10,.8);border:1px solid #4fb3a0;border-radius:999px;padding:4px 12px;font-size:15px;color:#8fe0cf;text-decoration:none;cursor:pointer}
+.quien-soy a.pj:hover{background:#1d4a40;color:#fff}
 .quien-soy span.chico{color:var(--muted);font-size:13px}
 .asiento.turno{animation:en-vilo 2.6s ease-in-out infinite;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
 .asiento.fuera{opacity:.55}

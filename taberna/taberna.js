@@ -320,7 +320,8 @@ function mezclaSiToca(){
   const n = lugaresMesa(), desde = new Map();
   mz.antes.forEach((id, i) => desde.set(id, Math.PI / 2 + i * 2 * Math.PI / n));
   if(sinMovimiento()) return;
-  mezclaAnim = {t0: performance.now(), desde, dur: new Map(D.sillas.map(s => [s.id, 2200 + Math.random() * 900])), vueltas: new Map(D.sillas.map(s => [s.id, 1 + Math.floor(Math.random() * 2)]))};
+  mezclaAnim = mz.cambio ? {t0: performance.now(), desde, cambio: true, dur: new Map(D.sillas.map(s => [s.id, 850])), vueltas: new Map()}
+    : {t0: performance.now(), desde, dur: new Map(D.sillas.map(s => [s.id, 2200 + Math.random() * 900])), vueltas: new Map(D.sillas.map(s => [s.id, 1 + Math.floor(Math.random() * 2)]))};
   requestAnimationFrame(cuadroMezcla);
 }
 function cuadroMezcla(){ if(!mezclaAnim) return; moverMezcla(); if(mezclaAnim) requestAnimationFrame(cuadroMezcla); }
@@ -334,6 +335,14 @@ function moverMezcla(){
     if(t < 1) vivas++;
     const e = 1 - Math.pow(1 - t, 3);   // frena al final
     let d = fin - ini; while(d < 0) d += 2 * Math.PI;
+    if(A.cambio){   // ◀ ▶: por el camino más corto alrededor de la mesa, levantándose un poco, sin girar
+      if(d > Math.PI) d -= 2 * Math.PI;
+      const ang = ini + d * e;
+      el.style.left = (50 + RX * Math.cos(ang)) + '%'; el.style.top = (50 + RY * Math.sin(ang)) + '%';
+      el.style.transform = t < 1 && d ? `translate(-50%,-50%) scale(${1 + .12 * Math.sin(Math.PI * t)})` : '';
+      el.style.zIndex = t < 1 && d ? 6 : '';
+      return;
+    }
     const ang = ini + (d + 2 * Math.PI * (A.vueltas.get(id) || 1)) * e;
     el.style.left = (50 + RX * Math.cos(ang)) + '%'; el.style.top = (50 + RY * Math.sin(ang)) + '%';
     el.style.transform = t < 1 ? `translate(-50%,-50%) rotateY(${(1 - e) * 1080}deg) scale(${1 - .18 * Math.sin(Math.PI * t)})` : '';
@@ -366,9 +375,11 @@ window.addEventListener('resize', () => { clearTimeout(ajustarEscala.t); ajustar
 // Quién soy, en el encabezado (dueño, 2026-12-19: «en ningún lado de la pantalla dice nombre de usuario ni nombre del personaje»).
 function pintarQuienSoy(){
   const el = $('#quien-soy'); if(!el) return;
-  const mias = D ? D.sillas.filter(s => s.tipo === 'pj' && s.uid === yo).map(s => s.n) : [];
+  const mias = D ? D.sillas.filter(s => s.tipo === 'pj' && s.uid === yo) : [];
+  // El nombre del personaje abre su ficha en otra pestaña (dueño, 2026-12-19).
+  const fichaUrl = s => `../ficha-personaje/ficha.html?partida=${encodeURIComponent(FB_CAMPANA)}#${encodeURIComponent(s.fichaId)}`;
   const usuario = (fbMiembro && fbMiembro.nombre) || '';
-  el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(n => `<span class="pj">⭐ ${esc(n)}</span>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
+  el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(s => `<a class="pj" href="${esc(fichaUrl(s))}" target="_blank" rel="noopener" title="Abrir la ficha de ${esc(s.n)}">⭐ ${esc(s.n)}</a>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
 }
 function pintar(){ pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).

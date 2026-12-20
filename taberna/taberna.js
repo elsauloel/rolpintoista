@@ -646,7 +646,7 @@ function pintarSala(){
   sala.querySelectorAll('.asiento:not(.se-va),.silla-vacia,.vasos').forEach(e => e.remove());
   angDe.clear();
   const centro = $('#centro');
-  if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
+  if(!D){ pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), pilas = Math.min(6, Math.ceil(pozoVe / 6));
   const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
@@ -707,6 +707,7 @@ function pintarSala(){
     sala.appendChild(v);
     alinearVasos(v, ang);
   }
+  pintarBarra(); requestAnimationFrame(colocarBarras);
 }
 // Los tres cubiletes siguen el borde de la mesa (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en
 // las esquinas. Se corre cada uno sobre la tangente de la elipse en el lugar de la silla (el del medio queda donde estaba).
@@ -721,7 +722,166 @@ function alinearVasos(v, ang){
   const d = Math.hypot(w * ux, h * uy) + 8;
   slots.forEach((sl, k) => { const o = k - 1; sl.style.translate = `${Math.round(o * (d * ux - paso))}px ${Math.round(o * d * uy)}px`; });
   v.classList.add('de-costado');
+  // El «Va N» propio, que en fila va a la derecha: de costado se corre hacia el centro de la mesa, al lado del cubilete del medio (si no,
+  // en las esquinas caía sobre la tarjeta).
+  const suma = v.querySelector('.suma');
+  if(suma){
+    let nx = -Math.cos(ang) * VX * sala.clientWidth, ny = -Math.sin(ang) * VY * sala.clientHeight;
+    const nn = Math.hypot(nx, ny) || 1; nx /= nn; ny /= nn;
+    const r = Math.hypot(w * nx, h * ny) / 2 + 34;
+    suma.classList.add('al-centro');
+    suma.style.translate = `${Math.round(nx * r)}px ${Math.round(ny * r)}px`;
+  }
 }
+// ---------- 🪙 La barra de apuestas, junto a la propia tarjeta (dueño, 2026-12-20) ----------
+// «De a poco voy a ir intentando que la mayoría de las acciones se hagan desde la misma tarjeta.» Aparece cuando te toca, del lado de la
+// tarjeta que da al centro de la mesa (o debajo, si estás arriba); «Subir» y las avivadas se despliegan solo al tocarlas y se repliegan
+// deslizándose. El 💰 de la esquina de la tarjeta trae o guarda doblones y levanta al personaje. El panel de al lado sigue, por ahora.
+let barraClave = '', barraAbre = '', bolsaAbre = '';
+const bolsaClaves = new Map();
+function quitarDeslizando(el){
+  if(!el || el.classList.contains('sale')) return;
+  el.classList.remove('entra'); el.classList.add('sale');
+  setTimeout(() => el.remove(), 300);
+}
+function pintarBarra(){
+  const sala = $('#sala'); if(!sala) return;
+  pintarBolsas(sala);
+  const t = D && D.fase === 'apuesta' && !anim ? D.turno : -1;
+  const s = t >= 0 ? D.sillas[t] : null;
+  const miTurno = s && s.tipo === 'pj' && s.uid === yo && !D.maniobra;
+  let el = $('#barra-turno');
+  if(!miTurno){ barraClave = ''; barraAbre = ''; if(el){ el.removeAttribute('id'); quitarDeslizando(el); } return; }
+  const dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t), igu = Math.min(dif, ef);
+  const pm = TC.puedeMana(D, t), maxR = pm.error ? 0 : TC.maxRobo(D, t);
+  const clave = [D.mano, D.copa, D.paso, t, dif, ef, pm.error ? 0 : 1, maxR].join('|');
+  if(el && clave === barraClave) return;   // ya está dibujada: así no se repiten las animaciones en cada repintado
+  barraClave = clave; barraAbre = '';
+  const nuevo = !el;
+  if(nuevo){ el = document.createElement('div'); el.id = 'barra-turno'; el.className = 'barra-turno entra'; sala.appendChild(el); }
+  const libre = ef - dif;
+  const valIni = Math.max(1, Math.min(libre, D.ante));
+  const chips = libre > 0 ? [1, 5, 10].filter(v => v < libre).map(v => `<button type="button" class="bt-chip" data-bt-val="${v}">+${v}</button>`).join('')
+    + `<button type="button" class="bt-chip" data-bt-val="${libre}">${ef < s.f ? 'Lo más' : 'Todo'} (${libre})</button>` : '';
+  const avis = pm.error ? '' : [
+    ...pm.espiables.map(id => `<button type="button" class="bt-avi" data-bt-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${TC.DADO[pm.kDe(id)]} y nadie se entera; si te pescan, se entera toda la mesa">👁 Espiar el ${TC.DADO[pm.kDe(id)]} de ${esc(nombreSilla(id))}</button>`),
+    maxR >= 1 ? `<span class="bt-fila"><button type="button" class="bt-avi" data-bt-robar title="d20 contra el tabernero. Si ganás, te las llevás; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" class="bt-num" data-bt-robo min="1" max="${maxR}" value="${Math.max(1, Math.floor(maxR / 2))}"><span class="bt-chico">hasta ${maxR}</span></span>` : '',
+    `<button type="button" class="bt-avi" data-bt-retirar title="d20 contra el tabernero. Si ganás, te quedás con la tirada nueva; si te pesca, con la peor de las dos">🎲 Volver a tirar mi ${TC.DADO[pm.k]}</button>`,
+  ].join('');
+  el.innerHTML = `<span class="bt-flecha"></span>
+    <div class="bt-fila bt-prin">
+      <button type="button" class="bt-b prin" data-bt-igu>${dif > 0 ? (igu < dif ? `<span>Ir con todo</span><small>pone ${igu}</small>` : `<span>Igualar</span><small>pone ${dif}</small>`) : '<span>Pasar</span><small>gratis</small>'}</button>
+      ${libre > 0 ? `<button type="button" class="bt-b" data-bt-abre="sub">Subir <span class="bt-ico">▸</span></button>` : ''}
+      ${avis ? `<button type="button" class="bt-b" data-bt-abre="avi" title="Una por copa">🫣 Avivada <span class="bt-ico">▸</span></button>` : ''}
+      ${dif > 0 ? '<button type="button" class="bt-b ret" data-bt-ret>Retirarme</button>' : ''}
+    </div>
+    ${libre > 0 ? `<div class="bt-despl" data-bt-panel="sub"><div class="bt-dentro"><div class="bt-fila">${chips}
+      <input type="number" class="bt-num" data-bt-sub min="1" max="${libre}" value="${valIni}">
+      <button type="button" class="bt-b prin chico" data-bt-subir><span>Subir <b data-bt-cuanto>${valIni}</b></span><small>pone ${dif + valIni}</small></button></div>
+      <div class="bt-nota">${dif > 0 ? `Iguala ${dif} y sube lo que elijas.` : 'Sube lo que elijas.'}${ef < s.f ? ` Más de ${ef} no tiene sentido: nadie que sigue puede igualarlo.` : ''}</div></div></div>` : ''}
+    ${avis ? `<div class="bt-despl" data-bt-panel="avi"><div class="bt-dentro"><div class="bt-avis">${avis}</div><div class="bt-nota">Una por copa: es tu d20 contra el del tabernero.</div></div></div>` : ''}`;
+  const val = () => Math.max(1, Math.min(libre, Math.floor(num((el.querySelector('[data-bt-sub]') || {}).value))));
+  const marcar = () => { const v = val(), c = el.querySelector('[data-bt-cuanto]'); if(c){ c.textContent = v; c.parentElement.nextElementSibling.textContent = `pone ${dif + v}`; }
+    el.querySelectorAll('[data-bt-val]').forEach(b => b.classList.toggle('sel', Number(b.dataset.btVal) === v)); };
+  el.onclick = ev => {
+    const b = ev.target.closest('button'); if(!b) return;
+    ev.stopPropagation();
+    if(b.dataset.btAbre){ barraAbre = barraAbre === b.dataset.btAbre ? '' : b.dataset.btAbre; abrirBarra(el); return; }
+    if(b.dataset.btVal){ const i = el.querySelector('[data-bt-sub]'); i.value = b.dataset.btVal; marcar(); return; }
+    if(b.hasAttribute('data-bt-igu')) return jugar('igu', 0);
+    if(b.hasAttribute('data-bt-ret')) return jugar('ret', 0);
+    if(b.hasAttribute('data-bt-subir')) return jugar('sub', val());
+    if(b.dataset.btEspiar) return hacerMana((M, i) => TC.iniciarMana(M, i, 'espiar', {b: b.dataset.btEspiar}));
+    if(b.hasAttribute('data-bt-robar')) return hacerMana((M, i) => TC.iniciarMana(M, i, 'robar', {cuanto: num((el.querySelector('[data-bt-robo]') || {}).value)}));
+    if(b.hasAttribute('data-bt-retirar')) return hacerMana((M, i) => TC.iniciarMana(M, i, 'tirar'));
+  };
+  const inp = el.querySelector('[data-bt-sub]'); if(inp) inp.oninput = marcar;
+  marcar(); abrirBarra(el);
+  if(!nuevo){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); }   // (cambió la apuesta: vuelve a asomar)
+}
+function abrirBarra(el){
+  el.querySelectorAll('[data-bt-abre]').forEach(b => b.classList.toggle('abierto', b.dataset.btAbre === barraAbre));
+  el.querySelectorAll('[data-bt-panel]').forEach(p => p.classList.toggle('abierto', p.dataset.btPanel === barraAbre));
+}
+// 💰 En la esquina de la propia tarjeta: traer o guardar doblones (entre manos) y levantarse.
+function pintarBolsas(sala){
+  const ids = D ? mios().map(i => D.sillas[i].id) : [];
+  sala.querySelectorAll('.bolsa-tarjeta').forEach(b => { if(!ids.includes(b.dataset.bsid)){ bolsaClaves.delete(b.dataset.bsid); b.remove(); } });
+  ids.forEach(id => {
+    const s = D.sillas.find(x => x.id === id);
+    const fondos = !((D.fase === 'apuesta' && s.juega) || (D.fase === 'fin' && !D.liquidada) || anim);
+    const enFicha = fondos ? quedaFichaTxt(s) : '';
+    const clave = [D.mano, D.fase, D.liquidada ? 1 : 0, s.f, s.juega ? 1 : 0, anim ? 1 : 0, enFicha].join('|');
+    let el = sala.querySelector(`.bolsa-tarjeta[data-bsid="${CSS.escape(id)}"]`);
+    if(el && bolsaClaves.get(id) === clave) return;
+    bolsaClaves.set(id, clave);
+    if(!el){ el = document.createElement('div'); el.className = 'bolsa-tarjeta'; el.dataset.bsid = id; sala.appendChild(el); }
+    const valor = (el.querySelector('[data-bs-n]') || {}).value || 10;
+    el.innerHTML = `<button type="button" class="bs-boton" title="Tus doblones: traer, guardar, levantarte">💰</button>
+      <div class="bs-pop"><div class="bt-dentro">
+        <div class="bs-tit">${esc(s.n)}: <b>${s.f}</b> DDE en la mesa</div>
+        ${fondos ? `<div class="bt-fila"><input type="number" class="bt-num" data-bs-n min="1" value="${esc(valor)}">
+          <button type="button" class="bt-b chico" data-bs-signo="1" title="Los trae de la ficha">➕ Traer</button>
+          <button type="button" class="bt-b chico" data-bs-signo="-1" title="Vuelven a quedar solo en la ficha">➖ Guardar</button></div>
+          <div class="bt-nota">${enFicha}</div>` : '<div class="bt-nota">Traer o guardar doblones, entre mano y mano.</div>'}
+        <div class="bt-fila"><button type="button" class="bt-b ret chico" data-bs-levantar>🚪 Levantarme</button></div>
+      </div></div>`;
+    el.classList.toggle('abierto', bolsaAbre === id);
+    el.onclick = ev => {
+      const b = ev.target.closest('button'); if(!b) return;
+      ev.stopPropagation();
+      if(b.classList.contains('bs-boton')){ bolsaAbre = bolsaAbre === id ? '' : id; sala.querySelectorAll('.bolsa-tarjeta').forEach(x => x.classList.toggle('abierto', x.dataset.bsid === bolsaAbre)); return; }
+      if(b.dataset.bsSigno) return cambiarFondo(id, Number(b.dataset.bsSigno) < 0 ? -1 : 1, num((el.querySelector('[data-bs-n]') || {}).value));
+      if(b.hasAttribute('data-bs-levantar')){ bolsaAbre = ''; el.classList.remove('abierto'); return levantarse(id); }
+    };
+  });
+}
+// Dónde va cada cosa: se mide la tarjeta ya dibujada (con el zoom de la mesa) y se pone al lado que da al centro.
+function colocarBarras(){
+  const sala = $('#sala'); if(!sala || !D) return;
+  const R = sala.getBoundingClientRect();
+  const caja = id => { const a = sala.querySelector(`.asiento[data-sid="${CSS.escape(id)}"]`); if(!a) return null; const r = a.getBoundingClientRect();
+    return {l: r.left - R.left, t: r.top - R.top, r: r.right - R.left, b: r.bottom - R.top, x: (r.left + r.right) / 2 - R.left, y: (r.top + r.bottom) / 2 - R.top}; };
+  // A los costados de la mesa (los cubiletes van al lado de la tarjeta), debajo; si no, al costado que da al centro. Lo que se despliega
+  // crece para el lado contrario a los cubiletes propios: en las esquinas, hacia el borde de la mesa.
+  const lado = c => Math.abs(c.y - R.height / 2) < R.height * 0.12 ? 'abajo' : c.x > R.width * 0.55 ? 'izq' : 'der';
+  const crece = c => { const centro = Math.abs(c.x - R.width / 2) < R.width * 0.12, arriba = c.y < R.height / 2;
+    return lado(c) === 'abajo' ? 'abajo' : centro ? (arriba ? 'abajo' : 'arriba') : (arriba ? 'arriba' : 'abajo'); };
+  const el = $('#barra-turno');
+  if(el){
+    const s = D.sillas[D.turno], c = s && caja(s.id);
+    if(c){
+      const L = lado(c);
+      let C = crece(c);
+      // Lo que ocupa con lo desplegado más alto abierto, para que no se salga de la pantalla: si no entra, crece para el otro lado.
+      const prin = el.querySelector('.bt-prin');
+      let H = prin ? prin.offsetHeight : 60, W = prin ? prin.offsetWidth : 300;
+      el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, (prin ? prin.offsetHeight : 60) + d.scrollHeight + 27); W = Math.max(W, d.scrollWidth + 22); });
+      const tope = -50, piso = window.innerHeight - R.top - 8;
+      const arranca = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
+      if(C === 'abajo' && arranca + H > piso && (L === 'abajo' ? c.t - 16 : c.b + 4) - H >= tope) C = 'arriba';
+      else if(C === 'arriba' && arranca - H < tope && (L === 'abajo' ? c.b + 16 : c.t - 4) + H <= piso) C = 'abajo';
+      el.dataset.lado = L; el.dataset.crece = C;
+      el.style.left = el.style.right = el.style.top = el.style.bottom = '';
+      if(L === 'der') el.style.left = (c.r + 16) + 'px';
+      else if(L === 'izq') el.style.right = (R.width - c.l + 16) + 'px';
+      else {
+        const x = Math.max(4, Math.min(R.width - W - 4, c.x - W / 2));
+        el.style.left = x + 'px';
+        el.style.setProperty('--flecha-x', (c.x - x - 6) + 'px');
+      }
+      const v0 = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
+      if(C === 'abajo') el.style.top = v0 + 'px'; else el.style.bottom = (R.height - v0) + 'px';
+    }
+  }
+  sala.querySelectorAll('.bolsa-tarjeta').forEach(b => {
+    const c = caja(b.dataset.bsid); b.hidden = !c; if(!c) return;
+    const L = lado(c), hacia = L === 'izq' ? 'der' : 'izq';   // el 💰 va en la esquina de arriba del otro lado que la barra; su cuadro se abre hacia afuera
+    b.dataset.lado = hacia; b.dataset.alto = c.y > R.height / 2 ? 'abajo' : 'arriba';
+    b.style.left = (hacia === 'izq' ? c.l : c.r) + 'px'; b.style.top = c.t + 'px';
+  });
+}
+window.addEventListener('resize', () => { clearTimeout(colocarBarras.t); colocarBarras.t = setTimeout(colocarBarras, 200); });
 // En la tarjeta de un personaje ajeno va el apodo de quien lo juega (dueño, 2026-12-20), de `miembros/<uid>`; se busca una vez por cuenta.
 const apodos = new Map();
 function apodoDe(uid){
@@ -1353,16 +1513,16 @@ function quedaFichaTxt(s){
   const clave = `${D.mano}:${D.liquidada ? 1 : 0}`;
   if(bolsaJMano !== clave){ bolsaJMano = clave; refrescarBolsaJ(); }
   if(!bolsaJ.has(s.fichaId)){
-    if(!bolsaJPedida.has(s.fichaId)){ bolsaJPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaJ.set(s.fichaId, b); pintarPanel(); }).catch(() => {}); }
+    if(!bolsaJPedida.has(s.fichaId)){ bolsaJPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaJ.set(s.fichaId, b); pintarPanel(); pintarBarra(); }).catch(() => {}); }
     return 'En la ficha: …';
   }
   return `En la ficha te quedan <b>${Math.max(0, bolsaJ.get(s.fichaId) - s.f)}</b> DDE`;
 }
 function refrescarBolsaJ(){ bolsaJ.clear(); bolsaJPedida.clear(); }
 // ➕➖ Entre manos: traer más doblones de la ficha o guardar parte (dueño, 2026-12-19).
-async function cambiarFondo(id, signo){
+async function cambiarFondo(id, signo, cuantos){
   const s = D && D.sillas.find(x => x.id === id); if(!s) return;
-  const inp = document.querySelector(`[data-fondo-n="${id}"]`), n = Math.floor(num(inp && inp.value));
+  const inp = document.querySelector(`[data-fondo-n="${id}"]`), n = Math.floor(cuantos != null ? cuantos : num(inp && inp.value));
   if(n < 1) return toast('Poné cuántos doblones.');
   let nf = s.f + signo * n;
   if(signo < 0 && nf < 0) return toast(`En la mesa tenés ${s.f}.`);

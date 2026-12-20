@@ -499,3 +499,80 @@ body.sin-lado .solapa{transform:rotate(180deg)}
   color:#e8d6b0;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.3);transform-origin:50% 0;animation:globo-hace 5s ease forwards}
 @keyframes globo-hace{0%{opacity:0;transform:translateX(-50%) scaleY(0)}8%{opacity:1;transform:translateX(-50%) scaleY(1)}88%{opacity:1;transform:translateX(-50%) scaleY(1)}100%{opacity:0;transform:translateX(-50%) scaleY(.6)}}
 @media(prefers-reduced-motion:reduce){.globo.hace{animation:none}}
+/* 🪙 La barra de apuestas junto a la propia tarjeta (dueño, 2026-12-20): sale cuando te toca, del lado que da al centro de la mesa;
+   «Subir» y las avivadas se despliegan deslizándose solo al tocarlas. Los textos van centrados dentro de cada botón. */
+.barra-turno{position:absolute;z-index:40;display:flex;flex-direction:column;gap:7px;width:max-content;max-width:min(560px,46vw);pointer-events:auto}
+.barra-turno[data-crece="arriba"]{flex-direction:column-reverse}
+.barra-turno[data-lado="izq"]{align-items:flex-end}
+.barra-turno[data-lado="der"]{align-items:flex-start}
+.barra-turno[data-lado="abajo"]{align-items:flex-start}
+.barra-turno .bt-fila{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.barra-turno .bt-prin{position:relative;padding:8px 10px;border-radius:14px;background:rgba(24,16,9,.94);border:1px solid #a8834a;box-shadow:0 10px 26px rgba(0,0,0,.5);flex-wrap:nowrap}
+.barra-turno[data-lado="izq"] .bt-prin{flex-direction:row-reverse}
+.bt-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:46px;padding:4px 16px;margin:0;border-radius:11px;border:1px solid #c9a35a;background:#3a2816;color:#f3e6c8;font:700 17px/1.05 "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.bt-b:hover{background:#4d3620}
+.bt-b small{display:block;font-size:12px;font-weight:500;opacity:.85;line-height:1}
+.bt-b.prin{background:linear-gradient(#f6d579,#d9a83f);color:#2a1a0e;border-color:#ffe08a;box-shadow:0 0 0 2px rgba(255,224,138,.3)}
+.bt-b.prin:hover{background:linear-gradient(#fbe08f,#e4b44c)}
+.bt-b.abierto{background:#5a3f1c;box-shadow:inset 0 0 0 2px #ffe08a}
+.bt-b.ret{min-height:38px;padding:4px 12px;font-size:14.5px;background:transparent;border-color:#8a3a2e;color:#e8a294}
+.bt-b.ret:hover{background:rgba(138,58,46,.25)}
+.bt-b.chico{min-height:38px;font-size:15px;padding:4px 12px}
+.bt-b .bt-ico{display:inline-block;transition:transform .28s;margin-left:2px}
+.bt-b:not(.prin):not(.ret){flex-direction:row;gap:4px}
+.bt-b.abierto .bt-ico{transform:rotate(90deg)}
+.bt-chip,.bt-avi{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:0 11px;margin:0;border-radius:9px;border:1px solid #a8834a;background:#2a1d12;color:#f3e6c8;font:700 15px/1.1 "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.bt-chip:hover,.bt-avi:hover{background:#3d2a17}
+.bt-chip.sel{background:#f0c860;color:#2a1a0e;border-color:#ffe08a}
+.bt-avi{font-weight:600}
+.barra-turno .bt-num,.bolsa-tarjeta .bt-num{width:64px;flex:0 0 64px;padding:0 4px;min-height:36px;margin:0;border-radius:9px;border:1px solid #a8834a;background:#130d07;color:#fff;font:700 16px "Alegreya Sans",sans-serif;text-align:center;box-sizing:border-box}
+.bt-chico{font:500 13px "Alegreya Sans",sans-serif;color:#d8c49c}
+.bt-nota{font:500 13.5px/1.3 "Alegreya Sans",sans-serif;color:#d8c49c;max-width:420px;margin-top:6px}
+.bt-avis{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.bt-avis .bt-avi{justify-content:flex-start}
+.bt-avis .bt-fila{flex-wrap:nowrap}
+/* Lo que se despliega: crece de alto cero a su alto y se corre desde la tarjeta (y vuelve igual al plegarse). */
+.bt-despl{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-8px);transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s;visibility:hidden}
+.barra-turno[data-crece="arriba"] .bt-despl{transform:translateY(8px)}
+.bt-despl.abierto{grid-template-rows:1fr;opacity:1;transform:none;visibility:visible;transition:grid-template-rows .3s ease,opacity .25s ease .05s,transform .3s ease}
+.bt-dentro{overflow:hidden;min-height:0}
+.bt-despl > .bt-dentro > :first-child{margin-top:0}
+.bt-despl .bt-dentro{padding:0 10px;border-radius:12px;background:rgba(24,16,9,.95);border:1px solid #ffe08a;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.bt-despl.abierto .bt-dentro{padding:9px 10px}
+.bt-despl .bt-dentro{transition:padding .3s ease}
+/* La flechita que señala la tarjeta. */
+.bt-flecha{position:absolute;width:12px;height:12px;background:rgba(24,16,9,.94);border-left:1px solid #a8834a;border-top:1px solid #a8834a;z-index:1}
+.barra-turno[data-lado="der"] .bt-flecha{left:-6px;transform:rotate(-45deg)}
+.barra-turno[data-lado="izq"] .bt-flecha{right:-6px;transform:rotate(135deg)}
+.barra-turno[data-lado="abajo"] .bt-flecha{left:var(--flecha-x,50%);top:-6px;transform:rotate(45deg)}
+.barra-turno[data-lado="abajo"][data-crece="arriba"] .bt-flecha{top:auto;bottom:-6px;transform:rotate(225deg)}
+.barra-turno[data-crece="arriba"]:not([data-lado="abajo"]) .bt-flecha{bottom:22px}
+.barra-turno[data-crece="abajo"]:not([data-lado="abajo"]) .bt-flecha{top:22px}
+/* Entra y sale deslizándose desde la tarjeta. */
+.barra-turno.entra{animation:bt-entra-der .32s ease-out both}
+.barra-turno[data-lado="izq"].entra{animation-name:bt-entra-izq}
+.barra-turno[data-lado="abajo"].entra{animation-name:bt-entra-abajo}
+.barra-turno.sale{animation:bt-sale-der .28s ease-in both;pointer-events:none}
+.barra-turno[data-lado="izq"].sale{animation-name:bt-sale-izq}
+.barra-turno[data-lado="abajo"].sale{animation-name:bt-sale-abajo}
+@keyframes bt-entra-der{from{opacity:0;translate:-18px 0}to{opacity:1;translate:0 0}}
+@keyframes bt-entra-izq{from{opacity:0;translate:18px 0}to{opacity:1;translate:0 0}}
+@keyframes bt-entra-abajo{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+@keyframes bt-sale-der{to{opacity:0;translate:-18px 0}}
+@keyframes bt-sale-izq{to{opacity:0;translate:18px 0}}
+@keyframes bt-sale-abajo{to{opacity:0;translate:0 -14px}}
+/* 💰 En la esquina de arriba de la propia tarjeta. */
+.bolsa-tarjeta{position:absolute;z-index:41;width:0;height:0}
+.bolsa-tarjeta .bs-boton{position:absolute;left:-17px;top:-17px;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid #ffe08a;background:#3a2816;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.bolsa-tarjeta .bs-boton:hover,.bolsa-tarjeta.abierto .bs-boton{background:#5a3f1c}
+.bolsa-tarjeta .bs-pop{position:absolute;top:22px;width:270px;display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateY(-8px);transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s}
+.bolsa-tarjeta[data-lado="izq"] .bs-pop{right:0}
+.bolsa-tarjeta[data-lado="der"] .bs-pop{left:0}
+.bolsa-tarjeta[data-alto="abajo"] .bs-pop{top:auto;bottom:22px;transform:translateY(8px)}
+.bolsa-tarjeta.abierto .bs-pop{grid-template-rows:1fr;opacity:1;visibility:visible;transform:none;transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease}
+.bolsa-tarjeta .bt-dentro{padding:0 12px;border-radius:14px;background:rgba(24,16,9,.96);border:1px solid #ffe08a;box-shadow:0 10px 26px rgba(0,0,0,.55);color:#f3e6c8;font:500 15px/1.35 "Alegreya Sans",sans-serif;transition:padding .3s ease}
+.bolsa-tarjeta.abierto .bt-dentro{padding:11px 12px}
+.bolsa-tarjeta .bt-fila{display:flex;gap:6px;align-items:center;margin-top:8px}
+.bolsa-tarjeta .bt-nota{margin-top:5px}
+.bolsa-tarjeta[hidden]{display:none}
+.vasos.mio .suma.al-centro{left:50%;top:50%;bottom:auto;margin:0;transform:translate(-50%,-50%)}

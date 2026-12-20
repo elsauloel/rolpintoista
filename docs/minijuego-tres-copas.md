@@ -295,3 +295,17 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   reglas: el Prudente, el Bocón y el Timbero dicen la verdad, el Ventajero al revés, el Borracho y el Rico al azar (clase 'mano').
 - **💬 Los globos** (dueño, 2026-12-20): lo que dicen, en un globo blanco más grande; lo que hacen, más sutil, una tira oscura que se
   despliega desde el borde de abajo de la tarjeta.
+- **🪙 La barra de apuestas en la tarjeta** (dueño, 2026-12-20: «de a poco voy a ir intentando que la mayoría de las acciones se hagan
+  desde la misma tarjeta»; aprobó la maqueta y pidió textos centrados, menús que se desplieguen solo cuando vienen al caso y que entren y
+  salgan deslizándose): cuando te toca, al lado de tu tarjeta sale una barra (`pintarBarra`, `#barra-turno`) con **Igualar / Pasar / Ir con
+  todo**, **Subir ▸**, **🫣 Avivada ▸** (solo si hay alguna posible) y **Retirarme** (solo si hay algo que igualar). «Subir» despliega
+  +1/+5/+10/Todo (o «Lo más»), el número y «Subir N · pone M»; «Avivada» despliega espiar, robar del pozo y volver a tirar. Se abre uno por
+  vez y se pliega al tocarlo de nuevo; al jugar, la barra se va deslizándose hacia la tarjeta. Se redibuja solo cuando cambia la jugada
+  (mano, copa, paso, turno, lo que hay que igualar), así no repite la animación con cada gesto.
+  - **Dónde va** (`colocarBarras`, se mide la tarjeta ya dibujada): en los costados de la mesa, debajo de la tarjeta (al lado van los
+    cubiletes); en el resto, del lado que da al centro. Lo desplegado crece para el lado contrario a los cubiletes propios (en las esquinas,
+    hacia el borde), y si no entra en la pantalla, para el otro.
+  - **💰 en la esquina de la tarjeta** (`pintarBolsas`): traer o guardar doblones de la ficha (entre manos) y levantarse.
+  - El panel de al lado sigue igual, por ahora.
+  - De paso: el «Va N» propio, cuando los cubiletes están de costado (esquinas y costados), se corre hacia el centro de la mesa; antes caía
+    sobre la tarjeta.

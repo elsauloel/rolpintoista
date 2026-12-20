@@ -287,3 +287,19 @@ label{display:block;margin-top:8px}
 .ef-txt.ef-retira{animation-duration:2.2s}
 .pers-ayuda.grande{width:24px;height:24px;font-size:14px;margin-left:8px;vertical-align:middle}
 .pers-gm{margin-top:10px;padding-top:6px;border-top:1px dashed #7d5a2a}
+/* 🔎 Más grande (dueño, 2026-12-20: «se sigue viendo bastante chico todo lo de las tarjetas»): la mesa ocupa más lugar y la letra de las
+   tarjetas sube. Si no entran, `ajustarEscala` las achica igual que antes. */
+.juego{max-width:1760px}
+.sala{max-width:1200px;max-height:calc(100vh - 250px);margin-top:70px}
+.asiento{width:200px;padding:16px 12px 12px}
+.nombre{font-size:21px}
+.quien{font-size:14.5px}
+.fichas{font-size:15px}
+.puesto{font-size:14.5px;min-height:19px}
+.puso-borde{font-size:15px}
+.copas{gap:12px;height:50px}
+.slot{width:40px;height:46px}
+.dado{height:33px;font-size:17px}
+.vacio{height:26px;margin-top:20px;font-size:12.5px}
+.pers-ayuda{width:20px;height:20px;font-size:13px}
+.asiento .pillo-gm{font-size:14px}

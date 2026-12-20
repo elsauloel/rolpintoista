@@ -612,6 +612,8 @@ function pintarSala(){
       if(vm){ ev.stopPropagation(); const id = vm.closest('.asiento').dataset.sid; verMas = verMas === id ? '' : id; pintarSala(); return; }
       const td = ev.target.closest('.tirar-tarjeta[data-tirar-dado]');
       if(td){ ev.stopPropagation(); tirarDados([td.dataset.tirarDado]); return; }
+      const ts = ev.target.closest('.tirar-tarjeta[data-sorteo-tarjeta]');
+      if(ts){ ev.stopPropagation(); tirarParaAbrir(ts.dataset.sorteoTarjeta, ts); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
       if(!b || !soyGM) return;
       ev.stopPropagation();
@@ -635,6 +637,15 @@ function pintarSala(){
   else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>`;
   else txt = anim ? 'Levantando las copas…' : 'Mano terminada';
   centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div>${D.fase === 'apuesta' && !anim ? `<div class="apuesta-ronda" title="Lo que hay que poner para seguir en esta ronda">${D.apuesta ? `Apuesta de la ronda: <b>${D.apuesta}</b>` : 'Nadie subió: <b>se pasa gratis</b>'}</div>` : ''}<div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
+  // 🙋 Al terminar la mano, el botón para la próxima va en el centro de la mesa (dueño, 2026-12-20); sigue también en el panel.
+  if(!anim && D.mano > 0 && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada)) && (mios().length || soyGM)){
+    const pe = TC.puedeSortear(D), ya = (D.pideMano || []).includes(yo);
+    const b = document.createElement('div'); b.className = 'centro-otra';
+    b.innerHTML = soyGM ? `<button class="prin" ${pe.error ? 'disabled' : ''}>🎲 Otra mano</button>`
+      : `<button class="prin" ${pe.error || ya ? 'disabled' : ''}>🙋 ${ya ? 'Ya avisaste: esperando al tabernero' : 'Listo para otra mano'}</button>`;
+    b.firstElementChild.onclick = soyGM ? otraMano : pedirMano;
+    centro.appendChild(b);
+  }
   // Los lugares: los ocupados y, antes de arrancar, uno libre (mínimo 4), repartidos alrededor de la mesa, en el mismo lugar para todos.
   // Arrancada la partida, solo los que están sentados (dueño, 2026-12-19): si el GM suma a alguien entre mano y mano, se reacomodan.
   // Todos ven la mesa igual: nadie la gira para verse abajo (dueño, 2026-12-19).
@@ -763,7 +774,10 @@ function asientoHtml(s, i){
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
   // 🎲 El botón de tirar, sobre la propia tarjeta (dueño, 2026-12-20: «quiero que aparezca un botón sobre la misma tarjeta del personaje»).
   const tirarEnTarjeta = mio && D.fase === 'apuesta' && !anim && faltaTirar(s.id)
-    ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}" title="Tirar tu ${TC.DADO[D.copa]}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[D.copa]}">${TC.CARAS[D.copa]}</span></span><span class="tt-txt">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</span></button>` : '';   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
+    ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}" title="Tirar tu ${TC.DADO[D.copa]}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[D.copa]}">${TC.CARAS[D.copa]}</span></span><span class="tt-txt">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</span></button>`
+    // (y el d20 para ver quién abre, dueño, 2026-12-20: «el botón de tirar el d20 podría aparecer directamente junto a su tarjeta»)
+    : mio && D.fase === 'sorteo' && D.sorteo && !D.sorteo.ppt && D.sorteo.quienes.includes(s.id) && D.sorteo.tiros[s.id] == null && !tirandoSorteo
+    ? `<button type="button" class="tirar-tarjeta" data-sorteo-tarjeta="${esc(s.id)}" title="Tirar el d20 para ver quién abre"><span class="tt-sombra"><span class="tt-forma d20">20</span></span><span class="tt-txt">🎲 ¿Quién abre? Tirar d20</span></button>` : '';   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const g = globos.get(s.id);
@@ -859,11 +873,37 @@ let cronicaVista = null;
 function pintarCronica(){
   const L = (anim ? logMostrado : (D && D.log)) || [];
   const c = $('#cronica'), abierta = !c.hidden;
+  if(abierta){ const f = $('#cronica-flota'); if(f) f.replaceChildren(); }
   if(abierta || cronicaVista == null) cronicaVista = L[0] || '';
   const i = cronicaVista ? L.indexOf(cronicaVista) : L.length, nuevas = i < 0 ? Math.min(L.length, 9) : i;
   const b = $('#cronica-nuevas'); if(b){ b.hidden = !nuevas; b.textContent = nuevas > 9 ? '9+' : nuevas; }
+  flotarCronica(L, abierta);
   if(!abierta) return;
   c.innerHTML = `<button type="button" class="cajon-cerrar" onclick="document.getElementById('btn-cronica').click()" title="Cerrar">✕</button><h3>Crónica de la mesa</h3><ol>${L.map(t => `<li${/^— Mano/.test(t) ? ' class="mano"' : ''}>${esc(t)}</li>`).join('') || '<li>Todavía no pasó nada.</li>'}</ol>`;
+}
+
+// 📜 Lo nuevo de la crónica asoma debajo de su botón y se va solo (dueño, 2026-12-20). No con la crónica abierta ni al entrar.
+let cronicaFlotada = null;
+function flotarCronica(L, abierta){
+  const antes = cronicaFlotada; cronicaFlotada = L[0] || '';
+  if(antes == null || abierta || !L.length) return;
+  const k = antes ? L.indexOf(antes) : L.length;
+  if(k <= 0) return;
+  const nuevas = L.slice(0, Math.min(k, 3)).reverse();
+  let caja = $('#cronica-flota');
+  if(!caja){ caja = document.createElement('div'); caja.id = 'cronica-flota'; caja.setAttribute('aria-live', 'polite'); document.body.appendChild(caja); }
+  const r = $('#btn-cronica').getBoundingClientRect();
+  caja.style.top = Math.round(r.bottom + 8) + 'px'; caja.style.right = Math.max(8, Math.round(innerWidth - r.right)) + 'px';
+  nuevas.forEach((t, n) => {
+    const el = document.createElement('div');
+    el.className = 'cf-msg' + (/^— Mano/.test(t) ? ' mano' : '');
+    el.textContent = t; el.style.animationDelay = (n * 0.25) + 's';
+    el.onclick = () => $('#btn-cronica').click();
+    caja.appendChild(el);
+    setTimeout(() => el.classList.add('se-va'), 6000 + n * 250);
+    setTimeout(() => el.remove(), 6700 + n * 250);
+  });
+  while(caja.children.length > 4) caja.firstElementChild.remove();
 }
 
 // ---------- El panel del jugador ----------

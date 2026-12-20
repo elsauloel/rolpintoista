@@ -280,3 +280,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   sorteados a partir de su silla (`cubiletesDe`): los mismos mientras siga sentado (confirmado por el dueño: no se sortean en cada mano), y todos ven los mismos sin guardar nada.
   **Siguen el borde de la mesa** (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en las esquinas
   (`alinearVasos`, sobre la tangente del óvalo; con 6 sillas, la mesa llena, los de las esquinas van hacia el rincón para no tocarse).
+- **📜 Lo nuevo de la crónica flota debajo de su botón** (dueño, 2026-12-20): hasta tres mensajes a la vez, que se van solos a los ~6 s
+  (`flotarCronica`); tocarlos abre la crónica. No salen con la crónica abierta ni al entrar.
+- **🙋 Otra mano, en el centro de la mesa** (dueño, 2026-12-20): al terminar la mano, el jugador ve «Listo para otra mano» y el tabernero
+  «🎲 Otra mano» en el medio del paño (`.centro-otra`; siguen también en el panel). **🎲 El d20 de «¿quién abre?» en la tarjeta**: como el
+  de las copas, el botón grande aparece sobre la propia tarjeta (`data-sorteo-tarjeta`).

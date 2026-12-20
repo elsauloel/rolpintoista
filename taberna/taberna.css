@@ -462,3 +462,14 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .asiento.fuera,.asiento.espera{filter:none;background:rgba(14,10,7,.94);border-color:#3a3026}
 .asiento.fuera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
 .asiento.fuera:hover > *,.asiento.espera:hover > *,.asiento.fuera.ver > *,.asiento.espera.ver > *{filter:none}
+/* 🥤 Los cubiletes dibujados (dueño, 2026-12-20: `img/cubilete-01…12.webp`); a cada uno le tocan 3 distintos (`cubiletesDe` en taberna.js) */
+.vasos .cubilete{clip-path:none;border-radius:0;background:var(--c0) center bottom/contain no-repeat}
+.vasos .cubilete::after{display:none}
+.vasos .slot:nth-child(2) .cubilete{background-image:var(--c1)}
+.vasos .slot:nth-child(3) .cubilete{background-image:var(--c2)}
+.vasos .vacio::before{clip-path:none;background:var(--c0) center bottom/contain no-repeat;opacity:.28;filter:grayscale(.5) brightness(.8)}
+.vasos .slot:nth-child(2) .vacio::before{background-image:var(--c1)}
+.vasos .slot:nth-child(3) .vacio::before{background-image:var(--c2)}
+.vasos .slot.por-tirar .vacio::before{opacity:.55}
+.vasos .slot{width:50px;height:58px}
+.vasos.mio .slot{width:58px;height:68px}

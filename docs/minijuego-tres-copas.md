@@ -275,3 +275,5 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   «⚙ Panel» para volver a abrirlo; abierto, la mesa le deja lugar. **🦊 Pillómetro chico en la placa**: el GM lo ve siempre; los jugadores, solo
   si es negativo. **✖ El que se retiró y 💤 el que no juega esta mano** se reconocen de un vistazo: placa apagada con una cinta cruzada
   («Se retiró», roja; «No juega esta mano», gris azulada) y sus cubiletes casi invisibles.
+- **🥤 Los cubiletes dibujados** (dueño, 2026-12-20): 12 dibujos (`taberna/img/cubilete-01…12.webp`), tres distintos para cada uno,
+  sorteados a partir de su silla (`cubiletesDe`): los mismos mientras siga sentado, y todos ven los mismos sin guardar nada.

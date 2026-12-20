@@ -665,6 +665,7 @@ function pintarSala(){
     const v = document.createElement('div');
     v.className = 'vasos' + (el.classList.contains('mio') ? ' mio' : '') + (s.juega && s.fuera ? ' fuera' : '');
     v.dataset.vsid = s.id;
+    v.style.cssText = cubiletesVars(s.id);
     const vy = el.classList.contains('mio') ? VY - 1 : VY;
     v.style.left = (50 + VX * Math.cos(ang)) + '%'; v.style.top = (50 + vy * Math.sin(ang)) + '%';
     v.innerHTML = vasosHtml(s);
@@ -683,6 +684,17 @@ function apodoDe(uid){
 }
 // 🥤 Los cubiletes y los dados de cada uno, sobre el paño, delante de su lugar (dueño, 2026-12-20: «que se vean los cubiletes sobre la mesa,
 // para dar la sensación de un juego físico real»). La placa del borde lleva el nombre; el detalle, al pasar el mouse.
+// 🥤 Los cubiletes de cada uno (dueño, 2026-12-20: 12 dibujos, «al azar en grupos de 3 variados, que un mismo jugador no tenga dos iguales»):
+// salen de su silla, así que son los mismos mientras siga sentado y todos ven los mismos sin guardar nada en la mesa.
+const CUBILETES = 12;
+function cubiletesDe(id){
+  let h = 2166136261;
+  for(const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  const L = Array.from({length: CUBILETES}, (_, i) => i + 1);
+  for(let i = L.length - 1; i > 0; i--){ h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const j = h % (i + 1); [L[i], L[j]] = [L[j], L[i]]; }
+  return L.slice(0, 3);
+}
+const cubiletesVars = id => cubiletesDe(id).map((n, k) => `--c${k}:url(img/cubilete-${String(n).padStart(2, '0')}.webp)`).join(';');
 function vasosHtml(s){
   const mio = s.tipo === 'pj' && s.uid === yo;
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;

@@ -365,6 +365,14 @@ body.sin-lado .lado{display:none}
 .asiento .tirar-tarjeta .tt-forma.d6{width:64px;height:64px;border-radius:12px}
 .asiento .tirar-tarjeta .tt-forma.d12{padding-top:8px}
 .asiento.mio:has(.tirar-tarjeta){min-height:128px}
+.asiento:not(.mio):has(.tirar-tarjeta){min-height:112px}
+.asiento:not(.mio) .tirar-tarjeta{font-size:15px;gap:5px;padding:6px;text-align:center;line-height:1.15}
+.asiento:not(.mio) .tirar-tarjeta .tt-forma{width:58px;height:58px;font-size:22px}
+.asiento:not(.mio) .tirar-tarjeta .tt-forma.d6{width:50px;height:50px}
+/* El d20 del tabernero, en el centro de la mesa (dueño, 2026-12-20: «puede ser en el centro de la mesa, donde sea, que no estorbe») */
+.centro-dado{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:30px;display:flex;justify-content:center;z-index:5}
+.tirar-centro{position:relative;inset:auto;width:auto;flex-direction:row;gap:10px;white-space:nowrap;border-radius:14px;padding:6px 16px 6px 10px;border:1px solid rgba(244,207,114,.5);font-size:16px}
+.tirar-centro .tt-forma{width:52px;height:52px;font-size:20px}
 /* El detalle */
 .asiento .detalle{display:none;position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);width:300px;padding:12px 16px;border-radius:14px;background:#f6ecd2;color:#2a1a0e;
   border:2px solid #c9a35a;box-shadow:0 14px 30px rgba(0,0,0,.65);text-align:left;font-size:16.5px;line-height:1.3;z-index:40;cursor:default}
@@ -462,7 +470,7 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .asiento.fuera,.asiento.espera{filter:none;background:rgba(14,10,7,.94);border-color:#3a3026}
 .asiento.fuera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
 .asiento.fuera:hover > *,.asiento.espera:hover > *,.asiento.fuera.ver > *,.asiento.espera.ver > *{filter:none}
-/* 🥤 Los cubiletes dibujados (dueño, 2026-12-20: `img/cubilete-01…12.webp`); a cada uno le tocan 3 distintos (`cubiletesDe` en taberna.js) */
+/* 🥤 Los cubiletes dibujados (dueño, 2026-12-20: `img/cubilete-01…18.webp`); a cada uno le tocan 3 distintos (`cubiletesDe` en taberna.js) */
 .vasos .cubilete{clip-path:none;border-radius:0;background:var(--c0) center bottom/contain no-repeat}
 .vasos .cubilete::after{display:none}
 .vasos .slot:nth-child(2) .cubilete{background-image:var(--c1)}

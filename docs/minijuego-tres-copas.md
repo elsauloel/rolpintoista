@@ -363,3 +363,10 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **El cubilete se sacude antes de tirar** (dueño, 2026-12-20): cada cubilete que tira hace una sacudida breve elegida al azar
   (`SACUDIDAS`: de lado, en ronda, golpes, tambor, con pausa; de 0,65 a 1,4 s), después se levanta y recién ahí sale el dado 3D
   girando (`sacudir` en `taberna.js`, antes de `rodar`). Con «reducir movimiento» no hay sacudida.
+- **Los dados del GM, en la mesa** (dueño, 2026-12-20: «muchas tiradas del GM requerían que yo abriera el panel lateral… que aparezca el
+  botón del dado en la mesa»): con los parroquianos a mano, el GM tira cada dado de un parroquiano desde su tarjeta (el d20 para ver quién
+  abre, el dado de cada copa, el d20 de su avivada y el de volver a tirar), siempre con la forma del dado pintado. El d20 del tabernero en
+  una avivada sale en el centro de la mesa, debajo del pozo. El jugador también tira el d20 de su avivada y el de volver a tirar desde su
+  tarjeta. Los botones del panel siguen, por las dudas (y «Tirarlo por…» un jugador que no contesta queda solo ahí).
+- **18 cubiletes, sin repetir** (dueño, 2026-12-20: sumó 6 dibujos, `img/cubilete-13…18.webp`): se reparten en orden de silla salteando
+  los ya usados, así ni la mesa llena repite ninguno.

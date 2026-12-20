@@ -725,6 +725,11 @@ function pintarSala(){
       if(td){ ev.stopPropagation(); tirarDados([td.dataset.tirarDado]); return; }
       const ts = ev.target.closest('.tirar-tarjeta[data-sorteo-tarjeta]');
       if(ts){ ev.stopPropagation(); tirarParaAbrir(ts.dataset.sorteoTarjeta, ts); return; }
+      const tp = ev.target.closest('.tirar-tarjeta[data-sorteo-parro]');
+      if(tp){ ev.stopPropagation(); tirarSorteoParros([tp.dataset.sorteoParro]); return; }
+      const tm = ev.target.closest('.tirar-tarjeta[data-dado-mana]');
+      if(tm){ ev.stopPropagation(); tirarD20Mana(tm.dataset.dadoMana); return; }
+      if(ev.target.closest('.tirar-tarjeta[data-dado-retiro]')){ ev.stopPropagation(); retirarDado(); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
       if(!b || !soyGM) return;
       ev.stopPropagation();
@@ -757,6 +762,8 @@ function pintarSala(){
     b.firstElementChild.onclick = soyGM ? otraMano : pedirMano;
     centro.appendChild(b);
   }
+  const dt = dadoTaberneroHtml();
+  if(dt) centro.insertAdjacentHTML('beforeend', dt);
   // Los lugares: los ocupados y, antes de arrancar, uno libre (mínimo 4), repartidos alrededor de la mesa, en el mismo lugar para todos.
   // Arrancada la partida, solo los que están sentados (dueño, 2026-12-19): si el GM suma a alguien entre mano y mano, se reacomodan.
   // Todos ven la mesa igual: nadie la gira para verse abajo (dueño, 2026-12-19).
@@ -1008,15 +1015,37 @@ function apodoDe(uid){
 }
 // 🥤 Los cubiletes y los dados de cada uno, sobre el paño, delante de su lugar (dueño, 2026-12-20: «que se vean los cubiletes sobre la mesa,
 // para dar la sensación de un juego físico real»). La placa del borde lleva el nombre; el detalle, al pasar el mouse.
-// 🥤 Los cubiletes de cada uno (dueño, 2026-12-20: 12 dibujos, «al azar en grupos de 3 variados, que un mismo jugador no tenga dos iguales»):
+// 🥤 Los cubiletes de cada uno (dueño, 2026-12-20: 18 dibujos, «al azar en grupos de 3 variados, que un mismo jugador no tenga dos iguales»):
 // salen de su silla, así que son los mismos mientras siga sentado y todos ven los mismos sin guardar nada en la mesa.
-const CUBILETES = 12;
+const CUBILETES = 18;
+// Y que no se repitan entre los de la mesa (dueño, 2026-12-20: «si es posible que no se repitan, genial»): se reparten en orden de silla
+// (por su id, igual en todas las pantallas), cada uno con sus preferidos al azar pero salteando los ya usados. Con 18 dibujos (el dueño
+// sumó 6 más) ni la mesa llena (6 sillas × 3) repite ninguno.
+let cubiRep = {clave: '', m: new Map()};
 function cubiletesDe(id){
+  const ids = D ? D.sillas.map(x => x.id).sort() : [];
+  if(!ids.includes(id)) return cubiletesAzar(id);
+  const clave = ids.join(',');
+  if(cubiRep.clave !== clave){
+    const usos = new Array(CUBILETES + 1).fill(0), m = new Map();
+    for(const sid of ids){
+      const pref = cubiletesAzar(sid, CUBILETES), elegidos = [];
+      while(elegidos.length < 3){
+        const libres = pref.filter(n => !elegidos.includes(n)), min = Math.min(...libres.map(n => usos[n]));
+        const n = libres.find(n => usos[n] === min); elegidos.push(n); usos[n]++;
+      }
+      m.set(sid, elegidos);
+    }
+    cubiRep = {clave, m};
+  }
+  return cubiRep.m.get(id);
+}
+function cubiletesAzar(id, cuantos = 3){
   let h = 2166136261;
   for(const c of String(id)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   const L = Array.from({length: CUBILETES}, (_, i) => i + 1);
   for(let i = L.length - 1; i > 0; i--){ h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; const j = h % (i + 1); [L[i], L[j]] = [L[j], L[i]]; }
-  return L.slice(0, 3);
+  return L.slice(0, cuantos);
 }
 const cubiletesVars = id => cubiletesDe(id).map((n, k) => `--c${k}:url(img/cubilete-${String(n).padStart(2, '0')}.webp)`).join(';');
 function vasosHtml(s){
@@ -1069,11 +1098,13 @@ function asientoHtml(s, i){
   else if(D.fase === 'apertura' && s.id === D.abre) puesto = '👑 Abre la mano';
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
   // 🎲 El botón de tirar, sobre la propia tarjeta (dueño, 2026-12-20: «quiero que aparezca un botón sobre la misma tarjeta del personaje»).
-  const tirarEnTarjeta = mio && D.fase === 'apuesta' && !anim && faltaTirar(s.id)
+  // El d20 de la avivada (el propio) y el de volver a tirar, también; y en la pantalla del GM, los de los parroquianos sobre su tarjeta
+  // (dueño, 2026-12-20: «muchas tiradas del GM requerían que yo abriera el panel lateral… que aparezca el botón del dado en la mesa»).
+  const tirarEnTarjeta = dadoAvivadaTarjeta(s, mio) || dadoParroTarjeta(s) || (mio && D.fase === 'apuesta' && !anim && faltaTirar(s.id)
     ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}" title="Tirar tu ${TC.DADO[D.copa]}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[D.copa]}">${TC.CARAS[D.copa]}</span></span><span class="tt-txt">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</span></button>`
     // (y el d20 para ver quién abre, dueño, 2026-12-20: «el botón de tirar el d20 podría aparecer directamente junto a su tarjeta»)
     : mio && D.fase === 'sorteo' && D.sorteo && !D.sorteo.ppt && D.sorteo.quienes.includes(s.id) && D.sorteo.tiros[s.id] == null && !tirandoSorteo
-    ? `<button type="button" class="tirar-tarjeta" data-sorteo-tarjeta="${esc(s.id)}" title="Tirar el d20 para ver quién abre"><span class="tt-sombra"><span class="tt-forma d20">20</span></span><span class="tt-txt">🎲 ¿Quién abre? Tirar d20</span></button>` : '';   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
+    ? `<button type="button" class="tirar-tarjeta" data-sorteo-tarjeta="${esc(s.id)}" title="Tirar el d20 para ver quién abre"><span class="tt-sombra"><span class="tt-forma d20">20</span></span><span class="tt-txt">🎲 ¿Quién abre? Tirar d20</span></button>` : '');   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const g = globos.get(s.id);
@@ -1085,6 +1116,33 @@ function asientoHtml(s, i){
   return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
     ${sumaTarjeta(s, mio, vis)}${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     ${tirarEnTarjeta ? tirarEnTarjeta : puesto ? `<div class="puesto">${esc(puesto)}</div>` : ''}${pilloHtml(s)}${controlesGM(s)}${mio ? '' : `<button type="button" class="ver-mas" data-ver-mas title="Ver el detalle">i</button>${detalleHtml(s, quien, enJuego ? tv : 0, puesto, vis)}`}`;
+}
+// 🎲 Un botón con la forma del dado (dueño, 2026-12-20: «siempre los botones con la forma del dado como la diseñamos ya»).
+const botonDado = (attr, k, txt, title, clase) => `<button type="button" class="tirar-tarjeta${clase ? ' ' + clase : ''}" ${attr} title="${esc(title)}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[k]}">${TC.CARAS[k]}</span></span><span class="tt-txt">${txt}</span></button>`;
+// La avivada: el d20 del que la hace y el dado que vuelve a tirar (el jugador en su tarjeta; el GM, en la del parroquiano).
+function dadoAvivadaTarjeta(s, mio){
+  const m = D.maniobra;
+  if(!m || m.a !== s.id || anim || tirandoMana) return '';
+  const parro = s.tipo === 'parro';
+  if(!(mio || (soyGM && parro && !parroAuto))) return '';
+  if(m.paso === 'duelo' && m.ta == null) return botonDado('data-dado-mana="a"', 0, mio ? '🫣 Tirar tu d20' : `🫣 d20 · ${esc(s.n)}`, 'La avivada: el d20 contra el del tabernero');
+  if(m.paso === 'retiro') return botonDado('data-dado-retiro="1"', m.k, mio ? `🎲 Volver a tirar tu ${TC.DADO[m.k]}` : `🎲 ${TC.DADO[m.k]} de nuevo · ${esc(s.n)}`, m.ok ? 'Le salió la avivada' : 'Lo pescaron: se queda con el peor');
+  return '';
+}
+// Los dados de los parroquianos, en la pantalla del GM (si no tiran solos).
+function dadoParroTarjeta(s){
+  if(!soyGM || s.tipo !== 'parro' || parroAuto || anim) return '';
+  // (el botón tapa la tarjeta: lleva el nombre)
+  if(D.fase === 'apuesta' && faltaTirar(s.id) && !tirandoDados) return botonDado(`data-tirar-dado="${esc(s.id)}"`, D.copa, `🎲 ${TC.faltaExtra(D, s.id) ? 'Otro' : 'Tirar'} ${TC.DADO[D.copa]} · ${esc(s.n)}`, `Tirar el ${TC.DADO[D.copa]} de ${s.n}`);
+  if(parrosSinTirar().includes(s.id) && !tirandoSorteoParros) return botonDado(`data-sorteo-parro="${esc(s.id)}"`, 0, `🎲 d20 · ${esc(s.n)}`, `Tirar el d20 de ${s.n} para ver quién abre`);
+  return '';
+}
+// El d20 del tabernero en la avivada, en el centro de la mesa (solo en la pantalla del GM).
+function dadoTaberneroHtml(){
+  const m = D && D.maniobra;
+  if(!soyGM || !m || m.paso !== 'duelo' || m.tb != null || defensor(m) || tirandoMana) return '';
+  const a = D.sillas.find(x => x.id === m.a);
+  return `<div class="centro-dado">${botonDado('data-dado-mana="b"', 0, '🍺 Tirar el d20 del tabernero', `${a ? a.n : 'Alguien'} quiere ${NOMBRE_MANA(m)}`, 'tirar-centro')}</div>`;
 }
 // 🎲 Cuánto suman los dados que se ven, dentro de la tarjeta (dueño, 2026-12-20: «el "Va 4" suelto no se entiende a qué hace referencia»).
 function sumaTarjeta(s, mio, vis){

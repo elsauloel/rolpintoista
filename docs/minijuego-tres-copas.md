@@ -229,6 +229,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   cuando cambien las reglas de la mesa.
 - **⭐ El nombre del personaje, arriba a la derecha, abre su ficha** en otra pestaña (dueño, 2026-12-19).
 - **En la tarjeta de un personaje ajeno, el apodo de quien lo juega** (dueño, 2026-12-20) en lugar de «Personaje» (de `miembros/<uid>`, buscado una vez por cuenta); en la propia sigue «⭐ Vos».
+- **Tarjetas del tabernero, igual de altas que las del jugador** (dueño, 2026-12-20): el GM ve los DDE de cada uno en el renglón del nombre («🗣 El Bocón · 💰 35») y el pillómetro en la esquina de abajo, sobre el borde, así la tarjeta no crece y no se achica más que la del jugador. El 👁 rojo (lo pescaron espiando) va arriba del cubilete. Los dos paneles de la derecha miden igual (hasta 400 px).
 - **◀ ▶ con animación** (dueño, 2026-12-19): al cambiar a alguien de lugar, las dos tarjetas se deslizan alrededor de la mesa por el
   camino más corto, levantándose un poco (`D.mezcla` con `cambio: true`; la mezcla al azar sigue con sus vueltas y giros).
 - **📣 Carteles de fase en el centro de la mesa** (dueño, 2026-12-20): «¿QUIÉN ABRE? TIREN EL D20», «TIREN SUS DADOS DE 20 / 12 / 6»,

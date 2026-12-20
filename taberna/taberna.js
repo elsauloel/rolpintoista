@@ -593,10 +593,12 @@ function asientoHtml(s, i){
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}</div>
-    ${!mio && !soyGM ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
+  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
+    ${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
+// (dueño, 2026-12-20: «si se pudieran igualar los criterios»): la tarjeta del GM tiene la misma altura que la del jugador. Lo que ve de más
+// va en el mismo renglón (los DDE, al lado de la personalidad) o en una esquina (el pillómetro), así la mesa no la achica más.
 // 🦊 El pillómetro en la tarjeta: lo positivo lo ven solo el dueño y el GM (las avivadas que salen bien son secretas); lo negativo, todos.
 // 🪑 Armando la mesa, el GM maneja cada silla desde la misma tarjeta (dueño, 2026-12-19): ✏️ y ✕ en las esquinas de arriba, ◀ ▶ sobre el
 // borde de abajo. Mientras se juega una mano no se mueve nadie (y a un parroquiano no se lo manda a la barra).

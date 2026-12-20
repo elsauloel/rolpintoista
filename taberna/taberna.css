@@ -265,3 +265,8 @@ label{display:block;margin-top:8px}
 .panel button.mini{min-height:30px;font-size:13.5px;padding:0 9px}
 .panel input[type=number],.panel input[type=text],.panel select{font-size:15px;min-height:36px}
 #tab-ppt-chip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99650;border-color:var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+/* La tarjeta del GM, igual de alta que la del jugador (2026-12-20): el pillómetro en la esquina de abajo, sobre el borde */
+.asiento .pillo-gm{position:absolute;right:8px;bottom:0;transform:translateY(55%);margin:0;background:#1d130b;z-index:5}
+.quien b{color:var(--brass)}
+/* El ojo rojo (alguien vio este dado), arriba del cubilete y sin tapar el dado de al lado */
+.slot .ojo.rojo{top:-14px;right:-6px;width:18px;height:18px;font-size:11px}

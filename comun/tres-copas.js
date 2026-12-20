@@ -46,6 +46,46 @@ const TresCopas = (() => {
     bien: ['{n} se tira para atrás en la silla.', '{n} tararea bajito.', '{n}: «¿Y? ¿Quién pone?»', '{n} se acomoda las mangas.', '{n} mira el pozo y se relame.', '{n} se sirve otro trago, contento.'],
     mal: ['{n} se rasca la nuca.', '{n} mira sus copas dos veces.', '{n}: «Mmm…»', '{n} chasquea la lengua.', '{n} se queda callado un rato largo.', '{n} se seca la frente.'],
   };
+  // 🤏 Gestos sueltos, también fuera de su turno (dueño, 2026-12-20): sin palabras, cada tanto según la personalidad. Unos la delatan
+  // («claro»), otros dan una pista («indicio») y otros los haría cualquiera («neutro»). Cada uno: [texto, dibujito, movimiento].
+  // `cada`: cada cuántos segundos hace uno, más o menos.
+  const GESTOS_LIBRES = {
+    prudente: {cada: 40,
+      claro: [['{n} alinea sus monedas en pilas exactas.', '🪙', 'lento'], ['{n} repasa unas cuentas en una libretita.', '📒', 'lento'], ['{n} limpia el borde de su copa con la servilleta.', '🧻', 'lento']],
+      indicio: [['{n} mira de reojo cuánto le queda.', '👀', 'lento'], ['{n} toma un sorbito de agua.', '💧', 'lento'], ['{n} se queda quieto, con las manos juntas.', '🤲', 'lento']]},
+    bocon: {cada: 16,
+      claro: [['{n} le cuenta un chiste a toda la mesa, a los gritos.', '😆', 'salta'], ['{n} saluda a los gritos a alguien de la barra.', '👋', 'salta'], ['{n} golpea la mesa muerto de risa.', '🤣', 'salta']],
+      indicio: [['{n} silba fuerte.', '😗', 'salta'], ['{n} le habla al oído al de al lado.', '🗣', 'salta'], ['{n} aplaude solo.', '👏', 'salta']]},
+    ventajera: {cada: 28,
+      claro: [['{n} hace desaparecer una moneda entre los dedos.', '🪄', 'lento'], ['{n} mira las manos de los demás, una por una.', '👁', 'lento'], ['{n} se acomoda algo en la manga.', '🃏', 'lento']],
+      indicio: [['{n} sonríe de costado.', '😏', 'lento'], ['{n} se baja el ala del sombrero.', '🎩', 'lento'], ['{n} observa al tabernero un rato largo.', '🧐', 'lento']]},
+    timbero: {cada: 20,
+      claro: [['{n} cuenta sus monedas una y otra vez.', '🪙', 'tiembla'], ['{n} besa un amuleto.', '🍀', 'salta'], ['{n} mira el pozo sin pestañear.', '🤑', 'tiembla']],
+      indicio: [['{n} mueve la pierna sin parar.', '🦵', 'tiembla'], ['{n} se come las uñas.', '😬', 'tiembla'], ['{n} prende un cigarro con otro.', '🚬', 'tiembla']]},
+    borracho: {cada: 12,
+      claro: [['{n} cabecea, se duerme un segundo y se despierta de golpe.', '😴', 'tambalea'], ['{n} brinda con su propia sombra.', '🍻', 'tambalea'], ['A {n} se le vuelca la cerveza sobre la mesa.', '🍺', 'tambalea']],
+      indicio: [['{n} hipa.', '🥴', 'tambalea'], ['{n} tararea una canción de marineros.', '🎶', 'salta'], ['{n} le pide otra jarra al tabernero con señas.', '🙋', 'tambalea']]},
+    rico: {cada: 26,
+      claro: [['{n} se limpia los dedos con un pañuelo de seda.', '🧣', 'lento'], ['{n} mira su reloj de oro, con fastidio.', '⌚', 'lento'], ['{n} le tira una moneda de propina al tabernero.', '💰', 'lento']],
+      indicio: [['{n} bosteza.', '🥱', 'lento'], ['{n} hace girar un anillo en el dedo.', '💍', 'lento'], ['{n} se mira las uñas.', '💅', 'lento']]},
+    neutro: [['{n} estira la espalda.', '🙆', 'lento'], ['{n} se rasca la oreja.', '🤔', 'lento'], ['{n} toma un trago.', '🍷', 'lento'], ['{n} mira por la ventana.', '🪟', 'lento'],
+      ['{n} se acomoda en la silla.', '🪑', 'lento'], ['{n} tose.', '😷', 'tiembla'], ['{n} se arremanga.', '💪', 'lento'], ['{n} se rasca la cabeza.', '🤨', 'lento']],
+  };
+  const GESTO_SLOT_MS = 5000;
+  // ¿Qué gesto hace este parroquiano en esta franja de 5 s? → null o {txt, ico, mov, clase}. Sale de su id y de la franja (sin azar
+  // propio de cada pantalla), así todos ven lo mismo al mismo tiempo sin guardar nada en la mesa.
+  function gestoLibre(s, slot){
+    const G = s && GESTOS_LIBRES[s.pers];
+    if(!G) return null;
+    let h = 2166136261;
+    for(const c of String(s.id) + '|' + slot) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+    if(r() >= GESTO_SLOT_MS / 1000 / G.cada) return null;
+    const t = r(), clase = t < 0.3 ? 'claro' : t < 0.65 ? 'indicio' : 'neutro';
+    const lista = clase === 'neutro' ? GESTOS_LIBRES.neutro : G[clase];
+    const g = lista[Math.floor(r() * lista.length)];
+    return {txt: g[0].replace('{n}', s.n), ico: g[1], mov: g[2], clase};
+  }
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',
     'Un marinero con un loro', 'Un enano barbudo', 'Una encapuchada', 'Un viejo lobo de mar', 'Un tipo con un garfio', 'Una pelirroja tatuada',
@@ -825,6 +865,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

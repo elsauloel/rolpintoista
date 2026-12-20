@@ -157,6 +157,7 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
     llegoMesa(abiertas[0] || null);
   }, err => { console.error(err); $('#panel').innerHTML = '<p>No se pudo leer la mesa.</p>'; });
   setInterval(() => { if(soyGM) anfitrion(); }, 2500);
+  setInterval(gestosSueltos, 1000);
 })();
 const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo recién creado, sin hora del servidor todavía, es lo más nuevo)
 
@@ -207,10 +208,30 @@ const GESTOS = [[/bostez/i, '🥱', 'lento'], [/reloj/i, '⌚', 'lento'], [/vino
   [/acomoda/i, '😌', 'lento'], [/suerte/i, '🙄', 'tiembla'], [/mirás/i, '😠', 'tiembla'], [/pescaron/i, '🚨', 'tiembla'], [/ofende/i, '😤', 'tiembla'],
   [/acuerdo/i, '🥴', 'tambalea'], [/tiene un/i, '🗣', 'salta'], [/pillo/i, '🦊', 'tiembla']];
 const gestos = new Map();   // id de silla → {ico, mov, t0, hasta}
-function gesto(id, txt){
-  const g = GESTOS.find(([re]) => re.test(txt)) || [null, '💬', 'salta'];
+function gesto(id, txt, ico, mov){
+  const g = ico ? [null, ico, mov || 'lento'] : GESTOS.find(([re]) => re.test(txt)) || [null, '💬', 'salta'];
   gestos.set(id, {ico: g[1], mov: g[2], t0: Date.now(), hasta: Date.now() + 1800});
   setTimeout(() => { const e = gestos.get(id); if(e && e.hasta <= Date.now()){ gestos.delete(id); pintarSala(); } }, 1850);
+}
+
+// 🤏 Los gestos sueltos de los parroquianos, también fuera de su turno (dueño, 2026-12-20; `TC.gestoLibre`): cada pantalla mira la franja de
+// 5 s y, si a alguno le toca, muestra el gesto (sin palabras, sin pasar a la crónica). No mientras le toca a él, ni con una animación
+// o un globo suyo todavía a la vista.
+let gestoSlot = -1;
+function gestosSueltos(){
+  const slot = Math.floor(Date.now() / TC.GESTO_SLOT_MS);
+  if(slot === gestoSlot) return;
+  gestoSlot = slot;
+  if(!D || anim || document.hidden || $('#sala').classList.contains('mezclando')) return;
+  let algo = false;
+  D.sillas.forEach((s, i) => {
+    if(s.tipo !== 'parro' || s.sale || (D.fase === 'apuesta' && D.turno === i)) return;
+    const g0 = globos.get(s.id); if(g0 && g0.hasta > Date.now()) return;
+    const g = TC.gestoLibre(s, slot);
+    if(!g) return;
+    globo(s.id, g.txt); gesto(s.id, g.txt, g.ico, g.mov); algo = true;
+  });
+  if(algo) pintarSala();
 }
 
 // En el globo, lo que dice va sin su nombre (dueño, 2026-12-20: «ya se entiende que es ella»): «Fulano: «¡…!»» → «¡…!». En la crónica sigue con nombre.

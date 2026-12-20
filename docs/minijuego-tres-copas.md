@@ -285,3 +285,10 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **🙋 Otra mano, en el centro de la mesa** (dueño, 2026-12-20): al terminar la mano, el jugador ve «Listo para otra mano» y el tabernero
   «🎲 Otra mano» en el medio del paño (`.centro-otra`; siguen también en el panel). **🎲 El d20 de «¿quién abre?» en la tarjeta**: como el
   de las copas, el botón grande aparece sobre la propia tarjeta (`data-sorteo-tarjeta`).
+- **🤏 Gestos sueltos de los parroquianos** (dueño, 2026-12-20): también fuera de su turno, sin palabras, cada tanto según la personalidad
+  (Borracho cada ~12 s, Bocón ~16, Timbero ~20, Rico ~26, Ventajero ~28, Prudente ~40). De cada gesto: 30 % de los que la delatan
+  («claro»), 35 % pistas («indicio») y 35 % los que haría cualquiera («neutro») (`TC.GESTOS_LIBRES`, `TC.gestoLibre`). Sale del id de la
+  silla y de la franja de 5 s: todos ven lo mismo al mismo tiempo, sin guardar nada en la mesa ni pasar a la crónica. Lo que dicen sigue
+  saliendo solo en su turno, como antes.
+- **💬 Los globos** (dueño, 2026-12-20): lo que dicen, en un globo blanco más grande; lo que hacen, más sutil, una tira oscura que se
+  despliega desde el borde de abajo de la tarjeta.

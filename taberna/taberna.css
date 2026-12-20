@@ -489,3 +489,13 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .centro-otra button:not(:disabled){animation:otra-late 2.2s ease-in-out infinite}
 @keyframes otra-late{50%{box-shadow:0 0 0 5px rgba(255,224,138,.25),0 8px 22px rgba(0,0,0,.45)}}
 @media (prefers-reduced-motion:reduce){.centro-otra button{animation:none!important}}
+
+/* 💬 Lo que dice, más grande y blanco; ✋ lo que hace, más sutil: se despliega desde el borde de la tarjeta (dueño, 2026-12-20) */
+.globo.dice{background:#fff;color:#1d130a;border:2px solid #3a2816;border-radius:18px;padding:12px 18px;max-width:300px;font-size:18px;line-height:1.3;
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.globo.dice::after{border-width:12px;border-top-color:#3a2816}
+.globo.dice::before{border-width:10px;border-top-color:#fff}
+.globo.hace{bottom:auto;top:calc(100% - 2px);max-width:240px;padding:6px 12px 7px;border:0;border-radius:0 0 10px 10px;background:rgba(28,19,11,.85);
+  color:#e8d6b0;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.3);transform-origin:50% 0;animation:globo-hace 5s ease forwards}
+@keyframes globo-hace{0%{opacity:0;transform:translateX(-50%) scaleY(0)}8%{opacity:1;transform:translateX(-50%) scaleY(1)}88%{opacity:1;transform:translateX(-50%) scaleY(1)}100%{opacity:0;transform:translateX(-50%) scaleY(.6)}}
+@media(prefers-reduced-motion:reduce){.globo.hace{animation:none}}

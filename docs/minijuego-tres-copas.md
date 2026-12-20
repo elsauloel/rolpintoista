@@ -161,8 +161,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   Ventajero lo usan para decidir; el Bocón lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
   (si va perdiendo, hace como que no vio nada); al Borracho se le olvida, pero una de cada tres veces se le escapa en voz alta; el Rico
   aburrido, si lo quisieron espiar, se ofende y sube por orgullo en su próxima jugada.
-- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (Ventajero 30 %, Timbero y Borracho
-  12 %, Bocón 10 %, Rico 6 %, Prudente 4 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
+- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (desde el 2026-12-20, un poco más:
+  Ventajero 40 %, Timbero y Borracho 18 %, Bocón 15 %, Rico 10 %, Prudente 7 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
 - Lo que sabe cada uno queda en `D.sabe` (como el resto de lo escondido, se podría leer desde la base: es un juego entre amigos).
 - **Cuánto piensa cada parroquiano cuando juegan solos** (dueño, 2026-12-19, «probémoslo así»): Prudente 4 a 7 s (y 1,5 s más si le
   subieron), Ventajero 2 a 6 s al azar (para no delatarse), Timbero 1 a 2,5 s (y más rápido si viene de racha), Borracho 1 a 8 s, Bocón

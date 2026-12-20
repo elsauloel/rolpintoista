@@ -674,7 +674,7 @@ const TresCopas = (() => {
   const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
   // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
   // tabernero) y devuelve {ok}, o null si no hace ninguna.
-  const MANA_PERS = {ventajera: 0.3, timbero: 0.12, borracho: 0.12, bocon: 0.1, rico: 0.06, prudente: 0.04};
+  const MANA_PERS = {ventajera: 0.4, timbero: 0.18, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.07};   // (dueño, 2026-12-20: «subiles un poco las chances»)
   function manaParro(D, i, rnd){
     rnd = rnd || Math.random;
     const s = D.sillas[i], p = puedeMana(D, i);

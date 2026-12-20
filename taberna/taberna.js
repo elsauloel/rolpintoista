@@ -1033,16 +1033,18 @@ function pintarGM0(){
   // Arriba de todo, el nombre y «Sentarlo» (dueño, 2026-12-19); abajo, las personalidades para elegir cómo juega.
   const filaSentar = entreManos ? `<h3>🪑 Sentar un parroquiano</h3>
     <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
-      <button type="button" class="mini" id="btn-nombre-azar" title="Un nombre al azar de la personalidad marcada; sin ninguna marcada, entre todos (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
+      <button type="button" class="mini" id="btn-nombre-azar" title="Un nombre al azar de la personalidad elegida abajo; con «Cualquiera», entre todos (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
       <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}"${TC.PERS_DE[x] ? ` label="${esc(TC.PERSONAS[TC.PERS_DE[x]].icono + ' ' + TC.PERSONAS[TC.PERS_DE[x]].nombre)}"` : ''}>`).join('')}</datalist>
-      <label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> DDE</label>
+      </div>
+    <div class="fila"><label style="margin:0">Personalidad <select id="sel-pers" title="Cómo juega. Cada nombre trae la suya: se elige sola al cambiar el nombre, y la podés cambiar">
+      <option value=""${persElegida ? '' : ' selected'}>🎲 Cualquiera (la del nombre)</option>
+      ${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === persElegida ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select></label></div>
+    <p class="chico" id="pers-desc">${persElegida ? esc(TC.PERSONAS[persElegida].desc) : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.'}</p>
+    <div class="fila"><label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> DDE</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
-    <p class="chico">Los jugadores solo ven el nombre: la personalidad (abajo) la sabés vos.</p>` : '';
-  const sentarHtml = entreManos ? `<h3>Su personalidad</h3>
-    <p class="chico">Cómo juega (los jugadores no lo ven). Cada nombre trae una sugerida. Tocá la marcada para desmarcarla: «Al azar» elige entonces entre todos los nombres.</p>
-    <div class="personas">${Object.entries(TC.PERSONAS).map(([k, P]) => `<button type="button" class="persona${k === persElegida ? ' elegida' : ''}" data-pers="${k}">
-      <b>${P.icono} ${esc(P.nombre)}</b><span>${esc(P.desc)}</span></button>`).join('')}</div>
-`
+    <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>` : '';
+  // La personalidad, en un desplegable bajo el nombre (dueño, 2026-12-20: «todo este espacio para las personalidades me parece demasiado»).
+  const sentarHtml = entreManos ? ''
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
@@ -1062,20 +1064,21 @@ function pintarGM0(){
   const elegirPers = (k, deAzar) => {
     if(k && !TC.PERSONAS[k]) return;
     persElegida = k || ''; persDeAzar = !!deAzar;
-    p.querySelectorAll('[data-pers]').forEach(x => x.classList.toggle('elegida', x.dataset.pers === k));
+    if($('#sel-pers')) $('#sel-pers').value = persElegida;
+    if($('#pers-desc')) $('#pers-desc').textContent = persElegida ? (deAzar ? 'La de este nombre (cambiala si querés): ' : '') + TC.PERSONAS[persElegida].desc : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.';
     if($('#in-parro')){ $('#in-parro').value = montoParro(persElegida, true); delete $('#in-parro').dataset.tocado; }
   };
-  // Tocar la marcada la desmarca (dueño, 2026-12-20: «una forma de elegir un nombre al azar entre todos»).
-  p.querySelectorAll('[data-pers]').forEach(b => { b.onclick = () => elegirPers(b.dataset.pers === persElegida ? '' : b.dataset.pers); });
-  // Cada nombre trae su personalidad sugerida (dueño, 2026-12-19); se puede cambiar tocando otra.
-  if($('#in-nombre-parro')) $('#in-nombre-parro').addEventListener('input', e => { const k = TC.PERS_DE[e.target.value.trim()]; if(k && k !== persElegida) elegirPers(k); });
+  // «Cualquiera» = sin personalidad elegida: «Al azar» saca de todos los nombres (dueño, 2026-12-20). Si la que se ve la puso el nombre (al
+  // tirar «Al azar» o escribirlo), el próximo «Al azar» sigue sacando de todos; solo la elegida a mano en el desplegable filtra los nombres.
+  if($('#sel-pers')) $('#sel-pers').onchange = e => elegirPers(e.target.value);
+  // Cada nombre trae su personalidad sugerida (dueño, 2026-12-19): se muestra sola en el desplegable y se puede cambiar.
+  if($('#in-nombre-parro')) $('#in-nombre-parro').addEventListener('input', e => { const k = TC.PERS_DE[e.target.value.trim()]; if(k && k !== persElegida) elegirPers(k, true); });
   if($('#btn-nombre-azar')) $('#btn-nombre-azar').onclick = () => {
     const campo = $('#in-nombre-parro'), libres = TC.NOMBRES_PARRO.filter(x => x !== campo.value && !D.sillas.some(s => s.n === x));
     if(!libres.length) return;
     const deEsa = persElegida && !persDeAzar ? libres.filter(x => TC.PERS_DE[x] === persElegida) : [], lista = deEsa.length ? deEsa : libres;   // de la marcada; sin marca, de todos
     campo.value = lista[Math.floor(Math.random() * lista.length)]; campo.dataset.tocado = '1';
-    if(persDeAzar || !persElegida) elegirPers(TC.PERS_DE[campo.value] || '', true);   // entre todos: marca la del nombre y la próxima vuelve a sacar de todos
-    else if(TC.PERS_DE[campo.value] && TC.PERS_DE[campo.value] !== persElegida) elegirPers(TC.PERS_DE[campo.value]);
+    if(persDeAzar || !persElegida) elegirPers(TC.PERS_DE[campo.value] || '', true);   // entre todos: muestra la del nombre y la próxima vuelve a sacar de todos
   };
   if($('#btn-parro')) $('#btn-parro').onclick = () => {
     const campo = $('#in-nombre-parro'), n = (campo.value || '').trim(); delete campo.dataset.tocado;
@@ -1175,7 +1178,7 @@ function montoParro(pers, nuevo){
   montoVisto = {clave, v};
   return v;
 }
-let persElegida = 'prudente';   // la personalidad marcada para el próximo parroquiano ('' = ninguna)
+let persElegida = '';   // la personalidad marcada para el próximo parroquiano ('' = ninguna)
 let persDeAzar = false;          // la marcó «Al azar» entre todos: el próximo «Al azar» sigue sacando de todos
 // ---------- El turno de un parroquiano lo maneja el GM (dueño, 2026-12-18) ----------
 // La automatización sugiere la jugada; el GM la acepta o la cambia, y recién al confirmar se juega (y se ve en la mesa).

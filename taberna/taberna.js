@@ -451,10 +451,20 @@ function pintarSala(){
     sala.appendChild(el);
   }
 }
+// En la tarjeta de un personaje ajeno va el apodo de quien lo juega (dueño, 2026-12-20), de `miembros/<uid>`; se busca una vez por cuenta.
+const apodos = new Map();
+function apodoDe(uid){
+  if(!uid) return '';
+  if(!apodos.has(uid)){
+    apodos.set(uid, '');
+    fbDb.doc(fbRutaCampana(`miembros/${uid}`)).get().then(d => { const n = String((d.exists && d.data().nombre) || ''); if(n){ apodos.set(uid, n); if(D) pintarSala(); } }).catch(() => {});
+  }
+  return apodos.get(uid);
+}
 function asientoHtml(s, i){
   const P = TC.PERSONAS[s.pers];
   const mio = s.tipo === 'pj' && s.uid === yo;
-  const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : 'Parroquiano') : 'Personaje';   // la personalidad, solo el GM
+  const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : 'Parroquiano') : (!mio && apodoDe(s.uid)) || 'Personaje';   // la personalidad, solo el GM
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const slots = [0, 1, 2].map(k => {
     if(k === D.copa && faltaTirar(s.id) && s.d[k] == null) return `<div class="slot por-tirar" title="Todavía no tiró su ${TC.DADO[k]}"><div class="vacio">D${TC.CARAS[k]}</div><span class="falta">🎲</span></div>`;

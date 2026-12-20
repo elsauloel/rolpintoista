@@ -139,7 +139,7 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
   $('#btn-reglas').onclick = () => abrirReglas(false);
   $('#btn-panel').onclick = () => ponerLado(true);
   $('#btn-plegar').onclick = () => ponerLado(false);
-  $('#lado').addEventListener('transitionend', ev => { if(ev.target.id === 'lado') ajustarEscala(); });
+  $('#lado').addEventListener('transitionend', ev => { if(ev.target.id === 'lado') reacomodarSala(); });
   $('#btn-cronica').onclick = () => { const c = $('#cronica'); c.hidden = !c.hidden; $('#btn-cronica').classList.toggle('abierto', !c.hidden); pintarCronica(); };
   ponerLado(ladoGuardado());
   $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
@@ -491,8 +491,24 @@ async function rodar(valores, caras, espera){
 // 🎲 La mezcla de lugares (dueño, 2026-12-19: «las tarjetas mezclándose, cambiándose de lugar, girando en rodillo»): cada tarjeta sale de
 // su lugar viejo, da casi dos vueltas alrededor de la mesa girando sobre sí misma y frena en el nuevo, cada una a su ritmo.
 const angDe = new Map();
-const RX = 38.5, RY = 36;   // el óvalo donde se sientan, sobre el borde de madera (en % del ancho y del alto de la sala)
-const VX = 22, VY = 19.5;   // y el de sus cubiletes, sobre el paño (dueño, 2026-12-20)
+let RX = 38.5, RY = 36;   // el óvalo donde se sientan, sobre el borde de madera (en % del ancho y del alto de la sala)
+let VX = 22, VY = 19.5;   // y el de sus cubiletes, sobre el paño (dueño, 2026-12-20)
+// 🖼 La mesa ancha (dueño, 2026-12-20: `img/mesa-ancha.jpg`, 21:9, con piso, banquitos y jarras a los costados). La sala toma todo el alto
+// que queda debajo del encabezado y, a lo ancho, entre 16:9 y 21:9 según la pantalla: la imagen cubre la sala y lo que sobra de los
+// costados (el piso) se recorta. Como la mesa siempre mide lo mismo respecto del alto, el óvalo de las placas y el de los cubiletes se
+// pasan del alto al ancho según la forma que tomó la sala (RX y VX valen eso cuando la sala es 16:9).
+function medirSala(){
+  const sala = $('#sala'); if(!sala || !sala.parentElement) return false;
+  const anchoDisp = sala.parentElement.clientWidth;
+  const arriba = sala.getBoundingClientRect().top + window.scrollY;
+  const alto = Math.max(380, Math.min(window.innerHeight - arriba - 18, anchoDisp * 9 / 16));
+  const ancho = Math.min(anchoDisp, alto * 21 / 9);
+  sala.style.width = Math.round(ancho) + 'px'; sala.style.height = Math.round(alto) + 'px';
+  const f = (16 / 9) / (ancho / alto), rx = +(38.5 * f).toFixed(2), vx = +(22 * f).toFixed(2);
+  if(rx === RX && vx === VX) return false;
+  RX = rx; VX = vx; return true;
+}
+function reacomodarSala(){ if(medirSala() && D) pintarSala(); ajustarEscala(); colocarBarras(); }
 let verMas = '';          // la placa con el detalle abierto con la «i» ('' = ninguna)
 let mezclaVista = null, mezclaAnim = null;
 // Cuántos lugares tiene la mesa: antes de arrancar, los sentados y uno libre (mínimo 4); arrancada, solo los sentados.
@@ -558,7 +574,7 @@ function ajustarEscala(){
   esc = Math.max(.55, Math.min(1, esc));
   sala.style.setProperty('--esc', esc.toFixed(3));
 }
-window.addEventListener('resize', () => { clearTimeout(ajustarEscala.t); ajustarEscala.t = setTimeout(ajustarEscala, 150); });
+window.addEventListener('resize', () => { clearTimeout(ajustarEscala.t); ajustarEscala.t = setTimeout(reacomodarSala, 150); });
 // Quién soy, en el encabezado (dueño, 2026-12-19: «en ningún lado de la pantalla dice nombre de usuario ni nombre del personaje»).
 function pintarQuienSoy(){
   const el = $('#quien-soy'); if(!el) return;
@@ -608,7 +624,7 @@ function estadoMesaTxt(){
   }
   if(D.fase === 'fin'){
     if(anim) return '🎲 Levantando las copas…';
-    if(!D.liquidada) return soyGM ? '🏆 Mano terminada: pagá la mano en el panel' : '🏆 Mano terminada: esperando que el tabernero pague';
+    if(!D.liquidada) return soyGM ? '🏆 Mano terminada: pagá la mano en el panel' : '🏆 Mano terminada: esperando que el tabernero pague (el GM tiene que tener la taberna abierta)';
     const piden = (D.pideMano || []).map(u => (D.sillas.find(x => x.uid === u && x.tipo === 'pj') || {}).id).filter(Boolean);
     return soyGM ? `🍺 Cuando quieras, repartí otra mano${piden.length ? ` (🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'})` : ''}`
       : `⏳ Esperando que el tabernero reparta otra mano${piden.length ? ` · 🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'}` : ''}`;
@@ -639,6 +655,7 @@ function conservando(caja, fn){
 // Qué copas se ven ya (la que rueda, todavía no).
 const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
 function pintarSala(){
+  medirSala();
   pintarEstadoMesa();   // (lo de arriba de la mesa: también cambia con las animaciones)
   const sala = $('#sala');
   if(!sala.dataset.ctl){

@@ -332,3 +332,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   o más) y queda detrás del cartel del centro.
 - **Lo que alguien pone** vuela con las chicas: dos monedas si es poco, más si sube fuerte (3 o 6 entradas o más).
 - **El montículo que se lleva el ganador** usa una etapa según lo que gana.
+
+## 📏 Encabezado más chico y mesa ancha (dueño, 2026-12-20)
+
+- Encabezado más bajo (título 30 px) para que la mesa tenga más alto.
+- Mesa nueva del dueño `taberna/img/mesa-ancha.jpg` (21:9, con piso, banquitos y jarras a los costados). `medirSala()` le da a la sala
+  todo el alto que queda y, a lo ancho, entre 16:9 y 21:9 según la pantalla (la imagen cubre la sala y se recorta el piso de los
+  costados). Como la mesa mide siempre lo mismo respecto del alto, el óvalo de las placas y el de los cubiletes se ajustan solos (RX, VX).
+- El cartel «esperando que el tabernero pague» aclara que el GM tiene que tener la taberna abierta.

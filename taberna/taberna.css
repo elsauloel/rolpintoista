@@ -576,3 +576,10 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .bolsa-tarjeta .bt-nota{margin-top:5px}
 .bolsa-tarjeta[hidden]{display:none}
 .vasos.mio .suma.al-centro{left:50%;top:50%;bottom:auto;margin:0;transform:translate(-50%,-50%)}
+/* 📏 Encabezado más chico y la mesa ancha (dueño, 2026-12-20): el tamaño de la sala lo pone medirSala() en taberna.js */
+.cabecera{padding-top:8px;padding-bottom:4px;gap:12px}
+.cabecera h1{font-size:30px}
+.cabecera .sub{font-size:14px}
+.sala{aspect-ratio:auto;margin:50px auto 0}
+.sala::before{background:url(img/mesa-ancha.jpg) center/cover no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%)}

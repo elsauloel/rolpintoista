@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=canc1220"></script>
+<script src="tres-copas.js?v=gest1220"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16674,6 +16674,19 @@ grupo('Tres copas');
     E.abrioAntes = 'f-f0';
     TresCopas.iniciarSorteo(E);
     igual([E.fase, E.abre], ['apertura', E.sillas.find(s => s.tipo === 'parro').id]);   // ahora tira también el parroquiano
+  });
+  prueba('gestos comunes: salen a veces y respetan cómo viene (el Prudente, bien o mal)', () => {
+    const D = mesa([400, 400], [[400, 'prudente']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 5});
+    const i = D.sillas.findIndex(s => s.tipo === 'parro'), n = D.sillas[i].n, C = TresCopas.TIC_COMUN;
+    const de = l => l.map(t => t.replace('{n}', n));
+    D.turno = i; let comunes = 0;
+    for(let k = 1; k < 400; k++){
+      const d = TresCopas.decidir(D, i, semilla(k)); if(!d.tic) continue;
+      if(de(C.bien).includes(d.tic) || de(C.mal).includes(d.tic)) comunes++;
+    }
+    cierto(comunes > 20);
+    igual([C.bien.length, C.mal.length], [6, 6]);
   });
   prueba('las subidas de los parroquianos se miden con la entrada', () => {
     const D = mesa([400, 400], [[400, 'rico']]);

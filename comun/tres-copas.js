@@ -40,6 +40,12 @@ const TresCopas = (() => {
     rico: {nombre: 'El Rico aburrido', icono: '💎', actitud: 'Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
       tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
   };
+  // Gestos y frases que puede tener cualquier personalidad (dueño, 2026-12-20): salen 1 de cada 4 veces que un parroquiano dice o hace algo,
+  // con las mismas reglas de su personalidad (el Ventajero al revés; el Borracho y el Rico, al azar).
+  const TIC_COMUN = {
+    bien: ['{n} se tira para atrás en la silla.', '{n} tararea bajito.', '{n}: «¿Y? ¿Quién pone?»', '{n} se acomoda las mangas.', '{n} mira el pozo y se relame.', '{n} se sirve otro trago, contento.'],
+    mal: ['{n} se rasca la nuca.', '{n} mira sus copas dos veces.', '{n}: «Mmm…»', '{n} chasquea la lengua.', '{n} se queda callado un rato largo.', '{n} se seca la frente.'],
+  };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',
     'Un marinero con un loro', 'Un enano barbudo', 'Una encapuchada', 'Un viejo lobo de mar', 'Un tipo con un garfio', 'Una pelirroja tatuada',
@@ -502,7 +508,7 @@ const TresCopas = (() => {
       let bien = q >= 0;
       if(P.mienteTic) bien = !bien;
       if(P.ticAzar) bien = rnd() < 0.5;
-      tic = azar(P.tic[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
+      tic = azar((rnd() < 1 / 4 ? TIC_COMUN : P.tic)[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
     }
     return {tipo, m, tic};
   }
@@ -798,6 +804,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

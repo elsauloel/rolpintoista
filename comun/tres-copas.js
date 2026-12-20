@@ -608,10 +608,20 @@ const TresCopas = (() => {
   function iniciarMana(D, i, tipo, o = {}){
     const v = validarMana(D, i, tipo, o);
     if(v.error) return v;
-    const s = D.sillas[i];
+    const s = D.sillas[i], manaAntes = s.mana || 0;
     s.mana = D.copa + 1;   // en qué copa la hizo (1 = d20, 2 = d12, 3 = d6: dueño, 2026-12-20)
     D.maniobraN = (D.maniobraN || 0) + 1;
-    D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: tipo === 'espiar' ? v.k : D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
+    D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: tipo === 'espiar' ? v.k : D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s), manaAntes};
+    return {ok: true};
+  }
+  // ✖ Cancelar la avivada antes de tirar tu d20 (dueño, 2026-12-20: «cambié de opinión antes de tirar el dado»): no pasa nada y te queda
+  // la avivada de esta copa para usar.
+  function cancelarMana(D){
+    const m = D.maniobra;
+    if(!m || m.paso !== 'duelo' || m.ta != null) return {error: 'Ya tiraste: la avivada sigue.'};
+    const s = D.sillas.find(x => x.id === m.a);
+    if(s) s.mana = m.manaAntes || 0;
+    D.maniobra = null;
     return {ok: true};
   }
   // quien: 'a' (el que hace la avivada) | 'b' (el que defiende: el espiado al espiar, el tabernero en las otras). `v`: lo que salió en el d20 (sin el bono).
@@ -788,6 +798,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -799,7 +799,7 @@ function maniobraHtml(){
       <p>Es tu d20${bono} contra el de ${esc(nombreDefensor(m))}. Si empatan, gana ${defensor(m) ? 'el espiado' : 'él'}.</p>
       <div class="duelo"><div class="duelo-lado"><span>Vos</span><b class="dado-duelo">${m.ta != null ? m.ta : '?'}</b></div><div class="duelo-vs">contra</div>
         <div class="duelo-lado"><span>${defensor(m) ? esc(defensor(m).n) : '🍺 Tabernero'}</span><b class="dado-duelo">${m.tb != null ? '✔' : '?'}</b></div></div>
-      ${m.ta == null ? '<div class="botones"><button class="prin" id="btn-mana-d20">🎲 Tirar mi d20</button></div>' : `<p class="chico">Esperando que tire ${esc(nombreDefensor(m))}…</p>`}`;
+      ${m.ta == null ? '<div class="botones"><button class="prin" id="btn-mana-d20">🎲 Tirar mi d20</button><button id="btn-mana-cancelar">✖ Mejor no</button></div>' : `<p class="chico">Esperando que tire ${esc(nombreDefensor(m))}…</p>`}`;
   }
   return `<h2>${m.ok ? '🎲 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'}</h2>
     <p>${m.ok ? `Volvé a tirar tu ${dado}: te quedás con lo que salga.` : `De castigo tirás de nuevo tu ${dado} (tu dado más grande), y te quedás con el peor de los dos.`}</p>
@@ -1007,6 +1007,13 @@ function conectarPanel(){
   on('#btn-retirar-dado', () => hacerMana((M, i) => TC.iniciarMana(M, i, 'tirar')));
   on('#btn-robar', () => hacerMana((M, i) => TC.iniciarMana(M, i, 'robar', {cuanto: num(($('#in-robar') || {}).value)})));
   on('#btn-mana-d20', () => tirarD20Mana('a'));
+  on('#btn-mana-cancelar', async () => {
+    if(tirandoMana || !D || !D.maniobra) return;
+    const n = D.maniobra.n;
+    const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.cancelarMana(M) : {error: 'La avivada ya terminó.'});
+    if(r && !r.error) cartel('✖ Te arrepentiste: la avivada de esta copa te queda para después.');
+    avisar(r);
+  });
   on('#btn-mana-def', () => tirarD20Mana('b'));
   document.querySelectorAll('[data-tirar-dado]').forEach(b => { b.onclick = () => tirarDados([b.dataset.tirarDado]); });
   on('#btn-mana-retiro', () => retirarDado());

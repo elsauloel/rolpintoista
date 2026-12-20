@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=pillo1220"></script>
+<script src="tres-copas.js?v=canc1220"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16519,6 +16519,15 @@ grupo('Tres copas');
     TresCopas.volverATirar(D, 0, seq(0.1, 0.9, 0.2));   // pescado queriendo el D12: tira el d20, sale 5 → se queda con 5; el D12 sigue en 2
     igual([D.sillas[0].d[0], D.sillas[0].d[1], D.manaEv.k], [5, 2, 0]);
     cierto(/d20/.test(D.log[0]));
+  });
+  prueba('mañas · cancelar antes de tirar: no pasa nada y la avivada queda', () => {
+    const D = enMano([30, 30]), f = D.sillas[0].f;
+    igual(TresCopas.iniciarMana(D, 0, 'robar', {cuanto: 1}).ok, true);
+    igual(TresCopas.cancelarMana(D).ok, true);
+    igual([D.maniobra, D.sillas[0].f, !!D.sillas[0].mana], [null, f, false]);
+    igual(TresCopas.iniciarMana(D, 0, 'tirar').ok, true);   // la de esta copa sigue disponible
+    TresCopas.tirarMana(D, 'a', 10);
+    cierto(!!TresCopas.cancelarMana(D).error);   // ya tiraste: no se cancela
   });
   prueba('mañas · paso a paso: cada uno tira a mano y no se apuesta en el medio', () => {
     const D = enMano([30, 30]);

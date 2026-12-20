@@ -659,3 +659,6 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .vasos .slot.se-alza .cubilete{transform-origin:50% 100%;animation:sac-alza .38s ease-out forwards;animation-delay:var(--d,0ms)}
 @keyframes sac-alza{0%{transform:none;opacity:1}100%{transform:translate(12px,-30px) rotate(-16deg);opacity:.3}}
 @media(prefers-reduced-motion:reduce){.vasos .slot.sacude .cubilete,.vasos .slot.se-alza .cubilete{animation:none}}
+
+/* Glosario (2026-12-20): palabra con explicación al pasar el mouse */
+.glos{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}

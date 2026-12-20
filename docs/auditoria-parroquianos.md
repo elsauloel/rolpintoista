@@ -21,9 +21,9 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
 
 ## 🧐 El Prudente — ✅ auditado
 
-**Lo que ve el GM (actitud):** Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.
+**Lo que ven los jugadores (en el «?»):** Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.
 
-**Cómo juega:** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.
+**Lo que ve el GM (cómo juega):** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.
 
 **Entrada, cuando abre la mano:** La mitad de la de la mano anterior.
 
@@ -95,8 +95,15 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💡 A Un robot oxidado le parpadea una lucecita en el pecho. _(lento)_
   - 🤖 Un robot oxidado se reinicia: «bip». _(tiembla)_
   - 💨 A Un robot oxidado le sale un poco de humo de la oreja. _(tiembla)_
+  - 🤖 Un robot oxidado gira la cabeza entera, una vuelta completa. _(tambalea)_
+  - 🔩 A Un robot oxidado se le cae un tornillo y lo vuelve a enroscar. _(tiembla)_
   - 💬 Frase: Un robot oxidado: «Calculando…»
+  - 💬 Frase: Un robot oxidado: «01001000 01101111 01101100 01100001»
+  - 💬 Frase cuando viene bien: Un robot oxidado: «Probabilidad de victoria: alta. Bip.»
+  - 💬 Frase cuando viene bien: Un robot oxidado: «01010111 01001001 01001110»
   - 💬 Frase cuando viene mal: Un robot oxidado: «Error 404: suerte no encontrada.»
+  - 💬 Frase cuando viene mal: Un robot oxidado: «Batería baja…»
+  - 💬 Frase cuando viene mal: Un robot oxidado: «01010011 01001111 01010011»
 - **Damián Rieme**
   - 🤓 Damián Rieme le explica las reglas a Mengano, aunque nadie le preguntó. _(salta)_
   - 🎲 A Damián Rieme se le caen los dados al piso y se agacha a buscarlos. _(tambalea)_
@@ -142,15 +149,15 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ---
 
-## 🗣 El Bocón — ⬜ sin auditar
+## 🗣 El Bocón — ✅ auditado
 
-**Lo que ve el GM (actitud):** Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.
+**Lo que ven los jugadores (en el «?»):** Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.
 
-**Cómo juega:** Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.
+**Lo que ve el GM (cómo juega):** Habla de más y lo que dice es verdad; lo que espía, lo grita. Si viene bien, sube una entrada entera. Casi nunca se retira: solo si viene muy mal y le piden más de media entrada. En las avivadas prefiere espiar, para después contarlo.
 
 **Entrada, cuando abre la mano:** La misma que la de la mano anterior.
 
-**Avivadas:** en su turno, 15 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+**Avivadas:** en su turno, 15 de cada 100 veces (una por copa como mucho). Prefiere espiar, para después contarlo: roba poco (1 de cada 10 veces, si puede robar 2 o más); si no, espía a un vecino 3 de cada 4 veces; si no, vuelve a tirar.
 
 **Si se entera de un dado ajeno:** Lo grita: «¡Fulano tiene un N en el d20!» (sale en la crónica).
 
@@ -161,6 +168,8 @@ Auditado con el dueño el 2026-12-20 y programado:
 2. Fulano se ríe fuerte y pide otra ronda para todos.
 3. Fulano: «¡Vayan juntando para pagarme!»
 4. Fulano le guiña el ojo a toda la mesa.
+5. Fulano: «¡Tabernero, prepará la bolsa que me la llevo!»
+6. Fulano: «¡Ni se gasten, gurises!»
 
 **Cuando viene mal:**
 1. Fulano: «Bah, la suerte es para los giles».
@@ -168,6 +177,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 3. Fulano: «¿Quién mezcló estos dados, el tabernero?»
 4. Fulano: «Esto no es justo, che.»
 5. Fulano se queja en voz alta de su suerte.
+6. Fulano: «¡Estos dados están meados por los gauchos!»
 
 ### Gestos sueltos (uno cada 32 segundos, más o menos: 16 con la frecuencia entera, hoy está a la mitad)
 
@@ -175,11 +185,13 @@ Auditado con el dueño el 2026-12-20 y programado:
 1. 😆 Fulano le cuenta un chiste a toda la mesa, a los gritos. _(salta)_
 2. 👋 Fulano saluda a los gritos a alguien de la barra. _(salta)_
 3. 🤣 Fulano golpea la mesa muerto de risa. _(salta)_
+4. 📣 Fulano cuenta a los gritos cómo ganó la mano de anoche. _(salta)_
 
 **Indicios:**
 1. 😗 Fulano silba fuerte. _(salta)_
-2. 🗣 Fulano le habla al oído al de al lado. _(salta)_
+2. 🗣 Fulano le habla al oído a Zutano. _(salta)_
 3. 👏 Fulano aplaude solo. _(salta)_
+4. 🍺 Fulano se ríe tan fuerte que se ahoga con la cerveza. _(tiembla)_
 
 ### Despedidas
 
@@ -189,25 +201,79 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### Sus parroquianos (7)
 
-- **Un marinero con un loro**: sin gestos propios.
-- **Una moza de la taberna**: sin gestos propios.
-- **Lautaro Rivero**: sin gestos propios.
-- **Una paisana con su mate**: sin gestos propios.
-- **Una cantora de tangos**: sin gestos propios.
-- **Billordo**: sin gestos propios.
-- **Iorio**: sin gestos propios.
+- **Un marinero con un loro**
+  - 🦜 El loro de Un marinero con un loro grita «¡Doblones!». _(salta)_
+  - 🦜 El loro de Un marinero con un loro repite lo último que dijo alguien. _(salta)_
+  - 🦜 Un marinero con un loro le da una galletita al loro. _(lento)_
+  - 🦜 El loro de Un marinero con un loro le picotea las monedas a Zutano. _(tiembla)_
+  - 💬 Frase: Un marinero con un loro: «¡Por las barbas de Neptuno!»
+- **Una moza de la taberna**
+  - 🍺 Una moza de la taberna reparte jarras entre turno y turno. _(lento)_
+  - 🧾 Una moza de la taberna le cobra la cuenta a Mengano. _(salta)_
+  - 😤 Una moza de la taberna se queja de los clientes. _(tiembla)_
+  - 💬 Frase: Una moza de la taberna: «¡Ya va, ya va, que tengo dos manos nomás!»
+- **Lautaro Rivero**
+  - 😎 Lautaro Rivero se sienta canchero, con las piernas abiertas. _(lento)_
+  - 💪 A Lautaro Rivero se le descose la manga de la camisa al estirarse. _(tiembla)_
+  - 🗣 Lautaro Rivero le cuenta a Mengano una anécdota que cada vez es más grande. _(salta)_
+  - 💬 Frase: Lautaro Rivero: «Una vez le gané a cinco piratas juntos, con un d6.»
+  - 💬 Frase cuando viene bien: Lautaro Rivero: «Tranqui, que esta la tengo.»
+  - 💬 Frase cuando viene bien: Lautaro Rivero: «Esta la gano con los ojos cerrados.»
+- **Un paisano con su mate**
+  - 🧉 Un paisano con su mate ceba un mate y se lo convida a Mengano. _(lento)_
+  - 🧉 Un paisano con su mate chupa la bombilla hasta que hace ruido. _(tiembla)_
+  - 🧉 Un paisano con su mate le cambia la yerba al mate. _(lento)_
+  - 💬 Frase: Un paisano con su mate: «¿Alguien quiere un amargo?»
+- **Un cantor de tangos**
+  - 🎶 Un cantor de tangos canta un pedacito de tango, con los ojos cerrados. _(lento)_
+  - 🧣 Un cantor de tangos se acomoda el pañuelo del cuello. _(lento)_
+  - 🌹 Un cantor de tangos le dedica un tango a Mengano. _(lento)_
+  - 💈 Un cantor de tangos se peina a la gomina. _(lento)_
+  - 💬 Frase: Un cantor de tangos canta: «Por una cabeza, todas las locuras…»
+  - 💬 Frase: Un cantor de tangos canta: «Cuántos desengaños, por una cabeza…»
+  - 💬 Frase: Un cantor de tangos: «Che, tabernero, poné algo de Gardel.»
+  - 💬 Frase cuando viene bien: Un cantor de tangos canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»
+  - 💬 Frase cuando viene mal: Un cantor de tangos canta: «Basta de carreras, se acabó la timba…»
+  - 💬 Frase cuando viene mal: Un cantor de tangos: «Cada día canto mejor y cada mano juego peor.»
+- **Billordo**
+  - 📱 Billordo graba la jugada con el celular «para el próximo disco». _(lento)_
+  - 🎸 Billordo toca una guitarrita desafinada. _(tiembla)_
+  - 🎤 Billordo le canta una canción improvisada a Mengano. _(salta)_
+  - 🎲 Billordo se arma un dado de cartón. _(lento)_
+  - 💬 Frase: Billordo: «¡Hacelo vos mismo!»
+  - 💬 Frase: Billordo: «Esto sale en el disco veinte.»
+- **Iorio**
+  - 🧥 Iorio se acomoda el chaleco de cuero. _(lento)_
+  - 🐴 Iorio habla de sus caballos. _(lento)_
+  - 🏙 Iorio se queja de la ciudad. _(tiembla)_
+  - 💬 Frase: Iorio: «Yo no chamullo: este soy yo.»
+  - 💬 Frase: Iorio: «No puedo apostar a medias.»
+  - 💬 Frase cuando viene bien: Iorio: «¡Vengan, guachos forros!»
+  - 💬 Frase cuando viene mal: Iorio: «Sé que voy a perder… pero voy igual.»
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-20 y programado:
+- **Sube siempre una entrada entera** (fijo). **Casi nunca se retira**: solo si viene muy mal y le piden más de media entrada.
+- **Avivadas**: 15 de cada 100 turnos. **Prefiere espiar**, para después gritarlo; roba poco.
+- Frases nuevas: «¡Tabernero, prepará la bolsa que me la llevo!», «¡Ni se gasten, gurises!» y «¡Estos dados están meados por los
+  gauchos!» (el dueño: «cargados» se usa para las buenas tiradas). Un gesto claro y un indicio nuevos; el indicio «le habla al oído»
+  ahora es a uno de los que tiene al lado.
+- Renombres: **Un paisano con su mate** (era paisana) y **Un cantor de tangos** (era cantora), con frases de «Por una cabeza».
+- **Gestos y frases propias** para sus 7 parroquianos. Lautaro Rivero: «petiso medio musculoso, canchero, bocón, bolacero, agrandado,
+  siempre exagerando anécdotas» (no hace culto del músculo: simplemente lo es). Billordo: «músico indie argentino un poco ridículo».
+  Iorio: frases elegidas por el dueño («Yo no chamullo: este soy yo», «No puedo apostar a medias», «Sé que voy a perder… pero voy
+  igual») y, cuando le va bien, «¡Vengan, guachos forros!».
+- **Glosario**: en la taberna, la palabra «entrada» va subrayada y explica qué es al pasar el mouse.
+- Se sumó **El Fua** a los Borrachos (dueño), inspirado en el borracho del video viral mexicano de 2011.
 
 ---
 
 ## 🃏 El Ventajero — ⬜ sin auditar
 
-**Lo que ve el GM (actitud):** Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
+**Lo que ven los jugadores (en el «?»):** Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
 
-**Cómo juega:** Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.
+**Lo que ve el GM (cómo juega):** Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.
 
 **Entrada, cuando abre la mano:** La misma que la de la mano anterior; una de cada cinco, una vez y media (farolea).
 
@@ -266,9 +332,9 @@ _(vacío)_
 
 ## 🎰 El Timbero — ⬜ sin auditar
 
-**Lo que ve el GM (actitud):** Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.
+**Lo que ven los jugadores (en el «?»):** Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.
 
-**Cómo juega:** No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.
+**Lo que ve el GM (cómo juega):** No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.
 
 **Entrada, cuando abre la mano:** Una vez y media la de la mano anterior, y un cuarto más por cada mano seguida que viene ganando.
 
@@ -327,9 +393,9 @@ _(vacío)_
 
 ## 🍺 El Borracho — ⬜ sin auditar
 
-**Lo que ve el GM (actitud):** Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.
+**Lo que ven los jugadores (en el «?»):** Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.
 
-**Cómo juega:** Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.
+**Lo que ve el GM (cómo juega):** Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.
 
 **Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble de la de la mano anterior.
 
@@ -373,7 +439,7 @@ _(vacío)_
 2. Fulano: «Me voy a dormir… ¿dónde era mi casa?»
 3. Fulano se va cantando y se lleva puesta una silla.
 
-### Sus parroquianos (8)
+### Sus parroquianos (9)
 
 - **Una vieja con dos dientes**: sin gestos propios.
 - **Un gordo sudado**: sin gestos propios.
@@ -391,6 +457,17 @@ _(vacío)_
   - 🥲 Un poeta con la boina torcida llora con un brindis. _(tambalea)_
   - ✒ Un poeta con la boina torcida busca en voz alta una rima para «doblón». _(lento)_
   - 🌹 Un poeta con la boina torcida le dedica un poema a Mengano. _(tambalea)_
+- **El Fua**
+  - 💥 El Fua junta fuerza en la panza, aprieta los puños y grita: «¡Fuaaa!». _(tiembla)_
+  - 🖐 El Fua le ofrece a Mengano leerle la mano a cambio de un cigarro. _(lento)_
+  - 🥋 El Fua se pone en guardia, como para pelear con el aire. _(tambalea)_
+  - 🌀 El Fua cierra los ojos y tiembla entero, juntando el fua. _(tiembla)_
+  - 💬 Frase: El Fua: «¡Hay que sacar el fua!»
+  - 💬 Frase: El Fua: «El fua es sacar el carácter del estómago.»
+  - 💬 Frase: El Fua: «Te leo la mano por un cigarro.»
+  - 💬 Frase cuando viene bien: El Fua: «¡Lo voy a hacer!»
+  - 💬 Frase cuando viene bien: El Fua: «¡Fuaaa!»
+  - 💬 Frase cuando viene mal: El Fua: «Me faltó fua…»
 
 ### ✍ Decisiones
 
@@ -400,9 +477,9 @@ _(vacío)_
 
 ## 🌀 El Loco — ⬜ sin auditar
 
-**Lo que ve el GM (actitud):** No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.
+**Lo que ven los jugadores (en el «?»):** No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.
 
-**Cómo juega:** Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.
+**Lo que ve el GM (cómo juega):** Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.
 
 **Entrada, cuando abre la mano:** Al azar, entre un quinto y casi el triple de la de la mano anterior.
 
@@ -509,9 +586,9 @@ _(vacío)_
 
 ## 💎 El Rico aburrido — ⬜ sin auditar
 
-**Lo que ve el GM (actitud):** Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.
+**Lo que ven los jugadores (en el «?»):** Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.
 
-**Cómo juega:** Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.
+**Lo que ve el GM (cómo juega):** Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.
 
 **Entrada, cuando abre la mano:** El doble de la de la mano anterior.
 

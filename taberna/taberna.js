@@ -17,6 +17,9 @@ const TC = TresCopas;
 const TABERNA_VER = 202612194;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+// Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
+const GLOS_ENTRADA = 'La entrada: lo que pone cada uno para jugar la mano. La elige el que abre, y es la medida de lo que se sube: subir poco, subir mucho.';
+const glos = html => String(html).replace(/\b(entradas?)\b/gi, (m) => `<span class="glos" title="${GLOS_ENTRADA}">${m}</span>`);
 const num = v => Number(v) || 0;
 
 let soyGM = false, yo = '';
@@ -134,8 +137,8 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
   $('#sub').textContent = `${fbPartida.nombre || 'La partida'} · Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.`;
   // Las personalidades, a la vista de todos (dueño, 2026-12-20): la actitud general, sin los detalles de cuándo se retira o cuánto sube.
   // El tabernero ve además cómo juega cada una en detalle (dueño, 2026-12-20: «donde el GM pueda repasar más en detalle cada una»).
-  if(soyGM){ $('#reglas-pers-gm').hidden = false; $('#reglas-pers-gm ul').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.desc)}</li>`).join(''); }
-  $('#reglas-pers').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.actitud)}</li>`).join('');
+  if(soyGM){ $('#reglas-pers-gm').hidden = false; $('#reglas-pers-gm ul').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${glos(esc(P.desc))}</li>`).join(''); }
+  $('#reglas-pers').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${glos(esc(P.actitud))}</li>`).join('');
   $('#btn-reglas').onclick = () => abrirReglas(false);
   $('#btn-panel').onclick = () => ponerLado(true);
   $('#btn-plegar').onclick = () => ponerLado(false);
@@ -745,7 +748,7 @@ function pintarSala(){
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), etapa = enMano ? etapaPozo(pozoVe) : 0;
   const mon = etapa ? imgMonedas(etapa, 0, 68 * TAM_POZO[etapa] * ANCHO_MON[8] / ANCHO_MON[etapa]) : '';
-  const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>Entrada de hasta <b>${TC.anteMax(D)}</b>` : '';
+  const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>${glos('Entrada')} de hasta <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
   if(D.fase === 'espera') txt = 'Mesa abierta';
   else if(D.fase === 'sorteo') txt = D.sorteo && D.sorteo.ppt ? '<b>Piedra, papel o tijera</b>' : '<b>🎲 ¿Quién abre?</b>';
@@ -1800,7 +1803,7 @@ function pintarGM0(){
       <option value=""${persElegida ? '' : ' selected'}>🎲 Cualquiera (la del nombre)</option>
       ${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === persElegida ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select></label>
       <button type="button" class="pers-ayuda grande" data-pers-ayuda title="Todas las personalidades, en detalle">?</button></div>
-    <p class="chico" id="pers-desc">${persElegida ? esc(TC.PERSONAS[persElegida].desc) : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.'}</p>
+    <p class="chico" id="pers-desc">${persElegida ? glos(esc(TC.PERSONAS[persElegida].desc)) : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.'}</p>
     <div class="fila"><label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> DDE</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
     <p class="chico">Los jugadores solo ven el nombre: la personalidad la sabés vos.</p>` : '';
@@ -1827,7 +1830,7 @@ function pintarGM0(){
     if(k && !TC.PERSONAS[k]) return;
     persElegida = k || ''; persDeAzar = !!deAzar;
     if($('#sel-pers')) $('#sel-pers').value = persElegida;
-    if($('#pers-desc')) $('#pers-desc').textContent = persElegida ? (deAzar ? 'La de este nombre (cambiala si querés): ' : '') + TC.PERSONAS[persElegida].desc : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.';
+    if($('#pers-desc')) $('#pers-desc').innerHTML = persElegida ? (deAzar ? 'La de este nombre (cambiala si querés): ' : '') + glos(esc(TC.PERSONAS[persElegida].desc)) : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.';
     if($('#in-parro')){ $('#in-parro').value = montoParro(persElegida, true); delete $('#in-parro').dataset.tocado; }
   };
   // «Cualquiera» = sin personalidad elegida: «Al azar» saca de todos los nombres (dueño, 2026-12-20). Si la que se ve la puso el nombre (al
@@ -1989,7 +1992,7 @@ function abrirGMHtml(){
   const s = D.sillas.find(x => x.id === D.abre), P = TC.PERSONAS[s.pers], max = TC.anteMax(D);
   if(parroAuto) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa la entrada…</div>`;
   return `<div class="turno-parro"><h3>👑 ${esc(s.n)} abre la mano</h3>
-    <p class="chico">${P.icono} ${esc(P.nombre)} · la entrada de la mano anterior fue ${TC.anteBase(D)} · entrada de hasta ${max}</p>
+    <p class="chico">${P.icono} ${esc(P.nombre)} · la ${glos('entrada')} de la mano anterior fue ${TC.anteBase(D)} · ${glos('entrada')} de hasta ${max}</p>
     <div class="fila"><label style="margin:0">Entrada <input type="number" id="gm-ante-parro" min="1" max="${max}" value="${anteSugerido()}"> doblones</label>
       <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button></div></div>`;
 }

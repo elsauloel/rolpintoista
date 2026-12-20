@@ -42,6 +42,32 @@ function cartel(t){
   const el = $('#cartel'); el.hidden = true; void el.offsetWidth; el.textContent = t; el.hidden = false;
   clearTimeout(cartel.t); cartel.t = setTimeout(() => { el.hidden = true; }, 2300);
 }
+// 📣 Cada fase se anuncia en el centro de la mesa (dueño, 2026-12-20): «TIREN SUS DADOS DE 20», «RONDA DE APUESTAS», «A IGUALAR (o arrugar)»…
+function cartelFase(t, ms){
+  const el = $('#cartel-fase'); if(!el) return;
+  el.hidden = true; void el.offsetWidth; el.textContent = t; el.style.animationDuration = (ms || 2200) + 'ms'; el.hidden = false;
+  clearTimeout(cartelFase.t); cartelFase.t = setTimeout(() => { el.hidden = true; }, (ms || 2200) + 100);
+}
+// Quién ya tuvo turno en esta ronda de apuestas: si la vuelta vuelve a uno de ellos porque alguien subió, es «a igualar».
+let rondaClave = '', rondaHablaron = new Set(), igualarVisto = '';
+function cartelDeFase(antes, D){
+  const tiroN = x => (x.tiro || {}).n || 0;
+  if(D.fase === 'sorteo' && antes.fase !== 'sorteo') return cartelFase('¿QUIÉN ABRE? TIREN EL D20');
+  if(D.fase === 'apuesta' && D.esperaTiro && (!antes.esperaTiro || tiroN(D) !== tiroN(antes))) return cartelFase(`TIREN SUS DADOS DE ${TC.CARAS[(D.tiro || {}).copa || 0]}`);
+  if(D.fase === 'fin' && antes.fase !== 'fin'){ if(D.mostrar) cartelFase('¡A MOSTRAR LOS DADOS!', 1300); return; }
+  if(D.fase !== 'apuesta' || D.esperaTiro || D.turno < 0) return;
+  const clave = D.mano + '|' + D.copa;
+  if(clave !== rondaClave || antes.esperaTiro || antes.fase !== 'apuesta'){
+    rondaClave = clave; rondaHablaron = new Set([D.turno]); igualarVisto = '';
+    return cartelFase('RONDA DE APUESTAS');
+  }
+  if(D.turno === antes.turno) return;
+  if(rondaHablaron.has(D.turno) && D.apuesta > 0 && igualarVisto !== clave + '|' + D.apuesta){
+    igualarVisto = clave + '|' + D.apuesta;
+    cartelFase('A IGUALAR (o arrugar)');
+  }
+  rondaHablaron.add(D.turno);
+}
 const col = () => fbDb.collection(fbRutaCampana('momentos'));
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
@@ -89,6 +115,7 @@ function llegoMesa(doc){
   // Los tics nuevos de los parroquianos (líneas «💬 …» que no estaban) van como globo sobre su silla.
   if(antes && D.fase === 'apertura' && antes.fase !== 'apertura') cartel(`👑 ${nombreSilla(D.abre)} abre la mano`);
   else if(antes && D.sorteo && D.sorteo.ppt && !(antes.sorteo && antes.sorteo.ppt)) cartel('¡Empate! Piedra, papel o tijera');
+  if(antes) cartelDeFase(antes, D);
   if(antes) animarJugadas(antes, D);
   if(D.manaEv && D.manaEv.n > manaVista){ if(antes) mostrarMana(D.manaEv); manaVista = D.manaEv.n; }
   if(antes && Array.isArray(D.tics)) D.tics.forEach(t => { if(t && t.n > ((antes.ticN) || 0)){ globo(t.id, t.txt); gesto(t.id, t.txt); } });
@@ -636,9 +663,9 @@ function pintarPanel0(){
 // ---------- 🫣 Las mañas ----------
 function manasHtml(t){
   const p = TC.puedeMana(D, t);
-  if(p.error) return D.sillas[t].mana ? '<p class="chico manas-ya">🫣 Ya hiciste tu maña de esta mano.</p>' : '';
+  if(p.error) return D.sillas[t].mana === D.copa + 1 ? `<p class="chico manas-ya">🫣 Ya hiciste tu maña de esta copa${D.copa === 0 ? ': con el d12 vas a poder otra' : ''}.</p>` : '';
   const dado = TC.DADO[p.k];
-  return `<div class="manas"><h3>🫣 Mañas <span class="chico">(una por mano)</span></h3>
+  return `<div class="manas"><h3>🫣 Mañas <span class="chico">(una por copa)</span></h3>
     <div class="botones">${p.vecinos.map(id => `<button class="mini" data-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${dado} y nadie se entera; si te pescan, ${esc(nombreSilla(id))} ve el tuyo y se entera toda la mesa">👁 Espiar el ${dado} de ${esc(nombreSilla(id))}</button>`).join('')}
       ${TC.maxRobo(D, t) >= 1 ? `<span class="fila"><button class="mini" id="btn-robar" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te las llevás y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" id="in-robar" min="1" max="${TC.maxRobo(D, t)}" value="${Math.max(1, Math.floor(TC.maxRobo(D, t) / 2))}"><span class="chico">(hasta ${TC.maxRobo(D, t)})</span></span>` : ''}
       <button class="mini" id="btn-retirar-dado" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos">🎲 Volver a tirar mi ${dado}</button></div></div>`;
@@ -822,7 +849,7 @@ function sorteoHtml(){
   }
   h += '<p>El que saca más en el d20 abre la mano y elige la entrada. Empate: piedra, papel o tijera.</p>';
   h += `<ul class="lista-sorteo">${S.quienes.map(id => `<li>${esc(nombreSilla(id))}: ${S.tiros[id] != null ? `<b>🎲 ${S.tiros[id]}</b>` : '…'}</li>`).join('')}</ul>`;
-  if(D.abrioAntes && !S.quienes.includes(D.abrioAntes) && D.sillas.some(s => s.id === D.abrioAntes)) h += `<p class="chico">${esc(nombreSilla(D.abrioAntes))} abrió la mano anterior: esta vez no tira.</p>`;
+  if(D.abrioAntes && !S.quienes.includes(D.abrioAntes) && D.sillas.some(s => s.id === D.abrioAntes)) h += `<p class="chico">${esMia(D.abrioAntes) ? 'Vos abriste la mano anterior: esta vez no tirás.' : esc(nombreSilla(D.abrioAntes)) + ' abrió la mano anterior: esta vez no tira.'}</p>`;   // (dueño, 2026-12-20: si sos vos, «Vos abriste»)
   S.quienes.filter(id => esMia(id) && S.tiros[id] == null).forEach(id => {
     h += `<div class="botones"><button class="prin" data-sorteo="${esc(id)}">🎲 Tirar el d20 para ver quién abre${mios().length > 1 ? ` (${esc(nombreSilla(id))})` : ''}</button></div>`;
   });

@@ -485,7 +485,7 @@ const TresCopas = (() => {
   }
 
   // ---------- 🫣 Las mañas (dueño, 2026-12-19) ----------
-  // Una por mano, en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
+  // Una por copa (dueño, 2026-12-20; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
   // gana el que se defiende. Si te pescan, se entera toda la mesa; si sale bien, nadie (solo vos y el tabernero).
   //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado), contra el tabernero (dueño,
   //    2026-12-20: «me arrepentí»; un día fue contra el espiado). Si sale bien, el espiado no se entera; si te pescan, él ve el tuyo y se
@@ -507,7 +507,7 @@ const TresCopas = (() => {
   function puedeMana(D, i){
     const s = D.sillas[i];
     if(D.fase !== 'apuesta' || D.turno !== i || !s || !s.juega || s.fuera) return {error: 'Las mañas, en tu turno.'};
-    if(s.mana) return {error: 'Ya hiciste una maña en esta mano.'};
+    if(s.mana === D.copa + 1) return {error: 'Ya hiciste una maña en esta copa.'};   // una por copa (dueño, 2026-12-20; antes, una por mano)
     if(D.copa > 1) return {error: 'Con la tercera copa a la vista ya no hay mañas.'};
     return {ok: true, vecinos: vecinos(D, i).map(j => D.sillas[j].id), k: D.copa};
   }
@@ -577,7 +577,7 @@ const TresCopas = (() => {
     const v = validarMana(D, i, tipo, o);
     if(v.error) return v;
     const s = D.sillas[i];
-    s.mana = true;
+    s.mana = D.copa + 1;   // en qué copa la hizo (1 = d20, 2 = d12)
     D.maniobraN = (D.maniobraN || 0) + 1;
     D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
     return {ok: true};

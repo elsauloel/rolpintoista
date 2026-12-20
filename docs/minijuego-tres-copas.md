@@ -86,7 +86,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   que siguen igualaron o fueron con todo.
 - **Invita la casa**: si un dado sale en su máximo, se vuelve a tirar y se suman las dos tiradas.
 - **Gana la suma más alta**; empate, se reparte (lo que no se divide, para el tabernero). Si todos se retiran, gana el que queda.
-- **Mañas** (una por mano): 👁 Espiar (ves un dado escondido de un rival), 🤞 Mano rápida (volvés a tirar un dado tuyo escondido; si te
+- **Mañas** (una por copa desde el 2026-12-20; antes, una por mano): 👁 Espiar (ves un dado escondido de un rival), 🤞 Mano rápida (volvés a tirar un dado tuyo escondido; si te
   agarran, quedás afuera de la mano y perdés lo apostado), 🗣 Fanfarronear (el que sigue no puede subir).
 
 ## Decidido
@@ -140,7 +140,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 ## 🫣 Las mañas (dueño, 2026-12-19)
 
-Una por mano, en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay mañas).
+Una por copa (dueño, 2026-12-20: una con el d20 y otra con el d12; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay mañas).
 Todo es de igual a igual: d20 contra d20, tirados solos por la página, y **el empate lo gana el que se defiende**.
 Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te pescan, se entera toda la mesa** (crónica y globo).
 
@@ -231,3 +231,9 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **En la tarjeta de un personaje ajeno, el apodo de quien lo juega** (dueño, 2026-12-20) en lugar de «Personaje» (de `miembros/<uid>`, buscado una vez por cuenta); en la propia sigue «⭐ Vos».
 - **◀ ▶ con animación** (dueño, 2026-12-19): al cambiar a alguien de lugar, las dos tarjetas se deslizan alrededor de la mesa por el
   camino más corto, levantándose un poco (`D.mezcla` con `cambio: true`; la mezcla al azar sigue con sus vueltas y giros).
+- **📣 Carteles de fase en el centro de la mesa** (dueño, 2026-12-20): «¿QUIÉN ABRE? TIREN EL D20», «TIREN SUS DADOS DE 20 / 12 / 6»,
+  «RONDA DE APUESTAS», «A IGUALAR (o arrugar)» (cuando alguien subió y la vuelta vuelve a uno que ya había hablado; uno por cada subida) y
+  «¡A MOSTRAR LOS DADOS!». Cada pantalla los saca sola comparando la mesa de antes con la de ahora (`cartelDeFase` en `taberna/taberna.js`).
+- **Una maña por copa** (dueño, 2026-12-20; antes, una por mano): una con el d20 y otra con el d12 (`s.mana` guarda en qué copa la hizo).
+- **Panel de la derecha más compacto** (dueño, 2026-12-20): a lo sumo 400 px de ancho y letra un poco más chica; la mesa gana lugar.
+- Si abriste vos la mano anterior, el sorteo dice «Vos abriste la mano anterior: esta vez no tirás» (2026-12-20).

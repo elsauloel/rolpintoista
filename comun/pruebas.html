@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=espiar1220"></script>
+<script src="tres-copas.js?v=fases1220"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16536,6 +16536,14 @@ grupo('Tres copas');
     TresCopas.accion(F, 0, 'ret', 0);   // se retira con lo robado: el otro se lleva el pozo que quedó
     igual([F.fase, F.sillas.map(s => s.f)], ['fin', [27, 32]]);
     cierto(F.log.some(t => /faltan 2 monedas/.test(t)));
+  });
+  prueba('mañas · una por copa: con el d20 una, y con el d12 otra (dueño, 2026-12-20)', () => {
+    const D = enMano([30, 30]);
+    TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));
+    igual(D.sillas[0].mana, 1);
+    cierto(/en esta copa/.test(TresCopas.puedeMana(D, 0).error || ''));
+    D.copa = 1;
+    cierto(!TresCopas.puedeMana(D, 0).error);
   });
   prueba('mañas · el pillómetro: suma con cada maña que sale; si te pescan en positivo se da vuelta y pagás; en negativo se recupera', () => {
     const D = enMano([30, 30]);

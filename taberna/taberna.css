@@ -308,3 +308,10 @@ label{display:block;margin-top:8px}
 .tirar-tarjeta:hover{filter:brightness(1.1)}
 @keyframes tirar-late{50%{box-shadow:0 0 0 7px rgba(244,207,114,0)}}
 @media(prefers-reduced-motion:reduce){.tirar-tarjeta{animation:none}}
+/* 👋 Se va de la mesa (dueño, 2026-12-20): el globo de despedida y la tarjeta que se desliza hacia afuera mientras se desvanece */
+.asiento.se-va{pointer-events:none;z-index:20;animation:se-va 1.4s ease-in var(--espera,300ms) forwards}
+.asiento.se-va .globo{animation:none}
+.asiento.se-va.quieto{animation:se-va-quieto .4s ease var(--espera,300ms) forwards}
+@keyframes se-va{0%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) translate(calc(var(--sx) * -.08),calc(var(--sy) * -.08)) rotate(-2deg)}
+  100%{transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) rotate(6deg) scale(.85);opacity:0}}
+@keyframes se-va-quieto{to{opacity:0}}

@@ -194,6 +194,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 ## Avivadas paso a paso, castigo y detalles (2026-12-19)
 
 - **Cada paso a mano**: el que hace la avivada tira su d20 (botón), el tabernero tira el suyo desde su panel (siempre a mano) y se anuncia quién ganó. Si sale bien al volver a tirar, el jugador tira el dado de nuevo con su propio botón. Los parroquianos que «juegan solos» hacen sus tiradas solos; el d20 del tabernero, siempre lo tira el GM.
+- **👋 Despedida** (dueño, 2026-12-20): cuando el tabernero saca a un parroquiano, dice o hace algo según su personalidad (`ADIOS`, o una común; viaja en `D.adios`) en un globo, y su tarjeta se va deslizándose hacia afuera de la mesa mientras se desvanece (`despedirSillas`). Si estaba en medio de la mano, el globo sale sobre su tarjeta y se va al terminarla. Cualquiera que se levanta se va con la misma animación, sin globo.
+- **🎲 El botón de tirar** el dado de cada copa está en tu propia tarjeta (dueño, 2026-12-20); el panel solo avisa.
 - **Gestos comunes** (dueño, 2026-12-20): 12 frases y gestos que puede tener cualquier parroquiano (6 si viene bien, 6 si viene mal, `TIC_COMUN`); salen 1 de cada 4 veces que dice o hace algo, con las reglas de su personalidad (el Ventajero al revés; el Borracho y el Rico, al azar).
 - **✖ Mejor no** (dueño, 2026-12-20): antes de tirar tu d20 de la avivada podés arrepentirte; no pasa nada y la avivada de esa copa te queda.
 - **🎲 Tirar por todos** (dueño, 2026-12-20): en el recuadro «Falta tirar el dN» del tabernero, un botón tira de una vez el dado de los

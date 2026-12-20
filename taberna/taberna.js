@@ -178,6 +178,7 @@ function llegoMesa(doc){
   { const u = D.sorteo && D.sorteo.pptUlt, clave = u ? D.mano + '|' + u.n : '';   // ✊ una ronda de piedra, papel o tijera recién resuelta
     if(u && clave !== pptVisto){ if(antes) revelarPPT(u); pptVisto = clave; } }
   if(antes) animarJugadas(antes, D);
+  if(antes) despedirSillas(antes, D);
   if(D.manaEv && D.manaEv.n > manaVista){
     if(antes){ mostrarMana(D.manaEv); if(D.manaEv.ok === false && D.manaEv.a) marcarAsiento(D.manaEv.a, 'retira', '🚨 ¡Lo pescaron!', 2600); }
     manaVista = D.manaEv.n;
@@ -210,8 +211,8 @@ function gesto(id, txt){
 // En el globo, lo que dice va sin su nombre (dueño, 2026-12-20: «ya se entiende que es ella»): «Fulano: «¡…!»» → «¡…!». En la crónica sigue con nombre.
 // Dos clases de globo (dueño, 2026-12-20): 💬 lo que dice (globo de diálogo, con colita) y ✋ lo que hace (acotación en cursiva, sin colita).
 // → {txt, tipo: 'dice' | 'hace'}. En los dos va sin el nombre: ya se ve en la tarjeta.
-function textoGlobo(id, txt){
-  const n = nombreSilla(id), t = String(txt || '');
+function textoGlobo(id, txt, nombre){
+  const n = nombre || nombreSilla(id), t = String(txt || '');
   if(n && t.startsWith(n + ':')){
     const r = t.slice(n.length + 1).trim(), m = r.match(/^«(.*)»\.?$/);
     return {txt: m ? m[1] : r, tipo: 'dice'};
@@ -257,6 +258,30 @@ function animarJugadas(A, B){
     setTimeout(pintarSala, rodillo.t0 - ahora + 10);
     setTimeout(pintarSala, rodillo.t0 - ahora + rodillo.dur + 60);
   }
+}
+// 👋 Alguien se fue de la mesa (dueño, 2026-12-20): su tarjeta queda un momento (con el globo de despedida, si es un parroquiano que sacó el
+// tabernero) y después se va deslizándose hacia afuera de la mesa mientras se desvanece. Es una copia de la tarjeta: la mesa ya no la tiene.
+let adiosVisto = 0;
+function despedirSillas(A, B){
+  const sala = $('#sala'); if(!sala) return;
+  const ad = B.adios && B.adios.n > adiosVisto ? B.adios : null;
+  if(B.adios) adiosVisto = Math.max(adiosVisto, B.adios.n);
+  A.sillas.filter(a => !B.sillas.some(b => b.id === a.id)).forEach(a => {
+    const el = sala.querySelector(`.asiento[data-sid="${CSS.escape(a.id)}"]:not(.se-va)`);
+    if(!el) return;
+    const g = el.cloneNode(true), ang = angDe.get(a.id);
+    g.classList.remove('turno', 'gana'); g.classList.add('se-va'); g.removeAttribute('data-sid');
+    g.querySelectorAll('button,.globo,.ctl-mover,.ef-txt,.gesto-ico').forEach(x => x.remove());
+    const txt = ad && ad.id === a.id ? ad.txt : '';
+    if(txt){ const tg = textoGlobo(a.id, txt, a.n), gl = document.createElement('div'); gl.className = 'globo ' + (tg.tipo || 'dice'); gl.textContent = tg.txt; g.appendChild(gl); }
+    const dx = Math.cos(ang == null ? Math.PI / 2 : ang) * 160, dy = Math.sin(ang == null ? Math.PI / 2 : ang) * 110;
+    g.style.setProperty('--sx', dx + 'px'); g.style.setProperty('--sy', dy + 'px');
+    const espera = txt ? 2200 : 300;
+    g.style.setProperty('--espera', espera + 'ms');
+    if(sinMovimiento()) g.classList.add('quieto');
+    sala.appendChild(g);
+    setTimeout(() => g.remove(), espera + (sinMovimiento() ? 400 : 1500));
+  });
 }
 function marcarAsiento(id, clase, txt, ms){
   efAsiento.set(id, {clase, txt, t0: Date.now(), hasta: Date.now() + ms});
@@ -473,7 +498,7 @@ function ajustarEscala(){
   const sala = $('#sala'); if(!sala) return;
   sala.style.setProperty('--esc', 1);
   const caja = e => { const r = e.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width + 16, h: r.height + 30}; };   // + las ✕ y ◀ ▶ que asoman
-  const B = [...sala.querySelectorAll('.asiento')].map(caja);
+  const B = [...sala.querySelectorAll('.asiento:not(.se-va)')].map(caja);
   if(!B.length) return;
   let esc = 1;
   for(let i = 0; i < B.length; i++) for(let j = i + 1; j < B.length; j++){
@@ -530,7 +555,7 @@ function pintarSala(){
       else if(b.dataset.gmLevantar) conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar);
     });
   }
-  sala.querySelectorAll('.asiento,.silla-vacia').forEach(e => e.remove());
+  sala.querySelectorAll('.asiento:not(.se-va),.silla-vacia').forEach(e => e.remove());
   angDe.clear();
   const centro = $('#centro');
   if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }

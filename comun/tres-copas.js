@@ -98,12 +98,32 @@ const TresCopas = (() => {
     log(D, s.tipo === 'parro' ? `${s.n} se sienta a la mesa con ${s.f} monedas.` : `${s.n} se sienta a la mesa con ${s.f} doblones.`);
     return {ok: true};
   }
+  // 👋 La despedida de un parroquiano que el tabernero saca de la mesa (dueño, 2026-12-20): un globo con lo que dice o hace, según su
+  // personalidad (o una común), antes de que su tarjeta se vaya. Viaja en `D.adios` = {n, id, txt} para que todos vean la misma.
+  const ADIOS = {
+    prudente: ['{n}: «Bueno, mejor me retiro mientras pueda.»', '{n} junta sus monedas en pilas prolijas y se va.', '{n}: «Mañana madrugo. Buenas noches.»'],
+    bocon: ['{n}: «¡Me voy, pero esto no queda así!»', '{n}: «¡Les dejo la mesa, giles!»', '{n} se despide a los gritos de toda la taberna.'],
+    ventajera: ['{n} se levanta sin decir nada y se pierde entre la gente.', '{n} se toca el sombrero: «Hasta la próxima.»', '{n}: «Ya nos vamos a volver a ver.»'],
+    timbero: ['{n}: «¿Ya? ¡Una más, la última!»', '{n} se va mirando la mesa por encima del hombro.', '{n}: «Vuelvo enseguida…»'],
+    borracho: ['{n} se levanta y se va tambaleando.', '{n}: «Me voy a dormir… ¿dónde era mi casa?»', '{n} se va cantando y se lleva puesta una silla.'],
+    rico: ['{n} bosteza: «Me aburrí.»', '{n} deja una moneda de propina y se va sin saludar.', '{n}: «Me esperan en otro lado.»'],
+  };
+  const ADIOS_COMUN = ['{n} se levanta y saluda con la mano.', '{n}: «Bueno, me voy yendo.»', '{n} vuelve a la barra.'];
+  function despedida(s, rnd){
+    const l = ADIOS[s.pers] && (rnd || Math.random)() < 3 / 4 ? ADIOS[s.pers] : ADIOS_COMUN;
+    return azar(l, rnd).replace('{n}', s.n);
+  }
   // Levantarse: entre manos sale ya; en una mano, se retira y sale al terminarla.
   function levantar(D, id){
     const i = D.sillas.findIndex(s => s.id === id);
     if(i < 0) return {error: 'No está sentado.'};
     const s = D.sillas[i];
     if(D.maniobra && D.maniobra.a === id) D.maniobra = null;   // se fue en medio de su avivada: queda sin hacer
+    if(s.tipo === 'parro' && !(D.fase === 'fin' && !D.liquidada)){
+      const txt = despedida(s);
+      D.adiosN = (D.adiosN || 0) + 1; D.adios = {n: D.adiosN, id, txt};
+      if(D.fase === 'apuesta' && s.juega) tic(D, id, txt);   // se queda sentado hasta que termine la mano: el globo va sobre su tarjeta
+    }
     if(D.fase === 'apuesta' && s.juega){
       s.sale = true;
       if(!s.fuera){
@@ -804,6 +824,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

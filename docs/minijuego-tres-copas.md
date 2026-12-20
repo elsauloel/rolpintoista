@@ -290,5 +290,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   («claro»), 35 % pistas («indicio») y 35 % los que haría cualquiera («neutro») (`TC.GESTOS_LIBRES`, `TC.gestoLibre`). Sale del id de la
   silla y de la franja de 5 s: todos ven lo mismo al mismo tiempo, sin guardar nada en la mesa ni pasar a la crónica. Lo que dicen sigue
   saliendo solo en su turno, como antes.
+  **Gestos de cómo le va** (dueño, 2026-12-20: «unos son indicios de personalidad y otros de cómo le está yendo, de acuerdo a su
+  personalidad»): mientras juega una mano, 4 de cada 10 gestos sueltos son de su `tic` sin palabras, según cómo viene (`fuerza`) y con sus
+  reglas: el Prudente, el Bocón y el Timbero dicen la verdad, el Ventajero al revés, el Borracho y el Rico al azar (clase 'mano').
 - **💬 Los globos** (dueño, 2026-12-20): lo que dicen, en un globo blanco más grande; lo que hacen, más sutil, una tira oscura que se
   despliega desde el borde de abajo de la tarjeta.

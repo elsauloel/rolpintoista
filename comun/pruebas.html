@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=gestos1"></script>
+<script src="tres-copas.js?v=gestos2"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16778,6 +16778,20 @@ grupo('Tres copas');
     cierto(cuenta.borracho > cuenta.prudente * 2);
     igual(TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77), TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77));
     igual(TresCopas.gestoLibre({id: 'a', n: 'X'}, 3), null);
+  });
+  prueba('gestos de cómo le va: el Prudente dice la verdad, el Ventajero al revés, el Borracho al azar', () => {
+    const D = mesa([400, 400], [[400, 'prudente'], [400, 'ventajera'], [400, 'borracho']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 5});
+    const ix = p => D.sillas.findIndex(s => s.pers === p);
+    D.sillas.forEach(s => { s.d = [10, null, null]; s.x = [0, 0, 0]; });
+    [ix('prudente'), ix('ventajera'), ix('borracho')].forEach(i => { D.sillas[i].d = [20, null, null]; });   // vienen bien
+    const mira = p => { const out = []; for(let t = 0; t < 3000; t++){ const g = TresCopas.gestoLibre(D.sillas[ix(p)], t, D, ix(p)); if(g && g.clase === 'mano') out.push(g.bien); } return out; };
+    const pr = mira('prudente'), ve = mira('ventajera'), bo = mira('borracho');
+    cierto(pr.length > 20 && pr.every(b => b === true));
+    cierto(ve.length > 20 && ve.every(b => b === false));
+    cierto(bo.some(b => b) && bo.some(b => !b));
+    const fuera = TresCopas.gestoLibre(D.sillas[ix('prudente')], 5);
+    cierto(!fuera || fuera.clase !== 'mano');
   });
   prueba('el GM edita y mueve a un parroquiano sentado', () => {
     const D = mesa([40, 30], [[40, 'prudente']]);

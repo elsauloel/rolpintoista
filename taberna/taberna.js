@@ -227,7 +227,7 @@ function gestosSueltos(){
   D.sillas.forEach((s, i) => {
     if(s.tipo !== 'parro' || s.sale || (D.fase === 'apuesta' && D.turno === i)) return;
     const g0 = globos.get(s.id); if(g0 && g0.hasta > Date.now()) return;
-    const g = TC.gestoLibre(s, slot);
+    const g = TC.gestoLibre(s, slot, D, i);
     if(!g) return;
     globo(s.id, g.txt); gesto(s.id, g.txt, g.ico, g.mov); algo = true;
   });

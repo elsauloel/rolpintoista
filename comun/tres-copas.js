@@ -74,13 +74,24 @@ const TresCopas = (() => {
   const GESTO_SLOT_MS = 5000;
   // ¿Qué gesto hace este parroquiano en esta franja de 5 s? → null o {txt, ico, mov, clase}. Sale de su id y de la franja (sin azar
   // propio de cada pantalla), así todos ven lo mismo al mismo tiempo sin guardar nada en la mesa.
-  function gestoLibre(s, slot){
+  // Con `D` e `i`, mientras juega una mano, también hay gestos de **cómo le va** (dueño, 2026-12-20: «gestos que denoten cómo le está
+  // yendo, que los va a usar de una u otra forma de acuerdo a su personalidad»): los gestos sin palabras de su `tic`, con sus reglas
+  // (el Prudente, el Bocón y el Timbero dicen la verdad; el Ventajero al revés; el Borracho y el Rico, al azar). clase 'mano'.
+  function gestoLibre(s, slot, D, i){
     const G = s && GESTOS_LIBRES[s.pers];
     if(!G) return null;
     let h = 2166136261;
     for(const c of String(s.id) + '|' + slot) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
     if(r() >= GESTO_SLOT_MS / 1000 / G.cada) return null;
+    const P = PERSONAS[s.pers], enMano = D && D.fase === 'apuesta' && s.juega && !s.fuera && i >= 0;
+    if(enMano && r() < 0.4){
+      let bien = fuerza(D, i) >= 0;
+      if(P.mienteTic) bien = !bien;
+      if(P.ticAzar) bien = r() < 0.5;
+      const sin = P.tic[bien ? 'bien' : 'mal'].filter(t => !t.includes('«'));
+      if(sin.length) return {txt: sin[Math.floor(r() * sin.length)].replace('{n}', s.n), ico: null, mov: null, clase: 'mano', bien};
+    }
     const t = r(), clase = t < 0.3 ? 'claro' : t < 0.65 ? 'indicio' : 'neutro';
     const lista = clase === 'neutro' ? GESTOS_LIBRES.neutro : G[clase];
     const g = lista[Math.floor(r() * lista.length)];

@@ -1641,11 +1641,11 @@ function pintarGM0(){
   // quitar a alguien»): sentar y mandar a la barra a un parroquiano, solo entre manos (mesa abierta, o la mano ya pagada).
   // Arriba de todo, el nombre y «Sentarlo» (dueño, 2026-12-19); abajo, las personalidades para elegir cómo juega.
   const filaSentar = entreManos ? `<h3>🪑 Sentar un parroquiano</h3>
-    <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre: tocá para elegir (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" style="width:240px">
+    <div class="fila"><input type="text" id="in-nombre-parro" maxlength="30" value="" placeholder="Nombre (vacío = al azar)" title="Cómo lo ven los jugadores: elegí uno de la lista o escribí otro" list="nombres-parro" class="in-nombre-parro">
       <button type="button" class="mini" id="btn-nombre-azar" title="Un nombre al azar de la personalidad elegida abajo; con «Cualquiera», entre todos (podés volver a tirar o cambiarlo)">🎲 Al azar</button>
       <datalist id="nombres-parro">${TC.NOMBRES_PARRO.filter(x => !D.sillas.some(s => s.n === x)).map(x => `<option value="${esc(x)}"${TC.PERS_DE[x] ? ` label="${esc(TC.PERSONAS[TC.PERS_DE[x]].icono + ' ' + TC.PERSONAS[TC.PERS_DE[x]].nombre)}"` : ''}>`).join('')}</datalist>
       </div>
-    <div class="fila"><label style="margin:0">Personalidad <select id="sel-pers" title="Cómo juega. Cada nombre trae la suya: se elige sola al cambiar el nombre, y la podés cambiar">
+    <div class="fila fila-pers"><label style="margin:0">Personalidad <select id="sel-pers" title="Cómo juega. Cada nombre trae la suya: se elige sola al cambiar el nombre, y la podés cambiar">
       <option value=""${persElegida ? '' : ' selected'}>🎲 Cualquiera (la del nombre)</option>
       ${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === persElegida ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select></label>
       <button type="button" class="pers-ayuda grande" data-pers-ayuda title="Todas las personalidades, en detalle">?</button></div>

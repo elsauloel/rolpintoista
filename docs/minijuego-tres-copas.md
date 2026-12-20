@@ -340,3 +340,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   todo el alto que queda y, a lo ancho, entre 16:9 y 21:9 según la pantalla (la imagen cubre la sala y se recorta el piso de los
   costados). Como la mesa mide siempre lo mismo respecto del alto, el óvalo de las placas y el de los cubiletes se ajustan solos (RX, VX).
 - El cartel «esperando que el tabernero pague» aclara que el GM tiene que tener la taberna abierta.
+- «Otra mano» y «Listo para otra mano» quedan por encima de los cubiletes; «Sentar un parroquiano» del panel del GM, prolijo en el panel angosto.
+- **Rumbo (dueño, 2026-12-20)**: el panel lateral se va de los jugadores; todo lo que hacen ahí (el «¡Nadie te vio!» y demás pasos de la
+  avivada, etc.) pasa a menús junto a su tarjeta, como la barra de apuestas. El GM lo conserva, plegable, para editar la mesa y los parroquianos.

@@ -583,3 +583,12 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .sala{aspect-ratio:auto;margin:50px auto 0}
 .sala::before{background:url(img/mesa-ancha.jpg) center/cover no-repeat;
   -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%)}
+/* 🎲 «Otra mano» / «Listo para otra mano» por encima de los cubiletes (dueño, 2026-12-20) */
+.centro:has(.centro-otra){z-index:3}
+/* 🪑 Sentar un parroquiano, prolijo en el panel angosto (dueño, 2026-12-20: «esto se ve raro») */
+#panel-gm .fila{flex-wrap:nowrap}
+#panel-gm .in-nombre-parro{flex:1;width:auto;min-width:0}
+#panel-gm #btn-nombre-azar{flex:none;white-space:nowrap}
+#panel-gm .fila-pers label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap}
+#panel-gm .fila-pers select{flex:1;min-width:0;width:auto}
+#panel-gm .pers-ayuda.grande{flex:none;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;padding:0;margin:0;border-radius:50%;font-size:14px}

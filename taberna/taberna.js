@@ -815,11 +815,10 @@ const faltaTirar = id => !!D && TC.porTirar(D).includes(id);
 function tirarHtml(s){
   const k = D.copa, dado = TC.DADO[k];
   if(TC.faltaExtra(D, s.id)) return `<h2>🎉 ¡Invita la casa!</h2>
-    <p class="chico">Sacaste ${TC.CARAS[k]}, el máximo: tirá otro ${dado} y se te suma.</p>
-    <div class="botones"><button class="prin" data-tirar-dado="${esc(s.id)}">🎲 Tirar otro ${dado}${yoSillasN() > 1 ? ` (${esc(s.n)})` : ''}</button></div>`;
+    <p class="chico">Sacaste ${TC.CARAS[k]}, el máximo: tirá otro ${dado} y se te suma. El botón está en tu tarjeta${yoSillasN() > 1 ? ` (${esc(s.n)})` : ''}.</p>`;
   return `<h2>🎲 ${TC.COPA ? esc(TC.COPA[k]) : 'Copa'}: tirá tu ${dado}</h2>
     <p class="chico">${k < 2 ? 'Queda debajo de tu cubilete: lo ves vos solo.' : 'Este queda a la vista de todos.'}${TC.porTirar(D).length > 1 ? ` Cuando tiren todos, arrancan las apuestas.` : ''}</p>
-    <div class="botones"><button class="prin" data-tirar-dado="${esc(s.id)}">🎲 Tirar ${dado}${yoSillasN() > 1 ? ` de ${esc(s.n)}` : ''}</button></div>`;
+    <p class="chico">🎲 El botón para tirar está en tu tarjeta${yoSillasN() > 1 ? ` (${esc(s.n)})` : ''}.</p>`;   // (dueño, 2026-12-20: solo en la tarjeta)
 }
 const yoSillasN = () => mios().length;
 let tirandoDados = false;

@@ -20,7 +20,8 @@
    3) En combate (dueño, 2026-10-05): solo a un aliado al lado y solo ítems; cuesta 1 No2 si sale del cinturón (0 con Pasamanos) y 2 si sale de
       la mochila; lo que llega va al cinturón si entra. Alforja compartida: un aliado al lado le saca a quien la tiene un consumible de la
       mochila por 1 No2 (paquete `tipo: 'pedido'`: lo pide quien lo saca, la pantalla del dueño de la alforja lo entrega sola y quien lo pidió lo
-      recibe y paga).
+      recibe y paga). Desde el 2026-12-20 (dueño) el oro y los despojos también se pueden pasar en combate: se pregunta («la regla dice
+      solo ítems… ¿pasarlo igual?») y no cuesta No2.
    4) ♻ Convertir en despojos (dueño, 2026-10-05): cualquier ítem de la mochila (o parte de una pila), en cualquier momento; da los despojos
       que daría el botín que nadie toma (un cuarto del precio de compra, para arriba); en combate cuesta 1 No2. Se anuncia en la Mesa.
    La pantalla («host») le dice a esta pieza cómo tocar a un personaje — Intercambio.iniciar(host):
@@ -217,7 +218,8 @@ const Intercambio = (() => {
   const paqueteTxt = p => p.tipo === 'item' ? `${p.nombre}${num(p.cantidad) > 1 ? ` ×${fmt(num(p.cantidad))}` : ''}` : p.nombre;
   // que = {tipo: 'item', itemId, unidades} | {tipo: 'dde', cantidad} | {tipo: 'despojos', despojo, despojoNombre, cantidad}; para = {id, nombre, duenoUid}
   async function ofrecer(S, deFicha, que, para){
-    if(host && host.enCombate() && que.tipo !== 'item') return 'En combate solo se pasan ítems';
+    // En combate la regla es solo ítems; el oro y los despojos se pasan igual si la mesa quiere (dueño, 2026-12-20: avisar y dejar seguir).
+    if(host && host.enCombate() && que.tipo !== 'item' && !(await Confirmar.preguntar('Están en combate y la regla dice que en combate solo se pasan ítems. ¿Pasarle igual el oro / los despojos?', {titulo: 'En combate', si: 'Pasarlo igual'}))) return 'cancelado';
     const base = {deFicha, deNombre: nombreDe(S), paraFicha: para.id, paraNombre: String(para.nombre || '').slice(0, 60), creadoPor: fbUsuario.uid,
       uids: [...new Set([fbUsuario.uid, (fichas.find(f => f.id === deFicha) || {}).duenoUid || fbUsuario.uid, para.duenoUid || ''].filter(Boolean))],
       estado: 'pendiente', resolvio: '', itemId: '', json: '', cantidad: 0, despojo: '', despojoNombre: '', creado: ts()};
@@ -864,12 +866,12 @@ const Intercambio = (() => {
     }
     const alforjas = (abierta.alforjas || []).filter(a => a.items.length);
     cuerpo.innerHTML = `
-      ${combate ? `<div class="ix-aviso">⚔ En combate, solo ítems y pagan los dos cuando se concreta (al aceptar): vos, 1 No2 si sale del cinturón o de una vaina / correa (0 con Pasamanos) o 2 si sale de la mochila; el otro, 1 si se lo equipa en una mano libre o lo pone en el cinturón (un consumible) o en una vaina / correa libre (lo de la mano), o 2 si lo guarda en la mochila. La regla dice que con No2 en negativo no se puede (te pregunta si querés hacerlo igual). Un caído no paga (se le avisa que está inconsciente). Si lo rechaza, nadie paga. Tiene que estar al lado${host.adyacentes ? '' : ' (fijate en el mapa)'}: si no, se pregunta.</div>` : ''}
+      ${combate ? `<div class="ix-aviso">⚔ En combate, la regla es solo ítems (el oro y los despojos se pueden pasar igual: se pregunta) y por un ítem pagan los dos cuando se concreta (al aceptar): vos, 1 No2 si sale del cinturón o de una vaina / correa (0 con Pasamanos) o 2 si sale de la mochila; el otro, 1 si se lo equipa en una mano libre o lo pone en el cinturón (un consumible) o en una vaina / correa libre (lo de la mano), o 2 si lo guarda en la mochila. La regla dice que con No2 en negativo no se puede (te pregunta si querés hacerlo igual). Un caído no paga (se le avisa que está inconsciente). Si lo rechaza, nadie paga. Tiene que estar al lado${host.adyacentes ? '' : ' (fijate en el mapa)'}: si no, se pregunta.</div>` : ''}
       ${que}
       <div class="ix-paso"><h4>A quién</h4><p><select id="ix-dest">${opcDest}</select></p>
         <p class="ix-hint">Le llega un aviso para aceptarlo o rechazarlo. Hasta que acepte, ${abierta.itemId || combate ? 'el ítem queda reservado (sigue ocupando lugar y no se puede usar)' : 'un ítem queda reservado en tu mochila (ocupa su lugar y no se usa) y el oro o los despojos quedan apartados'}; si no lo acepta, vuelve.</p></div>
       ${abierta.itemId ? (f && !f.it.equipado && !reservado(f.it) ? `<div class="ix-pie"><button type="button" data-ix-dar-item${sinDest}>🤝 Ofrecérselo${costoTxt(f.key)}</button></div>` : '') : `
-      ${combate ? '' : `<div class="ix-paso"><h4>Oro y despojos</h4>
+      ${`<div class="ix-paso"><h4>Oro y despojos</h4>${combate ? '<p class="ix-hint">⚠ En combate la regla dice que solo se pasan ítems: si lo ofrecés igual, te lo pregunta (sin costo de No2).</p>' : ''}
         <div class="ix-fila"><span class="ix-q">💰 DDE <span class="ix-hint">(tenés ${fmt(num(S.meta.dde))})</span></span><input id="ix-dde" type="number" min="0" step="1" value="${esc(previo.dde)}"><button type="button" data-ix-dar-dde${sinDest}>Ofrecer</button></div>
         <div class="ix-fila"><span class="ix-q">🦴 Despojos <select id="ix-dt">${desp.map(d => `<option value="${esc(d.tipo === 'especial' ? 'esp:' + d.nombre : d.tipo)}">${esc(d.tipo === 'especial' ? d.nombre : DESP_TXT[d.tipo])} (${fmt(d.n)})</option>`).join('') || '<option value="">(no tenés)</option>'}</select></span><input id="ix-dn" type="number" min="0" step="1" value="${esc(previo.dn)}"><button type="button" data-ix-dar-desp${sinDest || (!desp.length ? ' disabled' : '')}>Ofrecer</button></div>
       </div>`}

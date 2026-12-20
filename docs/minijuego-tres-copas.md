@@ -343,3 +343,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - «Otra mano» y «Listo para otra mano» quedan por encima de los cubiletes; «Sentar un parroquiano» del panel del GM, prolijo en el panel angosto.
 - **Rumbo (dueño, 2026-12-20)**: el panel lateral se va de los jugadores; todo lo que hacen ahí (el «¡Nadie te vio!» y demás pasos de la
   avivada, etc.) pasa a menús junto a su tarjeta, como la barra de apuestas. El GM lo conserva, plegable, para editar la mesa y los parroquianos.
+
+### Ajustes del 2026-12-20 (tarde, dueño)
+- **Gestos a la mitad**: `FREC_GESTOS = 0.5` en `comun/tres-copas.js` (los sueltos y los de su turno).
+- **Pillómetro chico solo en los parroquianos**: 🦊 si es positivo, 🐑 si es negativo (el GM ve todos; los jugadores, solo los negativos). El de la izquierda queda para el propio.
+- **Se apaga una luz en negativo**: el foco parpadea en rojo y sale «😅 Se van olvidando de tu avivada» (o «😐 Ya se olvidaron…» al volver a 0); en un parroquiano, su marca late y sale el cartel sobre su tarjeta (`animarPillos`).
+- **Dados pintados** (`taberna/img/dado-d20|d12|d6.webp`, recortados de la imagen del dueño): los dados de la mesa y el botón grande de tirar sobre la tarjeta usan esas imágenes, con el número encima.
+- **Cubiletes un poco más chicos** (42×49; los propios 50×58).
+- **La barra de apuestas no tapa los cubiletes propios**: `colocarBarras` prueba varios lugares y se queda con el primero libre; si ninguno lo está (pantallas chicas), con el que menos tapa.

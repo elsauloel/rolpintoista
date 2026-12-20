@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=loco3"></script>
+<script src="tres-copas.js?v=gestos1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16770,7 +16770,7 @@ grupo('Tres copas');
       const s = {id: 'p-' + pers, n: 'X', pers};
       let n = 0; const clases = new Set();
       for(let t = 0; t < 4000; t++){ const g = TresCopas.gestoLibre(s, t); if(g){ n++; clases.add(g.clase); cierto(!g.txt.includes('{n}') && !!g.ico); } }
-      const esperado = 4000 * 5 / G[pers].cada;
+      const esperado = 4000 * 5 * TresCopas.FREC_GESTOS / G[pers].cada;
       cierto(n > esperado * 0.8 && n < esperado * 1.2, `${pers}: ${n} gestos, se esperaban ~${Math.round(esperado)}`);
       igual(clases.size, 3);
       cuenta[pers] = n;

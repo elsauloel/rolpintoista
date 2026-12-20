@@ -592,3 +592,32 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 #panel-gm .fila-pers label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap}
 #panel-gm .fila-pers select{flex:1;min-width:0;width:auto}
 #panel-gm .pers-ayuda.grande{flex:none;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;padding:0;margin:0;border-radius:50%;font-size:14px}
+/* 🦊 Se apaga una luz del pillómetro en negativo (dueño, 2026-12-20) */
+#pillometro .foco.se-apaga{animation:pm-se-apaga 2.4s ease-out}
+@keyframes pm-se-apaga{0%{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ff3b2e 45%,#7a0f0a 90%);border-color:#ff3b2e;box-shadow:0 0 22px 10px rgba(255,59,46,.9);transform:scale(1.6)}
+  15%,35%,55%{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ff3b2e 45%,#7a0f0a 90%);box-shadow:0 0 18px 8px rgba(255,59,46,.8);transform:scale(1.25)}
+  25%,45%{background:#1a1410;box-shadow:none;transform:scale(1)}100%{background:#1a1410;box-shadow:inset 0 2px 4px rgba(0,0,0,.7);transform:scale(1)}}
+#pillometro .pm-aviso{position:absolute;left:60px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:8px 14px;border-radius:12px;background:#2a1a10;border:2px solid #ef6a2a;color:#ffe0c8;
+  font:700 16px/1.2 Grenze,serif;box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 18px rgba(239,106,42,.45);animation:pm-aviso 3.2s ease forwards;pointer-events:none}
+@keyframes pm-aviso{0%{opacity:0;transform:translate(-14px,-50%) scale(.8)}12%{opacity:1;transform:translate(0,-50%) scale(1.06)}20%{transform:translate(0,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.asiento .pillo-gm.apaga{animation:pg-apaga .5s ease-in-out 5}
+@keyframes pg-apaga{50%{transform:translateY(55%) scale(1.35);box-shadow:0 0 14px 4px rgba(239,106,42,.8)}}
+.ef-txt.ef-pillo{background:#2a1a10;color:#ffe0c8;border:1px solid #ef6a2a;animation-duration:3.2s}
+@media(prefers-reduced-motion:reduce){#pillometro .foco.se-apaga,#pillometro .pm-aviso,.asiento .pillo-gm.apaga{animation:none}}
+/* 🎲 Los dados pintados (dueño, 2026-12-20: imágenes de Gemini, `img/dado-d20|d12|d6.webp`, sin números): el número lo pone la tirada,
+   con un brillo cálido detrás para que se despeguen del paño; el que salió en su máximo («¡Invita la casa!»), dorado. */
+.dado.d20,.dado.d12,.dado.d6{clip-path:none;border-radius:0;left:-4px;right:-4px;background:url(img/dado-d20.webp) center/contain no-repeat;color:#3a2412;font-family:Grenze,serif;
+  text-shadow:0 0 3px #fff8e6,0 0 6px #fff8e6;filter:drop-shadow(0 0 5px rgba(255,232,170,.6)) drop-shadow(0 3px 2px rgba(0,0,0,.55))}
+.dado.d20{padding-top:5%}
+.dado.d12{background-image:url(img/dado-d12.webp);padding-top:3%}
+.dado.d6{background-image:url(img/dado-d6.webp)}
+.dado.brindis{filter:sepia(.9) saturate(2.6) hue-rotate(-8deg) brightness(1.08) drop-shadow(0 0 7px rgba(255,205,80,.95)) drop-shadow(0 3px 2px rgba(0,0,0,.55))}
+.vasos .slot.sabido .dado{box-shadow:none;filter:drop-shadow(0 0 3px #7fd1ff) drop-shadow(0 0 7px #7fd1ff)}
+/* 🎲 El botón de tirar con el dado pintado (dueño, 2026-12-20) y cubiletes un poco más chicos para aliviar la mesa */
+.tirar-tarjeta .tt-forma,.tirar-tarjeta:hover .tt-forma{clip-path:none;border-radius:0;background:url(img/dado-d20.webp) center/contain no-repeat;color:#3a2412;text-shadow:0 0 3px #fff8e6,0 0 6px #fff8e6;padding-top:6%;box-sizing:border-box}
+.tirar-tarjeta .tt-forma.d12{background-image:url(img/dado-d12.webp);padding-top:4%}
+.tirar-tarjeta .tt-forma.d6{background-image:url(img/dado-d6.webp);border-radius:0;padding-top:0}
+.tirar-tarjeta:hover .tt-forma{filter:brightness(1.08)}
+.asiento .tirar-tarjeta .tt-forma.d6{border-radius:0}
+.vasos .slot{width:42px;height:49px}
+.vasos.mio .slot{width:50px;height:58px}

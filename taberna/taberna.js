@@ -184,6 +184,7 @@ function llegoMesa(doc){
   { const u = D.sorteo && D.sorteo.pptUlt, clave = u ? D.mano + '|' + u.n : '';   // ✊ una ronda de piedra, papel o tijera recién resuelta
     if(u && clave !== pptVisto){ if(antes) revelarPPT(u); pptVisto = clave; } }
   if(antes) animarJugadas(antes, D);
+  if(antes) animarPillos(antes, D);
   if(antes) despedirSillas(antes, D);
   if(D.manaEv && D.manaEv.n > manaVista){
     if(antes){ mostrarMana(D.manaEv); if(D.manaEv.ok === false && D.manaEv.a) marcarAsiento(D.manaEv.a, 'retira', '🚨 ¡Lo pescaron!', 2600); }
@@ -257,6 +258,30 @@ function globo(id, txt0){
   const {txt, tipo} = textoGlobo(id, txt0);
   globos.set(id, {txt, tipo, t0: Date.now(), hasta: Date.now() + 5000});
   setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 5100);
+}
+
+// 🦊 Cuando se apaga una luz del pillómetro en negativo (dueño, 2026-12-20: «alguna animación que llame la atención, algún cartelito»):
+// en el propio (el del costado) la luz que se apaga parpadea y sale un cartelito al lado; en la placa de un parroquiano, su pillómetro
+// chico late y sale el cartelito sobre la tarjeta.
+const pilloApaga = new Map();   // id de silla → hasta cuándo late
+let pilloAlivio = null;         // el propio: {k (la luz que se apaga), v (cómo quedó), hasta}
+function animarPillos(A, B){
+  if(sinMovimiento()) return;
+  B.sillas.forEach(b => {
+    const a = A.sillas.find(x => x.id === b.id);
+    if(!a) return;
+    const va = a.pillo || 0, vb = b.pillo || 0;
+    if(!(va < 0 && vb > va && vb <= 0)) return;
+    const hasta = Date.now() + 3200;
+    if(b.tipo === 'pj' && b.uid === yo){
+      pilloAlivio = {k: va, v: vb, hasta};
+      const el = $('#pillometro'); if(el) delete el.dataset.v;   // que se vuelva a dibujar
+      setTimeout(() => { if(pilloAlivio && pilloAlivio.hasta <= Date.now()){ pilloAlivio = null; const e = $('#pillometro'); if(e) delete e.dataset.v; pintarPillometro(); } }, 3300);
+    } else if(b.tipo === 'parro'){
+      pilloApaga.set(b.id, hasta);
+      marcarAsiento(b.id, 'pillo', vb === 0 ? '😐 Ya se olvidaron de su avivada' : '😅 Se van olvidando de su avivada', 3200);
+    }
+  });
 }
 
 // ---------- Las jugadas, a la vista ----------
@@ -884,27 +909,44 @@ function colocarBarras(){
   if(el){
     const s = D.sillas[D.turno], c = s && caja(s.id);
     if(c){
-      const L = lado(c);
-      let C = crece(c);
       // Lo que ocupa con lo desplegado más alto abierto, para que no se salga de la pantalla: si no entra, crece para el otro lado.
       const prin = el.querySelector('.bt-prin');
       let H = prin ? prin.offsetHeight : 60, W = prin ? prin.offsetWidth : 300;
       el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, (prin ? prin.offsetHeight : 60) + d.scrollHeight + 27); W = Math.max(W, d.scrollWidth + 22); });
       const tope = -50, piso = window.innerHeight - R.top - 8;
-      const arranca = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
-      if(C === 'abajo' && arranca + H > piso && (L === 'abajo' ? c.t - 16 : c.b + 4) - H >= tope) C = 'arriba';
-      else if(C === 'arriba' && arranca - H < tope && (L === 'abajo' ? c.b + 16 : c.t - 4) + H <= piso) C = 'abajo';
-      el.dataset.lado = L; el.dataset.crece = C;
-      el.style.left = el.style.right = el.style.top = el.style.bottom = '';
-      if(L === 'der') el.style.left = (c.r + 16) + 'px';
-      else if(L === 'izq') el.style.right = (R.width - c.l + 16) + 'px';
-      else {
-        const x = Math.max(4, Math.min(R.width - W - 4, c.x - W / 2));
-        el.style.left = x + 'px';
-        el.style.setProperty('--flecha-x', (c.x - x - 6) + 'px');
-      }
-      const v0 = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
-      if(C === 'abajo') el.style.top = v0 + 'px'; else el.style.bottom = (R.height - v0) + 'px';
+      const poner = (L, C, ajustar) => {
+        const arranca = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
+        if(ajustar){
+          if(C === 'abajo' && arranca + H > piso && (L === 'abajo' ? c.t - 16 : c.b + 4) - H >= tope) C = 'arriba';
+          else if(C === 'arriba' && arranca - H < tope && (L === 'abajo' ? c.b + 16 : c.t - 4) + H <= piso) C = 'abajo';
+        }
+        el.dataset.lado = L; el.dataset.crece = C;
+        el.style.left = el.style.right = el.style.top = el.style.bottom = '';
+        let x0;
+        if(L === 'der'){ x0 = c.r + 16; el.style.left = x0 + 'px'; }
+        else if(L === 'izq'){ x0 = c.l - 16 - W; el.style.right = (R.width - c.l + 16) + 'px'; }
+        else {
+          x0 = Math.max(4, Math.min(R.width - W - 4, c.x - W / 2));
+          el.style.left = x0 + 'px';
+          el.style.setProperty('--flecha-x', (c.x - x0 - 6) + 'px');
+        }
+        const v0 = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
+        if(C === 'abajo') el.style.top = v0 + 'px'; else el.style.bottom = (R.height - v0) + 'px';
+        return {l: x0, r: x0 + W, t: C === 'abajo' ? v0 : v0 - H, b: C === 'abajo' ? v0 + H : v0};
+      };
+      // (dueño, 2026-12-20: «el menú no me deja ver cuánto sacó el dado de 6») Que no tape los cubiletes propios: si los pisa, se prueba
+      // debajo de la tarjeta, arriba y del otro costado, y queda el primero que no los toque y entre en la pantalla.
+      const vs = sala.querySelector('.vasos.mio'), vr = vs && vs.getBoundingClientRect();
+      const V = vr && {l: vr.left - R.left - 6, r: vr.right - R.left + 6, t: vr.top - R.top - 6, b: vr.bottom - R.top + 6};
+      const choca = a => V && a.l < V.r && a.r > V.l && a.t < V.b && a.b > V.t;
+      const entra = a => a.t >= tope && a.b <= piso && a.l >= -4 && a.r <= R.width + 4;
+      const L0 = lado(c), C0 = crece(c);
+      const pruebas = [[L0, C0, true], ['abajo', 'abajo'], ['abajo', 'arriba'], [L0 === 'izq' ? 'der' : 'izq', C0], [L0 === 'izq' ? 'der' : 'izq', C0 === 'abajo' ? 'arriba' : 'abajo'], [L0, C0 === 'abajo' ? 'arriba' : 'abajo']];
+      // Si ninguno queda libre (pantallas chicas), el que entra y tapa menos.
+      const pisa = a => V ? Math.max(0, Math.min(a.r, V.r) - Math.max(a.l, V.l)) * Math.max(0, Math.min(a.b, V.b) - Math.max(a.t, V.t)) : 0;
+      let mejor = null, libre = false;
+      for(const [L, C, aj] of pruebas){ const a = poner(L, C, aj); if(!entra(a)) continue; const p = pisa(a); if(!p){ libre = true; break; } if(!mejor || p < mejor.p) mejor = {L, C, aj, p}; }
+      if(!libre){ if(mejor) poner(mejor.L, mejor.C, mejor.aj); else poner(L0, C0, true); }
     }
   }
   sala.querySelectorAll('.bolsa-tarjeta').forEach(b => {
@@ -1035,12 +1077,14 @@ function controlesGM(s){
 }
 // 🦊 Un pillómetro chico en la placa (dueño, 2026-12-20: «que se mostrara su pillómetro, una versión reducida junto a su tarjeta»): el GM lo ve
 // siempre; los jugadores, solo cuando es negativo (que lo pescaron es público; lo que le salió bien, no). El propio está al costado de la pantalla.
-const pilloVisible = s => { const v = s.pillo || 0; return !!v && !(s.tipo === 'pj' && s.uid === yo) && (soyGM || v < 0); };
+// Solo los parroquianos (dueño, 2026-12-20: «el pillómetro integrado era para los parroquianos»): los jugadores tienen el suyo al costado.
+const pilloVisible = s => { const v = s.pillo || 0; return !!v && s.tipo === 'parro' && (soyGM || v < 0); };
 function pilloHtml(s){
   if(!pilloVisible(s)) return '';
   const v = s.pillo, M = TC.PILLO_MAX;
   const focos = Array.from({length: M}, (_, k) => `<i class="${k < Math.abs(v) ? 'on' : ''}"></i>`).join('');
-  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">🦊<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
+  const late = (pilloApaga.get(s.id) || 0) > Date.now() ? ' apaga' : '';
+  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}${late}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">${v > 0 ? '🦊' : '🐑'}<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
 }
 // 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
 // medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.
@@ -1053,11 +1097,12 @@ function pintarPillometro(){
   const focos = [];
   for(let k = M; k >= -M; k--){
     const prendido = k === 0 || (v > 0 && k > 0 && k <= v) || (v < 0 && k < 0 && k >= v);
-    focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}" title="${k > 0 ? '+' : ''}${k}${TC.tituloPillo(k) ? ' · ' + TC.tituloPillo(k) : ' · Ni fu ni fa'}${k === v ? ' (vos, ahora)' : ''}"></span>`);
+    const seApaga = pilloAlivio && pilloAlivio.hasta > Date.now() && k === pilloAlivio.k;
+    focos.push(`<span class="foco f${k < 0 ? 'm' + -k : k}${prendido ? ' on' : ''}${k === v ? ' aca' : ''}${seApaga ? ' se-apaga' : ''}" title="${k > 0 ? '+' : ''}${k}${TC.tituloPillo(k) ? ' · ' + TC.tituloPillo(k) : ' · Ni fu ni fa'}${k === v ? ' (vos, ahora)' : ''}"></span>`);
   }
   const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
   const html = `<div class="pm-caja"><div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima avivada">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}</div>
-    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐑</div></div>`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
+    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐑</div></div>${pilloAlivio && pilloAlivio.hasta > Date.now() ? `<div class="pm-aviso">${pilloAlivio.v === 0 ? '😐 Ya se olvidaron de tu avivada' : '😅 Se van olvidando de tu avivada'}</div>` : ''}`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima avivada`;
   el.hidden = false;

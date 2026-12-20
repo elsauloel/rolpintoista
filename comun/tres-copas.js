@@ -98,6 +98,7 @@ const TresCopas = (() => {
     'Un poeta con la boina torcida': [['{n} le recita unos versos a su jarra.', '📜', 'tambalea'], ['{n} llora con un brindis.', '🥲', 'tambalea'], ['{n} busca en voz alta una rima para «doblón».', '✒', 'lento'], ['{n} le dedica un poema a {otro}.', '🌹', 'tambalea']],
   };
   const GESTO_SLOT_MS = 5000;
+  const FREC_GESTOS = 0.5;   // (dueño, 2026-12-20: «bajar la frecuencia de los gestos a la mitad, por ahora»): los sueltos y los de su turno
   // ¿Qué gesto hace este parroquiano en esta franja de 5 s? → null o {txt, ico, mov, clase}. Sale de su id y de la franja (sin azar
   // propio de cada pantalla), así todos ven lo mismo al mismo tiempo sin guardar nada en la mesa.
   // Con `D` e `i`, mientras juega una mano, también hay gestos de **cómo le va** (dueño, 2026-12-20: «gestos que denoten cómo le está
@@ -109,7 +110,7 @@ const TresCopas = (() => {
     let h = 2166136261;
     for(const c of String(s.id) + '|' + slot) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
     const r = () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
-    if(r() >= GESTO_SLOT_MS / 1000 / G.cada) return null;
+    if(r() >= FREC_GESTOS * GESTO_SLOT_MS / 1000 / G.cada) return null;
     const P = PERSONAS[s.pers], enMano = D && D.fase === 'apuesta' && s.juega && !s.fuera && i >= 0;
     if(enMano && r() < 0.4){
       let bien = fuerza(D, i) + (P.veDoble ? (r() - 0.5) * 2 * errorBorracho(D) : 0) >= 0;
@@ -625,7 +626,7 @@ const TresCopas = (() => {
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
     if(tipo === 'ret' && dif === 0 && s.pers !== 'loco') tipo = 'igu';   // nadie se retira si puede pasar gratis (salvo el Loco)
     let tic = '';
-    if(rnd() < 2 / 3){   // dos de cada tres turnos dice o hace algo (dueño, 2026-12-20; antes, uno de cada dos)
+    if(rnd() < FREC_GESTOS * 2 / 3){   // uno de cada tres turnos dice o hace algo (dueño, 2026-12-20: la mitad de los dos de cada tres de antes)
       let bien = q >= 0;
       if(P.mienteTic) bien = !bien;
       if(P.ticAzar) bien = rnd() < 0.5;
@@ -935,6 +936,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

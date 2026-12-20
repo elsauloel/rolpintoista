@@ -234,6 +234,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   cuando cambien las reglas de la mesa.
 - **⭐ El nombre del personaje, arriba a la derecha, abre su ficha** en otra pestaña (dueño, 2026-12-19).
 - **En la tarjeta de un personaje ajeno, el apodo de quien lo juega** (dueño, 2026-12-20) en lugar de «Personaje» (de `miembros/<uid>`, buscado una vez por cuenta); en la propia sigue «⭐ Vos».
+- **Lo que dicen, sin el nombre en el globo** (dueño, 2026-12-20): «Fulano: «¡Esta mano ya es mía!»» se ve en su globo como «¡Esta mano ya es mía!» (`textoGlobo`); en la crónica sigue con el nombre.
 - **El cartel de la avivada con el pillómetro** (dueño, 2026-12-20): «🎲 Sacaste 4 + 3 (El más capito) = 7» (o «− 2 (Salame)»): el d20 y el bono, con su título.
 - **Otra mano la reparte el tabernero** (dueño, 2026-12-20: «si un jugador aprieta "otra mano", al GM no le da tiempo de retirar o sumar un parroquiano»): el jugador tiene «🙋 Listo para otra mano» (o «Listo para arrancar»), que lo anota en `D.pideMano`; el GM ve «🙋 X pide otra mano» y reparte con «🎲 Otra mano» cuando acomodó la mesa. Al repartir, `pideMano` se vacía.
 - **Las personalidades, a la vista de los jugadores** (dueño, 2026-12-20): en el «?» de la taberna, «🎭 Los parroquianos» cuenta la actitud general de cada una (`PERSONAS[k].actitud`), sin decir cuándo se retiran ni cuánto suben, y sin decir cuál tiene cada parroquiano: se adivina mirando cómo juega. En la tarjeta, para el jugador, dice «🎭 Parroquiano».

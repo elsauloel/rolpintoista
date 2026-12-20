@@ -202,7 +202,17 @@ function gesto(id, txt){
   setTimeout(() => { const e = gestos.get(id); if(e && e.hasta <= Date.now()){ gestos.delete(id); pintarSala(); } }, 1850);
 }
 
+// En el globo, lo que dice va sin su nombre (dueño, 2026-12-20: «ya se entiende que es ella»): «Fulano: «¡…!»» → «¡…!». En la crónica sigue con nombre.
+function textoGlobo(id, txt){
+  const n = nombreSilla(id), t = String(txt || '');
+  if(n && t.startsWith(n + ':')){
+    const r = t.slice(n.length + 1).trim(), m = r.match(/^«(.*)»\.?$/);
+    return m ? m[1] : r;
+  }
+  return t;
+}
 function globo(id, txt){
+  txt = textoGlobo(id, txt);
   globos.set(id, {txt, t0: Date.now(), hasta: Date.now() + 5000});
   setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 5100);
 }

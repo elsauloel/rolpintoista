@@ -317,7 +317,9 @@ function marcarAsiento(id, clase, txt, ms){
 // natural para que todas las monedas se vean del mismo tamaño). El pozo del centro elige la etapa según cuántas entradas tiene adentro;
 // lo que alguien pone usa las chicas (dos monedas si es poco, una pilita si sube fuerte) y el montículo que se lleva el ganador, una del medio.
 const ANCHO_MON = [0, 92, 205, 300, 300, 300, 312, 322, 328];
-const imgMonedas = (k, escala) => `<img class="img-mon" src="img/monedas-${k}.webp" alt="" style="width:${Math.round(ANCHO_MON[k] * (escala || 1))}px">`;
+// escala: en px (proporción del tamaño natural); en el pozo va en % del ancho del centro, así acompaña el tamaño de la mesa
+// (dueño, 2026-12-20: «mucho más chicas»: la montaña llena ocupa más o menos el cartel del centro).
+const imgMonedas = (k, escala, enPct) => `<img class="img-mon" src="img/monedas-${k}.webp" alt="" style="width:${enPct ? (ANCHO_MON[k] / ANCHO_MON[8] * enPct).toFixed(1) + '%' : Math.round(ANCHO_MON[k] * (escala || 1)) + 'px'}">`;
 function etapaPozo(pozo){
   if(!(pozo > 0)) return 0;
   const r = pozo / Math.max(1, (D && D.ante) || 5);
@@ -663,7 +665,7 @@ function pintarSala(){
   if(!D){ pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), etapa = enMano ? etapaPozo(pozoVe) : 0;
-  const mon = etapa ? imgMonedas(etapa, .85) : '';
+  const mon = etapa ? imgMonedas(etapa, 0, 68) : '';
   const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>Entrada de hasta <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
   if(D.fase === 'espera') txt = 'Mesa abierta';

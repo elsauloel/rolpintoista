@@ -180,7 +180,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   (en negativo, −1). Rangos (dueño): +3 El más capito, +2 Zarpado, +1 Pillo, 0 nada, −1 Medio pete, −2 Salame, −3 Pobre diablo.
   - **Si te pescan con ventaja** (en positivo): **te pasaste de pillo**. Se da vuelta a negativo (+2 → −2), toda la mesa se entera y
     dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). **Si te pescan en 0 o en negativo,
-    no perdés puntos**: solo hay penalidad cuando tenías ventaja.
+    baja uno** (0 → −1, −1 → −2), hasta −3, sin multa (dueño, 2026-12-20; antes no cambiaba nada).
   - En negativo se recupera de a uno por ronda de apuestas hasta 0; si hacés una avivada y ganás, se da vuelta a positivo con el mismo
     valor (−3 → +3).
   - **Al costado de la pantalla** (solo el tuyo): siete focos de feria, de +3 arriba (verde) a −3 abajo (rojo); el del medio, amarillo,
@@ -194,6 +194,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 ## Avivadas paso a paso, castigo y detalles (2026-12-19)
 
 - **Cada paso a mano**: el que hace la avivada tira su d20 (botón), el tabernero tira el suyo desde su panel (siempre a mano) y se anuncia quién ganó. Si sale bien al volver a tirar, el jugador tira el dado de nuevo con su propio botón. Los parroquianos que «juegan solos» hacen sus tiradas solos; el d20 del tabernero, siempre lo tira el GM.
+- **🎲 Tirar por todos** (dueño, 2026-12-20): en el recuadro «Falta tirar el dN» del tabernero, un botón tira de una vez el dado de los
+  parroquianos y de los jugadores que faltan. El tabernero ve rodar solo los de los parroquianos; de los jugadores le sale «Lo de X no lo ves».
 - **Castigo al volver a tirar** (dueño): si te pescan, volvés a tirar **tu dado más grande (el d20)**, no el que querías (ese ya era bajo), y te quedás con el peor de los dos.
 - **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM; el GM lo ve sobre el cubilete, aunque no vea el dado).
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.

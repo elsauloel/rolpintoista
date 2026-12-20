@@ -826,11 +826,13 @@ async function tirarDados(ids, solo){
   const t = ids.map(id => ({id, v: 1 + Math.floor(Math.random() * c), extra: TC.faltaExtra(D, id)}));
   try{
     // El GM que tira por un personaje ausente no ve lo que salió (dueño, 2026-12-20): sin dados rodando y sin número.
-    const ajenos = ids.every(id => { const s0 = D.sillas.find(x => x.id === id); return s0 && s0.tipo === 'pj' && !esMia(id); });
-    if(ajenos) cartel(`🎲 Tiraste el ${TC.DADO[k]} de ${ids.map(nombreSilla).join(', ')} (no ves lo que sacó)`);
+    const ajeno = id => { const s0 = D.sillas.find(x => x.id === id); return s0 && s0.tipo === 'pj' && !esMia(id); };
+    const veo = t.filter(o => !ajeno(o.id)), noVeo = ids.filter(ajeno);   // «Tirar por todos» mezcla: se ven solo los de los parroquianos
+    if(!veo.length) cartel(`🎲 Tiraste el ${TC.DADO[k]} de ${noVeo.map(nombreSilla).join(', ')} (no ves lo que sacó${noVeo.length > 1 ? 'ron' : ''})`);
     else if(!solo || !sinMovimiento()){
-      if(t.some(o => o.extra)) cartel(`¡Invita la casa! ${t.filter(o => o.extra).map(o => nombreSilla(o.id)).join(', ')}`);
-      await rodar(t.map(o => o.v), c, 1100);
+      if(veo.some(o => o.extra)) cartel(`¡Invita la casa! ${veo.filter(o => o.extra).map(o => nombreSilla(o.id)).join(', ')}`);
+      else if(noVeo.length) cartel(`🎲 Lo de ${noVeo.map(nombreSilla).join(', ')} no lo ves`);
+      await rodar(veo.map(o => o.v), c, 1100);
     }
     const r = await conMesa(M => {
       if(M.mano !== mano || M.copa !== k) return {error: 'La copa ya cambió.'};
@@ -1277,6 +1279,7 @@ function pintarGM0(){
   if($('#gm-sorteo-parros')) $('#gm-sorteo-parros').onclick = () => tirarSorteoParros(parrosSinTirar());
   if($('#gm-abrir-parro')) $('#gm-abrir-parro').onclick = () => abrirParro(num(($('#gm-ante-parro') || {}).value));
   if($('#gm-tirar-parros')) $('#gm-tirar-parros').onclick = () => tirarDados(TC.porTirar(D).filter(id => (D.sillas.find(s => s.id === id) || {}).tipo === 'parro'));
+  if($('#gm-tirar-todos')) $('#gm-tirar-todos').onclick = () => tirarDados(TC.porTirar(D));   // (dueño, 2026-12-20)
   p.querySelectorAll('[data-gm-tirar]').forEach(b => { b.onclick = () => tirarDados([b.dataset.gmTirar]); });
   if($('#gm-mana-parro')) $('#gm-mana-parro').onclick = () => tirarD20Mana('a');
   if($('#gm-mana-retiro')) $('#gm-mana-retiro').onclick = () => retirarDado();
@@ -1366,6 +1369,7 @@ function tirarGMHtml(){
   const dado = TC.DADO[D.copa], parros = faltan.filter(s => s.tipo === 'parro'), pjs = faltan.filter(s => s.tipo === 'pj');
   return `<div class="turno-parro"><h3>🎲 Falta tirar el ${dado}: ${esc(faltan.map(s => s.n).join(', '))}</h3><div class="botones">
     ${parros.length && !parroAuto ? `<button class="prin" id="gm-tirar-parros">🎲 Tirar el ${dado} de ${parros.length > 1 ? 'los parroquianos' : esc(parros[0].n)}</button>` : ''}
+    ${pjs.length && faltan.length > 1 ? `<button id="gm-tirar-todos" title="Los de los parroquianos y los de los jugadores que faltan (lo de los jugadores no lo ves)">🎲 Tirar por todos</button>` : ''}
     ${pjs.map(s => `<button class="mini" data-gm-tirar="${esc(s.id)}" title="Por si no está mirando la pantalla: vos no ves lo que sale">🎲 Tirarlo por ${esc(s.n)}</button>`).join('')}</div>
     ${parros.length && parroAuto ? '<p class="chico">Los parroquianos tiran solos.</p>' : ''}</div>`;
 }

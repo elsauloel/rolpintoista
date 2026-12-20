@@ -562,7 +562,7 @@ const TresCopas = (() => {
   // 🦊 El pillómetro (dueño, 2026-12-19, «hacerse el pillo»): va de −3 a +3 y se guarda mientras estés sentado (no se borra entre manos).
   // Cada avivada que sale bien suma uno (hasta +3). Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo
   // (+2 → −2) y dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). Si te pescan en 0 o en
-  // negativo, no pasa nada más. En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una avivada y ganás se da vuelta
+  // negativo, baja uno (0 → −1, −1 → −2), hasta −3, sin multa (dueño, 2026-12-20). En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una avivada y ganás se da vuelta
   // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus avivadas (`bono`).
   const PILLO_MAX = 3;
   const PILLO = {1: 'Pillo', 2: 'Zarpado', 3: 'El más capito', '-1': 'Medio pete', '-2': 'Salame', '-3': 'Pobre diablo'};   // (dueño, 2026-12-19)
@@ -572,7 +572,7 @@ const TresCopas = (() => {
     const s = D.sillas[i], antes = s.pillo || 0;
     if(ok && antes < 0){ s.pillo = -antes; return {pillo: s.pillo, vuelta: true}; }   // pillo en negativo que gana: se da vuelta a positivo
     if(ok){ s.pillo = Math.min(PILLO_MAX, antes + 1); return {pillo: s.pillo}; }
-    if(antes <= 0) return {pillo: antes};
+    if(antes <= 0){ s.pillo = Math.max(-PILLO_MAX, antes - 1); return {pillo: s.pillo, baja: s.pillo !== antes}; }
     s.pillo = -antes;
     const multa = Math.min(Math.floor((D.apuesta > 0 ? D.apuesta : D.ante) / 2), s.f);
     if(multa > 0){ s.f -= multa; s.total += multa; D.pozo += multa; }

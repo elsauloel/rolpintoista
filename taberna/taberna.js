@@ -639,7 +639,7 @@ function manasHtml(t){
   if(p.error) return D.sillas[t].mana ? '<p class="chico manas-ya">🫣 Ya hiciste tu maña de esta mano.</p>' : '';
   const dado = TC.DADO[p.k];
   return `<div class="manas"><h3>🫣 Mañas <span class="chico">(una por mano)</span></h3>
-    <div class="botones">${p.vecinos.map(id => `<button class="mini" data-espiar="${esc(id)}" title="d20 contra d20 (el empate lo gana él). Si ganás, ves su ${dado}; si perdés, él ve el tuyo y se entera toda la mesa">👁 Espiar el ${dado} de ${esc(nombreSilla(id))}</button>`).join('')}
+    <div class="botones">${p.vecinos.map(id => `<button class="mini" data-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${dado} y nadie se entera; si te pescan, ${esc(nombreSilla(id))} ve el tuyo y se entera toda la mesa">👁 Espiar el ${dado} de ${esc(nombreSilla(id))}</button>`).join('')}
       ${TC.maxRobo(D, t) >= 1 ? `<span class="fila"><button class="mini" id="btn-robar" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te las llevás y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" id="in-robar" min="1" max="${TC.maxRobo(D, t)}" value="${Math.max(1, Math.floor(TC.maxRobo(D, t) / 2))}"><span class="chico">(hasta ${TC.maxRobo(D, t)})</span></span>` : ''}
       <button class="mini" id="btn-retirar-dado" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos">🎲 Volver a tirar mi ${dado}</button></div></div>`;
 }
@@ -654,7 +654,9 @@ async function hacerMana(fn){
 }
 // ---- La maña paso a paso (dueño, 2026-12-19: «cada paso tiene que tener su momento para generar clima») ----
 // Quién defiende en la maña (dueño, 2026-12-19): al espiar, el espiado (su d20; el de un parroquiano lo tira el GM); en las otras, el tabernero.
-const defensor = m => m && m.tipo === 'espiar' ? D.sillas.find(x => x.id === m.b) || null : null;
+// Espiar vuelve a ser contra el tabernero (dueño, 2026-12-20, «me arrepentí»): el espiado no tira ni se entera, salvo que te pesquen.
+// (Del 2026-12-19 al 20 fue un duelo contra el espiado; se deja la función por si se vuelve a eso.)
+const defensor = m => null;
 const nombreDefensor = m => { const o = defensor(m); return o ? o.n : 'el tabernero'; };
 const NOMBRE_MANA = m => m.tipo === 'espiar' ? `espiar el ${TC.DADO[m.k]} de ${nombreSilla(m.b)}` : m.tipo === 'robar' ? `robar ${m.cuanto} del pozo` : `volver a tirar el ${TC.DADO[m.kQuiso != null ? m.kQuiso : m.k]}`;
 function maniobraHtml(){
@@ -769,10 +771,10 @@ function mostrarMana(ev){
   const duelo = (yo, otro) => `<div class="duelo aviso"><div class="duelo-lado"><span>${esc(yo)}</span><b class="dado-duelo gira">${ev.ta}</b></div><div class="duelo-vs">contra</div><div class="duelo-lado"><span>${esc(otro)}</span><b class="dado-duelo gira">${ev.tb}</b></div></div>`;
   let tit = '', txt = '', sub = '';
   if(ev.tipo === 'espiar'){
-    if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó ${b.n}!`; sub = duelo('Vos', b.n);
+    if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó el tabernero!`; sub = duelo('Vos', '🍺 Tabernero');
       txt = ev.ok ? `Su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
-    else if(soyB){ sub = duelo(a.n, 'Vos'); if(ev.ok){ tit = `👁 ${a.n} te espió`; txt = `Te ganó el duelo: vio tu ${dado}.`; } else { tit = `👀 ¡Pescaste a ${a.n}!`; txt = `Quiso espiarte. Su ${dado} es un <b>${dl(a)}</b>.`; } }
-    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; sub = duelo(a.n, b.n); txt = ev.ok ? `Le vio el ${dado}.` : `${b.n} lo pescó.`; }
+    else if(soyB && !ev.ok){ sub = duelo(a.n, '🍺 Tabernero'); tit = `👀 ¡${a.n} quiso espiarte!`; txt = `El tabernero lo pescó. Su ${dado} es un <b>${dl(a)}</b>.`; }   // si le salió bien, el espiado no se entera
+    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? `Le vio el ${dado}. ${b.n} no se entera.` : `Lo pescaste: ${b.n} ve su ${dado}.`; }
   } else if(ev.tipo === 'robar'){
     if(soyA){ tit = ev.ok ? '🪙 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'; sub = duelo('Vos', '🍺 Tabernero');
       txt = ev.ok ? `Te llevás <b>${ev.cuanto}</b> del pozo. Nadie lo nota hasta contarlo al final.` : `En vez de sacar, ponés <b>${ev.cuanto}</b> en el pozo.`; }

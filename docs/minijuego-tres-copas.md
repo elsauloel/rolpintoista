@@ -146,9 +146,9 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 
 - **👁 Espiar**: el dado de esta copa de un vecino de silla (el más cercano de cada lado que sigue en la mano). Si ganás, lo ves en su
   tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
-  **Es un duelo contra el espiado** (dueño, 2026-12-19): tu d20 contra el suyo (el empate lo gana él). Si es un personaje, le aparece
-  «👀 ¡X quiere espiarte!» con su botón «🎲 Tirar mi d20» (el GM puede tirarlo por él si no está mirando); si es un parroquiano, lo tira
-  el GM (o solo, con «juegan solos»). El espiado se entera del intento, le salga o no. Robar y volver a tirar siguen contra el tabernero.
+  **Contra el tabernero** (dueño, 2026-12-20, «me arrepentí»; del 19 al 20 fue un duelo contra el espiado): tu d20 contra el del
+  tabernero, como las otras mañas. Si sale bien, el espiado no se entera. Si te pescan, el espiado ve tu dado, le aparece «👀 ¡X quiso
+  espiarte!», se entera toda la mesa y corre lo del pillómetro.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
 - **🪙 Robar del pozo** (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie

@@ -487,8 +487,9 @@ const TresCopas = (() => {
   // ---------- 🫣 Las mañas (dueño, 2026-12-19) ----------
   // Una por mano, en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
   // gana el que se defiende. Si te pescan, se entera toda la mesa; si sale bien, nadie (solo vos y el tabernero).
-  //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado), d20 contra el d20 del espiado
-  //    (dueño, 2026-12-19; el de un parroquiano lo tira el GM). Si perdés, él ve el tuyo.
+  //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado), contra el tabernero (dueño,
+  //    2026-12-20: «me arrepentí»; un día fue contra el espiado). Si sale bien, el espiado no se entera; si te pescan, él ve el tuyo y se
+  //    entera toda la mesa (con lo del pillómetro).
   //  - Volver a tirar tu dado de esta copa, contra el tabernero. Si te pesca, lo tirás igual y te quedás con el peor de los dos.
   // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última maña, para los carteles.
   const sabe = (D, q, de, k) => (D.sabe || []).some(x => x.q === q && x.de === de && x.k === k);
@@ -603,7 +604,7 @@ const TresCopas = (() => {
         if(ok){ D.sabe.push({q: s.id, de: o.id, k}); enterarse(D, i, j, k, rnd); }
         else{
           D.sabe.push({q: o.id, de: s.id, k});
-          log(D, `👀 ¡${o.n} pescó a ${s.n} queriendo espiarle los dados!`);
+          log(D, `👀 ¡El tabernero pescó a ${s.n} queriendo espiarle los dados a ${o.n}!`);
           tic(D, o.id, `${o.n}: «¡Eh! ¿Qué mirás?»`);
           if(o.tipo === 'parro' && o.pers === 'rico'){ o.orgullo = true; tic(D, o.id, `${o.n} se ofende: «¿A mí me vas a espiar?»`); }
           enterarse(D, j, i, k, rnd);

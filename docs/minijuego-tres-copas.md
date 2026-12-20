@@ -263,3 +263,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   con la misma animación que en el mapa (`PPT.ventana` de `comun/ppt.js`: estilos, manos y triángulo). La cuenta la sigue llevando la mesa
   (pueden empatar más de dos); cada ronda resuelta queda en `D.sorteo.pptUlt` para revelarla. Se puede ocultar con «—» y volver con el botón de abajo.
 - **El GM que tira por un personaje ausente no ve lo que salió** (dueño, 2026-12-20): sin dados rodando ni número.
+- **🥤 La mesa nueva** (dueño, 2026-12-20, a partir de una maqueta): el fondo es la imagen que generó el dueño (`taberna/img/mesa.jpg`,
+  2000×1125; la sala toma su forma 16:9 y se desvanece en los bordes). Cada uno tiene una **placa** chica sobre el borde de madera (nombre
+  grande, lo que puso, qué está haciendo; la propia, más grande y con los DDE) y sus **cubiletes y dados sobre el paño**, delante de su
+  lugar (`vasosHtml`: los ya tirados, con el cubilete levantado; los que faltan, un cubilete apenas marcado). Lo demás va en el **detalle**,
+  que se abre al pasar el mouse por la placa o al tocar la «i» (`detalleHtml`: lo que puso, qué hace, lo que está a la vista y, para el GM, las
+  monedas y el pillómetro). La **Crónica** y el **Panel** pasan a botones del encabezado: la crónica es un cajón que se abre con su botón (que
+  cuenta lo nuevo sin leer) y el panel se puede esconder para que la mesa ocupe todo el ancho. Si le toca hacer algo al jugador, el panel se vuelve a
+  abrir solo; al tabernero solo le titila el botón (`abrirLadoSiMeToca`).

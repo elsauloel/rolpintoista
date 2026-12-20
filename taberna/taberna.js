@@ -253,7 +253,7 @@ function animarJugadas(A, B){
   });
   if(llega > 0){
     const ahora = Date.now(), desde = rodillo && ahora < rodillo.t0 + rodillo.dur ? rodillo.hasta : pozoVisto(A);
-    rodillo = {desde, hasta: pozoVisto(B), t0: ahora + (sinMovimiento() ? 0 : 850), dur: sinMovimiento() ? 0 : 1300};
+    rodillo = {desde, hasta: pozoVisto(B), t0: ahora + (sinMovimiento() ? 0 : 1400), dur: sinMovimiento() ? 0 : 1300};
     setTimeout(pintarSala, rodillo.t0 - ahora + 10);
     setTimeout(pintarSala, rodillo.t0 - ahora + rodillo.dur + 60);
   }
@@ -276,7 +276,7 @@ function vuelanMonedas(id, n){
     {transform: 'translate(-50%,-50%) scale(1.1)', opacity: 1, offset: .15},
     {transform: `translate(calc(-50% + ${dx * .55}px), calc(-50% + ${dy * .55 - 26}px)) scale(1)`, opacity: 1, offset: .55},
     {transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.7)`, opacity: 0}
-  ], {duration: 900, easing: 'ease-in-out'});
+  ], {duration: 1500, easing: 'ease-in-out'});   // más lento (dueño, 2026-12-20; antes 900)
   a.onfinish = () => el.remove();
 }
 // El número del pozo: quieto, o girando como un rodillo (cada cifra es una tira de 0 a 9 que corre hasta la nueva).

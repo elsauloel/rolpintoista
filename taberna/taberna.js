@@ -313,12 +313,26 @@ function marcarAsiento(id, clase, txt, ms){
   efAsiento.set(id, {clase, txt, t0: Date.now(), hasta: Date.now() + ms});
   setTimeout(() => { const e = efAsiento.get(id); if(e && e.hasta <= Date.now()){ efAsiento.delete(id); pintarSala(); } }, ms + 50);
 }
+// 🪙 Las monedas pintadas (dueño, 2026-12-20): 8 etapas, de dos monedas a una montaña (taberna/img/monedas-1..8.webp, con su ancho
+// natural para que todas las monedas se vean del mismo tamaño). El pozo del centro elige la etapa según cuántas entradas tiene adentro;
+// lo que alguien pone usa las chicas (dos monedas si es poco, una pilita si sube fuerte) y el montículo que se lleva el ganador, una del medio.
+const ANCHO_MON = [0, 92, 205, 300, 300, 300, 312, 322, 328];
+const imgMonedas = (k, escala) => `<img class="img-mon" src="img/monedas-${k}.webp" alt="" style="width:${Math.round(ANCHO_MON[k] * (escala || 1))}px">`;
+function etapaPozo(pozo){
+  if(!(pozo > 0)) return 0;
+  const r = pozo / Math.max(1, (D && D.ante) || 5);
+  return [3, 5, 7, 10, 14, 20].filter(t => r >= t).length + 2;   // la de dos monedas queda tapada por el cartel: el pozo arranca en la 2
+}
+function etapaApuesta(n){
+  const r = n / Math.max(1, (D && D.ante) || 5);
+  return r >= 6 ? 4 : r >= 3 ? 3 : r > 1.2 ? 2 : 1;
+}
 function vuelanMonedas(id, n){
   const p = posAsiento.get(id), sala = $('#sala');
   if(!p || !sala || sinMovimiento()) return;
   const el = document.createElement('div');
   el.className = 'vuelan';
-  el.innerHTML = `<div class="punado">${'<i></i>'.repeat(Math.min(5, 2 + Math.floor(n / 5)))}</div><b>+${n}</b>`;
+  el.innerHTML = `<div class="punado">${imgMonedas(etapaApuesta(n), .5)}</div><b>+${n}</b>`;
   el.style.left = p.x + '%'; el.style.top = p.y + '%';
   sala.appendChild(el);
   const dx = (50 - p.x) / 100 * sala.clientWidth, dy = (50 - p.y) / 100 * sala.clientHeight;
@@ -400,7 +414,7 @@ function pilaViaja(sala, de, a, n){
   if(sinMovimiento()) return Promise.resolve();
   const el = document.createElement('div');
   el.className = 'pila-viaja';
-  el.innerHTML = Array.from({length: n}, (_, i) => `<i style="bottom:${i * 5}px"></i>`).join('');
+  el.innerHTML = imgMonedas(Math.max(1, Math.min(6, Math.round(n * .7))), .45);
   el.style.left = de.x + 'px'; el.style.top = de.y + 'px';
   sala.appendChild(el);
   const dx = a.x - de.x, dy = a.y - de.y;
@@ -648,8 +662,8 @@ function pintarSala(){
   const centro = $('#centro');
   if(!D){ pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
-  const pozoVe = pozoEnMesa(), pilas = Math.min(6, Math.ceil(pozoVe / 6));
-  const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
+  const pozoVe = pozoEnMesa(), etapa = enMano ? etapaPozo(pozoVe) : 0;
+  const mon = etapa ? imgMonedas(etapa, .85) : '';
   const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>Entrada de hasta <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
   if(D.fase === 'espera') txt = 'Mesa abierta';

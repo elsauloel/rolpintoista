@@ -323,3 +323,12 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Gestos propios por personaje** (`GESTOS_DE`, despedidas `ADIOS_DE`): Coco Auto maneja un auto invisible (derrapa, carga nafta,
   marcha atrás «pi, pi, pi», le toca bocina a otro), el Linyera habla con su pato, la señora tiene un romance con sus monedas, con un
   galán imaginario o con otro de la mesa, etc. Salen en 70 % de los gestos claros y 40 % de los indicios. Fabián Show todavía no tiene propios.
+
+## 🪙 Las monedas pintadas (dueño, 2026-12-20)
+
+- Imagen del dueño (Gemini, fondo magenta) recortada en 8 etapas: `taberna/img/monedas-1..8.webp` (de dos monedas a una montaña,
+  todas a la misma escala para que las monedas tengan el mismo tamaño).
+- **El pozo del centro** usa una etapa según cuántas entradas tiene adentro (desde la 2; menos de 3 entradas, 3, 5, 7, 10, 14 y 20
+  o más) y queda detrás del cartel del centro.
+- **Lo que alguien pone** vuela con las chicas: dos monedas si es poco, más si sube fuerte (3 o 6 entradas o más).
+- **El montículo que se lleva el ganador** usa una etapa según lo que gana.

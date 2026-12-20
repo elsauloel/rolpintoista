@@ -175,7 +175,7 @@ const TresCopas = (() => {
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
     'Un robot oxidado': {siempre: ['{n}: «Calculando…»', '{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},
-    'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»'],
+    'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],
       bien: ['{n}: «¡Lo voy a hacer!»', '{n}: «¡Fuaaa!»'], mal: ['{n}: «Me faltó fua…»']},
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': {siempre: ['{n}: «¡Por las barbas de Neptuno!»']},

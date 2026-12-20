@@ -465,6 +465,7 @@ _(vacío)_
   - 💬 Frase: El Fua: «¡Hay que sacar el fua!»
   - 💬 Frase: El Fua: «El fua es sacar el carácter del estómago.»
   - 💬 Frase: El Fua: «Te leo la mano por un cigarro.»
+  - 💬 Frase: El Fua: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»
   - 💬 Frase cuando viene bien: El Fua: «¡Lo voy a hacer!»
   - 💬 Frase cuando viene bien: El Fua: «¡Fuaaa!»
   - 💬 Frase cuando viene mal: El Fua: «Me faltó fua…»

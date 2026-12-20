@@ -27,17 +27,17 @@ const TresCopas = (() => {
   // 🎭 Las personalidades de los parroquianos. `tic`: lo que dice según cómo viene ('bien' | 'mal'); `mienteTic`: dice lo contrario;
   // `ticAzar`: no tiene nada que ver con su mano.
   const PERSONAS = {
-    prudente: {nombre: 'El Prudente', icono: '🧐', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.',
+    prudente: {nombre: 'El Prudente', icono: '🧐', actitud: 'Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se acomoda en la silla, sin apuro.', '{n} deja de golpetear la mesa.', '{n} acomoda sus monedas en pilas prolijas.', '{n} pide un vaso de agua y se lo toma despacio.'], mal: ['{n} mira la puerta.', '{n} suspira y cuenta sus monedas.', '{n} mira el reloj de la pared.', '{n} se seca la frente con un pañuelo.', '{n}: «Mejor no hacerse ilusiones.»']}},
-    bocon: {nombre: 'El Bocón', icono: '🗣', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
+    bocon: {nombre: 'El Bocón', icono: '🗣', actitud: 'Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
       tic: {bien: ['{n}: «¡Esta mano ya es mía, muchachos!»', '{n} se ríe fuerte y pide otra ronda para todos.', '{n}: «¡Vayan juntando para pagarme!»', '{n} le guiña el ojo a toda la mesa.'], mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.', '{n}: «¿Quién mezcló estos dados, el tabernero?»', '{n}: «Esto no es justo, che.»', '{n} se queja en voz alta de su suerte.']}},
-    ventajera: {nombre: 'El Ventajero', icono: '🃏', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.', mienteTic: true,
+    ventajera: {nombre: 'El Ventajero', icono: '🃏', actitud: 'Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.', mienteTic: true,
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.', '{n} se acomoda el sombrero sin mirar a nadie.', '{n} mira a cada uno a los ojos, tranquilo.'], mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.']}},
-    timbero: {nombre: 'El Timbero', icono: '🎰', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
+    timbero: {nombre: 'El Timbero', icono: '🎰', actitud: 'Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»'], mal: ['{n}: «Ya va a dar vuelta…»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
-    borracho: {nombre: 'El Borracho', icono: '🍺', desc: 'Apuesta a lo loco, sin mirar sus dados: a veces sube (1 a 8), a veces iguala y, de vez en cuando, se retira porque sí. Lo que dice no sirve para leerle la mano.', ticAzar: true,
+    borracho: {nombre: 'El Borracho', icono: '🍺', actitud: 'Apuesta medio a lo loco: lo que dice o hace tiene poco que ver con sus dados.', desc: 'Apuesta a lo loco, sin mirar sus dados: a veces sube (1 a 8), a veces iguala y, de vez en cuando, se retira porque sí. Lo que dice no sirve para leerle la mano.', ticAzar: true,
       tic: {bien: ['{n} canta una canción de marineros.', '{n} abraza al de al lado.', '{n} brinda con nadie.', '{n} pide «la del estribo».', '{n} confunde al de al lado con un primo.'], mal: ['Se le cae la jarra a {n}.', '{n} hipa y se ríe sin motivo.', 'A {n} se le escapa una carcajada.', '{n} cabecea y se despierta de golpe.', '{n} le habla a su jarra.']}},
-    rico: {nombre: 'El Rico aburrido', icono: '💎', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
+    rico: {nombre: 'El Rico aburrido', icono: '💎', actitud: 'Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
       tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
   };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
@@ -508,12 +508,19 @@ const TresCopas = (() => {
     });
     return vs;
   }
+  // Qué dado se espía (dueño, 2026-12-20: también hay avivadas con el d6): el de la copa de ahora; con el d6 —que está a la vista— uno de los
+  // tapados que todavía no le viste, primero el d12. -1 = ya le viste los dos.
+  function kEspiar(D, i, b){
+    if(D.copa < 2) return D.copa;
+    const a = D.sillas[i] && D.sillas[i].id;
+    return [1, 0].find(k => !sabe(D, a, b, k)) ?? -1;
+  }
   function puedeMana(D, i){
     const s = D.sillas[i];
     if(D.fase !== 'apuesta' || D.turno !== i || !s || !s.juega || s.fuera) return {error: 'Las avivadas, en tu turno.'};
     if(s.mana === D.copa + 1) return {error: 'Ya hiciste una avivada en esta copa.'};   // una por copa (dueño, 2026-12-20; antes, una por mano)
-    if(D.copa > 1) return {error: 'Con la tercera copa a la vista ya no hay avivadas.'};
-    return {ok: true, vecinos: vecinos(D, i).map(j => D.sillas[j].id), k: D.copa};
+    const vs = vecinos(D, i).map(j => D.sillas[j].id);
+    return {ok: true, vecinos: vs, espiables: vs.filter(b => kEspiar(D, i, b) >= 0), kDe: b => kEspiar(D, i, b), k: D.copa};
   }
   function tic(D, id, txt){
     D.ticN = (D.ticN || 0) + 1;
@@ -566,7 +573,9 @@ const TresCopas = (() => {
     if(tipo === 'espiar'){
       const j = D.sillas.findIndex(x => x.id === o.b);
       if(j < 0 || !p.vecinos.includes(o.b)) return {error: 'Solo se espía a un vecino de silla que siga en la mano.'};
-      return {ok: true, j};
+      const k = kEspiar(D, i, o.b);
+      if(k < 0) return {error: 'Ya le viste los dos dados tapados.'};
+      return {ok: true, j, k};
     }
     if(tipo === 'robar'){
       const max = maxRobo(D, i), n = Math.round(Number(o.cuanto) || 0);
@@ -581,9 +590,9 @@ const TresCopas = (() => {
     const v = validarMana(D, i, tipo, o);
     if(v.error) return v;
     const s = D.sillas[i];
-    s.mana = D.copa + 1;   // en qué copa la hizo (1 = d20, 2 = d12)
+    s.mana = D.copa + 1;   // en qué copa la hizo (1 = d20, 2 = d12, 3 = d6: dueño, 2026-12-20)
     D.maniobraN = (D.maniobraN || 0) + 1;
-    D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
+    D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: tipo === 'espiar' ? v.k : D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
     return {ok: true};
   }
   // quien: 'a' (el que hace la avivada) | 'b' (el que defiende: el espiado al espiar, el tabernero en las otras). `v`: lo que salió en el d20 (sin el bono).
@@ -686,8 +695,8 @@ const TresCopas = (() => {
     if(p.error || D.maniobra || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
     const k = D.copa, mr = maxRobo(D, i);
     if(mr >= 2 && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return iniciarMana(D, i, 'robar', {cuanto: 1 + Math.floor(rnd() * mr)});
-    if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.vecinos.length) return iniciarMana(D, i, 'tirar');
-    return iniciarMana(D, i, 'espiar', {b: azar(p.vecinos, rnd)});
+    if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.espiables.length) return iniciarMana(D, i, 'tirar');
+    return iniciarMana(D, i, 'espiar', {b: azar(p.espiables, rnd)});
   }
   function nombreParro(D, rnd, pers){   // con `pers`: primero uno de esa personalidad
     const usados = new Set(D.sillas.map(s => s.n));
@@ -760,6 +769,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

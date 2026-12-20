@@ -270,3 +270,7 @@ label{display:block;margin-top:8px}
 .quien b{color:var(--brass)}
 /* El ojo rojo (alguien vio este dado), arriba del cubilete y sin tapar el dado de al lado */
 .slot .ojo.rojo{top:-14px;right:-6px;width:18px;height:18px;font-size:11px}
+.pide-mano{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:rgba(214,170,90,.14);color:var(--brass);font-weight:600}
+.reglas-sub{font:700 20px/1.2 Grenze,serif;color:var(--brass);margin:16px 0 4px}
+.pers-lista{list-style:none;padding-left:0}
+.pers-lista li{margin:7px 0}

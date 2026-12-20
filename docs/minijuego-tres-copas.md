@@ -140,7 +140,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 ## 🫣 Las avivadas (dueño, 2026-12-19)
 
-Una por copa (dueño, 2026-12-20: una con el d20 y otra con el d12; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay avivadas).
+Una por copa (dueño, 2026-12-20: una con el d20, otra con el d12 y otra con el d6; antes era una por mano), en tu turno. Con el d6, que está a la vista, «Espiar» mira uno de los dados tapados del vecino que todavía no le viste: primero el d12, después el d20 (`kEspiar`).
 Todo es de igual a igual: d20 contra d20, tirados solos por la página, y **el empate lo gana el que se defiende**.
 Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te pescan, se entera toda la mesa** (crónica y globo).
 
@@ -229,13 +229,15 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   cuando cambien las reglas de la mesa.
 - **⭐ El nombre del personaje, arriba a la derecha, abre su ficha** en otra pestaña (dueño, 2026-12-19).
 - **En la tarjeta de un personaje ajeno, el apodo de quien lo juega** (dueño, 2026-12-20) en lugar de «Personaje» (de `miembros/<uid>`, buscado una vez por cuenta); en la propia sigue «⭐ Vos».
+- **Otra mano la reparte el tabernero** (dueño, 2026-12-20: «si un jugador aprieta "otra mano", al GM no le da tiempo de retirar o sumar un parroquiano»): el jugador tiene «🙋 Listo para otra mano» (o «Listo para arrancar»), que lo anota en `D.pideMano`; el GM ve «🙋 X pide otra mano» y reparte con «🎲 Otra mano» cuando acomodó la mesa. Al repartir, `pideMano` se vacía.
+- **Las personalidades, a la vista de los jugadores** (dueño, 2026-12-20): en el «?» de la taberna, «🎭 Los parroquianos» cuenta la actitud general de cada una (`PERSONAS[k].actitud`), sin decir cuándo se retiran ni cuánto suben, y sin decir cuál tiene cada parroquiano: se adivina mirando cómo juega. En la tarjeta, para el jugador, dice «🎭 Parroquiano».
 - **Tarjetas del tabernero, igual de altas que las del jugador** (dueño, 2026-12-20): el GM ve los DDE de cada uno en el renglón del nombre («🗣 El Bocón · 💰 35») y el pillómetro en la esquina de abajo, sobre el borde, así la tarjeta no crece y no se achica más que la del jugador. El 👁 rojo (lo pescaron espiando) va arriba del cubilete. Los dos paneles de la derecha miden igual (hasta 400 px).
 - **◀ ▶ con animación** (dueño, 2026-12-19): al cambiar a alguien de lugar, las dos tarjetas se deslizan alrededor de la mesa por el
   camino más corto, levantándose un poco (`D.mezcla` con `cambio: true`; la mezcla al azar sigue con sus vueltas y giros).
 - **📣 Carteles de fase en el centro de la mesa** (dueño, 2026-12-20): «¿QUIÉN ABRE? TIREN EL D20», «TIREN SUS DADOS DE 20 / 12 / 6»,
   «RONDA DE APUESTAS», «A IGUALAR (o arrugar)» (cuando alguien subió y la vuelta vuelve a uno que ya había hablado; uno por cada subida) y
   «¡A MOSTRAR LOS DADOS!». Cada pantalla los saca sola comparando la mesa de antes con la de ahora (`cartelDeFase` en `taberna/taberna.js`).
-- **Una avivada por copa** (dueño, 2026-12-20; antes, una por mano): una con el d20 y otra con el d12 (`s.mana` guarda en qué copa la hizo).
+- **Una avivada por copa** (dueño, 2026-12-20; antes, una por mano): una con el d20, otra con el d12 y otra con el d6 (`s.mana` guarda en qué copa la hizo).
 - **Panel de la derecha más compacto** (dueño, 2026-12-20): a lo sumo 400 px de ancho y letra un poco más chica; la mesa gana lugar.
 - Si abriste vos la mano anterior, el sorteo dice «Vos abriste la mano anterior: esta vez no tirás» (2026-12-20).
 - **«Mañas» pasan a llamarse «avivadas»** (dueño, 2026-12-20, después de probar «trampas»: «pongámosles avivadas»). En el código quedan los nombres internos `mana`, `manaParro`, `iniciarMana`…

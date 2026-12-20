@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=aviv1220"></script>
+<script src="tres-copas.js?v=d6av1220"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16448,13 +16448,28 @@ grupo('Tres copas');
     igual([r.gana, D.sabe], [false, [{q: 'f-f1', de: 'f-f0', k: 0}]]);
     cierto(/pescó a J0/.test(D.log[0]));
   });
-  prueba('mañas · solo vecinos que siguen en la mano, y no con la tercera copa a la vista', () => {
+  prueba('avivadas · solo vecinos que siguen en la mano, y también con la tercera copa', () => {
     const D = enMano([30, 30, 30, 30]);
     D.sillas[1].fuera = true;
     igual(TresCopas.puedeMana(D, 0).vecinos, ['f-f3', 'f-f2']);
     cierto(!!TresCopas.espiar(D, 0, 'f-f1').error);
-    D.copa = 2; cierto(!!TresCopas.puedeMana(D, 0).error);
+    D.copa = 2; cierto(TresCopas.puedeMana(D, 0).ok);
+    D.sillas[0].mana = 3; cierto(!!TresCopas.puedeMana(D, 0).error);
+    D.sillas[0].mana = false;
     D.copa = 0; D.turno = 1; cierto(!!TresCopas.puedeMana(D, 0).error);
+  });
+  prueba('avivadas · con el d6 a la vista se espía un dado tapado: primero el d12, después el d20', () => {
+    const D = enMano([30, 30]);
+    D.copa = 2;
+    igual(TresCopas.kEspiar(D, 0, 'f-f1'), 1);
+    D.sabe = [{q: 'f-f0', de: 'f-f1', k: 1}];
+    igual(TresCopas.kEspiar(D, 0, 'f-f1'), 0);
+    D.sabe.push({q: 'f-f0', de: 'f-f1', k: 0});
+    igual([TresCopas.kEspiar(D, 0, 'f-f1'), TresCopas.puedeMana(D, 0).espiables], [-1, []]);
+    cierto(!!TresCopas.iniciarMana(D, 0, 'espiar', {b: 'f-f1'}).error);
+    D.sabe = [];
+    cierto(TresCopas.iniciarMana(D, 0, 'espiar', {b: 'f-f1'}).ok);
+    igual(D.maniobra.k, 1);
   });
   prueba('mañas · volver a tirar: si ganás te quedás con la nueva; si te pescan, con la peor de las dos', () => {
     const D = enMano([30, 30]);

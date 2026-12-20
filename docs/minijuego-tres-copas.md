@@ -369,5 +369,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   una avivada sale en el centro de la mesa, debajo del pozo. El jugador también tira el d20 de su avivada y el de volver a tirar desde su
   tarjeta. Los botones del panel siguen, por las dudas (y «Tirarlo por…» un jugador que no contesta queda solo ahí).
 - **Auditoría de los parroquianos** (dueño, 2026-12-20): personalidad por personalidad, en [`auditoria-parroquianos.md`](auditoria-parroquianos.md).
+  De ahí salieron reglas generales: todo se mide con la entrada; un parroquiano que abre pone según la **entrada de la mano anterior**,
+  así que **la primera mano la abren solo los jugadores** (referencia 5); y la crónica de los **jugadores** va sin gestos ni frases
+  inventadas («Fulano sube 5»): lo suyo lo dicen por el Discord.
 - **18 cubiletes, sin repetir** (dueño, 2026-12-20: sumó 6 dibujos, `img/cubilete-13…18.webp`): se reparten en orden de silla salteando
   los ya usados, así ni la mesa llena repite ninguno.

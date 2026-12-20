@@ -49,8 +49,9 @@ const TresCopas = (() => {
   // Gestos y frases que puede tener cualquier personalidad (dueño, 2026-12-20): salen 1 de cada 4 veces que un parroquiano dice o hace algo,
   // con las mismas reglas de su personalidad (el Ventajero al revés; el Borracho y el Rico, al azar).
   const TIC_COMUN = {
-    bien: ['{n} se tira para atrás en la silla.', '{n} tararea bajito.', '{n}: «¿Y? ¿Quién pone?»', '{n} se acomoda las mangas.', '{n} mira el pozo y se relame.', '{n} se sirve otro trago, contento.'],
-    mal: ['{n} se rasca la nuca.', '{n} mira sus copas dos veces.', '{n}: «Mmm…»', '{n} chasquea la lengua.', '{n} se queda callado un rato largo.', '{n} se seca la frente.'],
+    bien: ['{n} se tira para atrás en la silla.', '{n} tararea bajito.', '{n}: «¿Y? ¿Quién pone?»', '{n} se acomoda las mangas.', '{n} mira el pozo y se relame.', '{n} se sirve otro trago, contento.',
+      '{n}: «Esta mano me gusta.»', '{n}: «Vamos que se puede.»'],
+    mal: ['{n} mira sus copas dos veces.', '{n}: «Mmm…»', '{n} chasquea la lengua.', '{n} se queda callado un rato largo.', '{n} se seca la frente.', '{n}: «Uf…»', '{n}: «Qué mala leche.»'],
   };
   // 🤏 Gestos sueltos, también fuera de su turno (dueño, 2026-12-20): sin palabras, cada tanto según la personalidad. Unos la delatan
   // («claro»), otros dan una pista («indicio») y otros los haría cualquiera («neutro»). Cada uno: [texto, dibujito, movimiento].
@@ -78,7 +79,8 @@ const TresCopas = (() => {
       claro: [['{n} se limpia los dedos con un pañuelo de seda.', '🧣', 'lento'], ['{n} mira su reloj de oro, con fastidio.', '⌚', 'lento'], ['{n} le tira una moneda de propina al tabernero.', '💰', 'lento']],
       indicio: [['{n} bosteza.', '🥱', 'lento'], ['{n} hace girar un anillo en el dedo.', '💍', 'lento'], ['{n} se mira las uñas.', '💅', 'lento']]},
     neutro: [['{n} estira la espalda.', '🙆', 'lento'], ['{n} se rasca la oreja.', '🤔', 'lento'], ['{n} toma un trago.', '🍷', 'lento'], ['{n} mira por la ventana.', '🪟', 'lento'],
-      ['{n} se acomoda en la silla.', '🪑', 'lento'], ['{n} tose.', '😷', 'tiembla'], ['{n} se arremanga.', '💪', 'lento'], ['{n} se rasca la cabeza.', '🤨', 'lento']],
+      ['{n} se acomoda en la silla.', '🪑', 'lento'], ['{n} tose.', '😷', 'tiembla'], ['{n} se arremanga.', '💪', 'lento'], ['{n} se rasca la cabeza.', '🤨', 'lento'],
+      ['{n} se suena la nariz.', '🤧', 'tiembla'], ['{n} saluda con la cabeza a alguien de la barra.', '🙂', 'lento'], ['A {n} le crujen los dedos.', '🤜', 'tiembla'], ['{n} espanta una mosca.', '🪰', 'salta']],
   };
   // Algunos parroquianos tienen gestos propios (dueño, 2026-12-20: «que cada uno tenga su propia gestualidad»): salen en lugar de la mitad de
   // los «claros» de su personalidad.
@@ -190,12 +192,15 @@ const TresCopas = (() => {
   const FR = {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
     iguala: ['{n} pone {m} y no dice nada.', '{n} iguala con cara de póker.', '{n} empuja sus monedas al centro: {m}.'],
-    sube: ['{n} sube {m} y se acomoda el sombrero.', '{n} tira {m} monedas al pozo y sonríe.', '{n} sube {m}: «¿Alguien tiene miedo?»'],
+    sube: ['{n} sube {m} sin dudar.', '{n} tira {m} monedas al pozo y sonríe.', '{n} sube {m}: «¿Alguien tiene miedo?»'],
     ret: ['{n} se retira y pide otra cerveza.', '{n} tapa sus copas: «Hoy no».', '{n} se levanta a mirar desde la barra.'],
     todo: ['{n} va con todo lo que tiene.', '{n} empuja todas sus monedas al centro.'],
-    tabernero: ['El tabernero limpia un vaso y mira de reojo.', 'Alguien en la barra pide otra ronda.', 'Afuera llueve; adentro, los dados.', 'Un perro duerme debajo de la mesa.', 'Crepita el fuego de la chimenea.'],
+    tabernero: ['El tabernero limpia un vaso y mira de reojo.', 'Alguien en la barra pide otra ronda.', 'Afuera llueve; adentro, los dados.', 'Un perro duerme debajo de la mesa.', 'Crepita el fuego de la chimenea.',
+      'Se rompe un vaso en la barra.', 'Entra un viento frío cuando se abre la puerta.', 'Un músico afina la guitarra en un rincón.'],
   };
-  const fr = (k, n, m, rnd) => azar(FR[k], rnd).replace('{n}', n).replace('{m}', m);
+  // Los jugadores, sin gestos ni frases inventadas (dueño, 2026-12-20: «los jugadores van a expresar sus propias cosas a través del Discord»).
+  const FR_PJ = {pasa: ['{n} pasa.'], iguala: ['{n} iguala: {m}.'], sube: ['{n} sube {m}.'], ret: ['{n} se retira.'], todo: ['{n} va con todo.']};
+  const fr = (k, n, m, rnd, pj) => azar((pj ? FR_PJ : FR)[k], rnd).replace('{n}', n).replace('{m}', m);
 
   function log(D, t){ D.log = [String(t), ...(D.log || [])].slice(0, LOG_MAX); }
 
@@ -412,14 +417,15 @@ const TresCopas = (() => {
     if(D.turno !== i) return {error: 'No es tu turno.'};
     if(D.maniobra) return {error: 'Primero terminá la avivada.'};
     const s = D.sillas[i], dif = D.apuesta - s.puesto, ef = efectivo(D, i);
-    if(tipo === 'ret'){ s.fuera = true; log(D, fr('ret', s.n, '', rnd)); }
+    const pj = s.tipo === 'pj';
+    if(tipo === 'ret'){ s.fuera = true; log(D, fr('ret', s.n, '', rnd, pj)); }
     else{
       const quiere = tipo === 'sub' ? dif + Math.max(1, Math.round(Number(m) || 0)) : dif;
       const pagar = Math.max(0, Math.min(quiere, ef));
       s.f -= pagar; s.puesto += pagar; s.total += pagar; D.pozo += pagar;
-      if(s.puesto > D.apuesta){ log(D, fr('sube', s.n, s.puesto - D.apuesta, rnd)); D.apuesta = s.puesto; D.act = []; }
-      else log(D, dif > 0 ? fr('iguala', s.n, pagar, rnd) : fr('pasa', s.n, '', rnd));
-      if(efectivo(D, i) === 0 && pagar > 0) log(D, fr('todo', s.n, '', rnd));
+      if(s.puesto > D.apuesta){ log(D, fr('sube', s.n, s.puesto - D.apuesta, rnd, pj)); D.apuesta = s.puesto; D.act = []; }
+      else log(D, dif > 0 ? fr('iguala', s.n, pagar, rnd, pj) : fr('pasa', s.n, '', rnd, pj));
+      if(efectivo(D, i) === 0 && pagar > 0) log(D, fr('todo', s.n, '', rnd, pj));
     }
     s.orgullo = false;
     D.act.push(i);
@@ -502,7 +508,10 @@ const TresCopas = (() => {
     const p = puedeSortear(D);
     if(p.error) return p;
     D.sillas = D.sillas.filter(s => !s.sale);
-    const pjs = D.sillas.filter(s => s.f >= 1).map(s => s.id);   // (el nombre quedó de cuando tiraban solo los personajes)
+    // La primera mano de la mesa la abren solo los jugadores (dueño, 2026-12-20: así hay una entrada de referencia para los parroquianos);
+    // desde la segunda, también los parroquianos.
+    const conF = D.sillas.filter(s => s.f >= 1), soloPj = !D.mano && conF.some(s => s.tipo === 'pj');
+    const pjs = conF.filter(s => !soloPj || s.tipo === 'pj').map(s => s.id);   // (el nombre quedó de cuando tiraban solo los personajes)
     const sin = pjs.filter(id => id !== D.abrioAntes);
     const quienes = sin.length ? sin : pjs;
     D.fase = 'sorteo'; D.abre = ''; D.turno = -1; D.ganan = []; D.mostrar = false; D.pozo = 0; D.sabe = [];
@@ -583,15 +592,12 @@ const TresCopas = (() => {
     D.paso = (D.paso || 0) + 1;
     return {ok: true, ...revisarSorteo(D)};
   }
-  // La entrada que elige un parroquiano que abre (dueño, 2026-12-20): el 20 % del promedio de lo que tiene cada uno de los sentados (con
-  // monedas), según su personalidad: el Prudente la mitad, el Bocón y el Ventajero eso (el Ventajero, una de cada cinco, una vez y media:
+  // La entrada que elige un parroquiano que abre: la de la mano anterior (dueño, 2026-12-20: «se va a usar como referencia de alto, bajo,
+  // mediano la entrada de la mesa anterior»; la primera mano la abren los jugadores y la referencia es 5; una mesa solo de parroquianos no se puede repartir), según su personalidad: el Prudente la mitad, el Bocón y el Ventajero eso (el Ventajero, una de cada cinco, una vez y media:
   // farolea), el Timbero una vez y media y un cuarto más por cada mano seguida que viene ganando, el Borracho al azar entre la mitad y el
   // doble, y el Rico aburrido el doble. Mínimo 1, sin pasar la entrada más alta (`anteMax`).
   const ANTE_PERS = {prudente: 0.5, bocon: 1, ventajera: 1, timbero: 1.5, borracho: 1, rico: 2, loco: 1};
-  function anteBase(D){
-    const fs = D.sillas.filter(s => !s.sale && s.f >= 1).map(s => s.f);
-    return fs.length ? 0.2 * fs.reduce((a, b) => a + b, 0) / fs.length : 1;
-  }
+  const anteBase = D => D.mano ? Math.max(1, Number(D.ante) || 5) : 5;
   function anteParro(D, id, rnd){
     rnd = rnd || Math.random;
     const s = D.sillas.find(x => x.id === id);

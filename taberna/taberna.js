@@ -1989,7 +1989,7 @@ function abrirGMHtml(){
   const s = D.sillas.find(x => x.id === D.abre), P = TC.PERSONAS[s.pers], max = TC.anteMax(D);
   if(parroAuto) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa la entrada…</div>`;
   return `<div class="turno-parro"><h3>👑 ${esc(s.n)} abre la mano</h3>
-    <p class="chico">${P.icono} ${esc(P.nombre)} · el 20 % del promedio de la mesa es ${Math.round(TC.anteBase(D))} · entrada de hasta ${max}</p>
+    <p class="chico">${P.icono} ${esc(P.nombre)} · la entrada de la mano anterior fue ${TC.anteBase(D)} · entrada de hasta ${max}</p>
     <div class="fila"><label style="margin:0">Entrada <input type="number" id="gm-ante-parro" min="1" max="${max}" value="${anteSugerido()}"> doblones</label>
       <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button></div></div>`;
 }

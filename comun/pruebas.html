@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=prud1"></script>
+<script src="tres-copas.js?v=comun1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16651,8 +16651,14 @@ grupo('Tres copas');
     if(F.turno === pobre) TresCopas.accion(F, pobre, 'igu', 0);
     igual([F.sillas[pobre].f, F.sillas[pobre].total, F.sillas[pobre].fuera], [0, 12, false]);   // fue con todo y sigue en la mano
   });
-  prueba('quién abre: tiran los jugadores y los parroquianos, empate con piedra, papel o tijera', () => {
+  prueba('quién abre: la primera mano solo los jugadores; después, todos', () => {
     const D = mesa([30, 50], [[40, 'rico']]);
+    TresCopas.iniciarSorteo(D);
+    igual(D.sorteo.quienes, ['f-f0', 'f-f1']);
+    igual(TresCopas.anteBase(D), 5);   // la primera mano, la referencia es 5
+  });
+  prueba('quién abre: tiran los jugadores y los parroquianos, empate con piedra, papel o tijera', () => {
+    const D = mesa([30, 50], [[40, 'rico']]); D.mano = 1;
     TresCopas.iniciarSorteo(D);
     const p = D.sillas.find(s => s.tipo === 'parro').id;
     igual([D.fase, D.sorteo.quienes.length, D.sorteo.quienes.includes(p)], ['sorteo', 3, true]);
@@ -16667,14 +16673,14 @@ grupo('Tres copas');
     TresCopas.abrirMano(D, 'f-f0', 10, semilla(2));
     igual([D.fase, D.ante, D.pozo], ['apuesta', 10, 30]);
   });
-  prueba('quién abre: la entrada de un parroquiano, el 20 % del promedio según su personalidad', () => {
-    const D = mesa([60, 60], [[60, 'prudente'], [60, 'rico'], [60, 'timbero']]);
+  prueba('quién abre: la entrada de un parroquiano, la de la mano anterior según su personalidad', () => {
+    const D = mesa([60, 60], [[60, 'prudente'], [60, 'rico'], [60, 'timbero']]); D.mano = 3; D.ante = 12;
     const id = pers => D.sillas.find(s => s.pers === pers).id;
     igual(TresCopas.anteBase(D), 12);
     igual([TresCopas.anteParro(D, id('prudente')), TresCopas.anteParro(D, id('rico')), TresCopas.anteParro(D, id('timbero'))], [6, 24, 18]);
     D.sillas.find(s => s.pers === 'timbero').racha = 2;
     igual(TresCopas.anteParro(D, id('timbero')), 24);
-    const E = mesa([5, 60], [[300, 'rico']]);
+    const E = mesa([5, 60], [[300, 'rico']]); E.mano = 1;
     igual(TresCopas.anteParro(E, E.sillas.find(s => s.tipo === 'parro').id), 5);   // la entrada no pasa lo del personaje más pobre
   });
   prueba('el que abrió la mano anterior no tira en la siguiente (salvo que no quede nadie más)', () => {
@@ -16682,7 +16688,7 @@ grupo('Tres copas');
     D.abrioAntes = 'f-f1';
     TresCopas.iniciarSorteo(D);
     igual(D.sorteo.quienes, ['f-f0', 'f-f2']);
-    const E = mesa([30], [[40, 'rico']]);
+    const E = mesa([30], [[40, 'rico']]); E.mano = 1;
     E.abrioAntes = 'f-f0';
     TresCopas.iniciarSorteo(E);
     igual([E.fase, E.abre], ['apertura', E.sillas.find(s => s.tipo === 'parro').id]);   // ahora tira también el parroquiano
@@ -16706,7 +16712,7 @@ grupo('Tres copas');
       if(de(C.bien).includes(d.tic) || de(C.mal).includes(d.tic)) comunes++;
     }
     cierto(comunes > 20);
-    igual([C.bien.length, C.mal.length], [6, 6]);
+    igual([C.bien.length, C.mal.length], [8, 7]);   // (auditoría 2026-12-20: +2 frases habladas en cada una, sin «se rasca la nuca»)
   });
   prueba('las subidas de los parroquianos se miden con la entrada', () => {
     const D = mesa([400, 400], [[400, 'rico']]);

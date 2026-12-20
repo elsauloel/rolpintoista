@@ -25,7 +25,7 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
 
 **Cómo juega:** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.
 
-**Entrada, cuando abre la mano:** La mitad de lo normal.
+**Entrada, cuando abre la mano:** La mitad de la de la mano anterior.
 
 **Avivadas:** en su turno, 10 de cada 100 veces, y 5 más por cada punto de pillo; con el pillo en negativo, ninguna (una por copa como mucho). Solo espía o vuelve a tirar (con el dado de esta copa por debajo de la mitad suele volver a tirarlo, 6 de cada 10; si no, espía a un vecino). Nunca roba del pozo.
 
@@ -148,7 +148,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 **Cómo juega:** Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.
 
-**Entrada, cuando abre la mano:** Lo normal.
+**Entrada, cuando abre la mano:** La misma que la de la mano anterior.
 
 **Avivadas:** en su turno, 15 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -209,7 +209,7 @@ _(vacío)_
 
 **Cómo juega:** Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.
 
-**Entrada, cuando abre la mano:** Lo normal; una de cada cinco, una vez y media (farolea).
+**Entrada, cuando abre la mano:** La misma que la de la mano anterior; una de cada cinco, una vez y media (farolea).
 
 **Avivadas:** en su turno, 40 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -270,7 +270,7 @@ _(vacío)_
 
 **Cómo juega:** No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.
 
-**Entrada, cuando abre la mano:** Una vez y media, y un cuarto más por cada mano seguida que viene ganando.
+**Entrada, cuando abre la mano:** Una vez y media la de la mano anterior, y un cuarto más por cada mano seguida que viene ganando.
 
 **Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -331,7 +331,7 @@ _(vacío)_
 
 **Cómo juega:** Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.
 
-**Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble.
+**Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble de la de la mano anterior.
 
 **Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -404,7 +404,7 @@ _(vacío)_
 
 **Cómo juega:** Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.
 
-**Entrada, cuando abre la mano:** Al azar, entre un quinto y casi el triple.
+**Entrada, cuando abre la mano:** Al azar, entre un quinto y casi el triple de la de la mano anterior.
 
 **Avivadas:** en su turno, 35 de cada 100 veces (una por copa como mucho). Elige cualquiera, porque sí: robar del pozo, espiar o volver a tirar (un tercio cada una).
 
@@ -513,7 +513,7 @@ _(vacío)_
 
 **Cómo juega:** Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.
 
-**Entrada, cuando abre la mano:** El doble.
+**Entrada, cuando abre la mano:** El doble de la de la mano anterior.
 
 **Avivadas:** en su turno, 10 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -567,7 +567,20 @@ _(vacío)_
 
 ---
 
-## Lo común a todas
+## Lo común a todas — ✅ auditado
+
+**✍ Decisiones** (con el dueño, 2026-12-20, programado):
+- **La entrada que pone un parroquiano que abre** se mide con la **entrada de la mano anterior** (alta, baja, igual, según su
+  personalidad). Por eso **la primera mano de la mesa la abren solo los jugadores**; desde la segunda tiran también los parroquianos.
+  La referencia de la primera mano es 5 (una mesa solo de parroquianos no se puede repartir: hace falta un personaje).
+- **La crónica de los jugadores, sin gestos ni frases inventadas** («Fulano pasa», «Fulano sube 5»): los jugadores dicen lo suyo por el
+  Discord. Las frases con color quedan para los parroquianos.
+- «sube 5 y se acomoda el sombrero» (se confundía con el Ventajero) pasó a «sube 5 sin dudar»; «se rasca la nuca» (repetida en el
+  Ventajero) salió de las comunes.
+- Se sumaron frases habladas al turno, cuatro gestos neutros y tres cosas del ambiente.
+- **El ambiente** sale solo en la crónica (el cajón 📜 y el aviso que asoma debajo de su botón), al empezar una mano, 35 de cada 100:
+  no va en ninguna tarjeta porque no lo hace nadie de la mesa.
+
 
 **Frases en su turno, cuando viene bien:**
 1. Fulano se tira para atrás en la silla.
@@ -576,14 +589,17 @@ _(vacío)_
 4. Fulano se acomoda las mangas.
 5. Fulano mira el pozo y se relame.
 6. Fulano se sirve otro trago, contento.
+7. Fulano: «Esta mano me gusta.»
+8. Fulano: «Vamos que se puede.»
 
 **Cuando viene mal:**
-1. Fulano se rasca la nuca.
-2. Fulano mira sus copas dos veces.
-3. Fulano: «Mmm…»
-4. Fulano chasquea la lengua.
-5. Fulano se queda callado un rato largo.
-6. Fulano se seca la frente.
+1. Fulano mira sus copas dos veces.
+2. Fulano: «Mmm…»
+3. Fulano chasquea la lengua.
+4. Fulano se queda callado un rato largo.
+5. Fulano se seca la frente.
+6. Fulano: «Uf…»
+7. Fulano: «Qué mala leche.»
 
 **Gestos neutros:**
 1. 🙆 Fulano estira la espalda. _(lento)_
@@ -594,6 +610,10 @@ _(vacío)_
 6. 😷 Fulano tose. _(tiembla)_
 7. 💪 Fulano se arremanga. _(lento)_
 8. 🤨 Fulano se rasca la cabeza. _(lento)_
+9. 🤧 Fulano se suena la nariz. _(tiembla)_
+10. 🙂 Fulano saluda con la cabeza a alguien de la barra. _(lento)_
+11. 🤜 A Fulano le crujen los dedos. _(tiembla)_
+12. 🪰 Fulano espanta una mosca. _(salta)_
 
 **Despedidas comunes** (una de cada cuatro):
 1. Fulano se levanta y saluda con la mano.
@@ -603,8 +623,8 @@ _(vacío)_
 **Lo que dice la crónica de sus jugadas** (las de todos):
 - Pasa: Fulano golpea la mesa con los nudillos y pasa. / Fulano pasa sin decir nada. / Fulano bosteza y pasa.
 - Iguala: Fulano pone 5 y no dice nada. / Fulano iguala con cara de póker. / Fulano empuja sus monedas al centro: 5.
-- Sube: Fulano sube 5 y se acomoda el sombrero. / Fulano tira 5 monedas al pozo y sonríe. / Fulano sube 5: «¿Alguien tiene miedo?»
+- Sube: Fulano sube 5 sin dudar. / Fulano tira 5 monedas al pozo y sonríe. / Fulano sube 5: «¿Alguien tiene miedo?»
 - Se retira: Fulano se retira y pide otra cerveza. / Fulano tapa sus copas: «Hoy no». / Fulano se levanta a mirar desde la barra.
 - Va con todo: Fulano va con todo lo que tiene. / Fulano empuja todas sus monedas al centro.
 
-**Lo que pasa en la taberna** (entre jugadas, en la crónica): El tabernero limpia un vaso y mira de reojo. / Alguien en la barra pide otra ronda. / Afuera llueve; adentro, los dados. / Un perro duerme debajo de la mesa. / Crepita el fuego de la chimenea.
+**Lo que pasa en la taberna** (entre jugadas, en la crónica): El tabernero limpia un vaso y mira de reojo. / Alguien en la barra pide otra ronda. / Afuera llueve; adentro, los dados. / Un perro duerme debajo de la mesa. / Crepita el fuego de la chimenea. / Se rompe un vaso en la barra. / Entra un viento frío cuando se abre la puerta. / Un músico afina la guitarra en un rincón.

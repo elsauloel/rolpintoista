@@ -368,5 +368,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   abre, el dado de cada copa, el d20 de su avivada y el de volver a tirar), siempre con la forma del dado pintado. El d20 del tabernero en
   una avivada sale en el centro de la mesa, debajo del pozo. El jugador también tira el d20 de su avivada y el de volver a tirar desde su
   tarjeta. Los botones del panel siguen, por las dudas (y «Tirarlo por…» un jugador que no contesta queda solo ahí).
+- **Auditoría de los parroquianos** (dueño, 2026-12-20): personalidad por personalidad, en [`auditoria-parroquianos.md`](auditoria-parroquianos.md).
 - **18 cubiletes, sin repetir** (dueño, 2026-12-20: sumó 6 dibujos, `img/cubilete-13…18.webp`): se reparten en orden de silla salteando
   los ya usados, así ni la mesa llena repite ninguno.

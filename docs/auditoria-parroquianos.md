@@ -1,0 +1,546 @@
+# 🍺 Auditoría de los parroquianos (empezada el 2026-12-20)
+
+Hoja de trabajo para repasar, personalidad por personalidad, cómo juega cada una, qué dice y qué hace, y los parroquianos que la
+tienen, uno por uno. Sale de `comun/tres-copas.js`. Diseño del juego: [`minijuego-tres-copas.md`](minijuego-tres-copas.md).
+
+**Forma de trabajo** (dueño, 2026-12-20): se elige una personalidad y se repasa entera (juego, avivadas, frases, gestos, despedidas) y
+después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ Decisiones» de cada una y se programa.
+
+**Cómo leer los gestos.** «Fulano» es el parroquiano y «Mengano», otro de la mesa. Entre paréntesis, cómo se mueve el dibujito.
+- **Frases en su turno**: cuando le toca, uno de cada tres turnos dice o hace algo según cómo le va («viene bien» / «viene mal»), con las
+  reglas de su personalidad (algunos dicen la verdad, el Ventajero al revés, el Borracho lo que cree, el Loco y el Rico al azar). Una de
+  cada cuatro sale de las comunes (al final).
+- **Gestos sueltos**: sin palabras, también fuera de su turno, cada tantos segundos. Los «claros» delatan la personalidad, los «indicios»
+  dan una pista y los «neutros» (al final) los haría cualquiera. Mientras juega, algunos son las frases sin palabras de su turno.
+- **Gestos propios**: algunos parroquianos tienen los suyos, que salen en lugar de 7 de cada 10 «claros» y 4 de cada 10 «indicios».
+
+
+---
+
+## 🧐 El Prudente — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.
+
+**Cómo juega:** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.
+
+**Entrada, cuando abre la mano:** La mitad de lo normal.
+
+**Avivadas:** en su turno, 7 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Se lo guarda y lo usa para jugar.
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano se acomoda en la silla, sin apuro.
+2. Fulano deja de golpetear la mesa.
+3. Fulano acomoda sus monedas en pilas prolijas.
+4. Fulano pide un vaso de agua y se lo toma despacio.
+
+**Cuando viene mal:**
+1. Fulano mira la puerta.
+2. Fulano suspira y cuenta sus monedas.
+3. Fulano mira el reloj de la pared.
+4. Fulano se seca la frente con un pañuelo.
+5. Fulano: «Mejor no hacerse ilusiones.»
+
+### Gestos sueltos (uno cada 80 segundos, más o menos: 40 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 🪙 Fulano alinea sus monedas en pilas exactas. _(lento)_
+2. 📒 Fulano repasa unas cuentas en una libretita. _(lento)_
+3. 🧻 Fulano limpia el borde de su copa con la servilleta. _(lento)_
+
+**Indicios:**
+1. 👀 Fulano mira de reojo cuánto le queda. _(lento)_
+2. 💧 Fulano toma un sorbito de agua. _(lento)_
+3. 🤲 Fulano se queda quieto, con las manos juntas. _(lento)_
+
+### Despedidas
+
+1. Fulano: «Bueno, mejor me retiro mientras pueda.»
+2. Fulano junta sus monedas en pilas prolijas y se va.
+3. Fulano: «Mañana madrugo. Buenas noches.»
+
+### Sus parroquianos (7)
+
+- **Un enano barbudo**: sin gestos propios.
+- **Un pibe flaquito**: sin gestos propios.
+- **Un robot oxidado**: sin gestos propios.
+- **Damián Rieme**: sin gestos propios.
+- **Un oficinista pelado**: sin gestos propios.
+- **Un contador con su libreta**: sin gestos propios.
+- **Una bibliotecaria con anteojos**: sin gestos propios.
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 🗣 El Bocón — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.
+
+**Cómo juega:** Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.
+
+**Entrada, cuando abre la mano:** Lo normal.
+
+**Avivadas:** en su turno, 15 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Lo grita: «¡Fulano tiene un N en el d20!» (sale en la crónica).
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano: «¡Esta mano ya es mía, gurises!»
+2. Fulano se ríe fuerte y pide otra ronda para todos.
+3. Fulano: «¡Vayan juntando para pagarme!»
+4. Fulano le guiña el ojo a toda la mesa.
+
+**Cuando viene mal:**
+1. Fulano: «Bah, la suerte es para los giles».
+2. Fulano putea bajito a sus dados.
+3. Fulano: «¿Quién mezcló estos dados, el tabernero?»
+4. Fulano: «Esto no es justo, che.»
+5. Fulano se queja en voz alta de su suerte.
+
+### Gestos sueltos (uno cada 32 segundos, más o menos: 16 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 😆 Fulano le cuenta un chiste a toda la mesa, a los gritos. _(salta)_
+2. 👋 Fulano saluda a los gritos a alguien de la barra. _(salta)_
+3. 🤣 Fulano golpea la mesa muerto de risa. _(salta)_
+
+**Indicios:**
+1. 😗 Fulano silba fuerte. _(salta)_
+2. 🗣 Fulano le habla al oído al de al lado. _(salta)_
+3. 👏 Fulano aplaude solo. _(salta)_
+
+### Despedidas
+
+1. Fulano: «¡Me voy, pero esto no queda así!»
+2. Fulano: «¡Les dejo la mesa, giles!»
+3. Fulano se despide a los gritos de toda la taberna.
+
+### Sus parroquianos (7)
+
+- **Un marinero con un loro**: sin gestos propios.
+- **Una moza de la taberna**: sin gestos propios.
+- **Lautaro Rivero**: sin gestos propios.
+- **Una paisana con su mate**: sin gestos propios.
+- **Una cantora de tangos**: sin gestos propios.
+- **Billordo**: sin gestos propios.
+- **Iorio**: sin gestos propios.
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 🃏 El Ventajero — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
+
+**Cómo juega:** Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.
+
+**Entrada, cuando abre la mano:** Lo normal; una de cada cinco, una vez y media (farolea).
+
+**Avivadas:** en su turno, 40 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Se lo guarda y lo usa para jugar.
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano sonríe de costado.
+2. Fulano juega con una moneda entre los dedos.
+3. Fulano se acomoda el sombrero sin mirar a nadie.
+4. Fulano mira a cada uno a los ojos, tranquilo.
+
+**Cuando viene mal:**
+1. Fulano frunce el ceño y mira sus copas.
+2. Fulano tamborilea con los dedos, sin parar.
+3. Fulano se rasca la nuca.
+4. Fulano pide una copa y no la toca.
+5. Fulano suspira, apenas.
+
+### Gestos sueltos (uno cada 56 segundos, más o menos: 28 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 🪄 Fulano hace desaparecer una moneda entre los dedos. _(lento)_
+2. 👁 Fulano mira las manos de los demás, una por una. _(lento)_
+3. 🃏 Fulano se acomoda algo en la manga. _(lento)_
+
+**Indicios:**
+1. 😏 Fulano sonríe de costado. _(lento)_
+2. 🎩 Fulano se baja el ala del sombrero. _(lento)_
+3. 🧐 Fulano observa al tabernero un rato largo. _(lento)_
+
+### Despedidas
+
+1. Fulano se levanta sin decir nada y se pierde entre la gente.
+2. Fulano se toca el sombrero: «Hasta la próxima.»
+3. Fulano: «Ya nos vamos a volver a ver.»
+
+### Sus parroquianos (7)
+
+- **El Tuerto**: sin gestos propios.
+- **Un personaje misterioso**: sin gestos propios.
+- **Una encapuchada**: sin gestos propios.
+- **Un tipo con un garfio**: sin gestos propios.
+- **Un cura sospechoso**: sin gestos propios.
+- **El Mosqui**: sin gestos propios.
+- **Un contrabandista de especias**: sin gestos propios.
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 🎰 El Timbero — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.
+
+**Cómo juega:** No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.
+
+**Entrada, cuando abre la mano:** Una vez y media, y un cuarto más por cada mano seguida que viene ganando.
+
+**Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Solo lo usa si es una buena noticia para él (si no, juega como si no lo supiera).
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano se frota las manos.
+2. Fulano: «¡Hoy estoy de racha!»
+3. Fulano: «La última y me voy.»
+
+**Cuando viene mal:**
+1. Fulano: «Ya va a dar vuelta…»
+2. Fulano besa sus dados.
+3. Fulano prende un cigarro con otro.
+4. Fulano se come las uñas.
+5. Fulano no deja de mover la pierna.
+6. Fulano cuenta sus monedas una y otra vez.
+
+### Gestos sueltos (uno cada 40 segundos, más o menos: 20 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 🪙 Fulano cuenta sus monedas una y otra vez. _(tiembla)_
+2. 🍀 Fulano besa un amuleto. _(salta)_
+3. 🤑 Fulano mira el pozo sin pestañear. _(tiembla)_
+
+**Indicios:**
+1. 🦵 Fulano mueve la pierna sin parar. _(tiembla)_
+2. 😬 Fulano se come las uñas. _(tiembla)_
+3. 🚬 Fulano prende un cigarro con otro. _(tiembla)_
+
+### Despedidas
+
+1. Fulano: «¿Ya? ¡Una más, la última!»
+2. Fulano se va mirando la mesa por encima del hombro.
+3. Fulano: «Vuelvo enseguida…»
+
+### Sus parroquianos (7)
+
+- **Una pelirroja tatuada**: sin gestos propios.
+- **Un soldado con una venda**: sin gestos propios.
+- **Un bicho verde con antenas**: sin gestos propios.
+- **Un paisano de boina y facón**: sin gestos propios.
+- **Una monja que juega fuerte**: sin gestos propios.
+- **Un viajante con ojeras**: sin gestos propios.
+- **Un tipo sin afeitar con la corbata floja**: sin gestos propios.
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 🍺 El Borracho — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.
+
+**Cómo juega:** Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.
+
+**Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble.
+
+**Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Una de cada tres veces se le escapa en voz alta; si no: «¿Qué te vi? Ya ni me acuerdo…»
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano canta una canción de marineros.
+2. Fulano abraza al de al lado.
+3. Fulano brinda con nadie.
+4. Fulano: «¡Esta es mía, hip!»
+5. Fulano confunde al de al lado con un primo y le promete la mitad del pozo.
+
+**Cuando viene mal:**
+1. Fulano mira su jarra vacía con tristeza.
+2. Fulano: «Hip… ¿quién me cambió los dados?»
+3. Fulano se pone sentimental y habla de su madre.
+4. Fulano cabecea y se despierta de golpe.
+5. Fulano le habla a su jarra.
+
+### Gestos sueltos (uno cada 24 segundos, más o menos: 12 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 😴 Fulano cabecea, se duerme un segundo y se despierta de golpe. _(tambalea)_
+2. 🍻 Fulano brinda con su propia sombra. _(tambalea)_
+3. 🍺 A Fulano se le vuelca la cerveza sobre la mesa. _(tambalea)_
+4. 🥴 Fulano mira sus dados de muy cerca, entrecerrando un ojo. _(tambalea)_
+
+**Indicios:**
+1. 🥴 Fulano hipa. _(tambalea)_
+2. 🎶 Fulano tararea una canción de marineros. _(salta)_
+3. 🙋 Fulano le pide otra jarra al tabernero con señas. _(tambalea)_
+4. 🫠 Fulano se apoya en la mesa para no irse de costado. _(tambalea)_
+
+### Despedidas
+
+1. Fulano se levanta y se va tambaleando.
+2. Fulano: «Me voy a dormir… ¿dónde era mi casa?»
+3. Fulano se va cantando y se lleva puesta una silla.
+
+### Sus parroquianos (8)
+
+- **Una vieja con dos dientes**: sin gestos propios.
+- **Un gordo sudado**: sin gestos propios.
+- **Un viejo lobo de mar**: sin gestos propios.
+- **Un sacerdote con olor a vino**: sin gestos propios.
+- **El enano Gavino**: sin gestos propios.
+- **El Pity**: sin gestos propios.
+- **Un señor de traje impecable**
+  - 👔 Un señor de traje impecable habla muy correcto y de golpe se le traba la lengua. _(tambalea)_
+  - 👔 Un señor de traje impecable se acomoda la corbata… contra la oreja. _(tambalea)_
+  - 🤝 Un señor de traje impecable le da la mano a Mengano por tercera vez. _(tambalea)_
+  - 🥃 Un señor de traje impecable se sirve con mucha elegancia y se vuelca la mitad. _(tambalea)_
+- **Un poeta con la boina torcida**
+  - 📜 Un poeta con la boina torcida le recita unos versos a su jarra. _(tambalea)_
+  - 🥲 Un poeta con la boina torcida llora con un brindis. _(tambalea)_
+  - ✒ Un poeta con la boina torcida busca en voz alta una rima para «doblón». _(lento)_
+  - 🌹 Un poeta con la boina torcida le dedica un poema a Mengano. _(tambalea)_
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 🌀 El Loco — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.
+
+**Cómo juega:** Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.
+
+**Entrada, cuando abre la mano:** Al azar, entre un quinto y casi el triple.
+
+**Avivadas:** en su turno, 35 de cada 100 veces (una por copa como mucho). Elige cualquiera, porque sí: robar del pozo, espiar o volver a tirar (un tercio cada una).
+
+**Si se entera de un dado ajeno:** La mitad de las veces lo dice, a veces con un número falso: «¿O era el 7?»
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano: «¡Las monedas me hablan!»
+2. Fulano le pregunta la hora a una silla.
+3. Fulano apuesta un botón y después se arrepiente.
+4. Fulano: «¡Que siga la fiesta de los dados!»
+5. Fulano se pone la jarra de sombrero.
+
+**Cuando viene mal:**
+1. Fulano: «Los dados están en mi contra desde el martes.»
+2. Fulano le pide perdón al d20.
+3. Fulano: «¿Y si jugamos a otra cosa?»
+4. Fulano discute con alguien que no está.
+5. Fulano se tapa los ojos: «Si no lo veo, no pasó.»
+
+### Gestos sueltos (uno cada 22 segundos, más o menos: 11 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 🌀 Fulano se para arriba de la silla y vuelve a sentarse como si nada. _(salta)_
+2. 🪙 Fulano le habla a una moneda y la escucha con atención. _(tiembla)_
+3. 🍺 Fulano hace equilibrio con una jarra en la cabeza. _(tambalea)_
+4. 📢 Fulano grita «¡bingo!» sin ningún motivo. _(salta)_
+
+**Indicios:**
+1. 🖐 Fulano cuenta los dedos de la mano y le da siete. _(tiembla)_
+2. 😜 Fulano se ríe de algo que nadie dijo. _(salta)_
+3. 👀 Fulano mira fijo al techo un rato largo. _(lento)_
+4. 🎲 Fulano le pone nombre a cada uno de sus dados. _(tiembla)_
+
+### Despedidas
+
+1. Fulano se va caminando para atrás.
+2. Fulano: «¡Me llaman de la luna!»
+3. Fulano se despide de cada silla, una por una.
+
+### Sus parroquianos (7)
+
+- **Coco Auto**
+  - 🚗 Coco Auto hace ruido de motor con la boca. _(tiembla)_
+  - 📯 Coco Auto toca bocina con la nariz del de al lado. _(salta)_
+  - 🕹 Coco Auto cambia de marcha con la jarra. _(tambalea)_
+  - 🚦 Coco Auto pone el guiño antes de girar en la silla. _(lento)_
+  - 🛞 Coco Auto frena de golpe y derrapa contra la mesa. _(tiembla)_
+  - ⛽ Coco Auto le pide nafta al tabernero. _(lento)_
+  - 🚗 Coco Auto da marcha atrás haciendo «pi, pi, pi». _(tambalea)_
+  - 🅿 Coco Auto estaciona la silla con cuidado, en dos maniobras. _(lento)_
+  - 📯 Coco Auto le toca bocina a Mengano, que le cruzó por delante. _(salta)_
+  - 🚗 Coco Auto baja la ventanilla para hablar con Mengano. _(lento)_
+  - 👋 Despedida propia: Coco Auto arranca y se va haciendo los cambios.
+- **Fabián Show**: sin gestos propios.
+- **Linyera con pato en la cabeza**
+  - 🦆 El pato de Linyera con pato en la cabeza le picotea la oreja. _(tiembla)_
+  - 🦆 Linyera con pato en la cabeza le convida un poco de cerveza al pato. _(lento)_
+  - 🦆 El pato de Linyera con pato en la cabeza hace «cuac» justo cuando alguien apuesta. _(salta)_
+  - 🦆 Linyera con pato en la cabeza le consulta la jugada al pato, que mira para otro lado. _(lento)_
+  - 👋 Despedida propia: Linyera con pato en la cabeza se va; el pato saluda con el ala.
+- **Un petiso vestido de Napoleón**
+  - 🎩 Un petiso vestido de Napoleón se mete la mano adentro del chaleco y mira el horizonte. _(lento)_
+  - 🎲 Un petiso vestido de Napoleón arma la batalla de Austerlitz con sus dados. _(lento)_
+  - 🪙 Un petiso vestido de Napoleón les da órdenes a sus monedas: «¡Firmes!» _(salta)_
+  - ⚔ Un petiso vestido de Napoleón le declara la guerra a Mengano. _(salta)_
+  - 👋 Despedida propia: Un petiso vestido de Napoleón: «¡Volveré!» Y se retira a su isla.
+- **Un tipo con banda presidencial**
+  - 🦯 Un tipo con banda presidencial golpea el piso con el bastón y pide silencio. _(salta)_
+  - 👋 Un tipo con banda presidencial saluda a una multitud que no existe. _(lento)_
+  - 📜 Un tipo con banda presidencial le promete un aumento a toda la mesa. _(salta)_
+  - 🎗 Un tipo con banda presidencial le pone la banda al pozo, emocionado. _(lento)_
+  - 🏛 Un tipo con banda presidencial nombra ministro a Mengano. _(salta)_
+- **Barbudo de túnica y sandalias**
+  - 🍷 Barbudo de túnica y sandalias mira fijo su vaso de agua esperando que se haga vino, y suspira. _(lento)_
+  - 🙏 Barbudo de túnica y sandalias bendice los dados. _(lento)_
+  - 🍞 Barbudo de túnica y sandalias parte un pan y lo reparte en la mesa. _(lento)_
+  - 🕊 Barbudo de túnica y sandalias perdona en voz alta a Mengano. _(lento)_
+  - 🦶 Barbudo de túnica y sandalias intenta caminar sobre la cerveza derramada. _(tambalea)_
+  - 🪙 Barbudo de túnica y sandalias multiplica sus monedas… en voz baja, y no pasa nada. _(lento)_
+  - 👋 Despedida propia: Barbudo de túnica y sandalias bendice la mesa y se va: «Al tercer día vuelvo».
+- **Señora con collar de perlas**
+  - 🎶 Señora con collar de perlas ordena las monedas por color y les canta. _(lento)_
+  - 🐴 Señora con collar de perlas le pregunta al tabernero por «su caballo». _(lento)_
+  - 🫖 Señora con collar de perlas le sirve té a una silla vacía. _(lento)_
+  - 💋 Señora con collar de perlas le da un beso a una moneda y la guarda en el escote. _(lento)_
+  - 🪙 Señora con collar de perlas le susurra a su doblón preferido: «Vos y yo, para siempre». _(lento)_
+  - 😤 Señora con collar de perlas se pone celosa cuando una de sus monedas va al pozo. _(tiembla)_
+  - 🥰 Señora con collar de perlas le sonríe con ternura a la silla vacía de al lado. _(lento)_
+  - 💇 Señora con collar de perlas se arregla el pelo «porque él está mirando». _(lento)_
+  - 🍸 Señora con collar de perlas le pide al tabernero «lo de siempre para mi marido». _(lento)_
+  - 😉 Señora con collar de perlas le guiña un ojo a Mengano. _(lento)_
+  - 😘 Señora con collar de perlas le manda un beso con la mano a Mengano. _(salta)_
+  - 💘 Señora con collar de perlas suspira mirando a Mengano. _(lento)_
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## 💎 El Rico aburrido — ⬜ sin auditar
+
+**Lo que ve el GM (actitud):** Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.
+
+**Cómo juega:** Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.
+
+**Entrada, cuando abre la mano:** El doble.
+
+**Avivadas:** en su turno, 10 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+
+**Si se entera de un dado ajeno:** Se lo guarda. Y si a él lo quieren espiar, se ofende («¿A mí me vas a espiar?») y en su próximo turno sube fuerte por orgullo.
+
+### Frases en su turno
+
+**Cuando viene bien:**
+1. Fulano bosteza.
+2. Fulano mira su reloj de oro.
+3. Fulano se mira las uñas.
+4. Fulano le deja una moneda de propina al tabernero.
+
+**Cuando viene mal:**
+1. Fulano bosteza.
+2. Fulano pide que le cambien el vino.
+3. Fulano: «¿Siempre es tan lento esto?»
+4. Fulano pregunta si no hay un lugar más fino.
+5. Fulano hace girar un anillo de oro.
+
+### Gestos sueltos (uno cada 52 segundos, más o menos: 26 con la frecuencia entera, hoy está a la mitad)
+
+**Claros:**
+1. 🧣 Fulano se limpia los dedos con un pañuelo de seda. _(lento)_
+2. ⌚ Fulano mira su reloj de oro, con fastidio. _(lento)_
+3. 💰 Fulano le tira una moneda de propina al tabernero. _(lento)_
+
+**Indicios:**
+1. 🥱 Fulano bosteza. _(lento)_
+2. 💍 Fulano hace girar un anillo en el dedo. _(lento)_
+3. 💅 Fulano se mira las uñas. _(lento)_
+
+### Despedidas
+
+1. Fulano bosteza: «Me aburrí.»
+2. Fulano deja una moneda de propina y se va sin saludar.
+3. Fulano: «Me esperan en otro lado.»
+
+### Sus parroquianos (6)
+
+- **Una mujer voluptuosa**: sin gestos propios.
+- **Una señora con sombrero**: sin gestos propios.
+- **Una gitana con anillos**: sin gestos propios.
+- **Un mercader pelado**: sin gestos propios.
+- **Una capitana pirata retirada**: sin gestos propios.
+- **Mirtha Legrand**: sin gestos propios.
+
+### ✍ Decisiones
+
+_(vacío)_
+
+---
+
+## Lo común a todas
+
+**Frases en su turno, cuando viene bien:**
+1. Fulano se tira para atrás en la silla.
+2. Fulano tararea bajito.
+3. Fulano: «¿Y? ¿Quién pone?»
+4. Fulano se acomoda las mangas.
+5. Fulano mira el pozo y se relame.
+6. Fulano se sirve otro trago, contento.
+
+**Cuando viene mal:**
+1. Fulano se rasca la nuca.
+2. Fulano mira sus copas dos veces.
+3. Fulano: «Mmm…»
+4. Fulano chasquea la lengua.
+5. Fulano se queda callado un rato largo.
+6. Fulano se seca la frente.
+
+**Gestos neutros:**
+1. 🙆 Fulano estira la espalda. _(lento)_
+2. 🤔 Fulano se rasca la oreja. _(lento)_
+3. 🍷 Fulano toma un trago. _(lento)_
+4. 🪟 Fulano mira por la ventana. _(lento)_
+5. 🪑 Fulano se acomoda en la silla. _(lento)_
+6. 😷 Fulano tose. _(tiembla)_
+7. 💪 Fulano se arremanga. _(lento)_
+8. 🤨 Fulano se rasca la cabeza. _(lento)_
+
+**Despedidas comunes** (una de cada cuatro):
+1. Fulano se levanta y saluda con la mano.
+2. Fulano: «Bueno, me voy yendo.»
+3. Fulano vuelve a la barra.
+
+**Lo que dice la crónica de sus jugadas** (las de todos):
+- Pasa: Fulano golpea la mesa con los nudillos y pasa. / Fulano pasa sin decir nada. / Fulano bosteza y pasa.
+- Iguala: Fulano pone 5 y no dice nada. / Fulano iguala con cara de póker. / Fulano empuja sus monedas al centro: 5.
+- Sube: Fulano sube 5 y se acomoda el sombrero. / Fulano tira 5 monedas al pozo y sonríe. / Fulano sube 5: «¿Alguien tiene miedo?»
+- Se retira: Fulano se retira y pide otra cerveza. / Fulano tapa sus copas: «Hoy no». / Fulano se levanta a mirar desde la barra.
+- Va con todo: Fulano va con todo lo que tiene. / Fulano empuja todas sus monedas al centro.
+
+**Parroquianos sin personalidad sugerida** (0): .

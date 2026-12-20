@@ -1748,7 +1748,7 @@ async function cerrarMesa(){
 let parroPaso = -1, pagando = false;
 // Con cuánto se sienta un parroquiano (dueño, 2026-12-19): el promedio de lo que trajeron los jugadores sentados (40 si no hay),
 // por un porcentaje al azar según su personalidad; de a 5 y nunca menos de dos entradas. El GM lo puede cambiar.
-const MONTO_PERS = {prudente: [0.8, 1.0], bocon: [0.9, 1.2], ventajera: [1.0, 1.3], timbero: [0.6, 1.5], borracho: [0.4, 0.9], rico: [2.0, 3.0]};
+const MONTO_PERS = {prudente: [0.8, 1.0], bocon: [0.9, 1.2], ventajera: [1.0, 1.3], timbero: [0.6, 1.5], borracho: [0.4, 0.9], rico: [2.0, 3.0], loco: [0.3, 2.0]};
 let montoVisto = null;   // {clave, v}: el sugerido no cambia con cada repintado, solo si cambia la personalidad o lo que trajeron
 function montoParro(pers, nuevo){
   const pjs = (D && D.sillas || []).filter(s => s.tipo === 'pj');
@@ -1878,7 +1878,7 @@ async function confirmarParro(tipo, m){
 }
 
 // Cuánto piensa cada personalidad cuando juegan solos (dueño, 2026-12-19, «probémoslo así»), en segundos (más hasta 2,5 s del reloj).
-const PIENSA = {prudente: [4, 7], ventajera: [2, 6], rico: [4, 6], timbero: [1, 2.5], bocon: [1.5, 3], borracho: [1, 8]};
+const PIENSA = {prudente: [4, 7], ventajera: [2, 6], rico: [4, 6], timbero: [1, 2.5], bocon: [1.5, 3], borracho: [1, 8], loco: [0.5, 9]};
 function pensar(s){
   const [min, max] = PIENSA[s.pers] || [3, 6];
   let t = min + Math.random() * (max - min);

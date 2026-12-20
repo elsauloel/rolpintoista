@@ -309,3 +309,17 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   - El panel de al lado sigue igual, por ahora.
   - De paso: el «Va N» propio, cuando los cubiletes están de costado (esquinas y costados), se corre hacia el centro de la mesa; antes caía
     sobre la tarjeta.
+
+## 🌀 El Loco y el Borracho que ve doble (dueño, 2026-12-20)
+
+- **🍺 El Borracho ve doble**: ya no juega al azar; juega según lo que *cree* que tiene, con un error que crece con cada mano
+  (6 al principio, hasta 18 en la mano 9). Al principio juega bastante bien y sube mucho; a la noche se equivoca y se retira de más.
+  Sus gestos dicen lo que cree, no lo que tiene.
+- **🌀 El Loco** (personalidad nueva): todo al azar. A veces se retira aunque pasar le salga gratis, a veces sube fuerte, a veces va con
+  todo; hace avivadas al azar y, cuando se entera de un dado, lo grita dudando («¿O era el N?»). Entrada al azar entre 20 % y 300 %.
+- **Personajes**: borrachos: El Pity, Un gordo sudado, El enano Gavino, Un señor de traje impecable, Un poeta con la boina torcida, …;
+  locos: Coco Auto, Linyera con pato en la cabeza, Fabián Show, Un petiso vestido de Napoleón, Un tipo con banda presidencial,
+  Barbudo de túnica y sandalias, Señora con collar de perlas.
+- **Gestos propios por personaje** (`GESTOS_DE`, despedidas `ADIOS_DE`): Coco Auto maneja un auto invisible (derrapa, carga nafta,
+  marcha atrás «pi, pi, pi», le toca bocina a otro), el Linyera habla con su pato, la señora tiene un romance con sus monedas, con un
+  galán imaginario o con otro de la mesa, etc. Salen en 70 % de los gestos claros y 40 % de los indicios. Fabián Show todavía no tiene propios.

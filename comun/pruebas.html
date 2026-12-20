@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=gestos2"></script>
+<script src="tres-copas.js?v=loco3"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16746,7 +16746,7 @@ grupo('Tres copas');
   prueba('mil manos al azar: nadie queda en negativo, nadie pone más de lo que otro puede igualar y solo el tabernero se lleva algo', () => {
     const rnd = semilla(11);
     for(let p = 0; p < 150; p++){
-      const pers = Object.keys(TresCopas.PERSONAS)[p % 6];
+      const pers = Object.keys(TresCopas.PERSONAS)[p % Object.keys(TresCopas.PERSONAS).length];
       const D = mesa([10 + Math.floor(rnd() * 50), 6 + Math.floor(rnd() * 50)], [[100, pers]]);
       for(let m = 0; m < 7; m++){
         const antes = D.sillas.filter(s => !s.sale).reduce((a, s) => a + s.f, 0);
@@ -16779,12 +16779,12 @@ grupo('Tres copas');
     igual(TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77), TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77));
     igual(TresCopas.gestoLibre({id: 'a', n: 'X'}, 3), null);
   });
-  prueba('gestos de cómo le va: el Prudente dice la verdad, el Ventajero al revés, el Borracho al azar', () => {
+  prueba('gestos de cómo le va: el Prudente dice la verdad, el Ventajero al revés, el Borracho lo que cree (ve doble)', () => {
     const D = mesa([400, 400], [[400, 'prudente'], [400, 'ventajera'], [400, 'borracho']]);
     TresCopas.manoNueva(D, semilla(4), {ante: 5});
     const ix = p => D.sillas.findIndex(s => s.pers === p);
     D.sillas.forEach(s => { s.d = [10, null, null]; s.x = [0, 0, 0]; });
-    [ix('prudente'), ix('ventajera'), ix('borracho')].forEach(i => { D.sillas[i].d = [20, null, null]; });   // vienen bien
+    [ix('prudente'), ix('ventajera')].forEach(i => { D.sillas[i].d = [20, null, null]; });   // vienen bien (el Borracho, parejo: ve doble y duda)
     const mira = p => { const out = []; for(let t = 0; t < 3000; t++){ const g = TresCopas.gestoLibre(D.sillas[ix(p)], t, D, ix(p)); if(g && g.clase === 'mano') out.push(g.bien); } return out; };
     const pr = mira('prudente'), ve = mira('ventajera'), bo = mira('borracho');
     cierto(pr.length > 20 && pr.every(b => b === true));
@@ -16792,6 +16792,39 @@ grupo('Tres copas');
     cierto(bo.some(b => b) && bo.some(b => !b));
     const fuera = TresCopas.gestoLibre(D.sillas[ix('prudente')], 5);
     cierto(!fuera || fuera.clase !== 'mano');
+  });
+  prueba('el Loco juega al azar (hasta se retira gratis) y el Borracho ve doble, cada vez peor', () => {
+    igual([TresCopas.PERS_DE['Coco Auto'], TresCopas.PERS_DE['Linyera con pato en la cabeza']], ['loco', 'loco']);
+    const D = mesa([400, 400], [[400, 'loco'], [400, 'borracho']]);
+    TresCopas.manoNueva(D, semilla(5), {ante: 5});
+    const ix = p => D.sillas.findIndex(s => s.pers === p), lo = ix('loco'), bo = ix('borracho');
+    D.sillas.forEach(s => { s.d = [10, null, null]; s.x = [0, 0, 0]; });
+    D.sillas[bo].d = [20, null, null];   // el Borracho viene muy bien
+    const jugadas = (i, mano, conDif) => {
+      D.mano = mano; D.apuesta = D.sillas[i].puesto + (conDif ? 5 : 0);
+      const rnd = semilla(9), c = {igu: 0, sub: 0, ret: 0, todo: 0};
+      for(let t = 0; t < 2000; t++){ const d = TresCopas.decidir(D, i, rnd); c[d.tipo]++; if(d.tipo === 'sub' && d.m === TresCopas.efectivo(D, i) - (D.apuesta - D.sillas[i].puesto)) c.todo++; }
+      return c;
+    };
+    const L = jugadas(lo, 1, false);
+    cierto(L.ret > 150 && L.sub > 400 && L.igu > 400 && L.todo > 50, JSON.stringify(L));
+    const B1 = jugadas(bo, 1, true), B9 = jugadas(bo, 9, true);
+    igual(B1.ret, 0);
+    cierto(B1.sub > 1000, JSON.stringify(B1));
+    cierto(B9.ret > 0 && B9.sub < B1.sub, JSON.stringify(B9));
+    const pato = {id: 'pato', n: 'Linyera con pato en la cabeza', pers: 'loco'};
+    let patos = 0;
+    for(let t = 0; t < 3000; t++){ const g = TresCopas.gestoLibre(pato, t); if(g && g.txt.includes('pato')) patos++; }
+    cierto(patos > 20, 'gestos del pato: ' + patos);
+    igual(['Fabián Show', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas', 'Un poeta con la boina torcida'].map(n => TresCopas.PERS_DE[n]), ['loco', 'loco', 'loco', 'borracho']);
+    const senora = {id: 'sen', n: 'Señora con collar de perlas', pers: 'loco'};
+    const M = mesa([30], [[30, 'prudente']]); M.sillas.push(senora);
+    let conOtro = 0, sinMesa = 0;
+    for(let t = 0; t < 4000; t++){
+      const g = TresCopas.gestoLibre(senora, t, M, -1); if(g){ cierto(!g.txt.includes('{')); if(M.sillas.some(x => x !== senora && g.txt.includes(x.n))) conOtro++; }
+      const h = TresCopas.gestoLibre(senora, t); if(h){ cierto(!h.txt.includes('{otro}')); sinMesa++; }
+    }
+    cierto(conOtro > 5 && sinMesa > 100, conOtro + ' / ' + sinMesa);
   });
   prueba('el GM edita y mueve a un parroquiano sentado', () => {
     const D = mesa([40, 30], [[40, 'prudente']]);

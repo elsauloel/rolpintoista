@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=gestos1"></script>
+<script src="tres-copas.js?v=prud1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16792,6 +16792,21 @@ grupo('Tres copas');
     cierto(bo.some(b => b) && bo.some(b => !b));
     const fuera = TresCopas.gestoLibre(D.sillas[ix('prudente')], 5);
     cierto(!fuera || fuera.clase !== 'mano');
+  });
+  prueba('el Prudente (auditoría 2026-12-20): sube la mitad de la entrada, avivadas según el pillo y sin robar; gestos con {vecino}', () => {
+    const D = mesa([400, 400], [[400, 'prudente'], [400, 'prudente']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 8});
+    const i = D.sillas.findIndex(s => s.tipo === 'parro');
+    D.sillas.forEach(s => { s.d = [2, 1, null]; s.x = [0, 0, 0]; }); D.sillas[i].d = [20, 12, null]; D.turno = i;
+    const subas = new Set(); for(let k = 1; k < 200; k++){ const d = TresCopas.decidir(D, i, semilla(k)); if(d.tipo === 'sub') subas.add(d.m); }
+    igual([...subas], [4]);
+    igual([TresCopas.chanceMana({pers: 'prudente'}), TresCopas.chanceMana({pers: 'prudente', pillo: 2}), TresCopas.chanceMana({pers: 'prudente', pillo: -1})], [0.1, 0.2, 0]);
+    D.pozo = 60; let robos = 0, hechas = 0;
+    for(let k = 1; k < 600; k++){ const E = JSON.parse(JSON.stringify(D)); if(TresCopas.manaParro(E, i, semilla(k)) && E.maniobra){ hechas++; if(E.maniobra.tipo === 'robar') robos++; } }
+    cierto(hechas > 20); igual(robos, 0);
+    const e = Object.assign({}, D.sillas[i], {n: 'Un enano barbudo'}), vec = TresCopas.vecinosDe(D, e.id), vistos = new Set();
+    for(let t = 0; t < 20000; t++){ const g = TresCopas.gestoLibre(e, t, D, -1); if(g && g.txt.includes('lo está mirando')) vistos.add(g.txt.split('mirando ')[1].replace('.', '')); }
+    cierto(vistos.size > 0 && [...vistos].every(n => vec.includes(n)));
   });
   prueba('el Loco juega al azar (hasta se retira gratis) y el Borracho ve doble, cada vez peor', () => {
     igual([TresCopas.PERS_DE['Coco Auto'], TresCopas.PERS_DE['Linyera con pato en la cabeza']], ['loco', 'loco']);

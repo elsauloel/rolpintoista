@@ -4,12 +4,14 @@ Hoja de trabajo para repasar, personalidad por personalidad, cómo juega cada un
 tienen, uno por uno. Sale de `comun/tres-copas.js`. Diseño del juego: [`minijuego-tres-copas.md`](minijuego-tres-copas.md).
 
 **Forma de trabajo** (dueño, 2026-12-20): se elige una personalidad y se repasa entera (juego, avivadas, frases, gestos, despedidas) y
-después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ Decisiones» de cada una y se programa.
+después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ Decisiones» de cada una y se programa. Después del Prudente,
+lo común a todas (dueño); después, el resto en orden.
 
-**Cómo leer los gestos.** «Fulano» es el parroquiano y «Mengano», otro de la mesa. Entre paréntesis, cómo se mueve el dibujito.
+**Cómo leer los gestos.** «Fulano» es el parroquiano, «Mengano» cualquier otro de la mesa (al azar) y «Zutano» uno de los que tiene al
+lado. Entre paréntesis, cómo se mueve el dibujito.
 - **Frases en su turno**: cuando le toca, uno de cada tres turnos dice o hace algo según cómo le va («viene bien» / «viene mal»), con las
   reglas de su personalidad (algunos dicen la verdad, el Ventajero al revés, el Borracho lo que cree, el Loco y el Rico al azar). Una de
-  cada cuatro sale de las comunes (al final).
+  cada cuatro sale de las comunes (al final). Si el parroquiano tiene frases propias, salen en lugar de una de cada tres.
 - **Gestos sueltos**: sin palabras, también fuera de su turno, cada tantos segundos. Los «claros» delatan la personalidad, los «indicios»
   dan una pista y los «neutros» (al final) los haría cualquiera. Mientras juega, algunos son las frases sin palabras de su turno.
 - **Gestos propios**: algunos parroquianos tienen los suyos, que salen en lugar de 7 de cada 10 «claros» y 4 de cada 10 «indicios».
@@ -17,15 +19,15 @@ después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ De
 
 ---
 
-## 🧐 El Prudente — ⬜ sin auditar
+## 🧐 El Prudente — ✅ auditado
 
 **Lo que ve el GM (actitud):** Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.
 
-**Cómo juega:** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.
+**Cómo juega:** Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.
 
 **Entrada, cuando abre la mano:** La mitad de lo normal.
 
-**Avivadas:** en su turno, 7 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+**Avivadas:** en su turno, 10 de cada 100 veces, y 5 más por cada punto de pillo; con el pillo en negativo, ninguna (una por copa como mucho). Solo espía o vuelve a tirar (con el dado de esta copa por debajo de la mitad suele volver a tirarlo, 6 de cada 10; si no, espía a un vecino). Nunca roba del pozo.
 
 **Si se entera de un dado ajeno:** Se lo guarda y lo usa para jugar.
 
@@ -36,13 +38,22 @@ después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ De
 2. Fulano deja de golpetear la mesa.
 3. Fulano acomoda sus monedas en pilas prolijas.
 4. Fulano pide un vaso de agua y se lo toma despacio.
+5. Fulano: «Vamos despacito.»
+6. Fulano: «No hay apuro.»
+7. Fulano: «Esta la podemos pelear.»
+8. Fulano: «Pongo poquito, por las dudas.»
+9. Fulano: «Paso a paso se llega lejos.»
+10. Fulano: «De a uno come la gallina y se llena.»
 
 **Cuando viene mal:**
 1. Fulano mira la puerta.
-2. Fulano suspira y cuenta sus monedas.
-3. Fulano mira el reloj de la pared.
-4. Fulano se seca la frente con un pañuelo.
-5. Fulano: «Mejor no hacerse ilusiones.»
+2. Fulano calcula en voz baja cuánto lleva perdido.
+3. Fulano se abrocha el saco, como para irse.
+4. Fulano: «Mejor no hacerse ilusiones.»
+5. Fulano: «Hoy no es mi noche.»
+6. Fulano: «Con esto no se va a ningún lado.»
+7. Fulano: «Hay que saber retirarse a tiempo.»
+8. Fulano: «Lo que se pierde no vuelve, decía mi abuela.»
 
 ### Gestos sueltos (uno cada 80 segundos, más o menos: 40 con la frecuencia entera, hoy está a la mitad)
 
@@ -50,31 +61,84 @@ después sus parroquianos con sus nombres. Lo que se decide se anota en «✍ De
 1. 🪙 Fulano alinea sus monedas en pilas exactas. _(lento)_
 2. 📒 Fulano repasa unas cuentas en una libretita. _(lento)_
 3. 🧻 Fulano limpia el borde de su copa con la servilleta. _(lento)_
+4. 🪙 Fulano aparta una moneda «para la vuelta» y no la toca. _(lento)_
 
 **Indicios:**
 1. 👀 Fulano mira de reojo cuánto le queda. _(lento)_
 2. 💧 Fulano toma un sorbito de agua. _(lento)_
 3. 🤲 Fulano se queda quieto, con las manos juntas. _(lento)_
+4. 📜 Fulano vuelve a leer el cartel de las reglas de la pared. _(lento)_
 
 ### Despedidas
 
 1. Fulano: «Bueno, mejor me retiro mientras pueda.»
 2. Fulano junta sus monedas en pilas prolijas y se va.
 3. Fulano: «Mañana madrugo. Buenas noches.»
+4. Fulano: «Ya perdí lo que me había propuesto perder.»
 
 ### Sus parroquianos (7)
 
-- **Un enano barbudo**: sin gestos propios.
-- **Un pibe flaquito**: sin gestos propios.
-- **Un robot oxidado**: sin gestos propios.
-- **Damián Rieme**: sin gestos propios.
-- **Un oficinista pelado**: sin gestos propios.
-- **Un contador con su libreta**: sin gestos propios.
-- **Una bibliotecaria con anteojos**: sin gestos propios.
+- **Un enano barbudo**
+  - 🪙 Un enano barbudo muerde una moneda para ver si es de oro. _(lento)_
+  - 🧔 Un enano barbudo guarda una moneda adentro de la barba. _(lento)_
+  - 🧔 Un enano barbudo se peina la barba con los dedos mientras piensa. _(lento)_
+  - ✋ Un enano barbudo tapa sus monedas con la mano: lo está mirando Zutano. _(tiembla)_
+  - 💬 Frase: Un enano barbudo: «Mi oro no se toca.»
+- **Un pibe flaquito**
+  - 👀 Un pibe flaquito mira a Mengano para copiar lo que hace. _(lento)_
+  - 🤔 Un pibe flaquito pregunta bajito cuánto vale cada dado. _(lento)_
+  - 🪑 Un pibe flaquito se sienta en el borde de la silla. _(tiembla)_
+  - 😳 Lo mira Mengano y Un pibe flaquito se pone colorado. _(tiembla)_
+  - 💬 Frase: Un pibe flaquito: «¿Así se juega?»
+- **Un robot oxidado**
+  - 🛢 A Un robot oxidado le chirría el brazo y se pone aceite. _(tiembla)_
+  - 💡 A Un robot oxidado le parpadea una lucecita en el pecho. _(lento)_
+  - 🤖 Un robot oxidado se reinicia: «bip». _(tiembla)_
+  - 💨 A Un robot oxidado le sale un poco de humo de la oreja. _(tiembla)_
+  - 💬 Frase: Un robot oxidado: «Calculando…»
+  - 💬 Frase cuando viene mal: Un robot oxidado: «Error 404: suerte no encontrada.»
+- **Damián Rieme**
+  - 🤓 Damián Rieme le explica las reglas a Mengano, aunque nadie le preguntó. _(salta)_
+  - 🎲 A Damián Rieme se le caen los dados al piso y se agacha a buscarlos. _(tambalea)_
+  - 🥺 Damián Rieme hace pucheros mientras pone sus monedas. _(tiembla)_
+  - 🤭 Damián Rieme se ríe solo de un chiste que contó él. _(salta)_
+  - 🫶 Damián Rieme le pregunta a Mengano si quiere ser su amigo. _(lento)_
+  - 💬 Frase: Damián Rieme: «¿Me explicás de nuevo cómo era?»
+  - 💬 Frase cuando viene bien: Damián Rieme: «¿Adivinen quién viene?»
+  - 💬 Frase cuando viene mal: Damián Rieme: «No vale, yo no estaba listo.»
+- **Un oficinista pelado**
+  - 🗂 Un oficinista pelado ordena sus monedas como expedientes. _(lento)_
+  - 🧑‍🦲 Un oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
+  - 📋 Un oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
+  - 💬 Frase: Un oficinista pelado: «Esto lo tiene que firmar mi jefe.»
+- **Un contador con su libreta**
+  - 📒 Un contador con su libreta anota cada jugada de la mesa en su libreta. _(lento)_
+  - 🧮 Un contador con su libreta saca cuentas con los dedos. _(lento)_
+  - 🪙 Un contador con su libreta le reclama al tabernero el redondeo. _(lento)_
+  - 📒 Un contador con su libreta anota en su libreta: «No olvidarme de pagar el monotributo». _(lento)_
+  - 📒 Un contador con su libreta anota en su libreta: «Vence el formulario del martes». _(lento)_
+  - 💬 Frase cuando viene mal: Un contador con su libreta: «Esto no me cierra.»
+- **Una bibliotecaria con anteojos**
+  - 🤫 Una bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
+  - 📖 Una bibliotecaria con anteojos lee un libro entre turno y turno. _(lento)_
+  - 👓 Una bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
+  - 🔖 Una bibliotecaria con anteojos marca la página con una moneda. _(lento)_
+  - 💬 Frase: Una bibliotecaria con anteojos: «Un poco de silencio, por favor.»
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-20 y programado:
+- **Todo en proporción a la entrada** (la que pone el que abre la mano): es la medida de «poco» y «mucho» para todos los parroquianos;
+  se va definiendo personalidad por personalidad. El Prudente sube **siempre la mitad de la entrada** (fijo, para que se le pueda leer un patrón).
+- **Avivadas**: 10 de cada 100 turnos, 5 más por cada punto de pillo, y ninguna con el pillo en negativo. Solo espía o vuelve a tirar:
+  **nunca roba**. (Las chances de las demás personalidades se deciden con cada una.)
+- Se sacaron frases que se confundían con otras personalidades («cuenta sus monedas», del Timbero; «mira el reloj», del Rico; «se seca la
+  frente», que es común) y se sumaron **frases habladas** (el dueño: «creía que tenía más frases habladas»), un gesto claro, un indicio y
+  una despedida.
+- **Gestos y frases propias** para sus 7 parroquianos. Damián Rieme: «un pibe de Gualeguaychú medio nerd, medio bobalicón, medio llorón,
+  medio tontolón». El enano mira a uno de los que tiene al lado (`{vecino}`, nuevo); los demás, a cualquiera de la mesa.
+- **Cómo estima su mano** (pregunta del dueño): no ve los dados ajenos tapados; suma los suyos contra lo que está a la vista, lo que
+  espió y el promedio de lo tapado.
 
 ---
 
@@ -543,4 +607,4 @@ _(vacío)_
 - Se retira: Fulano se retira y pide otra cerveza. / Fulano tapa sus copas: «Hoy no». / Fulano se levanta a mirar desde la barra.
 - Va con todo: Fulano va con todo lo que tiene. / Fulano empuja todas sus monedas al centro.
 
-**Parroquianos sin personalidad sugerida** (0): .
+**Lo que pasa en la taberna** (entre jugadas, en la crónica): El tabernero limpia un vaso y mira de reojo. / Alguien en la barra pide otra ronda. / Afuera llueve; adentro, los dados. / Un perro duerme debajo de la mesa. / Crepita el fuego de la chimenea.

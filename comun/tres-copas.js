@@ -27,8 +27,12 @@ const TresCopas = (() => {
   // 🎭 Las personalidades de los parroquianos. `tic`: lo que dice según cómo viene ('bien' | 'mal'); `mienteTic`: dice lo contrario;
   // `ticAzar`: no tiene nada que ver con su mano.
   const PERSONAS = {
-    prudente: {nombre: 'El Prudente', icono: '🧐', actitud: 'Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (2 a 4) y solo si viene muy bien: si sube, ojo. Lo que deja ver es verdad.',
-      tic: {bien: ['{n} se acomoda en la silla, sin apuro.', '{n} deja de golpetear la mesa.', '{n} acomoda sus monedas en pilas prolijas.', '{n} pide un vaso de agua y se lo toma despacio.'], mal: ['{n} mira la puerta.', '{n} suspira y cuenta sus monedas.', '{n} mira el reloj de la pared.', '{n} se seca la frente con un pañuelo.', '{n}: «Mejor no hacerse ilusiones.»']}},
+    // (auditoría del dueño, 2026-12-20: sube siempre la mitad de la entrada; avivadas, ver `chanceMana`; nunca roba del pozo)
+    prudente: {nombre: 'El Prudente', icono: '🧐', actitud: 'Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.', desc: 'Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.',
+      tic: {bien: ['{n} se acomoda en la silla, sin apuro.', '{n} deja de golpetear la mesa.', '{n} acomoda sus monedas en pilas prolijas.', '{n} pide un vaso de agua y se lo toma despacio.',
+          '{n}: «Vamos despacito.»', '{n}: «No hay apuro.»', '{n}: «Esta la podemos pelear.»', '{n}: «Pongo poquito, por las dudas.»', '{n}: «Paso a paso se llega lejos.»', '{n}: «De a uno come la gallina y se llena.»'],
+        mal: ['{n} mira la puerta.', '{n} calcula en voz baja cuánto lleva perdido.', '{n} se abrocha el saco, como para irse.',
+          '{n}: «Mejor no hacerse ilusiones.»', '{n}: «Hoy no es mi noche.»', '{n}: «Con esto no se va a ningún lado.»', '{n}: «Hay que saber retirarse a tiempo.»', '{n}: «Lo que se pierde no vuelve, decía mi abuela.»']}},
     bocon: {nombre: 'El Bocón', icono: '🗣', actitud: 'Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.', desc: 'Habla de más y lo que dice suele ser verdad. Si viene bien, sube fuerte (3 a 6); casi nunca se retira, solo si viene muy mal y le piden más de 3.',
       tic: {bien: ['{n}: «¡Esta mano ya es mía, gurises!»', '{n} se ríe fuerte y pide otra ronda para todos.', '{n}: «¡Vayan juntando para pagarme!»', '{n} le guiña el ojo a toda la mesa.'], mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.', '{n}: «¿Quién mezcló estos dados, el tabernero?»', '{n}: «Esto no es justo, che.»', '{n} se queja en voz alta de su suerte.']}},
     ventajera: {nombre: 'El Ventajero', icono: '🃏', actitud: 'Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.', desc: 'Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.', mienteTic: true,
@@ -53,8 +57,8 @@ const TresCopas = (() => {
   // `cada`: cada cuántos segundos hace uno, más o menos.
   const GESTOS_LIBRES = {
     prudente: {cada: 40,
-      claro: [['{n} alinea sus monedas en pilas exactas.', '🪙', 'lento'], ['{n} repasa unas cuentas en una libretita.', '📒', 'lento'], ['{n} limpia el borde de su copa con la servilleta.', '🧻', 'lento']],
-      indicio: [['{n} mira de reojo cuánto le queda.', '👀', 'lento'], ['{n} toma un sorbito de agua.', '💧', 'lento'], ['{n} se queda quieto, con las manos juntas.', '🤲', 'lento']]},
+      claro: [['{n} alinea sus monedas en pilas exactas.', '🪙', 'lento'], ['{n} repasa unas cuentas en una libretita.', '📒', 'lento'], ['{n} limpia el borde de su copa con la servilleta.', '🧻', 'lento'], ['{n} aparta una moneda «para la vuelta» y no la toca.', '🪙', 'lento']],
+      indicio: [['{n} mira de reojo cuánto le queda.', '👀', 'lento'], ['{n} toma un sorbito de agua.', '💧', 'lento'], ['{n} se queda quieto, con las manos juntas.', '🤲', 'lento'], ['{n} vuelve a leer el cartel de las reglas de la pared.', '📜', 'lento']]},
     bocon: {cada: 16,
       claro: [['{n} le cuenta un chiste a toda la mesa, a los gritos.', '😆', 'salta'], ['{n} saluda a los gritos a alguien de la barra.', '👋', 'salta'], ['{n} golpea la mesa muerto de risa.', '🤣', 'salta']],
       indicio: [['{n} silba fuerte.', '😗', 'salta'], ['{n} le habla al oído al de al lado.', '🗣', 'salta'], ['{n} aplaude solo.', '👏', 'salta']]},
@@ -95,6 +99,17 @@ const TresCopas = (() => {
       ['{n} le guiña un ojo a {otro}.', '😉', 'lento'], ['{n} le manda un beso con la mano a {otro}.', '😘', 'salta'], ['{n} suspira mirando a {otro}.', '💘', 'lento']],
     // El borracho que no parece.
     'Un señor de traje impecable': [['{n} habla muy correcto y de golpe se le traba la lengua.', '👔', 'tambalea'], ['{n} se acomoda la corbata… contra la oreja.', '👔', 'tambalea'], ['{n} le da la mano a {otro} por tercera vez.', '🤝', 'tambalea'], ['{n} se sirve con mucha elegancia y se vuelca la mitad.', '🥃', 'tambalea']],
+    // Los del Prudente (auditoría del dueño, 2026-12-20).
+    'Un enano barbudo': [['{n} muerde una moneda para ver si es de oro.', '🪙', 'lento'], ['{n} guarda una moneda adentro de la barba.', '🧔', 'lento'], ['{n} se peina la barba con los dedos mientras piensa.', '🧔', 'lento'], ['{n} tapa sus monedas con la mano: lo está mirando {vecino}.', '✋', 'tiembla']],
+    'Un pibe flaquito': [['{n} mira a {otro} para copiar lo que hace.', '👀', 'lento'], ['{n} pregunta bajito cuánto vale cada dado.', '🤔', 'lento'], ['{n} se sienta en el borde de la silla.', '🪑', 'tiembla'], ['Lo mira {otro} y {n} se pone colorado.', '😳', 'tiembla']],
+    'Un robot oxidado': [['A {n} le chirría el brazo y se pone aceite.', '🛢', 'tiembla'], ['A {n} le parpadea una lucecita en el pecho.', '💡', 'lento'], ['{n} se reinicia: «bip».', '🤖', 'tiembla'], ['A {n} le sale un poco de humo de la oreja.', '💨', 'tiembla']],
+    // (dueño: «un pibe de Gualeguaychú medio nerd, medio bobalicón, medio llorón, medio tontolón»)
+    'Damián Rieme': [['{n} le explica las reglas a {otro}, aunque nadie le preguntó.', '🤓', 'salta'], ['A {n} se le caen los dados al piso y se agacha a buscarlos.', '🎲', 'tambalea'], ['{n} hace pucheros mientras pone sus monedas.', '🥺', 'tiembla'],
+      ['{n} se ríe solo de un chiste que contó él.', '🤭', 'salta'], ['{n} le pregunta a {otro} si quiere ser su amigo.', '🫶', 'lento']],
+    'Un oficinista pelado': [['{n} ordena sus monedas como expedientes.', '🗂', 'lento'], ['{n} se lustra la pelada con el pañuelo.', '🧑‍🦲', 'lento'], ['{n} le pide a {otro} que llene un formulario.', '📋', 'lento']],
+    'Un contador con su libreta': [['{n} anota cada jugada de la mesa en su libreta.', '📒', 'lento'], ['{n} saca cuentas con los dedos.', '🧮', 'lento'], ['{n} le reclama al tabernero el redondeo.', '🪙', 'lento'],
+      ['{n} anota en su libreta: «No olvidarme de pagar el monotributo».', '📒', 'lento'], ['{n} anota en su libreta: «Vence el formulario del martes».', '📒', 'lento']],
+    'Una bibliotecaria con anteojos': [['{n} le chista «shhh» a {otro}.', '🤫', 'salta'], ['{n} lee un libro entre turno y turno.', '📖', 'lento'], ['{n} mira a {otro} por encima de los anteojos.', '👓', 'lento'], ['{n} marca la página con una moneda.', '🔖', 'lento']],
     'Un poeta con la boina torcida': [['{n} le recita unos versos a su jarra.', '📜', 'tambalea'], ['{n} llora con un brindis.', '🥲', 'tambalea'], ['{n} busca en voz alta una rima para «doblón».', '✒', 'lento'], ['{n} le dedica un poema a {otro}.', '🌹', 'tambalea']],
   };
   const GESTO_SLOT_MS = 5000;
@@ -122,13 +137,32 @@ const TresCopas = (() => {
     const t = r(), clase = t < 0.3 ? 'claro' : t < 0.65 ? 'indicio' : 'neutro';
     // Los propios: 7 de cada 10 «claros» y 4 de cada 10 «indicios». Los de «{otro}» (alguien sentado a la mesa) solo con la mesa a mano.
     const otros = D && D.sillas ? D.sillas.filter(x => x.id !== s.id && !x.sale).map(x => x.n) : [];
-    const propios = (GESTOS_DE[s.n] || []).filter(g => otros.length || !g[0].includes('{otro}'));
+    const vec = D && D.sillas ? vecinosDe(D, s.id) : [];
+    const propios = (GESTOS_DE[s.n] || []).filter(g => (otros.length || !g[0].includes('{otro}')) && (vec.length || !g[0].includes('{vecino}')));
     const usaPropio = propios.length && (clase === 'claro' ? r() < 0.7 : clase === 'indicio' ? r() < 0.4 : false);
     const lista = usaPropio ? propios : clase === 'neutro' ? GESTOS_LIBRES.neutro : G[clase];
     const g = lista[Math.floor(r() * lista.length)];
     const otro = otros.length ? otros[Math.floor(r() * otros.length)] : '';
-    return {txt: g[0].replace('{n}', s.n).replace('{otro}', otro), ico: g[1], mov: g[2], clase};
+    const vecino = vec.length ? vec[Math.floor(r() * vec.length)] : '';
+    return {txt: g[0].replace('{n}', s.n).replace('{otro}', otro).replace('{vecino}', vecino), ico: g[1], mov: g[2], clase};
   }
+  // Los nombres de los que tiene al lado en la mesa (uno de cada lado; con dos sentados, el otro).
+  function vecinosDe(D, id){
+    const L = D.sillas.filter(x => !x.sale), i = L.findIndex(x => x.id === id);
+    if(i < 0 || L.length < 2) return [];
+    return [...new Set([L[(i + 1) % L.length].n, L[(i - 1 + L.length) % L.length].n])];
+  }
+  // 💬 Frases propias de algunos parroquianos (auditoría del dueño, 2026-12-20), en su turno: `bien` / `mal` según cómo le va (con las
+  // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
+  const FRASES_DE = {
+    'Un robot oxidado': {siempre: ['{n}: «Calculando…»'], mal: ['{n}: «Error 404: suerte no encontrada.»']},
+    'Damián Rieme': {siempre: ['{n}: «¿Me explicás de nuevo cómo era?»'], bien: ['{n}: «¿Adivinen quién viene?»'], mal: ['{n}: «No vale, yo no estaba listo.»']},
+    'Un contador con su libreta': {mal: ['{n}: «Esto no me cierra.»']},
+    'Una bibliotecaria con anteojos': {siempre: ['{n}: «Un poco de silencio, por favor.»']},
+    'Un oficinista pelado': {siempre: ['{n}: «Esto lo tiene que firmar mi jefe.»']},
+    'Un enano barbudo': {siempre: ['{n}: «Mi oro no se toca.»']},
+    'Un pibe flaquito': {siempre: ['{n}: «¿Así se juega?»']},
+  };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',
     'Un marinero con un loro', 'Un enano barbudo', 'Una encapuchada', 'Un viejo lobo de mar', 'Un tipo con un garfio', 'Una pelirroja tatuada',
@@ -187,7 +221,7 @@ const TresCopas = (() => {
   // 👋 La despedida de un parroquiano que el tabernero saca de la mesa (dueño, 2026-12-20): un globo con lo que dice o hace, según su
   // personalidad (o una común), antes de que su tarjeta se vaya. Viaja en `D.adios` = {n, id, txt} para que todos vean la misma.
   const ADIOS = {
-    prudente: ['{n}: «Bueno, mejor me retiro mientras pueda.»', '{n} junta sus monedas en pilas prolijas y se va.', '{n}: «Mañana madrugo. Buenas noches.»'],
+    prudente: ['{n}: «Bueno, mejor me retiro mientras pueda.»', '{n} junta sus monedas en pilas prolijas y se va.', '{n}: «Mañana madrugo. Buenas noches.»', '{n}: «Ya perdí lo que me había propuesto perder.»'],
     bocon: ['{n}: «¡Me voy, pero esto no queda así!»', '{n}: «¡Les dejo la mesa, giles!»', '{n} se despide a los gritos de toda la taberna.'],
     ventajera: ['{n} se levanta sin decir nada y se pierde entre la gente.', '{n} se toca el sombrero: «Hasta la próxima.»', '{n}: «Ya nos vamos a volver a ver.»'],
     timbero: ['{n}: «¿Ya? ¡Una más, la última!»', '{n} se va mirando la mesa por encima del hombro.', '{n}: «Vuelvo enseguida…»'],
@@ -620,7 +654,9 @@ const TresCopas = (() => {
       // 🌀 El Loco (dueño, 2026-12-20: «su comportamiento es absurdo… hay veces que se retiran, hay veces que apuestan… aleatorio»).
       case 'loco': { const t = rnd(); if(t < 0.14) tipo = 'ret'; else if(t < 0.46) sube(1 + rnd() * 14); else if(t < 0.54 && libre > 0){ tipo = 'sub'; m = libre; } break; }
       case 'rico': if(rnd() < 0.3) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
-      default: if(q < -2 && dif > 0) tipo = 'ret'; else if(q > 6) sube(2 + rnd() * 3);
+      // 🧐 El Prudente sube siempre la mitad de la entrada (auditoría del dueño, 2026-12-20: «anclamos sobre el valor inicial y trabajamos en
+      // proporciones»; fijo, «para que sea más fácil de deducir un patrón»).
+      default: if(q < -2 && dif > 0) tipo = 'ret'; else if(q > 6){ const v = Math.min(libre, Math.max(1, Math.round((Number(D.ante) || 5) / 2))); if(v > 0){ tipo = 'sub'; m = v; } }
     }
     // El Rico aburrido, si lo quisieron espiar, sube por orgullo.
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
@@ -630,7 +666,8 @@ const TresCopas = (() => {
       let bien = q >= 0;
       if(P.mienteTic) bien = !bien;
       if(P.ticAzar) bien = rnd() < 0.5;
-      tic = azar((rnd() < 1 / 4 ? TIC_COMUN : P.tic)[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
+      const F = FRASES_DE[s.n], propias = F ? [...(F.siempre || []), ...(F[bien ? 'bien' : 'mal'] || [])] : [];
+      tic = azar(propias.length && rnd() < 1 / 3 ? propias : (rnd() < 1 / 4 ? TIC_COMUN : P.tic)[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
     }
     return {tipo, m, tic};
   }
@@ -849,11 +886,16 @@ const TresCopas = (() => {
   const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
   // ¿Hace una avivada el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
   // tabernero) y devuelve {ok}, o null si no hace ninguna.
-  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.18, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.07};   // (dueño, 2026-12-20: «subiles un poco las chances»)
+  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.18, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.1};   // (dueño, 2026-12-20: «subiles un poco las chances»)
+  // 🧐 El Prudente (auditoría del dueño, 2026-12-20): 10 de cada 100, y 5 más por cada punto de pillo; con el pillo en negativo, ninguna.
+  function chanceMana(s){
+    if(s.pers === 'prudente') return (s.pillo || 0) < 0 ? 0 : 0.10 + 0.05 * (s.pillo || 0);
+    return MANA_PERS[s.pers] || 0.05;
+  }
   function manaParro(D, i, rnd){
     rnd = rnd || Math.random;
     const s = D.sillas[i], p = puedeMana(D, i);
-    if(p.error || D.maniobra || !s || s.tipo !== 'parro' || rnd() >= (MANA_PERS[s.pers] || 0.05)) return null;
+    if(p.error || D.maniobra || !s || s.tipo !== 'parro' || rnd() >= chanceMana(s)) return null;
     const k = D.copa, mr = maxRobo(D, i);
     if(s.pers === 'loco'){   // cualquiera, porque sí
       const t = rnd();
@@ -861,7 +903,7 @@ const TresCopas = (() => {
       if(t < 2 / 3 && p.espiables.length) return iniciarMana(D, i, 'espiar', {b: azar(p.espiables, rnd)});
       return iniciarMana(D, i, 'tirar');
     }
-    if(mr >= 2 && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return iniciarMana(D, i, 'robar', {cuanto: 1 + Math.floor(rnd() * mr)});
+    if(mr >= 2 && s.pers !== 'prudente' && rnd() < (s.pers === 'ventajera' || s.pers === 'timbero' ? 0.4 : 0.2)) return iniciarMana(D, i, 'robar', {cuanto: 1 + Math.floor(rnd() * mr)});
     if((s.d[k] + (s.x[k] || 0) < CARAS[k] / 2 && rnd() < 0.6) || !p.espiables.length) return iniciarMana(D, i, 'tirar');
     return iniciarMana(D, i, 'espiar', {b: azar(p.espiables, rnd)});
   }
@@ -936,6 +978,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

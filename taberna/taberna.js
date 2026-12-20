@@ -345,6 +345,9 @@ const ANCHO_MON = [0, 92, 205, 300, 300, 300, 312, 322, 328];
 // escala: en px (proporción del tamaño natural); en el pozo va en % del ancho del centro, así acompaña el tamaño de la mesa
 // (dueño, 2026-12-20: «mucho más chicas»: la montaña llena ocupa más o menos el cartel del centro).
 const imgMonedas = (k, escala, enPct) => `<img class="img-mon" src="img/monedas-${k}.webp" alt="" style="width:${enPct ? (ANCHO_MON[k] / ANCHO_MON[8] * enPct).toFixed(1) + '%' : Math.round(ANCHO_MON[k] * (escala || 1)) + 'px'}">`;
+// 🪙 El pozo crece de a poco (dueño, 2026-12-20: «el espacio que te marqué lo deben ocupar cuando el pozo está lleno»): qué parte del ancho
+// del pozo lleno ocupa cada etapa (la imagen de cada etapa tiene su propio ancho natural; esto la lleva a este tamaño).
+const TAM_POZO = [0, .25, .34, .43, .52, .62, .73, .86, 1];
 function etapaPozo(pozo){
   if(!(pozo > 0)) return 0;
   const r = pozo / Math.max(1, (D && D.ante) || 5);
@@ -707,7 +710,7 @@ function pintarSala(){
   if(!D){ pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), etapa = enMano ? etapaPozo(pozoVe) : 0;
-  const mon = etapa ? imgMonedas(etapa, 0, 68) : '';
+  const mon = etapa ? imgMonedas(etapa, 0, 68 * TAM_POZO[etapa] * ANCHO_MON[8] / ANCHO_MON[etapa]) : '';
   const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>Entrada de hasta <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
   if(D.fase === 'espera') txt = 'Mesa abierta';
@@ -984,8 +987,8 @@ function vasosHtml(s){
   const mio = s.tipo === 'pj' && s.uid === yo;
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
-  const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
-  return `<div class="copas">${slotsHtml(s, mio, revela)}</div>${sumaTxt}`;
+  // (dueño, 2026-12-20: el «Va N» / «Suma N» suelto junto a los cubiletes confundía: ahora va dentro de la tarjeta, con palabras, `sumaTarjeta`)
+  return `<div class="copas">${slotsHtml(s, mio, revela)}</div>`;
 }
 function slotsHtml(s, mio, revela){
   return [0, 1, 2].map(k => {
@@ -1043,8 +1046,15 @@ function asientoHtml(s, i){
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
-    ${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
+    ${sumaTarjeta(s, mio, vis)}${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     ${tirarEnTarjeta ? tirarEnTarjeta : puesto ? `<div class="puesto">${esc(puesto)}</div>` : ''}${pilloHtml(s)}${controlesGM(s)}${mio ? '' : `<button type="button" class="ver-mas" data-ver-mas title="Ver el detalle">i</button>${detalleHtml(s, quien, enJuego ? tv : 0, puesto, vis)}`}`;
+}
+// 🎲 Cuánto suman los dados que se ven, dentro de la tarjeta (dueño, 2026-12-20: «el "Va 4" suelto no se entiende a qué hace referencia»).
+function sumaTarjeta(s, mio, vis){
+  if(!s.juega || s.fuera || !vis.length) return '';
+  const n = vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0), todos = vis.length === 3;
+  const txt = mio ? (todos ? 'Tus dados suman' : 'Tus dados, por ahora:') : (todos ? 'Sus dados suman' : 'Dados a la vista:');
+  return `<div class="suma-tarjeta" title="${todos ? 'La suma de sus tres dados' : 'La suma de los dados que se ven (los tapados no cuentan)'}">🎲 ${txt} <b>${n}</b></div>`;
 }
 // 🔍 El detalle de cada uno, al pasar el mouse por su placa o tocar la «i» (dueño, 2026-12-20): lo que la placa no muestra.
 function detalleHtml(s, quien, tv, puesto, vis){
@@ -1084,7 +1094,7 @@ function pilloHtml(s){
   const v = s.pillo, M = TC.PILLO_MAX;
   const focos = Array.from({length: M}, (_, k) => `<i class="${k < Math.abs(v) ? 'on' : ''}"></i>`).join('');
   const late = (pilloApaga.get(s.id) || 0) > Date.now() ? ' apaga' : '';
-  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}${late}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">${v > 0 ? '🦊' : '🐑'}<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
+  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}${late}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">${v > 0 ? '🦊' : '🐈‍⬛'}<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
 }
 // 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
 // medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.
@@ -1102,7 +1112,7 @@ function pintarPillometro(){
   }
   const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
   const html = `<div class="pm-caja"><div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima avivada">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}</div>
-    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐑</div></div>${pilloAlivio && pilloAlivio.hasta > Date.now() ? `<div class="pm-aviso">${pilloAlivio.v === 0 ? '😐 Ya se olvidaron de tu avivada' : '😅 Se van olvidando de tu avivada'}</div>` : ''}`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
+    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐈‍⬛</div></div>${pilloAlivio && pilloAlivio.hasta > Date.now() ? `<div class="pm-aviso">${pilloAlivio.v === 0 ? '😐 Ya se olvidaron de tu avivada' : '😅 Se van olvidando de tu avivada'}</div>` : ''}`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
   el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima avivada`;
   el.hidden = false;

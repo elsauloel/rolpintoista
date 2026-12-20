@@ -621,3 +621,11 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .asiento .tirar-tarjeta .tt-forma.d6{border-radius:0}
 .vasos .slot{width:42px;height:49px}
 .vasos.mio .slot{width:50px;height:58px}
+/* 🎲 La suma de los dados, dentro de la tarjeta (dueño, 2026-12-20) */
+.asiento .suma-tarjeta{margin-top:4px;font:600 15px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory,#f3e6c8)}
+.asiento .suma-tarjeta b{font:700 19px/1 Grenze,serif;color:#ffe08a}
+/* 🪙 El pozo crece de a poco (dueño, 2026-12-20): la pila se apoya debajo del cartel y crece hacia arriba, así la chica asoma */
+.monedas{top:auto;bottom:0}
+.monedas .img-mon{top:auto;bottom:-30px;transform:translateX(-50%)}
+.asiento:has(> .pillo-gm){padding-bottom:18px}
+.ef-txt.ef-pillo{bottom:-46px;z-index:6}

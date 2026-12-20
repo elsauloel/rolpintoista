@@ -351,3 +351,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Dados pintados** (`taberna/img/dado-d20|d12|d6.webp`, recortados de la imagen del dueño): los dados de la mesa y el botón grande de tirar sobre la tarjeta usan esas imágenes, con el número encima.
 - **Cubiletes un poco más chicos** (42×49; los propios 50×58).
 - **La barra de apuestas no tapa los cubiletes propios**: `colocarBarras` prueba varios lugares y se queda con el primero libre; si ninguno lo está (pantallas chicas), con el que menos tapa.
+- **🐈‍⬛ en vez de la 🐑** (dueño, 2026-12-20: algo de mala suerte): en el medidor de la izquierda y en la marca de los parroquianos.
+- **El pozo crece de a poco**: `TAM_POZO` lleva cada etapa a una parte del ancho del pozo lleno (de 0,34 a 1); la pila se apoya debajo del
+  cartel y crece hacia arriba, así la chica asoma. Lleno ocupa el lugar que marcó el dueño.
+- **La suma de los dados, dentro de la tarjeta** (dueño: «el "Va 4" suelto no se entiende»): `sumaTarjeta` → «🎲 Tus dados suman 22» /
+  «Tus dados, por ahora: 9», y de los demás «Sus dados suman 22» / «Dados a la vista: 4». Se sacó el «Va N / Suma N» de al lado de los cubiletes.

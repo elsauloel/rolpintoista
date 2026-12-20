@@ -755,7 +755,7 @@ function detalleHtml(s, quien, tv, puesto, vis){
     puesto ? fila('Ahora', esc(puesto)) : '',
     dados.length && !s.fuera ? fila('🎲 A la vista', `${esc(dados.join(' · '))}${dados.length > 1 ? ` (${vis.length === 3 ? 'suma' : 'va'} ${suma})` : ''}`) : '',
     soyGM ? fila('💰 Le quedan', `${s.f} DDE`) : '',
-    soyGM && v ? fila('🦊 Pillómetro', `${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}`) : '',
+    pilloVisible(s) ? fila('🦊 Pillómetro', `${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}`) : '',
   ].join('');
   return `<div class="detalle"><h3>${esc(s.n)}</h3><div class="det-quien">${s.tipo === 'pj' ? `Lo juega <b>${esc(quien)}</b>` : esc(quien)}</div>${filas || '<div class="fila"><span>Todavía no jugó nada en esta mano</span></div>'}</div>`;
 }
@@ -773,10 +773,14 @@ function controlesGM(s){
     ${quitar ? `<button type="button" class="ctl ctl-quitar" data-gm-levantar="${esc(s.id)}" title="${s.tipo === 'parro' ? 'Mandarlo a la barra' : 'Levantarlo de la mesa'}">✕</button>` : ''}
     ${mover ? `<div class="ctl-mover"><button type="button" class="ctl" data-gm-mover="${esc(s.id)}" data-paso="-1" title="Cambiarlo de lugar con el de al lado">◀</button><button type="button" class="ctl" data-gm-mover="${esc(s.id)}" data-paso="1" title="Cambiarlo de lugar con el de al lado">▶</button></div>` : ''}`;
 }
-function pilloHtml(s){   // en la tarjeta, solo para el GM (cada jugador tiene el suyo al costado de la pantalla)
-  const v = s.pillo || 0;
-  if(!v || !soyGM) return '';
-  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}" title="Pillómetro: ${esc(TC.tituloPillo(v))}">🦊 ${v > 0 ? '+' : ''}${v}</div>`;
+// 🦊 Un pillómetro chico en la placa (dueño, 2026-12-20: «que se mostrara su pillómetro, una versión reducida junto a su tarjeta»): el GM lo ve
+// siempre; los jugadores, solo cuando es negativo (que lo pescaron es público; lo que le salió bien, no). El propio está al costado de la pantalla.
+const pilloVisible = s => { const v = s.pillo || 0; return !!v && !(s.tipo === 'pj' && s.uid === yo) && (soyGM || v < 0); };
+function pilloHtml(s){
+  if(!pilloVisible(s)) return '';
+  const v = s.pillo, M = TC.PILLO_MAX;
+  const focos = Array.from({length: M}, (_, k) => `<i class="${k < Math.abs(v) ? 'on' : ''}"></i>`).join('');
+  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">🦊<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
 }
 // 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
 // medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.

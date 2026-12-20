@@ -520,6 +520,8 @@ function pintarSala(){
     sala.dataset.ctl = '1';
     sala.addEventListener('click', ev => {
       if(ev.target.closest('[data-pers-ayuda]')){ ev.stopPropagation(); abrirReglas(true); return; }
+      const td = ev.target.closest('.tirar-tarjeta[data-tirar-dado]');
+      if(td){ ev.stopPropagation(); tirarDados([td.dataset.tirarDado]); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
       if(!b || !soyGM) return;
       ev.stopPropagation();
@@ -618,6 +620,9 @@ function asientoHtml(s, i){
   }
   else if(D.fase === 'apertura' && s.id === D.abre) puesto = '👑 Abre la mano';
   if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
+  // 🎲 El botón de tirar, sobre la propia tarjeta (dueño, 2026-12-20: «quiero que aparezca un botón sobre la misma tarjeta del personaje»).
+  const tirarEnTarjeta = mio && D.fase === 'apuesta' && !anim && faltaTirar(s.id)
+    ? `<button type="button" class="tirar-tarjeta" data-tirar-dado="${esc(s.id)}">🎲 ${TC.faltaExtra(D, s.id) ? 'Tirar otro' : 'Tirar'} ${TC.DADO[D.copa]}</button>` : '';
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const sumaTxt = s.juega && vis.length && !s.fuera ? `<div class="suma">${vis.length === 3 ? 'Suma ' : 'Va '}${vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0)}</div>` : '';
@@ -629,7 +634,7 @@ function asientoHtml(s, i){
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
   return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
     ${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
-    <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
+    <div class="copas">${slots}</div>${tirarEnTarjeta ? tirarEnTarjeta : `<div class="puesto">${esc(puesto)}</div>`}${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
 // (dueño, 2026-12-20: «si se pudieran igualar los criterios»): la tarjeta del GM tiene la misma altura que la del jugador. Lo que ve de más
 // va en el mismo renglón (los DDE, al lado de la personalidad) o en una esquina (el pillómetro), así la mesa no la achica más.

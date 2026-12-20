@@ -133,6 +133,8 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
   soyGM = !!fbMiembro.gm; yo = fbUsuario.uid;
   $('#sub').textContent = `${fbPartida.nombre || 'La partida'} · Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.`;
   // Las personalidades, a la vista de todos (dueño, 2026-12-20): la actitud general, sin los detalles de cuándo se retira o cuánto sube.
+  // El tabernero ve además cómo juega cada una en detalle (dueño, 2026-12-20: «donde el GM pueda repasar más en detalle cada una»).
+  if(soyGM){ $('#reglas-pers-gm').hidden = false; $('#reglas-pers-gm ul').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.desc)}</li>`).join(''); }
   $('#reglas-pers').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.actitud)}</li>`).join('');
   $('#btn-reglas').onclick = () => abrirReglas(false);
   $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
@@ -176,7 +178,10 @@ function llegoMesa(doc){
   { const u = D.sorteo && D.sorteo.pptUlt, clave = u ? D.mano + '|' + u.n : '';   // ✊ una ronda de piedra, papel o tijera recién resuelta
     if(u && clave !== pptVisto){ if(antes) revelarPPT(u); pptVisto = clave; } }
   if(antes) animarJugadas(antes, D);
-  if(D.manaEv && D.manaEv.n > manaVista){ if(antes) mostrarMana(D.manaEv); manaVista = D.manaEv.n; }
+  if(D.manaEv && D.manaEv.n > manaVista){
+    if(antes){ mostrarMana(D.manaEv); if(D.manaEv.ok === false && D.manaEv.a) marcarAsiento(D.manaEv.a, 'retira', '🚨 ¡Lo pescaron!', 2600); }
+    manaVista = D.manaEv.n;
+  }
   if(antes && Array.isArray(D.tics)) D.tics.forEach(t => { if(t && t.n > ((antes.ticN) || 0)){ globo(t.id, t.txt); gesto(t.id, t.txt); } });
   if(!visto){ visto = {mano: D.mano, n: (D.tiro || {}).n || 0, copa: D.copa}; logMostrado = D.log || []; if(D.fase === 'fin') celebrada = celebrando = D.mano; pintar(); return; }
   const n = (D.tiro || {}).n || 0;
@@ -203,13 +208,17 @@ function gesto(id, txt){
 }
 
 // En el globo, lo que dice va sin su nombre (dueño, 2026-12-20: «ya se entiende que es ella»): «Fulano: «¡…!»» → «¡…!». En la crónica sigue con nombre.
+// Dos clases de globo (dueño, 2026-12-20): 💬 lo que dice (globo de diálogo, con colita) y ✋ lo que hace (acotación en cursiva, sin colita).
+// → {txt, tipo: 'dice' | 'hace'}. En los dos va sin el nombre: ya se ve en la tarjeta.
 function textoGlobo(id, txt){
   const n = nombreSilla(id), t = String(txt || '');
   if(n && t.startsWith(n + ':')){
     const r = t.slice(n.length + 1).trim(), m = r.match(/^«(.*)»\.?$/);
-    return m ? m[1] : r;
+    return {txt: m ? m[1] : r, tipo: 'dice'};
   }
-  return t;
+  if(/«.*»/.test(t)) return {txt: t, tipo: 'dice'};
+  if(n && t.startsWith(n + ' ')) return {txt: t.slice(n.length + 1), tipo: 'hace'};
+  return {txt: t, tipo: 'hace'};
 }
 // El «?» de arriba abre todas las reglas; el de la tarjeta de un parroquiano, solo «🎭 Los parroquianos» (dueño, 2026-12-20: «que esté bien a mano»).
 function abrirReglas(soloPers){
@@ -217,9 +226,9 @@ function abrirReglas(soloPers){
   $('#velo-reglas').hidden = false;
   $('.caja-reglas').scrollTop = 0;
 }
-function globo(id, txt){
-  txt = textoGlobo(id, txt);
-  globos.set(id, {txt, t0: Date.now(), hasta: Date.now() + 5000});
+function globo(id, txt0){
+  const {txt, tipo} = textoGlobo(id, txt0);
+  globos.set(id, {txt, tipo, t0: Date.now(), hasta: Date.now() + 5000});
   setTimeout(() => { const g = globos.get(id); if(g && g.hasta <= Date.now()) { globos.delete(id); pintarSala(); } }, 5100);
 }
 
@@ -233,8 +242,14 @@ function animarJugadas(A, B){
     if(!a) return;
     const dl = (b.total || 0) - (a.total || 0);
     if(dl > 0){ vuelanMonedas(b.id, dl); llega += dl; }
-    else if(b.fuera && !a.fuera) marcarAsiento(b.id, 'retira', '🙅 Se retira', 1600);
-    else if(b.id === quien && !b.fuera) marcarAsiento(b.id, 'toc', '✊ toc toc · pasa', 1300);
+    // 🪙 Lo que juega, en una etiqueta dorada sobre la tarjeta (dueño, 2026-12-20), para todos.
+    if(b.fuera && !a.fuera) marcarAsiento(b.id, 'retira', '✖ Se retira', 2200);
+    else if(b.id === quien && !b.fuera){
+      const debia = Math.max(0, (A.apuesta || 0) - (a.puesto || 0));
+      if(dl > debia && dl > 0) marcarAsiento(b.id, 'juega', `⬆ Sube ${dl - debia}`, 2200);
+      else if(dl > 0) marcarAsiento(b.id, 'juega', `= Iguala ${dl}`, 2200);
+      else marcarAsiento(b.id, 'toc', '✊ toc toc · pasa', 1600);
+    }
   });
   if(llega > 0){
     const ahora = Date.now(), desde = rodillo && ahora < rodillo.t0 + rodillo.dur ? rodillo.hasta : pozoVisto(A);
@@ -595,7 +610,7 @@ function asientoHtml(s, i){
   else if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
   else if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
-  else if(D.fase === 'sorteo' && D.sorteo && s.tipo === 'pj'){
+  else if(D.fase === 'sorteo' && D.sorteo){   // (también los parroquianos tiran para abrir, desde el 2026-12-20)
     const S = D.sorteo, P = S.ppt;
     if(P && P.quienes.includes(s.id)) puesto = P.elige[s.id] ? '✊✋✌ ya eligió' : '✊✋✌ eligiendo…';
     else if(S.quienes.includes(s.id)) puesto = S.tiros[s.id] != null ? `🎲 sacó ${S.tiros[s.id]}` : '🎲 tiene que tirar';
@@ -612,7 +627,7 @@ function asientoHtml(s, i){
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
   const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
+  return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
     ${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
     <div class="copas">${slots}</div><div class="puesto">${esc(puesto)}</div>${sumaTxt}${pilloHtml(s)}${controlesGM(s)}`;
 }
@@ -718,7 +733,8 @@ function pintarPanel0(){
     const piden = (D.pideMano || []).filter(u => D.sillas.some(x => x.uid === u && x.tipo === 'pj'));
     const quienPide = u => D.sillas.filter(x => x.uid === u && x.tipo === 'pj').map(x => x.n).join(' y ');
     if(soyGM){
-      h += `<div class="botones"><button class="prin" id="btn-mano" ${pe.error ? 'disabled' : ''}>🎲 ${D.mano ? 'Otra mano' : 'Arrancar la partida'}</button></div>
+      // «Ubicación al azar» junto a «Otra mano» (dueño, 2026-12-20: «que esté dentro de este recuadro»).
+      h += `<div class="botones"><button class="prin" id="btn-mano" ${pe.error ? 'disabled' : ''}>🎲 ${D.mano ? 'Otra mano' : 'Arrancar la partida'}</button>${D.sillas.length > 1 ? '<button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button>' : ''}</div>
         ${piden.length ? `<p class="pide-mano">🙋 ${esc(piden.map(quienPide).join(', '))} ${piden.length > 1 ? 'piden' : 'pide'} ${D.mano ? 'otra mano' : 'arrancar'}.</p>` : ''}
         <p class="chico">${pe.error ? esc(pe.error) : (D.mano ? 'Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.' : 'Se tira el d20 para ver quién abre la primera mano.')}</p>`;
     } else {
@@ -994,6 +1010,7 @@ function conectarPanel(){
   on('#btn-mana-retiro', () => retirarDado());
   on('#btn-mano', otraMano);
   on('#btn-pido', pedirMano);
+  on('#btn-mezclar', () => conMesa(M => TC.mezclarSillas(M)).then(avisar));
   document.querySelectorAll('[data-sorteo]').forEach(b => { b.onclick = () => tirarParaAbrir(b.dataset.sorteo, b); });
   document.querySelectorAll('[data-abrir-ppt]').forEach(b => { b.onclick = () => { pptOculto = ''; pintarPPT(); }; });
   on('#btn-abrir-mano', () => abrirLaMano(num(($('#in-entrada') || {}).value)));
@@ -1166,7 +1183,7 @@ function pintarGM0(){
     if(editandoSilla !== s.id || s.tipo !== 'parro') return fila;
     const bloq = D.fase === 'apuesta' && s.juega;
     return fila + `<li class="editar-parro"><input type="text" id="ed-n" maxlength="30" value="${esc(s.n)}" list="nombres-parro" style="width:200px">
-      <select id="ed-pers">${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === s.pers ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select>
+      <select id="ed-pers">${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === s.pers ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select><button type="button" class="pers-ayuda grande" data-pers-ayuda title="Todas las personalidades, en detalle">?</button>
       <label style="margin:0"><input type="number" id="ed-f" min="0" value="${s.f}" ${bloq ? 'disabled title="Está jugando esta mano: las monedas se cambian al terminarla"' : ''}> monedas</label>
       <button class="mini prin" id="ed-guardar">Guardar</button><button class="mini" id="ed-cancelar">Cancelar</button></li>`;
   }).join('');
@@ -1181,7 +1198,8 @@ function pintarGM0(){
       </div>
     <div class="fila"><label style="margin:0">Personalidad <select id="sel-pers" title="Cómo juega. Cada nombre trae la suya: se elige sola al cambiar el nombre, y la podés cambiar">
       <option value=""${persElegida ? '' : ' selected'}>🎲 Cualquiera (la del nombre)</option>
-      ${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === persElegida ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select></label></div>
+      ${Object.entries(TC.PERSONAS).map(([k, P]) => `<option value="${k}"${k === persElegida ? ' selected' : ''}>${P.icono} ${esc(P.nombre)}</option>`).join('')}</select></label>
+      <button type="button" class="pers-ayuda grande" data-pers-ayuda title="Todas las personalidades, en detalle">?</button></div>
     <p class="chico" id="pers-desc">${persElegida ? esc(TC.PERSONAS[persElegida].desc) : 'Con «Cualquiera», «Al azar» elige entre todos los nombres.'}</p>
     <div class="fila"><label style="margin:0">con <input type="number" id="in-parro" min="1" value="${montoParro(persElegida)}" title="Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés"> DDE</label>
       <button id="btn-parro" ${D.sillas.length >= TC.MAX_SILLAS ? 'disabled' : ''}>🪑 Sentarlo</button></div>
@@ -1197,7 +1215,7 @@ function pintarGM0(){
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
-    ${D.fase !== 'apuesta' && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🎲 Ubicación al azar</button></div>' : ''}
+    ${(D.fase === 'sorteo' || D.fase === 'apertura') && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button></div>' : ''}
     ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
     <div class="botones">
@@ -1255,6 +1273,7 @@ function pintarGM0(){
     okp.onclick = () => confirmarParro(tipoSel.value, num(mIn.value));
   }
   if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
+  p.querySelectorAll('[data-pers-ayuda]').forEach(b => { b.onclick = ev => { ev.preventDefault(); abrirReglas(true); }; });
   if($('#gm-sorteo-parros')) $('#gm-sorteo-parros').onclick = () => tirarSorteoParros(parrosSinTirar());
   if($('#gm-abrir-parro')) $('#gm-abrir-parro').onclick = () => abrirParro(num(($('#gm-ante-parro') || {}).value));
   if($('#gm-tirar-parros')) $('#gm-tirar-parros').onclick = () => tirarDados(TC.porTirar(D).filter(id => (D.sillas.find(s => s.id === id) || {}).tipo === 'parro'));

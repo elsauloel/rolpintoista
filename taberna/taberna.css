@@ -278,3 +278,12 @@ label{display:block;margin-top:8px}
 .caja-reglas.solo-pers .reglas-sub{margin-top:0}
 .pers-ayuda{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin:0 0 0 5px;padding:0;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass);font:700 11px/1 sans-serif;cursor:pointer;vertical-align:1px}
 .pers-ayuda:hover{background:var(--brass);color:#1d130b}
+/* ✋ Lo que hace: una acotación, sin colita (dueño, 2026-12-20). 💬 lo que dice sigue siendo el globo claro con colita. */
+.globo.hace{background:#2a1c11;color:#ecdcbc;border:1px dashed #a8834a;border-radius:10px;font-size:14px}
+.globo.hace::before,.globo.hace::after{display:none}
+.globo.dice{font-style:normal;font-weight:600}
+/* 🪙 Lo que juega */
+.ef-txt.ef-juega{background:linear-gradient(#f3d27a,#c99a3c);color:#2a1a0e;border:1px solid #8a6424;animation-duration:2.2s}
+.ef-txt.ef-retira{animation-duration:2.2s}
+.pers-ayuda.grande{width:24px;height:24px;font-size:14px;margin-left:8px;vertical-align:middle}
+.pers-gm{margin-top:10px;padding-top:6px;border-top:1px dashed #7d5a2a}

@@ -498,7 +498,7 @@ const TresCopas = (() => {
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
     if(tipo === 'ret' && dif === 0) tipo = 'igu';   // nadie se retira si puede pasar gratis
     let tic = '';
-    if(rnd() < 0.5){
+    if(rnd() < 2 / 3){   // dos de cada tres turnos dice o hace algo (dueño, 2026-12-20; antes, uno de cada dos)
       let bien = q >= 0;
       if(P.mienteTic) bien = !bien;
       if(P.ticAzar) bien = rnd() < 0.5;

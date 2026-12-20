@@ -356,3 +356,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   cartel y crece hacia arriba, así la chica asoma. Lleno ocupa el lugar que marcó el dueño.
 - **La suma de los dados, dentro de la tarjeta** (dueño: «el "Va 4" suelto no se entiende»): `sumaTarjeta` → «🎲 Tus dados suman 22» /
   «Tus dados, por ahora: 9», y de los demás «Sus dados suman 22» / «Dados a la vista: 4». Se sacó el «Va N / Suma N» de al lado de los cubiletes.
+- **Tarjetas más afuera, cubiletes junto al borde, con tapete** (dueño, 2026-12-20: «se vuelve confuso qué cubiletes pertenecen a quién»):
+  las placas van sobre el borde de afuera y el piso (`RX0 = 43`, `RY = 40.5`); los cubiletes, pegados al borde del paño (`VX0 = 27.5`,
+  `VY = 23.5`; los propios un 7 % más adentro, porque son más grandes). Cada grupo va sobre un **tapete** (`.tapete`, un óvalo de paño
+  más oscuro con una costura dorada) dibujado por el programa, a lo largo del borde de la mesa (`alinearVasos` lo estira y lo gira).

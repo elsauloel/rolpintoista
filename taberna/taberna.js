@@ -519,8 +519,11 @@ async function rodar(valores, caras, espera){
 // 🎲 La mezcla de lugares (dueño, 2026-12-19: «las tarjetas mezclándose, cambiándose de lugar, girando en rodillo»): cada tarjeta sale de
 // su lugar viejo, da casi dos vueltas alrededor de la mesa girando sobre sí misma y frena en el nuevo, cada una a su ritmo.
 const angDe = new Map();
-let RX = 38.5, RY = 36;   // el óvalo donde se sientan, sobre el borde de madera (en % del ancho y del alto de la sala)
-let VX = 22, VY = 19.5;   // y el de sus cubiletes, sobre el paño (dueño, 2026-12-20)
+// (dueño, 2026-12-20: «las tarjetas más hacia afuera del borde de la mesa, y los cubiletes más cerca del borde»): las placas sobre el borde
+// de afuera y el piso; los cubiletes, pegados al borde del paño, cada grupo sobre su tapete.
+const RX0 = 43, VX0 = 27.5;
+let RX = RX0, RY = 40.5;   // el óvalo donde se sientan (en % del ancho y del alto de la sala)
+let VX = VX0, VY = 23.5;   // y el de sus cubiletes, sobre el paño
 // 🖼 La mesa ancha (dueño, 2026-12-20: `img/mesa-ancha.jpg`, 21:9, con piso, banquitos y jarras a los costados). La sala toma todo el alto
 // que queda debajo del encabezado y, a lo ancho, entre 16:9 y 21:9 según la pantalla: la imagen cubre la sala y lo que sobra de los
 // costados (el piso) se recorta. Como la mesa siempre mide lo mismo respecto del alto, el óvalo de las placas y el de los cubiletes se
@@ -532,7 +535,7 @@ function medirSala(){
   const alto = Math.max(380, Math.min(window.innerHeight - arriba - 18, anchoDisp * 9 / 16));
   const ancho = Math.min(anchoDisp, alto * 21 / 9);
   sala.style.width = Math.round(ancho) + 'px'; sala.style.height = Math.round(alto) + 'px';
-  const f = (16 / 9) / (ancho / alto), rx = +(38.5 * f).toFixed(2), vx = +(22 * f).toFixed(2);
+  const f = (16 / 9) / (ancho / alto), rx = +(RX0 * f).toFixed(2), vx = +(VX0 * f).toFixed(2);
   if(rx === RX && vx === VX) return false;
   RX = rx; VX = vx; return true;
 }
@@ -763,7 +766,8 @@ function pintarSala(){
     // Sobre un óvalo más cuadrado que el de las placas: en las esquinas los cubiletes se acercan al rincón de la mesa y no se tocan con los
     // del vecino (con 6 sillas).
     const sq = t => Math.sign(t) * Math.pow(Math.abs(t), 0.6);
-    v.style.left = (50 + VX * sq(Math.cos(ang))) + '%'; v.style.top = (50 + vy * sq(Math.sin(ang))) + '%';
+    const km = el.classList.contains('mio') ? 0.93 : 1;   // los propios son más grandes: un poco más adentro, para no rozar la tarjeta
+    v.style.left = (50 + VX * km * sq(Math.cos(ang))) + '%'; v.style.top = (50 + vy * km * sq(Math.sin(ang))) + '%';
     v.innerHTML = vasosHtml(s);
     sala.appendChild(v);
     alinearVasos(v, ang);
@@ -775,6 +779,11 @@ function pintarSala(){
 function alinearVasos(v, ang){
   const sala = v.parentElement, slots = v.querySelectorAll('.copas > .slot');
   if(!sala || slots.length !== 3) return;
+  // 🟩 El tapete de cada uno (dueño, 2026-12-20: «quizás ponerles una base o tapete»): un óvalo de paño debajo de sus tres cubiletes, a lo
+  // largo del borde de la mesa.
+  const tap = v.querySelector('.tapete');
+  const ponerTapete = (largo, ancho, rot) => { if(!tap) return; tap.style.width = Math.round(largo) + 'px'; tap.style.height = Math.round(ancho) + 'px'; tap.style.transform = `translate(-50%,-50%) rotate(${rot.toFixed(1)}deg)`; };
+  { const w0 = slots[0].offsetWidth, h0 = slots[0].offsetHeight, g = slots[1].offsetLeft - slots[0].offsetLeft - w0; ponerTapete(3 * w0 + 2 * g + 34, h0 + 22, 0); }
   let ux = -VX * sala.clientWidth * Math.sin(ang), uy = VY * sala.clientHeight * Math.cos(ang);
   const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
   if(ux < 0 || (ux === 0 && uy < 0)){ ux = -ux; uy = -uy; }
@@ -783,6 +792,7 @@ function alinearVasos(v, ang){
   const d = Math.hypot(w * ux, h * uy) + 8;
   slots.forEach((sl, k) => { const o = k - 1; sl.style.translate = `${Math.round(o * (d * ux - paso))}px ${Math.round(o * d * uy)}px`; });
   v.classList.add('de-costado');
+  ponerTapete(2 * d + Math.max(w, h) + 26, Math.max(w, h) + 18, Math.atan2(uy, ux) * 180 / Math.PI);
   // El «Va N» propio, que en fila va a la derecha: de costado se corre hacia el centro de la mesa, al lado del cubilete del medio (si no,
   // en las esquinas caía sobre la tarjeta).
   const suma = v.querySelector('.suma');
@@ -988,7 +998,7 @@ function vasosHtml(s){
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   // (dueño, 2026-12-20: el «Va N» / «Suma N» suelto junto a los cubiletes confundía: ahora va dentro de la tarjeta, con palabras, `sumaTarjeta`)
-  return `<div class="copas">${slotsHtml(s, mio, revela)}</div>`;
+  return `<div class="tapete"></div><div class="copas">${slotsHtml(s, mio, revela)}</div>`;
 }
 function slotsHtml(s, mio, revela){
   return [0, 1, 2].map(k => {

@@ -629,3 +629,10 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .monedas .img-mon{top:auto;bottom:-30px;transform:translateX(-50%)}
 .asiento:has(> .pillo-gm){padding-bottom:18px}
 .ef-txt.ef-pillo{bottom:-46px;z-index:6}
+/* 🟩 El tapete de cada uno, debajo de sus cubiletes (dueño, 2026-12-20) */
+.vasos .tapete{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 45%,rgba(18,60,34,.55),rgba(8,34,18,.5) 70%,rgba(8,30,16,.25));
+  box-shadow:inset 0 0 0 2px rgba(214,174,96,.35),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 14px rgba(0,0,0,.45);
+  outline:1px dashed rgba(230,196,120,.28);outline-offset:-7px}
+.vasos.mio .tapete{box-shadow:inset 0 0 0 2px rgba(240,200,110,.6),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 16px rgba(0,0,0,.45),0 0 12px rgba(240,200,110,.25)}
+.vasos .copas{position:relative}

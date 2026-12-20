@@ -324,3 +324,9 @@ label{display:block;margin-top:8px}
   100%{transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) rotate(6deg) scale(.85);opacity:0}}
 @keyframes se-va-quieto{to{opacity:0}}
 .asiento .puso-borde{z-index:5}
+/* 📣 Qué está pasando, arriba de la mesa (dueño, 2026-12-20) */
+#estado-mesa{position:absolute;left:50%;top:-58px;transform:translateX(-50%);max-width:92%;width:max-content;z-index:8;padding:8px 20px;border-radius:999px;
+  background:rgba(20,12,6,.82);border:1px solid var(--brass);color:var(--ivory);font:600 18px/1.25 "Alegreya Sans",sans-serif;text-align:center;box-shadow:0 6px 18px var(--shadow)}
+#estado-mesa.nuevo{animation:estado-nuevo .6s ease}
+@keyframes estado-nuevo{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}100%{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#estado-mesa.nuevo{animation:none}}

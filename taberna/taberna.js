@@ -524,6 +524,60 @@ function pintarQuienSoy(){
   el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(s => `<a class="pj" href="${esc(fichaUrl(s))}" target="_blank" rel="noopener" title="Abrir la ficha de ${esc(s.n)}">⭐ ${esc(s.n)}</a>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
 }
 function pintar(){ pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); }
+// 📣 Qué está pasando, arriba de la mesa (dueño, 2026-12-20: «el juego no avanzaba pero no se entendía por qué… en los momentos de espera
+// usemos ese espacio para contar lo que está sucediendo»). Una línea, para esta pantalla: a quién se espera y qué falta. Una avivada en curso
+// no se cuenta a los demás (es secreta): para ellos, ese jugador «está pensando».
+function estadoMesaTxt(){
+  if(!D) return '';
+  const lista = ids => { const n = ids.map(nombreSilla); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0] || ''; };
+  const parros = s => s.tipo === 'parro';
+  if(D.fase === 'espera'){
+    const piden = (D.pideMano || []).map(u => (D.sillas.find(x => x.uid === u && x.tipo === 'pj') || {}).id).filter(Boolean);
+    return soyGM ? `🍺 Mesa abierta: cuando quieras, repartí la mano${piden.length ? ` (🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'})` : ''}`
+      : `⏳ Esperando que el tabernero reparta la mano${piden.length ? ` · 🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'}` : ''}`;
+  }
+  if(D.fase === 'sorteo' && D.sorteo){
+    const S = D.sorteo;
+    if(S.ppt){ const faltan = S.ppt.quienes.filter(id => !(S.ppt.elige || {})[id]); return `✊ Empate para abrir: ${lista(S.ppt.quienes)} juegan piedra, papel o tijera${faltan.length ? ` · falta que elija ${lista(faltan)}` : ''}`; }
+    const faltan = S.quienes.filter(id => S.tiros[id] == null);
+    const mias = faltan.filter(esMia);
+    if(mias.length) return '🎲 ¿Quién abre la mano? Tirá tu d20';
+    return faltan.length ? `⏳ ¿Quién abre la mano? Falta que ${faltan.length > 1 ? 'tiren' : 'tire'} el d20: ${lista(faltan)}` : '';
+  }
+  if(D.fase === 'apertura') return esMia(D.abre) ? '👑 Abrís vos la mano: elegí la entrada en el panel' : `👑 ${nombreSilla(D.abre)} elige la entrada para abrir la mano`;
+  if(D.fase === 'apuesta'){
+    if(anim) return '🎲 Levantando las copas…';
+    const dado = TC.DADO[D.copa], faltan = TC.porTirar(D);
+    if(faltan.length){
+      const mias = faltan.filter(esMia), otros = faltan.filter(id => !esMia(id));
+      if(mias.length) return `🎲 Tirá tu ${dado}: tocá el dado de tu tarjeta${otros.length ? ` · también falta ${lista(otros)}` : ''}`;
+      const pjs = otros.filter(id => !parros(D.sillas.find(x => x.id === id)));
+      return `⏳ Esperando que ${otros.length > 1 ? 'tiren' : 'tire'} su ${dado}: ${lista(otros)}${soyGM && otros.length > pjs.length ? ' · los parroquianos los tirás vos' : ''}`;
+    }
+    const s = D.sillas[D.turno];
+    if(!s) return '';
+    const m = D.maniobra;
+    if(m && m.a === s.id && (esMia(s.id) || soyGM)) return esMia(s.id) ? '🫣 Tu avivada: tirá tu d20 contra el del tabernero' : `🫣 ${s.n} hace una avivada: tirá el d20 del tabernero`;
+    if(esMia(s.id)) return `👉 Te toca: pasá, igualá, subí o retirate${D.apuesta ? ` (para seguir, ${Math.max(0, D.apuesta - (s.puesto || 0))})` : ''}`;
+    return `⏳ Le toca a ${s.n}: ${parros(s) ? 'está pensando…' : 'está decidiendo…'}`;
+  }
+  if(D.fase === 'fin'){
+    if(anim) return '🎲 Levantando las copas…';
+    if(!D.liquidada) return soyGM ? '🏆 Mano terminada: pagá la mano en el panel' : '🏆 Mano terminada: esperando que el tabernero pague';
+    const piden = (D.pideMano || []).map(u => (D.sillas.find(x => x.uid === u && x.tipo === 'pj') || {}).id).filter(Boolean);
+    return soyGM ? `🍺 Cuando quieras, repartí otra mano${piden.length ? ` (🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'})` : ''}`
+      : `⏳ Esperando que el tabernero reparta otra mano${piden.length ? ` · 🙋 ${lista(piden)} ${piden.length > 1 ? 'están listos' : 'está listo'}` : ''}`;
+  }
+  return '';
+}
+function pintarEstadoMesa(){
+  const sala = $('#sala'); if(!sala) return;
+  let el = $('#estado-mesa');
+  if(!el){ el = document.createElement('div'); el.id = 'estado-mesa'; sala.appendChild(el); }
+  const t = estadoMesaTxt();
+  if(el.textContent !== t){ el.textContent = t; el.classList.remove('nuevo'); void el.offsetWidth; if(t) el.classList.add('nuevo'); }
+  el.hidden = !t;
+}
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
   const antes = {};
@@ -540,6 +594,7 @@ function conservando(caja, fn){
 // Qué copas se ven ya (la que rueda, todavía no).
 const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
 function pintarSala(){
+  pintarEstadoMesa();   // (lo de arriba de la mesa: también cambia con las animaciones)
   const sala = $('#sala');
   if(!sala.dataset.ctl){
     sala.dataset.ctl = '1';

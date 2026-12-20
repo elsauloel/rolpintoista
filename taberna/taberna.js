@@ -137,7 +137,9 @@ const dormir = ms => new Promise(r => setTimeout(r, ms));
   if(soyGM){ $('#reglas-pers-gm').hidden = false; $('#reglas-pers-gm ul').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.desc)}</li>`).join(''); }
   $('#reglas-pers').innerHTML = Object.values(TC.PERSONAS).map(P => `<li><b>${P.icono} ${esc(P.nombre)}</b>: ${esc(P.actitud)}</li>`).join('');
   $('#btn-reglas').onclick = () => abrirReglas(false);
-  $('#btn-panel').onclick = () => ponerLado(document.body.classList.contains('sin-lado'));
+  $('#btn-panel').onclick = () => ponerLado(true);
+  $('#btn-plegar').onclick = () => ponerLado(false);
+  $('#lado').addEventListener('transitionend', ev => { if(ev.target.id === 'lado') ajustarEscala(); });
   $('#btn-cronica').onclick = () => { const c = $('#cronica'); c.hidden = !c.hidden; $('#btn-cronica').classList.toggle('abierto', !c.hidden); pintarCronica(); };
   ponerLado(ladoGuardado());
   $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
@@ -623,7 +625,7 @@ function pintarSala(){
   const centro = $('#centro');
   if(!D){ centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
-  const pozoVe = pozoEnMesa(), pilas = Math.min(10, Math.ceil(pozoVe / 6));
+  const pozoVe = pozoEnMesa(), pilas = Math.min(6, Math.ceil(pozoVe / 6));
   const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
   const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>🔝 Tope de la mesa: <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
@@ -811,7 +813,7 @@ function ponerLado(abierto){
   document.body.classList.toggle('sin-lado', !abierto);
   const b = $('#btn-panel'); if(b){ b.classList.toggle('abierto', abierto); b.classList.remove('llama'); }
   try{ localStorage.setItem('tabernaPanel', abierto ? '1' : '0'); }catch(_){}
-  setTimeout(ajustarEscala, 30);
+  setTimeout(ajustarEscala, 400);
 }
 let necesitoVisto = '';
 function abrirLadoSiMeToca(){
@@ -819,7 +821,7 @@ function abrirLadoSiMeToca(){
   const clave = toca ? t : '';
   if(clave && clave !== necesitoVisto && document.body.classList.contains('sin-lado')){
     if(/^(🍺|🏆)/.test(t)) $('#btn-panel').classList.add('llama');   // (lo del tabernero: solo avisa, no le abre el panel)
-    else { document.body.classList.remove('sin-lado'); $('#btn-panel').classList.add('abierto'); setTimeout(ajustarEscala, 30); }
+    else { document.body.classList.remove('sin-lado'); setTimeout(ajustarEscala, 400); }
   }
   necesitoVisto = clave;
 }

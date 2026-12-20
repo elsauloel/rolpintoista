@@ -271,3 +271,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   monedas y el pillómetro). La **Crónica** y el **Panel** pasan a botones del encabezado: la crónica es un cajón que se abre con su botón (que
   cuenta lo nuevo sin leer) y el panel se puede esconder para que la mesa ocupe todo el ancho. Si le toca hacer algo al jugador, el panel se vuelve a
   abrir solo; al tabernero solo le titila el botón (`abrirLadoSiMeToca`).
+- **⚙ El panel se desliza desde el borde derecho** (dueño, 2026-12-20): «›» en su costado lo pliega y, plegado, asoma del borde una solapa
+  «⚙ Panel» para volver a abrirlo; abierto, la mesa le deja lugar. **🦊 Pillómetro chico en la placa**: el GM lo ve siempre; los jugadores, solo
+  si es negativo. **✖ El que se retiró y 💤 el que no juega esta mano** se reconocen de un vistazo: placa apagada con una cinta cruzada
+  («Se retiró», roja; «No juega esta mano», gris azulada) y sus cubiletes casi invisibles.

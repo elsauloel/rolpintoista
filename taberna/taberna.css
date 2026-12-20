@@ -427,3 +427,38 @@ body.sin-lado .lado{display:none}
 .pm-mini i{width:9px;height:9px;border-radius:50%;background:#3a2a1a;border:1px solid #6b4a2a}
 .pillo-gm.menos .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#ff9a8a,#c0392b);border-color:#ff8a80;box-shadow:0 0 5px #ff5a4a}
 .pillo-gm.mas .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#c8f59a,#4caf32);border-color:#7bd44a;box-shadow:0 0 5px #7bd44a}
+/* ⚙ El panel, un cajón que se desliza desde detrás del borde derecho (dueño, 2026-12-20): «›» en su costado lo pliega; plegado, asoma del
+   borde una solapa «⚙ Panel» para volver a abrirlo. Abierto, la mesa le deja lugar (no lo tapa). */
+.juego,body.sin-lado .juego{grid-template-columns:minmax(0,1fr);max-width:none}
+main.band{transition:padding-right .35s ease;padding-right:430px}
+body.sin-lado main.band{padding-right:4vw}
+.lado,body.sin-lado .lado{display:block}
+.lado{position:fixed;top:108px;right:0;bottom:0;width:410px;padding:0 16px 16px 0;overflow-y:auto;z-index:50;transition:transform .35s ease;scrollbar-width:thin}
+body.sin-lado .lado{transform:translateX(calc(100% + 30px))}
+.lado .plegar{position:sticky;top:40%;float:left;margin-left:-2px;width:26px;height:64px;min-height:0;padding:0;border-radius:12px 0 0 12px;border:1px solid var(--brass);border-right:0;
+  background:#2a1d12;color:var(--brass);font:700 24px/1 Georgia,serif;cursor:pointer;z-index:2}
+.lado .plegar:hover{background:#4a3418}
+.lado .panel{margin-left:28px}
+.solapa{position:fixed;right:0;top:40%;z-index:51;writing-mode:vertical-rl;transform:rotate(180deg) translateX(-100%);padding:16px 9px;min-height:0;border-radius:0 12px 12px 0;
+  border:1px solid var(--brass);border-left:0;background:#2a1d12;color:var(--ivory);font:700 17px/1 "Alegreya Sans",sans-serif;letter-spacing:.04em;cursor:pointer;
+  box-shadow:-4px 6px 16px rgba(0,0,0,.5);transition:transform .35s ease}
+body.sin-lado .solapa{transform:rotate(180deg)}
+.solapa:hover{background:#4a3418;padding-right:14px}
+.solapa.llama{animation:llama-btn 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){main.band,.lado,.solapa{transition:none}}
+/* Las placas, un poco más angostas: con 5 o 6 sillas no se achican tanto */
+.asiento{min-width:150px}
+/* ✖ El que se retiró y 💤 el que no juega esta mano, reconocibles de un vistazo (dueño, 2026-12-20: «solo prestando mucha atención al texto
+   se entiende»): la placa apagada y en gris, con una cinta cruzada; sus cubiletes, casi invisibles. */
+.asiento.fuera,.asiento.espera{opacity:1;filter:grayscale(.85) brightness(.6);border-style:solid}
+.asiento.fuera::after,.asiento.espera::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);z-index:7;pointer-events:none;white-space:nowrap;
+  padding:4px 16px;border-radius:4px;font:700 17px/1.1 Grenze,serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 3px 10px rgba(0,0,0,.6)}
+.asiento.fuera::after{content:"✖ Se retiró";background:#8e1f1f;color:#ffe3dc;border:2px solid #ff8a80}
+.asiento.espera::after{content:"💤 No juega esta mano";font-size:14px;background:#2e3a46;color:#dfe8f0;border:2px solid #8aa3b8}
+.asiento.fuera:hover,.asiento.espera:hover,.asiento.fuera.ver,.asiento.espera.ver{filter:none}
+.asiento.fuera .nombre::after{content:none}
+.vasos.fuera{opacity:.18;filter:grayscale(1)}
+/* (la cinta, a todo color: el gris va en el contenido de la placa, no en la placa entera) */
+.asiento.fuera,.asiento.espera{filter:none;background:rgba(14,10,7,.94);border-color:#3a3026}
+.asiento.fuera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
+.asiento.fuera:hover > *,.asiento.espera:hover > *,.asiento.fuera.ver > *,.asiento.espera.ver > *{filter:none}

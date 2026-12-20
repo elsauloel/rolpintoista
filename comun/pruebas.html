@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=adios1"></script>
+<script src="tres-copas.js?v=sintope1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16634,10 +16634,22 @@ grupo('Tres copas');
     igual([D.sillas[0].d[1], D.sillas[0].x[1], TresCopas.faltaExtra(D, 'f-f0')], [12, 3, false]);
     cierto(D.turno >= 0);
   });
-  prueba('el tope es para todos: un jugador rico tampoco pone más que lo del más pobre', () => {
-    const D = mesa([12, 90]);
+  prueba('sin tope: cada uno pone hasta lo que algún otro puede igualar, y el que no llega va con todo y sigue', () => {
+    const D = mesa([12, 90, 60]);
     TresCopas.manoNueva(D, semilla(3));
-    igual([TresCopas.efectivo(D, 0), TresCopas.efectivo(D, 1)], [7, 7]);
+    igual([TresCopas.efectivo(D, 0), TresCopas.efectivo(D, 1), TresCopas.efectivo(D, 2)], [7, 55, 55]);
+    const E = mesa([12, 90]);
+    TresCopas.manoNueva(E, semilla(3));
+    igual([TresCopas.efectivo(E, 0), TresCopas.efectivo(E, 1)], [7, 7]);   // de a dos, más de lo que tiene el otro no tiene sentido
+    const F = mesa([12, 90, 60]);
+    TresCopas.manoNueva(F, semilla(3));
+    const rico = 1, pobre = 0;
+    F.turno = rico; F.apuesta = 0; F.act = [];
+    cierto(!TresCopas.accion(F, rico, 'sub', 40).error);
+    igual([F.sillas[rico].total, F.apuesta], [45, 40]);
+    if(F.turno === 2) TresCopas.accion(F, 2, 'igu', 0);
+    if(F.turno === pobre) TresCopas.accion(F, pobre, 'igu', 0);
+    igual([F.sillas[pobre].f, F.sillas[pobre].total, F.sillas[pobre].fuera], [0, 12, false]);   // fue con todo y sigue en la mano
   });
   prueba('quién abre: tiran los jugadores y los parroquianos, empate con piedra, papel o tijera', () => {
     const D = mesa([30, 50], [[40, 'rico']]);
@@ -16663,7 +16675,7 @@ grupo('Tres copas');
     D.sillas.find(s => s.pers === 'timbero').racha = 2;
     igual(TresCopas.anteParro(D, id('timbero')), 24);
     const E = mesa([5, 60], [[300, 'rico']]);
-    igual(TresCopas.anteParro(E, E.sillas.find(s => s.tipo === 'parro').id), 5);   // no pasa el tope
+    igual(TresCopas.anteParro(E, E.sillas.find(s => s.tipo === 'parro').id), 5);   // la entrada no pasa lo del personaje más pobre
   });
   prueba('el que abrió la mano anterior no tira en la siguiente (salvo que no quede nadie más)', () => {
     const D = mesa([30, 50, 40]);
@@ -16705,12 +16717,11 @@ grupo('Tres copas');
     for(let k = 1; k < 200; k++){ const d = TresCopas.decidir(D, i, semilla(k)); if(d.tipo === 'sub') subidas.push(d.m); }
     cierto(subidas.length > 0 && Math.min(...subidas) >= 50);
   });
-  prueba('el parroquiano nunca pone en una mano más que lo que tenía el jugador más pobre', () => {
+  prueba('sin tope: el parroquiano rico puede poner hasta lo que tiene el más rico de los demás', () => {
     const D = mesa([12, 40], [[200, 'rico']]);
     TresCopas.manoNueva(D, semilla(3));
-    igual(D.tope, 12);
     const i = D.sillas.findIndex(s => s.tipo === 'parro');
-    igual(TresCopas.efectivo(D, i), 7);
+    igual(TresCopas.efectivo(D, i), 35);
   });
   prueba('se retira uno de dos: el otro se lleva el pozo menos lo del tabernero', () => {
     const D = mesa([30, 30]);
@@ -16732,7 +16743,7 @@ grupo('Tres copas');
     igual(r.map(x => x.gana), [23, 34, 0]);
     igual(D.ganan, [0]);
   });
-  prueba('mil manos al azar: nadie queda en negativo, el parroquiano respeta el tope y solo el tabernero se lleva algo', () => {
+  prueba('mil manos al azar: nadie queda en negativo, nadie pone más de lo que otro puede igualar y solo el tabernero se lleva algo', () => {
     const rnd = semilla(11);
     for(let p = 0; p < 150; p++){
       const pers = Object.keys(TresCopas.PERSONAS)[p % 6];
@@ -16745,7 +16756,7 @@ grupo('Tres copas');
           cierto(++n < 100, 'la mano no termina');
           const dec = TresCopas.decidir(D, D.turno, rnd);
           cierto(!TresCopas.accion(D, D.turno, dec.tipo, dec.m, rnd).error);
-          D.sillas.forEach(s => cierto(s.f >= 0 && (s.tipo !== 'parro' || s.total <= D.tope)));
+          D.sillas.forEach(s => cierto(s.f >= 0 && (!s.juega || s.total <= Math.max(...D.sillas.filter(o => o !== s && o.juega).map(o => o.fIni)))));
         }
         const fin = D.sillas.reduce((a, s) => a + s.f, 0);
         cierto(antes - fin >= 1 && antes - fin <= 4, `se perdieron ${antes - fin}`);

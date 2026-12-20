@@ -145,12 +145,15 @@ const TresCopas = (() => {
   const juegan = D => D.sillas.map((s, i) => i).filter(i => D.sillas[i].juega);
   const vivos = D => juegan(D).filter(i => !D.sillas[i].fuera);
   const suma = s => s.d.reduce((a, v, k) => a + (v || 0) + (s.x[k] || 0), 0);
-  // Lo que todavía puede poner en esta mano. El tope es para TODOS (dueño, 2026-12-18): en una mano nadie pone más que los doblones del
-  // personaje sentado que menos tiene (`D.tope`, al repartir).
+  // Lo que todavía puede poner en esta mano. Sin tope de mesa (dueño, 2026-12-20: «Saca el tope»): como en el póker, cada uno puede poner
+  // todo lo que tiene, y el que no llega va con todo y juega por un pozo aparte (`repartir`). Solo no tiene sentido poner más de lo que
+  // puede llegar a igualar algún otro que sigue en la mano: eso volvería entero.
   function efectivo(D, i){
     const s = D.sillas[i];
     if(!s) return 0;
-    return Math.max(0, Math.min(s.f, D.tope - s.total));
+    const otros = vivos(D).filter(j => j !== i).map(j => D.sillas[j].total + D.sillas[j].f);
+    if(!otros.length) return 0;
+    return Math.max(0, Math.min(s.f, Math.max(...otros) - s.total));
   }
   function puedeEmpezar(D){
     if(D.fase === 'apuesta') return {error: 'Ya hay una mano en juego.'};
@@ -158,8 +161,7 @@ const TresCopas = (() => {
     const quedan = D.sillas.filter(s => !s.sale);
     const pjs = quedan.filter(s => s.tipo === 'pj' && s.f >= D.ante);
     if(!pjs.length) return {error: `Hace falta al menos un personaje con ${D.ante} doblones para la entrada.`};
-    const tope = Math.min(...pjs.map(s => s.f));
-    const listos = quedan.filter(s => s.tipo === 'pj' ? s.f >= D.ante : Math.min(s.f, tope) >= D.ante);
+    const listos = quedan.filter(s => s.f >= D.ante);
     if(listos.length < 2) return {error: 'Hacen falta dos con monedas para la entrada.'};
     return {ok: true};
   }
@@ -177,11 +179,9 @@ const TresCopas = (() => {
     if(antes !== D.sillas.length) D.dealer = 0;
     if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
     D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = []; D.maniobra = null;
-    const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= D.ante);
-    D.tope = Math.min(...pjs.map(s => s.f));
     D.sillas.forEach(s => {
       Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false, robo: 0});
-      s.juega = s.tipo === 'pj' ? s.f >= D.ante : Math.min(s.f, D.tope) >= D.ante;
+      s.juega = s.f >= D.ante;
       s.fuera = !s.juega;
       if(s.juega){ s.f -= D.ante; s.total = D.ante; D.pozo += D.ante; }
     });
@@ -458,7 +458,7 @@ const TresCopas = (() => {
   // La entrada que elige un parroquiano que abre (dueño, 2026-12-20): el 20 % del promedio de lo que tiene cada uno de los sentados (con
   // monedas), según su personalidad: el Prudente la mitad, el Bocón y el Ventajero eso (el Ventajero, una de cada cinco, una vez y media:
   // farolea), el Timbero una vez y media y un cuarto más por cada mano seguida que viene ganando, el Borracho al azar entre la mitad y el
-  // doble, y el Rico aburrido el doble. Mínimo 1, sin pasar el tope de la mesa.
+  // doble, y el Rico aburrido el doble. Mínimo 1, sin pasar la entrada más alta (`anteMax`).
   const ANTE_PERS = {prudente: 0.5, bocon: 1, ventajera: 1, timbero: 1.5, borracho: 1, rico: 2};
   function anteBase(D){
     const fs = D.sillas.filter(s => !s.sale && s.f >= 1).map(s => s.f);
@@ -473,7 +473,8 @@ const TresCopas = (() => {
     if(s && s.pers === 'borracho') m = 0.5 + rnd() * 1.5;
     return Math.max(1, Math.min(anteMax(D), Math.round(anteBase(D) * m)));
   }
-  // Lo más alto que puede elegir de entrada quien abre: lo que tiene el personaje sentado que menos tiene.
+  // Lo más alto que puede elegir de entrada quien abre: lo que tiene el personaje sentado que menos tiene, para que ninguno quede afuera de
+  // la mano por no poder pagarla. Es solo para la entrada: después cada uno apuesta lo que quiera (sin tope, 2026-12-20).
   function anteMax(D){
     const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= 1);
     return pjs.length ? Math.min(...pjs.map(s => s.f)) : 1;
@@ -482,7 +483,7 @@ const TresCopas = (() => {
     if(D.fase !== 'apertura' || D.abre !== id) return {error: 'No te toca abrir.'};
     const a = Math.round(Number(ante) || 0);
     if(a < 1) return {error: 'La entrada es de al menos 1.'};
-    if(a > anteMax(D)) return {error: `La entrada no puede pasar de ${anteMax(D)} (lo que tiene el que menos tiene).`};
+    if(a > anteMax(D)) return {error: `La entrada no puede pasar de ${anteMax(D)} (lo que tiene el personaje que menos tiene, para que nadie quede afuera).`};
     log(D, `${nombreDe(D, id)} pone la entrada en ${a}.`);
     D.abrioAntes = id; D.sorteo = null;
     return manoNueva(D, rnd, {ante: a, abre: id});

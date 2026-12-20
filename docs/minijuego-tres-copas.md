@@ -36,15 +36,16 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   - 💎 El Rico aburrido: 30 % sube 5 a 12; si viene más de 5 abajo y hay que poner, la mitad de las veces se retira. Gestos al azar (bosteza).
   - Paridad (dueño, 2026-12-18): tres roles en masculino y tres en femenino; el rol no tiene nada que ver con el nombre que ven los
     jugadores (20 para elegir, o uno escrito), así que las frases no llevan adjetivos con género.
-  - Siempre con el tope del GM: nunca pone en la mano más que el personaje que menos tiene.
+  - ~~Siempre con el tope del GM~~ (sin tope desde el 2026-12-20, ver abajo).
 - **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
-- **Tope para todos** (dueño, 2026-12-18; antes era solo para los parroquianos): en una mano nadie pone más que los doblones del personaje
-  sentado que menos tiene (se mide al repartir). El GM ve en «En la mesa» los doblones de cada uno en la mesa y en la ficha.
+- **Sin tope** (dueño, 2026-12-20: «Saca el tope»; antes, del 2026-12-18, nadie ponía en una mano más que el personaje que menos tenía):
+  como en el póker, cada uno apuesta lo que quiera; el que no llega a igualar va con todo, sigue en la mano y juega por un pozo aparte.
+  Solo no se puede poner más de lo que algún otro que sigue en la mano puede llegar a igualar (`efectivo`: eso volvería entero). La
+  **entrada** sí sigue limitada a lo que tiene el personaje que menos tiene (`anteMax`), para que nadie quede afuera de la mano. El GM ve en «En la mesa» los doblones de cada uno en la mesa y en la ficha.
 - **¿Quién abre?** (dueño, 2026-12-18; P483): al empezar cada mano, los sentados tiran un d20 (botón «🎲 Tirar el d20 para ver
   quién abre»); el que saca más abre. Empate: piedra, papel o tijera entre los empatados (si salen los tres signos o todos iguales, se
   repite; si salen dos, siguen los que ganaron). El que abrió la mano anterior no tira esa vez (si es el único con plata, abre igual).
-  El que abre elige la entrada, como mucho el **tope de la mesa** (los doblones del personaje sentado que menos tiene), que se ve en la
-  mesa y en el panel del que abre («🔝 Tope de la mesa: N», con lo que era en la mano anterior si cambió). Las subidas y umbrales de los
+  El que abre elige la entrada, como mucho los doblones del personaje sentado que menos tiene («Entrada de hasta N» en la mesa). Las subidas y umbrales de los
   parroquianos se miden con la entrada (×entrada/5): la mesa barata y la cara se sienten iguales.
   **Los parroquianos también tiran** (dueño, 2026-12-20): su d20 lo tira el GM («🎲 Tirar el d20 de los parroquianos») o solos; en un empate
   eligen piedra, papel o tijera al azar, solos. Si abre uno, la entrada es el **20 % del promedio** de lo que tiene cada sentado
@@ -277,3 +278,5 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   («Se retiró», roja; «No juega esta mano», gris azulada) y sus cubiletes casi invisibles.
 - **🥤 Los cubiletes dibujados** (dueño, 2026-12-20): 12 dibujos (`taberna/img/cubilete-01…12.webp`), tres distintos para cada uno,
   sorteados a partir de su silla (`cubiletesDe`): los mismos mientras siga sentado, y todos ven los mismos sin guardar nada.
+  **Siguen el borde de la mesa** (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en las esquinas
+  (`alinearVasos`, sobre la tangente del óvalo; con 6 sillas, la mesa llena, los de las esquinas van hacia el rincón para no tocarse).

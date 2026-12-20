@@ -627,14 +627,14 @@ function pintarSala(){
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), pilas = Math.min(6, Math.ceil(pozoVe / 6));
   const mon = Array.from({length: enMano ? pilas : 0}, (_, i) => `<div class="moneda" style="bottom:${i * 5}px"></div>`).join('');
-  const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>🔝 Tope de la mesa: <b>${TC.anteMax(D)}</b>` : '';
+  const topeAntes = (D.fase === 'sorteo' || D.fase === 'apertura') ? `<br>Entrada de hasta <b>${TC.anteMax(D)}</b>` : '';
   let txt = '';
   if(D.fase === 'espera') txt = 'Mesa abierta';
   else if(D.fase === 'sorteo') txt = D.sorteo && D.sorteo.ppt ? '<b>Piedra, papel o tijera</b>' : '<b>🎲 ¿Quién abre?</b>';
   else if(D.fase === 'apertura') txt = `<b>${esc(nombreSilla(D.abre))}</b> elige la entrada`;
   else if(D.fase === 'apuesta') txt = `<b>${TC.COPA[Math.max(0, copaVista())] || ''}</b>`;
   else txt = anim ? 'Levantando las copas…' : 'Mano terminada';
-  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div>${D.fase === 'apuesta' && !anim ? `<div class="apuesta-ronda" title="Lo que hay que poner para seguir en esta ronda">${D.apuesta ? `Apuesta de la ronda: <b>${D.apuesta}</b>` : 'Nadie subió: <b>se pasa gratis</b>'}</div>` : ''}<div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante} · tope ${D.tope}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
+  centro.innerHTML = `<div class="monedas">${mon}</div><div class="pozo">${enMano ? (D.fase === 'fin' ? (pozoVe ? `${pozoVe} en el pozo` : '🏆') : `${pozoHtml()} en el pozo`) : '🍺'}</div>${D.fase === 'apuesta' && !anim ? `<div class="apuesta-ronda" title="Lo que hay que poner para seguir en esta ronda">${D.apuesta ? `Apuesta de la ronda: <b>${D.apuesta}</b>` : 'Nadie subió: <b>se pasa gratis</b>'}</div>` : ''}<div class="copa-txt">${txt}<br>${enMano ? `Mano ${D.mano} · entrada ${D.ante}` : `Mano ${D.mano + 1}`}${topeAntes}</div>`;
   // Los lugares: los ocupados y, antes de arrancar, uno libre (mínimo 4), repartidos alrededor de la mesa, en el mismo lugar para todos.
   // Arrancada la partida, solo los que están sentados (dueño, 2026-12-19): si el GM suma a alguien entre mano y mano, se reacomodan.
   // Todos ven la mesa igual: nadie la gira para verse abajo (dueño, 2026-12-19).
@@ -667,10 +667,28 @@ function pintarSala(){
     v.dataset.vsid = s.id;
     v.style.cssText = cubiletesVars(s.id);
     const vy = el.classList.contains('mio') ? VY - 1 : VY;
-    v.style.left = (50 + VX * Math.cos(ang)) + '%'; v.style.top = (50 + vy * Math.sin(ang)) + '%';
+    // Sobre un óvalo más cuadrado que el de las placas: en las esquinas los cubiletes se acercan al rincón de la mesa y no se tocan con los
+    // del vecino (con 6 sillas).
+    const sq = t => Math.sign(t) * Math.pow(Math.abs(t), 0.6);
+    v.style.left = (50 + VX * sq(Math.cos(ang))) + '%'; v.style.top = (50 + vy * sq(Math.sin(ang))) + '%';
     v.innerHTML = vasosHtml(s);
     sala.appendChild(v);
+    alinearVasos(v, ang);
   }
+}
+// Los tres cubiletes siguen el borde de la mesa (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en
+// las esquinas. Se corre cada uno sobre la tangente de la elipse en el lugar de la silla (el del medio queda donde estaba).
+function alinearVasos(v, ang){
+  const sala = v.parentElement, slots = v.querySelectorAll('.copas > .slot');
+  if(!sala || slots.length !== 3) return;
+  let ux = -VX * sala.clientWidth * Math.sin(ang), uy = VY * sala.clientHeight * Math.cos(ang);
+  const n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
+  if(ux < 0 || (ux === 0 && uy < 0)){ ux = -ux; uy = -uy; }
+  if(Math.abs(uy) < 0.2) return;   // arriba y abajo: la fila de siempre
+  const w = slots[0].offsetWidth, h = slots[0].offsetHeight, paso = slots[1].offsetLeft - slots[0].offsetLeft;
+  const d = Math.hypot(w * ux, h * uy) + 8;
+  slots.forEach((sl, k) => { const o = k - 1; sl.style.translate = `${Math.round(o * (d * ux - paso))}px ${Math.round(o * d * uy)}px`; });
+  v.classList.add('de-costado');
 }
 // En la tarjeta de un personaje ajeno va el apodo de quien lo juega (dueño, 2026-12-20), de `miembros/<uid>`; se busca una vez por cuenta.
 const apodos = new Map();
@@ -872,13 +890,13 @@ function pintarPanel0(){
     const s = D.sillas[t], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t);
     const igu = Math.min(dif, ef);
     h += `<h2>Te toca, ${esc(s.n)}</h2>
-      <p>${dif > 0 ? `Para seguir tenés que poner <b>${dif}</b>${igu < dif ? ` (tenés ${ef}: vas con todo)` : ''}.` : 'Nadie subió: podés pasar gratis.'} Tenés <b>${s.f}</b> doblones${ef < s.f ? `; por el tope de la mesa (${D.tope}) podés poner hasta <b>${ef}</b> más` : ''}.</p>
+      <p>${dif > 0 ? `Para seguir tenés que poner <b>${dif}</b>${igu < dif ? ` (tenés ${ef}: vas con todo)` : ''}.` : 'Nadie subió: podés pasar gratis.'} Tenés <b>${s.f}</b> doblones${ef < s.f ? `; más de <b>${ef}</b> no tiene sentido: nadie más que sigue puede llegar a igualarlo` : ''}.</p>
       <div class="botones">
         <button class="prin" id="btn-igu">${dif > 0 ? (igu < dif ? `Ir con todo (${igu})` : `Igualar (${dif})`) : 'Pasar'}</button>
         ${ef > dif ? `<span class="fila"><button id="btn-sub">Subir</button><input type="number" id="in-sub" min="1" max="${ef - dif}" value="${Math.min(ef - dif, D.ante)}"></span>` : ''}
         ${dif > 0 ? '<button class="peligro" id="btn-ret">Retirarme</button>' : ''}
       </div>
-      ${ef > dif ? `<div class="botones">${[1, 5, 10].filter(v => v <= ef - dif).map(v => `<button class="mini" data-sub="${v}">+${v}</button>`).join('')}<button class="mini" data-sub="${ef - dif}">${ef < s.f ? 'Al tope' : 'Todo'} (${ef - dif})</button></div>` : ''}
+      ${ef > dif ? `<div class="botones">${[1, 5, 10].filter(v => v <= ef - dif).map(v => `<button class="mini" data-sub="${v}">+${v}</button>`).join('')}<button class="mini" data-sub="${ef - dif}">${ef < s.f ? 'Lo más' : 'Todo'} (${ef - dif})</button></div>` : ''}
       <p class="chico">«Subir» pone lo que hay que igualar más lo que elijas.</p>${manasHtml(t)}`;
   }
   else if(D.fase === 'apuesta' && !anim && TC.porTirar(D).length){
@@ -1141,14 +1159,12 @@ function sorteoHtml(){
 function aperturaHtml(){
   if(!esMia(D.abre)) return `<h2>👑 ${esc(nombreSilla(D.abre))} abre la mano</h2><p>Está eligiendo la entrada…</p>`;
   const max = TC.anteMax(D), def = Math.min(max, D.ante || 5);
-  const antes = D.mano > 0 && D.tope && D.tope !== max ? ` <span class="chico">(la mano anterior era ${D.tope})</span>` : '';
   return `<h2>👑 Abrís la mano, ${esc(nombreSilla(D.abre))}</h2>
-    <p class="tope-mesa">🔝 Tope de la mesa: <b>${max}</b> doblones${antes}<br><span class="chico">Lo más que va a poder poner cada uno en esta mano: lo que tiene el personaje sentado que menos tiene.</span></p>
     <p>Elegí la entrada: lo que pone cada uno para jugar esta mano. Marca el tamaño del juego (los parroquianos suben en proporción).</p>
     <div class="fila"><label>Entrada <input type="number" id="in-entrada" min="1" max="${max}" value="${def}"> doblones</label>
       <button class="prin" id="btn-abrir-mano">🎲 Abrir la mano</button></div>
     <div class="botones">${[1, 2, 5, 10, 20, 50].filter(v => v <= max).map(v => `<button class="mini" data-entrada="${v}">${v}</button>`).join('')}</div>
-    <p class="chico">Como mucho ${max}: es el tope de la mesa en esta mano.</p>`;
+    <p class="chico">Como mucho ${max}: lo que tiene el personaje que menos tiene, para que nadie quede afuera. Después cada uno apuesta lo que quiera.</p>`;
 }
 let tirandoSorteo = false;
 async function tirarParaAbrir(id, boton){
@@ -1568,7 +1584,7 @@ function abrirGMHtml(){
   const s = D.sillas.find(x => x.id === D.abre), P = TC.PERSONAS[s.pers], max = TC.anteMax(D);
   if(parroAuto) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa la entrada…</div>`;
   return `<div class="turno-parro"><h3>👑 ${esc(s.n)} abre la mano</h3>
-    <p class="chico">${P.icono} ${esc(P.nombre)} · el 20 % del promedio de la mesa es ${Math.round(TC.anteBase(D))} · tope ${max}</p>
+    <p class="chico">${P.icono} ${esc(P.nombre)} · el 20 % del promedio de la mesa es ${Math.round(TC.anteBase(D))} · entrada de hasta ${max}</p>
     <div class="fila"><label style="margin:0">Entrada <input type="number" id="gm-ante-parro" min="1" max="${max}" value="${anteSugerido()}"> doblones</label>
       <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button></div></div>`;
 }

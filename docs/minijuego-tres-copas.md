@@ -277,6 +277,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   si es negativo. **✖ El que se retiró y 💤 el que no juega esta mano** se reconocen de un vistazo: placa apagada con una cinta cruzada
   («Se retiró», roja; «No juega esta mano», gris azulada) y sus cubiletes casi invisibles.
 - **🥤 Los cubiletes dibujados** (dueño, 2026-12-20): 12 dibujos (`taberna/img/cubilete-01…12.webp`), tres distintos para cada uno,
-  sorteados a partir de su silla (`cubiletesDe`): los mismos mientras siga sentado, y todos ven los mismos sin guardar nada.
+  sorteados a partir de su silla (`cubiletesDe`): los mismos mientras siga sentado (confirmado por el dueño: no se sortean en cada mano), y todos ven los mismos sin guardar nada.
   **Siguen el borde de la mesa** (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en las esquinas
   (`alinearVasos`, sobre la tangente del óvalo; con 6 sillas, la mesa llena, los de las esquinas van hacia el rincón para no tocarse).

@@ -1,6 +1,6 @@
 # 🍺 Tres copas — minijuego de dados de la taberna
 
-**v1 hecha (2026-12-18, sin mañas)**: página `taberna/taberna.html`, se abre desde el 🍺 del borde izquierdo del mapa. Pedido del dueño: un minijuego de taberna, dinámico, con dados y apuestas, que se pueda jugar 1 a 1 o
+**v1 hecha (2026-12-18, sin avivadas)**: página `taberna/taberna.html`, se abre desde el 🍺 del borde izquierdo del mapa. Pedido del dueño: un minijuego de taberna, dinámico, con dados y apuestas, que se pueda jugar 1 a 1 o
 en grupo, **por turnos**. De las ideas que se le propusieron (Tres copas, Pulseada, El barril y la Carrera de ratas, descartada porque
 necesita tiempo real), eligió **ir a fondo con Tres copas primero**; las otras quedan para después, y se prueban en la mesa para ver
 cuál queda.
@@ -86,12 +86,12 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   que siguen igualaron o fueron con todo.
 - **Invita la casa**: si un dado sale en su máximo, se vuelve a tirar y se suman las dos tiradas.
 - **Gana la suma más alta**; empate, se reparte (lo que no se divide, para el tabernero). Si todos se retiran, gana el que queda.
-- **Mañas** (una por copa desde el 2026-12-20; antes, una por mano): 👁 Espiar (ves un dado escondido de un rival), 🤞 Mano rápida (volvés a tirar un dado tuyo escondido; si te
+- **Avivadas** (una por copa desde el 2026-12-20; antes, una por mano): 👁 Espiar (ves un dado escondido de un rival), 🤞 Mano rápida (volvés a tirar un dado tuyo escondido; si te
   agarran, quedás afuera de la mano y perdés lo apostado), 🗣 Fanfarronear (el que sigue no puede subir).
 
 ## Decidido
 
-- **La primera versión va sin mañas** (dueño, 2026-12-18: «estoy medio enroscado con ese tema»). Todo lo de las mañas queda en «Abierto»
+- **La primera versión va sin avivadas** (dueño, 2026-12-18: «estoy medio enroscado con ese tema»). Todo lo de las avivadas queda en «Abierto»
   como notas, para pensarlo después.
 
 - **Se apuesta con doblones del espacio (DDE) reales** de la ficha.
@@ -105,17 +105,17 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 
 ## Abierto
 
-- **Cada maña con su «!»** (dueño, 2026-12-18: no quedaba claro qué hacía Fanfarronear): al lado de cada maña, un botón «!» que
+- **Cada avivada con su «!»** (dueño, 2026-12-18: no quedaba claro qué hacía Fanfarronear): al lado de cada avivada, un botón «!» que
   explica en palabras qué hace, contra qué se tira y qué pasa si sale mal. Ya está en el boceto.
-- **Si sale mal una maña** (dueño: «si tenés un stat alto, no hay razón para no jugar la maña siempre»). Propuesta de Claude: (1) **se te
+- **Si sale mal una avivada** (dueño: «si tenés un stat alto, no hay razón para no jugar la avivada siempre»). Propuesta de Claude: (1) **se te
   da vuelta**: si te gana la que le gana a la tuya, su efecto cae sobre vos (Intimidar → ponés vos o te retirás; Engañar → mostrás vos un
-  dado; Mano rápida → el que te agarró vuelve a tirar tu mejor dado escondido); (2) **la sospecha**: cada maña de la noche suma una marca y,
+  dado; Mano rápida → el que te agarró vuelve a tirar tu mejor dado escondido); (2) **la sospecha**: cada avivada de la noche suma una marca y,
   antes de resolver, el tabernero tira 1d20; si sale igual o menos que marcas × 3, te agarra y te echa de la mesa (perdés lo apostado).
-- **Las mañas, ¿con stats o sin?** (dueño: Fuerza, Destreza y Especial no son equiparables con la Inteligencia; ideas: un piedra, papel o
-  tijera donde cada estilo de personaje tenga su maña —Mano rápida con Destreza, Intimidar con Fuerza, Engañar con Especial—, o sin stats,
+- **Las avivadas, ¿con stats o sin?** (dueño: Fuerza, Destreza y Especial no son equiparables con la Inteligencia; ideas: un piedra, papel o
+  tijera donde cada estilo de personaje tenga su avivada —Mano rápida con Destreza, Intimidar con Fuerza, Engañar con Especial—, o sin stats,
   siempre d20 y con ventaja según la situación). Se propusieron A (elección secreta de todos a la vez, el stat solo desempata) y B (sin stats).
 
-- **Las mañas no están probadas**: las inventó Claude (no salen de otro juego). Falta definir contra qué se tira cada una (atributos,
+- **Las avivadas no están probadas**: las inventó Claude (no salen de otro juego). Falta definir contra qué se tira cada una (atributos,
   Percepción, Talentos), si cuestan algo y qué pasa si te agarran (perder la mano, pelea, te echan).
 - Dónde se abre: página aparte del ☰ o ventana encima del mapa.
 - **El GM y los parroquianos** (dueño, 2026-12-18: «el GM realmente no pierde nada»; idea suya: que el GM nunca pueda apostar más que el
@@ -138,16 +138,16 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   globo de diálogo con piquito sobre su tarjeta (encima de «Puso N» y del resto de las tarjetas).
 - **La crónica resalta lo último** (dueño, 2026-12-19): el renglón más nuevo va con fondo verde y una raya al costado.
 
-## 🫣 Las mañas (dueño, 2026-12-19)
+## 🫣 Las avivadas (dueño, 2026-12-19)
 
-Una por copa (dueño, 2026-12-20: una con el d20 y otra con el d12; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay mañas).
+Una por copa (dueño, 2026-12-20: una con el d20 y otra con el d12; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (con el d20 o el d12; con el d6 a la vista ya no hay avivadas).
 Todo es de igual a igual: d20 contra d20, tirados solos por la página, y **el empate lo gana el que se defiende**.
 Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te pescan, se entera toda la mesa** (crónica y globo).
 
 - **👁 Espiar**: el dado de esta copa de un vecino de silla (el más cercano de cada lado que sigue en la mano). Si ganás, lo ves en su
   tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
   **Contra el tabernero** (dueño, 2026-12-20, «me arrepentí»; del 19 al 20 fue un duelo contra el espiado): tu d20 contra el del
-  tabernero, como las otras mañas. Si sale bien, el espiado no se entera. Si te pescan, el espiado ve tu dado, le aparece «👀 ¡X quiso
+  tabernero, como las otras avivadas. Si sale bien, el espiado no se entera. Si te pescan, el espiado ve tu dado, le aparece «👀 ¡X quiso
   espiarte!», se entera toda la mesa y corre lo del pillómetro.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
@@ -156,12 +156,12 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   tabernero. Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie lo nota: los demás siguen viendo el pozo, tu «Puso» y tus
   monedas como antes; al terminar la mano, la crónica dice «Al contar el pozo faltan N monedas… nadie vio quién fue». Si te pesca, en vez
   de sacar ponés vos esa cantidad en el pozo (y se entera toda la mesa). Los parroquianos también roban, sobre todo el Ventajero y el Timbero.
-- **Cartel privado**: cada maña muestra un cartel solo a los que están metidos (y al GM) con las dos tiradas y lo que se vio.
+- **Cartel privado**: cada avivada muestra un cartel solo a los que están metidos (y al GM) con las dos tiradas y lo que se vio.
 - **Los parroquianos que se enteran de un dado** (lo espiaron o se lo mostraron) lo usan según su personalidad: el Prudente y el
   Ventajero lo usan para decidir; el Bocón lo canta en voz alta (se entera toda la mesa); el Timbero lo usa solo si es buena noticia
   (si va perdiendo, hace como que no vio nada); al Borracho se le olvida, pero una de cada tres veces se le escapa en voz alta; el Rico
   aburrido, si lo quisieron espiar, se ofende y sube por orgullo en su próxima jugada.
-- **Los parroquianos también hacen mañas** en su turno, más o menos seguido según la personalidad (desde el 2026-12-20, un poco más:
+- **Los parroquianos también hacen avivadas** en su turno, más o menos seguido según la personalidad (desde el 2026-12-20, un poco más:
   Ventajero 40 %, Timbero y Borracho 18 %, Bocón 15 %, Rico 10 %, Prudente 7 %): si su dado vino bajo, suelen volver a tirarlo; si no, espían a un vecino.
 - Lo que sabe cada uno queda en `D.sabe` (como el resto de lo escondido, se podría leer desde la base: es un juego entre amigos).
 - **Cuánto piensa cada parroquiano cuando juegan solos** (dueño, 2026-12-19, «probémoslo así»): Prudente 4 a 7 s (y 1,5 s más si le
@@ -171,24 +171,24 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   jugadores y las de los parroquianos, solo el GM. Al terminar la mano, el «+N / −N» de cada tarjeta también es solo para su dueño
   (y el GM), y la crónica ya no dice con cuánto se levanta alguien. El «Puso N» de los demás no cambia con lo robado.
 - **🦊 El pillómetro** (dueño, 2026-12-19, «hacerse el pillo»; ajustado el mismo día): va de **−3 a +3** y se guarda mientras estés
-  sentado (no se borra entre manos). Cada maña que sale bien suma un punto (hasta +3), y **cada punto es +1 a la tirada de tus mañas**
+  sentado (no se borra entre manos). Cada avivada que sale bien suma un punto (hasta +3), y **cada punto es +1 a la tirada de tus avivadas**
   (en negativo, −1). Rangos (dueño): +3 El más capito, +2 Zarpado, +1 Pillo, 0 nada, −1 Medio pete, −2 Salame, −3 Pobre diablo.
   - **Si te pescan con ventaja** (en positivo): **te pasaste de pillo**. Se da vuelta a negativo (+2 → −2), toda la mesa se entera y
     dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). **Si te pescan en 0 o en negativo,
     no perdés puntos**: solo hay penalidad cuando tenías ventaja.
-  - En negativo se recupera de a uno por ronda de apuestas hasta 0; si hacés una maña y ganás, se da vuelta a positivo con el mismo
+  - En negativo se recupera de a uno por ronda de apuestas hasta 0; si hacés una avivada y ganás, se da vuelta a positivo con el mismo
     valor (−3 → +3).
   - **Al costado de la pantalla** (solo el tuyo): siete focos de feria, de +3 arriba (verde) a −3 abajo (rojo); el del medio, amarillo,
     siempre prendido. Se prenden del medio hasta donde estás, y el de tu valor titila. El GM ve el de cada uno en las tarjetas.
-  - **Sin explicar de más**: al ganar, el aviso solo dice «Tenés N puntos de pillo: +N a tu próxima maña»; lo demás se aprende jugando.
+  - **Sin explicar de más**: al ganar, el aviso solo dice «Tenés N puntos de pillo: +N a tu próxima avivada»; lo demás se aprende jugando.
 - **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show, Billordo, Mirtha Legrand, El Pity, Iorio (lista `NOMBRES_PARRO` en comun/tres-copas.js).
 - **Los controles del GM, sobre la tarjeta** (dueño, 2026-12-19): ✏️ (editar el parroquiano) y ✕ (a la barra / levantar) en las esquinas
   de arriba; ◀ ▶ (cambiar de lugar) sobre el borde de abajo. La lista «En la mesa» del panel quedó sin botones.
 - **🐑 abajo del pillómetro** (dueño): el zorro arriba, la oveja abajo; y una carita según el rango, arriba del número (😎 😏 🙂 😐 😅 🤡 🥴).
 
-## Mañas paso a paso, castigo y detalles (2026-12-19)
+## Avivadas paso a paso, castigo y detalles (2026-12-19)
 
-- **Cada paso a mano**: el que hace la maña tira su d20 (botón), el tabernero tira el suyo desde su panel (siempre a mano) y se anuncia quién ganó. Si sale bien al volver a tirar, el jugador tira el dado de nuevo con su propio botón. Los parroquianos que «juegan solos» hacen sus tiradas solos; el d20 del tabernero, siempre lo tira el GM.
+- **Cada paso a mano**: el que hace la avivada tira su d20 (botón), el tabernero tira el suyo desde su panel (siempre a mano) y se anuncia quién ganó. Si sale bien al volver a tirar, el jugador tira el dado de nuevo con su propio botón. Los parroquianos que «juegan solos» hacen sus tiradas solos; el d20 del tabernero, siempre lo tira el GM.
 - **Castigo al volver a tirar** (dueño): si te pescan, volvés a tirar **tu dado más grande (el d20)**, no el que querías (ese ya era bajo), y te quedás con el peor de los dos.
 - **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM; el GM lo ve sobre el cubilete, aunque no vea el dado).
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
@@ -234,6 +234,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **📣 Carteles de fase en el centro de la mesa** (dueño, 2026-12-20): «¿QUIÉN ABRE? TIREN EL D20», «TIREN SUS DADOS DE 20 / 12 / 6»,
   «RONDA DE APUESTAS», «A IGUALAR (o arrugar)» (cuando alguien subió y la vuelta vuelve a uno que ya había hablado; uno por cada subida) y
   «¡A MOSTRAR LOS DADOS!». Cada pantalla los saca sola comparando la mesa de antes con la de ahora (`cartelDeFase` en `taberna/taberna.js`).
-- **Una maña por copa** (dueño, 2026-12-20; antes, una por mano): una con el d20 y otra con el d12 (`s.mana` guarda en qué copa la hizo).
+- **Una avivada por copa** (dueño, 2026-12-20; antes, una por mano): una con el d20 y otra con el d12 (`s.mana` guarda en qué copa la hizo).
 - **Panel de la derecha más compacto** (dueño, 2026-12-20): a lo sumo 400 px de ancho y letra un poco más chica; la mesa gana lugar.
 - Si abriste vos la mano anterior, el sorteo dice «Vos abriste la mano anterior: esta vez no tirás» (2026-12-20).
+- **«Mañas» pasan a llamarse «avivadas»** (dueño, 2026-12-20, después de probar «trampas»: «pongámosles avivadas»). En el código quedan los nombres internos `mana`, `manaParro`, `iniciarMana`…
+- **✊ Piedra, papel o tijera con la ventana del mapa** (dueño, 2026-12-20): el desempate del sorteo se elige y se revela en la misma ventana y
+  con la misma animación que en el mapa (`PPT.ventana` de `comun/ppt.js`: estilos, manos y triángulo). La cuenta la sigue llevando la mesa
+  (pueden empatar más de dos); cada ronda resuelta queda en `D.sorteo.pptUlt` para revelarla. Se puede ocultar con «—» y volver con el botón de abajo.
+- **El GM que tira por un personaje ausente no ve lo que salió** (dueño, 2026-12-20): sin dados rodando ni número.

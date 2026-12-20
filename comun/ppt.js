@@ -295,6 +295,22 @@ const PPT = (() => {
     return `<div class="ppt-banner ${res === l ? 'bien' : 'mal'}">${res === l ? '¡Ganaste!' : 'Perdiste'}${premio}</div>${por}`;
   }
 
+  // Al lado del nombre de la cuenta, entre paréntesis, sus personajes en la partida, o «GM» (dueño, 2026-12-20: «contra ElSaulo debería decir
+  // entre paréntesis el nombre de su pj principal, o si correspondiera (GM)»). Se busca una vez por cuenta y se vuelve a dibujar.
+  const pjsDe = new Map();
+  function quienTxt(l){
+    if(!l || !l.uid) return '';
+    if(typeof fbPartida !== 'undefined' && fbPartida && fbPartida.gmUid === l.uid) return 'GM';
+    if(!pjsDe.has(l.uid)){
+      pjsDe.set(l.uid, '');
+      fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', l.uid).get().then(q => {
+        const ns = q.docs.map(x => String((x.data() || {}).nombre || '')).filter(Boolean).sort((a, b) => a.localeCompare(b, 'es'));
+        if(ns.length){ pjsDe.set(l.uid, ns.join(', ')); dibujar(); }
+      }).catch(() => {});
+    }
+    return pjsDe.get(l.uid);
+  }
+  const conQuien = l => { const q = quienTxt(l); return `<b>${esc(l.nombre)}</b>${q ? ` <span class="ppt-nota">(${esc(q)})</span>` : ''}`; };
   function dibujar(){
     if(!escucha) return;
     let f = document.getElementById('ppt-fondo');
@@ -337,7 +353,7 @@ const PPT = (() => {
       const j = d.jugadas || {};
       const empate = d.ultima && d.ultima.res === 'empate' && d.ultima.ronda === (d.ronda || 1) - 1;
       const nota = k => j[k] ? 'ya eligió' : 'eligiendo…';
-      cuerpo = `<div class="ppt-contra"><b>${esc(d.a.nombre)}</b> contra <b>${esc(d.b.nombre)}</b>${(d.ronda || 1) > 1 ? ` · ronda ${d.ronda}` : ''}</div>
+      cuerpo = `<div class="ppt-contra">${conQuien(d.a)} contra ${conQuien(d.b)}${(d.ronda || 1) > 1 ? ` · ronda ${d.ronda}` : ''}</div>
         ${empate ? `<div class="ppt-banner empate chico">Empate: ${JUGADAS[d.ultima.a].icono} contra ${JUGADAS[d.ultima.b].icono} — otra vez</div>` : ''}
         <div class="ppt-caras">${caraHtml(d.a.nombre, '', false, false, nota('a'))}<div class="ppt-vs">contra</div>${caraHtml(d.b.nombre, '', false, false, nota('b'))}</div>
         <div class="ppt-estado">Nadie ve lo elegido hasta que eligen los dos: acá se revela cada ronda.</div>
@@ -347,7 +363,7 @@ const PPT = (() => {
       const empate = d.ultima && d.ultima.res === 'empate' && d.ultima.ronda === (d.ronda || 1) - 1;
       const boton = (k, pos) => `<button type="button" class="ppt-elige ${pos}${mia === k ? ' elegida' : ''}${mia && mia !== k ? ' apagada' : ''}" data-ppt-jugada="${k}"${mia ? ' disabled' : ''} title="${JUGADAS[k].nombre}">
         <span>${JUGADAS[k].icono}</span><small>${JUGADAS[k].nombre}</small></button>`;
-      cuerpo = `<div class="ppt-contra">Vos contra <b>${esc(d[o].nombre)}</b>${(d.ronda || 1) > 1 ? ` · ronda ${d.ronda}` : ''}</div>
+      cuerpo = `<div class="ppt-contra">Vos contra ${conQuien(d[o])}${(d.ronda || 1) > 1 ? ` · ronda ${d.ronda}` : ''}</div>
         ${empate ? `<div class="ppt-banner empate chico">Empate: ${JUGADAS[d.ultima.a].icono} contra ${JUGADAS[d.ultima.b].icono} — otra vez</div>` : ''}
         <div class="ppt-tri">${boton('piedra', 'arriba')}${boton('papel', 'izq')}${boton('tijera', 'der')}</div>
         <div class="ppt-estado">${mia ? `Elegiste ${JUGADAS[mia].nombre}. ${suya ? 'Resolviendo…' : `Esperando a ${esc(d[o].nombre)}…`}`
@@ -465,5 +481,11 @@ const PPT = (() => {
     return esperar(r.id);
   }
 
-  return {JUGADAS, resultado, ladoDe, ref, docNuevo, elegir, rendirse, retar, iniciar, mostrar, juega, esperar, desempate};
+  // 🍺 La misma ventana para otro juego que lleva su propia cuenta (la taberna, dueño 2026-12-20: «que use el mismo sistema y animación que
+  // se usa en el mapa»): los estilos, la mano de cada uno (cara) y el triángulo de botones (data-ppt-jugada="piedra|papel|tijera").
+  const triHtml = mia => `<div class="ppt-tri">${['piedra', 'papel', 'tijera'].map((k, i) => `<button type="button" class="ppt-elige ${['arriba', 'izq', 'der'][i]}${mia === k ? ' elegida' : ''}${mia && mia !== k ? ' apagada' : ''}" data-ppt-jugada="${k}"${mia ? ' disabled' : ''} title="${JUGADAS[k].nombre}">
+    <span>${JUGADAS[k].icono}</span><small>${JUGADAS[k].nombre}</small></button>`).join('')}</div>`;
+  const ventana = {estilos, caraHtml, triHtml};
+
+  return {JUGADAS, resultado, ladoDe, ref, docNuevo, elegir, rendirse, retar, iniciar, mostrar, juega, esperar, desempate, ventana};
 })();

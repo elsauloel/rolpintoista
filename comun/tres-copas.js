@@ -1,7 +1,7 @@
 /* =========================================================
    🍺 TRES COPAS — las reglas del minijuego de la taberna, puras (2026-12-18)
    Sin pantalla ni Firebase: reciben la mesa (`D`, lo que se guarda en `datos` del momento tipo 'taberna') y la cambian.
-   Las usa taberna/taberna.js; probadas en comun/pruebas.html. Diseño: docs/minijuego-tres-copas.md (con las mañas: espiar y volver a tirar).
+   Las usa taberna/taberna.js; probadas en comun/pruebas.html. Diseño: docs/minijuego-tres-copas.md (con las avivadas: espiar y volver a tirar).
 
    - Entrada (`ante`) cada uno; el tabernero se guarda `casa` (1) del pozo.
    - Tres copas: d20 escondido → ronda de apuestas → d12 escondido → ronda → d6 a la vista → última ronda.
@@ -97,7 +97,7 @@ const TresCopas = (() => {
     const i = D.sillas.findIndex(s => s.id === id);
     if(i < 0) return {error: 'No está sentado.'};
     const s = D.sillas[i];
-    if(D.maniobra && D.maniobra.a === id) D.maniobra = null;   // se fue en medio de su maña: queda sin hacer
+    if(D.maniobra && D.maniobra.a === id) D.maniobra = null;   // se fue en medio de su avivada: queda sin hacer
     if(D.fase === 'apuesta' && s.juega){
       s.sale = true;
       if(!s.fuera){
@@ -256,7 +256,7 @@ const TresCopas = (() => {
   function accion(D, i, tipo, m, rnd){
     if(D.fase !== 'apuesta') return {error: 'No hay una mano en juego.'};
     if(D.turno !== i) return {error: 'No es tu turno.'};
-    if(D.maniobra) return {error: 'Primero terminá la maña.'};
+    if(D.maniobra) return {error: 'Primero terminá la avivada.'};
     const s = D.sillas[i], dif = D.apuesta - s.puesto, ef = efectivo(D, i);
     if(tipo === 'ret'){ s.fuera = true; log(D, fr('ret', s.n, '', rnd)); }
     else{
@@ -381,7 +381,10 @@ const TresCopas = (() => {
       if(!S.ppt.quienes.every(id => S.ppt.elige[id])) return {};
       const signos = new Set(S.ppt.quienes.map(id => S.ppt.elige[id]));
       const txt = S.ppt.quienes.map(id => `${nombreDe(D, id)} ${PPT[S.ppt.elige[id]].icono}`).join(' · ');
+      // Lo que salió en esta ronda, para que cada pantalla lo revele con la animación del mapa (comun/ppt.js, dueño 2026-12-20).
+      const ult = (gana, siguen) => { S.pptUlt = {n: ((S.pptUlt && S.pptUlt.n) || 0) + 1, ronda: S.ppt.ronda || 1, quienes: S.ppt.quienes.slice(), elige: {...S.ppt.elige}, gana, siguen}; };
       if(signos.size !== 2){
+        ult('', S.ppt.quienes.slice());
         log(D, `${txt}: empate, otra vez.`);
         S.ppt = {quienes: S.ppt.quienes, elige: {}, ronda: (S.ppt.ronda || 1) + 1};
         D.paso = (D.paso || 0) + 1;
@@ -389,6 +392,7 @@ const TresCopas = (() => {
       }
       const [a, b] = [...signos], gana = PPT[a].gana === b ? a : b;
       const siguen = S.ppt.quienes.filter(id => S.ppt.elige[id] === gana);
+      ult(gana, siguen);
       log(D, `${txt}: ${PPT[gana].nombre} gana.`);
       if(siguen.length === 1) return ganaSorteo(D, siguen[0]);
       S.ppt = {quienes: siguen, elige: {}, ronda: (S.ppt.ronda || 1) + 1};
@@ -484,14 +488,14 @@ const TresCopas = (() => {
     return {tipo, m, tic};
   }
 
-  // ---------- 🫣 Las mañas (dueño, 2026-12-19) ----------
+  // ---------- 🫣 Las avivadas (dueño, 2026-12-19) ----------
   // Una por copa (dueño, 2026-12-20; antes era una por mano), en tu turno, mientras la copa de ahora sigue tapada (d20 o d12). Todo de igual a igual: d20 contra d20, y el empate lo
   // gana el que se defiende. Si te pescan, se entera toda la mesa; si sale bien, nadie (solo vos y el tabernero).
   //  - Espiar: el dado de esta copa de un vecino (el más cercano que sigue en la mano, de cada lado), contra el tabernero (dueño,
   //    2026-12-20: «me arrepentí»; un día fue contra el espiado). Si sale bien, el espiado no se entera; si te pescan, él ve el tuyo y se
   //    entera toda la mesa (con lo del pillómetro).
   //  - Volver a tirar tu dado de esta copa, contra el tabernero. Si te pesca, lo tirás igual y te quedás con el peor de los dos.
-  // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última maña, para los carteles.
+  // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última avivada, para los carteles.
   const sabe = (D, q, de, k) => (D.sabe || []).some(x => x.q === q && x.de === de && x.k === k);
   function vecinos(D, i){
     const n = D.sillas.length, vs = [];
@@ -506,9 +510,9 @@ const TresCopas = (() => {
   }
   function puedeMana(D, i){
     const s = D.sillas[i];
-    if(D.fase !== 'apuesta' || D.turno !== i || !s || !s.juega || s.fuera) return {error: 'Las mañas, en tu turno.'};
-    if(s.mana === D.copa + 1) return {error: 'Ya hiciste una maña en esta copa.'};   // una por copa (dueño, 2026-12-20; antes, una por mano)
-    if(D.copa > 1) return {error: 'Con la tercera copa a la vista ya no hay mañas.'};
+    if(D.fase !== 'apuesta' || D.turno !== i || !s || !s.juega || s.fuera) return {error: 'Las avivadas, en tu turno.'};
+    if(s.mana === D.copa + 1) return {error: 'Ya hiciste una avivada en esta copa.'};   // una por copa (dueño, 2026-12-20; antes, una por mano)
+    if(D.copa > 1) return {error: 'Con la tercera copa a la vista ya no hay avivadas.'};
     return {ok: true, vecinos: vecinos(D, i).map(j => D.sillas[j].id), k: D.copa};
   }
   function tic(D, id, txt){
@@ -530,10 +534,10 @@ const TresCopas = (() => {
     }
   }
   // 🦊 El pillómetro (dueño, 2026-12-19, «hacerse el pillo»): va de −3 a +3 y se guarda mientras estés sentado (no se borra entre manos).
-  // Cada maña que sale bien suma uno (hasta +3). Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo
+  // Cada avivada que sale bien suma uno (hasta +3). Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo
   // (+2 → −2) y dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). Si te pescan en 0 o en
-  // negativo, no pasa nada más. En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una maña y ganás se da vuelta
-  // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus mañas (`bono`).
+  // negativo, no pasa nada más. En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una avivada y ganás se da vuelta
+  // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus avivadas (`bono`).
   const PILLO_MAX = 3;
   const PILLO = {1: 'Pillo', 2: 'Zarpado', 3: 'El más capito', '-1': 'Medio pete', '-2': 'Salame', '-3': 'Pobre diablo'};   // (dueño, 2026-12-19)
   const tituloPillo = v => PILLO[Math.max(-PILLO_MAX, Math.min(PILLO_MAX, Number(v) || 0))] || '';
@@ -551,14 +555,14 @@ const TresCopas = (() => {
     return {pillo: s.pillo, pasado: true, multa, antes};
   }
   // ---- Paso a paso (dueño, 2026-12-19: «la tirada contra el tabernero tiene que lanzarse a mano y verse… cada paso tiene que tener su
-  // momento»): `iniciarMana` deja la maña en `D.maniobra` (paso 'duelo'); el que la hace tira su d20 (`tirarMana(D, 'a', v)`) y el
+  // momento»): `iniciarMana` deja la avivada en `D.maniobra` (paso 'duelo'); el que la hace tira su d20 (`tirarMana(D, 'a', v)`) y el
   // tabernero el suyo (`tirarMana(D, 'b', v)`: también defiende al espiado, así el espiado no se entera si sale bien). Con las dos tiradas se
   // resuelve. En «volver a tirar» queda el paso 'retiro': el que la hizo vuelve a tirar su dado a mano (`retirarMana`). Mientras hay una
   // maniobra, no se apuesta. Las versiones de un solo golpe (`espiar`, `volverATirar`, `robar`, con `rnd`) quedan para las pruebas.
   function validarMana(D, i, tipo, o){
     const p = puedeMana(D, i);
     if(p.error) return p;
-    if(D.maniobra) return {error: 'Hay una maña en curso.'};
+    if(D.maniobra) return {error: 'Hay una avivada en curso.'};
     if(tipo === 'espiar'){
       const j = D.sillas.findIndex(x => x.id === o.b);
       if(j < 0 || !p.vecinos.includes(o.b)) return {error: 'Solo se espía a un vecino de silla que siga en la mano.'};
@@ -571,7 +575,7 @@ const TresCopas = (() => {
       return {ok: true, n};
     }
     if(tipo === 'tirar') return {ok: true};
-    return {error: '¿Qué maña?'};
+    return {error: '¿Qué avivada?'};
   }
   function iniciarMana(D, i, tipo, o = {}){
     const v = validarMana(D, i, tipo, o);
@@ -582,10 +586,10 @@ const TresCopas = (() => {
     D.maniobra = {n: D.maniobraN, tipo, a: s.id, b: tipo === 'espiar' ? o.b : '', cuanto: v.n || 0, k: D.copa, paso: 'duelo', ta: null, tb: null, bono: bono(s)};
     return {ok: true};
   }
-  // quien: 'a' (el que hace la maña) | 'b' (el que defiende: el espiado al espiar, el tabernero en las otras). `v`: lo que salió en el d20 (sin el bono).
+  // quien: 'a' (el que hace la avivada) | 'b' (el que defiende: el espiado al espiar, el tabernero en las otras). `v`: lo que salió en el d20 (sin el bono).
   function tirarMana(D, quien, v, rnd){
     const m = D.maniobra;
-    if(!m || m.paso !== 'duelo') return {error: 'No hay una tirada de maña pendiente.'};
+    if(!m || m.paso !== 'duelo') return {error: 'No hay una tirada de avivada pendiente.'};
     const t = Math.max(1, Math.min(20, Math.round(Number(v) || 1)));
     if(quien === 'a'){ if(m.ta != null) return {error: 'Ya tiraste.'}; m.ta = t + (m.bono || 0); m.da = t; }
     else{ if(m.tb != null) return {error: 'Ya tiró.'}; m.tb = t; }
@@ -636,7 +640,7 @@ const TresCopas = (() => {
     }
     return {ok: true, gana: ok};
   }
-  // Volver a tirar el dado (el que hizo la maña, a mano). `v`: lo que salió; `x`: la tirada de «invita la casa» si salió el máximo.
+  // Volver a tirar el dado (el que hizo la avivada, a mano). `v`: lo que salió; `x`: la tirada de «invita la casa» si salió el máximo.
   function retirarMana(D, v, x){
     const m = D.maniobra;
     if(!m || m.paso !== 'retiro') return {error: 'No hay un dado para volver a tirar.'};
@@ -651,7 +655,7 @@ const TresCopas = (() => {
     D.maniobra = null;
     return {ok: true};
   }
-  // De un solo golpe (las pruebas): la misma maña con las tiradas de `rnd`.
+  // De un solo golpe (las pruebas): la misma avivada con las tiradas de `rnd`.
   function deUnGolpe(D, i, tipo, o, rnd){
     const r = iniciarMana(D, i, tipo, o);
     if(r.error) return r;
@@ -673,7 +677,7 @@ const TresCopas = (() => {
     return Math.max(0, Math.min(Math.floor(ref / 2), efectivo(D, i), s.total));
   }
   const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
-  // ¿Hace una maña el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
+  // ¿Hace una avivada el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
   // tabernero) y devuelve {ok}, o null si no hace ninguna.
   const MANA_PERS = {ventajera: 0.4, timbero: 0.18, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.07};   // (dueño, 2026-12-20: «subiles un poco las chances»)
   function manaParro(D, i, rnd){

@@ -40,12 +40,17 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
 - **Pozos aparte**: quien va con todo con menos solo puede ganar hasta lo que puso de cada uno.
 - **Tope para todos** (dueño, 2026-12-18; antes era solo para los parroquianos): en una mano nadie pone más que los doblones del personaje
   sentado que menos tiene (se mide al repartir). El GM ve en «En la mesa» los doblones de cada uno en la mesa y en la ficha.
-- **¿Quién abre?** (dueño, 2026-12-18; P483): al empezar cada mano, los jugadores sentados tiran un d20 (botón «🎲 Tirar el d20 para ver
+- **¿Quién abre?** (dueño, 2026-12-18; P483): al empezar cada mano, los sentados tiran un d20 (botón «🎲 Tirar el d20 para ver
   quién abre»); el que saca más abre. Empate: piedra, papel o tijera entre los empatados (si salen los tres signos o todos iguales, se
   repite; si salen dos, siguen los que ganaron). El que abrió la mano anterior no tira esa vez (si es el único con plata, abre igual).
   El que abre elige la entrada, como mucho el **tope de la mesa** (los doblones del personaje sentado que menos tiene), que se ve en la
   mesa y en el panel del que abre («🔝 Tope de la mesa: N», con lo que era en la mano anterior si cambió). Las subidas y umbrales de los
-  parroquianos se miden con la entrada (×entrada/5): la mesa barata y la cara se sienten iguales. El GM tiene «⏩ Apurar el sorteo»
+  parroquianos se miden con la entrada (×entrada/5): la mesa barata y la cara se sienten iguales.
+  **Los parroquianos también tiran** (dueño, 2026-12-20): su d20 lo tira el GM («🎲 Tirar el d20 de los parroquianos») o solos; en un empate
+  eligen piedra, papel o tijera al azar, solos. Si abre uno, la entrada es el **20 % del promedio** de lo que tiene cada sentado
+  (`anteBase`), según su personalidad (`anteParro`): Prudente ×½, Bocón ×1, Ventajero ×1 (una de cada cinco ×1½: farolea), Timbero ×1½ y
+  +¼ por cada mano seguida que viene ganando, Borracho al azar entre ×½ y ×2, Rico aburrido ×2; mínimo 1 y sin pasar el tope. El GM ve la
+  sugerida y la puede cambiar antes de «🎲 Abrir la mano»; si juegan solos, abre él después de pensarlo. El GM tiene «⏩ Apurar el sorteo»
   (tira, elige o pone la entrada por el que no contesta).
 - **Nombres de los parroquianos**: 30 para elegir (o uno escrito, o al azar), entre ellos El Mosqui, Damián Rieme, Lautaro Rivero, un
   paisano, un sacerdote y una monja que juega fuerte.
@@ -229,6 +234,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   cuando cambien las reglas de la mesa.
 - **⭐ El nombre del personaje, arriba a la derecha, abre su ficha** en otra pestaña (dueño, 2026-12-19).
 - **En la tarjeta de un personaje ajeno, el apodo de quien lo juega** (dueño, 2026-12-20) en lugar de «Personaje» (de `miembros/<uid>`, buscado una vez por cuenta); en la propia sigue «⭐ Vos».
+- **El cartel de la avivada con el pillómetro** (dueño, 2026-12-20): «🎲 Sacaste 4 + 3 (El más capito) = 7» (o «− 2 (Salame)»): el d20 y el bono, con su título.
 - **Otra mano la reparte el tabernero** (dueño, 2026-12-20: «si un jugador aprieta "otra mano", al GM no le da tiempo de retirar o sumar un parroquiano»): el jugador tiene «🙋 Listo para otra mano» (o «Listo para arrancar»), que lo anota en `D.pideMano`; el GM ve «🙋 X pide otra mano» y reparte con «🎲 Otra mano» cuando acomodó la mesa. Al repartir, `pideMano` se vacía.
 - **Las personalidades, a la vista de los jugadores** (dueño, 2026-12-20): en el «?» de la taberna, «🎭 Los parroquianos» cuenta la actitud general de cada una (`PERSONAS[k].actitud`), sin decir cuándo se retiran ni cuánto suben, y sin decir cuál tiene cada parroquiano: se adivina mirando cómo juega. En la tarjeta, para el jugador, dice «🎭 Parroquiano».
 - **Tarjetas del tabernero, igual de altas que las del jugador** (dueño, 2026-12-20): el GM ve los DDE de cada uno en el renglón del nombre («🗣 El Bocón · 💰 35») y el pillómetro en la esquina de abajo, sobre el borde, así la tarjeta no crece y no se achica más que la del jugador. El 👁 rojo (lo pescaron espiando) va arriba del cubilete. Los dos paneles de la derecha miden igual (hasta 400 px).

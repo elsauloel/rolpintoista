@@ -828,7 +828,10 @@ async function tirarD20Mana(quien, solo){
   const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.tirarMana(M, quien, v) : {error: 'La avivada ya terminó.'});
   tirandoMana = false;
   const def = defensor(m), yoDef = def && esMia(def.id);
-  if(r && !r.error) cartel(`🎲 ${quien === 'b' ? (yoDef ? 'Sacaste' : def ? `${def.n} saca` : 'El tabernero saca') : (soyGM && !esMia(m.a) ? `${nombreSilla(m.a)} saca` : 'Sacaste')} ${v}`);
+  // Con el pillómetro, la cuenta entera (dueño, 2026-12-20: «sacaste 4 + 3 porque sos el más capito»).
+  const b = quien === 'a' ? (m.bono || 0) : 0;
+  const cuenta = b ? `${v} ${b > 0 ? '+' : '−'} ${Math.abs(b)} (${TC.tituloPillo(b)}) = ${v + b}` : `${v}`;
+  if(r && !r.error) cartel(`🎲 ${quien === 'b' ? (yoDef ? 'Sacaste' : def ? `${def.n} saca` : 'El tabernero saca') : (soyGM && !esMia(m.a) ? `${nombreSilla(m.a)} saca` : 'Sacaste')} ${cuenta}`);
   if(!solo) avisar(r);
 }
 async function retirarDado(solo){
@@ -1173,6 +1176,7 @@ function pintarGM0(){
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
     ${filaSentar}
     ${tirarGMHtml()}
+    ${abrirGMHtml()}
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
     <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
@@ -1234,6 +1238,8 @@ function pintarGM0(){
     okp.onclick = () => confirmarParro(tipoSel.value, num(mIn.value));
   }
   if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
+  if($('#gm-sorteo-parros')) $('#gm-sorteo-parros').onclick = () => tirarSorteoParros(parrosSinTirar());
+  if($('#gm-abrir-parro')) $('#gm-abrir-parro').onclick = () => abrirParro(num(($('#gm-ante-parro') || {}).value));
   if($('#gm-tirar-parros')) $('#gm-tirar-parros').onclick = () => tirarDados(TC.porTirar(D).filter(id => (D.sillas.find(s => s.id === id) || {}).tipo === 'parro'));
   p.querySelectorAll('[data-gm-tirar]').forEach(b => { b.onclick = () => tirarDados([b.dataset.gmTirar]); });
   if($('#gm-mana-parro')) $('#gm-mana-parro').onclick = () => tirarD20Mana('a');
@@ -1327,6 +1333,59 @@ function tirarGMHtml(){
     ${pjs.map(s => `<button class="mini" data-gm-tirar="${esc(s.id)}" title="Por si no está mirando la pantalla: vos no ves lo que sale">🎲 Tirarlo por ${esc(s.n)}</button>`).join('')}</div>
     ${parros.length && parroAuto ? '<p class="chico">Los parroquianos tiran solos.</p>' : ''}</div>`;
 }
+// ---------- Los parroquianos también tiran para abrir (dueño, 2026-12-20) ----------
+const esParro = id => ((D && D.sillas.find(s => s.id === id)) || {}).tipo === 'parro';
+const parrosSinTirar = () => (D && D.fase === 'sorteo' && D.sorteo && !D.sorteo.ppt) ? D.sorteo.quienes.filter(id => esParro(id) && D.sorteo.tiros[id] == null) : [];
+let anteVisto = null;   // {clave, v}: la entrada sugerida para el parroquiano que abre (una sola vez por mano)
+function anteSugerido(){
+  const clave = `${D.mano}:${D.abre}`;
+  if(!anteVisto || anteVisto.clave !== clave) anteVisto = {clave, v: TC.anteParro(D, D.abre)};
+  return anteVisto.v;
+}
+function abrirGMHtml(){
+  if(!D || anim) return '';
+  const fp = parrosSinTirar();
+  if(fp.length) return `<div class="turno-parro"><h3>🎲 ¿Quién abre? Falta el d20 de ${esc(fp.map(nombreSilla).join(', '))}</h3>
+    ${parroAuto ? '<p class="chico">Los parroquianos tiran solos.</p>' : `<div class="botones"><button class="prin" id="gm-sorteo-parros">🎲 Tirar el d20 de ${fp.length > 1 ? 'los parroquianos' : esc(nombreSilla(fp[0]))}</button></div>`}</div>`;
+  if(D.fase !== 'apertura' || !esParro(D.abre)) return '';
+  const s = D.sillas.find(x => x.id === D.abre), P = TC.PERSONAS[s.pers], max = TC.anteMax(D);
+  if(parroAuto) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa la entrada…</div>`;
+  return `<div class="turno-parro"><h3>👑 ${esc(s.n)} abre la mano</h3>
+    <p class="chico">${P.icono} ${esc(P.nombre)} · el 20 % del promedio de la mesa es ${Math.round(TC.anteBase(D))} · tope ${max}</p>
+    <div class="fila"><label style="margin:0">Entrada <input type="number" id="gm-ante-parro" min="1" max="${max}" value="${anteSugerido()}"> doblones</label>
+      <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button></div></div>`;
+}
+let tirandoSorteoParros = false;
+async function tirarSorteoParros(ids, solo){
+  if(tirandoSorteoParros || !ids.length) return;
+  tirandoSorteoParros = true;
+  const mano = D.mano, t = ids.map(id => ({id, v: 1 + Math.floor(Math.random() * 20)}));
+  try{
+    if(!solo || !sinMovimiento()) await rodar(t.map(o => o.v), 20, 900);
+    const r = await conMesa(M => {
+      if(M.mano !== mano || M.fase !== 'sorteo') return {error: solo ? '' : 'El sorteo ya cambió.'};
+      for(const o of t) TC.tirarSorteo(M, o.id, o.v);
+      return {};
+    });
+    if(r && r.error) avisar(r);
+  }finally{ tirandoSorteoParros = false; }
+}
+// En un empate, el parroquiano elige piedra, papel o tijera al azar (siempre solo).
+async function elegirPPTParros(ids, ronda){
+  const signos = Object.keys(TC.PPT);
+  await conMesa(M => {
+    const P = M.sorteo && M.sorteo.ppt;
+    if(M.fase !== 'sorteo' || !P || (P.ronda || 1) !== ronda) return {error: ''};
+    ids.filter(id => !P.elige[id]).forEach(id => TC.elegirPPT(M, id, signos[Math.floor(Math.random() * signos.length)]));
+    return {};
+  });
+}
+async function abrirParro(ante){
+  const id = D && D.abre;
+  if(!id || !esParro(id)) return;
+  const a = ante || anteSugerido();
+  avisar(await conMesa(M => (M.fase === 'apertura' && M.abre === id) ? TC.abrirMano(M, id, a) : {error: ''}));
+}
 function turnoParroHtml(){
   if(D.fase !== 'apuesta' || anim) return '';
   const i = D.turno, s = D.sillas[i];
@@ -1376,6 +1435,20 @@ function pensar(s){
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
+  if(D.fase === 'sorteo' && D.sorteo && !anim){
+    const P = D.sorteo.ppt;
+    if(P){
+      const fp = P.quienes.filter(id => esParro(id) && !P.elige[id]), cl = `ppt:${D.mano}:${P.ronda || 1}:${fp.join(',')}`;
+      if(fp.length && parroPaso !== cl){ parroPaso = cl; setTimeout(() => elegirPPTParros(fp, P.ronda || 1), 1500); }
+    } else if(parroAuto){
+      const fp = parrosSinTirar(), cl = `sorteo:${D.mano}:${fp.join(',')}`;
+      if(fp.length && parroPaso !== cl){ parroPaso = cl; setTimeout(() => tirarSorteoParros(fp, true), 1200); }
+    }
+  }
+  if(D.fase === 'apertura' && parroAuto && esParro(D.abre) && !anim){
+    const cl = `abre:${D.mano}:${D.abre}`, s = D.sillas.find(x => x.id === D.abre);
+    if(parroPaso !== cl){ parroPaso = cl; setTimeout(() => abrirParro(), pensar(s) * 1000); }
+  }
   if(D.fase === 'apuesta' && !anim){
     const s = D.sillas[D.turno];
     const fp = parroAuto && !D.maniobra ? TC.porTirar(D).filter(id => (D.sillas.find(o => o.id === id) || {}).tipo === 'parro') : [];

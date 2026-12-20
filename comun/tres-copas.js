@@ -330,9 +330,10 @@ const TresCopas = (() => {
   }
 
   // ---------- 🎲 Quién abre la mano (dueño, 2026-12-18) ----------
-  // Antes de cada mano, los personajes sentados tiran un d20: el que saca más abre la mano y elige la entrada (con ella se miden las
-  // subidas de los parroquianos). Empate: piedra, papel o tijera entre los empatados. El que abrió la mano anterior no entra en la
-  // disputa (salvo que no haya nadie más). Los parroquianos no tiran.
+  // Antes de cada mano, los sentados tiran un d20: el que saca más abre la mano y elige la entrada (con ella se miden las subidas de los
+  // parroquianos). Empate: piedra, papel o tijera entre los empatados. El que abrió la mano anterior no entra en la disputa (salvo que
+  // no haya nadie más). Desde el 2026-12-20 (dueño) tiran también los parroquianos (el GM, o solos), y si abre uno elige la entrada con
+  // `anteParro`.
   const PPT = {piedra: {icono: '✊', nombre: 'piedra', gana: 'tijera'}, papel: {icono: '✋', nombre: 'papel', gana: 'piedra'}, tijera: {icono: '✌', nombre: 'tijera', gana: 'papel'}};
   // ¿Se puede sortear? (dos con monedas, al menos un personaje).
   function puedeSortear(D){
@@ -347,7 +348,7 @@ const TresCopas = (() => {
     const p = puedeSortear(D);
     if(p.error) return p;
     D.sillas = D.sillas.filter(s => !s.sale);
-    const pjs = D.sillas.filter(s => s.tipo === 'pj' && s.f >= 1).map(s => s.id);
+    const pjs = D.sillas.filter(s => s.f >= 1).map(s => s.id);   // (el nombre quedó de cuando tiraban solo los personajes)
     const sin = pjs.filter(id => id !== D.abrioAntes);
     const quienes = sin.length ? sin : pjs;
     D.fase = 'sorteo'; D.abre = ''; D.turno = -1; D.ganan = []; D.mostrar = false; D.pozo = 0; D.sabe = [];
@@ -427,6 +428,24 @@ const TresCopas = (() => {
     P.elige[id] = signo;
     D.paso = (D.paso || 0) + 1;
     return {ok: true, ...revisarSorteo(D)};
+  }
+  // La entrada que elige un parroquiano que abre (dueño, 2026-12-20): el 20 % del promedio de lo que tiene cada uno de los sentados (con
+  // monedas), según su personalidad: el Prudente la mitad, el Bocón y el Ventajero eso (el Ventajero, una de cada cinco, una vez y media:
+  // farolea), el Timbero una vez y media y un cuarto más por cada mano seguida que viene ganando, el Borracho al azar entre la mitad y el
+  // doble, y el Rico aburrido el doble. Mínimo 1, sin pasar el tope de la mesa.
+  const ANTE_PERS = {prudente: 0.5, bocon: 1, ventajera: 1, timbero: 1.5, borracho: 1, rico: 2};
+  function anteBase(D){
+    const fs = D.sillas.filter(s => !s.sale && s.f >= 1).map(s => s.f);
+    return fs.length ? 0.2 * fs.reduce((a, b) => a + b, 0) / fs.length : 1;
+  }
+  function anteParro(D, id, rnd){
+    rnd = rnd || Math.random;
+    const s = D.sillas.find(x => x.id === id);
+    let m = ANTE_PERS[s && s.pers] || 1;
+    if(s && s.pers === 'ventajera' && rnd() < 0.2) m = 1.5;
+    if(s && s.pers === 'timbero') m += 0.25 * (s.racha || 0);
+    if(s && s.pers === 'borracho') m = 0.5 + rnd() * 1.5;
+    return Math.max(1, Math.min(anteMax(D), Math.round(anteBase(D) * m)));
   }
   // Lo más alto que puede elegir de entrada quien abre: lo que tiene el personaje sentado que menos tiene.
   function anteMax(D){
@@ -769,6 +788,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, iniciarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

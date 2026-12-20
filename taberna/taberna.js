@@ -489,7 +489,9 @@ async function animarCopas(desde, hasta){
       const s = D.sillas[i];
       return s.juega && s.d[k] != null && (k === 2 || (s.tipo === 'pj' && s.uid === yo));
     });
+    await sacudir(D.sillas.filter(s => s.juega && !s.fuera && s.d[k] != null).map(s => s.id), k);
     await rodar(ve.map(i => D.sillas[i].d[k]), TC.CARAS[k], 1300);
+    sacudiendo = null;
     const extras = ve.filter(i => D.sillas[i].x[k]);
     if(extras.length){
       anim = {copa: k, casa: true};
@@ -502,6 +504,30 @@ async function animarCopas(desde, hasta){
   anim = null;
   logMostrado = D.log || [];
   pintar();
+}
+// 🫨 Antes de rodar, el cubilete se sacude y se levanta (dueño, 2026-12-20: «primero el cubilete tiene que tener una animación breve de ser
+// sacudido, y cuando termina… se levanta y ahí aparece el dado 3D»). Cada uno con una sacudida al azar (de lado, en ronda, a los golpes,
+// tambaleando o con una pausa) y su propio largo. Sin movimiento, no hay sacudida.
+const SACUDIDAS = ['sac-lado', 'sac-ronda', 'sac-golpe', 'sac-tambor', 'sac-pausa'];
+let sacudiendo = null;   // {ids: Set, k, fase: 'sacude'|'alza', v: Map id → {clase, ms}, t0}
+async function sacudir(ids, k){
+  if(!ids.length || sinMovimiento()) return;
+  const v = new Map(ids.map(id => [id, {clase: SACUDIDAS[Math.floor(Math.random() * SACUDIDAS.length)], ms: 650 + Math.floor(Math.random() * 750)}]));
+  sacudiendo = {ids: new Set(ids), k, fase: 'sacude', v, t0: Date.now()};
+  pintar();
+  await dormir(Math.max(...[...v.values()].map(o => o.ms)) + 80);
+  if(!sacudiendo) return;
+  sacudiendo = {...sacudiendo, fase: 'alza', t0: Date.now()};
+  pintar();
+  await dormir(400);
+}
+function sacudidaHtml(s, k){
+  const z = sacudiendo;
+  if(!z || k !== z.k || !z.ids.has(s.id)) return '';
+  const d = `--d:-${Date.now() - z.t0}ms`;
+  if(z.fase === 'alza') return `<div class="slot se-alza" style="${d}"><div class="cubilete"></div></div>`;
+  const o = z.v.get(s.id);
+  return `<div class="slot sacude ${o.clase}" style="--sac:${o.ms}ms;${d}"><div class="cubilete"></div></div>`;
 }
 // Rueda en 3D (si están prendidos los dados de esta pantalla) y espera a que queden quietos; si no, solo una espera.
 async function rodar(valores, caras, espera){
@@ -1002,6 +1028,7 @@ function vasosHtml(s){
 }
 function slotsHtml(s, mio, revela){
   return [0, 1, 2].map(k => {
+    const sac = sacudidaHtml(s, k); if(sac) return sac;
     if(k === D.copa && faltaTirar(s.id) && s.d[k] == null) return `<div class="slot por-tirar" title="Todavía no tiró su ${TC.DADO[k]}"><div class="vacio">D${TC.CARAS[k]}</div><span class="falta">🎲</span></div>`;
     if(!s.juega || s.d[k] == null) return `<div class="slot"><div class="vacio">D${TC.CARAS[k]}</div></div>`;
     if(anim && k === anim.copa && !anim.casa) return `<div class="slot tiembla"><div class="cubilete"></div></div>`;
@@ -1339,6 +1366,7 @@ async function tirarDados(ids, solo){
     else if(!solo || !sinMovimiento()){
       if(veo.some(o => o.extra)) cartel(`¡Invita la casa! ${veo.filter(o => o.extra).map(o => nombreSilla(o.id)).join(', ')}`);
       else if(noVeo.length) cartel(`🎲 Lo de ${noVeo.map(nombreSilla).join(', ')} no lo ves`);
+      await sacudir(veo.map(o => o.id), k);
       await rodar(veo.map(o => o.v), c, 1100);
     }
     const r = await conMesa(M => {
@@ -1349,7 +1377,7 @@ async function tirarDados(ids, solo){
     });
     if(!solo) avisar(r);
     if(r && !r.error && ids.length === 1 && esMia(ids[0])) cartel(t[0].extra ? `🎉 La casa te suma ${t[0].v}` : t[0].v === c ? `🎲 ¡${t[0].v}! Invita la casa` : `🎲 Sacaste ${t[0].v}`);
-  }finally{ tirandoDados = false; }
+  }finally{ tirandoDados = false; if(sacudiendo){ sacudiendo = null; pintar(); } }
 }
 // El espiado (un personaje) se defiende con su d20.
 function defensaHtml(){

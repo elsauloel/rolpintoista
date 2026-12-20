@@ -360,3 +360,6 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   las placas van sobre el borde de afuera y el piso (`RX0 = 43`, `RY = 40.5`); los cubiletes, pegados al borde del paño (`VX0 = 27.5`,
   `VY = 23.5`; los propios un 7 % más adentro, porque son más grandes). Cada grupo va sobre un **tapete** (`.tapete`, un óvalo de paño
   más oscuro con una costura dorada) dibujado por el programa, a lo largo del borde de la mesa (`alinearVasos` lo estira y lo gira).
+- **El cubilete se sacude antes de tirar** (dueño, 2026-12-20): cada cubilete que tira hace una sacudida breve elegida al azar
+  (`SACUDIDAS`: de lado, en ronda, golpes, tambor, con pausa; de 0,65 a 1,4 s), después se levanta y recién ahí sale el dado 3D
+  girando (`sacudir` en `taberna.js`, antes de `rodar`). Con «reducir movimiento» no hay sacudida.

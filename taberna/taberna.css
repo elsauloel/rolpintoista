@@ -636,3 +636,18 @@ body.sin-lado .solapa{transform:rotate(180deg)}
   outline:1px dashed rgba(230,196,120,.28);outline-offset:-7px}
 .vasos.mio .tapete{box-shadow:inset 0 0 0 2px rgba(240,200,110,.6),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 16px rgba(0,0,0,.45),0 0 12px rgba(240,200,110,.25)}
 .vasos .copas{position:relative}
+/* 🫨 La sacudida del cubilete antes de tirar (dueño, 2026-12-20): cinco formas al azar, cada una con su largo (--sac), y después se levanta */
+.vasos .slot.sacude .cubilete{transform-origin:50% 100%;animation-duration:var(--sac,900ms);animation-timing-function:linear;animation-fill-mode:both;animation-delay:var(--d,0ms);opacity:1}
+.vasos .slot.sac-lado .cubilete{animation-name:sac-lado}
+.vasos .slot.sac-ronda .cubilete{animation-name:sac-ronda}
+.vasos .slot.sac-golpe .cubilete{animation-name:sac-golpe;animation-timing-function:ease-in-out}
+.vasos .slot.sac-tambor .cubilete{animation-name:sac-tambor;animation-timing-function:ease-in-out}
+.vasos .slot.sac-pausa .cubilete{animation-name:sac-pausa}
+@keyframes sac-lado{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) rotate(-7deg)}20%,40%,60%,80%{transform:translateX(3px) rotate(7deg)}}
+@keyframes sac-ronda{0%,100%{transform:none}8%,58%{transform:translate(3px,-3px) rotate(6deg)}16%,66%{transform:translate(4px,0) rotate(3deg)}25%,75%{transform:translate(2px,3px) rotate(-2deg)}33%,83%{transform:translate(-3px,2px) rotate(-6deg)}41%,91%{transform:translate(-4px,-2px) rotate(-3deg)}50%{transform:translate(0,-4px) rotate(2deg)}}
+@keyframes sac-golpe{0%,100%{transform:none}12%,44%,76%{transform:translateY(-12px) rotate(-5deg)}24%,56%,88%{transform:translateY(0) scale(1.06,.92)}30%,62%,94%{transform:none}}
+@keyframes sac-tambor{0%,100%{transform:none}15%{transform:rotate(-13deg)}35%{transform:rotate(12deg)}55%{transform:rotate(-10deg)}75%{transform:rotate(8deg)}90%{transform:rotate(-3deg)}}
+@keyframes sac-pausa{0%,100%{transform:none}5%,15%,25%{transform:translateX(-3px) rotate(-6deg)}10%,20%,30%{transform:translateX(3px) rotate(6deg)}35%,55%{transform:translateY(-3px)}60%,70%,80%,90%{transform:translateX(-3px) rotate(-7deg)}65%,75%,85%,95%{transform:translateX(3px) rotate(7deg)}}
+.vasos .slot.se-alza .cubilete{transform-origin:50% 100%;animation:sac-alza .38s ease-out forwards;animation-delay:var(--d,0ms)}
+@keyframes sac-alza{0%{transform:none;opacity:1}100%{transform:translate(12px,-30px) rotate(-16deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.vasos .slot.sacude .cubilete,.vasos .slot.se-alza .cubilete{animation:none}}

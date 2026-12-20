@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=bocon2"></script>
+<script src="tres-copas.js?v=astuto1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16542,10 +16542,10 @@ grupo('Tres copas');
     igual([D.maniobra, D.sillas[0].d[0], D.manaEv.tipo, D.manaEv.queda], [null, 3, 'tirar', 3]);
     igual(TresCopas.accion(D, 0, 'igu', 0).ok, true);
   });
-  prueba('mañas · robar del pozo: hasta la mitad de la apuesta (o de la entrada) y de lo que podés poner; si te pescan, ponés vos', () => {
+  prueba('mañas · robar del pozo: hasta una entrada y lo que podés poner; si te pescan, ponés vos', () => {
     const D = enMano([30, 30]);
-    igual(TresCopas.maxRobo(D, 0), 2);   // nadie subió: la mitad de la entrada (5)
-    D.apuesta = 12; D.sillas[0].total = 17;
+    igual(TresCopas.maxRobo(D, 0), 5);   // una entrada (5)
+    D.ante = 6; D.apuesta = 12; D.sillas[0].total = 17;
     igual(TresCopas.maxRobo(D, 0), 6);
     cierto(!!TresCopas.robar(D, 0, 7).error);
     const pozo = D.pozo, logAntes = D.log.length;
@@ -16785,7 +16785,7 @@ grupo('Tres copas');
     igual(TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77), TresCopas.gestoLibre({id: 'a', n: 'X', pers: 'bocon'}, 77));
     igual(TresCopas.gestoLibre({id: 'a', n: 'X'}, 3), null);
   });
-  prueba('gestos de cómo le va: el Prudente dice la verdad, el Ventajero al revés, el Borracho lo que cree (ve doble)', () => {
+  prueba('gestos de cómo le va: el Prudente dice la verdad, el Astuto casi siempre al revés, el Borracho lo que cree (ve doble)', () => {
     const D = mesa([400, 400], [[400, 'prudente'], [400, 'ventajera'], [400, 'borracho']]);
     TresCopas.manoNueva(D, semilla(4), {ante: 5});
     const ix = p => D.sillas.findIndex(s => s.pers === p);
@@ -16794,7 +16794,7 @@ grupo('Tres copas');
     const mira = p => { const out = []; for(let t = 0; t < 3000; t++){ const g = TresCopas.gestoLibre(D.sillas[ix(p)], t, D, ix(p)); if(g && g.clase === 'mano') out.push(g.bien); } return out; };
     const pr = mira('prudente'), ve = mira('ventajera'), bo = mira('borracho');
     cierto(pr.length > 20 && pr.every(b => b === true));
-    cierto(ve.length > 20 && ve.every(b => b === false));
+    cierto(ve.length > 20 && ve.filter(b => b === false).length > ve.length / 2 && ve.some(b => b));   // el Astuto: casi siempre al revés, a veces no
     cierto(bo.some(b => b) && bo.some(b => !b));
     const fuera = TresCopas.gestoLibre(D.sillas[ix('prudente')], 5);
     cierto(!fuera || fuera.clase !== 'mano');
@@ -16829,6 +16829,16 @@ grupo('Tres copas');
     D.apuesta = D.sillas[i].puesto; D.pozo = 60; D.sillas[i].d = [5, null, null]; const c = {};
     for(let k = 1; k < 800; k++){ const E = JSON.parse(JSON.stringify(D)); if(TresCopas.manaParro(E, i, semilla(k)) && E.maniobra) c[E.maniobra.tipo] = (c[E.maniobra.tipo] || 0) + 1; }
     cierto((c.espiar || 0) > (c.tirar || 0) && (c.robar || 0) < (c.espiar || 0) / 4);
+  });
+  prueba('el Astuto (auditoría 2026-12-20): cuando roba, roba entre media y una entrada; lo que deja ver, casi siempre al revés', () => {
+    igual([TresCopas.PERSONAS.ventajera.nombre, TresCopas.PERS_DE['El Mosqui']], ['El Astuto', 'ventajera']);
+    const D = mesa([400, 400], [[400, 'ventajera'], [400, 'ventajera']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 8});
+    const i = D.sillas.findIndex(s => s.tipo === 'parro');
+    D.sillas.forEach(s => { s.d = [10, null, null]; s.x = [0, 0, 0]; }); D.turno = i; D.pozo = 80;
+    const robos = [];
+    for(let k = 1; k < 800; k++){ const E = JSON.parse(JSON.stringify(D)); if(TresCopas.manaParro(E, i, semilla(k)) && E.maniobra && E.maniobra.tipo === 'robar') robos.push(E.maniobra.cuanto); }
+    cierto(robos.length > 20 && robos.every(n => n >= 4 && n <= 8) && robos.includes(8));
   });
   prueba('el Loco juega al azar (hasta se retira gratis) y el Borracho ve doble, cada vez peor', () => {
     igual([TresCopas.PERS_DE['Coco Auto'], TresCopas.PERS_DE['Linyera con pato en la cabeza']], ['loco', 'loco']);

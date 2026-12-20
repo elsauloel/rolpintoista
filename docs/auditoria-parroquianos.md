@@ -269,15 +269,15 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ---
 
-## 🃏 El Ventajero — ⬜ sin auditar
+## 🦊 El Astuto — ✅ auditado
 
 **Lo que ven los jugadores (en el «?»):** Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
 
-**Lo que ve el GM (cómo juega):** Juega fino y miente con la cara: cuando parece que viene mal, cuidado. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene.
+**Lo que ve el GM (cómo juega):** Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.
 
 **Entrada, cuando abre la mano:** La misma que la de la mano anterior; una de cada cinco, una vez y media (farolea).
 
-**Avivadas:** en su turno, 40 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+**Avivadas:** en su turno, 40 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces, y fuerte: entre media y una entrada. Si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
 **Si se entera de un dado ajeno:** Se lo guarda y lo usa para jugar.
 
@@ -288,6 +288,8 @@ Auditado con el dueño el 2026-12-20 y programado:
 2. Fulano juega con una moneda entre los dedos.
 3. Fulano se acomoda el sombrero sin mirar a nadie.
 4. Fulano mira a cada uno a los ojos, tranquilo.
+5. Fulano: «Linda noche para ganar.»
+6. Fulano: «Yo no me apuro, che.»
 
 **Cuando viene mal:**
 1. Fulano frunce el ceño y mira sus copas.
@@ -295,6 +297,8 @@ Auditado con el dueño el 2026-12-20 y programado:
 3. Fulano se rasca la nuca.
 4. Fulano pide una copa y no la toca.
 5. Fulano suspira, apenas.
+6. Fulano: «Hoy no es mi noche…»
+7. Fulano: «Esta mano me queda grande.»
 
 ### Gestos sueltos (uno cada 56 segundos, más o menos: 28 con la frecuencia entera, hoy está a la mitad)
 
@@ -304,7 +308,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 3. 🃏 Fulano se acomoda algo en la manga. _(lento)_
 
 **Indicios:**
-1. 😏 Fulano sonríe de costado. _(lento)_
+1. 👀 Fulano cuenta las monedas del pozo con la mirada. _(lento)_
 2. 🎩 Fulano se baja el ala del sombrero. _(lento)_
 3. 🧐 Fulano observa al tabernero un rato largo. _(lento)_
 
@@ -321,12 +325,31 @@ Auditado con el dueño el 2026-12-20 y programado:
 - **Una encapuchada**: sin gestos propios.
 - **Un tipo con un garfio**: sin gestos propios.
 - **Un cura sospechoso**: sin gestos propios.
-- **El Mosqui**: sin gestos propios.
+- **El Mosqui**
+  - 🤝 El Mosqui le pasa algo a Mengano por abajo de la mesa, con un apretón de manos. _(lento)_
+  - 📱 El Mosqui atiende el celular: «¿Cuántas querés?… De empanadas, digo». _(lento)_
+  - 🚓 El Mosqui mira por la ventana cada vez que pasa un patrullero. _(tiembla)_
+  - 💸 El Mosqui saca un fajo de billetes y paga una ronda para toda la mesa. _(salta)_
+  - 😙 El Mosqui silba fuerte y le hace una seña a alguien en la puerta. _(lento)_
+  - 🚪 El Mosqui va un minuto al baño y vuelve con más plata. _(lento)_
+  - 💬 Frase: El Mosqui: «Tranqui, que acá somos todos amigos.»
+  - 💬 Frase: El Mosqui: «Si necesitás algo, cualquier cosa, me avisás.»
+  - 💬 Frase: El Mosqui: «Yo no vendo nada: yo ayudo a la gente.»
+  - 💬 Frase: El Mosqui: «En el barrio me conocen todos.»
+  - 💬 Frase cuando viene bien: El Mosqui: «Esto es más fácil que vender caramelos.»
+  - 💬 Frase cuando viene mal: El Mosqui: «Si cae la yuta, yo no estuve acá.»
 - **Un contrabandista de especias**: sin gestos propios.
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-20 y programado:
+- **Se llama El Astuto** (antes El Ventajero), con 🦊. Es el que mejor juega.
+- **Lo que deja ver es al revés 7 de cada 10 veces**; las otras 3, la verdad («cada tanto las correctas, que sea difícil sacarle la ficha»).
+- **Tope del robo, para todos: una entrada** (antes, la mitad de la apuesta de la ronda). «Alguien que roba mucho roba una entrada
+  completa; la mitad es moderado.» El Astuto roba fuerte: entre media y una entrada.
+- Frases habladas nuevas; un indicio repetido («sonríe de costado») pasó a «cuenta las monedas del pozo con la mirada».
+- **El Mosqui**: «un personaje de Gualeguaychú que vive en una villa; el tranza más conocido de Gualeguaychú desde hace años; pícaro,
+  carismático». Sin decirlo en claro: guiños (pasa algo por abajo de la mesa, «¿Cuántas querés?… De empanadas, digo», la yuta).
 
 ---
 

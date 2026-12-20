@@ -157,8 +157,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   espiarte!», se entera toda la mesa y corre lo del pillómetro.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
-- **🪙 Robar del pozo** (dueño, 2026-12-19): elegís cuánto, hasta la mitad de la apuesta de la ronda (lo que hay que igualar; si nadie
-  subió todavía, la mitad de la entrada), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el
+- **🪙 Robar del pozo** (dueño, 2026-12-19): elegís cuánto, **hasta una entrada** (dueño, 2026-12-20: «alguien que roba mucho
+  roba una entrada completa; la mitad es moderado»; antes era la mitad de la apuesta de la ronda), y nunca más de lo que todavía podés poner ni de lo que ya pusiste en la mano. d20 contra el
   tabernero. Si ganás, te lo llevás (cuenta como que pusiste menos) y nadie lo nota: los demás siguen viendo el pozo, tu «Puso» y tus
   monedas como antes; al terminar la mano, la crónica dice «Al contar el pozo faltan N monedas… nadie vio quién fue». Si te pesca, en vez
   de sacar ponés vos esa cantidad en el pozo (y se entera toda la mesa). Los parroquianos también roban, sobre todo el Ventajero y el Timbero.

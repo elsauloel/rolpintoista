@@ -374,3 +374,16 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   inventadas («Fulano sube 5»): lo suyo lo dicen por el Discord.
 - **18 cubiletes, sin repetir** (dueño, 2026-12-20: sumó 6 dibujos, `img/cubilete-13…18.webp`): se reparten en orden de silla salteando
   los ya usados, así ni la mesa llena repite ninguno.
+
+## 👋 Parroquianos que se van solos (dueño, 2026-12-21)
+
+«Se retira» es dejar la mano (se queda sentado). Irse de la mesa: cuando se queda sin monedas, cuando el GM lo levanta y, desde ahora,
+**solo, según su personalidad** (`IRSE` e `irseSolos` en `comun/tres-copas.js`). Se mira al terminar cada mano, nunca en la primera de la
+noche y a lo sumo uno por mano; se despide con una frase que dice por qué. «Lo que trajo» es con cuánto empezó la noche (o lo que le puso el GM).
+- 🧐 **Prudente**: con una vez y media lo que trajo, 30 de cada 100 («Me llevo lo ganado, que mañana se madruga»); con la mitad, 25 de cada 100.
+- 🗣 **Bocón**: 3 manos seguidas perdidas y menos de la mitad de lo que trajo, 15 de cada 100 («¡Esta mesa está arreglada!»); si gana un pozo
+  de más de 3 entradas, 10 de cada 100 («¡Me voy a contarlo a la otra mesa!»).
+- 🦊 **Astuto**: si lo pescaron en una avivada y le quedó el pillo en −3 o menos, 30 de cada 100 (se esfuma); con una vez y media lo que
+  trajo, 20 de cada 100.
+- 🎰 **Timbero**: nunca por su cuenta (dice «La última y me voy» y no se va).
+- 🍺🌀💰 Borracho, Loco y Rico: se deciden con su auditoría.

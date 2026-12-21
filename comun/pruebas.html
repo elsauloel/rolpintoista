@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=20261123cola57"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=timbero1"></script>
+<script src="tres-copas.js?v=irse1"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16839,6 +16839,30 @@ grupo('Tres copas');
     const robos = [];
     for(let k = 1; k < 800; k++){ const E = JSON.parse(JSON.stringify(D)); if(TresCopas.manaParro(E, i, semilla(k)) && E.maniobra && E.maniobra.tipo === 'robar') robos.push(E.maniobra.cuanto); }
     cierto(robos.length > 20 && robos.every(n => n >= 4 && n <= 8) && robos.includes(8));
+  });
+  prueba('irse solos (2026-12-21): el Prudente con una vez y media, el Bocón ofendido, el Astuto pescado con el pillo en −3; nunca en la primera mano y de a uno', () => {
+    const D = mesa([400, 400], [[100, 'prudente'], [100, 'ventajera'], [100, 'bocon']]);
+    TresCopas.manoNueva(D, semilla(4), {ante: 5});
+    const ix = p => D.sillas.findIndex(s => s.pers === p), pr = D.sillas[ix('prudente')], as = D.sillas[ix('ventajera')], bo = D.sillas[ix('bocon')];
+    igual(pr.trajo, 100);
+    igual(TresCopas.irseSolos(D, [], seq(0)), null);   // primera mano: nadie
+    D.mano = 3;
+    igual(TresCopas.irseSolos(D, [], seq(0)), null);   // nadie cumple nada
+    pr.f = 150;
+    igual(TresCopas.irseSolos(D, [], seq(0.29)), pr.id);
+    cierto(pr.sale && /mañana se madruga/.test(D.log[0]) && D.adios.id === pr.id);
+    pr.sale = false; pr.f = 100;
+    as.pescado = true; as.pillo = -2;
+    igual(TresCopas.irseSolos(D, [], seq(0)), null);
+    as.pillo = -3;
+    igual(TresCopas.irseSolos(D, [], seq(0.1)), as.id);
+    as.sale = false; as.pescado = false;
+    bo.pierde = 3; bo.f = 40;
+    igual(TresCopas.irseSolos(D, [], seq(0.2)), null);   // 15 de cada 100
+    igual(TresCopas.irseSolos(D, [], seq(0.1)), bo.id);
+    bo.sale = false; pr.f = 150; as.f = 150;
+    const fueron = TresCopas.irseSolos(D, [], seq(0));
+    igual(D.sillas.filter(s => s.sale).length, 1); cierto(!!fueron);
   });
   prueba('el Loco juega al azar (hasta se retira gratis) y el Borracho ve doble, cada vez peor', () => {
     igual([TresCopas.PERS_DE['Coco Auto'], TresCopas.PERS_DE['Linyera con pato en la cabeza']], ['loco', 'loco']);

@@ -367,7 +367,8 @@ const TresCopas = (() => {
     if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
     D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = []; D.maniobra = null;
     D.sillas.forEach(s => {
-      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false, robo: 0});
+      Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false, robo: 0, pescado: false});
+      if(s.trajo == null) s.trajo = s.f;   // con cuánto empezó la noche (para irse solo)
       s.juega = s.f >= D.ante;
       s.fuera = !s.juega;
       if(s.juega){ s.f -= D.ante; s.total = D.ante; D.pozo += D.ante; }
@@ -532,11 +533,42 @@ const TresCopas = (() => {
     D.sillas.forEach((s, i) => {
       if(!s.juega) return;
       s.racha = D.ganan.includes(i) ? (s.racha || 0) + 1 : 0;
+      s.pierde = D.ganan.includes(i) ? 0 : (s.pierde || 0) + 1;
       if(s.tipo === 'parro' && s.f < D.ante){ s.sale = true; log(D, `${s.n} se quedó sin monedas y vuelve a la barra.`); }
     });
+    irseSolos(D, reparto);
     D.pozo = 0;
     D.paso = (D.paso || 0) + 1;
     return {fin: true};
+  }
+  // 👋 Algunos parroquianos se van solos, según su personalidad (dueño, 2026-12-21). Al terminar la mano, nunca en la primera de la noche y a
+  // lo sumo uno por mano. `trajo`: con cuánto empezó la noche (o lo que le puso el GM). El GM lo puede volver a sentar.
+  const IRSE = {
+    prudente: [{si: (s) => s.f >= 1.5 * s.trajo, p: 0.3, txt: '{n}: «Me llevo lo ganado, que mañana se madruga.»'},
+      {si: (s) => s.f <= s.trajo / 2, p: 0.25, txt: '{n}: «Hasta acá llego; lo que queda es para la cena.»'}],
+    bocon: [{si: (s) => (s.pierde || 0) >= 3 && s.f < s.trajo / 2, p: 0.15, txt: '{n} se va ofendido: «¡Esta mesa está arreglada!»'},
+      {si: (s, gana, D) => gana > 3 * (Number(D.ante) || 5), p: 0.1, txt: '{n}: «¡Me voy a contarlo a la otra mesa!»'}],
+    // el Astuto se esfuma si lo pescaron en una avivada y le quedó el pillo en −3 o menos (dueño)
+    ventajera: [{si: (s) => s.pescado && (s.pillo || 0) <= -3, p: 0.3, txt: '{n} se esfuma antes de que le pregunten nada.'},
+      {si: (s) => s.f >= 1.5 * s.trajo, p: 0.2, txt: '{n} se levanta sin decir nada y se pierde entre la gente.'}],
+  };
+  function irseSolos(D, reparto, rnd){
+    rnd = rnd || Math.random;
+    if((Number(D.mano) || 0) <= 1) return null;
+    const gana = new Map((reparto || []).map(r => [r.i, r.gana]));
+    const cand = D.sillas.map((s, i) => i).filter(i => { const s = D.sillas[i]; return s.tipo === 'parro' && s.juega && !s.sale && IRSE[s.pers] && s.trajo > 0; });
+    for(let k = cand.length - 1; k > 0; k--){ const j = Math.floor(rnd() * (k + 1)); [cand[k], cand[j]] = [cand[j], cand[k]]; }
+    for(const i of cand){
+      const s = D.sillas[i];
+      const r = IRSE[s.pers].find(c => c.si(s, gana.get(i) || 0, D));
+      if(r && rnd() < r.p){
+        const txt = r.txt.replace('{n}', s.n);
+        s.sale = true; log(D, `👋 ${txt}`);
+        D.adiosN = (D.adiosN || 0) + 1; D.adios = {n: D.adiosN, id: s.id, txt};
+        return s.id;
+      }
+    }
+    return null;
   }
   // Lo que ganó o perdió cada personaje en esta mano (lo que se paga con DDE reales).
   function deltas(D){
@@ -803,6 +835,7 @@ const TresCopas = (() => {
     const s = D.sillas[i], antes = s.pillo || 0;
     if(ok && antes < 0){ s.pillo = -antes; return {pillo: s.pillo, vuelta: true}; }   // pillo en negativo que gana: se da vuelta a positivo
     if(ok){ s.pillo = Math.min(PILLO_MAX, antes + 1); return {pillo: s.pillo}; }
+    s.pescado = true;
     if(antes <= 0){ s.pillo = Math.max(-PILLO_MAX, antes - 1); return {pillo: s.pillo, baja: s.pillo !== antes}; }
     s.pillo = -antes;
     const multa = Math.min(Math.floor((D.apuesta > 0 ? D.apuesta : D.ante) / 2), s.f);
@@ -992,7 +1025,7 @@ const TresCopas = (() => {
     if(nn !== s.n && D.sillas.some(x => x !== s && x.n === nn)) return {error: 'Ya hay alguien con ese nombre en la mesa.'};
     if(f != null && Math.round(Number(f)) !== s.f){
       if(D.fase === 'apuesta' && s.juega) return {error: 'Está jugando esta mano: las monedas se cambian al terminarla.'};
-      s.f = Math.max(0, Math.round(Number(f) || 0));
+      s.f = Math.max(0, Math.round(Number(f) || 0)); s.trajo = s.f;
     }
     if(nn !== s.n){ log(D, `${s.n} ahora es ${nn}.`); s.n = nn; }
     if(pers && PERSONAS[pers]) s.pers = pers;
@@ -1047,6 +1080,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -44,7 +44,8 @@ const TresCopas = (() => {
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.', '{n} se acomoda el sombrero sin mirar a nadie.', '{n} mira a cada uno a los ojos, tranquilo.', '{n}: «Linda noche para ganar.»', '{n}: «Yo no me apuro, che.»'],
         mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.', '{n}: «Hoy no es mi noche…»', '{n}: «Estos dados me quedan grandes.»']}},
     timbero: {nombre: 'El Timbero', icono: '🎰', actitud: 'Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
-      tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»'], mal: ['{n}: «Ya va a dar vuelta…»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
+      tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»', '{n}: «¡Hoy vine cargadísimo!»'],
+        mal: ['{n}: «Ya va a dar vuelta…»', '{n}: «Ya sale, ya sale…»', '{n}: «No me voy a retirar ahora: pierdo todo lo que puse.»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
     borracho: {nombre: 'El Borracho', icono: '🍺', actitud: 'Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.', desc: 'Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.', veDoble: true,
       tic: {bien: ['{n} canta una canción de marineros.', '{n} abraza al de al lado.', '{n} brinda con nadie.', '{n}: «¡Esta es mía, hip!»', '{n} confunde al de al lado con un primo y le promete la mitad del pozo.'], mal: ['{n} mira su jarra vacía con tristeza.', '{n}: «Hip… ¿quién me cambió los dados?»', '{n} se pone sentimental y habla de su madre.', '{n} cabecea y se despierta de golpe.', '{n} le habla a su jarra.']}},
     loco: {nombre: 'El Loco', icono: '🌀', actitud: 'No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.', desc: 'Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.', ticAzar: true,
@@ -229,7 +230,7 @@ const TresCopas = (() => {
     'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio', 'Linyera con pato en la cabeza',
     'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas',
     'Un señor de traje impecable', 'Un poeta con la boina torcida', 'El Fua',
-    'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja'];
+    'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'];
 
   // La personalidad sugerida de cada nombre (dueño, 2026-12-19): el GM la puede cambiar antes de sentarlo.
   const PERS_DE = {};
@@ -239,7 +240,7 @@ const TresCopas = (() => {
     rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader pelado', 'Una capitana pirata retirada', 'Una gitana con anillos', 'Una mujer voluptuosa'],
     bocon: ['Iorio', 'Un marinero con un loro', 'Una moza de la taberna', 'Un cantor de tangos', 'Un paisano con su mate', 'Billordo', 'Lautaro Rivero'],
     ventajera: ['El Tuerto', 'Un tipo con un garfio', 'Un contrabandista de especias', 'Un cura sospechoso', 'Una encapuchada', 'Un personaje misterioso', 'El Mosqui'],
-    timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado con una venda', 'Una pelirroja tatuada', 'Un bicho verde con antenas', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja'],
+    timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado con una venda', 'Una pelirroja tatuada', 'Un bicho verde con antenas', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'],
     prudente: ['Un enano barbudo', 'Un robot oxidado', 'Un pibe flaquito', 'Damián Rieme', 'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos'],
   }).forEach(([k, ns]) => ns.forEach(n => { PERS_DE[n] = k; }));
 

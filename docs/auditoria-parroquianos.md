@@ -419,14 +419,17 @@ Auditado con el dueño el 2026-12-20 y programado:
 1. Fulano se frota las manos.
 2. Fulano: «¡Hoy estoy de racha!»
 3. Fulano: «La última y me voy.»
+4. Fulano: «¡Hoy vine cargadísimo!»
 
 **Cuando viene mal:**
 1. Fulano: «Ya va a dar vuelta…»
-2. Fulano besa sus dados.
-3. Fulano prende un cigarro con otro.
-4. Fulano se come las uñas.
-5. Fulano no deja de mover la pierna.
-6. Fulano cuenta sus monedas una y otra vez.
+2. Fulano: «Ya sale, ya sale…»
+3. Fulano: «No me voy a retirar ahora: pierdo todo lo que puse.»
+4. Fulano besa sus dados.
+5. Fulano prende un cigarro con otro.
+6. Fulano se come las uñas.
+7. Fulano no deja de mover la pierna.
+8. Fulano cuenta sus monedas una y otra vez.
 
 ### Gestos sueltos (uno cada 40 segundos, más o menos: 20 con la frecuencia entera, hoy está a la mitad)
 
@@ -446,7 +449,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 2. Fulano se va mirando la mesa por encima del hombro.
 3. Fulano: «Vuelvo enseguida…»
 
-### Sus parroquianos (7)
+### Sus parroquianos (8)
 
 - **Una pelirroja tatuada**: sin gestos propios.
 - **Un soldado con una venda**: sin gestos propios.
@@ -455,6 +458,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 - **Una monja que juega fuerte**: sin gestos propios.
 - **Un viajante con ojeras**: sin gestos propios.
 - **Un tipo sin afeitar con la corbata floja**: sin gestos propios.
+- **Una jubilada con vestido de flores**: sin gestos propios.
 
 ### ✍ Decisiones
 

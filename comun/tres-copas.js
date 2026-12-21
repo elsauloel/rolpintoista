@@ -188,14 +188,14 @@ const TresCopas = (() => {
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': {siempre: ['{n}: «¡Por las barbas de Neptuno!»'], bien: ['{n}: «¡Viento en popa, marineros!»'], mal: ['{n}: «Estas tiradas hacen agua por todos lados.»']},
     'Una moza de la taberna': {siempre: ['{n}: «¡Ya va, ya va, que tengo dos manos nomás!»'], bien: ['{n}: «Hoy la propina me la llevo yo.»'], mal: ['{n}: «Y encima de laburar, pierdo.»']},
-    'Un paisano con su mate': {siempre: ['{n}: «¿Alguien quiere un amargo?»'], bien: ['{n}: «¡Ahijuna, qué lindos dados!»']},
+    'Un paisano con su mate': {siempre: ['{n}: «¿Alguien quiere un amargo?»'], bien: ['{n}: «¡Ahijuna, qué lindos dados!»'], mal: ['{n}: «Más perdido que vaca en la ruta.»']},
     // «Por una cabeza» (Gardel y Le Pera, 1935: el tango de la timba)
     'Un cantor de tangos': {siempre: ['{n} canta: «Por una cabeza, todas las locuras…»', '{n} canta: «Cuántos desengaños, por una cabeza…»', '{n}: «Che, tabernero, poné algo de Gardel.»'],
       bien: ['{n} canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»'], mal: ['{n} canta: «Basta de carreras, se acabó la timba…»', '{n}: «Cada día canto mejor y cada tirada juego peor.»']},
     // (dueño: «un peticito medio musculoso, canchero, bocón, medio bolacero, agrandado; siempre exagera las anécdotas, siempre hablando bien de sí mismo»)
     'Lautaro Rivero': {siempre: ['{n}: «Una vez le gané a cinco piratas juntos, con un d6.»'], bien: ['{n}: «Tranqui, que esta la tengo.»', '{n}: «Esta la gano con los ojos cerrados.»']},
     // (dueño: «un músico indie argentino que es un poco ridículo»: anti-folk, discos grabados con el celular, «Gente hazlo tú mismo»)
-    'Billordo': {siempre: ['{n}: «¡Hacelo vos mismo!»', '{n}: «Esto sale en el disco veinte.»']},
+    'Billordo': {siempre: ['{n}: «¡Hacelo vos mismo!»', '{n}: «Esto sale en el disco veinte.»'], mal: ['{n}: «Es un fracaso, pero un fracaso independiente.»']},
     // (dueño: «un cantante de metal muy conocido»; frases adaptadas de las suyas, elegidas por el dueño)
     'Iorio': {siempre: ['{n}: «Yo no chamullo: este soy yo.»', '{n}: «No puedo apostar a medias.»'], bien: ['{n}: «¡Vengan, guachos forros!»'], mal: ['{n}: «Sé que voy a perder… pero voy igual.»']},
     'Damián Rieme': {siempre: ['{n}: «¿Me explicás de nuevo cómo era?»'], bien: ['{n}: «¿Adivinen quién viene?»'], mal: ['{n}: «No vale, yo no estaba listo.»']},

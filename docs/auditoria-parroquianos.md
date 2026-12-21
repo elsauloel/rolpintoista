@@ -238,6 +238,7 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🧉 Un paisano con su mate le cambia la yerba al mate. _(lento)_
   - 💬 Frase: Un paisano con su mate: «¿Alguien quiere un amargo?»
   - 💬 Frase cuando viene bien: Un paisano con su mate: «¡Ahijuna, qué lindos dados!»
+  - 💬 Frase cuando viene mal: Un paisano con su mate: «Más perdido que vaca en la ruta.»
 - **Un cantor de tangos**
   - 🎶 Un cantor de tangos canta un pedacito de tango, con los ojos cerrados. _(lento)_
   - 🧣 Un cantor de tangos se acomoda el pañuelo del cuello. _(lento)_
@@ -256,6 +257,7 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🎲 Billordo se arma un dado de cartón. _(lento)_
   - 💬 Frase: Billordo: «¡Hacelo vos mismo!»
   - 💬 Frase: Billordo: «Esto sale en el disco veinte.»
+  - 💬 Frase cuando viene mal: Billordo: «Es un fracaso, pero un fracaso independiente.»
 - **Iorio**
   - 🧥 Iorio se acomoda el chaleco de cuero. _(lento)_
   - 🐴 Iorio habla de sus caballos. _(lento)_

@@ -518,11 +518,11 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ---
 
-## 🍺 El Borracho — ⬜ sin auditar
+## 🍺 El Borracho — ✅ auditado
 
 **Lo que ven los jugadores (en el «?»):** Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.
 
-**Lo que ve el GM (cómo juega):** Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.
+**Lo que ve el GM (cómo juega):** Mira sus dados, pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador, sube al azar (de un poco a casi dos entradas) y se agranda. Le cuesta retirarse: solo si se ve muy mal, y no siempre. Lo que deja ver es lo que él cree, no lo que tiene. Hace muchas avivadas (35 de cada 100 turnos), y lo que espía a veces se le escapa en voz alta. Ya tarde en la noche, a veces se va a dormir.
 
 **Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble de la de la mano anterior.
 
@@ -648,7 +648,12 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-21 y programado:
+- Avivadas: **35 de cada 100 turnos** (antes 18). Se va solo cuando ya es tarde (de la mano 6 en adelante, 15 de cada 100).
+- **Balbucea** en lugar de cantar. Frases nuevas habladas («¡Yo pago la próxima vuelta!», «Yo estoy bien, eh. Los dados están borrachos.»);
+  se sacaron las repetidas con los gestos.
+- Gestos y frases propias para sus 9 parroquianos: **El Pity** (cantante de Viejas Locas: frases suyas, faltero, guiños a su consumo) y
+  **el enano Gavino** (de Gualeguaychú: nariz roja y piropos inofensivos y absurdos a jóvenes y viejas por igual).
 
 ---
 

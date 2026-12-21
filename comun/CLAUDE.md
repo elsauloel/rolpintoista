@@ -2819,3 +2819,8 @@ versión parecida en más de una, es candidato a juntar.
   botón «Consumir» (cinturón y mochila) llevan `TipEjecutar.attrs(nombre, detalle, ítem)`, el mismo globo que el «Ejecutar» de las habilidades.
 - **`aviso-combate.js`, achicar** (2026-12-18, P482): `AvisoCombate.mostrar` lleva «—» en la cabecera (salvo `minimizable: false`): la ventana se esconde, el fondo deja pasar los clics y abajo queda «… · ▲ Ver» para volver; la respuesta sigue pendiente. Esc con ella achicada la vuelve a abrir.
 - **`tres-copas.js`** (`TresCopas`, 2026-12-18) — las reglas puras del minijuego de la taberna (mesa, sillas, manos, apuestas, pozos aparte, tope de los parroquianos, sus personalidades y decisiones, lo que se paga: `deltas`). Lo usa `taberna/taberna.js`; probado en `pruebas.html`. **`recibidos.js`**: una recompensa con `taberna: true` solo suma (o resta, sin bajar de 0) sus `dde`.
+
+- **⚡🩸 Hechizo veloz y Sangre por maná** (pasivas del Mago, 2026-12-21, P485): `FichaBotonera.esHechizo(S, h)` (cuesta SP, no «como un ataque», no
+  Flash) y `FichaBotonera.hechizoVeloz(S, h)` (lo que rebaja `costoNitrosHab`, stat `hechizoveloz`, si no está `S.ataquesArma._hechizo`, que marcan
+  `ejecutarHabilidad` y `cobrarCostoVariable`). `Combatiente.sangrePorMana(costo, libre, porSp)` → {falta, hp}; `ejecutarHabilidad` pregunta y cobra
+  la vida (stat `sangremana`) antes del «¿Usarla igual?» de siempre.

@@ -244,6 +244,8 @@ const FichaAcciones = (() => {
   /* 🩸 Pagar SP (2026-10-17): suma lo gastado y, si está Maldito (la Maldición de la sangre), le saca 1 de vida por cada punto, en el momento
      de pagar (antes del efecto; puede dejarlo caído: dueño). Lo avisa con un toast y en la Mesa (`ui.mesaHabilidad`, si la pantalla la tiene).
      → la vida que perdió. Lo que se pierde por un estado ajeno (Succión arcana) no es «gastar»: no pasa por acá. */
+  // 🩸 Sangre por maná (pasiva del Mago, 2026-12-21, P485): cuánto de vida cuesta cada SP que falta (2 = 2 de vida por SP); 0 = no la tiene.
+  const sangrePorMana = S => Math.max(0, Math.round(num(FichaCalculo.calcular(S).final.sangremana)));
   function gastarSp(S, n, ui, motivo){
     n = Math.max(0, num(n));
     S.spGastado = num(S.spGastado) + n;
@@ -1016,6 +1018,13 @@ const FichaAcciones = (() => {
       costoSp = elegido;
     }
     // 💧 Sin SP suficiente (dueño, 2026-10-29): avisa antes y deja usarla igual; gasta el SP que tenga y queda en 0 (como un creep en modo SP).
+    let sangreHp = 0;   // 🩸 Sangre por maná: la vida que paga lo que falta de SP
+    if(costoSp > 0 && !FichaHabilidades.spVariable(it) && costoSp > FichaBotonera.spLibre(S) && sangrePorMana(S) > 0){
+      const libre = Math.max(0, FichaBotonera.spLibre(S)), r = Combatiente.sangrePorMana(costoSp, libre, sangrePorMana(S)), antes = num(S.hp), queda = antes - r.hp;
+      const txt = `Tenés ${fmt(libre)} de SP y ${it.nombre || 'la habilidad'} cuesta ${fmt(costoSp)}. Con Sangre por maná, los ${fmt(r.falta)} SP que faltan los pagás con ${fmt(r.hp)} de vida (${fmt(antes)} → ${fmt(Math.max(0, queda))})${queda <= 0 ? ': quedás caído' : ''}. ¿Usarla?`;
+      if(!(await (ui.confirmar || (t => Confirmar.preguntar(t, {titulo: 'Sangre por maná', icono: '🩸', si: 'Pagar con vida', no: 'No', peligro: queda <= 0})))(txt))) return;
+      costoSp = libre; sangreHp = r.hp;
+    }
     if(costoSp > 0 && !FichaHabilidades.spVariable(it) && costoSp > FichaBotonera.spLibre(S)){
       const libre = Math.max(0, FichaBotonera.spLibre(S));
       const txt = `Tenés ${fmt(libre)} de SP y ${it.nombre || 'la habilidad'} cuesta ${fmt(costoSp)}. ¿Usarla igual? (gasta el SP que tenés y quedás en 0)`;
@@ -1029,10 +1038,12 @@ const FichaAcciones = (() => {
     gastarSp(S, costoSp, ui, it.nombre);   // 🩸 Maldito: la vida, al pagar
     // ↩ Lo que cobró, para el duelo que arme (P233, 2026-10-29): si se cancela y no cuenta, se devuelve (FichaDuelo.devolverHab).
     try{ const yoRef = ui.yo && ui.yo() && ui.yo().ref; if(yoRef && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yoRef, {habId: it.id, nombre: it.nombre || '', no2: Math.max(0, no2Antes - num(S.nitros)), sp: costoSp, hp: num(it.hpCosto), cd: -1, ...(FichaHabilidades.nitrosAtaque(it) ? {ataque: 1, armaId: arma ? arma.id : ''} : {})}); }catch(e){}
+    if(FichaBotonera.esHechizo(S, it)) S.ataquesArma = {...(S.ataquesArma || {}), _hechizo: num((S.ataquesArma || {})._hechizo) + 1};   // ⚡ Hechizo veloz: el primero del turno ya se usó (P485)
     if(it.unaVezPorTurno) S.ataquesArma = {...(S.ataquesArma || {}), ['hab:' + it.id]: num((S.ataquesArma || {})['hab:' + it.id]) + 1};
     if(it.unaVez) it.unaVezUsada = true;
-    const costoHp = num(it.hpCosto);
+    const costoHp = num(it.hpCosto) + sangreHp;
     if(costoHp > 0) ui.fijarHp(num(S.hp) - costoHp);
+    if(sangreHp > 0 && ui.mesaHabilidad) try{ ui.mesaHabilidad('Sangre por maná', `🩸 ${((S.meta && S.meta.nombre) || '').trim() || 'Pagó'}: ${fmt(sangreHp)} de vida en vez del SP que le faltaba (${it.nombre})`); }catch(err){}
     const curaHp = num(it.curaHp);
     if(curaHp > 0) ui.fijarHp(num(S.hp) + curaHp);   // cura sobre uno mismo, sin pasar del máximo
     const ataque = registrarAtaqueDeHabilidad(S, it, arma);
@@ -1209,6 +1220,7 @@ const FichaAcciones = (() => {
     return cobrarCostoVariable(S, it, sp, nitros, arma, ui, hp, hpX, pagaN);
   }
   function cobrarCostoVariable(S, it, sp, nitros, arma, ui, hp, hpX, pagaN){
+    if(FichaBotonera.esHechizo(S, it)) S.ataquesArma = {...(S.ataquesArma || {}), _hechizo: num((S.ataquesArma || {})._hechizo) + 1};   // ⚡ Hechizo veloz (P485)
     S.nitros = Math.max(0, num(S.nitros) - pagaN);
     tormentaPj(S, pagaN, `usar ${it.nombre}`, ui);
     gastarSp(S, sp, ui, it.nombre);   // 🩸 Maldito

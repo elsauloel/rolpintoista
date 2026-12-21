@@ -222,6 +222,14 @@ const PASIVAS_BASE = [
    detalle: '+1 a la Probabilidad de Golpe especial (PdG.Esp) si no te moviste en esta ronda: quieto, apuntás mejor el hechizo.',
    reglas: ['Vale para los hechizos y las habilidades que tiran PdG.Esp.', 'Como la Apuntada: desde la ronda 2 del combate, y moverte por tu cuenta la apaga (que te empujen, no).', '⚙ Automatizado: el duelo lo suma solo, junto con el Foco del anillo.'].join('\n'),
    mods: [{stat: 'concentra', val: 1}]},
+  {poolId: 'hechizo-veloz', nombre: 'Hechizo veloz', jobCosto: 1, etiquetas: ['mago', 'mágico', 'recursos'],
+   detalle: 'El primer hechizo de cada turno cuesta 1 No2 menos: el primero sale de memoria.',
+   reglas: ['Hechizo = una habilidad que cuesta SP (no las que se cobran «como un ataque» ni un Flash).', '⚙ Automatizado: la Botonera ya muestra el costo rebajado («−1 por Hechizo veloz») y lo cobra; desde el segundo hechizo del turno, el costo normal.'].join('\n'),
+   mods: [{stat: 'hechizoveloz', val: 1}]},
+  {poolId: 'sangre-por-mana', nombre: 'Sangre por maná', jobCosto: 1, etiquetas: ['mago', 'mágico', 'recursos'],
+   detalle: 'Si te falta SP para una habilidad, pagás lo que falta con vida: 2 de vida por cada SP.',
+   reglas: ['⚙ Automatizado: al ejecutarla sin SP suficiente, te pregunta antes («los 2 SP que faltan los pagás con 4 de vida») y deja la línea en la Mesa.', 'Si la vida no alcanza, avisa: podés quedar caído.', '✋ A mano: las habilidades de SP X y las armas especiales (varitas, báculos) siguen con su regla de siempre.'].join('\n'),
+   mods: [{stat: 'sangremana', val: 2}]},
   {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
    detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
   // Otros stats (fuera de los cinco atributos).
@@ -288,7 +296,7 @@ const FiltroPasivas = (() => {
     ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'concentra', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
-    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
+    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia', 'hechizoveloz', 'sangremana'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
     'percepción': ['vision', 'percepcion'], sigilo: ['sigilo', 'pasossilenciosos'], carga: ['crgmax', 'capcinturon'], 'en grupo': ['enjambre', 'ritmo'],
   };
   const MAGICOS = ['pdgmg', 'dmgesp', 'sp', 'spregen'];

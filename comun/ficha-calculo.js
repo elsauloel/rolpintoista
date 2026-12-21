@@ -170,6 +170,8 @@ const FichaCalculo = (() => {
     {id:'cascara', label:'Cáscara protectora', full:'Al empezar cada combate, un escudo de esta cantidad que no se recarga'},
     {id:'primerasangre', label:'Primera sangre', full:'Daño extra en tu primer ataque del combate, si pega'},
     {id:'calma', label:'Calma', full:'Si no atacaste en tu turno, al terminarlo recuperás esta cantidad de No2'},
+    {id:'hechizoveloz', label:'Hechizo veloz', full:'Hechizo veloz: el primer hechizo (habilidad que cuesta SP) de cada turno cuesta ese número de No2 menos'},
+    {id:'sangremana', label:'Sangre por maná', full:'Sangre por maná: si te falta SP para una habilidad, pagás lo que falta con vida (ese número de vida por cada SP)'},
     {id:'concentra', label:'Concentración', full:'Concentración: PdG.Esp extra en una habilidad que tira PdG.Esp si no te moviste en esta ronda (el mapa)'},
     {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulso', label:'Puntería certera', full:'PdG extra si no te moviste ni en esta ronda ni en la anterior'},

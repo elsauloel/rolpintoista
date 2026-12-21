@@ -5176,3 +5176,7 @@ Interpretaciones de Claude (a confirmar con el dueño):
 - **Concentración**: como la Apuntada de las ballestas — «no te moviste en esta ronda», desde la ronda 2 del combate; que te empujen no cuenta.
   Vale para los hechizos y habilidades que tiran PdG.Esp; se suma con el Foco del anillo. Hechas: `comun/pasivas.js`, `comun/quieto.js`
   (`CONCENTRA`), `vtt-hexgrid/js/126-quieto.js` y `quietoDe` en js/13 (el cuadro del duelo dice «🧘 concentración»).
+- **Hechizo veloz**: «hechizo» = una habilidad que cuesta SP (no las que se cobran «como un ataque» ni un Flash; las de No2 en X tampoco). Las armas
+  especiales (varitas) no entran: ya tienen su propia rebaja del primer uso. Hecha: `FichaBotonera.hechizoVeloz` (la marca `S.ataquesArma._hechizo`).
+- **Sangre por maná**: solo en las habilidades de SP fijo (las de SP X y las varitas siguen con lo suyo); pregunta antes, deja quedar caído
+  avisando. Hecha en `FichaAcciones.ejecutarHabilidad` (`Combatiente.sangrePorMana`).

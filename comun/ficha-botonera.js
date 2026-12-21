@@ -85,7 +85,15 @@ const FichaBotonera = (() => {
   // Nitros fijos de una habilidad (0 si son X: se eligen al usarla).
   function costoNitrosHab(S, h, arma){
     const c = Combatiente.costoNitrosHab(h, () => arma === undefined ? costoAtaqueMinimo(S) : costoAtaqueNitros(S, arma), IT2().nitrosHabilidad);
-    return FichaHabilidades.nitrosAtaque(h) ? c : Combatiente.conExtenuado(S.efectos, c);   // + Extenuado (si cuesta «como un ataque», ya viene en el ataque)
+    if(FichaHabilidades.nitrosAtaque(h)) return c;
+    return Combatiente.conExtenuado(S.efectos, Math.max(0, c - hechizoVeloz(S, h)));   // + Extenuado (si cuesta «como un ataque», ya viene en el ataque)
+  }
+  /* ⚡ Hechizo veloz (pasiva del Mago, 2026-12-21, P485): el primer hechizo de cada turno (una habilidad que cuesta SP, que no se cobra «como un
+     ataque» ni es un Flash) cuesta ese número de No2 menos. La marca de «ya lo usó» es `S.ataquesArma._hechizo` (se vacía al empezar el turno). */
+  const esHechizo = (S, h) => !!h && !FichaHabilidades.nitrosAtaque(h) && !Combatiente.esFlash(h) && (FichaHabilidades.spVariable(h) || num(FichaHabilidades.costoSpDe(S, h)) > 0);
+  function hechizoVeloz(S, h){
+    if(!S || !esHechizo(S, h) || num((S.ataquesArma || {})._hechizo) > 0 || FichaHabilidades.nitrosVariable(h)) return 0;
+    return Math.max(0, Math.round(num(FichaCalculo.calcular(S).final.hechizoveloz)));
   }
   function sinNitrosPara(S, h){
     if(!habAutomatizada(h)) return false;
@@ -130,7 +138,7 @@ const FichaBotonera = (() => {
     if(Combatiente.esFlash(h)) P('⚡ Flash (sin No2; el doble en turno ajeno)');   // un Flash nunca cobra No2 (P136)
     else if(FichaHabilidades.nitrosAtaque(h)) P(costoAtaqueHabTxt(S), faltaNo2);
     else if(FichaHabilidades.nitrosVariable(h)) P("X No2");
-    else if(nitros) P(`${fmt(nitros)} No2`, faltaNo2);
+    else if(nitros || hechizoVeloz(S, h)) P(`${fmt(nitros)} No2${hechizoVeloz(S, h) ? ` (−${fmt(hechizoVeloz(S, h))} por Hechizo veloz)` : ''}`, faltaNo2);
     const costo = String(h.costo || '').trim();
     const faltaSp = !h._costoExcavarAbajo && sinSpPara(S, h) ? `${fmt(Math.max(0, spLibre(S)))} SP` : '';
     const sube = FichaHabilidades.spSube(S, h);   // Enfocado: cada uso seguido cuesta 1 SP más
@@ -566,7 +574,7 @@ const FichaBotonera = (() => {
     return {html, nitros: badgeNitros, sp: badgeSp, def: badgeDef};
   }
 
-  return {costoHabilidadPartes, detalleVigente, HAB_POR_NOMBRE, STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
+  return {esHechizo, hechizoVeloz, costoHabilidadPartes, detalleVigente, HAB_POR_NOMBRE, STATS_CON_TIRADA_IDS, TIPOS_IDS, PERCEPCION_DADO_SUBE, sinSpPara, spLibre, html, tiradaStat, tiradaPercepcion, tiradaPercepcionValor,
     spMaximo, nitrosMaximo, tienePercepcionAumentada, tieneSigilo, efectoSigilo, efectoSentado,
     statsConTirada, habStatTirable, habTieneSegundaTirada, botonSegundaHab, dueloDe, modoHab, habAutomatizada,
     armasParaHabilidad, costoAtaqueMinimo, costoAtaqueHabTxt, costoNitrosHab, sinNitrosPara, costoHabilidadTxt, costoHabilidadHtml, costoHabilidadFalta,

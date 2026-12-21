@@ -851,11 +851,36 @@ Auditado con el dueño el 2026-12-21 y programado:
 ### Sus parroquianos (6)
 
 - **Una mujer voluptuosa**: sin gestos propios.
-- **Una señora con sombrero**: sin gestos propios.
-- **Una gitana con anillos**: sin gestos propios.
-- **Un mercader enano pelado**: sin gestos propios.
-- **Una capitana pirata retirada**: sin gestos propios.
-- **Mirtha Legrand**: sin gestos propios.
+- **Una señora con sombrero**
+  - 👒 Una señora con sombrero se acomoda el sombrero de plumas. _(lento)_
+  - 👒 Una señora con sombrero le pide a Mengano que no le tape la vista. _(lento)_
+  - 🪭 Una señora con sombrero abanica sus monedas. _(lento)_
+  - 💬 Frase: Una señora con sombrero: «En mi época esto se jugaba con guantes.»
+  - 💬 Frase: Una señora con sombrero: «Qué gente rara viene ahora acá.»
+  - 💬 Frase: Una señora con sombrero: «Querido, traeme un té.»
+- **Una gitana con anillos**
+  - 🖐 Una gitana con anillos le lee la mano a Mengano sin que se la pida. _(lento)_
+  - 📿 Una gitana con anillos hace sonar las pulseras. _(tiembla)_
+  - 🔮 Una gitana con anillos mira el pozo como a una bola de cristal. _(lento)_
+  - 💬 Frase: Una gitana con anillos: «Esto ya lo vi en el tarot.»
+  - 💬 Frase cuando viene mal: Una gitana con anillos: «El destino me debe plata.»
+- **Un mercader enano pelado**
+  - 🪙 Un mercader enano pelado muerde cada moneda que gana. _(lento)_
+  - ⚖ Un mercader enano pelado pesa el pozo con una balancita. _(lento)_
+  - ✨ Un mercader enano pelado se lustra la pelada. _(lento)_
+  - 💬 Frase: Un mercader enano pelado: «Todo tiene su precio.»
+  - 💬 Frase cuando viene bien: Un mercader enano pelado: «¡Negocio redondo!»
+  - 💬 Frase cuando viene mal: Un mercader enano pelado: «Esto lo anoto como pérdida.»
+- **Un capitán pirata retirado**: sin gestos propios.
+- **Mirtha Legrand**
+  - 🎙 Mirtha Legrand le pregunta a Mengano: «¿Y vos de qué vivís?» _(lento)_
+  - 🎙 Mirtha Legrand le pregunta a Mengano: «¿Te hiciste algo en la cara? Te veo distinto.» _(lento)_
+  - 💍 Mirtha Legrand le pregunta a Mengano: «¿Y para cuándo el casamiento?» _(lento)_
+  - 🎙 Mirtha Legrand le pregunta a Mengano, sin que se le mueva un pelo: «¿Por qué mataste a tus padres?» _(lento)_
+  - 💇 Mirtha Legrand se acomoda el peinado. _(lento)_
+  - 💬 Frase: Mirtha Legrand: «Como te ven, te tratan. Si te ven mal, te maltratan.»
+  - 💬 Frase cuando viene bien: Mirtha Legrand mira sus dados: «Esta mesa trae suerte.»
+  - 💬 Frase cuando viene mal: Mirtha Legrand mira su tirada: «¡Carajo, mierda!»
 
 ### ✍ Decisiones
 

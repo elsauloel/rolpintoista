@@ -97,6 +97,13 @@ const TresCopas = (() => {
     'Patricio, un linyera con un pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'],
       ['Alguien le señala el pato a {n}, que se da vuelta para ver qué hay atrás.', '🦆', 'lento'], ['El pato de {n} se come una moneda del pozo; {n} acusa a {otro}.', '🦆', 'salta'],
       ['{n} se acomoda el sombrero… y el pato se acomoda con él.', '🎩', 'lento'], ['El pato de {n} pone un huevo en la mesa; {n} lo guarda en el bolsillo sin decir nada.', '🥚', 'lento']],
+    // Los del Rico (dueño, 2026-12-21). Mirtha: sus preguntas incómodas, sin que se le mueva un pelo.
+    'Mirtha Legrand': [['{n} le pregunta a {otro}: «¿Y vos de qué vivís?»', '🎙', 'lento'], ['{n} le pregunta a {otro}: «¿Te hiciste algo en la cara? Te veo distinto.»', '🎙', 'lento'],
+      ['{n} le pregunta a {otro}: «¿Y para cuándo el casamiento?»', '💍', 'lento'], ['{n} le pregunta a {otro}, sin que se le mueva un pelo: «¿Por qué mataste a tus padres?»', '🎙', 'lento'],
+      ['{n} se acomoda el peinado.', '💇', 'lento']],
+    'Una señora con sombrero': [['{n} se acomoda el sombrero de plumas.', '👒', 'lento'], ['{n} le pide a {otro} que no le tape la vista.', '👒', 'lento'], ['{n} abanica sus monedas.', '🪭', 'lento']],
+    'Un mercader enano pelado': [['{n} muerde cada moneda que gana.', '🪙', 'lento'], ['{n} pesa el pozo con una balancita.', '⚖', 'lento'], ['{n} se lustra la pelada.', '✨', 'lento']],
+    'Una gitana con anillos': [['{n} le lee la mano a {otro} sin que se la pida.', '🖐', 'lento'], ['{n} hace sonar las pulseras.', '📿', 'tiembla'], ['{n} mira el pozo como a una bola de cristal.', '🔮', 'lento']],
     // Fabián Show: el de Pozo del Molle y la «Conga» con Rosalía (dueño, 2026-12-21).
     'Fabián Show': [['{n} se para y baila la conga solo, muy mal.', '💃', 'tambalea'], ['{n} le grita a {otro}: «¡Vas en contramano!»', '📢', 'salta'],
       ['{n} presenta la mesa como su programa: «¡Bienvenidos al Rincón de Amigos!»', '📺', 'salta'], ['{n} arma un trencito de conga con una silla.', '🪑', 'tambalea'],
@@ -213,6 +220,12 @@ const TresCopas = (() => {
   // 💬 Frases propias de algunos parroquianos (auditoría del dueño, 2026-12-20), en su turno: `bien` / `mal` según cómo le va (con las
   // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
   const FRASES_DE = {
+    // Los del Rico (dueño, 2026-12-21).
+    'Mirtha Legrand': {siempre: ['{n}: «Como te ven, te tratan. Si te ven mal, te maltratan.»'], bien: ['{n} mira sus dados: «Esta mesa trae suerte.»'],
+      mal: ['{n} mira su tirada: «¡Carajo, mierda!»']},
+    'Una señora con sombrero': {siempre: ['{n}: «En mi época esto se jugaba con guantes.»', '{n}: «Qué gente rara viene ahora acá.»', '{n}: «Querido, traeme un té.»']},
+    'Un mercader enano pelado': {siempre: ['{n}: «Todo tiene su precio.»'], bien: ['{n}: «¡Negocio redondo!»'], mal: ['{n}: «Esto lo anoto como pérdida.»']},
+    'Una gitana con anillos': {siempre: ['{n}: «Esto ya lo vi en el tarot.»'], mal: ['{n}: «El destino me debe plata.»']},
     // Los del Loco (dueño, 2026-12-21).
     'Fabián Show': {siempre: ['{n}: «¡Conga, conga, conga, las chicas bailan conga!»', '{n}: «¡Vas en contramano, Rosalía!»'],
       bien: ['{n}: «¡Esto es un show, señores!»', '{n}: «¡Saludos a todo Pozo del Molle!»'], mal: ['{n}: «Che, ¿quién apagó la música?»']},
@@ -287,7 +300,7 @@ const TresCopas = (() => {
     'Un pibe flaquito', 'Un robot oxidado', 'Una señora con sombrero', 'Un cura sospechoso', 'Una gitana con anillos', 'Un mercader enano pelado',
     'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
     'El Mosqui', 'Damián Rieme', 'Lautaro Rivero', 'Un paisano de boina y facón', 'Un sacerdote con olor a vino', 'Un paisano con su mate',
-    'Una capitana pirata retirada', 'Un cantor de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
+    'Un capitán pirata retirado', 'Un cantor de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
     'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio', 'Patricio, un linyera con un pato en la cabeza',
     'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas',
     'Un elfo de traje impecable', 'Un poeta con la boina torcida', 'El Fua',
@@ -298,7 +311,7 @@ const TresCopas = (() => {
   Object.entries({
     borracho: ['Un viejo lobo de mar', 'Un sacerdote con olor a vino', 'Una vieja con dos dientes', 'El Pity', 'Un medio orco gordo y sudado', 'El enano Gavino', 'Un elfo de traje impecable', 'Un poeta con la boina torcida', 'El Fua'],
     loco: ['Coco Auto', 'Patricio, un linyera con un pato en la cabeza', 'Fabián Show', 'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas'],
-    rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader enano pelado', 'Una capitana pirata retirada', 'Una gitana con anillos', 'Una mujer voluptuosa'],
+    rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader enano pelado', 'Un capitán pirata retirado', 'Una gitana con anillos', 'Una mujer voluptuosa'],
     bocon: ['Iorio', 'Un marinero con un loro', 'Una moza de la taberna', 'Un cantor de tangos', 'Un paisano con su mate', 'Billordo', 'Lautaro Rivero'],
     ventajera: ['El Tuerto', 'Un goblin con un garfio', 'Un contrabandista de especias', 'Un cura sospechoso', 'Una elfa oscura encapuchada', 'Un personaje misterioso', 'El Mosqui'],
     timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado con una venda', 'Una pelirroja tatuada', 'Un bicho verde con antenas', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'],

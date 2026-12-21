@@ -850,7 +850,18 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ### Sus parroquianos (6)
 
-- **Una mujer voluptuosa**: sin gestos propios.
+- **Una mujer voluptuosa**
+  - 🪭 Una mujer voluptuosa se abanica con un abanico de plumas. _(lento)_
+  - 🔥 Una mujer voluptuosa le pide fuego a Mengano con una sonrisa. _(lento)_
+  - 💄 Una mujer voluptuosa se pinta los labios mirando su reflejo en la jarra. _(lento)_
+  - 😉 Una mujer voluptuosa le guiña un ojo a Mengano justo cuando le toca apostar. _(lento)_
+  - 📿 Una mujer voluptuosa juega con su collar mientras mira el pozo. _(lento)_
+  - 💬 Frase: Una mujer voluptuosa: «Ay, qué calor hace acá.»
+  - 💬 Frase: Una mujer voluptuosa: «Los hombres siempre me pagan la vuelta.»
+  - 💬 Frase: Una mujer voluptuosa: «No me mires así, mirá tus dados.»
+  - 💬 Frase cuando viene bien: Una mujer voluptuosa: «¿Ves? La suerte también me mira.»
+  - 💬 Frase cuando viene bien: Una mujer voluptuosa: «Siempre gano: será mi encanto.»
+  - 💬 Frase cuando viene mal: Una mujer voluptuosa: «Ay, estos dados no saben tratar a una dama.»
 - **Una señora con sombrero**
   - 👒 Una señora con sombrero se acomoda el sombrero de plumas. _(lento)_
   - 👒 Una señora con sombrero le pide a Mengano que no le tape la vista. _(lento)_

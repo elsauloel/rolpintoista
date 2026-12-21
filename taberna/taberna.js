@@ -1929,6 +1929,24 @@ function pintarGM0(){
     const ver = () => { mIn.parentElement.style.display = tipoSel.value === 'sub' ? '' : 'none'; };
     tipoSel.addEventListener('change', ver); ver();
     okp.onclick = () => confirmarParro(tipoSel.value, num(mIn.value));
+    // 💬 Lo que dice con la jugada: si el GM cambia la jugada, cambia por uno que vaya con la nueva (salvo que lo haya elegido él).
+    const dice = () => { const e = $('#gm-par-dice'); if(e) e.innerHTML = sugParro.tic ? esc(sugParro.tic) : '<i>no dice nada</i>';
+      p.querySelectorAll('[data-gm-tic]').forEach(b => b.classList.toggle('sel', b.dataset.gmTic === (sugParro.tic || ''))); };
+    tipoSel.addEventListener('change', () => { if(sugParro && sugParro.tic && !sugParro.ticTocado){ sugParro.tic = TC.ticPara(D, D.turno, tipoSel.value); dice(); } });
+    if($('#gm-par-otro')) $('#gm-par-otro').onclick = () => { sugParro.tic = TC.ticPara(D, D.turno, tipoSel.value); sugParro.ticTocado = true; dice(); };
+    p.querySelectorAll('[data-gm-tic]').forEach(b => { b.onclick = () => { sugParro.tic = b.dataset.gmTic; sugParro.ticTocado = true; dice(); }; });
+    const det = p.querySelector('.gm-par-gestos'); if(det) det.addEventListener('toggle', () => { gestosAbiertos = det.open; });
+    const aviSel = $('#gm-par-avi');
+    if(aviSel){
+      const verRobo = () => { const l = $('#gm-par-robo-l'); if(l) l.style.display = aviSel.value === 'robar' ? '' : 'none'; };
+      aviSel.addEventListener('change', verRobo); verRobo();
+      $('#gm-par-avi-ok').onclick = () => {
+        const v = aviSel.value; if(!v) return toast('Elegí qué avivada hace.');
+        if(v.startsWith('espiar:')) return hacerMana((M, i) => TC.iniciarMana(M, i, 'espiar', {b: v.slice(7)}));
+        if(v === 'robar') return hacerMana((M, i) => TC.iniciarMana(M, i, 'robar', {cuanto: num(($('#gm-par-robo') || {}).value)}));
+        return hacerMana((M, i) => TC.iniciarMana(M, i, 'tirar'));
+      };
+    }
   }
   if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
   p.querySelectorAll('[data-pers-ayuda]').forEach(b => { b.onclick = ev => { ev.preventDefault(); abrirReglas(true); }; });
@@ -2007,11 +2025,15 @@ let persDeAzar = false;          // la marcó «Al azar» entre todos: el próxi
 // ---------- El turno de un parroquiano lo maneja el GM (dueño, 2026-12-18) ----------
 // La automatización sugiere la jugada; el GM la acepta o la cambia, y recién al confirmar se juega (y se ve en la mesa).
 let parroAuto = (() => { try{ return localStorage.getItem('tabernaParroAuto') === '1'; }catch(_){ return false; } })();
-let sugParro = null;   // {clave, dec}: la sugerencia de este turno (una sola vez, para que no cambie al redibujar)
+let sugParro = null, gestosAbiertos = false;   // {clave, dec}: la sugerencia de este turno (una sola vez, para que no cambie al redibujar)
 function sugerenciaParro(){
   const i = D.turno, clave = `${D.mano}:${D.paso}:${i}`;
   if(!sugParro || sugParro.clave !== clave){
-    sugParro = {clave, dec: TC.decidir(JSON.parse(JSON.stringify(D)), i)};
+    const dec = TC.decidir(JSON.parse(JSON.stringify(D)), i), t = TC.ticsDe(D, i);
+    // (dueño, 2026-12-21) También la avivada que haría si jugara solo, todo lo que puede decir o hacer y lo que va a decir con la jugada.
+    const vistos = new Set(), unico = l => l.filter(x => !vistos.has(x) && vistos.add(x));
+    sugParro = {clave, dec, tic: dec.tic, ticTocado: false, tics: {bien: unico(t.bien), mal: unico(t.mal), suyo: unico(t.suyo)},
+      avi: TC.chanceMana(D.sillas[i]) > 0 && Math.random() < TC.chanceMana(D.sillas[i]) ? TC.avivadaSugerida(D, i) : null};
     ['#gm-par-tipo', '#gm-par-m'].forEach(q => { const e = $(q); if(e) delete e.dataset.tocado; });
   }
   return sugParro.dec;
@@ -2089,6 +2111,15 @@ function turnoParroHtml(){
   const P = TC.PERSONAS[s.pers], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, i), libre = Math.max(0, ef - dif);
   if(parroAuto) return `<div class="turno-parro"><b>🎭 Le toca a ${esc(s.n)}</b> · juega solo…</div>`;
   const dec = sugerenciaParro();
+  // 🫣 La avivada, a mano (dueño, 2026-12-21): la que haría si jugara solo viene elegida; las demás, a un toque.
+  const pm = TC.puedeMana(D, i), maxR = pm.error ? 0 : TC.maxRobo(D, i);
+  const aviSug = !pm.error && sugParro.avi ? {...sugParro.avi, k: sugParro.avi.tipo === 'espiar' ? pm.kDe(sugParro.avi.b) : D.copa} : null;
+  const aviOps = pm.error ? [] : [...pm.espiables.map(id => [`espiar:${id}`, `👁 Espiar el ${TC.DADO[pm.kDe(id)]} de ${nombreSilla(id)}`]),
+    ...(maxR >= 1 ? [['robar', '🪙 Robar del pozo']] : []), ['tirar', `🎲 Volver a tirar su ${TC.DADO[pm.k]}`]];
+  const aviVal = aviSug ? (aviSug.tipo === 'espiar' ? `espiar:${aviSug.b}` : aviSug.tipo) : '';
+  const aviHtml = aviOps.length ? `<div class="fila gm-par-avi"><select id="gm-par-avi"><option value="">🫣 Avivada…</option>${aviOps.map(([v, t]) => `<option value="${esc(v)}"${v === aviVal ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+      ${maxR >= 1 ? `<label style="margin:0" id="gm-par-robo-l">cuánto <input type="number" id="gm-par-robo" min="1" max="${maxR}" value="${aviSug && aviSug.tipo === 'robar' ? aviSug.cuanto : Math.max(1, Math.floor(maxR / 2))}"></label>` : ''}
+      <button id="gm-par-avi-ok">🫣 Hacer la avivada</button></div>` : '';
   const dados = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista()).map(k => s.d[k] + (s.x[k] || 0));
   const igu = Math.min(dif, ef);
   const ops = [['igu', dif > 0 ? (igu < dif ? `Ir con todo (${igu})` : `Igualar (${dif})`) : 'Pasar']];
@@ -2097,21 +2128,28 @@ function turnoParroHtml(){
   return `<div class="turno-parro">
     <h3>🎭 Le toca a ${esc(s.n)}</h3>
     <p class="chico">${P.icono} ${esc(P.nombre)} · sus dados: <b>${dados.join(' · ') || '—'}</b> · le quedan ${s.f}</p>
-    <p>Sugerencia: <b>${jugadaTxt(dec, dif)}</b>${dec.tic ? `<br><span class="chico">💬 ${esc(dec.tic)}</span>` : ''}</p>
+    <p>Sugerencia: <b>${jugadaTxt(dec, dif)}</b>${aviSug ? `<br>🫣 Antes, una avivada: <b>${esc(NOMBRE_MANA(aviSug))}</b>` : ''}</p>
+    ${aviHtml}
     <div class="fila"><select id="gm-par-tipo">${ops.map(([k, t]) => `<option value="${k}"${k === dec.tipo ? ' selected' : ''}>${t}</option>`).join('')}</select>
       <label style="margin:0">cuánto <input type="number" id="gm-par-m" min="1" max="${libre}" value="${dec.tipo === 'sub' ? dec.m : Math.min(libre, D.ante) || 1}"></label>
       <button class="prin" id="gm-par-ok">▶ Jugar y pasar el turno</button></div>
+    <p class="gm-par-dice">💬 Con la jugada: <span id="gm-par-dice">${sugParro.tic ? esc(sugParro.tic) : '<i>no dice nada</i>'}</span>
+      <button class="mini" id="gm-par-otro" title="Otro que vaya con la jugada elegida">🎲 Otro</button></p>
+    <details class="gm-par-gestos"${gestosAbiertos ? ' open' : ''}><summary>Elegir qué dice o hace</summary>
+      <div class="gm-gestos"><button class="mini${sugParro.tic ? '' : ' sel'}" data-gm-tic="">🤐 Nada</button>
+      ${[['bien', '😀 Si le va bien'], ['mal', '😟 Si le va mal'], ['suyo', '🎭 Suyos']].filter(([k]) => sugParro.tics[k].length).map(([k, t]) =>
+        `<div class="gm-gestos-tit">${t}</div>${sugParro.tics[k].map(x => `<button class="mini${x === sugParro.tic ? ' sel' : ''}" data-gm-tic="${esc(x)}">${esc(x.startsWith(s.n) ? x.slice(s.n.length).replace(/^:\s*/, '') : x)}</button>`).join('')}`).join('')}</div></details>
   </div>`;
 }
 async function confirmarParro(tipo, m){
   if(!D) return;
-  const i = D.turno, paso = D.paso, dec = sugParro && sugParro.dec;
+  const i = D.turno, paso = D.paso, tic = sugParro ? sugParro.tic : '';
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: 'La mesa cambió: mirá de nuevo.'};
-    if(dec && dec.tic && dec.tipo === tipo){
-      TC.log(M, '💬 ' + dec.tic);
+    if(tic){   // lo que eligió el GM (o el sugerido, que sigue a la jugada)
+      TC.log(M, '💬 ' + tic);
       M.ticN = (M.ticN || 0) + 1;
-      M.tics = [...(M.tics || []), {n: M.ticN, id: M.sillas[i].id, txt: dec.tic}].slice(-4);
+      M.tics = [...(M.tics || []), {n: M.ticN, id: M.sillas[i].id, txt: tic}].slice(-4);
     }
     return TC.accion(M, i, tipo, tipo === 'sub' ? Math.max(1, Math.round(m) || 1) : 0);
   });

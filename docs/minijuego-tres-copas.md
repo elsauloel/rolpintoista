@@ -208,6 +208,11 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es un botón grande en el panel del tabernero; se prende y apaga en cualquier momento, también en medio de la mano.
+- **El GM juega a mano a un parroquiano** (dueño, 2026-12-21): la sugerencia sale de las mismas reglas que cuando juega solo (`decidir`).
+  Además: **🫣 la avivada** que haría si jugara solo viene sugerida y elegida (`avivadaSugerida`), y el GM puede hacerle hacer cualquiera
+  (espiar, robar o volver a tirar) con «🫣 Hacer la avivada»; **💬 lo que dice con la jugada**: si el GM cambia la jugada, cambia por uno
+  que vaya con la nueva (subir = le va bien, retirarse = mal, con las reglas de su personalidad: `ticPara`); «🎲 Otro» saca otro, y en
+  «Elegir qué dice o hace» están todos los suyos en botones (los de cuando le va bien, los de cuando le va mal y los propios, `ticsDe`), más «🤐 Nada».
 - **Quién soy**: el encabezado muestra tu usuario y tus personajes sentados (⭐); tu tarjeta tiene marco y fondo verde agua y dice «⭐ Vos».
 - **Uno solo para abrir**: si el único que puede tirar para abrir es uno (el otro abrió la mano anterior), la crónica lo dice: «X es el único que puede abrir: no hace falta tirar».
 - **➕➖ Doblones entre manos** (dueño): sentado, fuera de una mano en juego, cada jugador puede **traer más de su ficha** (hasta lo que tiene en la ficha) o **guardar parte** en la ficha, sin levantarse. La crónica avisa que trajo o guardó, sin decir cuánto (el oro de cada uno es secreto).

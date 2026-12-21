@@ -818,6 +818,40 @@ const TresCopas = (() => {
   // 🍺 El Borracho ve doble (dueño, 2026-12-20: «al borracho podemos buscarle algún matiz»): mira sus dados, pero con un error de hasta
   // ±N en cómo cree que viene, que crece con cada mano de la noche (de ±6 en la primera hasta ±18).
   const errorBorracho = D => 6 + 1.5 * Math.min(8, Math.max(0, (Number(D && D.mano) || 1) - 1));
+  // Una frase o un gesto de su turno, según cómo cree que le va (`bien`), con las reglas de su personalidad (el Astuto al revés; el Rico, al azar).
+  function ticSegun(D, i, bien, rnd){
+    rnd = rnd || Math.random;
+    const s = D.sillas[i], P = PERSONAS[s.pers] || PERSONAS.prudente;
+    if(P.mienteTic && rnd() < P.mienteTic) bien = !bien;
+    if(P.ticAzar) bien = rnd() < 0.5;
+    const F = FRASES_DE[s.n], propias = F ? [...(F.siempre || []), ...(F[bien ? 'bien' : 'mal'] || [])] : [];
+    return azar(propias.length && rnd() < 1 / 3 ? propias : (rnd() < 1 / 4 ? TIC_COMUN : P.tic)[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
+  }
+  // (dueño, 2026-12-21) El GM que juega a mano a un parroquiano: el gesto que va con la jugada que eligió (subir = cree que le va bien;
+  // retirarse = mal; pasar o igualar = lo que cree de sus dados), con las reglas de su personalidad.
+  function ticPara(D, i, tipo, rnd){
+    const s = D.sillas[i], P = PERSONAS[s.pers] || PERSONAS.prudente;
+    let q = s.pers === 'timbero' ? Math.max(fuerza(D, i), fuerza(D, i, false)) : fuerza(D, i);
+    if(P.veDoble) q += ((rnd || Math.random)() - 0.5) * 2 * errorBorracho(D);
+    return ticSegun(D, i, tipo === 'sub' ? true : tipo === 'ret' ? false : q >= 0, rnd);
+  }
+  // Todo lo que puede decir o hacer en su turno, para la botonera del GM: lo de cuando le va bien, lo de cuando le va mal y lo suyo.
+  function ticsDe(D, i){
+    const s = D.sillas[i], P = PERSONAS[s.pers] || PERSONAS.prudente, F = FRASES_DE[s.n] || {}, n = t => t.replace('{n}', s.n);
+    const otros = D.sillas.filter(x => x.id !== s.id && !x.sale).map(x => x.n), vec = vecinosDe(D, s.id);
+    const suyo = (GESTOS_DE[s.n] || []).filter(g => (otros.length || !g[0].includes('{otro}')) && (vec.length || !g[0].includes('{vecino}')))
+      .map(g => n(g[0]).replace('{otro}', azar(otros, Math.random) || '').replace('{vecino}', azar(vec, Math.random) || ''));
+    return {bien: [...(F.bien || []), ...P.tic.bien].map(n), mal: [...(F.mal || []), ...P.tic.mal].map(n), suyo: [...(F.siempre || []).map(n), ...suyo]};
+  }
+  // La avivada que haría ahora si jugara solo (sin tirar la chance: la que elegiría si se anima), o null. No toca la mesa.
+  function avivadaSugerida(D, i, rnd){
+    const C = JSON.parse(JSON.stringify(D)), s = C.sillas[i];
+    if(!s || s.tipo !== 'parro' || puedeMana(C, i).error || C.maniobra) return null;
+    const r0 = rnd || Math.random;
+    let primero = true;
+    manaParro(C, i, () => { if(primero){ primero = false; return 0; } return r0(); });
+    return C.maniobra ? {tipo: C.maniobra.tipo, b: C.maniobra.b, cuanto: C.maniobra.cuanto} : null;
+  }
   // → {tipo, m, tic} (tic: una frase para la crónica, o '').
   function decidir(D, i, rnd){
     rnd = rnd || Math.random;
@@ -848,13 +882,7 @@ const TresCopas = (() => {
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
     if(tipo === 'ret' && dif === 0 && s.pers !== 'loco') tipo = 'igu';   // nadie se retira si puede pasar gratis (salvo el Loco)
     let tic = '';
-    if(rnd() < FREC_GESTOS * 2 / 3){   // uno de cada tres turnos dice o hace algo (dueño, 2026-12-20: la mitad de los dos de cada tres de antes)
-      let bien = q >= 0;
-      if(P.mienteTic && rnd() < P.mienteTic) bien = !bien;
-      if(P.ticAzar) bien = rnd() < 0.5;
-      const F = FRASES_DE[s.n], propias = F ? [...(F.siempre || []), ...(F[bien ? 'bien' : 'mal'] || [])] : [];
-      tic = azar(propias.length && rnd() < 1 / 3 ? propias : (rnd() < 1 / 4 ? TIC_COMUN : P.tic)[bien ? 'bien' : 'mal'], rnd).replace('{n}', s.n);
-    }
+    if(rnd() < FREC_GESTOS * 2 / 3) tic = ticSegun(D, i, q >= 0, rnd);   // uno de cada tres turnos dice o hace algo (dueño, 2026-12-20: la mitad de los dos de cada tres de antes)
     return {tipo, m, tic};
   }
 
@@ -1172,6 +1200,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -688,3 +688,12 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 /* Al costado de la tarjeta, lo que se despliega para arriba o abajo se arrima al extremo de afuera (lejos del paño). */
 .barra-turno[data-lado="der"]:not([data-crece="costado"]) .bt-despl{align-self:flex-end}
 .barra-turno[data-lado="izq"]:not([data-crece="costado"]) .bt-despl{align-self:flex-start}
+/* El GM juega a mano a un parroquiano (dueño, 2026-12-21): la avivada, lo que dice con la jugada y la botonera de gestos. */
+.turno-parro .gm-par-avi{margin:4px 0 8px}
+.turno-parro .gm-par-dice{margin:8px 0 4px;font-size:14px}
+.turno-parro .gm-par-dice span{font-style:italic;color:var(--ivory)}
+.turno-parro .gm-par-gestos summary{cursor:pointer;font-size:14px;color:#d8c49c}
+.turno-parro .gm-gestos{display:flex;flex-wrap:wrap;gap:5px;max-height:240px;overflow:auto;margin-top:6px;padding-right:4px}
+.turno-parro .gm-gestos-tit{flex:1 0 100%;font-size:12.5px;font-weight:700;color:#d8c49c;margin-top:4px}
+.turno-parro .gm-gestos .mini{text-align:left;white-space:normal;font-size:13px;line-height:1.2;padding:4px 8px}
+.turno-parro .gm-gestos .mini.sel{background:#5a3f1c;box-shadow:inset 0 0 0 1px #ffe08a}

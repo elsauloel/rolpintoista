@@ -817,7 +817,7 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 **Cuando viene bien:**
 1. Fulano bosteza.
-2. Fulano mira su reloj de oro.
+2. Fulano mira su reloj, con fastidio.
 3. Fulano se mira las uñas.
 4. Fulano le deja una moneda de propina al tabernero.
 
@@ -832,13 +832,15 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 **Claros:**
 1. 🧣 Fulano se limpia los dedos con un pañuelo de seda. _(lento)_
-2. ⌚ Fulano mira su reloj de oro, con fastidio. _(lento)_
+2. ⌚ Fulano mira su reloj, con fastidio. _(lento)_
 3. 💰 Fulano le tira una moneda de propina al tabernero. _(lento)_
+4. 🍻 Fulano paga la vuelta de toda la mesa sin que nadie se lo pida. _(lento)_
 
 **Indicios:**
 1. 🥱 Fulano bosteza. _(lento)_
 2. 💍 Fulano hace girar un anillo en el dedo. _(lento)_
 3. 💅 Fulano se mira las uñas. _(lento)_
+4. 🍷 Fulano pide el vino más caro y no lo toca. _(lento)_
 
 ### Despedidas
 

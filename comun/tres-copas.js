@@ -52,7 +52,7 @@ const TresCopas = (() => {
     loco: {nombre: 'El Loco', icono: '🌀', actitud: 'No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí, y en cualquier momento se levanta y se va.', desc: 'Juega al azar puro, sin mirar sus dados. De entrada pone cualquier cosa, de un quinto a tres entradas. En cada ronda: se retira 14 de cada 100 veces (aunque pueda pasar gratis), sube 32 (de un quinto de entrada a tres entradas), va con todo 8, y el resto iguala. Hace avivadas 35 de cada 100 veces, de cualquier tipo. Lo que dice y hace no tiene nada que ver con sus dados. Se puede ir de la mesa sin motivo: 20 de cada 100 veces que termina un pozo.', ticAzar: true,
       tic: {bien: ['{n}: «¡Las monedas me hablan!»', '{n} le pregunta la hora a una silla.', '{n} apuesta un botón y después se arrepiente.', '{n}: «¡Que siga la fiesta de los dados!»', '{n} se pone la jarra de sombrero.'], mal: ['{n}: «Los dados están en mi contra desde el martes.»', '{n} le pide perdón al d20.', '{n}: «¿Y si jugamos a otra cosa?»', '{n} discute con alguien que no está.', '{n} se tapa los ojos: «Si no lo veo, no pasó.»']}},
     rico: {nombre: 'El Rico aburrido', icono: '💎', actitud: 'Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
-      tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
+      tic: {bien: ['{n} bosteza.', '{n} mira su reloj, con fastidio.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
   };
   // Gestos y frases que puede tener cualquier personalidad (dueño, 2026-12-20): salen 1 de cada 4 veces que un parroquiano dice o hace algo,
   // con las mismas reglas de su personalidad (el Ventajero al revés; el Borracho y el Rico, al azar).
@@ -84,8 +84,8 @@ const TresCopas = (() => {
       claro: [['{n} se para arriba de la silla y vuelve a sentarse como si nada.', '🌀', 'salta'], ['{n} le habla a una moneda y la escucha con atención.', '🪙', 'tiembla'], ['{n} hace equilibrio con una jarra en la cabeza.', '🍺', 'tambalea'], ['{n} grita «¡bingo!» sin ningún motivo.', '📢', 'salta']],
       indicio: [['{n} cuenta los dedos de la mano y le da siete.', '🖐', 'tiembla'], ['{n} se ríe de algo que nadie dijo.', '😜', 'salta'], ['{n} mira fijo al techo un rato largo.', '👀', 'lento'], ['{n} le pone nombre a cada uno de sus dados.', '🎲', 'tiembla']]},
     rico: {cada: 26,
-      claro: [['{n} se limpia los dedos con un pañuelo de seda.', '🧣', 'lento'], ['{n} mira su reloj de oro, con fastidio.', '⌚', 'lento'], ['{n} le tira una moneda de propina al tabernero.', '💰', 'lento']],
-      indicio: [['{n} bosteza.', '🥱', 'lento'], ['{n} hace girar un anillo en el dedo.', '💍', 'lento'], ['{n} se mira las uñas.', '💅', 'lento']]},
+      claro: [['{n} se limpia los dedos con un pañuelo de seda.', '🧣', 'lento'], ['{n} mira su reloj, con fastidio.', '⌚', 'lento'], ['{n} le tira una moneda de propina al tabernero.', '💰', 'lento'], ['{n} paga la vuelta de toda la mesa sin que nadie se lo pida.', '🍻', 'lento']],
+      indicio: [['{n} bosteza.', '🥱', 'lento'], ['{n} hace girar un anillo en el dedo.', '💍', 'lento'], ['{n} se mira las uñas.', '💅', 'lento'], ['{n} pide el vino más caro y no lo toca.', '🍷', 'lento']]},
     neutro: [['{n} estira la espalda.', '🙆', 'lento'], ['{n} se rasca la oreja.', '🤔', 'lento'], ['{n} toma un trago.', '🍷', 'lento'], ['{n} mira por la ventana.', '🪟', 'lento'],
       ['{n} se acomoda en la silla.', '🪑', 'lento'], ['{n} tose.', '😷', 'tiembla'], ['{n} se arremanga.', '💪', 'lento'], ['{n} se rasca la cabeza.', '🤨', 'lento'],
       ['{n} se suena la nariz.', '🤧', 'tiembla'], ['{n} saluda con la cabeza a alguien de la barra.', '🙂', 'lento'], ['A {n} le crujen los dedos.', '🤜', 'tiembla'], ['{n} espanta una mosca.', '🪰', 'salta']],
@@ -545,6 +545,7 @@ const TresCopas = (() => {
       if(efectivo(D, i) === 0 && pagar > 0) log(D, fr('todo', s.n, '', rnd, pj));
     }
     s.orgullo = false;
+    if(s.pers === 'rico') s.aburre = tipo === 'sub' ? 0 : (s.aburre || 0) + 1;   // turnos seguidos sin subir
     D.act.push(i);
     D.paso = (D.paso || 0) + 1;
     const r = seguir(D, rnd);
@@ -617,6 +618,9 @@ const TresCopas = (() => {
     borracho: [{si: (s, gana, D) => (Number(D.mano) || 0) >= 6, p: 0.15, txt: '{n}: «Me voy a dormir… ¿dónde era mi casa?»'}],
     // el Loco, porque sí
     loco: [{si: () => true, p: 0.2, txt: '{n}: «¡Mi planeta me necesita!»'}],
+    // el Rico, de aburrido (de la mano 5 en adelante) o si perdió más de la mitad de lo que trajo (dueño, 2026-12-21)
+    rico: [{si: (s) => s.f < s.trajo / 2, p: 0.3, txt: '{n} se ofende y se levanta: «Esta mesa no está a mi altura.»'},
+      {si: (s, gana, D) => (Number(D.mano) || 0) >= 5, p: 0.15, txt: '{n} bosteza y se levanta: «Me aburrí.»'}],
   };
   function irseSolos(D, reparto, rnd){
     rnd = rnd || Math.random;
@@ -813,7 +817,8 @@ const TresCopas = (() => {
       case 'borracho': if(q > 2 || (q > -2 && rnd() < 0.25)) sube(1 + rnd() * 8); else if(q < -8 && dif > 0 && rnd() < 0.4) tipo = 'ret'; break;
       // 🌀 El Loco (dueño, 2026-12-20: «su comportamiento es absurdo… hay veces que se retiran, hay veces que apuestan… aleatorio»).
       case 'loco': { const t = rnd(); if(t < 0.14) tipo = 'ret'; else if(t < 0.46) sube(1 + rnd() * 14); else if(t < 0.54 && libre > 0){ tipo = 'sub'; m = libre; } break; }
-      case 'rico': if(rnd() < 0.3) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
+      // 💎 El Rico: cuanto más se aburre (turnos seguidos sin subir), más chances de subir fuerte (dueño, 2026-12-21).
+      case 'rico': if(rnd() < Math.min(0.9, 0.3 + 0.1 * (s.aburre || 0))) sube(5 + rnd() * 8); else if(q < -5 && dif > 0 && rnd() < 0.5) tipo = 'ret'; break;
       // 🧐 El Prudente sube siempre la mitad de la entrada (auditoría del dueño, 2026-12-20: «anclamos sobre el valor inicial y trabajamos en
       // proporciones»; fijo, «para que sea más fácil de deducir un patrón»).
       default: if(q < -2 && dif > 0) tipo = 'ret'; else if(q > 6) subeFijo(1 / 2);

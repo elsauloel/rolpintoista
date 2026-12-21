@@ -662,3 +662,6 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 
 /* Glosario (2026-12-20): palabra con explicación al pasar el mouse */
 .glos{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.barra-turno[data-lado="der"] .bt-avis .bt-avi,.barra-turno[data-lado="izq"] .bt-avis .bt-avi{white-space:normal;text-align:left}
+.barra-turno.angosta .bt-prin{flex-wrap:wrap;justify-content:center}
+.barra-turno.angosta .bt-prin .bt-b{flex:1 1 auto}

@@ -960,8 +960,11 @@ function colocarBarras(){
     if(c){
       // Lo que ocupa con lo desplegado más alto abierto, para que no se salga de la pantalla: si no entra, crece para el otro lado.
       const prin = el.querySelector('.bt-prin');
+      el.style.maxWidth = '';
       let H = prin ? prin.offsetHeight : 60, W = prin ? prin.offsetWidth : 300;
+      const Wp = W;   // (dueño, 2026-12-21: «el menú me tapa los dados, debería aparecer al costado de la tarjeta») al costado, lo desplegado se acomoda al lugar que hay
       el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, (prin ? prin.offsetHeight : 60) + d.scrollHeight + 27); W = Math.max(W, d.scrollWidth + 22); });
+      const Wtodo = W;
       const tope = -50, piso = window.innerHeight - R.top - 8;
       const poner = (L, C, ajustar) => {
         const arranca = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
@@ -971,6 +974,13 @@ function colocarBarras(){
         }
         el.dataset.lado = L; el.dataset.crece = C;
         el.style.left = el.style.right = el.style.top = el.style.bottom = '';
+        // Al costado, si no entra en un renglón, los botones se acomodan en dos (y lo desplegado, al ancho que queda).
+        const hay = L === 'der' ? R.width - c.r - 20 : L === 'izq' ? c.l - 20 : R.width - 8;
+        const angosta = L !== 'abajo' && hay < Wp && hay >= 200;
+        el.classList.toggle('angosta', angosta);
+        W = angosta ? hay : Math.max(Wp, Math.min(Wtodo, hay)); el.style.maxWidth = L === 'abajo' ? '' : W + 'px';
+        const hp = prin ? prin.offsetHeight : 60; H = hp;
+        el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, hp + d.scrollHeight + 27); });
         let x0;
         if(L === 'der'){ x0 = c.r + 16; el.style.left = x0 + 'px'; }
         else if(L === 'izq'){ x0 = c.l - 16 - W; el.style.right = (R.width - c.l + 16) + 'px'; }

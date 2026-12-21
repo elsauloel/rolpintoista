@@ -5188,3 +5188,6 @@ Interpretaciones de Claude (a confirmar con el dueño):
   las áreas contra escondidos (su duelo va aparte). Hecha: `ecoArcano` (vtt-hexgrid/js/183), desde `dueloGrupoResuelto` (js/13) y js/118.
 - **Precisión arcana**: al lanzar el área, si adentro hay aliados, pregunta a cuál no le pega (o «A ninguno»); con la pasiva dos veces, dos.
   Hecha: `precisionArcana` (js/183), desde `dueloElegirAreaMapa` (js/13). Una zona que queda en el piso no entra (solo el golpe del área).
+- **Probado con clics** (2026-12-21, «Prueba · General», GM y J1): un creep con las dos lanza un área con fuego amigo sobre J1 y tres creeps;
+  la Precisión pregunta y saca al elegido, el Eco da +2 SP una sola vez al terminar. Ojo: la Precisión solo importa en las áreas que pegan a aliados
+  (fuego amigo o línea); las demás ya no les pegan.

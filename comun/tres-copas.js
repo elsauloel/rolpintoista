@@ -948,7 +948,7 @@ const TresCopas = (() => {
   const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
   // ¿Hace una avivada el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
   // tabernero) y devuelve {ok}, o null si no hace ninguna.
-  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.18, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.1};   // (dueño, 2026-12-20: «subiles un poco las chances»)
+  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.25, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.1};   // (dueño, 2026-12-20: «subiles un poco las chances»; 2026-12-21: el Timbero, 25)
   // 🧐 El Prudente (auditoría del dueño, 2026-12-20): 10 de cada 100, y 5 más por cada punto de pillo; con el pillo en negativo, ninguna.
   function chanceMana(s){
     if(s.pers === 'prudente') return (s.pillo || 0) < 0 ? 0 : 0.10 + 0.05 * (s.pillo || 0);

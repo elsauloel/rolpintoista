@@ -409,7 +409,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 **Entrada, cuando abre la mano:** Una vez y media la de la mano anterior, y un cuarto más por cada mano seguida que viene ganando.
 
-**Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+**Avivadas:** en su turno, 25 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
 **Si se entera de un dado ajeno:** Solo lo usa si es una buena noticia para él (si no, juega como si no lo supiera).
 

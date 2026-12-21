@@ -35,14 +35,14 @@ const TresCopas = (() => {
           '{n}: «Mejor no hacerse ilusiones.»', '{n}: «Hoy no es mi noche.»', '{n}: «Con esto no se va a ningún lado.»', '{n}: «Hay que saber retirarse a tiempo.»', '{n}: «Lo que se pierde no vuelve, decía mi abuela.»']}},
     // (auditoría del dueño, 2026-12-20: sube siempre una entrada entera; se retira solo si le piden más de media entrada; prefiere espiar)
     bocon: {nombre: 'El Bocón', icono: '🗣', actitud: 'Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.', desc: 'Habla de más y lo que dice es verdad; lo que espía, lo grita. Si viene bien, sube una entrada entera. Casi nunca se retira: solo si viene muy mal y le piden más de media entrada. En las avivadas prefiere espiar, para después contarlo.',
-      tic: {bien: ['{n}: «¡Esta mano ya es mía, gurises!»', '{n} se ríe fuerte y pide otra ronda para todos.', '{n}: «¡Vayan juntando para pagarme!»', '{n} le guiña el ojo a toda la mesa.',
+      tic: {bien: ['{n}: «¡Estas sí son tiradas, gurises!»', '{n} se ríe fuerte y pide otra ronda para todos.', '{n}: «¡Vayan juntando para pagarme!»', '{n} le guiña el ojo a toda la mesa.',
           '{n}: «¡Tabernero, prepará la bolsa que me la llevo!»', '{n}: «¡Ni se gasten, gurises!»'],
         mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.', '{n}: «¿Quién mezcló estos dados, el tabernero?»', '{n}: «Esto no es justo, che.»', '{n} se queja en voz alta de su suerte.', '{n}: «¡Estos dados están meados por los gauchos!»']}},
     // 🦊 El Astuto (antes «El Ventajero»; auditoría del dueño, 2026-12-20). La clave interna sigue siendo `ventajera`.
     // `mienteTic`: la chance de que lo que deja ver sea al revés de lo que tiene («la mayoría invertidas, pero cada tanto las correctas»).
     ventajera: {nombre: 'El Astuto', icono: '🦊', actitud: 'Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.', desc: 'Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.', mienteTic: 0.7,
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.', '{n} se acomoda el sombrero sin mirar a nadie.', '{n} mira a cada uno a los ojos, tranquilo.', '{n}: «Linda noche para ganar.»', '{n}: «Yo no me apuro, che.»'],
-        mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.', '{n}: «Hoy no es mi noche…»', '{n}: «Esta mano me queda grande.»']}},
+        mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.', '{n}: «Hoy no es mi noche…»', '{n}: «Estos dados me quedan grandes.»']}},
     timbero: {nombre: 'El Timbero', icono: '🎰', actitud: 'Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.', desc: 'No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.',
       tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»'], mal: ['{n}: «Ya va a dar vuelta…»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
     borracho: {nombre: 'El Borracho', icono: '🍺', actitud: 'Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.', desc: 'Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.', veDoble: true,
@@ -56,7 +56,7 @@ const TresCopas = (() => {
   // con las mismas reglas de su personalidad (el Ventajero al revés; el Borracho y el Rico, al azar).
   const TIC_COMUN = {
     bien: ['{n} se tira para atrás en la silla.', '{n} tararea bajito.', '{n}: «¿Y? ¿Quién pone?»', '{n} se acomoda las mangas.', '{n} mira el pozo y se relame.', '{n} se sirve otro trago, contento.',
-      '{n}: «Esta mano me gusta.»', '{n}: «Vamos que se puede.»'],
+      '{n}: «Estos dados me gustan.»', '{n}: «Vamos que se puede.»'],
     mal: ['{n} mira sus copas dos veces.', '{n}: «Mmm…»', '{n} chasquea la lengua.', '{n} se queda callado un rato largo.', '{n} se seca la frente.', '{n}: «Uf…»', '{n}: «Qué mala leche.»'],
   };
   // 🤏 Gestos sueltos, también fuera de su turno (dueño, 2026-12-20): sin palabras, cada tanto según la personalidad. Unos la delatan
@@ -67,7 +67,7 @@ const TresCopas = (() => {
       claro: [['{n} alinea sus monedas en pilas exactas.', '🪙', 'lento'], ['{n} repasa unas cuentas en una libretita.', '📒', 'lento'], ['{n} limpia el borde de su copa con la servilleta.', '🧻', 'lento'], ['{n} aparta una moneda «para la vuelta» y no la toca.', '🪙', 'lento']],
       indicio: [['{n} mira de reojo cuánto le queda.', '👀', 'lento'], ['{n} toma un sorbito de agua.', '💧', 'lento'], ['{n} se queda quieto, con las manos juntas.', '🤲', 'lento'], ['{n} vuelve a leer el cartel de las reglas de la pared.', '📜', 'lento']]},
     bocon: {cada: 16,
-      claro: [['{n} le cuenta un chiste a toda la mesa, a los gritos.', '😆', 'salta'], ['{n} saluda a los gritos a alguien de la barra.', '👋', 'salta'], ['{n} golpea la mesa muerto de risa.', '🤣', 'salta'], ['{n} cuenta a los gritos cómo ganó la mano de anoche.', '📣', 'salta']],
+      claro: [['{n} le cuenta un chiste a toda la mesa, a los gritos.', '😆', 'salta'], ['{n} saluda a los gritos a alguien de la barra.', '👋', 'salta'], ['{n} golpea la mesa muerto de risa.', '🤣', 'salta'], ['{n} cuenta a los gritos cómo ganó anoche.', '📣', 'salta']],
       indicio: [['{n} silba fuerte.', '😗', 'salta'], ['{n} le habla al oído a {vecino}.', '🗣', 'salta'], ['{n} aplaude solo.', '👏', 'salta'], ['{n} se ríe tan fuerte que se ahoga con la cerveza.', '🍺', 'tiembla']]},
     ventajera: {cada: 28,
       claro: [['{n} hace desaparecer una moneda entre los dedos.', '🪄', 'lento'], ['{n} mira las manos de los demás, una por una.', '👁', 'lento'], ['{n} se acomoda algo en la manga.', '🃏', 'lento']],
@@ -179,19 +179,19 @@ const TresCopas = (() => {
   // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
   const FRASES_DE = {
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
-    'Un robot oxidado': {siempre: ['{n}: «Calculando…»', '{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
+    'Un robot oxidado': {siempre: ['{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
     'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],
       bien: ['{n}: «¡Lo voy a hacer!»', '{n}: «¡Fuaaa!»'], mal: ['{n}: «Me faltó fua…»']},
     // Los del Bocón (auditoría del dueño, 2026-12-20).
-    'Un marinero con un loro': {siempre: ['{n}: «¡Por las barbas de Neptuno!»']},
-    'Una moza de la taberna': {siempre: ['{n}: «¡Ya va, ya va, que tengo dos manos nomás!»']},
-    'Un paisano con su mate': {siempre: ['{n}: «¿Alguien quiere un amargo?»']},
+    'Un marinero con un loro': {siempre: ['{n}: «¡Por las barbas de Neptuno!»'], bien: ['{n}: «¡Viento en popa, marineros!»'], mal: ['{n}: «Estas tiradas hacen agua por todos lados.»']},
+    'Una moza de la taberna': {siempre: ['{n}: «¡Ya va, ya va, que tengo dos manos nomás!»'], bien: ['{n}: «Hoy la propina me la llevo yo.»'], mal: ['{n}: «Y encima de laburar, pierdo.»']},
+    'Un paisano con su mate': {siempre: ['{n}: «¿Alguien quiere un amargo?»'], bien: ['{n}: «¡Ahijuna, qué lindos dados!»']},
     // «Por una cabeza» (Gardel y Le Pera, 1935: el tango de la timba)
     'Un cantor de tangos': {siempre: ['{n} canta: «Por una cabeza, todas las locuras…»', '{n} canta: «Cuántos desengaños, por una cabeza…»', '{n}: «Che, tabernero, poné algo de Gardel.»'],
-      bien: ['{n} canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»'], mal: ['{n} canta: «Basta de carreras, se acabó la timba…»', '{n}: «Cada día canto mejor y cada mano juego peor.»']},
+      bien: ['{n} canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»'], mal: ['{n} canta: «Basta de carreras, se acabó la timba…»', '{n}: «Cada día canto mejor y cada tirada juego peor.»']},
     // (dueño: «un peticito medio musculoso, canchero, bocón, medio bolacero, agrandado; siempre exagera las anécdotas, siempre hablando bien de sí mismo»)
     'Lautaro Rivero': {siempre: ['{n}: «Una vez le gané a cinco piratas juntos, con un d6.»'], bien: ['{n}: «Tranqui, que esta la tengo.»', '{n}: «Esta la gano con los ojos cerrados.»']},
     // (dueño: «un músico indie argentino que es un poco ridículo»: anti-folk, discos grabados con el celular, «Gente hazlo tú mismo»)
@@ -199,11 +199,11 @@ const TresCopas = (() => {
     // (dueño: «un cantante de metal muy conocido»; frases adaptadas de las suyas, elegidas por el dueño)
     'Iorio': {siempre: ['{n}: «Yo no chamullo: este soy yo.»', '{n}: «No puedo apostar a medias.»'], bien: ['{n}: «¡Vengan, guachos forros!»'], mal: ['{n}: «Sé que voy a perder… pero voy igual.»']},
     'Damián Rieme': {siempre: ['{n}: «¿Me explicás de nuevo cómo era?»'], bien: ['{n}: «¿Adivinen quién viene?»'], mal: ['{n}: «No vale, yo no estaba listo.»']},
-    'Un contador con su libreta': {mal: ['{n}: «Esto no me cierra.»']},
-    'Una bibliotecaria con anteojos': {siempre: ['{n}: «Un poco de silencio, por favor.»']},
-    'Un oficinista pelado': {siempre: ['{n}: «Esto lo tiene que firmar mi jefe.»']},
-    'Un enano barbudo': {siempre: ['{n}: «Mi oro no se toca.»']},
-    'Un pibe flaquito': {siempre: ['{n}: «¿Así se juega?»']},
+    'Un contador con su libreta': {siempre: ['{n}: «Todo lo que entra, lo anoto.»'], bien: ['{n}: «¡Me compro la casa en la costa!»'], mal: ['{n}: «Esto no me cierra.»']},
+    'Una bibliotecaria con anteojos': {siempre: ['{n}: «Un poco de silencio, por favor.»'], bien: ['{n}: «Como dice el libro: paciencia.»'], mal: ['{n}: «Esto no estaba en ningún libro.»']},
+    'Un oficinista pelado': {siempre: ['{n}: «Esto lo tiene que firmar mi jefe.»'], bien: ['{n}: «¡Con esto me jubilo antes!»'], mal: ['{n}: «Hoy no era mi día, y encima es lunes.»']},
+    'Un enano barbudo': {siempre: ['{n}: «Mi oro no se toca.»', '{n}: «En la mina se gana de a poco.»'], bien: ['{n}: «Esto brilla más que una veta de oro.»']},
+    'Un pibe flaquito': {siempre: ['{n}: «¿Así se juega?»'], bien: ['{n}: «¿Gané? ¿En serio gané?»'], mal: ['{n}: «Mi vieja me va a matar.»']},
   };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un gordo sudado',

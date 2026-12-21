@@ -84,12 +84,16 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 🧔 Un enano barbudo se peina la barba con los dedos mientras piensa. _(lento)_
   - ✋ Un enano barbudo tapa sus monedas con la mano: lo está mirando Zutano. _(tiembla)_
   - 💬 Frase: Un enano barbudo: «Mi oro no se toca.»
+  - 💬 Frase: Un enano barbudo: «En la mina se gana de a poco.»
+  - 💬 Frase cuando viene bien: Un enano barbudo: «Esto brilla más que una veta de oro.»
 - **Un pibe flaquito**
   - 👀 Un pibe flaquito mira a Mengano para copiar lo que hace. _(lento)_
   - 🤔 Un pibe flaquito pregunta bajito cuánto vale cada dado. _(lento)_
   - 🪑 Un pibe flaquito se sienta en el borde de la silla. _(tiembla)_
   - 😳 Lo mira Mengano y Un pibe flaquito se pone colorado. _(tiembla)_
   - 💬 Frase: Un pibe flaquito: «¿Así se juega?»
+  - 💬 Frase cuando viene bien: Un pibe flaquito: «¿Gané? ¿En serio gané?»
+  - 💬 Frase cuando viene mal: Un pibe flaquito: «Mi vieja me va a matar.»
 - **Un robot oxidado**
   - 🛢 A Un robot oxidado le chirría el brazo y se pone aceite. _(tiembla)_
   - 💡 A Un robot oxidado le parpadea una lucecita en el pecho. _(lento)_
@@ -97,7 +101,6 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💨 A Un robot oxidado le sale un poco de humo de la oreja. _(tiembla)_
   - 🤖 Un robot oxidado gira la cabeza entera, una vuelta completa. _(tambalea)_
   - 🔩 A Un robot oxidado se le cae un tornillo y lo vuelve a enroscar. _(tiembla)_
-  - 💬 Frase: Un robot oxidado: «Calculando…»
   - 💬 Frase: Un robot oxidado: «01001000 01101111 01101100 01100001»
   - 💬 Frase cuando viene bien: Un robot oxidado: «Probabilidad de victoria: alta. Bip.»
   - 💬 Frase cuando viene bien: Un robot oxidado: «01010111 01001001 01001110»
@@ -118,12 +121,16 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 🧑‍🦲 Un oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
   - 📋 Un oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
   - 💬 Frase: Un oficinista pelado: «Esto lo tiene que firmar mi jefe.»
+  - 💬 Frase cuando viene bien: Un oficinista pelado: «¡Con esto me jubilo antes!»
+  - 💬 Frase cuando viene mal: Un oficinista pelado: «Hoy no era mi día, y encima es lunes.»
 - **Un contador con su libreta**
   - 📒 Un contador con su libreta anota cada jugada de la mesa en su libreta. _(lento)_
   - 🧮 Un contador con su libreta saca cuentas con los dedos. _(lento)_
   - 🪙 Un contador con su libreta le reclama al tabernero el redondeo. _(lento)_
   - 📒 Un contador con su libreta anota en su libreta: «No olvidarme de pagar el monotributo». _(lento)_
   - 📒 Un contador con su libreta anota en su libreta: «Vence el formulario del martes». _(lento)_
+  - 💬 Frase: Un contador con su libreta: «Todo lo que entra, lo anoto.»
+  - 💬 Frase cuando viene bien: Un contador con su libreta: «¡Me compro la casa en la costa!»
   - 💬 Frase cuando viene mal: Un contador con su libreta: «Esto no me cierra.»
 - **Una bibliotecaria con anteojos**
   - 🤫 Una bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
@@ -131,6 +138,8 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 👓 Una bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
   - 🔖 Una bibliotecaria con anteojos marca la página con una moneda. _(lento)_
   - 💬 Frase: Una bibliotecaria con anteojos: «Un poco de silencio, por favor.»
+  - 💬 Frase cuando viene bien: Una bibliotecaria con anteojos: «Como dice el libro: paciencia.»
+  - 💬 Frase cuando viene mal: Una bibliotecaria con anteojos: «Esto no estaba en ningún libro.»
 
 ### ✍ Decisiones
 
@@ -164,7 +173,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 ### Frases en su turno
 
 **Cuando viene bien:**
-1. Fulano: «¡Esta mano ya es mía, gurises!»
+1. Fulano: «¡Estas sí son tiradas, gurises!»
 2. Fulano se ríe fuerte y pide otra ronda para todos.
 3. Fulano: «¡Vayan juntando para pagarme!»
 4. Fulano le guiña el ojo a toda la mesa.
@@ -185,7 +194,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 1. 😆 Fulano le cuenta un chiste a toda la mesa, a los gritos. _(salta)_
 2. 👋 Fulano saluda a los gritos a alguien de la barra. _(salta)_
 3. 🤣 Fulano golpea la mesa muerto de risa. _(salta)_
-4. 📣 Fulano cuenta a los gritos cómo ganó la mano de anoche. _(salta)_
+4. 📣 Fulano cuenta a los gritos cómo ganó anoche. _(salta)_
 
 **Indicios:**
 1. 😗 Fulano silba fuerte. _(salta)_
@@ -207,11 +216,15 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🦜 Un marinero con un loro le da una galletita al loro. _(lento)_
   - 🦜 El loro de Un marinero con un loro le picotea las monedas a Zutano. _(tiembla)_
   - 💬 Frase: Un marinero con un loro: «¡Por las barbas de Neptuno!»
+  - 💬 Frase cuando viene bien: Un marinero con un loro: «¡Viento en popa, marineros!»
+  - 💬 Frase cuando viene mal: Un marinero con un loro: «Estas tiradas hacen agua por todos lados.»
 - **Una moza de la taberna**
   - 🍺 Una moza de la taberna reparte jarras entre turno y turno. _(lento)_
   - 🧾 Una moza de la taberna le cobra la cuenta a Mengano. _(salta)_
   - 😤 Una moza de la taberna se queja de los clientes. _(tiembla)_
   - 💬 Frase: Una moza de la taberna: «¡Ya va, ya va, que tengo dos manos nomás!»
+  - 💬 Frase cuando viene bien: Una moza de la taberna: «Hoy la propina me la llevo yo.»
+  - 💬 Frase cuando viene mal: Una moza de la taberna: «Y encima de laburar, pierdo.»
 - **Lautaro Rivero**
   - 😎 Lautaro Rivero se sienta canchero, con las piernas abiertas. _(lento)_
   - 💪 A Lautaro Rivero se le descose la manga de la camisa al estirarse. _(tiembla)_
@@ -224,6 +237,7 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🧉 Un paisano con su mate chupa la bombilla hasta que hace ruido. _(tiembla)_
   - 🧉 Un paisano con su mate le cambia la yerba al mate. _(lento)_
   - 💬 Frase: Un paisano con su mate: «¿Alguien quiere un amargo?»
+  - 💬 Frase cuando viene bien: Un paisano con su mate: «¡Ahijuna, qué lindos dados!»
 - **Un cantor de tangos**
   - 🎶 Un cantor de tangos canta un pedacito de tango, con los ojos cerrados. _(lento)_
   - 🧣 Un cantor de tangos se acomoda el pañuelo del cuello. _(lento)_
@@ -234,7 +248,7 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💬 Frase: Un cantor de tangos: «Che, tabernero, poné algo de Gardel.»
   - 💬 Frase cuando viene bien: Un cantor de tangos canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»
   - 💬 Frase cuando viene mal: Un cantor de tangos canta: «Basta de carreras, se acabó la timba…»
-  - 💬 Frase cuando viene mal: Un cantor de tangos: «Cada día canto mejor y cada mano juego peor.»
+  - 💬 Frase cuando viene mal: Un cantor de tangos: «Cada día canto mejor y cada tirada juego peor.»
 - **Billordo**
   - 📱 Billordo graba la jugada con el celular «para el próximo disco». _(lento)_
   - 🎸 Billordo toca una guitarrita desafinada. _(tiembla)_
@@ -298,7 +312,7 @@ Auditado con el dueño el 2026-12-20 y programado:
 4. Fulano pide una copa y no la toca.
 5. Fulano suspira, apenas.
 6. Fulano: «Hoy no es mi noche…»
-7. Fulano: «Esta mano me queda grande.»
+7. Fulano: «Estos dados me quedan grandes.»
 
 ### Gestos sueltos (uno cada 56 segundos, más o menos: 28 con la frecuencia entera, hoy está a la mitad)
 
@@ -686,7 +700,7 @@ _(vacío)_
 4. Fulano se acomoda las mangas.
 5. Fulano mira el pozo y se relame.
 6. Fulano se sirve otro trago, contento.
-7. Fulano: «Esta mano me gusta.»
+7. Fulano: «Estos dados me gustan.»
 8. Fulano: «Vamos que se puede.»
 
 **Cuando viene mal:**

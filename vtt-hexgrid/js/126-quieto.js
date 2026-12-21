@@ -102,7 +102,7 @@ function apuntadaValores(t){
 // lo que publica la ficha).
 function quietoBonos(t){
   if(!t || typeof statPiesDe !== 'function') return [];
-  return Quieto.bonos({pulso: statPiesDe(t, 'pulso'), foco: statPiesDe(t, 'foco'), ...apuntadaValores(t)});
+  return Quieto.bonos({pulso: statPiesDe(t, 'pulso'), foco: statPiesDe(t, 'foco'), concentra: statPiesDe(t, 'concentra'), ...apuntadaValores(t)});
 }
 // ¿Está activo ese bono ahora? (el anillo y la firme: ni esta ronda ni la anterior; la Apuntada: esta ronda; todos desde la ronda 2)
 function quietoBonoActivo(id, b){
@@ -120,7 +120,7 @@ window.mapaQuietoBonosActivos = id => quietoBonosActivos(id, tokens.get(id));
 function quietoFiltroAtaque(ataque, arma){
   const hab = ataque && ataque.hab, tira = hab && hab.tira && (hab.tira.stat || hab.tira);
   const de = arma || ataque || {};
-  return b => hab ? (b.stat === 'foco' && tira === 'pdgmg')
+  return b => hab ? ((b.stat === 'foco' || b.stat === 'concentra') && tira === 'pdgmg')
     : b.stat === 'pulso' || ((b.stat === 'apuntada' || b.stat === 'apuntadaFirme') && !!(de.armaDeRango || de.rango) && num(de[b.stat]) > 0);
 }
 function quietoExplicar(id, t, filtro){
@@ -214,7 +214,7 @@ function quietoEstados(t){
   tokens.forEach((x, k) => { if(x === t) id = k; });
   if(!id || tokenFueraDeCombate(id)) return [];
   return quietoBonos(t).filter(b => quietoBonoActivo(id, b)).map(b => {
-    const de = b.regla === 'anillo' ? `${t.tipo === 'creep' ? 'su' : 'tu'} anillo «${b.nombre === 'Foco' ? 'Foco arcano' : b.nombre}»` : `${t.tipo === 'creep' ? 'su' : 'tu'} arma de rango (${b.nombre})`;
+    const de = b.stat === 'concentra' ? `${t.tipo === 'creep' ? 'su' : 'tu'} pasiva «Concentración»` : b.regla === 'anillo' ? `${t.tipo === 'creep' ? 'su' : 'tu'} anillo «${b.nombre === 'Foco' ? 'Foco arcano' : b.nombre}»` : `${t.tipo === 'creep' ? 'su' : 'tu'} arma de rango (${b.nombre})`;
     const cuando = b.regla === 'apuntada' ? 'no se movió en esta ronda' : 'no se movió ni en esta ronda ni en la anterior';
     return {nombre: b.nombre, polaridad: 'buff', derivado: true, quieto: true,
       detalle: `Viene de ${de}: +${fmt(b.val)} a ${b.a} porque ${cuando}. Si se mueve por su cuenta, lo pierde.`};

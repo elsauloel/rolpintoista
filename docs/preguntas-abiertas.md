@@ -5162,3 +5162,17 @@ Contexto: después de «Explota al morir» (P477), el kamikaze: un creep que rev
 lanza y sigue en pie); 2) **estalla en su propia casilla**; 3) **se esquiva con dodge roll** si le quedan No2 y **les pega también a los aliados**,
 igual que la pasiva; 4) si además tiene «Explota al morir» y muere reventando, **una sola explosión**.
 Aplicado en `comun/explota-morir.js`, `comun/creep-editor.js`, `comun/creep-acciones.js` y `vtt-hexgrid/js/175-explota-morir.js`.
+
+## P485 — 🧙 Pasivas nuevas del Mago (2026-12-21) — en curso
+
+Contexto: punto 10 de la lista de diseño, «Más pasivas para Mago, Support y Debuffer». Empezamos por el Mago.
+**✅ Elegidas (dueño, 2026-12-21):** Eco arcano (un área tuya pega a 3 o más → recuperás **2 SP**), Concentración (no te moviste → +1 PdG.Esp),
+Afinidad elemental (elegís un elemento: +1 de daño de ese elemento y su Carga Elemental cuesta 1 SP menos), Sangre por maná (si te falta SP,
+pagás con vida: 2 de vida = 1 SP), Hechizo veloz (el primer hechizo de cada turno cuesta 1 No2 menos), Mente blindada (+2 Res.Mt; «puede servir
+para cualquiera»: etiquetas Cualquiera y Mago) y Precisión arcana (tus áreas no le pegan a UN aliado que elegís). Descartadas: Mente amplia y
+Escudo de maná.
+Interpretaciones de Claude (a confirmar con el dueño):
+- **Mente blindada cuesta 2 de Job** (Mente serena ya da +1 Res.Mt por 1).
+- **Concentración**: como la Apuntada de las ballestas — «no te moviste en esta ronda», desde la ronda 2 del combate; que te empujen no cuenta.
+  Vale para los hechizos y habilidades que tiran PdG.Esp; se suma con el Foco del anillo. Hechas: `comun/pasivas.js`, `comun/quieto.js`
+  (`CONCENTRA`), `vtt-hexgrid/js/126-quieto.js` y `quietoDe` en js/13 (el cuadro del duelo dice «🧘 concentración»).

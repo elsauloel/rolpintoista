@@ -54,11 +54,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=ciego1217"></script>
-<script src="creep-calculo.js?v=reset1218"></script>
+<script src="creep-calculo.js?v=mago1221"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=rev1221"></script>
 <script src="creep-duelo.js?v=porque1218"></script>
-<script src="ficha-calculo.js?v=condor1217"></script>
+<script src="ficha-calculo.js?v=mago1221"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=ciego1217"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=nv2bib1218"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=condor1217"></script>
+<script src="ficha-resumen.js?v=mago1221"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=porque1218"></script>
-<script src="duelo.js?v=yetatira1218"></script>
+<script src="duelo.js?v=mago1221"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=20261212nv2"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=rev1221"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=condor1217"></script>
+<script src="pasivas.js?v=mago1221"></script>
 <script src="explota-morir.js?v=rev1221"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -147,7 +147,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="buscar-estados.js"></script>
 <script src="no-visto.js?v=20261209espalda"></script>
 <script src="zonas-riesgo.js?v=20261120zr"></script>
-<script src="quieto.js?v=20261123cola57"></script>
+<script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
 <script src="tres-copas.js?v=gm1"></script>
 <script>
@@ -8013,7 +8013,7 @@ prueba('personaje nuevo: pool custom (2 de Job), una habilidad propia armada en 
   v.ir('Equipo'); const dde300 = v.q('#ap-dde').value; v.escribir('#ap-dde', '450');
   v.ir('Resumen'); v.clic('[data-pap="crear"]'); await new Promise(r => setTimeout(r, 0));
   igual([pedida, trasCrear, armada, conPool, chips.length, recursos, datos && datos.habilidades.map(h => h.nombre + ' ' + h.jobCosto), FiltroPasivas.sugeridas({mods: [{stat: 'resmg', val: 1}]}), FiltroPasivas.sugeridas({regenHp: 2}), dde300, datos && datos.meta.dde],
-    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', 56], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
+    [null, 'Job: 2 de 3 (habilidades + pasivas)', true, 'Job: 4 de 3 (habilidades + pasivas) · 1 de más', 25, ['Reserva de poder', 'Recuperación mental', 'Impulso', 'Drenar esencia', PASIVAS_BASE.length], ['Mi grito 2', 'Rayo casero 2'], ['resistencias'], ['aguante'], '300', 450]);
 });
 prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida marcado; se saca con un clic, cambiar la clase cambia el rol y «Limpiar» vacía el buscador', () => {
   const asis = AsistentePersonaje.abrir({
@@ -8034,7 +8034,7 @@ prueba('personaje nuevo (P315): las pasivas abren con el rol de la clase elegida
   v.escribir('#ap-busca-pasiva', 'zzz'); v.clic('[data-fp-limpiar]');
   const limpio = [marcados(), v.q('#ap-busca-pasiva').value, v.q('[data-fp-cualquiera]').textContent.trim().slice(0, 1)];
   asis.cerrar();   // (sin el cartel de «¿Cancelar?»: no se cruza con las otras pruebas)
-  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: 56 en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
+  igual([sinClase, conTanque, /^\d+ coinciden \(van primero\) · abajo siguen las demás: \d+ en total · ✕ Limpiar filtros$/.test(pieT), vuelve, sacado, conMago, limpio],
     [[], ['tanque'], true, ['tanque', 'aguante'], ['aguante'], ['mago', 'aguante'], [[], '', '☑']]);
 });
 /* ---------- 🏷 Etiquetas y filtros de las pasivas (2026-11-24, dueño; docs/etiquetas-pasivas.md) ---------- */
@@ -8045,7 +8045,7 @@ prueba('pasivas: las 47 de fábrica con Rol y Función (sin «stat» ni las pala
   const conViejas = PASIVAS_BASE.filter(p => p.etiquetas.some(t => viejas.includes(t))).map(p => p.nombre);
   const raras = PASIVAS_BASE.flatMap(p => p.etiquetas).filter(t => !F.TODAS.has(t));
   igual([PASIVAS_BASE.length, sinRol, sinFuncion, conViejas, [...new Set(raras)].sort(), F.TODAS.has('racial'), typeof categoriaDePasiva],
-    [56, [], [], [], ['racial'], false, 'undefined']);   // (55: + Explota al morir, 2026-12-17)   // (54: + Estela helada, 2026-12-15)   // (53: + Púas, 2026-12-15)   // (52: + Ensañamiento, 2026-12-15)   // (51: + Cuerpo de piedra, 2026-12-15)   // (49: + Esporas que asfixian, 2026-12-10)   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09; 48: + Esporas de confusión; criatura es filtro desde el 2026-12-09)
+    [PASIVAS_BASE.length, [], [], [], ['racial'], false, 'undefined']);   // (55: + Explota al morir, 2026-12-17)   // (54: + Estela helada, 2026-12-15)   // (53: + Púas, 2026-12-15)   // (52: + Ensañamiento, 2026-12-15)   // (51: + Cuerpo de piedra, 2026-12-15)   // (49: + Esporas que asfixian, 2026-12-10)   // (46: Largo alcance arcano se retiró, 2026-11-30; 47: + Zumbido, 2026-12-09; 48: + Esporas de confusión; criatura es filtro desde el 2026-12-09)
 });
 prueba('pasivas: 🐾 Criatura (2026-12-09, dueño): la cuarta familia, estricta — marcada, solo las de criaturas y bestias (Vuela, Zumbido); con otro filtro, se combinan', () => {
   const F = FiltroPasivas, de = (f, o) => PASIVAS_BASE.filter(p => F.pasa(p.etiquetas, f, o)).map(p => p.nombre).sort();
@@ -8059,7 +8059,7 @@ prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos;
     nombres(['sigilo']), F.pasa(['tanque', 'defensa'], ['distancia']), F.pasa(['tanque', 'cuerpo a cuerpo'], ['distancia']),
     F.pasa(['stat', 'ofensiva'], ['mago', 'mágico', 'curación']), F.pasa([], ['warrior']), F.pasa(['cualquiera', 'carga'], ['shooter']),
     F.pasa(['cualquiera', 'carga'], ['shooter'], {cualquiera: false}), F.pasa(['mago', 'ataque'], ['cualquiera'])],
-    [56, 28, 17, 23, 28, ['Paso ligero'], true, false, true, true, true, false, false]);
+    [PASIVAS_BASE.length, 29, 17, 25, 29, ['Paso ligero'], true, false, true, true, true, false, false]);
 });
 prueba('pasivas: rótulos de una fila, etiquetas sugeridas al subir y el rol de un creep (de la biblioteca de la que salió; el Híbrido = warrior y tanque)', () => {
   const F = FiltroPasivas, base = [{poolId: 'esencial-m1-1-piromante', etiquetas: ['esencial', 'mágico', 'nivel 1']}, {poolId: 'b2', etiquetas: ['bosque', 'apoyo']}];
@@ -8773,9 +8773,9 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
   igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], '29 coinciden (van primero) · abajo siguen las demás: 57 en total · ✕ Limpiar filtros', true, '🏷 sin etiquetar · stat · ofensiva',
-     '18 coinciden (van primero) · abajo siguen las demás: 57 en total · ✕ Limpiar filtros', '18 coinciden (van primero) · abajo siguen las demás: 57 en total · ✕ Limpiar filtros',
-     '57 en total', '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], 57]);
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], `30 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`, true, '🏷 sin etiquetar · stat · ofensiva',
+     `18 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`, `18 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`,
+     `${PASIVAS_BASE.length + 1} en total`, '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], PASIVAS_BASE.length + 1]);
 }));
 prueba('🔁 habilidades de creep (2026-12-10, dueño: «no lo cargaría varias veces… el skill con su nombre más genérico y que te muestre sus variantes»): una sola fila, el buscador encuentra por cualquier nombre y se agrega con el que se elija', () => conFbFalso({}, async () => {
   const cat = CreepEditor.catalogoHabs(), pf = cat.find(e => e.nombre === 'Pegar fuerte');
@@ -8800,7 +8800,7 @@ prueba('pasivas (P358): «✕ Limpiar filtros» deja todo como al abrir: sin bot
   clic('[data-fp-limpiar]');
   const marcados = [...document.querySelectorAll('#bib-chips .bib-chip.on[data-fp-tag]')].length, despues = [pie(), sumar(), b.value];
   document.getElementById('bib-x').click();
-  igual([sinRolSinSumar, marcados, despues], [['56 en total · ✕ Limpiar filtros', '☐'], 0, ['56 en total', '☑', '']]);
+  igual([sinRolSinSumar, marcados, despues], [[`${PASIVAS_BASE.length} en total · ✕ Limpiar filtros`, '☐'], 0, [`${PASIVAS_BASE.length} en total`, '☑', '']]);
 }));
 prueba('pasivas (P358): FiltroPasivas.clic devuelve «limpiar» y vuelve a tildar «sumar las de Cualquiera»; hayAlgo y rolDeClase (P315)', () => {
   const F = FiltroPasivas, st = F.inicial(['mago']);
@@ -13922,6 +13922,55 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
     const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
+  });
+})();
+
+/* ---------- 🧙 Pasivas nuevas del Mago: Mente blindada y Concentración (2026-12-21, P485) ---------- */
+grupo('🧙 Pasivas del Mago: Mente blindada y Concentración (P485)');
+(() => {
+  prueba('las dos pasivas existen: Mente blindada +2 Res.Mt (cualquiera y mago), Concentración con su stat', () => {
+    const mb = PASIVAS_BASE.find(p => p.poolId === 'mente-blindada'), co = PASIVAS_BASE.find(p => p.poolId === 'concentracion');
+    igual([mb.mods, mb.etiquetas.includes('cualquiera'), mb.etiquetas.includes('mago')], [[{stat: 'resm', val: 2}], true, true]);
+    igual(co.mods, [{stat: 'concentra', val: 1}]);
+    cierto(FichaCalculo.EXTRA.some(e => e.id === 'concentra'));
+  });
+  prueba('Quieto: Concentración es un bono a la PdG.Esp con la regla de la Apuntada (no se movió en esta ronda, desde la ronda 2)', () => {
+    const b = Quieto.bonos({concentra: 1});
+    igual(b.map(x => [x.nombre, x.a, x.regla, x.icono]), [['Concentración', 'PdG.Esp', 'apuntada', '🧘']]);
+    igual(Quieto.aviso(b, 'J1', true), 'Tenés Concentración activa (+1 a PdG.Esp). Si te movés, la perdés.');
+  });
+  prueba('en el mapa (js/126): Concentración cuenta para una habilidad que tira PdG.Esp, no para un arma; y el estado dice que viene de la pasiva', async () => {
+    const tokens = new Map([['j1', {tipo: 'pj', fichaId: 'f1', duenoUid: 'yo', nombre: 'Blanco J1', concentra: 1}]]);
+    const ini = {orden: [{id: 'j1'}], ronda: 2, movidos: {}};
+    const src = await (await fetch('../vtt-hexgrid/js/126-quieto.js', {cache: 'no-store'})).text();
+    const f = new Function('iniciativa', 'tokens', 'modoMapa', 'soyGM', 'statPiesDe', 'num', 'seMovioEsteTurno', 'seMovioTurnoAnterior', 'Quieto', 'setInterval', 'window', 'lupaSeccion', 'lupaFila', 'lupaNota', 'esc', 'tokenFueraDeCombate', 'fmt',
+      src + '\nreturn {quietoExplicar, quietoFiltroAtaque, quietoEstados};');
+    const m = f(ini, tokens, 'combate', true, (t, st) => Number(t[st]) || 0, v => Number(v) || 0, () => false, () => false, Quieto, () => 0, {},
+      (t, h) => `[${t}]${h}`, (a, b, c) => `<${a}|${b}|${c || ''}>`, x => `(${x})`, x => x, () => false, x => String(x));
+    const hab = {hab: {nombre: 'Chispazo', tira: 'pdgmg'}};
+    igual(m.quietoExplicar('j1', tokens.get('j1'), m.quietoFiltroAtaque(hab)).map(x => [x.b.nombre, x.suma]), [['Concentración', true]]);
+    igual(m.quietoExplicar('j1', tokens.get('j1'), m.quietoFiltroAtaque({tipoDado: 8})).length, 0);
+    igual(m.quietoExplicar('j1', tokens.get('j1'), m.quietoFiltroAtaque({hab: {tira: 'pdg'}})).length, 0);
+    cierto(/pasiva «Concentración».*no se movió en esta ronda/.test(m.quietoEstados(tokens.get('j1'))[0].detalle));
+    ini.movidos.j1 = [1];   // se movió en la ronda anterior: igual suma (es solo esta ronda)
+    igual(m.quietoExplicar('j1', tokens.get('j1'), m.quietoFiltroAtaque(hab))[0].suma, true);
+    ini.movidos.j1 = [2];
+    igual(m.quietoExplicar('j1', tokens.get('j1'), m.quietoFiltroAtaque(hab))[0].suma, false);
+  });
+  prueba('en el duelo (js/13 quietoDe): suma la Concentración en un hechizo si no se movió en esta ronda, con el Foco, y la nombra', async () => {
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text();
+    const ini = t13.indexOf('function quietoDe('), fin = t13.indexOf('const primeraSangreUsadas');
+    let movio = false, anillo = true;
+    const m = new Function('statPiesDe', 'apuntadaActiva', 'quietoActivo', 'seMovioEsteTurno', 'seMovioTurnoAnterior', t13.slice(ini, fin) + '\nreturn quietoDe;')(
+      (t, st) => Number(t[st]) || 0, () => !movio, () => anillo && !movio, () => movio, () => false);
+    const atq = {id: 'j1', concentra: 1, foco: 2}, hab = {hab: {tira: 'pdgmg'}};
+    igual([m(atq, hab), m.que], [3, 'foco + concentración']);
+    anillo = false;
+    igual([m(atq, hab), m.que], [1, 'concentración']);
+    igual(m(atq, {hab: {tira: 'pdg'}}), 0);
+    igual(m(atq, hab, true), 0);   // al Ef.Esp no
+    movio = true;
+    igual([m(atq, hab), m.que], [0, '']);
   });
 })();
 

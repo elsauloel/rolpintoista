@@ -215,6 +215,13 @@ const PASIVAS_BASE = [
    detalle: '+1 PdG.Esp (probabilidad de golpe mágico).', mods: [{stat: 'pdgmg', val: 1}]},
   {poolId: 'potencia-especial', nombre: 'Potencia especial', jobCosto: 1, etiquetas: ['mago', 'support', 'debuffer', 'mágico', 'ataque', 'curación'],
    detalle: '+1 Ef.Esp (efecto especial).', mods: [{stat: 'dmgesp', val: 1}]},
+  // 🧙 Pasivas nuevas del Mago (dueño, 2026-12-21, P485).
+  {poolId: 'mente-blindada', nombre: 'Mente blindada', jobCosto: 2, etiquetas: ['cualquiera', 'mago', 'resistencias'],
+   detalle: '+2 Res.Mt (resistencia mental): el control, el miedo y la confusión te cuestan más.', mods: [{stat: 'resm', val: 2}]},
+  {poolId: 'concentracion', nombre: 'Concentración', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque'],
+   detalle: '+1 a la Probabilidad de Golpe especial (PdG.Esp) si no te moviste en esta ronda: quieto, apuntás mejor el hechizo.',
+   reglas: ['Vale para los hechizos y las habilidades que tiran PdG.Esp.', 'Como la Apuntada: desde la ronda 2 del combate, y moverte por tu cuenta la apaga (que te empujen, no).', '⚙ Automatizado: el duelo lo suma solo, junto con el Foco del anillo.'].join('\n'),
+   mods: [{stat: 'concentra', val: 1}]},
   {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
    detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
   // Otros stats (fuera de los cinco atributos).
@@ -278,7 +285,7 @@ const FiltroPasivas = (() => {
   }
   // Etiquetas sugeridas para una pasiva propia, por lo que suma (al subirla a la Biblioteca; quien sube las cambia).
   const POR_STAT = {
-    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
+    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'concentra', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
     recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],

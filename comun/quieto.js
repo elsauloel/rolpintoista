@@ -74,8 +74,10 @@ const Quieto = (() => {
     {stat: 'apuntada', icono: '🎯', nombre: 'Apuntada', a: 'PdG', fem: true, regla: 'apuntada'},
     {stat: 'apuntadaFirme', icono: '🎯', nombre: 'Apuntada firme', a: 'PdG', fem: true, regla: 'firme'},
   ];
+  // 🧘 Concentración (pasiva del Mago, 2026-12-21, P485): no se movió en esta ronda (desde la ronda 2, como la Apuntada) → +N a la PdG.Esp.
+  const CONCENTRA = [{stat: 'concentra', icono: '🧘', nombre: 'Concentración', a: 'PdG.Esp', fem: true, regla: 'apuntada'}];
   // De los valores de un token ({pulso, foco, apuntada, apuntadaFirme}) → los bonos que tiene: [{stat, icono, nombre, a, val, regla}].
-  const bonos = valores => [...ANILLOS, ...APUNTADAS].map(a => ({...a, val: Math.max(0, n(valores && valores[a.stat]))})).filter(a => a.val > 0);
+  const bonos = valores => [...ANILLOS, ...APUNTADAS, ...CONCENTRA].map(a => ({...a, val: Math.max(0, n(valores && valores[a.stat]))})).filter(a => a.val > 0);
   const cartel = b => `${b.icono} ${b.nombre}`;
   // El aviso antes de moverse con el bono activo. `con` (2026-11-21): el nombre de la habilidad o el ítem que lo mueve (Dash, Salto, Takle, Carga,
   // Parpadeo…): el aviso sale al usarla, antes de cobrar, y no al caminar.
@@ -94,6 +96,6 @@ const Quieto = (() => {
     const d = h.duelo || (h.especial && h.especial.duelo) || null;
     return !!(h.dashMapa || h.dash || h.blink || (h.especial && h.especial.blink) || (d && (n(d.salto) > 0 || d.embestida || n(d.cargaDerriba) > 0)));
   };
-  return {movio, activo, apuntada, apuntadaFirme, activoSegun, porque, deArmas, marcar, podar, unir, ANILLOS, APUNTADAS, bonos, cartel, aviso, habMueve};
+  return {movio, activo, apuntada, apuntadaFirme, activoSegun, porque, deArmas, marcar, podar, unir, ANILLOS, APUNTADAS, CONCENTRA, bonos, cartel, aviso, habMueve};
 })();
 if(typeof window !== 'undefined') window.Quieto = Quieto;

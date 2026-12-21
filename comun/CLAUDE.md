@@ -2449,6 +2449,8 @@ versión parecida en más de una, es candidato a juntar.
   `marcar(lista, ronda)`, `podar(movidos, ronda, hayOrden)` (lo que se guarda: esta ronda y la anterior), `unir(a, b)`, `ANILLOS`, `bonos({pulso,
   foco})`, `cartel(b)` («🎯 Puntería certera») y `aviso(lista, nombre, propio)` («Tenés … activa (+2 a PdG). Si te movés, la perdés.»). Sin pantalla
   ni Firebase. Lo usa el mapa (`vtt-hexgrid/js/126-quieto.js`, js/04) y las pruebas automáticas.
+  **🧘 Concentración** (pasiva del Mago, 2026-12-21, P485): `Quieto.CONCENTRA` (stat `concentra`, a la PdG.Esp, regla `apuntada`: no se movió en esta
+  ronda, desde la 2). El mapa la suma en `quietoDe` (js/13, con el Foco; `quietoDe.que` nombra qué sumó para el cuadro del duelo, `ataque.quietoQue`).
 
 - **🐝 `InvCalculo.invocar(inv)`** (2026-11-20, dueño: las abejas de Bizzante «aparecían con menos HP que el máximo, algo así como el 75 %»): **el
   lugar común para que una invocación entre al juego** — `activa`, sus turnos (`cooldownActual = cooldown`), sin `turnosAgotados`, **la vida

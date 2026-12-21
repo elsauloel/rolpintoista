@@ -1382,8 +1382,8 @@ function dueloElegirObjetivoMapa(msg){
       let huele = 0;
       try{ huele = hueleBono(mio, t); }catch(err){ console.error('No se pudo ver Huele la muerte:', err); }
       try{ if(!(ataque && ataque.hab)) embestida = embestidaDe(mio, t); }catch(err){ console.error('No se pudo ver la embestida:', err); }
-      let quieto = 0, primeraSangre = 0, quietoNo = '', quietoDano = 0;
-      try{ quieto = quietoDe(mio, ataque); quietoDano = quietoDe(mio, ataque, true); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
+      let quieto = 0, primeraSangre = 0, quietoNo = '', quietoDano = 0, quietoQue = '';
+      try{ quieto = quietoDe(mio, ataque); quietoQue = quietoDe.que || ''; quietoDano = quietoDe(mio, ataque, true); primeraSangre = primeraSangreDe(mio, ataque); }catch(err){ console.error('No se pudieron ver los anillos del ataque:', err); }
       // 🎯 Lo que NO suma de «no te moviste» y por qué (P271, 2026-11-23: «es la ronda 1 del combate…»), para que el cuadro lo diga (js/126).
       try{ if(mio && typeof quietoNoSumaTxt === 'function') quietoNo = quietoNoSumaTxt(mio.id, mio, quietoFiltroAtaque(ataque)); }catch(err){ console.error('No se pudo ver por qué no suma:', err); }
       if(ataque && ataque.hab && ataque.hab.reparte){ dueloMisiles(yo, ataque, t, mio); return; }   // Varita de misiles: de a uno
@@ -1430,7 +1430,7 @@ function dueloElegirObjetivoMapa(msg){
         if(porque && !(await Confirmar.preguntar(`${nombreDe(t)} ${porque}: no puede recibir críticos, así que ${(ataque.hab && ataque.hab.nombre) || 'este disparo'} no va a hacer nada aunque pegue (todo o nada). ¿Disparar igual?`,
           {titulo: 'Sin crítico posible', icono: '🎯', si: 'Disparar igual', no: 'Elegir otro'}))){ if(pedirObjetivo) pedirObjetivo(); return; }
       }
-      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), ...(huele ? {huele} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
+      Duelo.crear({yo, ataque: ataqueFinal, ...(msg.barridoOculto ? {grupo: msg.barridoOculto} : {}), espalda, espaldaPdg, ...(espaldaPdg > 0 && pasosSilenciosos(mio) ? {pasoLigero: true} : {}), ...(carancho ? {carancho} : {}), ...(huele ? {huele} : {}), embestida, quieto, ...(quietoDano ? {quietoDano} : {}), ...(quietoNo ? {quietoNo} : {}), ...(quietoQue ? {quietoQue} : {}), primeraSangre, tiro, flecha, miedo, ...(malviaje ? {malviaje} : {}), presa, ...(estandarte ? {estandarte} : {}), ...(mosquitos ? {mosquitos} : {})}, {id: t.id, nombre: nombreDe(t), tipo: t.tipo, fichaId: t.fichaId, duenoUid: t.duenoUid}, mio ? mio.id : '')
         .then(id => { if(teleClave && typeof teleVigilar === 'function') teleVigilar(id, teleClave); if(msg.alDuelo) msg.alDuelo(id); })   // 🌀 el Barrido espera que se resuelva para pasar al siguiente (js/108)
         .catch(err => { console.error('No se pudo abrir el duelo:', err); toast(err && err.code === 'permission-denied' ? 'No se pudo: faltan publicar las reglas nuevas de Firestore (duelos)' : 'No se pudo abrir el duelo: ' + String((err && err.message) || err).slice(0, 120)); if(msg.alSaltear) msg.alSaltear(); });
     };
@@ -1947,7 +1947,16 @@ const embestidaUsadas = new Set();
 function quietoDe(atq, ataque, dano){
   // 💍 (2026-11-20) «No se movió ni en esta ronda ni en la anterior» ya no es memoria de esta pantalla: con orden de turnos sale de lo anotado
   // en la partida (js/126 `quietoActivo`, comun/quieto.js), y recién desde la ronda 2. Sin orden de turnos, como antes.
+  quietoDe.que = '';
   if(!atq || !atq.id) return 0;
+  // 🧘 Concentración (pasiva del Mago, 2026-12-21, P485): +N PdG.Esp en una habilidad que tira PdG.Esp si no se movió en esta ronda (como la Apuntada).
+  const conc = !dano && ataque && ataque.hab && ((ataque.hab.tira && (ataque.hab.tira.stat || ataque.hab.tira)) === 'pdgmg')
+    && (typeof apuntadaActiva === 'function' ? apuntadaActiva(atq.id) : !seMovioEsteTurno(atq.id)) ? Math.max(0, Math.round(statPiesDe(atq, 'concentra'))) : 0;
+  const anillo = quietoDeAnillo(atq, ataque, dano);
+  if(!dano) quietoDe.que = [anillo > 0 ? 'foco' : '', conc > 0 ? 'concentración' : ''].filter(Boolean).join(' + ');   // el nombre para el cuadro del duelo
+  return conc + anillo;
+}
+function quietoDeAnillo(atq, ataque, dano){
   const activo = typeof quietoActivo === 'function' ? quietoActivo(atq.id) : (!seMovioEsteTurno(atq.id) && !seMovioTurnoAnterior(atq.id));
   if(!activo) return 0;
   const hab = ataque && ataque.hab;

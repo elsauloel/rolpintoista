@@ -170,6 +170,7 @@ const FichaCalculo = (() => {
     {id:'cascara', label:'Cáscara protectora', full:'Al empezar cada combate, un escudo de esta cantidad que no se recarga'},
     {id:'primerasangre', label:'Primera sangre', full:'Daño extra en tu primer ataque del combate, si pega'},
     {id:'calma', label:'Calma', full:'Si no atacaste en tu turno, al terminarlo recuperás esta cantidad de No2'},
+    {id:'concentra', label:'Concentración', full:'Concentración: PdG.Esp extra en una habilidad que tira PdG.Esp si no te moviste en esta ronda (el mapa)'},
     {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulso', label:'Puntería certera', full:'PdG extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulsodano', label:'Puntería certera: daño', full:'Daño extra con un arma si no te moviste ni en esta ronda ni en la anterior (el Anillo de Puntería Certera Bueno)'},

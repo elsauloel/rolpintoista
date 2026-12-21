@@ -962,6 +962,7 @@ const Duelo = (() => {
     // Anillos (2026-10-06): Pulso quieto / Foco (`quieto`, al PdG o al PdG.Esp de quien ataca) y Primera sangre (`primeraSangre`, al daño si pega).
     if(_num(cfg.quieto) > 0) inicial.ataque.quieto = Math.min(10, Math.round(_num(cfg.quieto)));
     if(_num(cfg.quietoDano) > 0) inicial.ataque.quietoDano = Math.min(10, Math.round(_num(cfg.quietoDano)));   // 💍 los Buenos de Puntería Certera (daño) y Foco Arcano (Ef.Esp)
+    if(cfg.quietoQue) inicial.ataque.quietoQue = txtCorto(cfg.quietoQue, 40);   // 🧘 qué lo da: «foco», «concentración» o las dos (P485)
     if(cfg.quietoNo) inicial.ataque.quietoNo = txtCorto(cfg.quietoNo, 200);   // 🎯 lo de «no te moviste» que NO suma y por qué (P271: «es la ronda 1 del combate…»)
     if(_num(cfg.primeraSangre) > 0 && !hab) inicial.ataque.primeraSangre = Math.min(10, Math.round(_num(cfg.primeraSangre)));
     // El bono del tiro (2026-10-09, arcos; docs/rework-armas-rango.md): lo calcula el mapa al elegir el objetivo — la distancia ideal del arco
@@ -1077,7 +1078,7 @@ const Duelo = (() => {
     if(trincheraDueloTxt(d)) t.push(trincheraDueloTxt(d));
     if(d.ataque && d.ataque.maestria) t.push(priv(_esc(String(d.ataque.maestria))));   // ⚔ las maestrías (2026-11-20)
     if(d.ataque && d.ataque.enjambre && _num(d.ataque.enjambre.pdg) > 0) t.push(priv(typeof Combatiente !== 'undefined' && Combatiente.enjambreTxt ? Combatiente.enjambreTxt(d.ataque.enjambre) : `🐝 Táctica de enjambre +${_fmt(d.ataque.enjambre.pdg)}`));
-    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(priv(`💍 ${d.hab ? 'foco' : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`));
+    if(d.ataque && _num(d.ataque.quieto) > 0) t.push(priv(`${d.ataque.quietoQue === 'concentración' ? '🧘' : '💍'} ${d.hab ? (d.ataque.quietoQue ? _esc(String(d.ataque.quietoQue)) : 'foco') : 'puntería certera'}: +${_fmt(d.ataque.quieto)} ${d.hab ? 'PdG.Esp' : 'PdG'}${_num(d.ataque.quietoDano) > 0 ? ` y +${_fmt(d.ataque.quietoDano)} ${d.hab ? 'Ef.Esp' : 'de daño'}` : ''}`));
     if(d.ataque && d.ataque.quietoNo) t.push(priv(_esc(String(d.ataque.quietoNo))));   // 🎯 lo que no suma y por qué (lo arma el mapa, vtt-hexgrid/js/126)
     if(d.ataque && _num(d.ataque.primeraSangre) > 0) t.push(priv(`💍 primera sangre: +${_fmt(d.ataque.primeraSangre)} de daño si pega`));
     if(d.ataque && d.ataque.tiro) t.push(priv(`🏹 ${d.ataque.tiro.motivo}: ${tiroTxt(d.ataque.tiro)}`));

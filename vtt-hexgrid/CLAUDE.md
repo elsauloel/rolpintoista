@@ -3771,3 +3771,8 @@ arrastre); el GM pasa la ronda con «⟳ Pasar de ronda» (el Mantenimiento de s
 y el número de ronda se ve en el interruptor (`modoRondaActual()` = Mantenimientos desde `rondaDesde` + 1; la línea de la Mesa dice «⏱ Ronda N»).
 En **Narrativo libre** el tiempo no corre: «⟳ Pasar de ronda» no está, ni en el mapa ni en GM Tools (gm-toolset/js/11). Probado con clics en «Prueba · General».
 - **🍺 La taberna** (`js/182-taberna.js`, 2026-12-18): el botón 🍺 del borde izquierdo (entre 🏪 y 🎁) abre `../taberna/taberna.html` en otra pestaña y late (`.abierta`) si hay una mesa de Tres copas abierta. `momentoRecibido` (js/16) ignora los momentos tipo `'taberna'` y `recompensaAnuncio` (js/11) no anuncia las recompensas `taberna`. Ver `docs/minijuego-tres-copas.md`.
+
+**🧘 Concentración, pasiva del Mago** (2026-12-21, P485): `concentra` en el resumen (FichaCalculo.EXTRA). `quietoBonos` (js/126) la pasa a
+`Quieto.bonos` (cartel dorado, aviso antes de moverse, estado alrededor del token «Viene de tu pasiva «Concentración»»); `quietoFiltroAtaque` la
+cuenta en una habilidad que tira PdG.Esp; `quietoDe` (js/13) la suma a `quieto` si `apuntadaActiva` (no se movió en esta ronda), también en las
+áreas, y deja el nombre en `quietoDe.que` → `quietoQue` del duelo (comun/duelo.js: «🧘 concentración: +1 PdG.Esp»).

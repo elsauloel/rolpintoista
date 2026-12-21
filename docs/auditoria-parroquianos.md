@@ -401,11 +401,11 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ---
 
-## 🎰 El Timbero — ⬜ sin auditar
+## 🎰 El Timbero — ✅ auditado
 
 **Lo que ven los jugadores (en el «?»):** Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.
 
-**Lo que ve el GM (cómo juega):** No se sabe retirar: casi siempre iguala. Sube si viene aunque sea un poco mejor, y cuanto más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad.
+**Lo que ve el GM (cómo juega):** No se sabe retirar: casi siempre iguala, y nunca se va de la mesa por su cuenta. Sube si viene aunque sea un poco mejor, y cuantas más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad. De lo que espía, solo usa las buenas noticias. Hace bastantes avivadas (25 de cada 100 turnos) y le gusta robar del pozo.
 
 **Entrada, cuando abre la mano:** Una vez y media la de la mano anterior, y un cuarto más por cada mano seguida que viene ganando.
 
@@ -510,7 +510,11 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-21 y programado:
+- Avivadas: **25 de cada 100 turnos** (antes 18). Nunca se va de la mesa por su cuenta.
+- Gestos de su personalidad, como estaban. Frases nuevas: «¡Hoy vine cargadísimo!», «Ya sale, ya sale…» y «No me voy a retirar ahora:
+  pierdo todo lo que puse».
+- **Una jubilada con vestido de flores** (nueva, fuma cigarros todo el tiempo). Gestos y frases propias para sus 8 parroquianos.
 
 ---
 

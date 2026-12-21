@@ -97,6 +97,10 @@ const TresCopas = (() => {
     'Patricio, un linyera con un pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'],
       ['Alguien le señala el pato a {n}, que se da vuelta para ver qué hay atrás.', '🦆', 'lento'], ['El pato de {n} se come una moneda del pozo; {n} acusa a {otro}.', '🦆', 'salta'],
       ['{n} se acomoda el sombrero… y el pato se acomoda con él.', '🎩', 'lento'], ['El pato de {n} pone un huevo en la mesa; {n} lo guarda en el bolsillo sin decir nada.', '🥚', 'lento']],
+    // Fabián Show: el de Pozo del Molle y la «Conga» con Rosalía (dueño, 2026-12-21).
+    'Fabián Show': [['{n} se para y baila la conga solo, muy mal.', '💃', 'tambalea'], ['{n} le grita a {otro}: «¡Vas en contramano!»', '📢', 'salta'],
+      ['{n} presenta la mesa como su programa: «¡Bienvenidos al Rincón de Amigos!»', '📺', 'salta'], ['{n} arma un trencito de conga con una silla.', '🪑', 'tambalea'],
+      ['{n} saluda a la cámara, que no existe.', '👋', 'lento'], ['{n} canta una canción propia sobre el pozo, desafinando.', '🎤', 'tiembla']],
     // (dueño, 2026-12-20: «un loquito de Gualeguaychú que se comportaba como si anduviera en un auto invisible»)
     'Coco Auto': [['{n} hace ruido de motor con la boca.', '🚗', 'tiembla'], ['{n} toca bocina con la nariz del de al lado.', '📯', 'salta'], ['{n} cambia de marcha con la jarra.', '🕹', 'tambalea'],
       ['{n} pone el guiño antes de girar en la silla.', '🚦', 'lento'], ['{n} le pide nafta al tabernero.', '⛽', 'lento'], ['{n} da marcha atrás haciendo «pi, pi, pi».', '🚗', 'tambalea']],
@@ -210,6 +214,16 @@ const TresCopas = (() => {
   // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
   const FRASES_DE = {
     // Los del Loco (dueño, 2026-12-21).
+    'Fabián Show': {siempre: ['{n}: «¡Conga, conga, conga, las chicas bailan conga!»', '{n}: «¡Vas en contramano, Rosalía!»'],
+      bien: ['{n}: «¡Esto es un show, señores!»', '{n}: «¡Saludos a todo Pozo del Molle!»'], mal: ['{n}: «Che, ¿quién apagó la música?»']},
+    'Coco Auto': {siempre: ['{n}: «¡Correte, que vengo en quinta!»', '{n}: «Dejame acá en la esquina.»'], bien: ['{n}: «Voy a la gomería y vuelvo.»'],
+      mal: ['{n}: «Me hicieron una multa por estacionar en doble fila.»']},
+    'Un petiso vestido de Napoleón': {siempre: ['{n}: «¡Soldados, desde estos dados cuarenta siglos os contemplan!»'], bien: ['{n}: «¡Avancen, mis monedas!»'],
+      mal: ['{n}: «Esto es mi Waterloo.»', '{n}: «¡Retirada estratégica!»']},
+    'Un tipo con banda presidencial': {siempre: ['{n}: «¡Pueblo de la taberna!»', '{n}: «Les prometo que el próximo pozo es para todos.»'],
+      bien: ['{n}: «¡Por decreto, esta ronda la gano yo!»'], mal: ['{n}: «Esta derrota es herencia del gobierno anterior.»']},
+    'Barbudo de túnica y sandalias': {siempre: ['{n}: «En verdad os digo: sale un seis.»', '{n}: «Dad al tabernero lo que es del tabernero.»'],
+      bien: ['{n}: «Bienaventurados los que pierden, porque ellos ganarán… la próxima.»'], mal: ['{n}: «Perdónalos, que no saben lo que tiran.»']},
     'Patricio, un linyera con un pato en la cabeza': {siempre: ['{n}: «¿Qué pato?»', '{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»', '{n}: «No sé de qué pato me habla.»', 'El pato de {n}: «Cuac.»'],
       bien: ['{n}: «Siento la cabeza calentita, como protegida.»'], mal: ['{n}: «Alguien en esta mesa está graznando, y me desconcentra.»']},
     'Señora con collar de perlas': {siempre: ['{n}, a una moneda: «Saludá a la gente, Alberto.»', '{n}: «Las perlas me dicen que vas de farol.»', '{n}: «Silencio, que el té está escuchando.»',

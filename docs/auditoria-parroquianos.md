@@ -714,8 +714,23 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🚦 Coco Auto pone el guiño antes de girar en la silla. _(lento)_
   - ⛽ Coco Auto le pide nafta al tabernero. _(lento)_
   - 🚗 Coco Auto da marcha atrás haciendo «pi, pi, pi». _(tambalea)_
+  - 💬 Frase: Coco Auto: «¡Correte, que vengo en quinta!»
+  - 💬 Frase: Coco Auto: «Dejame acá en la esquina.»
+  - 💬 Frase cuando viene bien: Coco Auto: «Voy a la gomería y vuelvo.»
+  - 💬 Frase cuando viene mal: Coco Auto: «Me hicieron una multa por estacionar en doble fila.»
   - 👋 Despedida propia: Coco Auto arranca y se va haciendo los cambios.
-- **Fabián Show**: sin gestos propios.
+- **Fabián Show**
+  - 💃 Fabián Show se para y baila la conga solo, muy mal. _(tambalea)_
+  - 📢 Fabián Show le grita a Mengano: «¡Vas en contramano!» _(salta)_
+  - 📺 Fabián Show presenta la mesa como su programa: «¡Bienvenidos al Rincón de Amigos!» _(salta)_
+  - 🪑 Fabián Show arma un trencito de conga con una silla. _(tambalea)_
+  - 👋 Fabián Show saluda a la cámara, que no existe. _(lento)_
+  - 🎤 Fabián Show canta una canción propia sobre el pozo, desafinando. _(tiembla)_
+  - 💬 Frase: Fabián Show: «¡Conga, conga, conga, las chicas bailan conga!»
+  - 💬 Frase: Fabián Show: «¡Vas en contramano, Rosalía!»
+  - 💬 Frase cuando viene bien: Fabián Show: «¡Esto es un show, señores!»
+  - 💬 Frase cuando viene bien: Fabián Show: «¡Saludos a todo Pozo del Molle!»
+  - 💬 Frase cuando viene mal: Fabián Show: «Che, ¿quién apagó la música?»
 - **Patricio, un linyera con un pato en la cabeza**
   - 🦆 El pato de Patricio, un linyera con un pato en la cabeza le picotea la oreja. _(tiembla)_
   - 🦆 El pato de Patricio, un linyera con un pato en la cabeza hace «cuac» justo cuando alguien apuesta. _(salta)_
@@ -735,6 +750,10 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🎲 Un petiso vestido de Napoleón arma la batalla de Austerlitz con sus dados. _(lento)_
   - 🪙 Un petiso vestido de Napoleón les da órdenes a sus monedas: «¡Firmes!» _(salta)_
   - ⚔ Un petiso vestido de Napoleón le declara la guerra a Mengano. _(salta)_
+  - 💬 Frase: Un petiso vestido de Napoleón: «¡Soldados, desde estos dados cuarenta siglos os contemplan!»
+  - 💬 Frase cuando viene bien: Un petiso vestido de Napoleón: «¡Avancen, mis monedas!»
+  - 💬 Frase cuando viene mal: Un petiso vestido de Napoleón: «Esto es mi Waterloo.»
+  - 💬 Frase cuando viene mal: Un petiso vestido de Napoleón: «¡Retirada estratégica!»
   - 👋 Despedida propia: Un petiso vestido de Napoleón: «¡Volveré!» Y se retira a su isla.
 - **Un tipo con banda presidencial**
   - 🦯 Un tipo con banda presidencial golpea el piso con el bastón y pide silencio. _(salta)_
@@ -742,6 +761,10 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 📜 Un tipo con banda presidencial le promete un aumento a toda la mesa. _(salta)_
   - 🎗 Un tipo con banda presidencial le pone la banda al pozo, emocionado. _(lento)_
   - 🏛 Un tipo con banda presidencial nombra ministro a Mengano. _(salta)_
+  - 💬 Frase: Un tipo con banda presidencial: «¡Pueblo de la taberna!»
+  - 💬 Frase: Un tipo con banda presidencial: «Les prometo que el próximo pozo es para todos.»
+  - 💬 Frase cuando viene bien: Un tipo con banda presidencial: «¡Por decreto, esta ronda la gano yo!»
+  - 💬 Frase cuando viene mal: Un tipo con banda presidencial: «Esta derrota es herencia del gobierno anterior.»
 - **Barbudo de túnica y sandalias**
   - 🍷 Barbudo de túnica y sandalias mira fijo su vaso de agua esperando que se haga vino, y suspira. _(lento)_
   - 🙏 Barbudo de túnica y sandalias bendice los dados. _(lento)_
@@ -749,6 +772,10 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🕊 Barbudo de túnica y sandalias perdona en voz alta a Mengano. _(lento)_
   - 🦶 Barbudo de túnica y sandalias intenta caminar sobre la cerveza derramada. _(tambalea)_
   - 🪙 Barbudo de túnica y sandalias multiplica sus monedas… en voz baja, y no pasa nada. _(lento)_
+  - 💬 Frase: Barbudo de túnica y sandalias: «En verdad os digo: sale un seis.»
+  - 💬 Frase: Barbudo de túnica y sandalias: «Dad al tabernero lo que es del tabernero.»
+  - 💬 Frase cuando viene bien: Barbudo de túnica y sandalias: «Bienaventurados los que pierden, porque ellos ganarán… la próxima.»
+  - 💬 Frase cuando viene mal: Barbudo de túnica y sandalias: «Perdónalos, que no saben lo que tiran.»
   - 👋 Despedida propia: Barbudo de túnica y sandalias bendice la mesa y se va: «Al tercer día vuelvo».
 - **Señora con collar de perlas**
   - 🎶 Señora con collar de perlas ordena las monedas por color y les canta. _(lento)_

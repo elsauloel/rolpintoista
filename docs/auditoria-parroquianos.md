@@ -570,10 +570,30 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ### Sus parroquianos (9)
 
-- **Una vieja con dos dientes**: sin gestos propios.
-- **Un gordo sudado**: sin gestos propios.
-- **Un viejo lobo de mar**: sin gestos propios.
-- **Un sacerdote con olor a vino**: sin gestos propios.
+- **Una vieja con dos dientes**
+  - 🪙 Una vieja con dos dientes muerde una moneda con los dos dientes. _(tambalea)_
+  - 😆 Una vieja con dos dientes se ríe con una carcajada que asusta. _(salta)_
+  - 😉 Una vieja con dos dientes le guiña un ojo a Mengano y se moja los labios con la lengua. _(lento)_
+  - 💬 Frase: Una vieja con dos dientes: «En mis tiempos esto era más divertido.»
+  - 💬 Frase cuando viene bien: Una vieja con dos dientes: «¡Todavía tengo con qué, nene!»
+  - 💬 Frase cuando viene mal: Una vieja con dos dientes: «Me estoy quedando sin dientes y sin monedas.»
+- **Un gordo sudado**
+  - 💦 Un gordo sudado se seca la frente con la manga. _(tambalea)_
+  - 🍗 Un gordo sudado pide algo de comer entre turno y turno. _(lento)_
+  - 👔 A Un gordo sudado se le desprende un botón de la camisa. _(tiembla)_
+  - 💬 Frase: Un gordo sudado: «¿Alguien va a terminar esas papas?»
+  - 💬 Frase cuando viene bien: Un gordo sudado: «¡Esto se festeja con un asado!»
+- **Un viejo lobo de mar**
+  - 🧔 Un viejo lobo de mar se acomoda la pipa apagada. _(lento)_
+  - 🌊 Un viejo lobo de mar mira el horizonte por la ventana. _(tambalea)_
+  - ⚓ Un viejo lobo de mar le muestra a Mengano una cicatriz y le cuenta cómo se la hizo. _(tambalea)_
+- **Un sacerdote con olor a vino**
+  - ✝ Un sacerdote con olor a vino bendice su jarra antes de tomar. _(tambalea)_
+  - 🍺 A Un sacerdote con olor a vino se le cae la estampita en la cerveza. _(tambalea)_
+  - 🙏 Un sacerdote con olor a vino reparte bendiciones a todos, hasta al tabernero. _(tambalea)_
+  - 💬 Frase: Un sacerdote con olor a vino: «El vino es sangre de Cristo, hijo.»
+  - 💬 Frase cuando viene bien: Un sacerdote con olor a vino: «¡Aleluya, hermanos!»
+  - 💬 Frase cuando viene mal: Un sacerdote con olor a vino: «Señor, ¿por qué me abandonaste?»
 - **El enano Gavino**: sin gestos propios.
 - **El Pity**: sin gestos propios.
 - **Un señor de traje impecable**
@@ -581,11 +601,17 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 👔 Un señor de traje impecable se acomoda la corbata… contra la oreja. _(tambalea)_
   - 🤝 Un señor de traje impecable le da la mano a Mengano por tercera vez. _(tambalea)_
   - 🥃 Un señor de traje impecable se sirve con mucha elegancia y se vuelca la mitad. _(tambalea)_
+  - 💬 Frase: Un señor de traje impecable: «Disculpen, caballeros, soy un señor.»
+  - 💬 Frase cuando viene bien: Un señor de traje impecable: «Esto merece un brindis… otro más.»
+  - 💬 Frase cuando viene mal: Un señor de traje impecable: «Hip… perdón. No sé qué me pasa hoy.»
 - **Un poeta con la boina torcida**
   - 📜 Un poeta con la boina torcida le recita unos versos a su jarra. _(tambalea)_
   - 🥲 Un poeta con la boina torcida llora con un brindis. _(tambalea)_
   - ✒ Un poeta con la boina torcida busca en voz alta una rima para «doblón». _(lento)_
   - 🌹 Un poeta con la boina torcida le dedica un poema a Mengano. _(tambalea)_
+  - 💬 Frase: Un poeta con la boina torcida: «La vida es un dado que rueda, amigos.»
+  - 💬 Frase cuando viene bien: Un poeta con la boina torcida: «¡Oh, fortuna, por fin me miras!»
+  - 💬 Frase cuando viene mal: Un poeta con la boina torcida: «Mi corazón y mis dados están rotos.»
 - **El Fua**
   - 💥 El Fua junta fuerza en la panza, aprieta los puños y grita: «¡Fuaaa!». _(tiembla)_
   - 🖐 El Fua le ofrece a Mengano leerle la mano a cambio de un cigarro. _(lento)_
@@ -593,7 +619,6 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🌀 El Fua cierra los ojos y tiembla entero, juntando el fua. _(tiembla)_
   - 💬 Frase: El Fua: «¡Hay que sacar el fua!»
   - 💬 Frase: El Fua: «El fua es sacar el carácter del estómago.»
-  - 💬 Frase: El Fua: «Te leo la mano por un cigarro.»
   - 💬 Frase: El Fua: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»
   - 💬 Frase cuando viene bien: El Fua: «¡Lo voy a hacer!»
   - 💬 Frase cuando viene bien: El Fua: «¡Fuaaa!»

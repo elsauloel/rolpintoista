@@ -131,6 +131,11 @@ const TresCopas = (() => {
     'Un cura sospechoso': [['{n} bendice sus dados.', '✝', 'lento'], ['A {n} se le cae un dado de más de la manga de la sotana.', '🎲', 'tiembla'], ['{n} se persigna antes de tirar.', '🙏', 'lento']],
     'Un personaje misterioso': [['{n} mira a {otro} como si lo conociera de antes.', '🕵', 'lento'], ['{n} deja sobre la mesa una moneda de una tierra que nadie conoce.', '🪙', 'lento'], ['La vela del lado de {n} se apaga sola.', '🕯', 'lento']],
     'Una encapuchada': [['A {n} no se le ve la cara: solo una sonrisa.', '😏', 'lento'], ['{n} hace rodar un dado entre los dedos.', '🎲', 'lento'], ['{n} se acomoda la capucha cuando la miran.', '🧥', 'lento']],
+    // Los del Borracho (dueño, 2026-12-21).
+    'Un viejo lobo de mar': [['{n} se acomoda la pipa apagada.', '🧔', 'lento'], ['{n} mira el horizonte por la ventana.', '🌊', 'tambalea'], ['{n} le muestra a {otro} una cicatriz y le cuenta cómo se la hizo.', '⚓', 'tambalea']],
+    'Un sacerdote con olor a vino': [['{n} bendice su jarra antes de tomar.', '✝', 'tambalea'], ['A {n} se le cae la estampita en la cerveza.', '🍺', 'tambalea'], ['{n} reparte bendiciones a todos, hasta al tabernero.', '🙏', 'tambalea']],
+    'Una vieja con dos dientes': [['{n} muerde una moneda con los dos dientes.', '🪙', 'tambalea'], ['{n} se ríe con una carcajada que asusta.', '😆', 'salta'], ['{n} le guiña un ojo a {otro} y se moja los labios con la lengua.', '😉', 'lento']],
+    'Un gordo sudado': [['{n} se seca la frente con la manga.', '💦', 'tambalea'], ['{n} pide algo de comer entre turno y turno.', '🍗', 'lento'], ['A {n} se le desprende un botón de la camisa.', '👔', 'tiembla']],
     // Los del Timbero (dueño, 2026-12-21).
     'Una jubilada con vestido de flores': [['{n} prende un cigarro con la colilla del anterior.', '🚬', 'lento'], ['{n} le echa el humo en la cara a {otro}, sin querer.', '💨', 'lento'], ['{n} se acomoda el vestido de flores y sigue fumando.', '🌸', 'lento']],
     'Una monja que juega fuerte': [['{n} reza el rosario a toda velocidad.', '📿', 'tiembla'], ['{n} esconde las monedas en el hábito.', '🪙', 'lento'], ['{n} se persigna y sube.', '🙏', 'salta']],
@@ -206,6 +211,12 @@ const TresCopas = (() => {
     'Un personaje misterioso': {siempre: ['{n}: «Ya sabía que iba a pasar esto.»'], bien: ['{n}: «Todo sale según lo planeado.»'], mal: ['{n}: «No todo lo que se pierde está perdido.»']},
     'Un tipo con un garfio': {siempre: ['{n}: «Siete mares recorrí para llegar a esta mesa.»'], bien: ['{n}: «Este tesoro ya tiene dueño.»'], mal: ['{n}: «Me hundieron el barco.»']},
     'Un contrabandista de especias': {siempre: ['{n}: «Todo se consigue, si sabés a quién preguntar.»'], bien: ['{n}: «Negocio redondo, como siempre.»'], mal: ['{n}: «No me cierran los números.»']},
+    // Los del Borracho (dueño, 2026-12-21).
+    'Un señor de traje impecable': {siempre: ['{n}: «Disculpen, caballeros, soy un señor.»'], bien: ['{n}: «Esto merece un brindis… otro más.»'], mal: ['{n}: «Hip… perdón. No sé qué me pasa hoy.»']},
+    'Un poeta con la boina torcida': {siempre: ['{n}: «La vida es un dado que rueda, amigos.»'], bien: ['{n}: «¡Oh, fortuna, por fin me miras!»'], mal: ['{n}: «Mi corazón y mis dados están rotos.»']},
+    'Un sacerdote con olor a vino': {siempre: ['{n}: «El vino es sangre de Cristo, hijo.»'], bien: ['{n}: «¡Aleluya, hermanos!»'], mal: ['{n}: «Señor, ¿por qué me abandonaste?»']},
+    'Una vieja con dos dientes': {siempre: ['{n}: «En mis tiempos esto era más divertido.»'], bien: ['{n}: «¡Todavía tengo con qué, nene!»'], mal: ['{n}: «Me estoy quedando sin dientes y sin monedas.»']},
+    'Un gordo sudado': {siempre: ['{n}: «¿Alguien va a terminar esas papas?»'], bien: ['{n}: «¡Esto se festeja con un asado!»']},
     // Los del Timbero (dueño, 2026-12-21).
     'Una jubilada con vestido de flores': {siempre: ['{n}: «Con la jubilación no llego ni al martes.»'], bien: ['{n}: «¡Esto va para el viaje a Termas!»'], mal: ['{n}: «Mi difunto marido jugaba peor, y mirá cómo terminó.»']},
     'Una monja que juega fuerte': {siempre: ['{n}: «El Señor ama al que arriesga.»'], bien: ['{n}: «¡Milagro, hermanos!»'], mal: ['{n}: «Esto es una penitencia.»']},
@@ -217,7 +228,7 @@ const TresCopas = (() => {
     'Un tipo sin afeitar con la corbata floja': {siempre: ['{n}: «A mi mujer le dije que estaba en la oficina.»'], bien: ['{n}: «¡Hoy cancelo todas las deudas!»'], mal: ['{n}: «Me empeño el reloj y sigo.»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
-    'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],
+    'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],
       bien: ['{n}: «¡Lo voy a hacer!»', '{n}: «¡Fuaaa!»'], mal: ['{n}: «Me faltó fua…»']},
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': {siempre: ['{n}: «¡Por las barbas de Neptuno!»'], bien: ['{n}: «¡Viento en popa, marineros!»'], mal: ['{n}: «Estas tiradas hacen agua por todos lados.»']},

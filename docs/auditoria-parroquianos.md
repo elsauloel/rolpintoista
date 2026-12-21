@@ -583,10 +583,12 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 👔 A Un gordo sudado se le desprende un botón de la camisa. _(tiembla)_
   - 💬 Frase: Un gordo sudado: «¿Alguien va a terminar esas papas?»
   - 💬 Frase cuando viene bien: Un gordo sudado: «¡Esto se festeja con un asado!»
+  - 💬 Frase cuando viene mal: Un gordo sudado: «Me bajó la presión, tráiganme un sándwich.»
 - **Un viejo lobo de mar**
   - 🧔 Un viejo lobo de mar se acomoda la pipa apagada. _(lento)_
   - 🌊 Un viejo lobo de mar mira el horizonte por la ventana. _(tambalea)_
   - ⚓ Un viejo lobo de mar le muestra a Mengano una cicatriz y le cuenta cómo se la hizo. _(tambalea)_
+  - 💬 Frase: Un viejo lobo de mar: «Los dados son como el mar: nunca se sabe.»
 - **Un sacerdote con olor a vino**
   - ✝ Un sacerdote con olor a vino bendice su jarra antes de tomar. _(tambalea)_
   - 🍺 A Un sacerdote con olor a vino se le cae la estampita en la cerveza. _(tambalea)_
@@ -594,8 +596,20 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 💬 Frase: Un sacerdote con olor a vino: «El vino es sangre de Cristo, hijo.»
   - 💬 Frase cuando viene bien: Un sacerdote con olor a vino: «¡Aleluya, hermanos!»
   - 💬 Frase cuando viene mal: Un sacerdote con olor a vino: «Señor, ¿por qué me abandonaste?»
-- **El enano Gavino**: sin gestos propios.
-- **El Pity**: sin gestos propios.
+- **El enano Gavino**
+  - 👃 A El enano Gavino se le pone la nariz todavía más roja. _(tambalea)_
+  - 🪑 El enano Gavino se sube a la silla para ver la mesa. _(salta)_
+  - 😘 El enano Gavino le tira un beso a Mengano. _(tambalea)_
+  - 💬 Frase: El enano Gavino: «¡Si la belleza fuera delito, te daban perpetua!»
+  - 💬 Frase: El enano Gavino: «¡Mamita, sos más linda que una jarra llena!»
+  - 💬 Frase: El enano Gavino: «¡Abuela, con esos ojos me olvido dónde dejé la nariz!»
+  - 💬 Frase: El enano Gavino: «¡Si fueras un dado, serías el seis!»
+  - 💬 Frase cuando viene mal: El enano Gavino: «¡Esta mesa está muy alta para mí!»
+- **El Pity**
+  - 🕶 El Pity se pone los anteojos de sol adentro de la taberna. _(lento)_
+  - 🎤 El Pity se sienta al revés en la silla y canta con voz rasposa. _(tambalea)_
+  - 💬 Frase cuando viene bien: El Pity: «¡Está saliendo el sol!»
+  - 💬 Frase cuando viene mal: El Pity: «Esto no es rock, esto es mala suerte.»
 - **Un señor de traje impecable**
   - 👔 Un señor de traje impecable habla muy correcto y de golpe se le traba la lengua. _(tambalea)_
   - 👔 Un señor de traje impecable se acomoda la corbata… contra la oreja. _(tambalea)_

@@ -96,17 +96,16 @@ const TresCopas = (() => {
     'Linyera con pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['{n} le convida un poco de cerveza al pato.', '🦆', 'lento'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'], ['{n} le consulta la jugada al pato, que mira para otro lado.', '🦆', 'lento']],
     // (dueño, 2026-12-20: «un loquito de Gualeguaychú que se comportaba como si anduviera en un auto invisible»)
     'Coco Auto': [['{n} hace ruido de motor con la boca.', '🚗', 'tiembla'], ['{n} toca bocina con la nariz del de al lado.', '📯', 'salta'], ['{n} cambia de marcha con la jarra.', '🕹', 'tambalea'],
-      ['{n} pone el guiño antes de girar en la silla.', '🚦', 'lento'], ['{n} frena de golpe y derrapa contra la mesa.', '🛞', 'tiembla'], ['{n} le pide nafta al tabernero.', '⛽', 'lento'],
-      ['{n} da marcha atrás haciendo «pi, pi, pi».', '🚗', 'tambalea'], ['{n} estaciona la silla con cuidado, en dos maniobras.', '🅿', 'lento'], ['{n} le toca bocina a {otro}, que le cruzó por delante.', '📯', 'salta'], ['{n} baja la ventanilla para hablar con {otro}.', '🚗', 'lento']],
+      ['{n} pone el guiño antes de girar en la silla.', '🚦', 'lento'], ['{n} le pide nafta al tabernero.', '⛽', 'lento'], ['{n} da marcha atrás haciendo «pi, pi, pi».', '🚗', 'tambalea']],
     'Un petiso vestido de Napoleón': [['{n} se mete la mano adentro del chaleco y mira el horizonte.', '🎩', 'lento'], ['{n} arma la batalla de Austerlitz con sus dados.', '🎲', 'lento'], ['{n} les da órdenes a sus monedas: «¡Firmes!»', '🪙', 'salta'], ['{n} le declara la guerra a {otro}.', '⚔', 'salta']],
     'Un tipo con banda presidencial': [['{n} golpea el piso con el bastón y pide silencio.', '🦯', 'salta'], ['{n} saluda a una multitud que no existe.', '👋', 'lento'], ['{n} le promete un aumento a toda la mesa.', '📜', 'salta'], ['{n} le pone la banda al pozo, emocionado.', '🎗', 'lento'], ['{n} nombra ministro a {otro}.', '🏛', 'salta']],
     // El que se cree Jesús, sin decirlo (dueño, 2026-12-20: «que dé el indicio de que esa es su locura»).
     'Barbudo de túnica y sandalias': [['{n} mira fijo su vaso de agua esperando que se haga vino, y suspira.', '🍷', 'lento'], ['{n} bendice los dados.', '🙏', 'lento'], ['{n} parte un pan y lo reparte en la mesa.', '🍞', 'lento'], ['{n} perdona en voz alta a {otro}.', '🕊', 'lento'], ['{n} intenta caminar sobre la cerveza derramada.', '🦶', 'tambalea'], ['{n} multiplica sus monedas… en voz baja, y no pasa nada.', '🪙', 'lento']],
     // La loca que no parece (dueño, 2026-12-20: «que tenga como un romance imaginario, o con sus monedas, o con otro personaje»).
-    'Señora con collar de perlas': [['{n} ordena las monedas por color y les canta.', '🎶', 'lento'], ['{n} le pregunta al tabernero por «su caballo».', '🐴', 'lento'], ['{n} le sirve té a una silla vacía.', '🫖', 'lento'],
-      ['{n} le da un beso a una moneda y la guarda en el escote.', '💋', 'lento'], ['{n} le susurra a su doblón preferido: «Vos y yo, para siempre».', '🪙', 'lento'], ['{n} se pone celosa cuando una de sus monedas va al pozo.', '😤', 'tiembla'],
-      ['{n} le sonríe con ternura a la silla vacía de al lado.', '🥰', 'lento'], ['{n} se arregla el pelo «porque él está mirando».', '💇', 'lento'], ['{n} le pide al tabernero «lo de siempre para mi marido».', '🍸', 'lento'],
-      ['{n} le guiña un ojo a {otro}.', '😉', 'lento'], ['{n} le manda un beso con la mano a {otro}.', '😘', 'salta'], ['{n} suspira mirando a {otro}.', '💘', 'lento']],
+    // (dueño, 2026-12-21: «dejale algo de coqueteo sobre la mesa, pero con algún detalle absurdo»)
+    'Señora con collar de perlas': [['{n} ordena las monedas por color y les canta.', '🎶', 'lento'], ['{n} le sirve té a una silla vacía.', '🫖', 'lento'], ['{n} le susurra a su doblón preferido: «Vos y yo, para siempre».', '🪙', 'lento'],
+      ['{n} se pone celosa cuando una de sus monedas va al pozo.', '😤', 'tiembla'], ['{n} le pide al tabernero «lo de siempre para mi marido».', '🍸', 'lento'],
+      ['{n} le manda un beso con la mano a {otro}… y otro a su moneda preferida, para que no se ponga celosa.', '😘', 'salta']],
     // El borracho que no parece.
     'Un señor de traje impecable': [['{n} habla muy correcto y de golpe se le traba la lengua.', '👔', 'tambalea'], ['{n} se acomoda la corbata… contra la oreja.', '👔', 'tambalea'], ['{n} le da la mano a {otro} por tercera vez.', '🤝', 'tambalea'], ['{n} se sirve con mucha elegancia y se vuelca la mitad.', '🥃', 'tambalea']],
     // Los del Prudente (auditoría del dueño, 2026-12-20).
@@ -594,6 +593,8 @@ const TresCopas = (() => {
       {si: (s) => s.f >= 1.5 * s.trajo, p: 0.2, txt: '{n} se levanta sin decir nada y se pierde entre la gente.'}],
     // el Borracho, cuando ya es tarde (de la mano 6 en adelante)
     borracho: [{si: (s, gana, D) => (Number(D.mano) || 0) >= 6, p: 0.15, txt: '{n}: «Me voy a dormir… ¿dónde era mi casa?»'}],
+    // el Loco, porque sí
+    loco: [{si: () => true, p: 0.2, txt: '{n}: «¡Mi planeta me necesita!»'}],
   };
   function irseSolos(D, reparto, rnd){
     rnd = rnd || Math.random;

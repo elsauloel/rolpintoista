@@ -387,4 +387,5 @@ noche y a lo sumo uno por mano; se despide con una frase que dice por qué. «Lo
   trajo, 20 de cada 100.
 - 🎰 **Timbero**: nunca por su cuenta (dice «La última y me voy» y no se va).
 - 🍺 **Borracho**: de la mano 6 en adelante (ya es tarde), 15 de cada 100 («Me voy a dormir… ¿dónde era mi casa?»).
-- 🌀💰 Loco y Rico: se deciden con su auditoría.
+- 🌀 **Loco**: porque sí, 20 de cada 100 en cada mano («¡Mi planeta me necesita!»).
+- 💰 Rico: se decide con su auditoría.

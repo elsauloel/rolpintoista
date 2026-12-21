@@ -712,12 +712,8 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 📯 Coco Auto toca bocina con la nariz del de al lado. _(salta)_
   - 🕹 Coco Auto cambia de marcha con la jarra. _(tambalea)_
   - 🚦 Coco Auto pone el guiño antes de girar en la silla. _(lento)_
-  - 🛞 Coco Auto frena de golpe y derrapa contra la mesa. _(tiembla)_
   - ⛽ Coco Auto le pide nafta al tabernero. _(lento)_
   - 🚗 Coco Auto da marcha atrás haciendo «pi, pi, pi». _(tambalea)_
-  - 🅿 Coco Auto estaciona la silla con cuidado, en dos maniobras. _(lento)_
-  - 📯 Coco Auto le toca bocina a Mengano, que le cruzó por delante. _(salta)_
-  - 🚗 Coco Auto baja la ventanilla para hablar con Mengano. _(lento)_
   - 👋 Despedida propia: Coco Auto arranca y se va haciendo los cambios.
 - **Fabián Show**: sin gestos propios.
 - **Linyera con pato en la cabeza**
@@ -748,17 +744,11 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 👋 Despedida propia: Barbudo de túnica y sandalias bendice la mesa y se va: «Al tercer día vuelvo».
 - **Señora con collar de perlas**
   - 🎶 Señora con collar de perlas ordena las monedas por color y les canta. _(lento)_
-  - 🐴 Señora con collar de perlas le pregunta al tabernero por «su caballo». _(lento)_
   - 🫖 Señora con collar de perlas le sirve té a una silla vacía. _(lento)_
-  - 💋 Señora con collar de perlas le da un beso a una moneda y la guarda en el escote. _(lento)_
   - 🪙 Señora con collar de perlas le susurra a su doblón preferido: «Vos y yo, para siempre». _(lento)_
   - 😤 Señora con collar de perlas se pone celosa cuando una de sus monedas va al pozo. _(tiembla)_
-  - 🥰 Señora con collar de perlas le sonríe con ternura a la silla vacía de al lado. _(lento)_
-  - 💇 Señora con collar de perlas se arregla el pelo «porque él está mirando». _(lento)_
   - 🍸 Señora con collar de perlas le pide al tabernero «lo de siempre para mi marido». _(lento)_
-  - 😉 Señora con collar de perlas le guiña un ojo a Mengano. _(lento)_
-  - 😘 Señora con collar de perlas le manda un beso con la mano a Mengano. _(salta)_
-  - 💘 Señora con collar de perlas suspira mirando a Mengano. _(lento)_
+  - 😘 Señora con collar de perlas le manda un beso con la mano a Mengano… y otro a su moneda preferida, para que no se ponga celosa. _(salta)_
 
 ### ✍ Decisiones
 

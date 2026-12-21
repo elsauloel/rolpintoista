@@ -716,20 +716,20 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🚗 Coco Auto da marcha atrás haciendo «pi, pi, pi». _(tambalea)_
   - 👋 Despedida propia: Coco Auto arranca y se va haciendo los cambios.
 - **Fabián Show**: sin gestos propios.
-- **Linyera con pato en la cabeza**
-  - 🦆 El pato de Linyera con pato en la cabeza le picotea la oreja. _(tiembla)_
-  - 🦆 El pato de Linyera con pato en la cabeza hace «cuac» justo cuando alguien apuesta. _(salta)_
-  - 🦆 Alguien le señala el pato a Linyera con pato en la cabeza, que se da vuelta para ver qué hay atrás. _(lento)_
-  - 🦆 El pato de Linyera con pato en la cabeza se come una moneda del pozo; Linyera con pato en la cabeza acusa a Mengano. _(salta)_
-  - 🎩 Linyera con pato en la cabeza se acomoda el sombrero… y el pato se acomoda con él. _(lento)_
-  - 🥚 El pato de Linyera con pato en la cabeza pone un huevo en la mesa; Linyera con pato en la cabeza lo guarda en el bolsillo sin decir nada. _(lento)_
-  - 💬 Frase: Linyera con pato en la cabeza: «¿Qué pato?»
-  - 💬 Frase: Linyera con pato en la cabeza: «Disculpe, caballero, ¿por qué me mira la cabeza?»
-  - 💬 Frase: Linyera con pato en la cabeza: «No sé de qué pato me habla.»
-  - 💬 Frase: El pato de Linyera con pato en la cabeza: «Cuac.»
-  - 💬 Frase cuando viene bien: Linyera con pato en la cabeza: «Siento la cabeza calentita, como protegida.»
-  - 💬 Frase cuando viene mal: Linyera con pato en la cabeza: «Alguien en esta mesa está graznando, y me desconcentra.»
-  - 👋 Despedida propia: Linyera con pato en la cabeza se va; el pato saluda con el ala.
+- **Patricio, un linyera con un pato en la cabeza**
+  - 🦆 El pato de Patricio, un linyera con un pato en la cabeza le picotea la oreja. _(tiembla)_
+  - 🦆 El pato de Patricio, un linyera con un pato en la cabeza hace «cuac» justo cuando alguien apuesta. _(salta)_
+  - 🦆 Alguien le señala el pato a Patricio, un linyera con un pato en la cabeza, que se da vuelta para ver qué hay atrás. _(lento)_
+  - 🦆 El pato de Patricio, un linyera con un pato en la cabeza se come una moneda del pozo; Patricio, un linyera con un pato en la cabeza acusa a Mengano. _(salta)_
+  - 🎩 Patricio, un linyera con un pato en la cabeza se acomoda el sombrero… y el pato se acomoda con él. _(lento)_
+  - 🥚 El pato de Patricio, un linyera con un pato en la cabeza pone un huevo en la mesa; Patricio, un linyera con un pato en la cabeza lo guarda en el bolsillo sin decir nada. _(lento)_
+  - 💬 Frase: Patricio, un linyera con un pato en la cabeza: «¿Qué pato?»
+  - 💬 Frase: Patricio, un linyera con un pato en la cabeza: «Disculpe, caballero, ¿por qué me mira la cabeza?»
+  - 💬 Frase: Patricio, un linyera con un pato en la cabeza: «No sé de qué pato me habla.»
+  - 💬 Frase: El pato de Patricio, un linyera con un pato en la cabeza: «Cuac.»
+  - 💬 Frase cuando viene bien: Patricio, un linyera con un pato en la cabeza: «Siento la cabeza calentita, como protegida.»
+  - 💬 Frase cuando viene mal: Patricio, un linyera con un pato en la cabeza: «Alguien en esta mesa está graznando, y me desconcentra.»
+  - 👋 Despedida propia: Patricio, un linyera con un pato en la cabeza se va; el pato saluda con el ala.
 - **Un petiso vestido de Napoleón**
   - 🎩 Un petiso vestido de Napoleón se mete la mano adentro del chaleco y mira el horizonte. _(lento)_
   - 🎲 Un petiso vestido de Napoleón arma la batalla de Austerlitz con sus dados. _(lento)_

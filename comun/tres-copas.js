@@ -94,7 +94,7 @@ const TresCopas = (() => {
   // los «claros» de su personalidad.
   const GESTOS_DE = {
     // El que no sabe que tiene un pato en la cabeza, y lo niega (dueño, 2026-12-21: un homenaje al de Terry Pratchett).
-    'Linyera con pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'],
+    'Patricio, un linyera con un pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'],
       ['Alguien le señala el pato a {n}, que se da vuelta para ver qué hay atrás.', '🦆', 'lento'], ['El pato de {n} se come una moneda del pozo; {n} acusa a {otro}.', '🦆', 'salta'],
       ['{n} se acomoda el sombrero… y el pato se acomoda con él.', '🎩', 'lento'], ['El pato de {n} pone un huevo en la mesa; {n} lo guarda en el bolsillo sin decir nada.', '🥚', 'lento']],
     // (dueño, 2026-12-20: «un loquito de Gualeguaychú que se comportaba como si anduviera en un auto invisible»)
@@ -210,7 +210,7 @@ const TresCopas = (() => {
   // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
   const FRASES_DE = {
     // Los del Loco (dueño, 2026-12-21).
-    'Linyera con pato en la cabeza': {siempre: ['{n}: «¿Qué pato?»', '{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»', '{n}: «No sé de qué pato me habla.»', 'El pato de {n}: «Cuac.»'],
+    'Patricio, un linyera con un pato en la cabeza': {siempre: ['{n}: «¿Qué pato?»', '{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»', '{n}: «No sé de qué pato me habla.»', 'El pato de {n}: «Cuac.»'],
       bien: ['{n}: «Siento la cabeza calentita, como protegida.»'], mal: ['{n}: «Alguien en esta mesa está graznando, y me desconcentra.»']},
     'Señora con collar de perlas': {siempre: ['{n}, a una moneda: «Saludá a la gente, Alberto.»', '{n}: «Las perlas me dicen que vas de farol.»', '{n}: «Silencio, que el té está escuchando.»',
       '{n}: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»'], bien: ['{n}: «Las monedas vuelven a casa con mamá.»'], mal: ['{n}: «¡Alberto, volvé al bolsillo!»']},
@@ -274,7 +274,7 @@ const TresCopas = (() => {
     'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
     'El Mosqui', 'Damián Rieme', 'Lautaro Rivero', 'Un paisano de boina y facón', 'Un sacerdote con olor a vino', 'Un paisano con su mate',
     'Una capitana pirata retirada', 'Un cantor de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
-    'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio', 'Linyera con pato en la cabeza',
+    'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio', 'Patricio, un linyera con un pato en la cabeza',
     'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas',
     'Un señor de traje impecable', 'Un poeta con la boina torcida', 'El Fua',
     'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'];
@@ -283,7 +283,7 @@ const TresCopas = (() => {
   const PERS_DE = {};
   Object.entries({
     borracho: ['Un viejo lobo de mar', 'Un sacerdote con olor a vino', 'Una vieja con dos dientes', 'El Pity', 'Un gordo sudado', 'El enano Gavino', 'Un señor de traje impecable', 'Un poeta con la boina torcida', 'El Fua'],
-    loco: ['Coco Auto', 'Linyera con pato en la cabeza', 'Fabián Show', 'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas'],
+    loco: ['Coco Auto', 'Patricio, un linyera con un pato en la cabeza', 'Fabián Show', 'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas'],
     rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader pelado', 'Una capitana pirata retirada', 'Una gitana con anillos', 'Una mujer voluptuosa'],
     bocon: ['Iorio', 'Un marinero con un loro', 'Una moza de la taberna', 'Un cantor de tangos', 'Un paisano con su mate', 'Billordo', 'Lautaro Rivero'],
     ventajera: ['El Tuerto', 'Un tipo con un garfio', 'Un contrabandista de especias', 'Un cura sospechoso', 'Una encapuchada', 'Un personaje misterioso', 'El Mosqui'],
@@ -339,7 +339,7 @@ const TresCopas = (() => {
   const ADIOS_COMUN = ['{n} se levanta y saluda con la mano.', '{n}: «Bueno, me voy yendo.»', '{n} vuelve a la barra.'];
   const ADIOS_DE = {
     'Coco Auto': '{n} arranca y se va haciendo los cambios.',
-    'Linyera con pato en la cabeza': '{n} se va; el pato saluda con el ala.',
+    'Patricio, un linyera con un pato en la cabeza': '{n} se va; el pato saluda con el ala.',
     'Un petiso vestido de Napoleón': '{n}: «¡Volveré!» Y se retira a su isla.',
     'Barbudo de túnica y sandalias': '{n} bendice la mesa y se va: «Al tercer día vuelvo».',
   };

@@ -47,7 +47,8 @@ const TresCopas = (() => {
       tic: {bien: ['{n} se frota las manos.', '{n}: «¡Hoy estoy de racha!»', '{n}: «La última y me voy.»', '{n}: «¡Hoy vine cargadísimo!»'],
         mal: ['{n}: «Ya va a dar vuelta…»', '{n}: «Ya sale, ya sale…»', '{n}: «No me voy a retirar ahora: pierdo todo lo que puse.»', '{n} besa sus dados.', '{n} prende un cigarro con otro.', '{n} se come las uñas.', '{n} no deja de mover la pierna.', '{n} cuenta sus monedas una y otra vez.']}},
     borracho: {nombre: 'El Borracho', icono: '🍺', actitud: 'Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.', desc: 'Mira sus dados pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador sube (1 a 8) y se agranda; le cuesta retirarse (solo si se ve muy mal, y no siempre). Lo que deja ver es lo que él cree, no lo que tiene.', veDoble: true,
-      tic: {bien: ['{n} canta una canción de marineros.', '{n} abraza al de al lado.', '{n} brinda con nadie.', '{n}: «¡Esta es mía, hip!»', '{n} confunde al de al lado con un primo y le promete la mitad del pozo.'], mal: ['{n} mira su jarra vacía con tristeza.', '{n}: «Hip… ¿quién me cambió los dados?»', '{n} se pone sentimental y habla de su madre.', '{n} cabecea y se despierta de golpe.', '{n} le habla a su jarra.']}},
+      tic: {bien: ['{n} abraza al de al lado.', '{n} brinda con nadie.', '{n}: «¡Esta es mía, hip!»', '{n} confunde al de al lado con un primo y le promete la mitad del pozo.', '{n}: «¡Yo pago la próxima vuelta!»', '{n}: «¡Los quiero a todos, eh! ¡A todos!»'],
+        mal: ['{n} mira su jarra vacía con tristeza.', '{n}: «Hip… ¿quién me cambió los dados?»', '{n} se pone sentimental y habla de su madre.', '{n} le habla a su jarra.', '{n}: «Estos dados se mueven solos…»', '{n}: «Yo estoy bien, eh. Los dados están borrachos.»']}},
     loco: {nombre: 'El Loco', icono: '🌀', actitud: 'No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.', desc: 'Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.', ticAzar: true,
       tic: {bien: ['{n}: «¡Las monedas me hablan!»', '{n} le pregunta la hora a una silla.', '{n} apuesta un botón y después se arrepiente.', '{n}: «¡Que siga la fiesta de los dados!»', '{n} se pone la jarra de sombrero.'], mal: ['{n}: «Los dados están en mi contra desde el martes.»', '{n} le pide perdón al d20.', '{n}: «¿Y si jugamos a otra cosa?»', '{n} discute con alguien que no está.', '{n} se tapa los ojos: «Si no lo veo, no pasó.»']}},
     rico: {nombre: 'El Rico aburrido', icono: '💎', actitud: 'Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
@@ -78,7 +79,7 @@ const TresCopas = (() => {
       indicio: [['{n} mueve la pierna sin parar.', '🦵', 'tiembla'], ['{n} se come las uñas.', '😬', 'tiembla'], ['{n} prende un cigarro con otro.', '🚬', 'tiembla']]},
     borracho: {cada: 12,
       claro: [['{n} cabecea, se duerme un segundo y se despierta de golpe.', '😴', 'tambalea'], ['{n} brinda con su propia sombra.', '🍻', 'tambalea'], ['A {n} se le vuelca la cerveza sobre la mesa.', '🍺', 'tambalea'], ['{n} mira sus dados de muy cerca, entrecerrando un ojo.', '🥴', 'tambalea']],
-      indicio: [['{n} hipa.', '🥴', 'tambalea'], ['{n} tararea una canción de marineros.', '🎶', 'salta'], ['{n} le pide otra jarra al tabernero con señas.', '🙋', 'tambalea'], ['{n} se apoya en la mesa para no irse de costado.', '🫠', 'tambalea']]},
+      indicio: [['{n} hipa.', '🥴', 'tambalea'], ['{n} balbucea una canción de marineros.', '🎶', 'tambalea'], ['{n} le pide otra jarra al tabernero con señas.', '🙋', 'tambalea'], ['{n} se apoya en la mesa para no irse de costado.', '🫠', 'tambalea']]},
     loco: {cada: 11,
       claro: [['{n} se para arriba de la silla y vuelve a sentarse como si nada.', '🌀', 'salta'], ['{n} le habla a una moneda y la escucha con atención.', '🪙', 'tiembla'], ['{n} hace equilibrio con una jarra en la cabeza.', '🍺', 'tambalea'], ['{n} grita «¡bingo!» sin ningún motivo.', '📢', 'salta']],
       indicio: [['{n} cuenta los dedos de la mano y le da siete.', '🖐', 'tiembla'], ['{n} se ríe de algo que nadie dijo.', '😜', 'salta'], ['{n} mira fijo al techo un rato largo.', '👀', 'lento'], ['{n} le pone nombre a cada uno de sus dados.', '🎲', 'tiembla']]},
@@ -304,7 +305,7 @@ const TresCopas = (() => {
     ventajera: ['{n} se levanta sin decir nada y se pierde entre la gente.', '{n} se toca el sombrero: «Hasta la próxima.»', '{n}: «Ya nos vamos a volver a ver.»'],
     timbero: ['{n}: «¿Ya? ¡Una más, la última!»', '{n} se va mirando la mesa por encima del hombro.', '{n}: «Vuelvo enseguida…»'],
     loco: ['{n} se va caminando para atrás.', '{n}: «¡Me llaman de la luna!»', '{n} se despide de cada silla, una por una.'],
-    borracho: ['{n} se levanta y se va tambaleando.', '{n}: «Me voy a dormir… ¿dónde era mi casa?»', '{n} se va cantando y se lleva puesta una silla.'],
+    borracho: ['{n} se levanta y se va tambaleando.', '{n}: «Me voy a dormir… ¿dónde era mi casa?»', '{n} se va balbuceando una canción y se lleva puesta una silla.'],
     rico: ['{n} bosteza: «Me aburrí.»', '{n} deja una moneda de propina y se va sin saludar.', '{n}: «Me esperan en otro lado.»'],
   };
   const ADIOS_COMUN = ['{n} se levanta y saluda con la mano.', '{n}: «Bueno, me voy yendo.»', '{n} vuelve a la barra.'];
@@ -570,6 +571,8 @@ const TresCopas = (() => {
     // el Astuto se esfuma si lo pescaron en una avivada y le quedó el pillo en −3 o menos (dueño)
     ventajera: [{si: (s) => s.pescado && (s.pillo || 0) <= -3, p: 0.3, txt: '{n} se esfuma antes de que le pregunten nada.'},
       {si: (s) => s.f >= 1.5 * s.trajo, p: 0.2, txt: '{n} se levanta sin decir nada y se pierde entre la gente.'}],
+    // el Borracho, cuando ya es tarde (de la mano 6 en adelante)
+    borracho: [{si: (s, gana, D) => (Number(D.mano) || 0) >= 6, p: 0.15, txt: '{n}: «Me voy a dormir… ¿dónde era mi casa?»'}],
   };
   function irseSolos(D, reparto, rnd){
     rnd = rnd || Math.random;

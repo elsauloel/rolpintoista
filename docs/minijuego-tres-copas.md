@@ -386,4 +386,5 @@ noche y a lo sumo uno por mano; se despide con una frase que dice por qué. «Lo
 - 🦊 **Astuto**: si lo pescaron en una avivada y le quedó el pillo en −3 o menos, 30 de cada 100 (se esfuma); con una vez y media lo que
   trajo, 20 de cada 100.
 - 🎰 **Timbero**: nunca por su cuenta (dice «La última y me voy» y no se va).
-- 🍺🌀💰 Borracho, Loco y Rico: se deciden con su auditoría.
+- 🍺 **Borracho**: de la mano 6 en adelante (ya es tarde), 15 de cada 100 («Me voy a dormir… ¿dónde era mi casa?»).
+- 🌀💰 Loco y Rico: se deciden con su auditoría.

@@ -533,18 +533,20 @@ Auditado con el dueño el 2026-12-21 y programado:
 ### Frases en su turno
 
 **Cuando viene bien:**
-1. Fulano canta una canción de marineros.
-2. Fulano abraza al de al lado.
-3. Fulano brinda con nadie.
-4. Fulano: «¡Esta es mía, hip!»
-5. Fulano confunde al de al lado con un primo y le promete la mitad del pozo.
+1. Fulano abraza al de al lado.
+2. Fulano brinda con nadie.
+3. Fulano: «¡Esta es mía, hip!»
+4. Fulano confunde al de al lado con un primo y le promete la mitad del pozo.
+5. Fulano: «¡Yo pago la próxima vuelta!»
+6. Fulano: «¡Los quiero a todos, eh! ¡A todos!»
 
 **Cuando viene mal:**
 1. Fulano mira su jarra vacía con tristeza.
 2. Fulano: «Hip… ¿quién me cambió los dados?»
 3. Fulano se pone sentimental y habla de su madre.
-4. Fulano cabecea y se despierta de golpe.
-5. Fulano le habla a su jarra.
+4. Fulano le habla a su jarra.
+5. Fulano: «Estos dados se mueven solos…»
+6. Fulano: «Yo estoy bien, eh. Los dados están borrachos.»
 
 ### Gestos sueltos (uno cada 24 segundos, más o menos: 12 con la frecuencia entera, hoy está a la mitad)
 
@@ -556,7 +558,7 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 **Indicios:**
 1. 🥴 Fulano hipa. _(tambalea)_
-2. 🎶 Fulano tararea una canción de marineros. _(salta)_
+2. 🎶 Fulano balbucea una canción de marineros. _(tambalea)_
 3. 🙋 Fulano le pide otra jarra al tabernero con señas. _(tambalea)_
 4. 🫠 Fulano se apoya en la mesa para no irse de costado. _(tambalea)_
 
@@ -564,7 +566,7 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 1. Fulano se levanta y se va tambaleando.
 2. Fulano: «Me voy a dormir… ¿dónde era mi casa?»
-3. Fulano se va cantando y se lleva puesta una silla.
+3. Fulano se va balbuceando una canción y se lleva puesta una silla.
 
 ### Sus parroquianos (9)
 

@@ -801,11 +801,11 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ---
 
-## 💎 El Rico aburrido — ⬜ sin auditar
+## 💎 El Rico aburrido — ✅ auditado
 
-**Lo que ven los jugadores (en el «?»):** Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.
+**Lo que ven los jugadores (en el «?»):** Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Cuanto más se aburre, más apuesta. Es orgulloso: si pierde mucho, se ofende y se va; y si la mesa no lo entretiene, también.
 
-**Lo que ve el GM (cómo juega):** Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.
+**Lo que ve el GM (cómo juega):** Le sobra la plata. De entrada pone el doble de la mano anterior. Sube fuerte (de una a dos entradas y media) 30 de cada 100 turnos, y 10 más por cada turno seguido que pasa sin subir, hasta 90: cuanto más se aburre, más sube. Si sus dados vienen flojos y hay que poner algo, se retira la mitad de las veces. Si alguien lo quiso espiar, se ofende y sube fuerte por orgullo. Sus gestos salen al azar: no hay forma de leerle la cara. Hace avivadas 10 de cada 100 turnos. Se va de la mesa aburrido desde la mano 5 (15 de cada 100) u ofendido si le queda menos de la mitad de lo que trajo (30 de cada 100).
 
 **Entrada, cuando abre la mano:** El doble de la de la mano anterior.
 
@@ -905,7 +905,11 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-21 y programado:
+- Se aburre: cuanto más turnos pasa sin subir, más chance de subir fuerte (30 de cada 100, +10 por turno, hasta 90).
+- Se va solo: aburrido desde la mano 5, u ofendido si pierde más de la mitad de lo que trajo.
+- Gestos nuevos (pagar la vuelta, el vino más caro que no toca) y el reloj sin oro; parroquianos repasados uno por uno.
+- Descripciones nuevas para el GM y para los jugadores.
 
 ---
 

@@ -1866,7 +1866,7 @@ function pintarGM0(){
   const sentarHtml = entreManos ? ''
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
   p.innerHTML = `<h2>🍺 El tabernero</h2>
-    <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
+    <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano.</p>
     <label class="op-auto-chk" title="Se cambia en cualquier momento, también en medio de la mano"><input type="checkbox" id="gm-parro-auto"${parroAuto ? ' checked' : ''}> ⚡ Los parroquianos juegan solos</label>
     ${filaSentar}
     ${tirarGMHtml()}

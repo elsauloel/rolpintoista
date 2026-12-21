@@ -370,7 +370,9 @@ body.sin-lado .lado{display:none}
 .asiento:not(.mio) .tirar-tarjeta .tt-forma{width:58px;height:58px;font-size:22px}
 .asiento:not(.mio) .tirar-tarjeta .tt-forma.d6{width:50px;height:50px}
 /* El d20 del tabernero, en el centro de la mesa (dueño, 2026-12-20: «puede ser en el centro de la mesa, donde sea, que no estorbe») */
-.centro-dado{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:30px;display:flex;justify-content:center;z-index:5}
+.centro-dado{position:absolute;top:50%;right:calc(100% + 18px);transform:translateY(-50%);display:flex;justify-content:center;z-index:45}
+.centro-dado.adentro{right:auto}
+.centro-dado .tirar-centro{flex-direction:column;white-space:normal;text-align:center;width:150px;padding:10px 10px 12px;gap:6px}
 .tirar-centro{position:relative;inset:auto;width:auto;flex-direction:row;gap:10px;white-space:nowrap;border-radius:14px;padding:6px 16px 6px 10px;border:1px solid rgba(244,207,114,.5);font-size:16px}
 .tirar-centro .tt-forma{width:52px;height:52px;font-size:20px}
 /* El detalle */

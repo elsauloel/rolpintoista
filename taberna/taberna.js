@@ -765,8 +765,13 @@ function pintarSala(){
     b.firstElementChild.onclick = soyGM ? otraMano : pedirMano;
     centro.appendChild(b);
   }
-  const dt = dadoTaberneroHtml();
-  if(dt) centro.insertAdjacentHTML('beforeend', dt);
+  // (dueño, 2026-12-21: «el dado de la avivada en el GM sobre la mesa tiene demasiadas chances de tapar información relevante») va afuera
+  // de la mesa, a la izquierda; si no hay lugar, sobre el borde izquierdo de la madera.
+  const dt = dadoTaberneroHtml(), sala0 = $('#sala');
+  let dte = sala0.querySelector(':scope > .centro-dado');
+  if(dte && dte.dataset.html !== dt){ dte.remove(); dte = null; }
+  if(dt && !dte){ sala0.insertAdjacentHTML('beforeend', dt); dte = sala0.lastElementChild; dte.dataset.html = dt; dte.style.visibility = 'hidden'; }
+  if(dte) requestAnimationFrame(() => { ubicarDadoTab(dte, sala0); dte.style.visibility = ''; });   // (cuando ya están las tarjetas)
   // Los lugares: los ocupados y, antes de arrancar, uno libre (mínimo 4), repartidos alrededor de la mesa, en el mismo lugar para todos.
   // Arrancada la partida, solo los que están sentados (dueño, 2026-12-19): si el GM suma a alguien entre mano y mano, se reacomodan.
   // Todos ven la mesa igual: nadie la gira para verse abajo (dueño, 2026-12-19).
@@ -1176,7 +1181,21 @@ function dadoParroTarjeta(s){
   if(parrosSinTirar().includes(s.id) && !tirandoSorteoParros) return botonDado(`data-sorteo-parro="${esc(s.id)}"`, 0, `🎲 d20 · ${esc(s.n)}`, `Tirar el d20 de ${s.n} para ver quién abre`);
   return '';
 }
-// El d20 del tabernero en la avivada, en el centro de la mesa (solo en la pantalla del GM).
+// Afuera de la mesa, a la izquierda, si hay lugar; si no, en el primer rincón de la sala que no pise tarjetas, cubiletes ni el centro.
+function ubicarDadoTab(el, sala){
+  const R = sala.getBoundingClientRect();
+  if(R.left >= 190) return;
+  el.classList.add('adentro');
+  const otros = [...sala.querySelectorAll('.asiento,.vasos,#centro > *')].map(e => e.getBoundingClientRect());
+  const pisa = b => otros.some(o => b.left < o.right + 6 && b.right > o.left - 6 && b.top < o.bottom + 6 && b.bottom > o.top - 6);
+  const lugares = [['left', 50], ['left', 14], ['left', 86], ['right', 50], ['right', 14], ['right', 86]];
+  for(const [l, y] of lugares){
+    el.style.left = el.style.right = ''; el.style[l] = '1%'; el.style.top = y + '%';
+    if(!pisa(el.getBoundingClientRect())) return;
+  }
+  el.style.left = '1%'; el.style.right = ''; el.style.top = '14%';
+}
+// El d20 del tabernero en la avivada (solo en la pantalla del GM).
 function dadoTaberneroHtml(){
   const m = D && D.maniobra;
   if(!soyGM || !m || m.paso !== 'duelo' || m.tb != null || defensor(m) || tirandoMana) return '';

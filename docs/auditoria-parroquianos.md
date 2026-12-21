@@ -451,14 +451,59 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### Sus parroquianos (8)
 
-- **Una pelirroja tatuada**: sin gestos propios.
-- **Un soldado con una venda**: sin gestos propios.
-- **Un bicho verde con antenas**: sin gestos propios.
-- **Un paisano de boina y facón**: sin gestos propios.
-- **Una monja que juega fuerte**: sin gestos propios.
-- **Un viajante con ojeras**: sin gestos propios.
-- **Un tipo sin afeitar con la corbata floja**: sin gestos propios.
-- **Una jubilada con vestido de flores**: sin gestos propios.
+- **Una pelirroja tatuada**
+  - 💉 Una pelirroja tatuada le muestra a Mengano un tatuaje nuevo. _(lento)_
+  - 💍 Una pelirroja tatuada tamborilea con los anillos en la mesa. _(tiembla)_
+  - 💇 Una pelirroja tatuada se suelta el pelo. _(lento)_
+  - 💬 Frase: Una pelirroja tatuada: «Me tatúo esta noche si gano.»
+  - 💬 Frase cuando viene bien: Una pelirroja tatuada: «¡Esta va al brazo!»
+- **Un soldado con una venda**
+  - 🩹 Un soldado con una venda se ajusta la venda. _(lento)_
+  - 🫡 Un soldado con una venda saluda al tabernero con la venia. _(lento)_
+  - 🥾 Un soldado con una venda golpea los talones. _(salta)_
+  - 💬 Frase: Un soldado con una venda: «Un soldado no se retira.»
+  - 💬 Frase cuando viene bien: Un soldado con una venda: «¡Victoria, mi sargento!»
+- **Un bicho verde con antenas**
+  - 👽 Al Un bicho verde con antenas le brillan las antenas. _(tiembla)_
+  - 🖐 Un bicho verde con antenas cuenta las monedas con sus seis dedos. _(lento)_
+  - 📡 Un bicho verde con antenas hace un ruidito que nadie entiende. _(tiembla)_
+  - 💬 Frase: Un bicho verde con antenas: «En mi planeta esto es ilegal.»
+  - 💬 Frase cuando viene bien: Un bicho verde con antenas: «¡Bzzzt! ¡Ganancia!»
+- **Un paisano de boina y facón**
+  - 🔪 Un paisano de boina y facón clava el facón en la mesa. _(salta)_
+  - 🧢 Un paisano de boina y facón se acomoda la boina. _(lento)_
+  - 💦 Un paisano de boina y facón escupe a un costado. _(lento)_
+  - 💬 Frase: Un paisano de boina y facón: «Yo juego a lo macho.»
+  - 💬 Frase cuando viene bien: Un paisano de boina y facón: «¡Ahijuna, qué suerte la mía!»
+  - 💬 Frase cuando viene mal: Un paisano de boina y facón: «¡Dados engualichados!»
+- **Una monja que juega fuerte**
+  - 📿 Una monja que juega fuerte reza el rosario a toda velocidad. _(tiembla)_
+  - 🪙 Una monja que juega fuerte esconde las monedas en el hábito. _(lento)_
+  - 🙏 Una monja que juega fuerte se persigna y sube. _(salta)_
+  - 💬 Frase: Una monja que juega fuerte: «El Señor ama al que arriesga.»
+  - 💬 Frase cuando viene bien: Una monja que juega fuerte: «¡Milagro, hermanos!»
+  - 💬 Frase cuando viene mal: Una monja que juega fuerte: «Esto es una penitencia.»
+- **Un viajante con ojeras**
+  - 🥱 Un viajante con ojeras bosteza largo. _(lento)_
+  - ⏱ Un viajante con ojeras mira el reloj de bolsillo. _(lento)_
+  - 📚 Un viajante con ojeras le ofrece a Mengano un muestrario de enciclopedias. _(lento)_
+  - 💬 Frase: Un viajante con ojeras: «Mañana tengo que estar en Paraná a las seis.»
+  - 💬 Frase cuando viene bien: Un viajante con ojeras: «¡Hoy cerré la venta del año!»
+  - 💬 Frase cuando viene mal: Un viajante con ojeras: «Otra noche sin dormir, y para esto.»
+- **Un tipo sin afeitar con la corbata floja**
+  - 👔 Un tipo sin afeitar con la corbata floja se afloja más la corbata. _(lento)_
+  - 🧔 Un tipo sin afeitar con la corbata floja se rasca la barba de tres días. _(lento)_
+  - 👖 Un tipo sin afeitar con la corbata floja revisa los bolsillos buscando algo. _(tiembla)_
+  - 💬 Frase: Un tipo sin afeitar con la corbata floja: «A mi mujer le dije que estaba en la oficina.»
+  - 💬 Frase cuando viene bien: Un tipo sin afeitar con la corbata floja: «¡Hoy cancelo todas las deudas!»
+  - 💬 Frase cuando viene mal: Un tipo sin afeitar con la corbata floja: «Me empeño el reloj y sigo.»
+- **Una jubilada con vestido de flores**
+  - 🚬 Una jubilada con vestido de flores prende un cigarro con la colilla del anterior. _(lento)_
+  - 💨 Una jubilada con vestido de flores le echa el humo en la cara a Mengano, sin querer. _(lento)_
+  - 🌸 Una jubilada con vestido de flores se acomoda el vestido de flores y sigue fumando. _(lento)_
+  - 💬 Frase: Una jubilada con vestido de flores: «Con la jubilación no llego ni al martes.»
+  - 💬 Frase cuando viene bien: Una jubilada con vestido de flores: «¡Esto va para el viaje a Termas!»
+  - 💬 Frase cuando viene mal: Una jubilada con vestido de flores: «Mi difunto marido jugaba peor, y mirá cómo terminó.»
 
 ### ✍ Decisiones
 

@@ -549,11 +549,11 @@ const CreepAcciones = (() => {
     const efecto = ef.estado;
     if(efecto && C().modsAfectanHp(efecto.mods)) C().actualizarHpMaxPorCon(sc);
     // Lo que todavía no anda para creeps o una ✨ sin la Ejecución armada: avisa y va como 💰.
-    const falta = modo === 'auto' && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia ? Combatiente.ejecucionNoDisponible(h.duelo, 'creep') : '';   // 📣 refuerzos y 🚩 el estandarte: no llevan Ejecución
+    const falta = modo === 'auto' && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia && !h.revienta ? Combatiente.ejecucionNoDisponible(h.duelo, 'creep') : '';   // 📣 refuerzos y 🚩 el estandarte: no llevan Ejecución
     const auto = modo === 'auto' && !falta;
     const esZona = auto && h.duelo && typeof h.duelo === 'object' && h.duelo.objetivo === 'zona';
     // ✨ Solo sobre el creep y sin nada que tirar: se aplica directo, sin abrir el cuadro.
-    const directo = auto && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia ? sobreSi(sc, h) : null;
+    const directo = auto && !h.trampaColocar && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.transfusion && !h.cambioGuardia && !h.revienta ? sobreSi(sc, h) : null;
     return {costo: costo + Math.max(0, num(ex.no2)), costoSp, costoHp, efecto, aviso: [ef.aviso || '', malditoDano ? `🩸 Maldito: usar ${h.nombre || 'la habilidad'} le saca ${fmt(malditoDano)} de vida` : ''].filter(Boolean).join(' · '), falta, auto, esZona, directo, nitros: sc.nitros, malditoDano,
       ...(num(h.curaMasCon) > 0 ? {curaCon, hpAhora: sc.hp} : {}), ...(quitado ? {quitado} : {})};
   }
@@ -562,13 +562,14 @@ const CreepAcciones = (() => {
        colocarTrampa(sc, h, auto), colocarZona(sc, h) → bool, elegirObjetivo(sc, h) (el estado sobre el objetivo), excavar(sc, h) (🕳, solo el mapa),
        refuerzos(sc, h) (📣 llamar refuerzos: `h.refuerzos = {cant}`; el GM elige en el mapa dónde aparece cada copia, solo el mapa),
        estandarte(sc, h) (🚩 el Estandarte de guerra: `h.estandarte`; el GM elige en el mapa dónde lo clava, solo el mapa),
-       meteoro(sc, h) (☄ el Meteoro: `h.meteoro`; el GM marca la sombra en el mapa, solo el mapa)} */
+       meteoro(sc, h) (☄ el Meteoro: `h.meteoro`; el GM marca la sombra en el mapa, solo el mapa),
+       revienta(sc, h) (💥 Revienta: `h.revienta`, la configuración de comun/explota-morir.js; estalla en su casilla, solo el mapa)} */
   function terminarHab(sc, h, p, ui){
     const {costo, costoHp, efecto, falta, auto, esZona, directo} = p;
     if(h.excavar && !h.emerger && ui.excavar) ui.excavar(sc, h);   // 🕳 Bajo tierra (2026-10-13): el mapa mete el token bajo tierra (vtt-hexgrid/js/46); con `emerger` (la Excavar única, 2026-10-27) meterse lo resuelve el mapa antes de cobrar
     if(directo){ ui.mesaHabilidad(sc, h, directo.nota); ui.toast(`${h.nombre || 'Habilidad'} ejecutada sobre ${sc.nombre}${directo.hechos.length ? ' → ' + directo.hechos.join(' · ') : ''}${costoHp > 0 ? ` · −${fmt(costoHp)} HP` : ''}`); return; }
     // Una trampa se coloca en secreto: la habilidad no se anuncia en la Mesa (los jugadores no deben enterarse).
-    const hDuelo = (!auto || h.trampaColocar || esZona || h.refuerzos || h.estandarte || h.meteoro || h.dash || h.blink || h.bombaHumo || h.cebo || h.provocarAliado || h.transfusion || h.cambioGuardia) ? null : ui.habDuelo(sc, h);   // habilidad dirigida: la contienda va en el cuadro del duelo
+    const hDuelo = (!auto || h.trampaColocar || esZona || h.refuerzos || h.estandarte || h.meteoro || h.dash || h.blink || h.bombaHumo || h.cebo || h.provocarAliado || h.transfusion || h.cambioGuardia || h.revienta) ? null : ui.habDuelo(sc, h);   // habilidad dirigida: la contienda va en el cuadro del duelo
     const esArma = auto && !h.trampaColocar && !h.dash && Combatiente.tipoEjecucion(h.duelo) === 'arma';   // ataque con arreglos: al duelo como un ataque
     if(esArma) ui.lanzarAtaque(sc, h);
     else if(h.trampaColocar) ui.colocarTrampa(sc, h, auto);
@@ -581,6 +582,7 @@ const CreepAcciones = (() => {
     else if(auto && h.bombaHumo){ ui.mesaHabilidad(sc, h); if(ui.bombaHumo) ui.bombaHumo(sc, h); else ui.toast(`${h.nombre}: el humo se hace desde el mapa (⚔ Acciones)`); }   // 💨 la Bomba de humo (vtt-hexgrid/js/57)   // ✨ el Parpadeo (2026-10-26, vtt-hexgrid/js/13 blinkDeHabilidad)
     else if(auto && h.cebo){ if(ui.cebo) ui.cebo(sc, h); else ui.toast(`${h.nombre}: el cebo se pone desde el mapa (⚔ Acciones)`); }   // 💎 el Cebo (2026-10-27, vtt-hexgrid/js/80): sin anunciarlo en la Mesa (lo delataría); el mapa deja «Algo brilla…»
     else if(auto && h.dash){ ui.mesaHabilidad(sc, h); if(ui.dash) ui.dash(sc, h); else ui.toast(`${h.nombre}: el Dash se hace desde el mapa (⚔ Acciones)`); }   // 💨 (2026-10-26, vtt-hexgrid/js/76)
+    else if(auto && h.revienta){ ui.mesaHabilidad(sc, h); if(ui.revienta) ui.revienta(sc, h); else ui.toast(`${h.nombre}: revienta desde el mapa (⚔ Acciones)`); }   // 💥 (2026-12-21, P484, vtt-hexgrid/js/175)
     else if(auto && h.meteoro){ ui.mesaHabilidad(sc, h); if(ui.meteoro) ui.meteoro(sc, h); else ui.toast(`${h.nombre}: la sombra se marca desde el mapa (⚔ Acciones)`); }   // ☄ (2026-10-24, vtt-hexgrid/js/74)
     else if(auto && h.estandarte){ ui.mesaHabilidad(sc, h); if(ui.estandarte) ui.estandarte(sc, h); else ui.toast(`${h.nombre}: el estandarte se clava desde el mapa (⚔ Acciones)`); }   // 🚩 (2026-10-24, vtt-hexgrid/js/73)
     else if(esZona){ ui.mesaHabilidad(sc, h); if(!ui.colocarZona(sc, h)) ui.toast(`${h.nombre}: para colocar la zona hace falta ejecutarla desde el mapa (⚔ Acciones)`); }
@@ -590,7 +592,7 @@ const CreepAcciones = (() => {
     else ui.mesaHabilidad(sc, h);
     if(esArma){ /* ya fue al duelo */ }
     else if(hDuelo && !h.caos) ui.lanzarDuelo(sc, h, hDuelo);
-    else if(habTira(h) && !h.trampaColocar && !esZona && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado) ui.publicar(sc, tiradaPrimeraHab(sc, h));
+    else if(habTira(h) && !h.trampaColocar && !esZona && !h.refuerzos && !h.estandarte && !h.meteoro && !h.dash && !h.blink && !h.bombaHumo && !h.cebo && !h.provocarAliado && !h.revienta) ui.publicar(sc, tiradaPrimeraHab(sc, h));
     if(h.estadoObjetivo) ui.elegirObjetivo(sc, h);   // a quién le pegó: se le aplica el estado solo
     const partes = [`ejecutada`, costo ? `−${fmt(costo)} No2 (quedan ${fmt(p.nitros)})` : 'sin costo de No2'];
     if(costoHp > 0) partes.push(`−${fmt(costoHp)} HP`);
@@ -608,7 +610,7 @@ const CreepAcciones = (() => {
      h = la habilidad; p = lo que devolvió ejecutarHab; hayDuelo = si tiene duelo dirigido (habEjecucion: lo sabe quien llama). */
   function anuncioTrasDelatar(h, p, hayDuelo){
     if(!h || !p || !p.auto || p.directo) return false;
-    if(h.trampaColocar || h.cebo || h.bombaHumo || h.dash || h.blink || h.refuerzos || h.estandarte || h.meteoro || h.transfusion || h.cambioGuardia
+    if(h.trampaColocar || h.cebo || h.bombaHumo || h.dash || h.blink || h.refuerzos || h.estandarte || h.meteoro || h.transfusion || h.cambioGuardia || h.revienta
       || h.provocarAliado || h.caos || h.excavar || h.emerger) return false;
     if(p.esZona) return true;
     if(typeof Combatiente !== 'undefined' && Combatiente.tipoEjecucion && Combatiente.tipoEjecucion(h.duelo) === 'arma') return true;

@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=sp1216', '../comun/creep-botonera.js?v=sinsp1216', '../comun/creep-acciones.js?v=apurar1218h', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=porque1218'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=sp1216', '../comun/creep-botonera.js?v=sinsp1216', '../comun/creep-acciones.js?v=rev1221', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=porque1218'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -591,6 +591,7 @@ function acHabUi(){
     refuerzos: (sc, h) => { ac.host.hidden = true; llamarRefuerzos(sc, h); },   // 📣 js/31
     estandarte: (sc, h) => { ac.host.hidden = true; plantarEstandarte(sc, h); },   // 🚩 js/73
     meteoro: (sc, h) => { ac.host.hidden = true; marcarMeteoro(sc, h); },   // ☄ js/74
+    revienta: (sc, h) => { ac.host.hidden = true; reventarDeHabilidad(sc, h); },   // 💥 Revienta (2026-12-21, P484): js/175
     // 🩸 la Transfusión sanguínea (2026-11-03, js/45): quién da, quién recibe y cuánto, entre los creeps aliados.
     transfusion: (sc, h) => {
       const id = ac && ac.creepId, reabrir = () => { if(ac && ac.creepId === id){ ac.host.hidden = false; acUbicar(); acDibujar(); } };
@@ -988,7 +989,7 @@ function cerrarAccionesNuevas(){
    El ✎ Editar del Ver de una habilidad se lo pedía a GM Tools escondido. Ahora es el editor común (comun/creep-editor.js: el mismo paso
    a paso, con la trampa y la Ejecución ✨), adentro del recuadro de las Acciones nuevas; guarda con modificarCreep (acCambiarCreep). Los
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
-const ACE_PIEZAS = ['../comun/creep-editor.js?v=golpe1215', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
+const ACE_PIEZAS = ['../comun/creep-editor.js?v=rev1221', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
 const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=guanaco1217'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }

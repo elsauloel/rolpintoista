@@ -32,7 +32,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 
 ### 💥 «Revienta» como efecto para cualquier creep (dueño, 2026-12-16)
 
-- [ ] El dueño: «el revienta al caer, o inclusive el revienta al ejecutar un skill, es un efecto que vamos a usar de vez en cuando… las abejas de
+- [x] **Al usar una habilidad: hecho** (2026-12-21, P484): en el editor de habilidades de creep, paso «🪤 Trampa · 💥», la casilla «💥 Esta
+  habilidad hace reventar al creep» con la misma configuración de «Explota al morir» y «Sobrevive» opcional. Probado con clics en el mapa.
+- [x] El dueño: «el revienta al caer, o inclusive el revienta al ejecutar un skill, es un efecto que vamos a usar de vez en cuando… las abejas de
   Bizzante hoy en día explotan, inclusive tienen una animación… habría que pensar en incluirlo en el menú de efectos». Hoy solo lo tienen las
   invocaciones (`explota`, `vtt-hexgrid/js/54` y la animación de `js/158-acido-fx.js`). Llevarlo a los creeps como opción: **al caer** (la Rata
   hinchada de la pelea final de las minas: nube tóxica de radio 1, 1 turno, Veneno ×3) y **al usar una habilidad** (un kamikaze). Definir con el

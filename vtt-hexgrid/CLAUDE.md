@@ -3748,6 +3748,11 @@ aliados, una tirada de daño para todos con el tipo elegido, los efectos y la zo
   **La animación** (2026-12-17, dueño: la de la abeja «asociada y adaptada para cada caso»): antes del área, la explosión de la abeja (js/158) del
   color de su elemento (`acidoFxPublicar(t, id, tipo)`; `ACIDO_PALETA` gira los verdes al tono del elemento; ácido y tóxico, el verde de siempre). La
   invocación la hace js/54 antes de sacar su token; el creep, js/175 (su cuerpo caído vuelve a verse cuando se seca el charco).
+  **💥 Revienta** (2026-12-21, dueño, P484): una habilidad de creep con `h.revienta` → el gancho `revienta` de las Acciones (js/12) llama a
+  `reventarDeHabilidad(sc, h)` (js/175): misma cola y misma explosión (`explotaHacer(…, verbo)`: «¡X revienta!»), centrada en su casilla; salvo
+  `sobrevive`, le baja la vida a 0. Para no explotar dos veces si además tiene «Explota al morir», se lo anota en `explotaReventados` antes de bajarle
+  la vida y el vigilante lo saltea (marcarlo en `explotaVisto` no alcanzaba: el vigilante podía ver la vida vieja antes de que llegara el 0).
+  Probado con clics (muere con la pasiva: una sola explosión; sobrevive: sigue en pie; Veneno al Blanco J1).
   **Primero la Evasión** (dueño, 2026-12-17: «hay que tirar una tirada de evasión contra la explosión primero para poder hacer el dodge roll»):
   la tirada es la **Constitución de quien explota** (dueño, mismo día; `hab.explotaPdg`: el creep, `CreepCalculo.statValor(sc, 'con')`; la invocación,
   `explotaPasiva.con` que publica su dueño). **Una sola explosión**: con la animación de la abeja, sin el estallido del Meteoro (`explosionEmpezar`). En la ronda de js/118, antes del «¿esquiva?», un duelo de

@@ -49,8 +49,8 @@ const CreepEditor = (() => {
      ayuda: "La tirada interna de la habilidad: daño, curación, duración… (por ejemplo 2d6+3). Aparece como un botoncito 🎲 en la misma tarjeta, al lado de Ejecutar, y solo si esta tirada existe y hay un stat en el paso anterior. Sin stat, Ejecutar tira esta fórmula directamente y no hay botón aparte. Se puede dejar vacía."},
     {corto: 'Estado', titulo: '¿Le aplica un estado alterado?',
      ayuda: 'Se aplica sobre el propio creep al ejecutarla. Si no aplica ninguno, dejá el nombre vacío y seguí.'},
-    {corto: '🪤 Trampa', titulo: '¿Coloca una trampa en el mapa?',
-     ayuda: 'Al ejecutarla, la habilidad deja sola una trampa oculta a los jugadores al lado del token del creep. Acá elegís qué trampa es, cuánto daño hace y qué estado deja, o se la sacás.'},
+    {corto: '🪤 Trampa · 💥', titulo: '¿Coloca una trampa en el mapa, o hace reventar al creep?',
+     ayuda: 'Trampa: al ejecutarla, la habilidad deja sola una trampa oculta a los jugadores al lado del token del creep. Revienta (💥): el creep estalla en su casilla, como «Explota al morir», y muere salvo que tildes «sobrevive».'},
     {corto: 'Listo', titulo: 'Revisá cómo quedó',
      ayuda: 'Si algo no está bien, tocá el paso arriba para volver. Si está todo, guardala.'},
     {corto: 'Cómo se ejecuta', titulo: '¿Cómo se ejecuta esta habilidad?',
@@ -153,6 +153,10 @@ const CreepEditor = (() => {
           <input type="checkbox" data-hc="trampa-on" style="width:auto"> <span><b>🪤 Esta habilidad coloca una trampa</b><br><span style="color:var(--muted);font-size:12px">Destildá esto para sacarle la trampa a la habilidad.</span></span>
         </label>
         <div data-hc="trampa-resumen" style="margin-top:10px"></div>
+        <label class="hc-revienta-on" style="display:flex;align-items:center;gap:10px;padding:10px 12px;margin-top:12px;border:1px solid #c0394f;border-radius:var(--r);background:rgba(192,57,79,.10);cursor:pointer">
+          <input type="checkbox" data-hc="revienta-on" style="width:auto"> <span><b>💥 Esta habilidad hace reventar al creep</b><br><span style="color:var(--muted);font-size:12px">Estalla en su casilla: daño, efectos y tamaño a elección. Les pega también a sus aliados.</span></span>
+        </label>
+        <div data-hc="revienta-resumen" style="margin-top:10px"></div>
       </div>
       <div class="hc-paso" data-hc-paso="6">
         <div class="resumen-hab" data-hc="resumen"></div>
@@ -172,12 +176,13 @@ const CreepEditor = (() => {
     let e = null;            // la habilidad que se edita: {scId, habId (null = nueva), paso, borrador, alGuardar, modo, duelo}
     let pdgAuto = false;     // el PdG lo puso solo el costo de ataque (se saca si cambia de opción)
     let trampa = null;       // la trampa que se está editando, en la forma única (P123, comun/plantillas.js)
+    let revienta = null;     // 💥 la explosión de la habilidad (comun/explota-morir.js), o null
 
     // Qué pasos (índices de PASOS_HAB_CREEP / data-hc-paso) muestra el editor según el modo. Lo del sistema anterior (estado propio,
     // trampa al lado del token) aparece en semi solo si la habilidad ya lo tenía; en auto la trampa es una opción más.
     function orden(){
       const m = e && e.modo;
-      const conEstado = !!$h('efecto-nombre').value.trim(), conTrampa = $h('trampa-on').checked;
+      const conEstado = !!$h('efecto-nombre').value.trim(), conTrampa = $h('trampa-on').checked || $h('revienta-on').checked;
       if(m === 'semi') return [7, 0, 1, 2, 3, ...(conEstado ? [4] : []), ...(conTrampa ? [5] : []), 6];
       if(m === 'auto') return [7, 0, 1, 8, 5, ...(conEstado ? [4] : []), 6];
       return [7, 0, 6];
@@ -192,7 +197,7 @@ const CreepEditor = (() => {
       const OBJ = {enemigo: 'a un enemigo', aliado: 'a un aliado', 'uno mismo': 'sobre el creep', area: 'en un área', onda: 'onda alrededor', zona: 'zona persistente'};
       $h('ejecucion-resumen').innerHTML = c
         ? `Configurada: <b>${esc(c.modo === 'arma' ? 'ataque con su arma' : (OBJ[c.objetivo] || c.objetivo || 'a un enemigo') + (c.tira ? ' · tira ' + habEtq(c.tira) : '') + (c.dano ? ' · hace daño' : '') + ((c.efectos || []).length ? ' · ' + c.efectos.map(x => x.nombre || 'efecto').join(', ') : ''))}</b>. Si además coloca una trampa, está en el paso siguiente.`
-        : 'Todavía <b>no está configurada</b>. Si la habilidad solo coloca una trampa, alcanza con el paso siguiente (🪤); si no, armala acá.';
+        : 'Todavía <b>no está configurada</b>. Si la habilidad solo coloca una trampa o hace reventar al creep, alcanza con el paso siguiente (🪤 · 💥); si no, armala acá.';
       $h('ejecucion-abrir').textContent = `✨ ${c ? 'Cambiar' : 'Armar'} la ejecución paso a paso`;
       $h('armadado-caja').hidden = !e.armaElem;   // 🎲 el dado del Arma elemental (2026-12-05)
     }
@@ -257,10 +262,28 @@ const CreepEditor = (() => {
       <button type="button" class="btn primary" data-hc="trampa-asistente" style="flex:1">🪄 Ajustar todo, paso a paso</button></div>`
         : '';
     }
+    /* ---------- 💥 Revienta (2026-12-21, dueño, P484): el creep estalla en su casilla al usarla ---------- */
+    function reventaRender(){
+      const on = $h('revienta-on').checked;
+      $h('revienta-resumen').innerHTML = on && revienta
+        ? `<div class="hint" style="margin-bottom:8px">${esc(ExplotaMorir.texto(revienta, {revienta: true}))}</div>
+      <button type="button" class="btn" data-hc="revienta-config" style="width:100%">⚙ Configurar la explosión</button>` : '';
+    }
+    async function configurarRevienta(){
+      if(typeof ExplotaMorir === 'undefined'){ toast('Falta comun/explota-morir.js en esta pantalla'); return; }
+      const cfg = await ExplotaMorir.pedir(revienta, {titulo: `${$h('nombre').value.trim() || 'Habilidad'}: revienta`, revienta: true});
+      if(cfg) revienta = cfg;
+      $h('revienta-on').checked = !!revienta;
+      reventaRender();
+      if(pap) pap.redibujar();
+    }
     function cargarTrampa(h){
       trampa = h.trampaColocar ? Plantillas.trampaDesde(h.trampaColocar) : null;   // las viejas {radio, estado:{…}} se traducen solas
       $h('trampa-on').checked = !!trampa;
       trampaRender();
+      revienta = h.revienta && typeof h.revienta === 'object' ? structuredClone(h.revienta) : null;
+      $h('revienta-on').checked = !!revienta;
+      reventaRender();
     }
     function guardarTrampa(h, on){
       if(!on || !trampa){ delete h.trampaColocar; return; }
@@ -326,7 +349,8 @@ const CreepEditor = (() => {
     ${fila("Al ejecutar", statLabel($h('tirada-stat').value) || $h('tirada').value.trim() || "no tira")}
     ${fila("Efecto", $h('tirada-stat').value && $h('tirada').value.trim() ? $h('tirada').value.trim() + " (botón 🎲)" : "sin tirada de efecto")}
     ${fila('Estado', estado ? `${estado}${turnos ? ` (${fmt(turnos)} turnos)` : ''}` : 'ninguno')}
-    ${fila('🪤 Trampa', trampaResumen())}`;
+    ${fila('🪤 Trampa', trampaResumen())}
+    ${$h('revienta-on').checked && revienta ? fila('💥 Revienta', revienta.sobrevive ? 'estalla y sigue en pie' : 'estalla y muere') : ''}`;
     }
 
     function abrir(scId, habId, opc){
@@ -391,7 +415,8 @@ const CreepEditor = (() => {
     // Lo que hay en la pantalla (para saber si cambió algo antes de descartar).
     function datosDePantalla(){
       return ['nombre', 'detalle', 'armadado', 'costo', 'nitros-modo', 'acciones', 'cd', 'hpcosto', 'tirada', 'tirada-stat', 'efecto-nombre', 'efecto-turnos', 'efecto-stacks', 'efecto-hpturno', 'efecto-detalle']
-        .map(n => $h(n) ? $h(n).value : '').concat([$h('cd-arranca').checked, $h('flash').checked, $h('efecto-permanente').checked, $h('trampa-on').checked, JSON.stringify(e && e.duelo || null)]);
+        .map(n => $h(n) ? $h(n).value : '').concat([$h('cd-arranca').checked, $h('flash').checked, $h('efecto-permanente').checked, $h('trampa-on').checked, JSON.stringify(e && e.duelo || null),
+          $h('revienta-on').checked, JSON.stringify(revienta)]);
     }
 
     async function guardar(){
@@ -409,6 +434,7 @@ const CreepEditor = (() => {
         efectoStacks: Math.max(1, num($h('efecto-stacks').value) || 1), efectoHpTurno: num($h('efecto-hpturno').value) || 0,
         efectoPermanente: $h('efecto-permanente').checked, efectoDetalle: $h('efecto-detalle').value, efectoPolaridad: $h('efecto-polaridad').value || 'otro',
         efectoMods: mods, trampaOn: $h('trampa-on').checked, armaDado: $h('armadado').value.trim(),
+        revienta: $h('revienta-on').checked && revienta ? structuredClone(revienta) : null,
       };
       if(e.armaElem && v.armaDado && !Combatiente.armaDadoNorm(v.armaDado)) toast(`«${v.armaDado}» no es un dado: queda ${Combatiente.armaDadoDe({})}`);
       const ed = e;
@@ -447,6 +473,8 @@ const CreepEditor = (() => {
         h.efectoMods = structuredClone(v.efectoMods);
         guardarTrampa(h, v.trampaOn);
         h.modo = ed.modo || 'semi';
+        if(v.revienta){ h.revienta = v.revienta; if(h.modo === 'semi') h.modo = 'auto'; }   // 💥 se hace sola: va como ✨
+        else delete h.revienta;
         h.automatizada = h.modo !== 'manual';
         if(ed.duelo) h.duelo = structuredClone(ed.duelo); else delete h.duelo;
       };
@@ -486,6 +514,7 @@ const CreepEditor = (() => {
       else if(a === 'trampa-asistente') abrirAsistenteTrampa();
       else if(a === 'trampa-preconstruidas') trampasPreconstruidas();
       else if(a === 'trampa-elegir') elegirTrampa();
+      else if(a === 'revienta-config') configurarRevienta();
     }
     // Enter en un campo de una línea: al paso siguiente.
     function teclas(ev){
@@ -515,6 +544,7 @@ const CreepEditor = (() => {
     // Los pasos que se ven dependen de si hay estado y de si coloca trampa (orden): al cambiarlos, se rearman las pestañas.
     $h('trampa-on').addEventListener('change', () => { if(pap) pap.redibujar(); });
     $h('efecto-nombre').addEventListener('change', () => { if(pap) pap.redibujar(); });
+    $h('revienta-on').addEventListener('change', () => { if($h('revienta-on').checked && !revienta) configurarRevienta(); else { reventaRender(); if(pap) pap.redibujar(); } });
 
     return {abrir, cerrar, get raiz(){ return pap ? pap.raiz : null; }, get estado(){ return e && pap ? {...e, paso: pap.paso()} : e; }};
   }

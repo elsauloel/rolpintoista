@@ -9,6 +9,7 @@
      adentro, una sola tirada de daño para todos y los efectos. Les pega a rivales y aliados («sí»). Si se configuró, deja la zona en el piso. */
 const explotaVisto = new Map();   // tokenId → caído (lo último que se vio)
 const explotaCola = [];
+const explotaReventados = new Set();   // 💥 los que acaban de reventar con la habilidad: su caída no vuelve a explotar
 let explotaOcupado = false;
 
 function explotaConfigDe(sc){
@@ -24,6 +25,7 @@ setInterval(() => {
     const caido = !!tokenFueraDeCombate(id), antes = explotaVisto.get(id);
     explotaVisto.set(id, caido);
     if(antes !== false || !caido) return;
+    if(explotaReventados.delete(id)) return;   // cayó reventando (Revienta): una sola explosión
     const cfg = explotaConfigDe(sc);
     if(!cfg) return;
     explotaCola.push({id, desde: Date.now()});
@@ -59,7 +61,28 @@ function explotaInvocacionEstallar(t, cfg, ficha, yaAnimada){
   explotaCola.push({id, desde: Date.now(), hacer: () => explotaHacer(t, cfg, {ref: String(ficha), tipo: 'pj', nombre: dueno}, id, yaAnimada)});
   setTimeout(explotaSiguiente, 1500);
 }
-async function explotaHacer(t, cfg, yo, id, yaAnimada, tokenId){
+/* 💥 Revienta (2026-12-21, dueño, P484): una HABILIDAD de creep con `h.revienta` (la misma configuración). Respuestas del dueño: muere al reventar
+   (salvo `sobrevive`, una bomba que lanza y sigue en pie); estalla en su propia casilla; se esquiva con dodge roll y les pega a los aliados, igual que
+   la pasiva; y si además tiene «Explota al morir», una sola explosión: se lo marca como ya caído antes de bajarle la vida, así el vigilante no lo ve
+   pasar de en pie a caído. Lo llama el gancho `revienta` de las Acciones (js/12), después de cobrar. */
+function reventarDeHabilidad(sc, h){
+  const orig = [...tokens.entries()].find(([, t]) => t && t.tipo === 'creep' && t.fichaId === sc.id);
+  if(!orig){ toast(`💥 ${sc.nombre}: no tiene token en este mapa, así que no puede reventar`); return; }
+  const [tokenId, t] = orig;
+  const cfg = ExplotaMorir.normalizar(h.revienta), muere = !cfg.sobrevive;
+  const id = 'rev' + tokenId;
+  explotaCola.push({id, desde: Date.now(), hacer: async () => {
+    if(muere){
+      // Una sola explosión: el vigilante de Explota al morir puede volver a ver la vida vieja antes de que llegue el 0, así que la marca va aparte.
+      explotaReventados.add(tokenId); setTimeout(() => explotaReventados.delete(tokenId), 120000);
+      try{ await modificarCreep(sc.id, x => { x.hp = 0; }); }
+      catch(err){ console.error('Revienta:', err); toast(`No se pudo dejar caído a ${sc.nombre} — mirá la consola`); }
+    }
+    return explotaHacer(tokens.get(tokenId) || t, cfg, {ref: sc.id, tipo: 'creep'}, id, false, tokenId, muere ? 'revienta' : 'revienta (y sigue en pie)');
+  }});
+  explotaSiguiente();
+}
+async function explotaHacer(t, cfg, yo, id, yaAnimada, tokenId, verbo){
   const c = ExplotaMorir.normalizar(cfg);
   /* 🧪 La animación de la abeja (js/158), del color de su elemento (dueño, 2026-12-17): se hincha, se agrieta y estalla; recién ahí arranca el área.
      La invocación ya la hizo js/54 antes de sacar su token (yaAnimada). Al creep caído, el cuerpo vuelve a verse cuando se seca el charco. */
@@ -72,13 +95,14 @@ async function explotaHacer(t, cfg, yo, id, yaAnimada, tokenId){
   // 🎯 La tirada contra la Evasión: la Constitución de quien explota (el creep, de su ficha privada; la invocación, la que publica su dueño).
   const sc = yo.tipo === 'creep' && typeof creepPrivadoDe === 'function' ? creepPrivadoDe(t.fichaId) : null;
   const con = sc && typeof CreepCalculo !== 'undefined' ? num(CreepCalculo.statValor(sc, 'con')) : num(cfg.con);
-  const hab = ExplotaMorir.hab(c, nombre, null, con);
+  const hab = ExplotaMorir.hab(c, nombre, null, con, verbo ? 'revienta' : '');
+  const dice = verbo || 'explota al caer';
   const celdas = typeof meteoroCeldas === 'function' ? meteoroCeldas({col: t.col, fila: t.fila}, c.radio) : [{col: t.col, fila: t.fila}];
   const explota = {clave: 'explota:' + id + ':' + Date.now(), celdas: celdas.flatMap(x => [x.col, x.fila])};
-  const resumen = ExplotaMorir.texto(c).replace(/ ⚙ Automatizado.*$/, '');
+  const resumen = ExplotaMorir.texto(c, {revienta: !!verbo}).replace(/ ⚙ Automatizado.*$/, '');
   // Una sola explosión (dueño, 2026-12-17: «se ven como dos o tres explosiones, una atrás de la otra»): con la de la abeja, sin el estallido del Meteoro.
-  try{ await momentoAbrir({tipo: 'estallido', icono: '💥', titulo: `¡${nombre} explota al caer!`, estado: 'listo', resultado: resumen, ...(animada ? {} : {datos: {explota}})}); }catch(err){}
-  try{ mesaLinea(`💥 ¡${nombre} explota al caer! ${resumen} (su Constitución: ${con})`, 'recordatorio'); }catch(err){}
+  try{ await momentoAbrir({tipo: 'estallido', icono: '💥', titulo: `¡${nombre} ${dice}!`, estado: 'listo', resultado: resumen, ...(animada ? {} : {datos: {explota}})}); }catch(err){}
+  try{ mesaLinea(`💥 ¡${nombre} ${dice}! ${resumen} (su Constitución: ${con})`, 'recordatorio'); }catch(err){}
   if(!animada && typeof explosionEmpezar === 'function') explosionEmpezar(explota);
   if(typeof dueloElegirAreaMapa !== 'function'){ mesaLinea(`💥 ${nombre} explota: resolvelo a mano con la mesa`, 'recordatorio'); return; }
   try{ dueloElegirAreaMapa({yo: {ref: yo.ref, tipo: yo.tipo, nombre: yo.nombre || nombre}, ataque: {hab}, centroFijo: {col: t.col, fila: t.fila}}); }

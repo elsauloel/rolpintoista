@@ -2783,6 +2783,11 @@ versión parecida en más de una, es candidato a juntar.
   `cualquiera, ataque`: sale con cualquier rol marcado (el rol «🎲 Misceláneas» del filtro se quitó el mismo día, dueño: «quita misceláneas,
   deja cualquiera»). La ficha la pide configurar al sumarla
   a una invocación (`abrirPasivaNuevaInv`, ficha js/04; ficha.html carga `explota-morir.js`) y publica `explotaPasiva` en el resumen.
+  **💥 Revienta** (2026-12-21, dueño, P484): la misma configuración como efecto de una **habilidad de creep** (`h.revienta`, con `sobrevive` opcional).
+  `pedir(cfg, {revienta: true})` suma la casilla «Sobrevive: no muere al reventar»; `texto(c, {revienta: true})` («Al usarla, revienta y muere / (y sigue
+  en pie)…»); `hab(c, nombre, statDe, con, 'revienta')`. El editor de habilidades de creep (`creep-editor.js`) la ofrece en el paso «🪤 Trampa · 💥»
+  (casilla + «⚙ Configurar la explosión»; guardada, una 💰 pasa a ✨). `creep-acciones.js` la suma a las listas de lo que no lleva Ejecución y la
+  despacha a `ui.revienta(sc, h)` (solo el mapa; GM Tools avisa que se hace desde el mapa).
 
 - **🧴 Óleo reparador al consumirlo** (2026-12-17, dueño): `FichaAcciones.consumir` llama a `ui.abrirOleo(it)` (en combate, `ui.modoCombate()` →
   aviso; sin `abrirOleo`, el aviso de antes). `FichaEquipo.html(S, {oleo: true})` dibuja solo el cartel (`oleoCartelHtml`) y la silueta con la

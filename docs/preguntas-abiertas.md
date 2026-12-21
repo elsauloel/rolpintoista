@@ -5154,3 +5154,11 @@ eligen la entrada?
 anterior no tira. El que abre elige la entrada (como mucho el tope de la mesa, visible) y las subidas de los parroquianos se miden con
 ella (opción A). El GM abre la taberna. El tope es para todos: nadie pone en una mano más que el personaje sentado que menos tiene.
 Aplicado en `comun/tres-copas.js` y `taberna/taberna.js`.
+
+## P484 — 💥 «Revienta» como efecto de una habilidad de creep (2026-12-21) ✅
+
+Contexto: después de «Explota al morir» (P477), el kamikaze: un creep que revienta al usar una habilidad.
+**✅ Decidido (dueño, 2026-12-21, sobre las propuestas):** 1) el creep **muere al reventar**, con una casilla «sobrevive» opcional (una bomba que
+lanza y sigue en pie); 2) **estalla en su propia casilla**; 3) **se esquiva con dodge roll** si le quedan No2 y **les pega también a los aliados**,
+igual que la pasiva; 4) si además tiene «Explota al morir» y muere reventando, **una sola explosión**.
+Aplicado en `comun/explota-morir.js`, `comun/creep-editor.js`, `comun/creep-acciones.js` y `vtt-hexgrid/js/175-explota-morir.js`.

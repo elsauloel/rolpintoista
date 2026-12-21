@@ -56,7 +56,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=ciego1217"></script>
 <script src="creep-calculo.js?v=reset1218"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
-<script src="creep-acciones.js?v=apurar1218h"></script>
+<script src="creep-acciones.js?v=rev1221"></script>
 <script src="creep-duelo.js?v=porque1218"></script>
 <script src="ficha-calculo.js?v=condor1217"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
@@ -129,10 +129,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261209buenos"></script>
 <script src="aviso-propuestas.js"></script>
-<script src="creep-editor.js?v=golpe1215"></script>
+<script src="creep-editor.js?v=rev1221"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=condor1217"></script>
-<script src="explota-morir.js?v=con1217"></script>
+<script src="explota-morir.js?v=rev1221"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
@@ -4001,7 +4001,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=apurar1218h'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=rev1221'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -9227,6 +9227,23 @@ prueba('💥 explota al morir (2026-12-17, P477): la configuración se limpia, e
     [3, 1, 2, '2d6', 'fisico',
       '💥 Rata hinchada explota', 3, true, true, true, 'toxico', {formula: '2d6', tipo: 'toxico', ignoraDef: true}, [{nombre: 'Veneno', caras: 10, exitos: 5, stacks: 2, spec: {nombre: 'Veneno', stacks: 2}}], {nombre: 'Veneno'}, 2, undefined,
       false, '1d4', true, true, true, true, true, true]);
+});
+prueba('💥 Revienta (2026-12-21, P484): la habilidad de creep estalla en su casilla, muere salvo «sobrevive» y no explota dos veces', async () => {
+  const cfg = {dano: '3d6', tipo: 'fuego', radio: 1, sobrevive: true};
+  const c = ExplotaMorir.normalizar(cfg), c2 = ExplotaMorir.normalizar({dano: '3d6'});
+  const h = {id: 'h1', nombre: 'Kamikaze', modo: 'auto', revienta: c2};
+  const hechos = [];
+  const ui = {mesaHabilidad: () => hechos.push('mesa'), toast: () => {}, revienta: (sc, hh) => hechos.push('revienta:' + hh.nombre), habDuelo: () => { hechos.push('duelo'); return null; },
+    publicar: () => hechos.push('publicar'), lanzarAtaque: () => hechos.push('ataque')};
+  CreepAcciones.terminarHab({id: 's', nombre: 'Rata'}, h, {costo: 1, costoHp: 0, efecto: null, falta: '', auto: true, esZona: false, directo: null, nitros: 2}, ui);
+  const m175 = await (await fetch('../vtt-hexgrid/js/175-explota-morir.js', {cache: 'no-store'})).text();
+  const m12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js', {cache: 'no-store'})).text();
+  const ed = await (await fetch('creep-editor.js', {cache: 'no-store'})).text();
+  igual([c.sobrevive, 'sobrevive' in c2, ExplotaMorir.hab(c, 'Rata', null, 10, 'revienta').nombre, /^Al usarla, revienta \(y sigue en pie\)/.test(ExplotaMorir.texto(c, {revienta: true})),
+      /^Al usarla, revienta y muere/.test(ExplotaMorir.texto(c2, {revienta: true})), /^Al caer, explota/.test(ExplotaMorir.texto(c2)), hechos, CreepAcciones.anuncioTrasDelatar(h, {auto: true}, true)],
+    [true, false, '💥 Rata revienta', true, true, true, ['mesa', 'revienta:Kamikaze'], false]);
+  cierto(/explotaReventados\.add\(tokenId\);[^\n]*\n\s*try\{ await modificarCreep\(sc\.id, x => \{ x\.hp = 0; \}\)/.test(m175) && m175.includes('if(explotaReventados.delete(id)) return;'), 'se marca antes de bajarle la vida y el vigilante lo saltea: una sola explosión');
+  cierto(m12.includes('revienta: (sc, h) => { ac.host.hidden = true; reventarDeHabilidad(sc, h); }') && ed.includes("if(v.revienta){ h.revienta = v.revienta; if(h.modo === 'semi') h.modo = 'auto'; }"), 'el gancho del mapa y el editor');
 });
 prueba('🤝 lo que da el GM entra directo: ítems a la mochila (los consumibles se apilan), DDE, despojos normales, mágicos y especiales (se suman al del mismo nombre)', () => {
   const S = FichaGuardado.normalizar({meta: {nombre: 'Tita', nivel: 2, exp: 10, dde: 5}, loot: {normal: 2, magico: 1, especial: [{id: 'e', nombre: 'Escama', cantidad: 1}]},

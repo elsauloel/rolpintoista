@@ -9,7 +9,11 @@
    GM Tools la pide al sumarla y con «⚙ Configurar» (gm-toolset/js/02). El mapa (vtt-hexgrid/js/175) la hace estallar cuando el creep cae: la
    secuencia del Meteoro (js/118, `estalla`): de a uno, «¿esquiva?» (dodge roll, si le quedan No2), una sola tirada de daño para todos y los efectos.
 
-   ExplotaMorir.normalizar(cfg) · texto(cfg) · hab(cfg, nombre, statDe) · zonaDe(tipo) · pedir(cfg, {titulo}) → Promise<cfg | null>
+   ExplotaMorir.normalizar(cfg) · texto(cfg, {revienta}) · hab(cfg, nombre, statDe, con, verbo) · zonaDe(tipo) · pedir(cfg, {titulo, revienta}) → Promise<cfg | null>
+
+   💥 Revienta (2026-12-21, dueño, P484): la misma configuración como efecto de una HABILIDAD de creep (`h.revienta`, con `sobrevive` opcional). La
+   arma el editor de habilidades de creep (comun/creep-editor.js, paso «🪤 Trampa · 💥»); el mapa la hace estallar en su casilla al usarla
+   (vtt-hexgrid/js/175 `reventarDeHabilidad`): muere al reventar salvo `sobrevive`, y si además tiene «Explota al morir» no explota dos veces.
    ========================================================= */
 const ExplotaMorir = (() => {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -42,6 +46,7 @@ const ExplotaMorir = (() => {
       turnos: Math.max(0, Math.min(10, Math.round(n(e.turnos)))), stacks: Math.max(0, Math.min(10, Math.round(n(e.stacks))))}));
     const z = c.zona && typeof c.zona === 'object' ? c.zona : null;
     return {dano: formulaOk(c.dano) || DEF.dano, tipo, directo: !!c.directo, radio: Math.max(1, Math.min(3, Math.round(n(c.radio)) || 1)), efectos,
+      ...(c.sobrevive ? {sobrevive: true} : {}),   // 💥 Revienta (habilidad): no muere al reventar (2026-12-21)
       zona: z ? {turnos: Math.max(1, Math.min(6, Math.round(n(z.turnos)) || 2)), dano: formulaOk(z.dano), estado: String(z.estado || '').trim().slice(0, 40)} : null};
   }
   const casillas = r => 1 + 3 * r * (r + 1);   // 1 → 7 (la flor), 2 → 19, 3 → 37
@@ -54,18 +59,20 @@ const ExplotaMorir = (() => {
     const que = [z.dano ? `${z.dano} ${NOMBRE[c.tipo]}` : '', z.estado ? z.estado : ''].filter(Boolean).join(' y ');
     return `Deja ${ZONA[c.tipo].nombre} ${z.turnos} turno${z.turnos === 1 ? '' : 's'}${que ? ` (${que} a quien empiece el turno adentro)` : ''}.`;
   }
-  function texto(c){
-    c = normalizar(c);
+  // `o.revienta` (2026-12-21, la habilidad «💥 Revienta»: el kamikaze): el mismo estallido, al usarla en vez de al caer.
+  function texto(c, o){
+    c = normalizar(c); o = o || {};
     const def = c.tipo === 'fisico' ? (c.directo ? 'directo, sin la Defensa' : 'lo frena la Defensa') : (c.directo ? `directo: solo lo frena la Res. ${NOMBRE[c.tipo].replace(/^de /, '')}` : 'lo frena la Defensa especial');
-    return `Al caer, explota: ${c.dano} de daño ${NOMBRE[c.tipo]} (${def}) a todos los de alrededor, rivales y aliados, en ${c.radio === 1 ? 'flor (7 casillas)' : `radio ${c.radio} (${casillas(c.radio)} casillas)`}`
+    return `${o.revienta ? (c.sobrevive ? 'Al usarla, revienta (y sigue en pie)' : 'Al usarla, revienta y muere') : 'Al caer, explota'}: ${c.dano} de daño ${NOMBRE[c.tipo]} (${def}) a todos los de alrededor, rivales y aliados, en ${c.radio === 1 ? 'flor (7 casillas)' : `radio ${c.radio} (${casillas(c.radio)} casillas)`}`
       + `${c.efectos.length ? ', y ' + c.efectos.map(efectoTxt).join(', ') : ''}. Cada uno tira primero su Evasión contra la Constitución de quien explota; quien la gana puede salir con un dodge roll (si le quedan No2). ${zonaTxt(c)}`
-      + ' ⚙ Automatizado: el mapa la hace estallar cuando cae.';
+      + (o.revienta ? ` ⚙ Automatizado: el mapa la hace estallar en su casilla${c.sobrevive ? '' : ' y lo deja caído (si además tiene «Explota al morir», no explota dos veces)'}.`
+        : ' ⚙ Automatizado: el mapa la hace estallar cuando cae.');
   }
   // El área para el mapa (vtt-hexgrid/js/13 dueloElegirAreaMapa → la secuencia de js/118 con `estalla`).
   // `con`: la Constitución de quien explota (dueño, 2026-12-17: «la determina la constitución del personaje que explota»): la tirada contra la Evasión.
-  function hab(c, nombre, statDe, con){
+  function hab(c, nombre, statDe, con, verbo){
     c = normalizar(c);
-    const nom = `💥 ${String(nombre || 'El creep').slice(0, 40)} explota`;
+    const nom = `💥 ${String(nombre || 'El creep').slice(0, 40)} ${verbo || 'explota'}`;
     const z = c.zona, zb = ZONA[c.tipo];
     return {nombre: nom.slice(0, 60), objetivo: 'area', radio: c.radio, tira: null, contra: [{modo: 'eva', stat: 'eva', etq: 'Evasión'}],
       dano: {formula: c.dano, tipo: c.tipo, ignoraDef: c.tipo !== 'fisico' || c.directo, ...(c.directo ? {directo: true} : {})},
@@ -132,6 +139,8 @@ const ExplotaMorir = (() => {
         <div class="exm-fila"><b>Daño en la zona</b><input data-exm-z="dano" value="${esc(zi.dano)}" size="8" placeholder="(nada)"></div>
         <div class="exm-fila"><b>Estado en la zona</b><select data-exm-z="estado">${opsEst(zi.estado)}</select></div>
         <div class="exm-hint">Al cambiar el tipo de daño, la zona se carga con lo de ese elemento (lo podés cambiar).</div>
+        ${o.revienta ? `<div class="exm-sep"><label><input type="checkbox" data-exm-k="sobrevive"${c0.sobrevive ? ' checked' : ''}> Sobrevive: no muere al reventar</label></div>
+        <div class="exm-hint">Sin tildar, el creep queda caído al reventar (un kamikaze). Tildado, lanza la explosión y sigue en pie (una bomba).</div>` : ''}
         <div class="exm-prev" data-exm-prev></div>
         <div class="exm-pie"><button type="button" class="sec" data-exm="no">Cancelar</button><button type="button" data-exm="si">Guardar</button></div>
       </div></div>`;
@@ -141,8 +150,9 @@ const ExplotaMorir = (() => {
       dano: q('[data-exm-k=dano]').value, tipo: q('[data-exm-k=tipo]').value, directo: q('[data-exm-k=directo]').checked, radio: q('[data-exm-k=radio]').value,
       efectos: [...fondo.querySelectorAll('[data-exm-ef]')].map(f => ({nombre: f.querySelector('[data-k=nombre]').value, pct: f.querySelector('[data-k=pct]').value,
         stacks: f.querySelector('[data-k=stacks]').value, turnos: f.querySelector('[data-k=turnos]').value})),
-      zona: q('[data-exm-k=zona]').checked ? {turnos: q('[data-exm-z=turnos]').value, dano: q('[data-exm-z=dano]').value, estado: q('[data-exm-z=estado]').value} : null});
-    const previa = () => { q('[data-exm-prev]').textContent = texto(leer()); };
+      zona: q('[data-exm-k=zona]').checked ? {turnos: q('[data-exm-z=turnos]').value, dano: q('[data-exm-z=dano]').value, estado: q('[data-exm-z=estado]').value} : null,
+      sobrevive: !!(q('[data-exm-k=sobrevive]') && q('[data-exm-k=sobrevive]').checked)});
+    const previa = () => { q('[data-exm-prev]').textContent = texto(leer(), {revienta: !!o.revienta}); };
     previa();
     return new Promise(res => {
       const fin = v => { fondo.remove(); document.removeEventListener('keydown', tecla, true); res(v); };

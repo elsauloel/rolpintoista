@@ -203,6 +203,14 @@ label{display:block;margin-top:8px}
 #pillometro .pm-caja{gap:8px;padding:14px 0 12px}
 #pillometro .pm-barra{gap:9px;padding:12px 0}
 #pillometro[hidden]{display:none}
+/* ❓ Las reglas, en el globo del circulito (2026-12-21) */
+#pillometro .pm-ayuda{position:relative;width:26px;height:26px;border-radius:50%;background:rgba(20,13,8,.92);border:2px solid #7a5a35;color:var(--brass);font:700 15px/22px Grenze,serif;text-align:center;cursor:help;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#pillometro .pm-ayuda:hover,#pillometro .pm-ayuda:focus{border-color:var(--brass);color:var(--ivory);outline:none}
+#pillometro .pm-globo{display:none;position:absolute;left:38px;bottom:-8px;width:330px;padding:12px 14px;background:rgba(20,13,8,.97);border:2px solid #7a5a35;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.65);color:var(--ivory);font:400 13px/1.4 system-ui,sans-serif;text-align:left;cursor:default;z-index:60}
+#pillometro .pm-ayuda:hover .pm-globo,#pillometro .pm-ayuda:focus .pm-globo{display:block}
+#pillometro .pm-globo b{color:var(--brass)}
+#pillometro .pm-globo p{margin:6px 0 0}
+#pillometro .pm-globo .pm-rangos{margin-top:9px;padding-top:7px;border-top:1px solid #4a3622;font-size:12px;color:#d9c7a3}
 #pillometro .pm-tit{font-size:20px}
 #pillometro .pm-num{font:700 17px/1 Grenze,serif;color:var(--ivory)}
 #pillometro .pm-txt{font-size:9px;line-height:1.15;color:var(--brass);text-align:center;width:40px;margin-top:-3px}

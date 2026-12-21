@@ -187,6 +187,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   - **Al costado de la pantalla** (solo el tuyo): siete focos de feria, de +3 arriba (verde) a −3 abajo (rojo); el del medio, amarillo,
     siempre prendido. Se prenden del medio hasta donde estás, y el de tu valor titila. El GM ve el de cada uno en las tarjetas.
   - **Sin explicar de más**: al ganar, el aviso solo dice «Tenés N puntos de pillo: +N a tu próxima avivada»; lo demás se aprende jugando.
+  - **❓ Las reglas, en un circulito** (dueño, 2026-12-21: «un circulito con un signo de interrogación… y expliquen ahí las reglas»): abajo de
+    los focos, un «?» que al pasar el mouse abre un globo con todas las reglas y los rangos (`PILLO_AYUDA`, taberna.js). Reemplaza al «sin explicar de más».
 - **Nombres sumados por el dueño** (2026-12-19): El enano Gavino, Coco Auto, Fabián Show, Billordo, Mirtha Legrand, El Pity, Iorio (lista `NOMBRES_PARRO` en comun/tres-copas.js).
 - **Los controles del GM, sobre la tarjeta** (dueño, 2026-12-19): ✏️ (editar el parroquiano) y ✕ (a la barra / levantar) en las esquinas
   de arriba; ◀ ▶ (cambiar de lugar) sobre el borde de abajo. La lista «En la mesa» del panel quedó sin botones.

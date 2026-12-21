@@ -1251,6 +1251,16 @@ function pilloHtml(s){
 }
 // 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
 // medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.
+// ❓ Las reglas del pillómetro, en el globo del circulito «?» (dueño, 2026-12-21: «un circulito con un signo de interrogación en el que puedan
+// apoyar el mouse y expliquen ahí las reglas»). Reemplaza al «sin explicar de más» del 2026-12-19.
+const PILLO_AYUDA = `<b>🦊 El pillómetro</b>
+  <p>Va de <b>−3 a +3</b>. Cada punto te suma (o te resta) 1 en la tirada de tus avivadas.</p>
+  <p>✅ <b>Avivada que sale bien:</b> sube 1, hasta +3.</p>
+  <p>🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de la apuesta de la ronda.</p>
+  <p>😬 <b>Si te pescan en 0 o en negativo:</b> baja 1, hasta −3, sin multa.</p>
+  <p>⏳ <b>En negativo se van olvidando:</b> sube 1 por cada ronda de apuestas, hasta 0.</p>
+  <p>🔄 <b>En negativo, si hacés una avivada y te sale bien,</b> se da vuelta a positivo con el mismo número (−3 → +3).</p>
+  <p class="pm-rangos">😎 +3 El más capito · 😏 +2 Zarpado · 🙂 +1 Pillo · 😐 0 Ni fu ni fa · 😅 −1 Medio pete · 🤡 −2 Salame · 🥴 −3 Pobre diablo</p>`;
 function pintarPillometro(){
   let el = $('#pillometro');
   const mias = D ? mios() : [];
@@ -1265,9 +1275,9 @@ function pintarPillometro(){
   }
   const CARA = {3: '😎', 2: '😏', 1: '🙂', 0: '😐', '-1': '😅', '-2': '🤡', '-3': '🥴'};   // (dueño, 2026-12-19)
   const html = `<div class="pm-caja"><div class="pm-cara" title="${esc(t || 'Ni fu ni fa')}: ${v > 0 ? '+' : ''}${v} a tu próxima avivada">${CARA[v] || '😐'}</div><div class="pm-num">${v > 0 ? '+' : ''}${v}</div>${t ? `<div class="pm-txt">${esc(t)}</div>` : ''}</div>
-    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐈‍⬛</div></div>${pilloAlivio && pilloAlivio.hasta > Date.now() ? `<div class="pm-aviso">${pilloAlivio.v === 0 ? '😐 Ya se olvidaron de tu avivada' : '😅 Se van olvidando de tu avivada'}</div>` : ''}`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
+    <div class="pm-barra"><div class="pm-tit">🦊</div>${focos.join('')}<div class="pm-tit">🐈‍⬛</div></div><div class="pm-ayuda" tabindex="0" aria-label="Cómo funciona el pillómetro">?<div class="pm-globo">${PILLO_AYUDA}</div></div>${pilloAlivio && pilloAlivio.hasta > Date.now() ? `<div class="pm-aviso">${pilloAlivio.v === 0 ? '😐 Ya se olvidaron de tu avivada' : '😅 Se van olvidando de tu avivada'}</div>` : ''}`;   // (dueño, 2026-12-19: la carita y el número, en una cajita arriba)
   if(el.dataset.v !== String(v)){ el.innerHTML = html; el.dataset.v = String(v); }
-  el.title = `Pillómetro: ${v > 0 ? '+' : ''}${v} a tu próxima avivada`;
+  el.removeAttribute('title');   // (el globo del «?» explica; el título general tapaba)
   el.hidden = false;
 }
 // ¿Alguna de mis sillas sabe ese dado? (lo espió, o se lo mostraron)

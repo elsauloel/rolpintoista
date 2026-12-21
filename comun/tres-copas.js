@@ -103,6 +103,8 @@ const TresCopas = (() => {
       ['{n} se acomoda el peinado.', '💇', 'lento']],
     'Una señora con sombrero': [['{n} se acomoda el sombrero de plumas.', '👒', 'lento'], ['{n} le pide a {otro} que no le tape la vista.', '👒', 'lento'], ['{n} abanica sus monedas.', '🪭', 'lento']],
     'Un mercader enano pelado': [['{n} muerde cada moneda que gana.', '🪙', 'lento'], ['{n} pesa el pozo con una balancita.', '⚖', 'lento'], ['{n} se lustra la pelada.', '✨', 'lento']],
+    'Un capitán pirata retirado': [['{n} apoya la bota arriba de la mesa.', '🥾', 'lento'], ['{n} le cuenta a {otro} cómo hundió tres barcos.', '🏴‍☠️', 'lento'],
+      ['{n} se acaricia la barba gris, mirando lejos.', '🧔', 'lento'], ['{n} le muestra a {otro} el mapa de un tesoro que ya desenterró.', '🗺', 'lento']],
     'Una gitana con anillos': [['{n} le lee la mano a {otro} sin que se la pida.', '🖐', 'lento'], ['{n} hace sonar las pulseras.', '📿', 'tiembla'], ['{n} mira el pozo como a una bola de cristal.', '🔮', 'lento']],
     // Fabián Show: el de Pozo del Molle y la «Conga» con Rosalía (dueño, 2026-12-21).
     'Fabián Show': [['{n} se para y baila la conga solo, muy mal.', '💃', 'tambalea'], ['{n} le grita a {otro}: «¡Vas en contramano!»', '📢', 'salta'],
@@ -225,6 +227,7 @@ const TresCopas = (() => {
       mal: ['{n} mira su tirada: «¡Carajo, mierda!»']},
     'Una señora con sombrero': {siempre: ['{n}: «En mi época esto se jugaba con guantes.»', '{n}: «Qué gente rara viene ahora acá.»', '{n}: «Querido, traeme un té.»']},
     'Un mercader enano pelado': {siempre: ['{n}: «Todo tiene su precio.»'], bien: ['{n}: «¡Negocio redondo!»'], mal: ['{n}: «Esto lo anoto como pérdida.»']},
+    'Un capitán pirata retirado': {siempre: ['{n}: «Tengo un cofre enterrado que vale más que esta taberna.»'], bien: ['{n}: «Como en los viejos tiempos.»'], mal: ['{n}: «A mal tiempo, buena cara.»']},
     'Una gitana con anillos': {siempre: ['{n}: «Esto ya lo vi en el tarot.»'], mal: ['{n}: «El destino me debe plata.»']},
     // Los del Loco (dueño, 2026-12-21).
     'Fabián Show': {siempre: ['{n}: «¡Conga, conga, conga, las chicas bailan conga!»', '{n}: «¡Vas en contramano, Rosalía!»'],

@@ -871,7 +871,14 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 💬 Frase: Un mercader enano pelado: «Todo tiene su precio.»
   - 💬 Frase cuando viene bien: Un mercader enano pelado: «¡Negocio redondo!»
   - 💬 Frase cuando viene mal: Un mercader enano pelado: «Esto lo anoto como pérdida.»
-- **Un capitán pirata retirado**: sin gestos propios.
+- **Un capitán pirata retirado**
+  - 🥾 Un capitán pirata retirado apoya la bota arriba de la mesa. _(lento)_
+  - 🏴‍☠️ Un capitán pirata retirado le cuenta a Mengano cómo hundió tres barcos. _(lento)_
+  - 🧔 Un capitán pirata retirado se acaricia la barba gris, mirando lejos. _(lento)_
+  - 🗺 Un capitán pirata retirado le muestra a Mengano el mapa de un tesoro que ya desenterró. _(lento)_
+  - 💬 Frase: Un capitán pirata retirado: «Tengo un cofre enterrado que vale más que esta taberna.»
+  - 💬 Frase cuando viene bien: Un capitán pirata retirado: «Como en los viejos tiempos.»
+  - 💬 Frase cuando viene mal: Un capitán pirata retirado: «A mal tiempo, buena cara.»
 - **Mirtha Legrand**
   - 🎙 Mirtha Legrand le pregunta a Mengano: «¿Y vos de qué vivís?» _(lento)_
   - 🎙 Mirtha Legrand le pregunta a Mengano: «¿Te hiciste algo en la cara? Te veo distinto.» _(lento)_

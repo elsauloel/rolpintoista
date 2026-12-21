@@ -121,8 +121,7 @@ const TresCopas = (() => {
     'Una bibliotecaria con anteojos': [['{n} le chista «shhh» a {otro}.', '🤫', 'salta'], ['{n} lee un libro entre turno y turno.', '📖', 'lento'], ['{n} mira a {otro} por encima de los anteojos.', '👓', 'lento'], ['{n} marca la página con una moneda.', '🔖', 'lento']],
     // (dueño, 2026-12-20: «el tranza más conocido de Gualeguaychú desde hace años»: pícaro, carismático; guiños, nunca dicho en claro)
     'El Mosqui': [['{n} le pasa algo a {otro} por abajo de la mesa, con un apretón de manos.', '🤝', 'lento'], ['{n} atiende el celular: «¿Cuántas querés?… De empanadas, digo».', '📱', 'lento'],
-      ['{n} mira por la ventana cada vez que pasa un patrullero.', '🚓', 'tiembla'], ['{n} saca un fajo de billetes y paga una ronda para toda la mesa.', '💸', 'salta'],
-      ['{n} silba fuerte y le hace una seña a alguien en la puerta.', '😙', 'lento'], ['{n} va un minuto al baño y vuelve con más plata.', '🚪', 'lento']],
+      ['{n} mira por la ventana cada vez que pasa un patrullero.', '🚓', 'tiembla'], ['{n} va un minuto al baño y vuelve con más plata.', '🚪', 'lento']],
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': [['El loro de {n} grita «¡Doblones!».', '🦜', 'salta'], ['El loro de {n} repite lo último que dijo alguien.', '🦜', 'salta'], ['{n} le da una galletita al loro.', '🦜', 'lento'], ['El loro de {n} le picotea las monedas a {vecino}.', '🦜', 'tiembla']],
     'Una moza de la taberna': [['{n} reparte jarras entre turno y turno.', '🍺', 'lento'], ['{n} le cobra la cuenta a {otro}.', '🧾', 'salta'], ['{n} se queja de los clientes.', '😤', 'tiembla']],
@@ -182,7 +181,7 @@ const TresCopas = (() => {
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
     'Un robot oxidado': {siempre: ['{n}: «Calculando…»', '{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},
-    'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»', '{n}: «Yo no vendo nada: yo ayudo a la gente.»', '{n}: «En el barrio me conocen todos.»'],
+    'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
     'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],
       bien: ['{n}: «¡Lo voy a hacer!»', '{n}: «¡Fuaaa!»'], mal: ['{n}: «Me faltó fua…»']},

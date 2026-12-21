@@ -207,7 +207,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM; el GM lo ve sobre el cubilete, aunque no vea el dado).
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
-- **⚡ Juegan solos**: es un botón grande en el panel del tabernero; se prende y apaga en cualquier momento, también en medio de la mano.
+- **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
 - **El GM juega a mano a un parroquiano** (dueño, 2026-12-21): la sugerencia sale de las mismas reglas que cuando juega solo (`decidir`).
   Además: **🫣 la avivada** que haría si jugara solo viene sugerida y elegida (`avivadaSugerida`), y el GM puede hacerle hacer cualquiera
   (espiar, robar o volver a tirar) con «🫣 Hacer la avivada»; **💬 lo que dice con la jugada**: si el GM cambia la jugada, cambia por uno

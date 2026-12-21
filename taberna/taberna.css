@@ -697,3 +697,6 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .turno-parro .gm-gestos-tit{flex:1 0 100%;font-size:12.5px;font-weight:700;color:#d8c49c;margin-top:4px}
 .turno-parro .gm-gestos .mini{text-align:left;white-space:normal;font-size:13px;line-height:1.2;padding:4px 8px}
 .turno-parro .gm-gestos .mini.sel{background:#5a3f1c;box-shadow:inset 0 0 0 1px #ffe08a}
+/* (dueño, 2026-12-21) Primero, si los parroquianos juegan solos; después, lo de su turno. */
+.op-auto-chk{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:8px 12px;border:1px solid var(--brass);border-radius:10px;background:rgba(220,171,79,.08);font-weight:700;cursor:pointer}
+.op-auto-chk input{width:20px;height:20px;margin:0;accent-color:#e0b050;cursor:pointer}

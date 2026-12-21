@@ -1867,12 +1867,12 @@ function pintarGM0(){
     : '<p class="chico">🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.</p>';
   p.innerHTML = `<h2>🍺 El tabernero</h2>
     <p class="chico">Esta pantalla hace jugar a los parroquianos y paga cada mano: dejala abierta mientras se juega.</p>
+    <label class="op-auto-chk" title="Se cambia en cualquier momento, también en medio de la mano"><input type="checkbox" id="gm-parro-auto"${parroAuto ? ' checked' : ''}> ⚡ Los parroquianos juegan solos</label>
     ${filaSentar}
     ${tirarGMHtml()}
     ${abrirGMHtml()}
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
-    <button type="button" class="op-auto${parroAuto ? ' prendido' : ''}" id="gm-parro-auto" title="Tocá para cambiarlo en cualquier momento, también en medio de la mano">${parroAuto ? '⚡ Los parroquianos juegan solos · <u>pasar a jugarlos yo</u>' : '✋ Los parroquianos los juego yo · <u>que jueguen solos</u>'}</button>
     ${(D.fase === 'sorteo' || D.fase === 'apertura') && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button></div>' : ''}
     ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
@@ -1922,7 +1922,7 @@ function pintarGM0(){
   }
   p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
   if($('#btn-mezclar')) $('#btn-mezclar').onclick = () => conMesa(M => TC.mezclarSillas(M)).then(avisar);
-  $('#gm-parro-auto').onclick = () => { parroAuto = !parroAuto; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
+  $('#gm-parro-auto').onchange = e => { parroAuto = e.target.checked; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
   const okp = $('#gm-par-ok');
   if(okp){
     const tipoSel = $('#gm-par-tipo'), mIn = $('#gm-par-m');

@@ -1807,6 +1807,7 @@ const Duelo = (() => {
     if(sp0){
       try{ if(cfgEscuchar.stacksExtra && /veneno/i.test(String(sp0.nombre || ''))) congelado.stacksExtra = Math.max(0, Math.round(_num(cfgEscuchar.stacksExtra(d, sp0)))); }catch(err){}
       try{ if(cfgEscuchar.curaExtra && (sp0.cura || _num(sp0.hp) > 0 || _num(sp0.hpTurno) > 0)) congelado.curaExtra = Math.max(0, Math.round(_num(cfgEscuchar.curaExtra(d, sp0)))); }catch(err){}
+      try{ if(cfgEscuchar.extraEfecto) Object.assign(congelado, cfgEscuchar.extraEfecto(d, sp0) || {}); }catch(err){}   // 🕊 las pasivas del Support (P486)
     }
     // Desde la segunda tanda de pruebas (2026-11-05) todo efecto se pide como 'pedido-lados': lo toma la pantalla que ve a los dos.
     try{ await marcarEfecto(d.id, i, {...congelado, ...(extra || {}), aplicar: 'pedido-lados'}, auto); return true; }

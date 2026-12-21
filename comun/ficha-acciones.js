@@ -1610,11 +1610,16 @@ const FichaAcciones = (() => {
     if(!fichaId || d.defensor.tipo !== 'pj' || d.defensor.ref !== fichaId) return {manual: true, nota: 'a mano'};
     const spec = Duelo.specDeEfecto(ef);
     if(!spec) return {manual: true, nota: 'a mano'};
+    // 🕊 (P486) Lo suyo: sobre sí mismo (sin quien lo da, o él mismo), la Bendición duradera y el Escudo de aliento de sus pasivas.
+    const yoMismo = !d.atacante || !d.atacante.ref || d.atacante.ref === fichaId, fin = yoMismo ? FichaCalculo.calcular(S).final : {};
     if(spec.cura){
       const antes = num(S.hp);
       ui.fijarHp(antes + num(spec.cura));
+      if(num(fin.aliento) > 0 && num(S.hp) > antes && typeof PasivasSupport !== 'undefined') aplicarEstadoRecibido(S, {...PasivasSupport.ALIENTO}, 'Escudo de aliento', ui, {propio: true});
       return {nota: `+${fmt(num(spec.cura))} HP (${fmt(antes)} → ${fmt(num(S.hp))})`};
     }
+    const bend = yoMismo && typeof PasivasSupport !== 'undefined' ? PasivasSupport.conBendicion(spec, fin.bendicion) : spec;
+    if(bend !== spec){ Object.assign(spec, bend); }
     aplicarEstadoRecibido(S, {...spec, ...(spec.fuente ? {} : {fuente: (d.hab && d.hab.nombre) || ef.nombre})}, `${d.atacante.nombre} · ${ef.nombre}`, ui, {propio: true});   // ❤ la Vida extra dice de qué habilidad viene (2026-11-26)
     return {nota: typeof EstadosAplicar !== 'undefined' ? EstadosAplicar.texto(spec) : spec.nombre};
   }

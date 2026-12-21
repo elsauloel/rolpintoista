@@ -52,6 +52,12 @@ historia.
   (js/78), y no da oportunidad (js/06). Al pasar a 0, `escucharTokens` (js/09) llama a `sueltoRotoAviso(id)` en la pantalla de quien lo puso:
   «💥 X se rompió… ¿Lo sacás del mapa?» (Sacarlo / Dejarlo). Dudas: P346 (¿espalda?), P347 (si no estaba conectado).
 
+**🕊 Pasivas del Support, tanda 1** (2026-12-21, P486; `js/184-pasivas-support.js`): Bendición duradera, Escudo de aliento y Cura desbordante de
+quien cura (lo congela su pantalla en el pedido de «Aplicar»: `supportExtraCongelar`; lo lee `supportExtraDe`) las aplica `dueloAplicarEfectoBase`
+(js/13): el estado bueno con +1 turno (`PasivasSupport.conBendicion`, comun/estados-aplicar.js), «Escudo de aliento» si la cura entró
+(`alientoPoner`) y `dueloCurar(t, n, {desborda, fuente})` deja lo que sobra como Vida extra («Cura desbordante · <quien cura>»). **De a un aliado**:
+`desbordaOcupada(d, t)` busca otro token con Vida extra de ese origen; si hay, la cura no desborda y el duelo lo dice. Probado con clics (GM).
+
 **👹 Ver como los creeps** (2026-12-18, dueño: «que los jugadores tengan un botón donde puedan ver como los creeps… siempre dentro de lo que ellos
 mismos pueden ver… para ubicarse tras la niebla para que no le agarren los ataques de rango»; `js/177-vista-enemiga.js`): el 👹 de arriba a la
 derecha (`#btn-vista-enemiga`, solo jugadores y con niebla; se recuerda en `localStorage` `vista-enemiga`) pinta, sobre lo que el grupo ve ahora

@@ -54,14 +54,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=mago1221b"></script>
-<script src="creep-calculo.js?v=mago1221d"></script>
+<script src="creep-calculo.js?v=sup1221"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
-<script src="creep-acciones.js?v=rev1221"></script>
+<script src="creep-acciones.js?v=sup1221"></script>
 <script src="creep-duelo.js?v=porque1218"></script>
-<script src="ficha-calculo.js?v=mago1221d"></script>
+<script src="ficha-calculo.js?v=sup1221"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=ciego1217"></script>
-<script src="estados-aplicar.js?v=20261213sp3"></script>
+<script src="estados-aplicar.js?v=sup1221b"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
 <script src="dar-jugador.js?v=azar1217"></script>
@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=nv2bib1218"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=mago1221d"></script>
+<script src="ficha-resumen.js?v=sup1221"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
 <script src="transformacion.js?v=explota1217b"></script>
-<script src="ficha-acciones.js?v=mago1221c"></script>
+<script src="ficha-acciones.js?v=sup1221"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=porque1218"></script>
-<script src="duelo.js?v=mago1221"></script>
+<script src="duelo.js?v=sup1221"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=mago1221c"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=rev1221"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=mago1221d"></script>
+<script src="pasivas.js?v=sup1221c"></script>
 <script src="explota-morir.js?v=rev1221"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -4001,7 +4001,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=rev1221'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=sup1221'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -14107,6 +14107,39 @@ grupo('🔊🎯 Pasivas del Mago en las áreas: Eco arcano y Precisión arcana (
     cierto(/ecoArcano\(\{casteador, hab: \{\.\.\.hab, ecoPego: n\}\}\)/.test(t118));
   });
 })();
+
+/* ---------- 🕊 Pasivas del Support: Bendición duradera, Escudo de aliento, Cura desbordante (2026-12-21, P486) ---------- */
+grupo('🕊 Pasivas del Support: Bendición duradera, Escudo de aliento y Cura desbordante (P486)');
+prueba('las tres existen, son del Support y se publican en el resumen', () => {
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.pasivas = ['bendicion-duradera', 'escudo-de-aliento', 'cura-desbordante'].map(id => structuredClone(PASIVAS_BASE.find(p => p.poolId === id)));
+  const r = FichaResumen.resumen(S, {});
+  igual([r.bendicion, r.aliento, r.desborda, S.pasivas.every(p => p.etiquetas.includes('support'))], [1, 1, 1, true]);
+});
+prueba('Bendición duradera: un estado bueno con turnos dura 1 más por copia; uno malo, permanente o sin turnos queda igual', () => {
+  const B = PasivasSupport.conBendicion;
+  igual([B({nombre: 'Regeneración', turnos: 3, polaridad: 'buff'}, 1).turnos, B({nombre: 'Regeneración', turnos: 3, polaridad: 'buff'}, 2).turnos,
+    B({nombre: 'Veneno', turnos: 3, polaridad: 'debuff'}, 1).turnos, B({nombre: 'Escudo', polaridad: 'buff', permanente: true}, 1).permanente,
+    B({nombre: 'Escudo', polaridad: 'buff', turnos: 2}, 0).turnos, B({nombre: 'X', polaridad: 'buff', turnos: 0}, 1).turnos], [4, 5, 3, true, 2, 0]);
+});
+prueba('Escudo de aliento: +1 Defensa y +1 Res.Esp por 1 turno, estado bueno', () => {
+  const A = PasivasSupport.ALIENTO;
+  igual([A.turnos, A.polaridad, A.mods], [1, 'buff', [{stat: 'def', val: 1}, {stat: 'resmg', val: 1}]]);
+});
+prueba('un creep con las pasivas: su habilidad sobre sí con un buff dura un turno más y su cura le deja el Escudo de aliento', async () => {
+  const sc = {nombre: 'Sanador', hp: 5, hpMax: 20, estados: [], pasivas: [{id: 'p1', poolId: 'bendicion-duradera', nombre: 'Bendición duradera', mods: [{stat: 'bendicion', val: 1}]}, {id: 'p2', poolId: 'escudo-de-aliento', nombre: 'Escudo de aliento', mods: [{stat: 'aliento', val: 1}]}],
+    habilidades: []};
+  const t = await (await fetch('creep-acciones.js', {cache: 'no-store'})).text();
+  cierto(/PasivasSupport\.conBendicion\(ef\.spec, C\(\)\.modTotal\(sc, 'bendicion'\)\)/.test(t) && /modTotal\(sc, 'aliento'\)/.test(t), 'CreepAcciones.sobreSi usa las dos');
+  igual([CreepCalculo.modTotal(sc, 'bendicion'), CreepCalculo.modTotal(sc, 'aliento')], [1, 1]);
+});
+prueba('el mapa y el duelo las usan (js/13, js/14, js/184, comun/duelo.js)', async () => {
+  const get = async u => (await fetch(u, {cache: 'no-store'})).text();
+  const [t13, t14, t184, du] = await Promise.all(['../vtt-hexgrid/js/13-tokens-portal-duelo.js', '../vtt-hexgrid/js/14-herramientas-y-arranque.js', '../vtt-hexgrid/js/184-pasivas-support.js', 'duelo.js'].map(get));
+  cierto(/const sup = typeof supportExtraDe === 'function'/.test(t13) && /dueloCurar\(t, cura, \{desborda: sup\.desborda > 0 && !ocupa/.test(t13) && /desbordaOcupada\(d, t\)/.test(t13) && /function desbordaOcupada/.test(t184) && /await alientoPoner\(t, d\)/.test(t13) && /PasivasSupport\.conBendicion\(spec, sup\.bendicion\)/.test(t13), 'js/13');
+  cierto(/\(num\(rs\.relicario\) > 0 \|\| desb\)/.test(t13) && /'Cura desbordante'/.test(t13), 'la cura desbordante como el Relicario');
+  cierto(/extraEfecto: d => typeof supportExtraCongelar/.test(t14) && /cfgEscuchar\.extraEfecto/.test(du) && /function alientoPoner/.test(t184), 'js/14, duelo y js/184');
+});
 
 /* ---------- 🐝 Una invocación aparece con la vida llena (comun/inv-calculo.js `invocar`, 2026-11-20) ---------- */
 grupo('Invocar: la invocación aparece nueva, con la vida llena');

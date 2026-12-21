@@ -2829,3 +2829,7 @@ versión parecida en más de una, es candidato a juntar.
   elementales (`FichaResumen` → `masDanoElem` y `masDanoElemDe` con los nombres; `CreepCalculo.masDanoElem`); `cargaRebaja(pasivas, el)` lo descuenta
   `FichaAcciones` en la Carga Elemental. Lo piden: ficha (`agregarPasivaDeCatalogo`, `crearPersonajeNuevo`), invocación (js/04) y GM Tools (js/02).
 - **🔊🎯 Eco arcano y Precisión arcana** (pasivas del Mago, 2026-12-21, P485): stats `ecoarcano` y `precisionarc`; las resuelve el mapa (`vtt-hexgrid/js/183-pasivas-mago.js`).
+- **🕊 `PasivasSupport`** (2026-12-21, P486, al final de `estados-aplicar.js`, porque el mapa no carga `pasivas.js`): `ALIENTO` (el estado del
+  Escudo de aliento), `esBuen(spec)` y `conBendicion(spec, n)` (+n turnos a un estado bueno con turnos; uno permanente, «hasta…» o de fin de
+  combate, igual). Las pasivas (`bendicion`, `aliento`, `desborda`) están en `pasivas.js`; las usan `ficha-acciones.js`, `creep-acciones.js`,
+  `duelo.js` (`extraEfecto`) y el mapa (vtt-hexgrid/js/184).

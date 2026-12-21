@@ -180,6 +180,19 @@ const PASIVAS_BASE = [
   {poolId: 'manos-de-curandero', nombre: 'Manos de curandero', jobCosto: 1, etiquetas: ['support', 'curación'],
    detalle: 'Cada cura que das cura más: +5 si es a uno solo y +2 a cada uno si es en área o por turno.',
    reglas: ['A uno solo: Sanar, Purificar, una varita o un arma que cura, una poción.', 'En área: la Oleada sanadora, un pergamino de grupo. Por turno: cada turno de Regeneración, Bálsamo, Círculo o Aura sanadora.', 'También sobre vos.', 'No vale para la Transfusión (no es una cura: pasa vida).', '⚙ Automatizado: el duelo, el mapa y los consumibles la suman solos.'].join('\n'), mods: [{stat: 'curamas', val: 5}, {stat: 'curamasarea', val: 2}]},
+  // 🕊 Pasivas nuevas del Support (dueño, 2026-12-21, P486).
+  {poolId: 'bendicion-duradera', nombre: 'Bendición duradera', jobCosto: 1, etiquetas: ['support', 'curación'],
+   detalle: 'Los estados buenos que das duran 1 turno más.',
+   reglas: ['Cuenta lo que ponen tus habilidades, tus armas y tus varitas, sobre un aliado o sobre vos: Empower, Regeneración, Escudo…', 'Solo los que duran turnos: uno permanente o «hasta que…» queda igual.', '⚙ Automatizado: el estado entra con su turno de más.'].join('\n'),
+   mods: [{stat: 'bendicion', val: 1}]},
+  {poolId: 'escudo-de-aliento', nombre: 'Escudo de aliento', jobCosto: 1, etiquetas: ['support', 'curación', 'defensa'],
+   detalle: 'A quien curás le das también +1 Defensa y +1 Res.Esp por 1 turno.',
+   reglas: ['Vale para toda cura que das: a uno solo, en área o por turno (al ponerle la Regeneración), también sobre vos.', 'Si la cura no entró (está caído, una Herida sombría…), no hay escudo.', '⚙ Automatizado: le queda el estado «Escudo de aliento».'].join('\n'),
+   mods: [{stat: 'aliento', val: 1}]},
+  {poolId: 'cura-desbordante', nombre: 'Cura desbordante', jobCosto: 1, etiquetas: ['support', 'curación'],
+   detalle: 'Tus curas pueden pasar el máximo: lo que sobra queda como Vida extra hasta el fin del combate.',
+   reglas: ['Con el tope de siempre de la Vida extra: la mitad de su vida máxima como mucho.', 'De a un aliado por vez: mientras alguien tenga Vida extra de tu Cura desbordante, a los demás tus curas les llegan solo hasta el máximo.', 'Vale para las curas a uno solo y en área (no las por turno).', '⚙ Automatizado en el mapa.'].join('\n'),
+   mods: [{stat: 'desborda', val: 1}]},
   {poolId: 'manas-de-sobreviviente', nombre: 'Mañas de sobreviviente', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'warrior', 'defensa'],
    detalle: 'Con la vida a la mitad o menos: +1 Res. crítico contra todos los Tipos. ⚙ Automatizado: el duelo lo suma al calcular el crítico, mirando tu vida en ese momento.', mods: [{stat: 'rescritmitad', val: 1}]},
   {poolId: 'contra-las-cuerdas', nombre: 'Contra las cuerdas', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'warrior', 'defensa'],
@@ -307,7 +320,7 @@ const FiltroPasivas = (() => {
     ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'concentra', 'precisionarc', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
-    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia', 'hechizoveloz', 'sangremana', 'ecoarcano'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
+    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia', 'hechizoveloz', 'sangremana', 'ecoarcano'], 'curación': ['curamas', 'curamasarea', 'bendicion', 'aliento', 'desborda'], turnos: ['ini', 'inifijo', 'ritmo'],
     'percepción': ['vision', 'percepcion'], sigilo: ['sigilo', 'pasossilenciosos'], carga: ['crgmax', 'capcinturon'], 'en grupo': ['enjambre', 'ritmo'],
   };
   const MAGICOS = ['pdgmg', 'dmgesp', 'sp', 'spregen'];

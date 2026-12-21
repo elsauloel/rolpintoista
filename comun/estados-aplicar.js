@@ -209,3 +209,26 @@ const EstadosAplicar = (() => {
 
   return {SIN_ARMADURA_TXT, creepTieneArmadura, DEBUFFS, BUFFS, presetPorNombre, conDatosDelPreset, limpiarSpec, esPreset, componer, bloqueadoCreep, aplicarACreep, encolarPj, encolarCuraRobada, curaRobadaEnviar, lanzadorPerdido, texto};
 })();
+
+/* 🕊 Pasivas del Support (2026-12-21, P486): lo puro. `conBendicion(spec, n)`: un estado bueno que dura turnos, con n turnos más (si no, el mismo).
+   `ALIENTO`: el estado del Escudo de aliento. Lo usan el mapa (js/13, js/184), la ficha (FichaAcciones) y los creeps (CreepAcciones). */
+const PasivasSupport = (() => {
+  const ALIENTO = {nombre: 'Escudo de aliento', turnos: 1, polaridad: 'buff', mods: [{stat: 'def', val: 1}, {stat: 'resmg', val: 1}],
+    detalle: 'Escudo de aliento: +1 Defensa y +1 Res.Esp por la cura que recibió.'};
+  const esBuen = spec => {
+    if(!spec || !spec.nombre) return false;
+    const p = typeof EstadosAplicar !== 'undefined' && EstadosAplicar.presetPorNombre ? EstadosAplicar.presetPorNombre(spec.nombre) : null;
+    return (spec.polaridad || (p && p.polaridad)) === 'buff';
+  };
+  function conBendicion(spec, n){
+    n = Math.max(0, Math.round(Number(n) || 0));
+    if(!n || !esBuen(spec) || spec.permanente || spec.hasta || spec.finCombate) return spec;
+    const p = typeof EstadosAplicar !== 'undefined' && EstadosAplicar.presetPorNombre ? EstadosAplicar.presetPorNombre(spec.nombre) : null;
+    const t = spec.turnos !== undefined && spec.turnos !== null ? Number(spec.turnos) : p && !spec.stacks ? Number(p.turnos) : 0;
+    if(!(t > 0)) return spec;
+    return {...spec, turnos: t + n, bendecido: n};
+  }
+  return {ALIENTO, conBendicion, esBuen};
+})();
+if(typeof window !== 'undefined') window.PasivasSupport = PasivasSupport;
+

@@ -5171,6 +5171,8 @@ Afinidad elemental (elegís un elemento: +1 de daño de ese elemento y su Carga 
 pagás con vida: 2 de vida = 1 SP), Hechizo veloz (el primer hechizo de cada turno cuesta 1 No2 menos), Mente blindada (+2 Res.Mt; «puede servir
 para cualquiera»: etiquetas Cualquiera y Mago) y Precisión arcana (tus áreas no le pegan a UN aliado que elegís). Descartadas: Mente amplia y
 Escudo de maná.
+**Confirmadas (dueño, 2026-12-21):** Concentración desde la ronda 2; varitas y SP X afuera de Hechizo veloz y Sangre por maná; la Precisión solo
+importa en las áreas que pegan a aliados. Falta: el costo de Mente blindada (preguntó por qué 2 de Job).
 Interpretaciones de Claude (a confirmar con el dueño):
 - **Mente blindada cuesta 2 de Job** (Mente serena ya da +1 Res.Mt por 1).
 - **Concentración**: como la Apuntada de las ballestas — «no te moviste en esta ronda», desde la ronda 2 del combate; que te empujen no cuenta.
@@ -5191,3 +5193,25 @@ Interpretaciones de Claude (a confirmar con el dueño):
 - **Probado con clics** (2026-12-21, «Prueba · General», GM y J1): un creep con las dos lanza un área con fuego amigo sobre J1 y tres creeps;
   la Precisión pregunta y saca al elegido, el Eco da +2 SP una sola vez al terminar. Ojo: la Precisión solo importa en las áreas que pegan a aliados
   (fuego amigo o línea); las demás ya no les pegan.
+
+## P486 — 🕊 Pasivas nuevas del Support (2026-12-21) — en curso
+
+Elegidas por el dueño: Ángel de la guarda, Presencia tranquila (a 2), Cura desbordante (en vez de «Cura que rebota»), Bendición duradera,
+Escudo de aliento (+1 Defensa y +1 Res.Esp) y Vínculo (+1 Res.Mt, +1 Res.Esp, +1 Defensa). Para las de cercanía (Presencia, Vínculo): al
+entrar, aviso y el emoji entre los estados; al salir, un mensaje flotante.
+
+**Tanda 1, hecha** (comun/pasivas.js; lo que usa el mapa, `PasivasSupport` en comun/estados-aplicar.js, porque el mapa no carga pasivas.js;
+el mapa: vtt-hexgrid/js/184):
+- **Bendición duradera** (`bendicion`): los estados buenos que pone quien la tiene, si duran turnos, duran 1 más (`PasivasSupport.conBendicion`).
+  Uno permanente o «hasta…» queda igual. Sobre otro, en el mapa (`dueloAplicarEfectoBase`); sobre sí mismo, ficha y creep. El Empower va por su
+  camino propio: no la lleva.
+- **Escudo de aliento** (`aliento`): toda cura que entra deja «Escudo de aliento» (+1 Defensa, +1 Res.Esp) por 1 turno (el «hasta tu próximo
+  turno», aproximado). Si la cura no entró (caído, Herida sombría…), no hay escudo. También al ponerle una cura por turno.
+- **Cura desbordante** (`desborda`): lo que pasa del máximo queda como Vida extra hasta el fin del combate, con el tope de siempre (la mitad de
+  la vida máxima, `vidaExtraEntra`). **De a un aliado por vez** (dueño, 2026-12-21: «solamente un aliado en simultáneo»): la Vida extra lleva de
+  origen «Cura desbordante · <quien cura>»; si otro todavía la tiene (`desbordaOcupada`, js/184), la cura llega solo hasta el máximo y el duelo lo
+  dice. Interpretación: cuando la Vida extra de ese aliado se gasta, se libera para otro. Las por turno no desbordan.
+- Fuera de esto: las zonas de curación y la cura que un creep se da a sí mismo por fuera del duelo no las miran.
+- Lo frena (el que manda en el duelo): lo congela la pantalla de quien cura (`extraEfecto` en `efAplicarPedir`, comun/duelo.js).
+
+**Falta**: Ángel de la guarda; Presencia tranquila y Vínculo (con el aviso al entrar y salir).

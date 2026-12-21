@@ -443,11 +443,14 @@ const CreepAcciones = (() => {
     const hab = habEjecucion(sc, h);
     if(!Combatiente.sobreSiSinTiradas(hab)) return null;
     const hechos = hab.efectos.map(ef => {
-      if(!ef.spec){ sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, num(sc.hp) + num(ef.cura)); return `+${fmt(num(ef.cura))} HP`; }
-      const r = EstadosAplicar.aplicarACreep(sc, ef.spec, {propio: true});
+      if(!ef.spec){ sc.hp = Math.min(num(sc.hpMax) > 0 ? num(sc.hpMax) : Infinity, num(sc.hp) + num(ef.cura));
+        if(num(ef.cura) > 0 && num(C().modTotal(sc, 'aliento')) > 0 && typeof PasivasSupport !== 'undefined') EstadosAplicar.aplicarACreep(sc, {...PasivasSupport.ALIENTO}, {propio: true});   // 🕊 Escudo de aliento (P486)
+        return `+${fmt(num(ef.cura))} HP`; }
+      const spec = typeof PasivasSupport !== 'undefined' ? PasivasSupport.conBendicion(ef.spec, C().modTotal(sc, 'bendicion')) : ef.spec;   // 🕊 Bendición duradera (P486)
+      const r = EstadosAplicar.aplicarACreep(sc, spec, {propio: true});
       if(!r.ok) return `${ef.nombre}: no le hizo efecto (${r.motivo})`;
       if(C().modsAfectanHp(r.estado.mods)) C().actualizarHpMaxPorCon(sc);
-      return r.que === 'renovado' ? `${r.estado.nombre} renovado` : EstadosAplicar.texto(ef.spec);
+      return r.que === 'renovado' ? `${r.estado.nombre} renovado` : EstadosAplicar.texto(spec);
     });
     return {hechos, nota: [hab.efectoLibre || '', hab.efectosNota || ''].filter(Boolean).join(' ')};
   }

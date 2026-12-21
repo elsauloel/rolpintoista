@@ -884,6 +884,7 @@ function arrancarEnVivo(){
   // mapa —se perdían Armaduras rotas—. El marco se sigue cargando cuando hace falta: bnAlMarco, dueloRelayMapa, abrirAcciones.)
   Duelo.escuchar({curaExtra: (d, spec) => curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, dueloEsArea(d) || !spec.cura),   // 💚 Manos de curandero: el botón ya lo dice
     stacksExtra: (d, spec) => /veneno/i.test(String(spec.nombre || '')) ? venenistaDe(d.atacante) : 0,   // el envenenador (js/13)
+    extraEfecto: d => typeof supportExtraCongelar === 'function' ? supportExtraCongelar(d) : {},   // 🕊 Bendición duradera, Escudo de aliento, Cura desbordante (js/184)
     creepControl: ref => typeof controlUidDeCreep === 'function' ? controlUidDeCreep(ref) : '', relay: dueloRelayMapa, hooksLocal: lado => bnHooksDuelo(lado) || bnHooksDueloInv(lado) || acHooksDuelo(lado) || sueltoHooksDuelo(lado) || zonaGmHooksDuelo(lado), controlDe: lado => {   // 🎮 personaje controlado por el GM: su lado lo maneja el GM
     if(lado && lado.tipo === 'creep') return lado.control ? String(lado.control) : '';   // 🧠 el creep con Control Mental: lo maneja quien lo controla (js/164)
     if(!lado || lado.tipo !== 'pj') return '';

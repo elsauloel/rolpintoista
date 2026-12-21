@@ -3390,15 +3390,16 @@ async function dueloHambre(d){
   }
   return r;
 }
-async function dueloCurar(t, n){
+async function dueloCurar(t, n, o){
   n = Math.max(0, Math.round(num(n)));
+  const desb = !!(o && o.desborda);   // 🕊 Cura desbordante (P486): lo que pasa del máximo, Vida extra (como el Relicario de sangre)
   if(t.tipo === 'pj' && String(t.fichaId).includes(SEP_INVOCACION)) return dueloCurarInv(t, n);
   if(t.tipo === 'creep'){
     const res = await modificarCreep(t.fichaId, sc => { const previo = num(sc.hp); const robo = Combatiente.curaRobada(previo, n, sc.estados); if(robo) return {previo, nuevo: previo, robo}; const tope = num(sc.hpMax) > 0 ? num(sc.hpMax) : previo + n; const sin = n > 0 && previo > 0 && Combatiente.sinCura(sc.estados); const entra = Combatiente.curaQueEntra(previo, n, sc.estados); sc.hp = Math.max(0, Math.min(tope, previo + entra));
       // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo, Vida extra hasta el fin del combate (+50 % como mucho)
-      const veR = entra > 0 && num(sc.hpMax) > 0 && CreepCalculo.talisman(sc, 'relicario') > 0 && previo + entra - tope > 0 ? Combatiente.vidaExtraEntra(sc.estados, previo + entra - tope, tope) : null;   // ❤ con el tope común (P354)
+      const veR = entra > 0 && num(sc.hpMax) > 0 && (CreepCalculo.talisman(sc, 'relicario') > 0 || desb) && previo + entra - tope > 0 ? Combatiente.vidaExtraEntra(sc.estados, previo + entra - tope, tope) : null;   // ❤ con el tope común (P354)
       const exc = veR ? veR.suma : 0;
-      if(exc > 0) sc.estados = Combatiente.sumarVidaExtra(sc.estados, exc, {finCombate: true, fuente: ((sc.equipo || []).find(i => i && num(i.relicario) > 0) || {}).nombre || 'Relicario de sangre'});   // ❤ una sola Vida extra (2026-11-03), con su origen (2026-11-26)
+      if(exc > 0) sc.estados = Combatiente.sumarVidaExtra(sc.estados, exc, {finCombate: true, fuente: ((sc.equipo || []).find(i => i && num(i.relicario) > 0) || {}).nombre || (desb ? (o.fuente || 'Cura desbordante') : 'Relicario de sangre')});   // ❤ una sola Vida extra (2026-11-03), con su origen (2026-11-26)
       return {previo, nuevo: sc.hp, sin, seca: entra < 0, exc, veTope: Combatiente.vidaExtraTopeTxt(veR, {su: true})}; });
     if(res.robo) return curaRobadaMapa(res, nombreDe(t));
     return {previo: res.previo, nuevo: res.nuevo, ...(res.exc ? {excedente: res.exc} : {}), ...(res.veTope ? {veTope: res.veTope} : {}), ...(n > 0 && res.previo <= 0 ? {caido: true} : {}), ...(res.sin ? {sinCura: true} : {}), ...(res.seca ? {seca: true} : {})};
@@ -3421,12 +3422,12 @@ async function dueloCurar(t, n){
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.hp': datos.hp});
     // 🩸 el Relicario de sangre (2026-10-27): lo que pasa del máximo queda como Vida extra hasta el fin del combate (+50 % como mucho).
-    const veR = !seca && num(rs.relicario) > 0 && num(rs.hpMax) > 0 && previo + n - tope > 0 ? Combatiente.vidaExtraEntra(rs.estados, previo + n - tope, tope) : null;   // ❤ con el tope común (P354)
+    const veR = !seca && (num(rs.relicario) > 0 || desb) && num(rs.hpMax) > 0 && previo + n - tope > 0 ? Combatiente.vidaExtraEntra(rs.estados, previo + n - tope, tope) : null;   // ❤ con el tope común (P354)
     const exc = veR ? veR.suma : 0, veTope = Combatiente.vidaExtraTopeTxt(veR, {su: true});
-    return {previo, nuevo: datos.hp, ...(seca ? {seca: true} : {}), ...(exc ? {excedente: exc} : {}), ...(veTope ? {veTope} : {})};
+    return {previo, nuevo: datos.hp, ...(seca ? {seca: true} : {}), ...(exc ? {excedente: exc, ...(desb && !(num(rs.relicario) > 0) ? {desborda: (o.fuente || 'Cura desbordante')} : {})} : {}), ...(veTope ? {veTope} : {})};
   }).then(async r => {
     if(r && r.robo) return curaRobadaMapa(r, nombreDe(t));
-    if(r && r.excedente) try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: r.excedente, finCombate: true, fuente: 'Relicario de sangre'}, origen: 'Relicario de sangre'}); }catch(err){ console.error('Relicario de sangre:', err); }
+    if(r && r.excedente) try{ await EstadosAplicar.encolarPj({fichaId: t.fichaId, duenoUid: t.duenoUid, spec: {nombre: 'Vida extra', escudoMagico: r.excedente, finCombate: true, fuente: r.desborda ? String(r.desborda) : 'Relicario de sangre'}, origen: r.desborda ? String(r.desborda) : 'Relicario de sangre'}); }catch(err){ console.error('Relicario de sangre:', err); }
     return r;
   });
 }
@@ -3675,6 +3676,7 @@ async function dueloAplicarEfectoBase(d, ef){
   if(!spec) return {manual: true, nota: 'a mano'};
   const t = tokens.get(d.defensor.tokenId);
   if(!t) return {manual: true, nota: 'el token ya no está: aplicalo a mano'};
+  const sup = typeof supportExtraDe === 'function' ? supportExtraDe(d, ef) : {};   // 🕊 Bendición duradera, Escudo de aliento, Cura desbordante (P486, js/184)
   if(typeof talismanUnaVez === 'function' && !talismanUnaVez(d, ef)) return {nota: 'el talismán ya lo hizo este turno'};   // 🔮 la Cabeza reducida, el Muñeco vudú (js/53)
   const reb = dueloEspejoColores(d, ef, spec, t);   // 🪞 el Anillo del espejito de colores: el estado malo vuelve a quien lo puso
   if(reb) return reb;
@@ -3873,9 +3875,12 @@ async function dueloAplicarEfectoBase(d, ef){
       // 💚 Manos de curandero (2026-11-06): quien cura (el que usó la habilidad o el arma) suma lo de su pasiva a cada cura.
       // 🧪 (2026-11-07) Con lo que calculó la pantalla de quien cura (`ef.curaExtra`, comun/duelo.js): la de quien recibe no lee un creep.
       const mas = ef && ef.curaExtra !== undefined ? Math.max(0, num(ef.curaExtra)) : curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, dueloEsArea(d)), cura = Math.round(num(spec.cura)) + mas;
-      const r = await dueloCurar(t, cura);
+      const ocupa = sup.desborda > 0 && typeof desbordaOcupada === 'function' ? desbordaOcupada(d, t) : null;   // 🕊 de a un aliado (P486)
+      const r = await dueloCurar(t, cura, {desborda: sup.desborda > 0 && !ocupa, fuente: typeof desbordaFuente === 'function' ? desbordaFuente(d) : ''});
+      const ocupaTxt = ocupa && (num(r.previo) + cura > num(r.nuevo)) ? ` · sin Vida extra: la de la Cura desbordante la tiene ${nombreDe(ocupa)}` : '';
       dueloCuraMomento(d, t, cura, r, mas);
-      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.seca ? `${Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))} (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${cura} HP${mas ? ` (${fmt(spec.cura)} + ${fmt(mas)} de Manos de curandero)` : ''} (${fmt(r.previo)} → ${fmt(r.nuevo)})`};
+      if(sup.aliento > 0 && r && !r.caido && !r.robada && !r.seca && !r.sinCura && (num(r.nuevo) > num(r.previo) || num(r.excedente) > 0)) await alientoPoner(t, d);
+      return {nota: r.caido ? Combatiente.CAIDO_TXT : r.robada ? r.robada : r.seca ? `${Combatiente.sequiaTxt(num(r.nuevo) - num(r.previo))} (${fmt(r.previo)} → ${fmt(r.nuevo)})` : r.sinCura ? Combatiente.SIN_CURA_TXT : `+${cura} HP${mas ? ` (${fmt(spec.cura)} + ${fmt(mas)} de Manos de curandero)` : ''} (${fmt(r.previo)} → ${fmt(r.nuevo)})${ocupaTxt}`};
     }
     catch(err){ console.error('No se pudo aplicar la cura del duelo:', err); return {manual: true, nota: 'no se pudo curar solo: aplicalo a mano'}; }
   }
@@ -3883,7 +3888,9 @@ async function dueloAplicarEfectoBase(d, ef){
   if(num(spec.hpTurno) > 0 || num(spec.hp) > 0){
     const masT = ef && ef.curaExtra !== undefined ? Math.max(0, num(ef.curaExtra)) : curaMasDe(d.atacante && d.atacante.tokenId ? tokens.get(d.atacante.tokenId) : null, true);
     if(masT > 0){ if(spec.hpTurno !== undefined) spec.hpTurno = num(spec.hpTurno) + masT; else spec.hp = num(spec.hp) + masT; }
+    if(sup.aliento > 0) await alientoPoner(t, d);   // 🕊 Escudo de aliento: también al ponerle una cura por turno (P486)
   }
+  if(sup.bendicion > 0 && typeof PasivasSupport !== 'undefined') Object.assign(spec, PasivasSupport.conBendicion(spec, sup.bendicion));   // 🕊 Bendición duradera (P486)
   // Guantes del envenenador (2026-10-05): los venenos que pone quien atacó llevan esos stacks de más (un turno más y 1 de daño más por turno).
   // 🧪 (2026-11-07, el Envenenador contra un personaje en manos de su jugador): si el pedido trae los stacks de más que calculó la pantalla de
   // quien atacó (`ef.stacksExtra`, comun/duelo.js), van esos — la pantalla del jugador que defiende puede aplicar el efecto y no lee el equipo

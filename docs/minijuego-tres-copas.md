@@ -180,7 +180,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   sentado (no se borra entre manos). Cada avivada que sale bien suma un punto (hasta +3), y **cada punto es +1 a la tirada de tus avivadas**
   (en negativo, −1). Rangos (dueño): +3 El más capito, +2 Zarpado, +1 Pillo, 0 nada, −1 Medio pete, −2 Salame, −3 Pobre diablo.
   - **Si te pescan con ventaja** (en positivo): **te pasaste de pillo**. Se da vuelta a negativo (+2 → −2), toda la mesa se entera y
-    dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). **Si te pescan en 0 o en negativo,
+    dejás de tu fondo en el pozo la mitad de lo que va de la mano: **la entrada más todas las subidas hasta ese momento** (dueño, 2026-12-21: «el valor de la entrada más todas las actualizaciones que se hayan subido»; `TresCopas.apuestaMano`; antes, la mitad de la apuesta de la ronda). **Si te pescan en 0 o en negativo,
     baja uno** (0 → −1, −1 → −2), hasta −3, sin multa (dueño, 2026-12-20; antes no cambiaba nada).
   - En negativo se recupera de a uno por ronda de apuestas hasta 0; si hacés una avivada y ganás, se da vuelta a positivo con el mismo
     valor (−3 → +3).

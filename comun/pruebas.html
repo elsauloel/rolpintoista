@@ -149,7 +149,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=gm1"></script>
+<script src="tres-copas.js?v=multa1221"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -16802,6 +16802,14 @@ grupo('Tres copas');
     D.copa = 1;
     cierto(!TresCopas.puedeMana(D, 0).error);
   });
+  prueba('mañas · la multa del pillómetro: la mitad de la entrada más todas las subidas de la mano (dueño, 2026-12-21)', () => {
+    const D = enMano([60, 60]);
+    D.apuesta = 5; D.subidas = 0;
+    igual(TresCopas.apuestaMano(D), D.ante + 5);
+    D.subidas = 5; D.apuesta = 0;   // una ronda terminó con 5 de subida
+    igual(TresCopas.apuestaMano(D), D.ante + 5);
+    const M = enMano([60, 60]); igual([M.subidas, M.apuesta], [0, 0]);   // mano nueva: arranca de cero
+  });
   prueba('mañas · el pillómetro: suma con cada maña que sale; si te pescan en positivo se da vuelta y pagás; en negativo se recupera', () => {
     const D = enMano([30, 30]);
     TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));
@@ -16813,7 +16821,7 @@ grupo('Tres copas');
     D.sillas[0].pillo = 3; D.sillas[0].mana = false; D.apuesta = 8;
     const f = D.sillas[0].f, pozo = D.pozo;
     TresCopas.volverATirar(D, 0, seq(0.1, 0.9, 0.5));   // lo pescan con +3
-    igual([D.sillas[0].pillo, D.sillas[0].f, D.pozo], [-3, f - 4, pozo + 4]);   // (el «te pasaste» viaja en el evento del duelo)
+    const mul = Math.floor((D.ante + (D.subidas || 0) + 8) / 2); igual([D.sillas[0].pillo, D.sillas[0].f, D.pozo, TresCopas.apuestaMano(D)], [-3, f - mul, pozo + mul, D.ante + (D.subidas || 0) + 8]);   // la mitad de la entrada + todas las subidas   // (el «te pasaste» viaja en el evento del duelo)
     cierto(D.log.some(t => /se pasó de pillo/.test(t)));
     D.sillas[0].mana = false;
     TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));   // en negativo y gana: se da vuelta

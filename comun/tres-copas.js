@@ -448,7 +448,7 @@ const TresCopas = (() => {
     if(D.mano > 0 && D.sillas.length) D.dealer = (D.dealer + 1) % D.sillas.length;
     if(antes !== D.sillas.length) D.dealer = 0;
     if(o.abre){ const k = D.sillas.findIndex(s => s.id === o.abre); if(k >= 0) D.dealer = k; }
-    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = []; D.maniobra = null;
+    D.mano += 1; D.fase = 'apuesta'; D.pozo = 0; D.apuesta = 0; D.subidas = 0; D.ganan = []; D.mostrar = false; D.liquidada = false; D.pagos = []; D.sabe = []; D.maniobra = null;
     D.sillas.forEach(s => {
       Object.assign(s, {d: [null, null, null], x: [0, 0, 0], puesto: 0, total: 0, fIni: s.f, mana: false, orgullo: false, robo: 0, pescado: false});
       if(s.trajo == null) s.trajo = s.f;   // con cuánto empezó la noche (para irse solo)
@@ -529,6 +529,7 @@ const TresCopas = (() => {
     return -1;
   }
   function ronda(D, rnd){
+    D.subidas = (D.subidas || 0) + (D.apuesta || 0);   // 🦊 lo que se subió en la ronda que termina (para la multa del pillómetro)
     D.apuesta = 0; D.act = [];
     D.sillas.forEach(s => { if(s.juega && (s.pillo || 0) < 0) s.pillo += 1; });   // 🦊 lo negativo se va olvidando
     D.sillas.forEach(s => { s.puesto = 0; });
@@ -944,13 +945,15 @@ const TresCopas = (() => {
   }
   // 🦊 El pillómetro (dueño, 2026-12-19, «hacerse el pillo»): va de −3 a +3 y se guarda mientras estés sentado (no se borra entre manos).
   // Cada avivada que sale bien suma uno (hasta +3). Si te pescan con el pillómetro en positivo, «te pasaste de pillo»: se da vuelta a negativo
-  // (+2 → −2) y dejás de tu fondo en el pozo la mitad de la apuesta de la ronda (o de la entrada, si nadie subió). Si te pescan en 0 o en
+  // (+2 → −2) y dejás de tu fondo en el pozo la mitad de lo que va de la mano: la entrada más todas las subidas hasta ese momento (dueño,
+  // 2026-12-21; `apuestaMano`; antes, la mitad de la apuesta de la ronda). Si te pescan en 0 o en
   // negativo, baja uno (0 → −1, −1 → −2), hasta −3, sin multa (dueño, 2026-12-20). En negativo se recupera de a uno por ronda de apuestas hasta 0, y si hacés una avivada y ganás se da vuelta
   // otra vez a positivo con el mismo valor (−3 → +3). Cada punto es +1 (o −1) a la tirada de tus avivadas (`bono`).
   const PILLO_MAX = 3;
   const PILLO = {1: 'Pillo', 2: 'Zarpado', 3: 'El más capito', '-1': 'Medio pete', '-2': 'Salame', '-3': 'Pobre diablo'};   // (dueño, 2026-12-19)
   const tituloPillo = v => PILLO[Math.max(-PILLO_MAX, Math.min(PILLO_MAX, Number(v) || 0))] || '';
   const bono = s => s.pillo || 0;
+  const apuestaMano = D => (Number(D.ante) || 0) + (Number(D.subidas) || 0) + (Number(D.apuesta) || 0);   // la entrada + todas las subidas de la mano
   function pillar(D, i, ok){
     const s = D.sillas[i], antes = s.pillo || 0;
     if(ok && antes < 0){ s.pillo = -antes; return {pillo: s.pillo, vuelta: true}; }   // pillo en negativo que gana: se da vuelta a positivo
@@ -958,7 +961,7 @@ const TresCopas = (() => {
     s.pescado = true;
     if(antes <= 0){ s.pillo = Math.max(-PILLO_MAX, antes - 1); return {pillo: s.pillo, baja: s.pillo !== antes}; }
     s.pillo = -antes;
-    const multa = Math.min(Math.floor((D.apuesta > 0 ? D.apuesta : D.ante) / 2), s.f);
+    const multa = Math.min(Math.floor(apuestaMano(D) / 2), s.f);
     if(multa > 0){ s.f -= multa; s.total += multa; D.pozo += multa; }
     log(D, `🦊 ¡${s.n} se pasó de pillo!${multa > 0 ? ` Deja ${multa} de su fondo en el pozo.` : ''}`);
     tic(D, s.id, `🦊 ¡${s.n} se pasó de pillo!`);
@@ -1200,6 +1203,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

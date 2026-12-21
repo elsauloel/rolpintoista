@@ -1256,7 +1256,7 @@ function pilloHtml(s){
 const PILLO_AYUDA = `<b>🦊 El pillómetro</b>
   <p>Va de <b>−3 a +3</b>. Cada punto te suma (o te resta) 1 en la tirada de tus avivadas.</p>
   <p>✅ <b>Avivada que sale bien:</b> sube 1, hasta +3.</p>
-  <p>🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de la apuesta de la ronda.</p>
+  <p>🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de lo que va de la mano: la entrada más todas las subidas hasta ese momento (con entrada 10 y dos subidas de 5, dejás 10).</p>
   <p>😬 <b>Si te pescan en 0 o en negativo:</b> baja 1, hasta −3, sin multa.</p>
   <p>⏳ <b>En negativo se van olvidando:</b> sube 1 por cada ronda de apuestas, hasta 0.</p>
   <p>🔄 <b>En negativo, si hacés una avivada y te sale bien,</b> se da vuelta a positivo con el mismo número (−3 → +3).</p>

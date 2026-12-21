@@ -86,14 +86,14 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Un enano barbudo: «Mi oro no se toca.»
   - 💬 Frase: Un enano barbudo: «En la mina se gana de a poco.»
   - 💬 Frase cuando viene bien: Un enano barbudo: «Esto brilla más que una veta de oro.»
-- **Un pibe flaquito**
-  - 👀 Un pibe flaquito mira a Mengano para copiar lo que hace. _(lento)_
-  - 🤔 Un pibe flaquito pregunta bajito cuánto vale cada dado. _(lento)_
-  - 🪑 Un pibe flaquito se sienta en el borde de la silla. _(tiembla)_
-  - 😳 Lo mira Mengano y Un pibe flaquito se pone colorado. _(tiembla)_
-  - 💬 Frase: Un pibe flaquito: «¿Así se juega?»
-  - 💬 Frase cuando viene bien: Un pibe flaquito: «¿Gané? ¿En serio gané?»
-  - 💬 Frase cuando viene mal: Un pibe flaquito: «Mi vieja me va a matar.»
+- **Un elfo jovencito y flaquito**
+  - 👀 Un elfo jovencito y flaquito mira a Mengano para copiar lo que hace. _(lento)_
+  - 🤔 Un elfo jovencito y flaquito pregunta bajito cuánto vale cada dado. _(lento)_
+  - 🪑 Un elfo jovencito y flaquito se sienta en el borde de la silla. _(tiembla)_
+  - 😳 Lo mira Mengano y Un elfo jovencito y flaquito se pone colorado. _(tiembla)_
+  - 💬 Frase: Un elfo jovencito y flaquito: «¿Así se juega?»
+  - 💬 Frase cuando viene bien: Un elfo jovencito y flaquito: «¿Gané? ¿En serio gané?»
+  - 💬 Frase cuando viene mal: Un elfo jovencito y flaquito: «Mi vieja me va a matar.»
 - **Un robot oxidado**
   - 🛢 A Un robot oxidado le chirría el brazo y se pone aceite. _(tiembla)_
   - 💡 A Un robot oxidado le parpadea una lucecita en el pecho. _(lento)_
@@ -116,13 +116,13 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Damián Rieme: «¿Me explicás de nuevo cómo era?»
   - 💬 Frase cuando viene bien: Damián Rieme: «¿Adivinen quién viene?»
   - 💬 Frase cuando viene mal: Damián Rieme: «No vale, yo no estaba listo.»
-- **Un oficinista pelado**
-  - 🗂 Un oficinista pelado ordena sus monedas como expedientes. _(lento)_
-  - 🧑‍🦲 Un oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
-  - 📋 Un oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
-  - 💬 Frase: Un oficinista pelado: «Esto lo tiene que firmar mi jefe.»
-  - 💬 Frase cuando viene bien: Un oficinista pelado: «¡Con esto me jubilo antes!»
-  - 💬 Frase cuando viene mal: Un oficinista pelado: «Hoy no era mi día, y encima es lunes.»
+- **Un gnomo oficinista pelado**
+  - 🗂 Un gnomo oficinista pelado ordena sus monedas como expedientes. _(lento)_
+  - 🧑‍🦲 Un gnomo oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
+  - 📋 Un gnomo oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
+  - 💬 Frase: Un gnomo oficinista pelado: «Esto lo tiene que firmar mi jefe.»
+  - 💬 Frase cuando viene bien: Un gnomo oficinista pelado: «¡Con esto me jubilo antes!»
+  - 💬 Frase cuando viene mal: Un gnomo oficinista pelado: «Hoy no era mi día, y encima es lunes.»
 - **Un contador con su libreta**
   - 📒 Un contador con su libreta anota cada jugada de la mesa en su libreta. _(lento)_
   - 🧮 Un contador con su libreta saca cuentas con los dedos. _(lento)_
@@ -132,14 +132,14 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Un contador con su libreta: «Todo lo que entra, lo anoto.»
   - 💬 Frase cuando viene bien: Un contador con su libreta: «¡Me compro la casa en la costa!»
   - 💬 Frase cuando viene mal: Un contador con su libreta: «Esto no me cierra.»
-- **Una bibliotecaria con anteojos**
-  - 🤫 Una bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
-  - 📖 Una bibliotecaria con anteojos lee un libro entre turno y turno. _(lento)_
-  - 👓 Una bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
-  - 🔖 Una bibliotecaria con anteojos marca la página con una moneda. _(lento)_
-  - 💬 Frase: Una bibliotecaria con anteojos: «Un poco de silencio, por favor.»
-  - 💬 Frase cuando viene bien: Una bibliotecaria con anteojos: «Como dice el libro: paciencia.»
-  - 💬 Frase cuando viene mal: Una bibliotecaria con anteojos: «Esto no estaba en ningún libro.»
+- **Una elfa bibliotecaria con anteojos**
+  - 🤫 Una elfa bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
+  - 📖 Una elfa bibliotecaria con anteojos lee un libro entre turno y turno. _(lento)_
+  - 👓 Una elfa bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
+  - 🔖 Una elfa bibliotecaria con anteojos marca la página con una moneda. _(lento)_
+  - 💬 Frase: Una elfa bibliotecaria con anteojos: «Un poco de silencio, por favor.»
+  - 💬 Frase cuando viene bien: Una elfa bibliotecaria con anteojos: «Como dice el libro: paciencia.»
+  - 💬 Frase cuando viene mal: Una elfa bibliotecaria con anteojos: «Esto no estaba en ningún libro.»
 
 ### ✍ Decisiones
 
@@ -350,20 +350,20 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💬 Frase: Un personaje misterioso: «Ya sabía que iba a pasar esto.»
   - 💬 Frase cuando viene bien: Un personaje misterioso: «Todo sale según lo planeado.»
   - 💬 Frase cuando viene mal: Un personaje misterioso: «No todo lo que se pierde está perdido.»
-- **Una encapuchada**
-  - 😏 A Una encapuchada no se le ve la cara: solo una sonrisa. _(lento)_
-  - 🎲 Una encapuchada hace rodar un dado entre los dedos. _(lento)_
-  - 🧥 Una encapuchada se acomoda la capucha cuando la miran. _(lento)_
-  - 💬 Frase: Una encapuchada: «Mejor que no sepas mi nombre.»
-  - 💬 Frase cuando viene bien: Una encapuchada: «Las sombras están de mi lado.»
-  - 💬 Frase cuando viene mal: Una encapuchada: «…»
-- **Un tipo con un garfio**
-  - 🪝 Un tipo con un garfio rasca la mesa con el garfio. _(tiembla)_
-  - 🫒 Un tipo con un garfio pincha una aceituna con el garfio. _(lento)_
-  - 🪝 Un tipo con un garfio se rasca la espalda con el garfio. _(lento)_
-  - 💬 Frase: Un tipo con un garfio: «Siete mares recorrí para llegar a esta mesa.»
-  - 💬 Frase cuando viene bien: Un tipo con un garfio: «Este tesoro ya tiene dueño.»
-  - 💬 Frase cuando viene mal: Un tipo con un garfio: «Me hundieron el barco.»
+- **Una elfa oscura encapuchada**
+  - 😏 A Una elfa oscura encapuchada no se le ve la cara: solo una sonrisa. _(lento)_
+  - 🎲 Una elfa oscura encapuchada hace rodar un dado entre los dedos. _(lento)_
+  - 🧥 Una elfa oscura encapuchada se acomoda la capucha cuando la miran. _(lento)_
+  - 💬 Frase: Una elfa oscura encapuchada: «Mejor que no sepas mi nombre.»
+  - 💬 Frase cuando viene bien: Una elfa oscura encapuchada: «Las sombras están de mi lado.»
+  - 💬 Frase cuando viene mal: Una elfa oscura encapuchada: «…»
+- **Un goblin con un garfio**
+  - 🪝 Un goblin con un garfio rasca la mesa con el garfio. _(tiembla)_
+  - 🫒 Un goblin con un garfio pincha una aceituna con el garfio. _(lento)_
+  - 🪝 Un goblin con un garfio se rasca la espalda con el garfio. _(lento)_
+  - 💬 Frase: Un goblin con un garfio: «Siete mares recorrí para llegar a esta mesa.»
+  - 💬 Frase cuando viene bien: Un goblin con un garfio: «Este tesoro ya tiene dueño.»
+  - 💬 Frase cuando viene mal: Un goblin con un garfio: «Me hundieron el barco.»
 - **Un cura sospechoso**
   - ✝ Un cura sospechoso bendice sus dados. _(lento)_
   - 🎲 A Un cura sospechoso se le cae un dado de más de la manga de la sotana. _(tiembla)_
@@ -451,20 +451,20 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### Sus parroquianos (8)
 
-- **Una pelirroja tatuada**
-  - 💉 Una pelirroja tatuada le muestra a Mengano un tatuaje nuevo. _(lento)_
-  - 💍 Una pelirroja tatuada tamborilea con los anillos en la mesa. _(tiembla)_
-  - 💇 Una pelirroja tatuada se suelta el pelo. _(lento)_
-  - 💬 Frase: Una pelirroja tatuada: «Me tatúo esta noche si gano.»
-  - 💬 Frase cuando viene bien: Una pelirroja tatuada: «¡Esta va al brazo!»
-  - 💬 Frase cuando viene mal: Una pelirroja tatuada: «Mañana no me acuerdo de nada de esto.»
-- **Un soldado con una venda**
-  - 🩹 Un soldado con una venda se ajusta la venda. _(lento)_
-  - 🫡 Un soldado con una venda saluda al tabernero con la venia. _(lento)_
-  - 🥾 Un soldado con una venda golpea los talones. _(salta)_
-  - 💬 Frase: Un soldado con una venda: «Un soldado no se retira.»
-  - 💬 Frase cuando viene bien: Un soldado con una venda: «¡Victoria, mi sargento!»
-  - 💬 Frase cuando viene mal: Un soldado con una venda: «Ni en la trinchera la pasé tan mal.»
+- **Una media orca pelirroja y tatuada**
+  - 💉 Una media orca pelirroja y tatuada le muestra a Mengano un tatuaje nuevo. _(lento)_
+  - 💍 Una media orca pelirroja y tatuada tamborilea con los anillos en la mesa. _(tiembla)_
+  - 💇 Una media orca pelirroja y tatuada se suelta el pelo. _(lento)_
+  - 💬 Frase: Una media orca pelirroja y tatuada: «Me tatúo esta noche si gano.»
+  - 💬 Frase cuando viene bien: Una media orca pelirroja y tatuada: «¡Esta va al brazo!»
+  - 💬 Frase cuando viene mal: Una media orca pelirroja y tatuada: «Mañana no me acuerdo de nada de esto.»
+- **Un soldado medio orco con una venda**
+  - 🩹 Un soldado medio orco con una venda se ajusta la venda. _(lento)_
+  - 🫡 Un soldado medio orco con una venda saluda al tabernero con la venia. _(lento)_
+  - 🥾 Un soldado medio orco con una venda golpea los talones. _(salta)_
+  - 💬 Frase: Un soldado medio orco con una venda: «Un soldado no se retira.»
+  - 💬 Frase cuando viene bien: Un soldado medio orco con una venda: «¡Victoria, mi sargento!»
+  - 💬 Frase cuando viene mal: Un soldado medio orco con una venda: «Ni en la trinchera la pasé tan mal.»
 - **Un bicho verde con antenas**
   - 👽 Al Un bicho verde con antenas le brillan las antenas. _(tiembla)_
   - 🖐 Un bicho verde con antenas cuenta las monedas con sus seis dedos. _(lento)_
@@ -486,13 +486,13 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💬 Frase: Una monja que juega fuerte: «El Señor ama al que arriesga.»
   - 💬 Frase cuando viene bien: Una monja que juega fuerte: «¡Milagro, hermanos!»
   - 💬 Frase cuando viene mal: Una monja que juega fuerte: «Esto es una penitencia.»
-- **Un viajante con ojeras**
-  - 🥱 Un viajante con ojeras bosteza largo. _(lento)_
-  - ⏱ Un viajante con ojeras mira el reloj de bolsillo. _(lento)_
-  - 📚 Un viajante con ojeras le ofrece a Mengano un muestrario de enciclopedias. _(lento)_
-  - 💬 Frase: Un viajante con ojeras: «Mañana tengo que estar en Paraná a las seis.»
-  - 💬 Frase cuando viene bien: Un viajante con ojeras: «¡Hoy cerré la venta del año!»
-  - 💬 Frase cuando viene mal: Un viajante con ojeras: «Otra noche sin dormir, y para esto.»
+- **Un mediano viajante con ojeras**
+  - 🥱 Un mediano viajante con ojeras bosteza largo. _(lento)_
+  - ⏱ Un mediano viajante con ojeras mira el reloj de bolsillo. _(lento)_
+  - 📚 Un mediano viajante con ojeras le ofrece a Mengano un muestrario de enciclopedias. _(lento)_
+  - 💬 Frase: Un mediano viajante con ojeras: «Mañana tengo que estar en Paraná a las seis.»
+  - 💬 Frase cuando viene bien: Un mediano viajante con ojeras: «¡Hoy cerré la venta del año!»
+  - 💬 Frase cuando viene mal: Un mediano viajante con ojeras: «Otra noche sin dormir, y para esto.»
 - **Un tipo sin afeitar con la corbata floja**
   - 👔 Un tipo sin afeitar con la corbata floja se afloja más la corbata. _(lento)_
   - 🧔 Un tipo sin afeitar con la corbata floja se rasca la barba de tres días. _(lento)_
@@ -577,13 +577,13 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 💬 Frase: Una vieja con dos dientes: «En mis tiempos esto era más divertido.»
   - 💬 Frase cuando viene bien: Una vieja con dos dientes: «¡Todavía tengo con qué, nene!»
   - 💬 Frase cuando viene mal: Una vieja con dos dientes: «Me estoy quedando sin dientes y sin monedas.»
-- **Un gordo sudado**
-  - 💦 Un gordo sudado se seca la frente con la manga. _(tambalea)_
-  - 🍗 Un gordo sudado pide algo de comer entre turno y turno. _(lento)_
-  - 👔 A Un gordo sudado se le desprende un botón de la camisa. _(tiembla)_
-  - 💬 Frase: Un gordo sudado: «¿Alguien va a terminar esas papas?»
-  - 💬 Frase cuando viene bien: Un gordo sudado: «¡Esto se festeja con un asado!»
-  - 💬 Frase cuando viene mal: Un gordo sudado: «Me bajó la presión, tráiganme un sándwich.»
+- **Un medio orco gordo y sudado**
+  - 💦 Un medio orco gordo y sudado se seca la frente con la manga. _(tambalea)_
+  - 🍗 Un medio orco gordo y sudado pide algo de comer entre turno y turno. _(lento)_
+  - 👔 A Un medio orco gordo y sudado se le desprende un botón de la camisa. _(tiembla)_
+  - 💬 Frase: Un medio orco gordo y sudado: «¿Alguien va a terminar esas papas?»
+  - 💬 Frase cuando viene bien: Un medio orco gordo y sudado: «¡Esto se festeja con un asado!»
+  - 💬 Frase cuando viene mal: Un medio orco gordo y sudado: «Me bajó la presión, tráiganme un sándwich.»
 - **Un viejo lobo de mar**
   - 🧔 Un viejo lobo de mar se acomoda la pipa apagada. _(lento)_
   - 🌊 Un viejo lobo de mar mira el horizonte por la ventana. _(tambalea)_
@@ -618,14 +618,14 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 💬 Frase: El Pity: «¿Ya empezó? Yo pensé que no venía nadie… ni yo.»
   - 💬 Frase cuando viene bien: El Pity: «¡Está saliendo el sol!»
   - 💬 Frase cuando viene mal: El Pity: «Esto no es rock, esto es mala suerte.»
-- **Un señor de traje impecable**
-  - 👔 Un señor de traje impecable habla muy correcto y de golpe se le traba la lengua. _(tambalea)_
-  - 👔 Un señor de traje impecable se acomoda la corbata… contra la oreja. _(tambalea)_
-  - 🤝 Un señor de traje impecable le da la mano a Mengano por tercera vez. _(tambalea)_
-  - 🥃 Un señor de traje impecable se sirve con mucha elegancia y se vuelca la mitad. _(tambalea)_
-  - 💬 Frase: Un señor de traje impecable: «Disculpen, caballeros, soy un señor.»
-  - 💬 Frase cuando viene bien: Un señor de traje impecable: «Esto merece un brindis… otro más.»
-  - 💬 Frase cuando viene mal: Un señor de traje impecable: «Hip… perdón. No sé qué me pasa hoy.»
+- **Un elfo de traje impecable**
+  - 👔 Un elfo de traje impecable habla muy correcto y de golpe se le traba la lengua. _(tambalea)_
+  - 👔 Un elfo de traje impecable se acomoda la corbata… contra la oreja. _(tambalea)_
+  - 🤝 Un elfo de traje impecable le da la mano a Mengano por tercera vez. _(tambalea)_
+  - 🥃 Un elfo de traje impecable se sirve con mucha elegancia y se vuelca la mitad. _(tambalea)_
+  - 💬 Frase: Un elfo de traje impecable: «Disculpen, caballeros, soy un señor.»
+  - 💬 Frase cuando viene bien: Un elfo de traje impecable: «Esto merece un brindis… otro más.»
+  - 💬 Frase cuando viene mal: Un elfo de traje impecable: «Hip… perdón. No sé qué me pasa hoy.»
 - **Un poeta con la boina torcida**
   - 📜 Un poeta con la boina torcida le recita unos versos a su jarra. _(tambalea)_
   - 🥲 Un poeta con la boina torcida llora con un brindis. _(tambalea)_
@@ -847,7 +847,7 @@ _(vacío)_
 - **Una mujer voluptuosa**: sin gestos propios.
 - **Una señora con sombrero**: sin gestos propios.
 - **Una gitana con anillos**: sin gestos propios.
-- **Un mercader pelado**: sin gestos propios.
+- **Un mercader enano pelado**: sin gestos propios.
 - **Una capitana pirata retirada**: sin gestos propios.
 - **Mirtha Legrand**: sin gestos propios.
 

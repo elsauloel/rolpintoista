@@ -139,7 +139,8 @@ const TresCopas = (() => {
     // piropos inofensivos, creativos, graciosos y a veces absurdos a jóvenes y viejas por igual»)
     'El enano Gavino': [['A {n} se le pone la nariz todavía más roja.', '👃', 'tambalea'], ['{n} se sube a la silla para ver la mesa.', '🪑', 'salta'], ['{n} le tira un beso a {otro}.', '😘', 'tambalea']],
     // (dueño: el cantante de Viejas Locas)
-    'El Pity': [['{n} se pone los anteojos de sol adentro de la taberna.', '🕶', 'lento'], ['{n} se sienta al revés en la silla y canta con voz rasposa.', '🎤', 'tambalea']],
+    'El Pity': [['{n} se pone los anteojos de sol adentro de la taberna.', '🕶', 'lento'], ['{n} se sienta al revés en la silla y canta con voz rasposa.', '🎤', 'tambalea'],
+      ['{n} se va un rato afuera «a tomar aire» y vuelve con los ojos rojos.', '😵', 'tambalea'], ['{n} se toma su jarra y la de {otro}, sin darse cuenta.', '🍺', 'tambalea']],
     'Un gordo sudado': [['{n} se seca la frente con la manga.', '💦', 'tambalea'], ['{n} pide algo de comer entre turno y turno.', '🍗', 'lento'], ['A {n} se le desprende un botón de la camisa.', '👔', 'tiembla']],
     // Los del Timbero (dueño, 2026-12-21).
     'Una jubilada con vestido de flores': [['{n} prende un cigarro con la colilla del anterior.', '🚬', 'lento'], ['{n} le echa el humo en la cara a {otro}, sin querer.', '💨', 'lento'], ['{n} se acomoda el vestido de flores y sigue fumando.', '🌸', 'lento']],
@@ -224,8 +225,8 @@ const TresCopas = (() => {
     'Un gordo sudado': {siempre: ['{n}: «¿Alguien va a terminar esas papas?»'], bien: ['{n}: «¡Esto se festeja con un asado!»'], mal: ['{n}: «Me bajó la presión, tráiganme un sándwich.»']},
     'Un viejo lobo de mar': {siempre: ['{n}: «Los dados son como el mar: nunca se sabe.»']},
     'El enano Gavino': {siempre: ['{n}: «¡Si la belleza fuera delito, te daban perpetua!»', '{n}: «¡Mamita, sos más linda que una jarra llena!»', '{n}: «¡Abuela, con esos ojos me olvido dónde dejé la nariz!»', '{n}: «¡Si fueras un dado, serías el seis!»'],
-      mal: ['{n}: «¡Esta mesa está muy alta para mí!»']},
-    'El Pity': {bien: ['{n}: «¡Está saliendo el sol!»'], mal: ['{n}: «Esto no es rock, esto es mala suerte.»']},
+      bien: ['{n}: «¡Esta noche invito yo, preciosas!»'], mal: ['{n}: «¡Esta mesa está muy alta para mí!»']},
+    'El Pity': {siempre: ['{n}: «El rock es un escarabajo que carga cien veces su peso.»', '{n}: «Solo el universo me puede juzgar.»', '{n}: «¿Ya empezó? Yo pensé que no venía nadie… ni yo.»'], bien: ['{n}: «¡Está saliendo el sol!»'], mal: ['{n}: «Esto no es rock, esto es mala suerte.»']},
     // Los del Timbero (dueño, 2026-12-21).
     'Una jubilada con vestido de flores': {siempre: ['{n}: «Con la jubilación no llego ni al martes.»'], bien: ['{n}: «¡Esto va para el viaje a Termas!»'], mal: ['{n}: «Mi difunto marido jugaba peor, y mirá cómo terminó.»']},
     'Una monja que juega fuerte': {siempre: ['{n}: «El Señor ama al que arriesga.»'], bien: ['{n}: «¡Milagro, hermanos!»'], mal: ['{n}: «Esto es una penitencia.»']},

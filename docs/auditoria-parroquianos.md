@@ -604,10 +604,16 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 💬 Frase: El enano Gavino: «¡Mamita, sos más linda que una jarra llena!»
   - 💬 Frase: El enano Gavino: «¡Abuela, con esos ojos me olvido dónde dejé la nariz!»
   - 💬 Frase: El enano Gavino: «¡Si fueras un dado, serías el seis!»
+  - 💬 Frase cuando viene bien: El enano Gavino: «¡Esta noche invito yo, preciosas!»
   - 💬 Frase cuando viene mal: El enano Gavino: «¡Esta mesa está muy alta para mí!»
 - **El Pity**
   - 🕶 El Pity se pone los anteojos de sol adentro de la taberna. _(lento)_
   - 🎤 El Pity se sienta al revés en la silla y canta con voz rasposa. _(tambalea)_
+  - 😵 El Pity se va un rato afuera «a tomar aire» y vuelve con los ojos rojos. _(tambalea)_
+  - 🍺 El Pity se toma su jarra y la de Mengano, sin darse cuenta. _(tambalea)_
+  - 💬 Frase: El Pity: «El rock es un escarabajo que carga cien veces su peso.»
+  - 💬 Frase: El Pity: «Solo el universo me puede juzgar.»
+  - 💬 Frase: El Pity: «¿Ya empezó? Yo pensé que no venía nadie… ni yo.»
   - 💬 Frase cuando viene bien: El Pity: «¡Está saliendo el sol!»
   - 💬 Frase cuando viene mal: El Pity: «Esto no es rock, esto es mala suerte.»
 - **Un señor de traje impecable**

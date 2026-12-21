@@ -255,7 +255,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   delimitadas esas categorías y es un asunto pendiente de diseño que llevará tiempo y dedicación»). Ver `docs/etiquetas-pasivas.md`.
 - [ ] **🧙 Más pasivas para Mago, Support y Debuffer** (dueño, 2026-11-24: «pendiente para meterle tiempo y
   dedicación de diseño»): hoy tienen 5–6 pasivas propias cada uno contra 23 del Warrior; tampoco hay ninguna de control.
-  **En curso (2026-12-21, P485):** las 7 del Mago elegidas; hechas Mente blindada, Concentración, Hechizo veloz, Sangre por maná y Afinidad elemental. Faltan Support y Debuffer.
+  **En curso (2026-12-21, P485):** las 7 del Mago elegidas; hechas las 7 (Mente blindada, Concentración, Hechizo veloz, Sangre por maná, Afinidad elemental, Eco arcano y Precisión arcana). Faltan Support y Debuffer.
 - [ ] **🏷 Pasivas** — [`etiquetas-pasivas.md`](etiquetas-pasivas.md) (etiquetas hechas; abajo, lo que quedó de diseño).
   **Revisar las etiquetas de las 47 pasivas de fábrica, en 5 tandas de a 10** (pasó de la cola a esta lista, dueño 2026-11-26): mostrarle cada
   tanda de la tabla de la sección 3 de `etiquetas-pasivas.md` y aplicar lo que corrija. Tanda 1 ya mostrada (2026-11-26), sin respuesta; sugerencias de

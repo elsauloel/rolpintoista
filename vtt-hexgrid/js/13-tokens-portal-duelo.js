@@ -1701,6 +1701,10 @@ function dueloGrupoResuelto(d){
     const siguiente = idx + 1, total = (a.objetivos || []).length;
     const reparte = a.hab && a.hab.reparte, quedan = reparte ? (num(reparte.total) || 2) - total : 0;   // los misiles: ¿queda alguno por tirar?
     const cambios = siguiente >= total ? (quedan > 0 ? {estado: AREA_ELIGIENDO, indice: siguiente} : {estado: 'terminado'}) : {indice: siguiente};
+    // 🔊 Eco arcano (pasiva del Mago, P485, js/183): cuántos recibieron el golpe; al terminar, el SP.
+    const ecoPego = num(a.hab && a.hab.ecoPego) + ((d.resultado === 'pego' || d.resultado === 'mitad') ? 1 : 0);
+    if(ecoPego !== num(a.hab && a.hab.ecoPego)) cambios['hab.ecoPego'] = ecoPego;
+    if(cambios.estado === 'terminado' && typeof ecoArcano === 'function') ecoArcano({...a, hab: {...a.hab, ecoPego}}).catch(err => console.error('Eco arcano:', err));
     if(a.hab && a.hab.zonaId && d.pdg && typeof zonaDueloTiradaAnotar === 'function') zonaDueloTiradaAnotar(a.hab.zonaId, a.pdgCompartido || d.pdg, a.hab.mant);   // 💨 la de la zona, para las tandas de después
     if(!a.pdgCompartido && d.pdg && !reparte && !(a.hab && a.hab.tiraCadaUno)) cambios.pdgCompartido = d.pdg;
     // 💥 El daño, una sola tirada para todos (dueño, 2026-11-18, «sí» a pasar todas las áreas a una tirada como el Meteoro): lo que tiró quien la
@@ -2074,7 +2078,7 @@ function dueloElegirAreaMapa(msg){
     if(hab.destello) await destelloEn(h, radio, yo, hab, todos.filter(t => !t.oculto && !t.bajoTierra && !etereoDe(t) && !propio(t) && distanciaHex(h, t) <= radio && dueloEsRival(yo, t)));   // ☀ el destello (Destello revelador)
     if(hab.anula) await anularEn(new Set(celdasFlor(hab.anulaDirigida ? 0 : Math.max(1, radio)).map(o => { const c0 = hexACubo(h); return nbPack(cuboACol(c0.q + o.dq, c0.r + o.dr), cuboAFila(c0.q + o.dq, c0.r + o.dr)); })), yo, hab, todos.filter(t => !propio(t) && dueloEsRival(yo, t)));   // 🚫 la Anulación: lo mágico del área
     if(hab.despeja) despejarEn(enCono || new Set(celdasFlor(Math.max(1, radio)).map(o => { const c0 = hexACubo(h); return nbPack(cuboACol(c0.q + o.dq, c0.r + o.dr), cuboAFila(c0.q + o.dq, c0.r + o.dr)); })), hab.nombre);   // el vendaval
-    const objetivos = todos
+    let objetivos = todos
       .filter(t => !sueltoNoAtacable(t))   // 📦 un token suelto sin vida: no lo alcanza (2026-11-25)
       .filter(t => !tokenFueraDeCombate(t.id))   // 💀 un caído es un cuerpo esperando que lo revivan: ningún área lo alcanza (P225, dueño, 2026-10-27; ☠ P387 5: el criterio único, js/98)
       // Un área de aliados (2026-10-23, la Oleada sanadora): entran los suyos ocultos (el GM con sus creeps) y él mismo (en un área; la onda, no: los gritos
@@ -2086,6 +2090,8 @@ function dueloElegirAreaMapa(msg){
       .filter(t => !hab.conVista || lineaLibre(h, t, solidosSet()))   // la luz (Varita de la luz): todos los rivales que alcanza a ver, en sigilo o no (dueño, 2026-10-05)
       .sort((a, b) => h.linea ? distanciaHex(h, a) - distanciaHex(h, b) : 0)   // en la línea, del más cercano al más lejano (el láser largo pierde 1 por cada uno)
       .map(t => t.id);
+    // 🎯 Precisión arcana (pasiva del Mago, P485, js/183): un aliado que elige no recibe el área.
+    if(mio && typeof precisionArcana === 'function') objetivos = await precisionArcana(mio, yo, hab, objetivos);
     // 🚩 Los objetos con vida que quedaron adentro (js/139): el aviso a quien decide, sin frenar la cascada. Desde el 2026-11-28 (dueño, opción A;
     // P375) el cartel espera a que termine el duelo del área: se publica cuando el área ya existe (con su id) o, si no hay ningún combatiente, enseguida.
     let objetosAvisados = false;

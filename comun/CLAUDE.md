@@ -2828,3 +2828,4 @@ versión parecida en más de una, es candidato a juntar.
   (`pedir`, `con` → `elemento` y `masDanoElem: {el, n: 1}`; `pasivaParaCombatiente` lo copia). El +1 va por el mismo camino que los anillos
   elementales (`FichaResumen` → `masDanoElem` y `masDanoElemDe` con los nombres; `CreepCalculo.masDanoElem`); `cargaRebaja(pasivas, el)` lo descuenta
   `FichaAcciones` en la Carga Elemental. Lo piden: ficha (`agregarPasivaDeCatalogo`, `crearPersonajeNuevo`), invocación (js/04) y GM Tools (js/02).
+- **🔊🎯 Eco arcano y Precisión arcana** (pasivas del Mago, 2026-12-21, P485): stats `ecoarcano` y `precisionarc`; las resuelve el mapa (`vtt-hexgrid/js/183-pasivas-mago.js`).

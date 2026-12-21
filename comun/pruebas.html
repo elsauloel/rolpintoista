@@ -54,11 +54,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
 <script src="combatiente.js?v=mago1221b"></script>
-<script src="creep-calculo.js?v=mago1221"></script>
+<script src="creep-calculo.js?v=mago1221d"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=rev1221"></script>
 <script src="creep-duelo.js?v=porque1218"></script>
-<script src="ficha-calculo.js?v=mago1221b"></script>
+<script src="ficha-calculo.js?v=mago1221d"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=ciego1217"></script>
 <script src="estados-aplicar.js?v=20261213sp3"></script>
@@ -78,7 +78,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
 <script src="ficha-guardado.js?v=nv2bib1218"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=mago1221c"></script>
+<script src="ficha-resumen.js?v=mago1221d"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
 <script src="inv-botonera.js?v=20261206sum3"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=rev1221"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=mago1221c"></script>
+<script src="pasivas.js?v=mago1221d"></script>
 <script src="explota-morir.js?v=rev1221"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -8059,7 +8059,7 @@ prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos;
     nombres(['sigilo']), F.pasa(['tanque', 'defensa'], ['distancia']), F.pasa(['tanque', 'cuerpo a cuerpo'], ['distancia']),
     F.pasa(['stat', 'ofensiva'], ['mago', 'mágico', 'curación']), F.pasa([], ['warrior']), F.pasa(['cualquiera', 'carga'], ['shooter']),
     F.pasa(['cualquiera', 'carga'], ['shooter'], {cualquiera: false}), F.pasa(['mago', 'ataque'], ['cualquiera'])],
-    [PASIVAS_BASE.length, 29, 17, 28, 29, ['Paso ligero'], true, false, true, true, true, false, false]);
+    [PASIVAS_BASE.length, 29, 17, 30, 29, ['Paso ligero'], true, false, true, true, true, false, false]);
 });
 prueba('pasivas: rótulos de una fila, etiquetas sugeridas al subir y el rol de un creep (de la biblioteca de la que salió; el Híbrido = warrior y tanque)', () => {
   const F = FiltroPasivas, base = [{poolId: 'esencial-m1-1-piromante', etiquetas: ['esencial', 'mágico', 'nivel 1']}, {poolId: 'b2', etiquetas: ['bosque', 'apoyo']}];
@@ -14047,6 +14047,64 @@ grupo('🔥 Pasiva del Mago: Afinidad elemental (P485)');
     const [a, pa] = await correr('fuego', true), [b] = await correr('hielo', true), [c] = await correr('fuego', false);
     igual([a, b - a, c - a], [Math.max(0, c - 1), 1, 1]);
     cierto(pa.some(t => /Fuego · \d+ SP \(Afinidad\)/.test(t)));
+  });
+})();
+
+/* ---------- 🔊🎯 Eco arcano y Precisión arcana (2026-12-21, P485, vtt-hexgrid/js/183) ---------- */
+grupo('🔊🎯 Pasivas del Mago en las áreas: Eco arcano y Precisión arcana (P485)');
+(() => {
+  const cargar = async extra => {
+    const src = await (await fetch('../vtt-hexgrid/js/183-pasivas-mago.js', {cache: 'no-store'})).text();
+    const E = Object.assign({tokens: new Map(), fichasPub: new Map(), SEP_INVOCACION: '~', soyGM: false, creepPrivadoDe: () => null, CreepCalculo, num, fmt: x => String(x),
+      nombreDe: t => t.nombre, dueloEsRival: (yo, t) => t.bando !== 'pj', habEsCura: h => !!(h && h.cura), Confirmar: null, lineas: [], editarPersonajeMapa: null, acCambiarCreep: null,
+      toast: () => {}, momentoAbrir: null}, extra);
+    E.mesaLinea = t => E.lineas.push(t);
+    const nombres = Object.keys(E);
+    const f = new Function(...nombres, src + '\nreturn {precisionArcana, ecoArcano, pasivaMagoDe};');
+    return {E, m: f(...nombres.map(k => E[k]))};
+  };
+  prueba('las dos pasivas existen y se publican en el resumen', () => {
+    const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+    S.pasivas = ['eco-arcano', 'precision-arcana'].map(id => structuredClone(PASIVAS_BASE.find(p => p.poolId === id)));
+    const r = FichaResumen.resumen(S, {});
+    igual([r.ecoarcano, r.precisionarc], [1, 1]);
+  });
+  prueba('Precisión arcana: pregunta por los aliados adentro y saca al elegido; sin aliados o sin la pasiva, no pregunta', async () => {
+    const preguntas = [];
+    const {E, m} = await cargar({Confirmar: {elegir: async (t, o) => { preguntas.push(o.opciones.map(x => x.texto)); return o.opciones[1].valor; }}});
+    E.tokens.set('yo', {tipo: 'pj', fichaId: 'f1', nombre: 'Maga', bando: 'pj'});
+    E.tokens.set('a1', {nombre: 'Aliado 1', bando: 'pj'}); E.tokens.set('a2', {nombre: 'Aliado 2', bando: 'pj'}); E.tokens.set('r1', {nombre: 'Rata', bando: 'creep'});
+    E.fichasPub.set('f1', {resumen: {precisionarc: 1}});
+    const yo = {nombre: 'Maga'}, hab = {nombre: 'Orbe arcano'};
+    igual(await m.precisionArcana(E.tokens.get('yo'), yo, hab, ['a1', 'r1', 'a2']), ['a1', 'r1']);
+    igual(preguntas, [['Aliado 1', 'Aliado 2']]);
+    cierto(/Precisión arcana: Orbe arcano de Maga no le pega a Aliado 2/.test(E.lineas[0]));
+    igual(await m.precisionArcana(E.tokens.get('yo'), yo, hab, ['r1']), ['r1']);
+    igual(preguntas.length, 1);
+    E.fichasPub.set('f1', {resumen: {}});
+    igual(await m.precisionArcana(E.tokens.get('yo'), yo, hab, ['a1', 'r1']), ['a1', 'r1']);
+  });
+  prueba('Eco arcano: con 3 o más que recibieron el golpe, +2 SP (sin pasar del máximo); con 2, nada', async () => {
+    let S = {spGastado: 5};
+    const {E, m} = await cargar({editarPersonajeMapa: async (id, f) => { f(S); }});
+    E.tokens.set('yo', {tipo: 'pj', fichaId: 'f1', nombre: 'Maga'});
+    E.fichasPub.set('f1', {resumen: {ecoarcano: 1}});
+    await m.ecoArcano({casteador: {tokenId: 'yo'}, hab: {nombre: 'Orbe arcano', ecoPego: 2}});
+    igual(S.spGastado, 5);
+    await m.ecoArcano({casteador: {tokenId: 'yo'}, hab: {nombre: 'Orbe arcano', ecoPego: 3}});
+    igual(S.spGastado, 3);
+    cierto(/Eco arcano: Orbe arcano de Maga le pegó a 3 y recupera 2 SP/.test(E.lineas[0]));
+    S = {spGastado: 1};
+    await m.ecoArcano({casteador: {tokenId: 'yo'}, hab: {nombre: 'Orbe', ecoPego: 4}});
+    igual(S.spGastado, 0);
+    S = {spGastado: 5};
+    await m.ecoArcano({casteador: {tokenId: 'yo'}, hab: {nombre: 'Cura', ecoPego: 4, cura: true}});
+    igual(S.spGastado, 5);
+  });
+  prueba('el mapa las usa: js/13 (al lanzar el área y al avanzar la cascada) y js/118 (la Tormenta)', async () => {
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t118 = await (await fetch('../vtt-hexgrid/js/118-secuencia-area.js', {cache: 'no-store'})).text();
+    cierto(/objetivos = await precisionArcana\(mio, yo, hab, objetivos\)/.test(t13) && /cambios\['hab\.ecoPego'\] = ecoPego/.test(t13) && /ecoArcano\(\{\.\.\.a, hab/.test(t13));
+    cierto(/ecoArcano\(\{casteador, hab: \{\.\.\.hab, ecoPego: n\}\}\)/.test(t118));
   });
 })();
 

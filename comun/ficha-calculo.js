@@ -172,6 +172,8 @@ const FichaCalculo = (() => {
     {id:'calma', label:'Calma', full:'Si no atacaste en tu turno, al terminarlo recuperás esta cantidad de No2'},
     {id:'hechizoveloz', label:'Hechizo veloz', full:'Hechizo veloz: el primer hechizo (habilidad que cuesta SP) de cada turno cuesta ese número de No2 menos'},
     {id:'sangremana', label:'Sangre por maná', full:'Sangre por maná: si te falta SP para una habilidad, pagás lo que falta con vida (ese número de vida por cada SP)'},
+    {id:'ecoarcano', label:'Eco arcano', full:'Eco arcano: si un área tuya le pega a 3 o más, recuperás 2 SP por cada uno de este número (el mapa)'},
+    {id:'precisionarc', label:'Precisión arcana', full:'Precisión arcana: tus áreas no le pegan a esa cantidad de aliados que elegís (el mapa)'},
     {id:'concentra', label:'Concentración', full:'Concentración: PdG.Esp extra en una habilidad que tira PdG.Esp si no te moviste en esta ronda (el mapa)'},
     {id:'foco', label:'Foco', full:'PdG.Esp extra si no te moviste ni en esta ronda ni en la anterior'},
     {id:'pulso', label:'Puntería certera', full:'PdG extra si no te moviste ni en esta ronda ni en la anterior'},

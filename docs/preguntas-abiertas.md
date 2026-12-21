@@ -5183,3 +5183,8 @@ Interpretaciones de Claude (a confirmar con el dueño):
 - **Afinidad elemental**: el elemento se elige al sumarla (ficha, personaje nuevo, invocación y creep); para cambiarlo, se saca y se vuelve a sumar.
   El +1 es el mismo «+N al daño de un elemento» de los anillos (`masDanoElem`): vale en las habilidades de ese elemento y en el daño elemental de
   un arma. Hecha: `AfinidadElemental` (comun/pasivas.js), FichaResumen, `cargaElemental` (FichaAcciones) y js/53.
+- **Eco arcano**: cuenta los que el área dejó con el golpe entero o la mitad (no los que esquivaron ni los aliados que la Precisión sacó); con 3 o
+  más, +2 SP (no pasa del máximo). Vale en las áreas de duelo y en la Tormenta / el Meteoro; no en las de curar ni en las que van a aliados, ni en
+  las áreas contra escondidos (su duelo va aparte). Hecha: `ecoArcano` (vtt-hexgrid/js/183), desde `dueloGrupoResuelto` (js/13) y js/118.
+- **Precisión arcana**: al lanzar el área, si adentro hay aliados, pregunta a cuál no le pega (o «A ninguno»); con la pasiva dos veces, dos.
+  Hecha: `precisionArcana` (js/183), desde `dueloElegirAreaMapa` (js/13). Una zona que queda en el piso no entra (solo el golpe del área).

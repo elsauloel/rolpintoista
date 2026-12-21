@@ -233,6 +233,14 @@ const PASIVAS_BASE = [
   {poolId: 'afinidad-elemental', nombre: 'Afinidad elemental', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque'], mods: [], configura: 'elemento',
    detalle: 'Elegís un elemento: +1 al daño de ese elemento que hacés, y la Carga Elemental de ese elemento te cuesta 1 SP menos.',
    reglas: ['El elemento se elige al sumarla (para cambiarlo, se saca y se vuelve a sumar).', '⚙ Automatizado: el +1 lo suma el duelo, como un anillo elemental (habilidades de ese elemento y el daño elemental de un arma); la Carga Elemental ya cobra 1 SP menos con ese elemento.'].join('\n')},
+  {poolId: 'eco-arcano', nombre: 'Eco arcano', jobCosto: 1, etiquetas: ['mago', 'mágico', 'recursos'],
+   detalle: 'Si un área tuya le pega a 3 o más, recuperás 2 SP: el hechizo resuena y te devuelve algo.',
+   reglas: ['Cuenta a los que recibieron el golpe (entero o a la mitad); los que lo esquivaron o lo pararon, no.', 'No vale para las áreas que curan o que son solo para aliados.', '⚙ Automatizado en el mapa: al terminar el área, el SP vuelve solo (sin pasar de tu máximo), con su aviso y la línea en la Mesa.'].join('\n'),
+   mods: [{stat: 'ecoarcano', val: 1}]},
+  {poolId: 'precision-arcana', nombre: 'Precisión arcana', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque', 'en grupo'],
+   detalle: 'Tus áreas no le pegan a un aliado que elegís: lo esquivás con precisión.',
+   reglas: ['Al lanzar el área, si alcanza a algún aliado, te pregunta a cuál no le pega (o a ninguno).', '⚙ Automatizado en el mapa; queda la línea en la Mesa.'].join('\n'),
+   mods: [{stat: 'precisionarc', val: 1}]},
   {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
    detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
   // Otros stats (fuera de los cinco atributos).
@@ -296,10 +304,10 @@ const FiltroPasivas = (() => {
   }
   // Etiquetas sugeridas para una pasiva propia, por lo que suma (al subirla a la Biblioteca; quien sube las cambia).
   const POR_STAT = {
-    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'concentra', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
+    ataque: ['pdg', 'dmg', 'crit', 'critpot', 'rng', 'pdgmg', 'dmgesp', 'ojocarancho', 'huelemuerte', 'concentra', 'precisionarc', 'enjambre', 'sedsangre', 'gentileza', 'pdgopor', 'pdgcontra'],
     defensa: ['def', 'eva', 'parry', 'bloqueo', 'tipo1', 'tipo2', 'tipo3', 'tipo4', 'tipo5', 'trinchera', 'rescritmitad', 'rescritcuarto', 'escurridizo', 'armadmg'],
     aguante: ['hpmax'], resistencias: ['resmg', 'resm', 'rescc', 'restoxico', 'resfuego', 'reshielo', 'reselectrico', 'resacido', 'resluz', 'ressiniestro'],
-    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia', 'hechizoveloz', 'sangremana'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
+    recursos: ['sp', 'spregen', 'nitros', 'sedbatalla', 'drenaesencia', 'hechizoveloz', 'sangremana', 'ecoarcano'], 'curación': ['curamas', 'curamasarea'], turnos: ['ini', 'inifijo', 'ritmo'],
     'percepción': ['vision', 'percepcion'], sigilo: ['sigilo', 'pasossilenciosos'], carga: ['crgmax', 'capcinturon'], 'en grupo': ['enjambre', 'ritmo'],
   };
   const MAGICOS = ['pdgmg', 'dmgesp', 'sp', 'spregen'];

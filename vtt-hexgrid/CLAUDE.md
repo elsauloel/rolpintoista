@@ -3776,3 +3776,9 @@ En **Narrativo libre** el tiempo no corre: «⟳ Pasar de ronda» no está, ni e
 `Quieto.bonos` (cartel dorado, aviso antes de moverse, estado alrededor del token «Viene de tu pasiva «Concentración»»); `quietoFiltroAtaque` la
 cuenta en una habilidad que tira PdG.Esp; `quietoDe` (js/13) la suma a `quieto` si `apuntadaActiva` (no se movió en esta ronda), también en las
 áreas, y deja el nombre en `quietoDe.que` → `quietoQue` del duelo (comun/duelo.js: «🧘 concentración: +1 PdG.Esp»).
+
+**🔊🎯 Eco arcano y Precisión arcana** (pasivas del Mago, 2026-12-21, P485; `js/183-pasivas-mago.js`): `pasivaMagoDe(t, stat)` (creep →
+`CreepCalculo.modTotal`, personaje → su resumen). **Precisión**: `dueloElegirAreaMapa` (js/13) pasa los objetivos por `precisionArcana(mio, yo, hab, ids)`
+antes de crear la cascada: un `Confirmar.elegir` entre los aliados de adentro («A ninguno» corta), una vez por compra; línea en la Mesa. **Eco**:
+`dueloGrupoResuelto` (js/13) cuenta en `hab.ecoPego` los que recibieron el golpe entero o la mitad y, al terminar, `ecoArcano(a)` da 2 SP por compra
+con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonajeMapa` + momento). La Tormenta / el Meteoro (js/118) lo llaman con lo que pegó.

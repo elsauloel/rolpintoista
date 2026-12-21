@@ -240,6 +240,7 @@ async function secuenciaArea(o){
       const c = await contiendaDuelo({yo: yoDuelo, deTokenId: casteador.tokenId, aTokenId: id, hab: habD, esperar: true, extra: {secundario: true, danoSuelto: true}});
       if(c.falla) mesaLinea(`${hab.rayo ? '⚡' : meteoro ? '☄' : '🌩'} ${nombre}: a ${nombreDe(t)} le toca ${dano.formula} — aplicalo a mano`, 'recordatorio');
     }
+    if(n && typeof ecoArcano === 'function') ecoArcano({casteador, hab: {...hab, ecoPego: n}}).catch(err => console.error('Eco arcano:', err));   // 🔊 (P485, js/183)
   }catch(err){
     console.error(`${nombre}: la secuencia`, err);
     toast(`${nombre}: algo falló a mitad de camino — seguí a mano con la mesa`);

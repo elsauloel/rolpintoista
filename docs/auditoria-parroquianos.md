@@ -71,7 +71,7 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
 
 ### Despedidas
 
-1. Fulano: «Bueno, mejor me retiro mientras pueda.»
+1. Fulano: «Bueno, mejor me voy mientras pueda.»
 2. Fulano junta sus monedas en pilas prolijas y se va.
 3. Fulano: «Mañana madrugo. Buenas noches.»
 4. Fulano: «Ya perdí lo que me había propuesto perder.»
@@ -526,7 +526,7 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 **Entrada, cuando abre la mano:** Al azar, entre la mitad y el doble de la de la mano anterior.
 
-**Avivadas:** en su turno, 18 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
+**Avivadas:** en su turno, 35 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 2 de cada 10 veces; si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
 **Si se entera de un dado ajeno:** Una de cada tres veces se le escapa en voz alta; si no: «¿Qué te vi? Ya ni me acuerdo…»
 
@@ -829,7 +829,7 @@ _(vacío)_
 - Pasa: Fulano golpea la mesa con los nudillos y pasa. / Fulano pasa sin decir nada. / Fulano bosteza y pasa.
 - Iguala: Fulano pone 5 y no dice nada. / Fulano iguala con cara de póker. / Fulano empuja sus monedas al centro: 5.
 - Sube: Fulano sube 5 sin dudar. / Fulano tira 5 monedas al pozo y sonríe. / Fulano sube 5: «¿Alguien tiene miedo?»
-- Se retira: Fulano se retira y pide otra cerveza. / Fulano tapa sus copas: «Hoy no». / Fulano se levanta a mirar desde la barra.
+- Se retira: Fulano se retira y pide otra cerveza. / Fulano tapa sus copas: «Hoy no». / Fulano deja sus copas y mira desde la silla, con los brazos cruzados.
 - Va con todo: Fulano va con todo lo que tiene. / Fulano empuja todas sus monedas al centro.
 
 **Lo que pasa en la taberna** (entre jugadas, en la crónica): El tabernero limpia un vaso y mira de reojo. / Alguien en la barra pide otra ronda. / Afuera llueve; adentro, los dados. / Un perro duerme debajo de la mesa. / Crepita el fuego de la chimenea. / Se rompe un vaso en la barra. / Entra un viento frío cuando se abre la puerta. / Un músico afina la guitarra en un rincón.

@@ -266,7 +266,7 @@ const TresCopas = (() => {
     pasa: ['{n} golpea la mesa con los nudillos y pasa.', '{n} pasa sin decir nada.', '{n} bosteza y pasa.'],
     iguala: ['{n} pone {m} y no dice nada.', '{n} iguala con cara de póker.', '{n} empuja sus monedas al centro: {m}.'],
     sube: ['{n} sube {m} sin dudar.', '{n} tira {m} monedas al pozo y sonríe.', '{n} sube {m}: «¿Alguien tiene miedo?»'],
-    ret: ['{n} se retira y pide otra cerveza.', '{n} tapa sus copas: «Hoy no».', '{n} se levanta a mirar desde la barra.'],
+    ret: ['{n} se retira y pide otra cerveza.', '{n} tapa sus copas: «Hoy no».', '{n} deja sus copas y mira desde la silla, con los brazos cruzados.'],
     todo: ['{n} va con todo lo que tiene.', '{n} empuja todas sus monedas al centro.'],
     tabernero: ['El tabernero limpia un vaso y mira de reojo.', 'Alguien en la barra pide otra ronda.', 'Afuera llueve; adentro, los dados.', 'Un perro duerme debajo de la mesa.', 'Crepita el fuego de la chimenea.',
       'Se rompe un vaso en la barra.', 'Entra un viento frío cuando se abre la puerta.', 'Un músico afina la guitarra en un rincón.'],
@@ -299,7 +299,7 @@ const TresCopas = (() => {
   // 👋 La despedida de un parroquiano que el tabernero saca de la mesa (dueño, 2026-12-20): un globo con lo que dice o hace, según su
   // personalidad (o una común), antes de que su tarjeta se vaya. Viaja en `D.adios` = {n, id, txt} para que todos vean la misma.
   const ADIOS = {
-    prudente: ['{n}: «Bueno, mejor me retiro mientras pueda.»', '{n} junta sus monedas en pilas prolijas y se va.', '{n}: «Mañana madrugo. Buenas noches.»', '{n}: «Ya perdí lo que me había propuesto perder.»'],
+    prudente: ['{n}: «Bueno, mejor me voy mientras pueda.»', '{n} junta sus monedas en pilas prolijas y se va.', '{n}: «Mañana madrugo. Buenas noches.»', '{n}: «Ya perdí lo que me había propuesto perder.»'],
     bocon: ['{n}: «¡Me voy, pero esto no queda así!»', '{n}: «¡Les dejo la mesa, giles!»', '{n} se despide a los gritos de toda la taberna.'],
     ventajera: ['{n} se levanta sin decir nada y se pierde entre la gente.', '{n} se toca el sombrero: «Hasta la próxima.»', '{n}: «Ya nos vamos a volver a ver.»'],
     timbero: ['{n}: «¿Ya? ¡Una más, la última!»', '{n} se va mirando la mesa por encima del hombro.', '{n}: «Vuelvo enseguida…»'],
@@ -1000,7 +1000,7 @@ const TresCopas = (() => {
   const robar = (D, i, cuanto, rnd) => deUnGolpe(D, i, 'robar', {cuanto}, rnd);
   // ¿Hace una avivada el parroquiano en su turno? (algunos más que otros). La empieza (queda en D.maniobra: las tiradas las hace el
   // tabernero) y devuelve {ok}, o null si no hace ninguna.
-  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.25, borracho: 0.18, bocon: 0.15, rico: 0.1, prudente: 0.1};   // (dueño, 2026-12-20: «subiles un poco las chances»; 2026-12-21: el Timbero, 25)
+  const MANA_PERS = {ventajera: 0.4, loco: 0.35, timbero: 0.25, borracho: 0.35, bocon: 0.15, rico: 0.1, prudente: 0.1};   // (dueño, 2026-12-20: «subiles un poco las chances»; 2026-12-21: el Timbero, 25; el Borracho, 35)
   // 🧐 El Prudente (auditoría del dueño, 2026-12-20): 10 de cada 100, y 5 más por cada punto de pillo; con el pillo en negativo, ninguna.
   function chanceMana(s){
     if(s.pers === 'prudente') return (s.pillo || 0) < 0 ? 0 : 0.10 + 0.05 * (s.pillo || 0);

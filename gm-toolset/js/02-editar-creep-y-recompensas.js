@@ -144,6 +144,11 @@ async function agregarPasivaACreep(sc, datos){
     if(!cfg) return;
     datos = {...datos, explota: cfg, detalle: ExplotaMorir.texto(cfg)};
   }
+  if(typeof AfinidadElemental !== 'undefined' && AfinidadElemental.falta(datos) && !(sc.pasivas || []).some(p => p.poolId === datos.poolId)){   // 🔥 (P485)
+    const el = await AfinidadElemental.pedir(`${sc.nombre}: Afinidad elemental`);
+    if(!el) return;
+    datos = AfinidadElemental.con(datos, el);
+  }
   const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
   sc.pasivas = Array.isArray(sc.pasivas) ? sc.pasivas : [];
   const ya = sc.pasivas.find(p => (p.poolId || String(p.nombre || '').toLowerCase()) === clave);

@@ -5180,3 +5180,6 @@ Interpretaciones de Claude (a confirmar con el dueño):
   especiales (varitas) no entran: ya tienen su propia rebaja del primer uso. Hecha: `FichaBotonera.hechizoVeloz` (la marca `S.ataquesArma._hechizo`).
 - **Sangre por maná**: solo en las habilidades de SP fijo (las de SP X y las varitas siguen con lo suyo); pregunta antes, deja quedar caído
   avisando. Hecha en `FichaAcciones.ejecutarHabilidad` (`Combatiente.sangrePorMana`).
+- **Afinidad elemental**: el elemento se elige al sumarla (ficha, personaje nuevo, invocación y creep); para cambiarlo, se saca y se vuelve a sumar.
+  El +1 es el mismo «+N al daño de un elemento» de los anillos (`masDanoElem`): vale en las habilidades de ese elemento y en el daño elemental de
+  un arma. Hecha: `AfinidadElemental` (comun/pasivas.js), FichaResumen, `cargaElemental` (FichaAcciones) y js/53.

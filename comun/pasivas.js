@@ -230,6 +230,9 @@ const PASIVAS_BASE = [
    detalle: 'Si te falta SP para una habilidad, pagás lo que falta con vida: 2 de vida por cada SP.',
    reglas: ['⚙ Automatizado: al ejecutarla sin SP suficiente, te pregunta antes («los 2 SP que faltan los pagás con 4 de vida») y deja la línea en la Mesa.', 'Si la vida no alcanza, avisa: podés quedar caído.', '✋ A mano: las habilidades de SP X y las armas especiales (varitas, báculos) siguen con su regla de siempre.'].join('\n'),
    mods: [{stat: 'sangremana', val: 2}]},
+  {poolId: 'afinidad-elemental', nombre: 'Afinidad elemental', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque'], mods: [], configura: 'elemento',
+   detalle: 'Elegís un elemento: +1 al daño de ese elemento que hacés, y la Carga Elemental de ese elemento te cuesta 1 SP menos.',
+   reglas: ['El elemento se elige al sumarla (para cambiarlo, se saca y se vuelve a sumar).', '⚙ Automatizado: el +1 lo suma el duelo, como un anillo elemental (habilidades de ese elemento y el daño elemental de un arma); la Carga Elemental ya cobra 1 SP menos con ese elemento.'].join('\n')},
   {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
    detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
   // Otros stats (fuera de los cinco atributos).
@@ -391,13 +394,35 @@ const FiltroPasivas = (() => {
     paraBiblioteca, grupos};
 })();
 
+/* 🔥 Afinidad elemental (pasiva del Mago, 2026-12-21, P485): la que se configura con un elemento (`configura: 'elemento'`). Al sumarla se elige y queda
+   `elemento` y `masDanoElem: {el, n: 1}` (el mismo +N al daño de un elemento de los anillos: CreepCalculo.masDanoElem, FichaResumen → masDanoElem).
+   La rebaja de la Carga Elemental: `cargaRebaja(pasivas, el)` (lo cobra FichaAcciones). */
+const AfinidadElemental = (() => {
+  const es = d => !!d && d.configura === 'elemento';
+  const nombreEl = el => { const k = typeof Combatiente !== 'undefined' && Combatiente.CARGAS ? Combatiente.CARGAS[el] : null; return k ? `${k.icono} ${k.nombre}` : String(el || ''); };
+  async function pedir(titulo, actual){
+    const C = typeof Combatiente !== 'undefined' ? Combatiente.CARGAS : null;
+    if(!C || typeof Confirmar === 'undefined') return null;
+    const el = await Confirmar.elegir('¿Con qué elemento tenés afinidad? +1 al daño de ese elemento y su Carga Elemental te cuesta 1 SP menos.', {titulo: titulo || 'Afinidad elemental', icono: '🔥',
+      opciones: Object.entries(C).map(([k, x]) => ({valor: k, texto: `${x.icono} ${x.nombre}${k === actual ? ' (la que tenés)' : ''}`})), no: 'Cancelar'});
+    return el && C[el] ? el : null;
+  }
+  const con = (datos, el) => ({...datos, elemento: el, masDanoElem: {el, n: 1}});
+  const falta = p => es(p) && !(p.masDanoElem && p.masDanoElem.el);
+  const cargaRebaja = (pasivas, el) => (Array.isArray(pasivas) ? pasivas : []).filter(p => es(p) && p.masDanoElem && p.masDanoElem.el === el)
+    .reduce((a, p) => a + Math.max(1, Math.floor(Number(p.compras)) || 1), 0);
+  return {es, pedir, con, falta, cargaRebaja, nombreEl};
+})();
+if(typeof window !== 'undefined') window.AfinidadElemental = AfinidadElemental;
+
 // Una pasiva del catálogo (o de la biblioteca) lista para un creep o una invocación (2026-10-16: la usan GM Tools y la ficha): lo que suma,
 // la vida por turno, el estado que da y las compras (sin Job). `id`: el id nuevo.
 function pasivaParaCombatiente(datos, id){
   const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
   return {id, poolId: clave, nombre: datos.nombre, detalle: datos.detalle || '', mods: (datos.mods || []).map(m => ({...m})),
     regenHp: Number(datos.regenHp) || 0, ...(String(datos.estado || '').trim() ? {estado: String(datos.estado).trim()} : {}),
-    ...(datos.explota && typeof datos.explota === 'object' ? {explota: JSON.parse(JSON.stringify(datos.explota))} : {}), compras: 1};   // 💥 su configuración (2026-12-17)
+    ...(datos.explota && typeof datos.explota === 'object' ? {explota: JSON.parse(JSON.stringify(datos.explota))} : {}),
+    ...(datos.configura ? {configura: datos.configura} : {}), ...(datos.masDanoElem && datos.masDanoElem.el ? {masDanoElem: {...datos.masDanoElem}, elemento: datos.masDanoElem.el} : {}), compras: 1};   // 💥 su configuración (2026-12-17)
 }
 
 /* 🧹 Las descripciones cortas (2026-12-01, estilo aprobado por el dueño: una o dos oraciones y el resto en «📋 Detalle», `reglas`). `antes`: cómo

@@ -475,6 +475,15 @@ function agregarPasivaDeCatalogo(datos, meta){
     const esta = FichaLupa.jobCostoProxima(ya);   // 🔁 cada copia cuesta 1 de Job más que la anterior (P260 (7))
     ya.compras = pasivaCompras(ya) + 1;
     toast(`${ya.nombre} ×${ya.compras} (+${esta} de Job; la próxima, ${FichaLupa.jobCostoProxima(ya)}) · te quedan ${fmt(jobBudget().resto)}`);
+  }else if(typeof AfinidadElemental !== 'undefined' && AfinidadElemental.falta(datos)){   // 🔥 Afinidad elemental (P485): primero, el elemento
+    AfinidadElemental.pedir().then(el => {
+      if(!el) return;
+      S.pasivas.push(pasivaDeCatalogo(AfinidadElemental.con(datos, el), meta));
+      toast(`${datos.nombre} (${AfinidadElemental.nombreEl(el)}) agregada (${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);
+      renderList('pasivas');
+      refresh();
+    });
+    return;
   }else{
     S.pasivas.push(pasivaDeCatalogo(datos, meta));
     toast(`${datos.nombre} agregada (${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);

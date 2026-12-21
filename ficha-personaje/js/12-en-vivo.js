@@ -532,6 +532,12 @@ async function crearPersonajeNuevo(datos, o){
   if(!fbDb || !fbMiembro){ toast('Sin conexión con la partida: no se pueden crear personajes'); return; }
   if(fbMiembro.gm){ toast(GM_SIN_PERSONAJES); return; }
   if(!datos && !(await Confirmar.preguntar('¿Crear un personaje nuevo, en blanco, en la mesa?\n\nEl personaje que tenés abierto queda guardado como está.', {titulo: 'Personaje nuevo', si: 'Crear'}))) return;
+  // 🔥 Afinidad elemental (P485): si la eligió en el asistente, ahora el elemento
+  if(datos && typeof AfinidadElemental !== 'undefined') for(const p of (datos.pasivas || [])){
+    if(!AfinidadElemental.falta(p)) continue;
+    const el = await AfinidadElemental.pedir(`${(datos.meta && datos.meta.nombre) || 'Tu personaje'}: Afinidad elemental`);
+    if(el) Object.assign(p, AfinidadElemental.con({}, el));
+  }
   await fichaSoltar();
   if(datos) aplicarFicha(datos); else fichaNueva();
   try{

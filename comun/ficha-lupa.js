@@ -383,6 +383,7 @@ const FichaLupa = (() => {
     if(key === 'pasivas'){
       L.push(linea('Adquirida con Job', it.job !== false ? 'Sí' : 'No'));
       if(it.job === false && it.origen) L.push(linea('Origen', it.origen));
+      if(it.masDanoElem && it.masDanoElem.el && typeof AfinidadElemental !== 'undefined' && AfinidadElemental.es(it)) L.push(linea('Elemento', AfinidadElemental.nombreEl(it.masDanoElem.el)));   // 🔥 (P485)
       const pMods = (it.mods||[]);
       if(pMods.length) L.push(linea('Modificadores', pMods.map(m => `${STAT_LABEL[m.stat]||m.stat} ${num(m.val)>0?'+':''}${fmt(num(m.val))}`).join(', ')));
     }

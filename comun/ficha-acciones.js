@@ -1656,18 +1656,24 @@ const FichaAcciones = (() => {
     if(!Combatiente.cargable(it, c)) return it;
     const sp = FichaHabilidades.spVariable(it) ? num(xSp) : num(FichaHabilidades.costoSpDe(S, it));   // (el Toque mágico: la mitad de tu Especial)
     const ce = (S.habilidades || []).find(h => h && h.cargaElemental), div = Math.max(2, Math.round(num(ce && ce.cargaDivisor)) || 2);   // ⬆ nivel 2: un tercio (P468)
-    const costo = Math.max(1, Math.ceil(sp / div));
+    const costo0 = Math.max(1, Math.ceil(sp / div));
+    // 🔥 Afinidad elemental (P485): la carga de su elemento cuesta 1 SP menos
+    const rebaja = el => typeof AfinidadElemental !== 'undefined' ? AfinidadElemental.cargaRebaja(S.pasivas, el) : 0;
+    const costoDe = el => Math.max(0, costo0 - rebaja(el));
+    const costo = Math.min(costo0, ...Object.keys(Combatiente.CARGAS).map(costoDe));
     const tengo = Math.max(0, FichaBotonera.spMaximo(S, FichaCalculo.calcular(S)) - num(S.spGastado));
     if(tengo < costo){ ui.toast(`✨ Carga Elemental: te falta SP (cuesta ${fmt(costo)}, tenés ${fmt(tengo)}) — ${it.nombre} sale sin carga`); return it; }
     const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
-    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo)} SP (${div === 3 ? 'un tercio' : 'la mitad'} de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
-      opciones: Object.entries(Combatiente.CARGAS).map(([k, x]) => ({valor: k, texto: `${x.icono} ${x.nombre}`, detalle: x.que})), no: 'Sin carga'});
+    const clave = await elegir(`¿Le ponés un elemento a ${it.nombre}? Cuesta ${fmt(costo0)} SP (${div === 3 ? 'un tercio' : 'la mitad'} de la skill).`, {titulo: 'Carga Elemental', icono: '✨',
+      opciones: Object.entries(Combatiente.CARGAS).map(([k, x]) => ({valor: k, texto: `${x.icono} ${x.nombre}${rebaja(k) ? ` · ${fmt(costoDe(k))} SP (Afinidad)` : ''}`, detalle: x.que})), no: 'Sin carga'});
     if(!clave || !Combatiente.CARGAS[clave]) return it;
-    if(Combatiente.sangraPorSp(S.efectos) && !(await confirmarMaldito(S, costo, ui, 'la Carga Elemental'))) return it;   // 🩸 Maldito
-    gastarSp(S, costo, ui, 'Carga Elemental');   // 🩸 Maldito
+    const costoEl = costoDe(clave);
+    if(tengo < costoEl){ ui.toast(`✨ Carga Elemental: te falta SP (cuesta ${fmt(costoEl)}, tenés ${fmt(tengo)}) — ${it.nombre} sale sin carga`); return it; }
+    if(Combatiente.sangraPorSp(S.efectos) && !(await confirmarMaldito(S, costoEl, ui, 'la Carga Elemental'))) return it;   // 🩸 Maldito
+    gastarSp(S, costoEl, ui, 'Carga Elemental');   // 🩸 Maldito
     ui.cambio(['vitals']);
     const k = Combatiente.CARGAS[clave];
-    ui.toast(`✨ Carga Elemental: ${k.icono} ${k.nombre} · −${fmt(costo)} SP`);
+    ui.toast(`✨ Carga Elemental: ${k.icono} ${k.nombre} · −${fmt(costoEl)} SP${rebaja(clave) ? ' (1 menos por tu Afinidad elemental)' : ''}`);
     return {...it, nombre: `${it.nombre} (${k.nombre})`, duelo: Combatiente.conCarga(c, clave)};
   }
   function terminarEjecucionHab(S, it, arma, xSp, xNitros, ui){
@@ -2077,7 +2083,7 @@ const FichaAcciones = (() => {
     return aplicarRevivirConAnkh(S, key, id);
   }
 
-  return {esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
+  return {_cargaElemental: cargaElemental, esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,

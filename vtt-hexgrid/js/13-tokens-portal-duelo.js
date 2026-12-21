@@ -2626,7 +2626,7 @@ async function dueloAplicarDanoBase(d, o){
     R('', 'Tirada de daño', num(dn.crudo));
     if(menosDist) R('−', d.hab && d.hab.menosPorOrden ? 'por los que tocó antes en la línea' : 'por la distancia', menosDist);
     if(habMagica && botella) R('+', 'la Botella con un diablito', botella, '', 0, 0, 1);
-    if(anilloHab) R('+', `el anillo de ${elHab}`, anilloHab, '', 0, 0, 1);
+    if(anilloHab) R('+', `más daño de ${elHab} (anillo o afinidad)`, anilloHab, '', 0, 0, 1);
     if(multTxt) R('=', multTxt, crudo);
     else if(menosDist || (habMagica && botella) || anilloHab) R('=', 'el golpe', crudo);
     if(mult > 1){ R('×', `crítico ×${mult}`, mult); R('=', 'el golpe', golpe); }

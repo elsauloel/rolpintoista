@@ -151,6 +151,14 @@ function abrirPasivaNuevaInv(invId){
         if(!x) return;
         x.pasivas = Array.isArray(x.pasivas) ? x.pasivas : [];
       }
+      if(!ya && typeof AfinidadElemental !== 'undefined' && AfinidadElemental.falta(datos)){   // 🔥 Afinidad elemental (P485)
+        const el = await AfinidadElemental.pedir(`${x.nombre}: Afinidad elemental`);
+        if(!el) return;
+        datos = AfinidadElemental.con(datos, el);
+        x = S.invocaciones.find(y => y.id === invId);
+        if(!x) return;
+        x.pasivas = Array.isArray(x.pasivas) ? x.pasivas : [];
+      }
       if(ya) ya.compras = Math.max(1, num(ya.compras) || 1) + 1;
       else x.pasivas.push(pasivaParaCombatiente(datos, uid()));
       Combatiente.sincronizarEstadosDePasivas(x.estados = x.estados || [], x.pasivas, estadosPresetFicha(), uid);

@@ -2824,3 +2824,7 @@ versión parecida en más de una, es candidato a juntar.
   Flash) y `FichaBotonera.hechizoVeloz(S, h)` (lo que rebaja `costoNitrosHab`, stat `hechizoveloz`, si no está `S.ataquesArma._hechizo`, que marcan
   `ejecutarHabilidad` y `cobrarCostoVariable`). `Combatiente.sangrePorMana(costo, libre, porSp)` → {falta, hp}; `ejecutarHabilidad` pregunta y cobra
   la vida (stat `sangremana`) antes del «¿Usarla igual?» de siempre.
+- **🔥 Afinidad elemental** (pasiva del Mago, 2026-12-21, P485): `AfinidadElemental` (comun/pasivas.js): `configura: 'elemento'`; al sumarla se elige
+  (`pedir`, `con` → `elemento` y `masDanoElem: {el, n: 1}`; `pasivaParaCombatiente` lo copia). El +1 va por el mismo camino que los anillos
+  elementales (`FichaResumen` → `masDanoElem` y `masDanoElemDe` con los nombres; `CreepCalculo.masDanoElem`); `cargaRebaja(pasivas, el)` lo descuenta
+  `FichaAcciones` en la Carga Elemental. Lo piden: ficha (`agregarPasivaDeCatalogo`, `crearPersonajeNuevo`), invocación (js/04) y GM Tools (js/02).

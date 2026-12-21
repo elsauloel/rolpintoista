@@ -234,7 +234,7 @@ function talMasDanoElem(d, el, simular){
   if(!el) return 0;
   let n = 0, de = 'El anillo';
   if(eq && eq.creep){ const r = CreepCalculo.masDanoElem(eq.creep, el); n = r.n; if(r.fuentes.length) de = r.fuentes.join(' y '); }   // anillos y pasivas (comun/creep-calculo.js)
-  else if(eq) n = num((eq.resumen.masDanoElem || {})[el]);
+  else if(eq){ n = num((eq.resumen.masDanoElem || {})[el]); const de0 = (eq.resumen.masDanoElemDe || {})[el]; if(de0) de = de0; }   // (🔥 con la Afinidad elemental, P485)
   else if(ta && ta.tipo === 'creep' && !String(ta.fichaId || '').includes(SEP_INVOCACION)){   // 💍 un jugador no ve la ficha del creep: lo público (2026-11-10)
     const x = ((creepsPub.get(ta.fichaId) || {}).masDanoElem || {})[el];
     if(x){ n = num(x.n); if(x.de) de = x.de; }

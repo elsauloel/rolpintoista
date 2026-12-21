@@ -386,6 +386,7 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 👜 Un contrabandista de especias esconde una bolsita debajo de la silla. _(lento)_
   - 💬 Frase: Un contrabandista de especias: «Todo se consigue, si sabés a quién preguntar.»
   - 💬 Frase cuando viene bien: Un contrabandista de especias: «Negocio redondo, como siempre.»
+  - 💬 Frase cuando viene mal: Un contrabandista de especias: «No me cierran los números.»
 
 ### ✍ Decisiones
 

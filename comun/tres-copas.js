@@ -194,7 +194,7 @@ const TresCopas = (() => {
     'Una encapuchada': {siempre: ['{n}: «Mejor que no sepas mi nombre.»'], bien: ['{n}: «Las sombras están de mi lado.»'], mal: ['{n}: «…»']},
     'Un personaje misterioso': {siempre: ['{n}: «Ya sabía que iba a pasar esto.»'], bien: ['{n}: «Todo sale según lo planeado.»'], mal: ['{n}: «No todo lo que se pierde está perdido.»']},
     'Un tipo con un garfio': {siempre: ['{n}: «Siete mares recorrí para llegar a esta mesa.»'], bien: ['{n}: «Este tesoro ya tiene dueño.»'], mal: ['{n}: «Me hundieron el barco.»']},
-    'Un contrabandista de especias': {siempre: ['{n}: «Todo se consigue, si sabés a quién preguntar.»'], bien: ['{n}: «Negocio redondo, como siempre.»']},
+    'Un contrabandista de especias': {siempre: ['{n}: «Todo se consigue, si sabés a quién preguntar.»'], bien: ['{n}: «Negocio redondo, como siempre.»'], mal: ['{n}: «No me cierran los números.»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
     'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],

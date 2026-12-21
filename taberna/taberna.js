@@ -844,7 +844,7 @@ function alinearVasos(v, ang){
 // «De a poco voy a ir intentando que la mayoría de las acciones se hagan desde la misma tarjeta.» Aparece cuando te toca, del lado de la
 // tarjeta que da al centro de la mesa (o debajo, si estás arriba); «Subir» y las avivadas se despliegan solo al tocarlas y se repliegan
 // deslizándose. El 💰 de la esquina de la tarjeta trae o guarda doblones y levanta al personaje. El panel de al lado sigue, por ahora.
-let barraClave = '', barraAbre = '', bolsaAbre = '';
+let barraClave = '', barraAbre = '', bolsaAbre = '', barraMin = false;
 const bolsaClaves = new Map();
 function quitarDeslizando(el){
   if(!el || el.classList.contains('sale')) return;
@@ -858,12 +858,12 @@ function pintarBarra(){
   const s = t >= 0 ? D.sillas[t] : null;
   const miTurno = s && s.tipo === 'pj' && s.uid === yo && !D.maniobra;
   let el = $('#barra-turno');
-  if(!miTurno){ barraClave = ''; barraAbre = ''; if(el){ el.removeAttribute('id'); quitarDeslizando(el); } return; }
+  if(!miTurno){ barraClave = ''; barraAbre = ''; barraMin = false; const ab = $('#barra-abrir'); if(ab) ab.remove(); if(el){ el.removeAttribute('id'); quitarDeslizando(el); } return; }
   const dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t), igu = Math.min(dif, ef);
   const pm = TC.puedeMana(D, t), maxR = pm.error ? 0 : TC.maxRobo(D, t);
   const clave = [D.mano, D.copa, D.paso, t, dif, ef, pm.error ? 0 : 1, maxR].join('|');
-  if(el && clave === barraClave) return;   // ya está dibujada: así no se repiten las animaciones en cada repintado
-  barraClave = clave; barraAbre = '';
+  if(el && clave === barraClave){ aplicarMin(); return; }   // ya está dibujada: así no se repiten las animaciones en cada repintado
+  barraClave = clave; barraAbre = ''; barraMin = false;   // (cambió la apuesta: vuelve a abrirse aunque estuviera minimizado)
   const nuevo = !el;
   if(nuevo){ el = document.createElement('div'); el.id = 'barra-turno'; el.className = 'barra-turno entra'; sala.appendChild(el); }
   const libre = ef - dif;
@@ -876,7 +876,7 @@ function pintarBarra(){
     `<button type="button" class="bt-avi" data-bt-retirar title="d20 contra el tabernero. Si ganás, te quedás con la tirada nueva; si te pesca, con la peor de las dos">🎲 Volver a tirar mi ${TC.DADO[pm.k]}</button>`,
   ].join('');
   el.innerHTML = `<span class="bt-flecha"></span>
-    <div class="bt-fila bt-prin">
+    <div class="bt-fila bt-prin"><button type="button" class="bt-min" data-bt-min title="Minimizar: queda un botón en la esquina de tu tarjeta para volver a abrirlo">–</button>
       <button type="button" class="bt-b prin" data-bt-igu>${dif > 0 ? (igu < dif ? `<span>Ir con todo</span><small>pone ${igu}</small>` : `<span>Igualar</span><small>pone ${dif}</small>`) : '<span>Pasar</span><small>gratis</small>'}</button>
       ${libre > 0 ? `<button type="button" class="bt-b" data-bt-abre="sub">Subir <span class="bt-ico">▸</span></button>` : ''}
       ${avis ? `<button type="button" class="bt-b" data-bt-abre="avi" title="Una por copa">🫣 Avivada <span class="bt-ico">▸</span></button>` : ''}
@@ -893,6 +893,7 @@ function pintarBarra(){
   el.onclick = ev => {
     const b = ev.target.closest('button'); if(!b) return;
     ev.stopPropagation();
+    if(b.hasAttribute('data-bt-min')){ barraMin = true; aplicarMin(); return; }
     if(b.dataset.btAbre){ barraAbre = barraAbre === b.dataset.btAbre ? '' : b.dataset.btAbre; abrirBarra(el); return; }
     if(b.dataset.btVal){ const i = el.querySelector('[data-bt-sub]'); i.value = b.dataset.btVal; marcar(); return; }
     if(b.hasAttribute('data-bt-igu')) return jugar('igu', 0);
@@ -903,8 +904,20 @@ function pintarBarra(){
     if(b.hasAttribute('data-bt-retirar')) return hacerMana((M, i) => TC.iniciarMana(M, i, 'tirar'));
   };
   const inp = el.querySelector('[data-bt-sub]'); if(inp) inp.oninput = marcar;
-  marcar(); abrirBarra(el);
+  marcar(); abrirBarra(el); aplicarMin();
   if(!nuevo){ el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); }   // (cambió la apuesta: vuelve a asomar)
+}
+// (dueño, 2026-12-21: «ponerle en una esquina un cartelito de minimizar al menú, que se reduzca a un botón en la esquina de la tarjeta
+// del personaje para volver a abrirlo») Minimizado, el menú se esconde y en la esquina de la tarjeta queda 🎲, que late, para volver a abrirlo.
+function aplicarMin(){
+  const el = $('#barra-turno'), sala = $('#sala'); if(!el || !sala) return;
+  const antes = el.classList.contains('min');
+  el.classList.toggle('min', barraMin);
+  let ab = $('#barra-abrir');
+  if(barraMin && !ab){ ab = document.createElement('button'); ab.type = 'button'; ab.id = 'barra-abrir'; ab.className = 'barra-abrir'; ab.title = 'Es tu turno: abrir el menú';
+    ab.innerHTML = '🎲'; ab.onclick = ev => { ev.stopPropagation(); barraMin = false; aplicarMin(); }; sala.appendChild(ab); }
+  if(!barraMin && ab) ab.remove();
+  if(antes !== barraMin || (barraMin && ab && !ab.style.left)) colocarBarras();
 }
 function abrirBarra(el){
   el.querySelectorAll('[data-bt-abre]').forEach(b => b.classList.toggle('abierto', b.dataset.btAbre === barraAbre));
@@ -957,30 +970,35 @@ function colocarBarras(){
   const el = $('#barra-turno');
   if(el){
     const s = D.sillas[D.turno], c = s && caja(s.id);
-    if(c){
+    const ab = $('#barra-abrir');
+    if(ab && c){ const L = lado(c), x = L === 'izq' ? c.l : c.r; ab.style.left = x + 'px'; ab.style.top = Math.max(c.t, 20) + 'px'; }
+    if(c && !el.classList.contains('min')){
       // Lo que ocupa con lo desplegado más alto abierto, para que no se salga de la pantalla: si no entra, crece para el otro lado.
       const prin = el.querySelector('.bt-prin');
       el.style.maxWidth = '';
       let H = prin ? prin.offsetHeight : 60, W = prin ? prin.offsetWidth : 300;
       const Wp = W;   // (dueño, 2026-12-21: «el menú me tapa los dados, debería aparecer al costado de la tarjeta») al costado, lo desplegado se acomoda al lugar que hay
-      el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, (prin ? prin.offsetHeight : 60) + d.scrollHeight + 27); W = Math.max(W, d.scrollWidth + 22); });
+      el.querySelectorAll('.bt-dentro').forEach(d => { W = Math.max(W, d.scrollWidth + 22); });
       const Wtodo = W;
       const tope = -50, piso = window.innerHeight - R.top - 8;
-      const poner = (L, C, ajustar) => {
-        const arranca = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
-        if(ajustar){
-          if(C === 'abajo' && arranca + H > piso && (L === 'abajo' ? c.t - 16 : c.b + 4) - H >= tope) C = 'arriba';
-          else if(C === 'arriba' && arranca - H < tope && (L === 'abajo' ? c.b + 16 : c.t - 4) + H <= piso) C = 'abajo';
-        }
+      // Lo desplegado puede crecer para arriba, para abajo o «de costado» (al lado de los botones, hacia el borde de la pantalla).
+      const poner = (L, C) => {
         el.dataset.lado = L; el.dataset.crece = C;
         el.style.left = el.style.right = el.style.top = el.style.bottom = '';
+        const ancla = c.y > R.height / 2 ? 'abajo' : 'arriba';
+        el.dataset.ancla = ancla;
         // Al costado, si no entra en un renglón, los botones se acomodan en dos (y lo desplegado, al ancho que queda).
         const hay = L === 'der' ? R.width - c.r - 20 : L === 'izq' ? c.l - 20 : R.width - 8;
-        const angosta = L !== 'abajo' && hay < Wp && hay >= 200;
+        const angosta = C !== 'costado' && L !== 'abajo' && hay < Wp && hay >= 200;
         el.classList.toggle('angosta', angosta);
-        W = angosta ? hay : Math.max(Wp, Math.min(Wtodo, hay)); el.style.maxWidth = L === 'abajo' ? '' : W + 'px';
         const hp = prin ? prin.offsetHeight : 60; H = hp;
-        el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, hp + d.scrollHeight + 27); });
+        if(C === 'costado'){
+          let wd = 0; el.querySelectorAll('.bt-dentro').forEach(d => { wd = Math.max(wd, d.scrollWidth + 22); H = Math.max(H, d.scrollHeight + 18); });
+          W = Wp + 7 + wd; el.style.maxWidth = 'none';
+        } else {
+          W = angosta ? hay : Math.max(Wp, Math.min(Wtodo, hay)); el.style.maxWidth = L === 'abajo' ? '' : W + 'px';
+          el.querySelectorAll('.bt-dentro').forEach(d => { H = Math.max(H, hp + d.scrollHeight + 27); });
+        }
         let x0;
         if(L === 'der'){ x0 = c.r + 16; el.style.left = x0 + 'px'; }
         else if(L === 'izq'){ x0 = c.l - 16 - W; el.style.right = (R.width - c.l + 16) + 'px'; }
@@ -989,23 +1007,31 @@ function colocarBarras(){
           el.style.left = x0 + 'px';
           el.style.setProperty('--flecha-x', (c.x - x0 - 6) + 'px');
         }
-        const v0 = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : (C === 'abajo' ? c.t - 4 : c.b + 4);
-        if(C === 'abajo') el.style.top = v0 + 'px'; else el.style.bottom = (R.height - v0) + 'px';
-        return {l: x0, r: x0 + W, t: C === 'abajo' ? v0 : v0 - H, b: C === 'abajo' ? v0 + H : v0};
+        // (dueño, 2026-12-21) Si la tarjeta queda cortada por el borde de la pantalla, el menú se arrima a lo que se ve de ella.
+        const deArriba = C === 'abajo' || (C === 'costado' && ancla === 'arriba');
+        const v0 = L === 'abajo' ? (C === 'abajo' ? c.b + 16 : c.t - 16) : deArriba ? Math.max(c.t - 4, tope) : Math.min(c.b + 4, piso);
+        if(deArriba) el.style.top = v0 + 'px'; else el.style.bottom = (R.height - v0) + 'px';
+        return {l: x0, r: x0 + W, t: deArriba ? v0 : v0 - H, b: deArriba ? v0 + H : v0};
       };
-      // (dueño, 2026-12-20: «el menú no me deja ver cuánto sacó el dado de 6») Que no tape los cubiletes propios: si los pisa, se prueba
-      // debajo de la tarjeta, arriba y del otro costado, y queda el primero que no los toque y entre en la pantalla.
+      // (dueño, 2026-12-20: «el menú no me deja ver cuánto sacó el dado de 6») Que no tape los cubiletes propios; (2026-12-21: «que los menús
+      // no se desplieguen hacia adentro del paño, habiendo lugar por fuera del óvalo verde») y que pise lo menos posible el paño.
       const vs = sala.querySelector('.vasos.mio'), vr = vs && vs.getBoundingClientRect();
       const V = vr && {l: vr.left - R.left - 6, r: vr.right - R.left + 6, t: vr.top - R.top - 6, b: vr.bottom - R.top + 6};
-      const choca = a => V && a.l < V.r && a.r > V.l && a.t < V.b && a.b > V.t;
       const entra = a => a.t >= tope && a.b <= piso && a.l >= -4 && a.r <= R.width + 4;
-      const L0 = lado(c), C0 = crece(c);
-      const pruebas = [[L0, C0, true], ['abajo', 'abajo'], ['abajo', 'arriba'], [L0 === 'izq' ? 'der' : 'izq', C0], [L0 === 'izq' ? 'der' : 'izq', C0 === 'abajo' ? 'arriba' : 'abajo'], [L0, C0 === 'abajo' ? 'arriba' : 'abajo']];
-      // Si ninguno queda libre (pantallas chicas), el que entra y tapa menos.
       const pisa = a => V ? Math.max(0, Math.min(a.r, V.r) - Math.max(a.l, V.l)) * Math.max(0, Math.min(a.b, V.b) - Math.max(a.t, V.t)) : 0;
-      let mejor = null, libre = false;
-      for(const [L, C, aj] of pruebas){ const a = poner(L, C, aj); if(!entra(a)) continue; const p = pisa(a); if(!p){ libre = true; break; } if(!mejor || p < mejor.p) mejor = {L, C, aj, p}; }
-      if(!libre){ if(mejor) poner(mejor.L, mejor.C, mejor.aj); else poner(L0, C0, true); }
+      // El paño verde de la imagen de la mesa: una elipse (medida sobre img/mesa.jpg).
+      const ex = R.width / 2, ey = R.height * 0.505, rx = R.width * 0.343, ry = R.height * 0.30;
+      const enPano = a => { let n = 0; for(let i = 0; i < 9; i++) for(let k = 0; k < 7; k++){ const x = a.l + (a.r - a.l) * (i + 0.5) / 9, y = a.t + (a.b - a.t) * (k + 0.5) / 7; if(((x - ex) / rx) ** 2 + ((y - ey) / ry) ** 2 < 1) n++; } return n / 63 * (a.r - a.l) * (a.b - a.t); };
+      const L0 = lado(c), C0 = crece(c), Lo = L0 === 'izq' ? 'der' : 'izq', Co = C0 === 'abajo' ? 'arriba' : 'abajo';
+      const pruebas = [[L0, C0], [L0, 'costado'], [L0, Co], ['abajo', 'abajo'], ['abajo', 'arriba'], [Lo, C0], [Lo, 'costado'], [Lo, Co]];
+      // Entre los que entran y no tapan los cubiletes, el que menos pisa el paño (con una tolerancia, en el orden de la lista);
+      // si ninguno queda libre (pantallas chicas), el que entra y tapa menos.
+      let mejor = null, libre = null;
+      for(const [L, C] of pruebas){ const a = poner(L, C); if(!entra(a)) continue; const p = pisa(a);
+        if(!p){ const e = enPano(a); if(!libre || e < libre.e - 1500) libre = {L, C, e}; }
+        else if(!mejor || p < mejor.p) mejor = {L, C, p}; }
+      const queda = libre || mejor || {L: L0, C: C0};
+      poner(queda.L, queda.C);
     }
   }
   sala.querySelectorAll('.bolsa-tarjeta').forEach(b => {

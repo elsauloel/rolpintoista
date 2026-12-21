@@ -457,18 +457,21 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💇 Una pelirroja tatuada se suelta el pelo. _(lento)_
   - 💬 Frase: Una pelirroja tatuada: «Me tatúo esta noche si gano.»
   - 💬 Frase cuando viene bien: Una pelirroja tatuada: «¡Esta va al brazo!»
+  - 💬 Frase cuando viene mal: Una pelirroja tatuada: «Mañana no me acuerdo de nada de esto.»
 - **Un soldado con una venda**
   - 🩹 Un soldado con una venda se ajusta la venda. _(lento)_
   - 🫡 Un soldado con una venda saluda al tabernero con la venia. _(lento)_
   - 🥾 Un soldado con una venda golpea los talones. _(salta)_
   - 💬 Frase: Un soldado con una venda: «Un soldado no se retira.»
   - 💬 Frase cuando viene bien: Un soldado con una venda: «¡Victoria, mi sargento!»
+  - 💬 Frase cuando viene mal: Un soldado con una venda: «Ni en la trinchera la pasé tan mal.»
 - **Un bicho verde con antenas**
   - 👽 Al Un bicho verde con antenas le brillan las antenas. _(tiembla)_
   - 🖐 Un bicho verde con antenas cuenta las monedas con sus seis dedos. _(lento)_
   - 📡 Un bicho verde con antenas hace un ruidito que nadie entiende. _(tiembla)_
   - 💬 Frase: Un bicho verde con antenas: «En mi planeta esto es ilegal.»
   - 💬 Frase cuando viene bien: Un bicho verde con antenas: «¡Bzzzt! ¡Ganancia!»
+  - 💬 Frase cuando viene mal: Un bicho verde con antenas: «Me abduzco solo y me voy.»
 - **Un paisano de boina y facón**
   - 🔪 Un paisano de boina y facón clava el facón en la mesa. _(salta)_
   - 🧢 Un paisano de boina y facón se acomoda la boina. _(lento)_

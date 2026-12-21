@@ -180,7 +180,7 @@ Rol: ⚔ Warrior · 🛡 Tanque · 🗡 Asalto · 🏹 Shooter · ✨ Mago · �
 | 41 | Maestría en ballestas (1) | Con ballesta: +1 PdG y Perfora +1 | 🏹 | 🎯 | Ataque | |
 | 42 | Puntería arcana (1) | +1 PdG.Esp | ✨ 🧿 | 🔮 | Ataque | |
 | 43 | Potencia especial (1) | +1 Ef.Esp | ✨ 💚 🧿 | 🔮 | Ataque, Curación | |
-| 44 | Mente serena (1) | +1 Res.Mt | 🌐 🛡 | — | Resistencias | |
+| 44 | Mente serena (1) | +2 Res.Mt (desde 2026-12-21) | 🌐 🛡 | — | Resistencias | |
 | 45 | Largo alcance arcano (1) | +1 Rango (armas a distancia y lo especial) | ✨ 🏹 | 🎯 🔮 | Ataque | |
 | 46 | Piel curtida (1) | +1 Defensa | 🛡 ⚔ 🌐 | — | Defensa | |
 | 47 | Bolsillos extra (1) | +1 ranura de cinturón | 🌐 💚 | — | Carga | |

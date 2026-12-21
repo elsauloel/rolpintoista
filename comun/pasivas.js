@@ -229,8 +229,6 @@ const PASIVAS_BASE = [
   {poolId: 'potencia-especial', nombre: 'Potencia especial', jobCosto: 1, etiquetas: ['mago', 'support', 'debuffer', 'mágico', 'ataque', 'curación'],
    detalle: '+1 Ef.Esp (efecto especial).', mods: [{stat: 'dmgesp', val: 1}]},
   // 🧙 Pasivas nuevas del Mago (dueño, 2026-12-21, P485).
-  {poolId: 'mente-blindada', nombre: 'Mente blindada', jobCosto: 2, etiquetas: ['cualquiera', 'mago', 'resistencias'],
-   detalle: '+2 Res.Mt (resistencia mental): el control, el miedo y la confusión te cuestan más.', mods: [{stat: 'resm', val: 2}]},
   {poolId: 'concentracion', nombre: 'Concentración', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque'],
    detalle: '+1 a la Probabilidad de Golpe especial (PdG.Esp) si no te moviste en esta ronda: quieto, apuntás mejor el hechizo.',
    reglas: ['Vale para los hechizos y las habilidades que tiran PdG.Esp.', 'Como la Apuntada: desde la ronda 2 del combate, y moverte por tu cuenta la apaga (que te empujen, no).', '⚙ Automatizado: el duelo lo suma solo, junto con el Foco del anillo.'].join('\n'),
@@ -254,8 +252,8 @@ const PASIVAS_BASE = [
    detalle: 'Tus áreas no le pegan a un aliado que elegís: lo esquivás con precisión.',
    reglas: ['Al lanzar el área, si alcanza a algún aliado, te pregunta a cuál no le pega (o a ninguno).', '⚙ Automatizado en el mapa; queda la línea en la Mesa.'].join('\n'),
    mods: [{stat: 'precisionarc', val: 1}]},
-  {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'resistencias'],
-   detalle: '+1 Res.Mt (resistencia mental).', mods: [{stat: 'resm', val: 1}]},
+  {poolId: 'mente-serena', nombre: 'Mente serena', jobCosto: 1, etiquetas: ['cualquiera', 'tanque', 'mago', 'resistencias'],   // +2 desde el 2026-12-21 (dueño: reemplaza a Mente blindada)
+   detalle: '+2 Res.Mt (resistencia mental): el control, el miedo y la confusión te cuestan más.', mods: [{stat: 'resm', val: 2}]},
   // Otros stats (fuera de los cinco atributos).
   {poolId: 'piel-curtida', nombre: 'Piel curtida', jobCosto: 1, etiquetas: ['tanque', 'warrior', 'cualquiera', 'defensa'],
    detalle: '+1 Defensa.', mods: [{stat: 'def', val: 1}]},

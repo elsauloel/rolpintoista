@@ -5174,7 +5174,7 @@ Escudo de maná.
 **Confirmadas (dueño, 2026-12-21):** Concentración desde la ronda 2; varitas y SP X afuera de Hechizo veloz y Sangre por maná; la Precisión solo
 importa en las áreas que pegan a aliados. Falta: el costo de Mente blindada (preguntó por qué 2 de Job).
 Interpretaciones de Claude (a confirmar con el dueño):
-- **Mente blindada cuesta 2 de Job** (Mente serena ya da +1 Res.Mt por 1).
+- ~~Mente blindada cuesta 2 de Job~~ → **se sacó** (dueño, 2026-12-21: «que Mente serena dé +2 a la resistencia mental. Y listo»): Mente serena pasa a +2 Res.Mt por 1 de Job, con la etiqueta Mago.
 - **Concentración**: como la Apuntada de las ballestas — «no te moviste en esta ronda», desde la ronda 2 del combate; que te empujen no cuenta.
   Vale para los hechizos y habilidades que tiran PdG.Esp; se suma con el Foco del anillo. Hechas: `comun/pasivas.js`, `comun/quieto.js`
   (`CONCENTRA`), `vtt-hexgrid/js/126-quieto.js` y `quietoDe` en js/13 (el cuadro del duelo dice «🧘 concentración»).

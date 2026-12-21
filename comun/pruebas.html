@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=rev1221"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=sup1221c"></script>
+<script src="pasivas.js?v=serena1221"></script>
 <script src="explota-morir.js?v=rev1221"></script>
 <script src="skills-clase.js?v=estelas1215b"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -8059,7 +8059,7 @@ prueba('pasivas: filtrar — mismo grupo = cualquiera, grupos distintos = todos;
     nombres(['sigilo']), F.pasa(['tanque', 'defensa'], ['distancia']), F.pasa(['tanque', 'cuerpo a cuerpo'], ['distancia']),
     F.pasa(['stat', 'ofensiva'], ['mago', 'mágico', 'curación']), F.pasa([], ['warrior']), F.pasa(['cualquiera', 'carga'], ['shooter']),
     F.pasa(['cualquiera', 'carga'], ['shooter'], {cualquiera: false}), F.pasa(['mago', 'ataque'], ['cualquiera'])],
-    [PASIVAS_BASE.length, 29, 17, 30, 29, ['Paso ligero'], true, false, true, true, true, false, false]);
+    [PASIVAS_BASE.length, 28, 17, 29, 28, ['Paso ligero'], true, false, true, true, true, false, false]);
 });
 prueba('pasivas: rótulos de una fila, etiquetas sugeridas al subir y el rol de un creep (de la biblioteca de la que salió; el Híbrido = warrior y tanque)', () => {
   const F = FiltroPasivas, base = [{poolId: 'esencial-m1-1-piromante', etiquetas: ['esencial', 'mágico', 'nivel 1']}, {poolId: 'b2', etiquetas: ['bosque', 'apoyo']}];
@@ -8773,7 +8773,7 @@ prueba('pasivas: «+ Pasiva» (la Biblioteca) con las filas por familia, el rol 
   const tramos = [...document.querySelectorAll('#bib-lista .bib-tramo')].map(x => x.textContent.split(' · ')[0]), nFilas = filas().length;
   document.getElementById('bib-x').click();
   igual([familias, marcados, p1, vieja1, tagVieja, p2, p3, p4, p5, f5, conPdg.length > 0 && conPdg.every(n => fPdgLargo.includes(n) && fPdg.includes(n)), tramos, nFilas],
-    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], `30 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`, true, '🏷 sin etiquetar · stat · ofensiva',
+    [['🎭 Rol', '🤺 Estilo', '🧩 Función', '🐾 Criatura'], ['tanque'], `29 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`, true, '🏷 sin etiquetar · stat · ofensiva',
      `18 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`, `18 coinciden (van primero) · abajo siguen las demás: ${PASIVAS_BASE.length + 1} en total · ✕ Limpiar filtros`,
      `${PASIVAS_BASE.length + 1} en total`, '1 en total · ✕ Limpiar filtros', ['Aguante de trinchera'], true, ['🎯 Lo que marcaste', '🌐 Le sirven a cualquiera', 'Todas las demás'], PASIVAS_BASE.length + 1]);
 }));
@@ -13928,9 +13928,9 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
 /* ---------- 🧙 Pasivas nuevas del Mago: Mente blindada y Concentración (2026-12-21, P485) ---------- */
 grupo('🧙 Pasivas del Mago: Mente blindada y Concentración (P485)');
 (() => {
-  prueba('las dos pasivas existen: Mente blindada +2 Res.Mt (cualquiera y mago), Concentración con su stat', () => {
-    const mb = PASIVAS_BASE.find(p => p.poolId === 'mente-blindada'), co = PASIVAS_BASE.find(p => p.poolId === 'concentracion');
-    igual([mb.mods, mb.etiquetas.includes('cualquiera'), mb.etiquetas.includes('mago')], [[{stat: 'resm', val: 2}], true, true]);
+  prueba('Mente serena da +2 Res.Mt por 1 de Job (reemplaza a Mente blindada, dueño 2026-12-21); Concentración con su stat', () => {
+    const mb = PASIVAS_BASE.find(p => p.poolId === 'mente-serena'), co = PASIVAS_BASE.find(p => p.poolId === 'concentracion');
+    igual([mb.mods, mb.jobCosto, mb.etiquetas.includes('cualquiera'), mb.etiquetas.includes('mago'), PASIVAS_BASE.some(p => p.poolId === 'mente-blindada')], [[{stat: 'resm', val: 2}], 1, true, true, false]);
     igual(co.mods, [{stat: 'concentra', val: 1}]);
     cierto(FichaCalculo.EXTRA.some(e => e.id === 'concentra'));
   });

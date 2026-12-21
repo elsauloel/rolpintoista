@@ -19,6 +19,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
 const GLOS_ENTRADA = 'La entrada: lo que pone cada uno para jugar la mano. La elige el que abre, y es la medida de lo que se sube: subir poco, subir mucho.';
+const GLOS_APUESTA = 'La apuesta: la entrada más todas las subidas de la mano hasta ese momento. Ej.: entrada 10 y dos subidas de 5 = 20 (la multa es 10).';   // (dueño, 2026-12-21)
 const glos = html => String(html).replace(/\b(entradas?)\b/gi, (m) => `<span class="glos" title="${GLOS_ENTRADA}">${m}</span>`);
 const num = v => Number(v) || 0;
 
@@ -1256,7 +1257,7 @@ function pilloHtml(s){
 const PILLO_AYUDA = `<b>🦊 El pillómetro</b>
   <p>Va de <b>−3 a +3</b>. Cada punto te suma (o te resta) 1 en la tirada de tus avivadas.</p>
   <p>✅ <b>Avivada que sale bien:</b> sube 1, hasta +3.</p>
-  <p>🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de lo que va de la mano: la entrada más todas las subidas hasta ese momento (con entrada 10 y dos subidas de 5, dejás 10).</p>
+  <p>🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de la <span class="glos" title="${GLOS_APUESTA}">apuesta</span>.</p>
   <p>😬 <b>Si te pescan en 0 o en negativo:</b> baja 1, hasta −3, sin multa.</p>
   <p>⏳ <b>En negativo se van olvidando:</b> sube 1 por cada ronda de apuestas, hasta 0.</p>
   <p>🔄 <b>En negativo, si hacés una avivada y te sale bien,</b> se da vuelta a positivo con el mismo número (−3 → +3).</p>

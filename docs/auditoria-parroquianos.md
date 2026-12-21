@@ -341,10 +341,15 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 👁 El Tuerto mira fijo a Mengano con el ojo bueno. _(lento)_
   - 👁 El Tuerto se levanta el parche para mirar los dados y se lo vuelve a bajar. _(lento)_
   - 💬 Frase: El Tuerto: «Con un ojo me alcanza para verte.»
+  - 💬 Frase cuando viene bien: El Tuerto: «Este ojo nunca me falla.»
   - 💬 Frase cuando viene mal: El Tuerto: «Debe ser que miré con el ojo malo.»
 - **Un personaje misterioso**
+  - 🕵 Un personaje misterioso mira a Mengano como si lo conociera de antes. _(lento)_
+  - 🪙 Un personaje misterioso deja sobre la mesa una moneda de una tierra que nadie conoce. _(lento)_
+  - 🕯 La vela del lado de Un personaje misterioso se apaga sola. _(lento)_
   - 💬 Frase: Un personaje misterioso: «Ya sabía que iba a pasar esto.»
   - 💬 Frase cuando viene bien: Un personaje misterioso: «Todo sale según lo planeado.»
+  - 💬 Frase cuando viene mal: Un personaje misterioso: «No todo lo que se pierde está perdido.»
 - **Una encapuchada**
   - 😏 A Una encapuchada no se le ve la cara: solo una sonrisa. _(lento)_
   - 🎲 Una encapuchada hace rodar un dado entre los dedos. _(lento)_
@@ -356,6 +361,9 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🪝 Un tipo con un garfio rasca la mesa con el garfio. _(tiembla)_
   - 🫒 Un tipo con un garfio pincha una aceituna con el garfio. _(lento)_
   - 🪝 Un tipo con un garfio se rasca la espalda con el garfio. _(lento)_
+  - 💬 Frase: Un tipo con un garfio: «Siete mares recorrí para llegar a esta mesa.»
+  - 💬 Frase cuando viene bien: Un tipo con un garfio: «Este tesoro ya tiene dueño.»
+  - 💬 Frase cuando viene mal: Un tipo con un garfio: «Me hundieron el barco.»
 - **Un cura sospechoso**
   - ✝ Un cura sospechoso bendice sus dados. _(lento)_
   - 🎲 A Un cura sospechoso se le cae un dado de más de la manga de la sotana. _(tiembla)_
@@ -376,6 +384,8 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 🌶 Un contrabandista de especias huele una bolsita de especias. _(lento)_
   - 🧂 Un contrabandista de especias le ofrece a Mengano pimienta «importada». _(lento)_
   - 👜 Un contrabandista de especias esconde una bolsita debajo de la silla. _(lento)_
+  - 💬 Frase: Un contrabandista de especias: «Todo se consigue, si sabés a quién preguntar.»
+  - 💬 Frase cuando viene bien: Un contrabandista de especias: «Negocio redondo, como siempre.»
 
 ### ✍ Decisiones
 

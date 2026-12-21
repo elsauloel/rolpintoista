@@ -127,6 +127,7 @@ const TresCopas = (() => {
     'Un tipo con un garfio': [['{n} rasca la mesa con el garfio.', '🪝', 'tiembla'], ['{n} pincha una aceituna con el garfio.', '🫒', 'lento'], ['{n} se rasca la espalda con el garfio.', '🪝', 'lento']],
     'Un contrabandista de especias': [['{n} huele una bolsita de especias.', '🌶', 'lento'], ['{n} le ofrece a {otro} pimienta «importada».', '🧂', 'lento'], ['{n} esconde una bolsita debajo de la silla.', '👜', 'lento']],
     'Un cura sospechoso': [['{n} bendice sus dados.', '✝', 'lento'], ['A {n} se le cae un dado de más de la manga de la sotana.', '🎲', 'tiembla'], ['{n} se persigna antes de tirar.', '🙏', 'lento']],
+    'Un personaje misterioso': [['{n} mira a {otro} como si lo conociera de antes.', '🕵', 'lento'], ['{n} deja sobre la mesa una moneda de una tierra que nadie conoce.', '🪙', 'lento'], ['La vela del lado de {n} se apaga sola.', '🕯', 'lento']],
     'Una encapuchada': [['A {n} no se le ve la cara: solo una sonrisa.', '😏', 'lento'], ['{n} hace rodar un dado entre los dedos.', '🎲', 'lento'], ['{n} se acomoda la capucha cuando la miran.', '🧥', 'lento']],
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': [['El loro de {n} grita «¡Doblones!».', '🦜', 'salta'], ['El loro de {n} repite lo último que dijo alguien.', '🦜', 'salta'], ['{n} le da una galletita al loro.', '🦜', 'lento'], ['El loro de {n} le picotea las monedas a {vecino}.', '🦜', 'tiembla']],
@@ -188,10 +189,12 @@ const TresCopas = (() => {
     'Un robot oxidado': {siempre: ['{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},
     // Los del Astuto (dueño, 2026-12-21).
-    'El Tuerto': {siempre: ['{n}: «Con un ojo me alcanza para verte.»'], mal: ['{n}: «Debe ser que miré con el ojo malo.»']},
+    'El Tuerto': {siempre: ['{n}: «Con un ojo me alcanza para verte.»'], bien: ['{n}: «Este ojo nunca me falla.»'], mal: ['{n}: «Debe ser que miré con el ojo malo.»']},
     'Un cura sospechoso': {siempre: ['{n}: «Dios ve todo… menos estos dados.»'], bien: ['{n}: «La Providencia está de mi lado.»'], mal: ['{n}: «El Señor pone a prueba a sus hijos.»']},
     'Una encapuchada': {siempre: ['{n}: «Mejor que no sepas mi nombre.»'], bien: ['{n}: «Las sombras están de mi lado.»'], mal: ['{n}: «…»']},
-    'Un personaje misterioso': {siempre: ['{n}: «Ya sabía que iba a pasar esto.»'], bien: ['{n}: «Todo sale según lo planeado.»']},
+    'Un personaje misterioso': {siempre: ['{n}: «Ya sabía que iba a pasar esto.»'], bien: ['{n}: «Todo sale según lo planeado.»'], mal: ['{n}: «No todo lo que se pierde está perdido.»']},
+    'Un tipo con un garfio': {siempre: ['{n}: «Siete mares recorrí para llegar a esta mesa.»'], bien: ['{n}: «Este tesoro ya tiene dueño.»'], mal: ['{n}: «Me hundieron el barco.»']},
+    'Un contrabandista de especias': {siempre: ['{n}: «Todo se consigue, si sabés a quién preguntar.»'], bien: ['{n}: «Negocio redondo, como siempre.»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
     'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],

@@ -862,8 +862,11 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🖐 Una gitana con anillos le lee la mano a Mengano sin que se la pida. _(lento)_
   - 📿 Una gitana con anillos hace sonar las pulseras. _(tiembla)_
   - 🔮 Una gitana con anillos mira el pozo como a una bola de cristal. _(lento)_
+  - 🌬 Una gitana con anillos les sopla a los dados antes de tirar, murmurando algo. _(lento)_
+  - 🪔 Una gitana con anillos prende un sahumerio en la mesa. _(lento)_
   - 💬 Frase: Una gitana con anillos: «Esto ya lo vi en el tarot.»
-  - 💬 Frase cuando viene mal: Una gitana con anillos: «El destino me debe plata.»
+  - 💬 Frase cuando viene bien: Una gitana con anillos: «El destino es mío, querido.»
+  - 💬 Frase cuando viene mal: Una gitana con anillos: «El destino me las está cobrando.»
 - **Un mercader enano pelado**
   - 🪙 Un mercader enano pelado muerde cada moneda que gana. _(lento)_
   - ⚖ Un mercader enano pelado pesa el pozo con una balancita. _(lento)_

@@ -86,14 +86,14 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Un enano barbudo: «Mi oro no se toca.»
   - 💬 Frase: Un enano barbudo: «En la mina se gana de a poco.»
   - 💬 Frase cuando viene bien: Un enano barbudo: «Esto brilla más que una veta de oro.»
-- **Un elfo jovencito y flaquito**
-  - 👀 Un elfo jovencito y flaquito mira a Mengano para copiar lo que hace. _(lento)_
-  - 🤔 Un elfo jovencito y flaquito pregunta bajito cuánto vale cada dado. _(lento)_
-  - 🪑 Un elfo jovencito y flaquito se sienta en el borde de la silla. _(tiembla)_
-  - 😳 Lo mira Mengano y Un elfo jovencito y flaquito se pone colorado. _(tiembla)_
-  - 💬 Frase: Un elfo jovencito y flaquito: «¿Así se juega?»
-  - 💬 Frase cuando viene bien: Un elfo jovencito y flaquito: «¿Gané? ¿En serio gané?»
-  - 💬 Frase cuando viene mal: Un elfo jovencito y flaquito: «Mi vieja me va a matar.»
+- **Un pibe flaquito**
+  - 👀 Un pibe flaquito mira a Mengano para copiar lo que hace. _(lento)_
+  - 🤔 Un pibe flaquito pregunta bajito cuánto vale cada dado. _(lento)_
+  - 🪑 Un pibe flaquito se sienta en el borde de la silla. _(tiembla)_
+  - 😳 Lo mira Mengano y Un pibe flaquito se pone colorado. _(tiembla)_
+  - 💬 Frase: Un pibe flaquito: «¿Así se juega?»
+  - 💬 Frase cuando viene bien: Un pibe flaquito: «¿Gané? ¿En serio gané?»
+  - 💬 Frase cuando viene mal: Un pibe flaquito: «Mi vieja me va a matar.»
 - **Un robot oxidado**
   - 🛢 A Un robot oxidado le chirría el brazo y se pone aceite. _(tiembla)_
   - 💡 A Un robot oxidado le parpadea una lucecita en el pecho. _(lento)_
@@ -116,13 +116,13 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Damián Rieme: «¿Me explicás de nuevo cómo era?»
   - 💬 Frase cuando viene bien: Damián Rieme: «¿Adivinen quién viene?»
   - 💬 Frase cuando viene mal: Damián Rieme: «No vale, yo no estaba listo.»
-- **Un gnomo oficinista pelado**
-  - 🗂 Un gnomo oficinista pelado ordena sus monedas como expedientes. _(lento)_
-  - 🧑‍🦲 Un gnomo oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
-  - 📋 Un gnomo oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
-  - 💬 Frase: Un gnomo oficinista pelado: «Esto lo tiene que firmar mi jefe.»
-  - 💬 Frase cuando viene bien: Un gnomo oficinista pelado: «¡Con esto me jubilo antes!»
-  - 💬 Frase cuando viene mal: Un gnomo oficinista pelado: «Hoy no era mi día, y encima es lunes.»
+- **Un oficinista pelado**
+  - 🗂 Un oficinista pelado ordena sus monedas como expedientes. _(lento)_
+  - 🧑‍🦲 Un oficinista pelado se lustra la pelada con el pañuelo. _(lento)_
+  - 📋 Un oficinista pelado le pide a Mengano que llene un formulario. _(lento)_
+  - 💬 Frase: Un oficinista pelado: «Esto lo tiene que firmar mi jefe.»
+  - 💬 Frase cuando viene bien: Un oficinista pelado: «¡Con esto me jubilo antes!»
+  - 💬 Frase cuando viene mal: Un oficinista pelado: «Hoy no era mi día, y encima es lunes.»
 - **Un contador con su libreta**
   - 📒 Un contador con su libreta anota cada jugada de la mesa en su libreta. _(lento)_
   - 🧮 Un contador con su libreta saca cuentas con los dedos. _(lento)_
@@ -132,14 +132,14 @@ lado. Entre paréntesis, cómo se mueve el dibujito.
   - 💬 Frase: Un contador con su libreta: «Todo lo que entra, lo anoto.»
   - 💬 Frase cuando viene bien: Un contador con su libreta: «¡Me compro la casa en la costa!»
   - 💬 Frase cuando viene mal: Un contador con su libreta: «Esto no me cierra.»
-- **Una elfa bibliotecaria con anteojos**
-  - 🤫 Una elfa bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
-  - 📖 Una elfa bibliotecaria con anteojos lee un libro entre turno y turno. _(lento)_
-  - 👓 Una elfa bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
-  - 🔖 Una elfa bibliotecaria con anteojos marca la página con una moneda. _(lento)_
-  - 💬 Frase: Una elfa bibliotecaria con anteojos: «Un poco de silencio, por favor.»
-  - 💬 Frase cuando viene bien: Una elfa bibliotecaria con anteojos: «Como dice el libro: paciencia.»
-  - 💬 Frase cuando viene mal: Una elfa bibliotecaria con anteojos: «Esto no estaba en ningún libro.»
+- **Una bibliotecaria con anteojos**
+  - 🤫 Una bibliotecaria con anteojos le chista «shhh» a Mengano. _(salta)_
+  - 📖 Una bibliotecaria con anteojos lee un libro entre turno y turno. _(lento)_
+  - 👓 Una bibliotecaria con anteojos mira a Mengano por encima de los anteojos. _(lento)_
+  - 🔖 Una bibliotecaria con anteojos marca la página con una moneda. _(lento)_
+  - 💬 Frase: Una bibliotecaria con anteojos: «Un poco de silencio, por favor.»
+  - 💬 Frase cuando viene bien: Una bibliotecaria con anteojos: «Como dice el libro: paciencia.»
+  - 💬 Frase cuando viene mal: Una bibliotecaria con anteojos: «Esto no estaba en ningún libro.»
 
 ### ✍ Decisiones
 
@@ -451,20 +451,20 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### Sus parroquianos (8)
 
-- **Una media orca pelirroja y tatuada**
-  - 💉 Una media orca pelirroja y tatuada le muestra a Mengano un tatuaje nuevo. _(lento)_
-  - 💍 Una media orca pelirroja y tatuada tamborilea con los anillos en la mesa. _(tiembla)_
-  - 💇 Una media orca pelirroja y tatuada se suelta el pelo. _(lento)_
-  - 💬 Frase: Una media orca pelirroja y tatuada: «Me tatúo esta noche si gano.»
-  - 💬 Frase cuando viene bien: Una media orca pelirroja y tatuada: «¡Esta va al brazo!»
-  - 💬 Frase cuando viene mal: Una media orca pelirroja y tatuada: «Mañana no me acuerdo de nada de esto.»
-- **Un soldado medio orco con una venda**
-  - 🩹 Un soldado medio orco con una venda se ajusta la venda. _(lento)_
-  - 🫡 Un soldado medio orco con una venda saluda al tabernero con la venia. _(lento)_
-  - 🥾 Un soldado medio orco con una venda golpea los talones. _(salta)_
-  - 💬 Frase: Un soldado medio orco con una venda: «Un soldado no se retira.»
-  - 💬 Frase cuando viene bien: Un soldado medio orco con una venda: «¡Victoria, mi sargento!»
-  - 💬 Frase cuando viene mal: Un soldado medio orco con una venda: «Ni en la trinchera la pasé tan mal.»
+- **Una pelirroja tatuada**
+  - 💉 Una pelirroja tatuada le muestra a Mengano un tatuaje nuevo. _(lento)_
+  - 💍 Una pelirroja tatuada tamborilea con los anillos en la mesa. _(tiembla)_
+  - 💇 Una pelirroja tatuada se suelta el pelo. _(lento)_
+  - 💬 Frase: Una pelirroja tatuada: «Me tatúo esta noche si gano.»
+  - 💬 Frase cuando viene bien: Una pelirroja tatuada: «¡Esta va al brazo!»
+  - 💬 Frase cuando viene mal: Una pelirroja tatuada: «Mañana no me acuerdo de nada de esto.»
+- **Un soldado con una venda**
+  - 🩹 Un soldado con una venda se ajusta la venda. _(lento)_
+  - 🫡 Un soldado con una venda saluda al tabernero con la venia. _(lento)_
+  - 🥾 Un soldado con una venda golpea los talones. _(salta)_
+  - 💬 Frase: Un soldado con una venda: «Un soldado no se retira.»
+  - 💬 Frase cuando viene bien: Un soldado con una venda: «¡Victoria, mi sargento!»
+  - 💬 Frase cuando viene mal: Un soldado con una venda: «Ni en la trinchera la pasé tan mal.»
 - **Un bicho verde con antenas**
   - 👽 Al Un bicho verde con antenas le brillan las antenas. _(tiembla)_
   - 🖐 Un bicho verde con antenas cuenta las monedas con sus seis dedos. _(lento)_
@@ -486,13 +486,13 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💬 Frase: Una monja que juega fuerte: «El Señor ama al que arriesga.»
   - 💬 Frase cuando viene bien: Una monja que juega fuerte: «¡Milagro, hermanos!»
   - 💬 Frase cuando viene mal: Una monja que juega fuerte: «Esto es una penitencia.»
-- **Un mediano viajante con ojeras**
-  - 🥱 Un mediano viajante con ojeras bosteza largo. _(lento)_
-  - ⏱ Un mediano viajante con ojeras mira el reloj de bolsillo. _(lento)_
-  - 📚 Un mediano viajante con ojeras le ofrece a Mengano un muestrario de enciclopedias. _(lento)_
-  - 💬 Frase: Un mediano viajante con ojeras: «Mañana tengo que estar en Paraná a las seis.»
-  - 💬 Frase cuando viene bien: Un mediano viajante con ojeras: «¡Hoy cerré la venta del año!»
-  - 💬 Frase cuando viene mal: Un mediano viajante con ojeras: «Otra noche sin dormir, y para esto.»
+- **Un viajante con ojeras**
+  - 🥱 Un viajante con ojeras bosteza largo. _(lento)_
+  - ⏱ Un viajante con ojeras mira el reloj de bolsillo. _(lento)_
+  - 📚 Un viajante con ojeras le ofrece a Mengano un muestrario de enciclopedias. _(lento)_
+  - 💬 Frase: Un viajante con ojeras: «Mañana tengo que estar en Paraná a las seis.»
+  - 💬 Frase cuando viene bien: Un viajante con ojeras: «¡Hoy cerré la venta del año!»
+  - 💬 Frase cuando viene mal: Un viajante con ojeras: «Otra noche sin dormir, y para esto.»
 - **Un tipo sin afeitar con la corbata floja**
   - 👔 Un tipo sin afeitar con la corbata floja se afloja más la corbata. _(lento)_
   - 🧔 Un tipo sin afeitar con la corbata floja se rasca la barba de tres días. _(lento)_
@@ -657,11 +657,11 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ---
 
-## 🌀 El Loco — ⬜ sin auditar
+## 🌀 El Loco — ✅ auditado
 
-**Lo que ven los jugadores (en el «?»):** No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.
+**Lo que ven los jugadores (en el «?»):** No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí, y en cualquier momento se levanta y se va.
 
-**Lo que ve el GM (cómo juega):** Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.
+**Lo que ve el GM (cómo juega):** Juega al azar puro, sin mirar sus dados. De entrada pone cualquier cosa, de un quinto a tres entradas. En cada ronda: se retira 14 de cada 100 veces (aunque pueda pasar gratis), sube 32 (de un quinto de entrada a tres entradas), va con todo 8, y el resto iguala. Hace avivadas 35 de cada 100 veces, de cualquier tipo. Lo que dice y hace no tiene nada que ver con sus dados. Se puede ir de la mesa sin motivo: 20 de cada 100 veces que termina un pozo.
 
 **Entrada, cuando abre la mano:** Al azar, entre un quinto y casi el triple de la de la mano anterior.
 
@@ -793,7 +793,11 @@ Auditado con el dueño el 2026-12-21 y programado:
 
 ### ✍ Decisiones
 
-_(vacío)_
+Auditado con el dueño el 2026-12-21 y programado:
+- Avivadas: **35 de cada 100 turnos**. Se va solo, sin motivo, **20 de cada 100** veces que termina un pozo («¡Mi planeta me necesita!»).
+- Gestos y frases propias para sus 7 parroquianos: **Fabián Show** (el de Pozo del Molle: la «Conga», «¡Vas en contramano, Rosalía!»),
+  **Patricio, un linyera con un pato en la cabeza** (homenaje al de Terry Pratchett: no sabe que tiene un pato y lo niega; el pato dice «cuac»)
+  y **la señora del collar** (coqueteo con detalles absurdos; su marido Alberto es una moneda).
 
 ---
 

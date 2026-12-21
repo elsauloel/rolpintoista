@@ -49,7 +49,7 @@ const TresCopas = (() => {
     borracho: {nombre: 'El Borracho', icono: '🍺', actitud: 'Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.', desc: 'Mira sus dados, pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador, sube al azar (de un poco a casi dos entradas) y se agranda. Le cuesta retirarse: solo si se ve muy mal, y no siempre. Lo que deja ver es lo que él cree, no lo que tiene. Hace muchas avivadas (35 de cada 100 turnos), y lo que espía a veces se le escapa en voz alta. Ya tarde en la noche, a veces se va a dormir.', veDoble: true,
       tic: {bien: ['{n} abraza al de al lado.', '{n} brinda con nadie.', '{n}: «¡Esta es mía, hip!»', '{n} confunde al de al lado con un primo y le promete la mitad del pozo.', '{n}: «¡Yo pago la próxima vuelta!»', '{n}: «¡Los quiero a todos, eh! ¡A todos!»'],
         mal: ['{n} mira su jarra vacía con tristeza.', '{n}: «Hip… ¿quién me cambió los dados?»', '{n} se pone sentimental y habla de su madre.', '{n} le habla a su jarra.', '{n}: «Estos dados se mueven solos…»', '{n}: «Yo estoy bien, eh. Los dados están borrachos.»']}},
-    loco: {nombre: 'El Loco', icono: '🌀', actitud: 'No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí.', desc: 'Juega al azar puro, sin mirar sus dados: sube cualquier cosa (1 a 15), va con todo de golpe, iguala o se retira aunque pueda pasar gratis. Hace muchas avivadas, de cualquier tipo. Lo que dice y hace no tiene nada que ver con su mano.', ticAzar: true,
+    loco: {nombre: 'El Loco', icono: '🌀', actitud: 'No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí, y en cualquier momento se levanta y se va.', desc: 'Juega al azar puro, sin mirar sus dados. De entrada pone cualquier cosa, de un quinto a tres entradas. En cada ronda: se retira 14 de cada 100 veces (aunque pueda pasar gratis), sube 32 (de un quinto de entrada a tres entradas), va con todo 8, y el resto iguala. Hace avivadas 35 de cada 100 veces, de cualquier tipo. Lo que dice y hace no tiene nada que ver con sus dados. Se puede ir de la mesa sin motivo: 20 de cada 100 veces que termina un pozo.', ticAzar: true,
       tic: {bien: ['{n}: «¡Las monedas me hablan!»', '{n} le pregunta la hora a una silla.', '{n} apuesta un botón y después se arrepiente.', '{n}: «¡Que siga la fiesta de los dados!»', '{n} se pone la jarra de sombrero.'], mal: ['{n}: «Los dados están en mi contra desde el martes.»', '{n} le pide perdón al d20.', '{n}: «¿Y si jugamos a otra cosa?»', '{n} discute con alguien que no está.', '{n} se tapa los ojos: «Si no lo veo, no pasó.»']}},
     rico: {nombre: 'El Rico aburrido', icono: '💎', actitud: 'Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Es orgulloso.', desc: 'Le sobra la plata: sube fuerte (5 a 12) de puro aburrimiento, y si viene mal a veces se retira por capricho. Bosteza siempre: no hay forma de leerle la cara.', ticAzar: true,
       tic: {bien: ['{n} bosteza.', '{n} mira su reloj de oro.', '{n} se mira las uñas.', '{n} le deja una moneda de propina al tabernero.'], mal: ['{n} bosteza.', '{n} pide que le cambien el vino.', '{n}: «¿Siempre es tan lento esto?»', '{n} pregunta si no hay un lugar más fino.', '{n} hace girar un anillo de oro.']}},
@@ -117,16 +117,16 @@ const TresCopas = (() => {
     'Un elfo de traje impecable': [['{n} habla muy correcto y de golpe se le traba la lengua.', '👔', 'tambalea'], ['{n} se acomoda la corbata… contra la oreja.', '👔', 'tambalea'], ['{n} le da la mano a {otro} por tercera vez.', '🤝', 'tambalea'], ['{n} se sirve con mucha elegancia y se vuelca la mitad.', '🥃', 'tambalea']],
     // Los del Prudente (auditoría del dueño, 2026-12-20).
     'Un enano barbudo': [['{n} muerde una moneda para ver si es de oro.', '🪙', 'lento'], ['{n} guarda una moneda adentro de la barba.', '🧔', 'lento'], ['{n} se peina la barba con los dedos mientras piensa.', '🧔', 'lento'], ['{n} tapa sus monedas con la mano: lo está mirando {vecino}.', '✋', 'tiembla']],
-    'Un elfo jovencito y flaquito': [['{n} mira a {otro} para copiar lo que hace.', '👀', 'lento'], ['{n} pregunta bajito cuánto vale cada dado.', '🤔', 'lento'], ['{n} se sienta en el borde de la silla.', '🪑', 'tiembla'], ['Lo mira {otro} y {n} se pone colorado.', '😳', 'tiembla']],
+    'Un pibe flaquito': [['{n} mira a {otro} para copiar lo que hace.', '👀', 'lento'], ['{n} pregunta bajito cuánto vale cada dado.', '🤔', 'lento'], ['{n} se sienta en el borde de la silla.', '🪑', 'tiembla'], ['Lo mira {otro} y {n} se pone colorado.', '😳', 'tiembla']],
     'Un robot oxidado': [['A {n} le chirría el brazo y se pone aceite.', '🛢', 'tiembla'], ['A {n} le parpadea una lucecita en el pecho.', '💡', 'lento'], ['{n} se reinicia: «bip».', '🤖', 'tiembla'], ['A {n} le sale un poco de humo de la oreja.', '💨', 'tiembla'],
       ['{n} gira la cabeza entera, una vuelta completa.', '🤖', 'tambalea'], ['A {n} se le cae un tornillo y lo vuelve a enroscar.', '🔩', 'tiembla']],
     // (dueño: «un pibe de Gualeguaychú medio nerd, medio bobalicón, medio llorón, medio tontolón»)
     'Damián Rieme': [['{n} le explica las reglas a {otro}, aunque nadie le preguntó.', '🤓', 'salta'], ['A {n} se le caen los dados al piso y se agacha a buscarlos.', '🎲', 'tambalea'], ['{n} hace pucheros mientras pone sus monedas.', '🥺', 'tiembla'],
       ['{n} se ríe solo de un chiste que contó él.', '🤭', 'salta'], ['{n} le pregunta a {otro} si quiere ser su amigo.', '🫶', 'lento']],
-    'Un gnomo oficinista pelado': [['{n} ordena sus monedas como expedientes.', '🗂', 'lento'], ['{n} se lustra la pelada con el pañuelo.', '🧑‍🦲', 'lento'], ['{n} le pide a {otro} que llene un formulario.', '📋', 'lento']],
+    'Un oficinista pelado': [['{n} ordena sus monedas como expedientes.', '🗂', 'lento'], ['{n} se lustra la pelada con el pañuelo.', '🧑‍🦲', 'lento'], ['{n} le pide a {otro} que llene un formulario.', '📋', 'lento']],
     'Un contador con su libreta': [['{n} anota cada jugada de la mesa en su libreta.', '📒', 'lento'], ['{n} saca cuentas con los dedos.', '🧮', 'lento'], ['{n} le reclama al tabernero el redondeo.', '🪙', 'lento'],
       ['{n} anota en su libreta: «No olvidarme de pagar el monotributo».', '📒', 'lento'], ['{n} anota en su libreta: «Vence el formulario del martes».', '📒', 'lento']],
-    'Una elfa bibliotecaria con anteojos': [['{n} le chista «shhh» a {otro}.', '🤫', 'salta'], ['{n} lee un libro entre turno y turno.', '📖', 'lento'], ['{n} mira a {otro} por encima de los anteojos.', '👓', 'lento'], ['{n} marca la página con una moneda.', '🔖', 'lento']],
+    'Una bibliotecaria con anteojos': [['{n} le chista «shhh» a {otro}.', '🤫', 'salta'], ['{n} lee un libro entre turno y turno.', '📖', 'lento'], ['{n} mira a {otro} por encima de los anteojos.', '👓', 'lento'], ['{n} marca la página con una moneda.', '🔖', 'lento']],
     // (dueño, 2026-12-20: «el tranza más conocido de Gualeguaychú desde hace años»: pícaro, carismático; guiños, nunca dicho en claro)
     'El Mosqui': [['{n} le pasa algo a {otro} por abajo de la mesa, con un apretón de manos.', '🤝', 'lento'], ['{n} atiende el celular: «¿Cuántas querés?… De empanadas, digo».', '📱', 'lento'],
       ['{n} mira por la ventana cada vez que pasa un patrullero.', '🚓', 'tiembla'], ['{n} va un minuto al baño y vuelve con más plata.', '🚪', 'lento']],
@@ -152,10 +152,10 @@ const TresCopas = (() => {
     'Una jubilada con vestido de flores': [['{n} prende un cigarro con la colilla del anterior.', '🚬', 'lento'], ['{n} le echa el humo en la cara a {otro}, sin querer.', '💨', 'lento'], ['{n} se acomoda el vestido de flores y sigue fumando.', '🌸', 'lento']],
     'Una monja que juega fuerte': [['{n} reza el rosario a toda velocidad.', '📿', 'tiembla'], ['{n} esconde las monedas en el hábito.', '🪙', 'lento'], ['{n} se persigna y sube.', '🙏', 'salta']],
     'Un paisano de boina y facón': [['{n} clava el facón en la mesa.', '🔪', 'salta'], ['{n} se acomoda la boina.', '🧢', 'lento'], ['{n} escupe a un costado.', '💦', 'lento']],
-    'Un soldado medio orco con una venda': [['{n} se ajusta la venda.', '🩹', 'lento'], ['{n} saluda al tabernero con la venia.', '🫡', 'lento'], ['{n} golpea los talones.', '🥾', 'salta']],
-    'Una media orca pelirroja y tatuada': [['{n} le muestra a {otro} un tatuaje nuevo.', '💉', 'lento'], ['{n} tamborilea con los anillos en la mesa.', '💍', 'tiembla'], ['{n} se suelta el pelo.', '💇', 'lento']],
+    'Un soldado con una venda': [['{n} se ajusta la venda.', '🩹', 'lento'], ['{n} saluda al tabernero con la venia.', '🫡', 'lento'], ['{n} golpea los talones.', '🥾', 'salta']],
+    'Una pelirroja tatuada': [['{n} le muestra a {otro} un tatuaje nuevo.', '💉', 'lento'], ['{n} tamborilea con los anillos en la mesa.', '💍', 'tiembla'], ['{n} se suelta el pelo.', '💇', 'lento']],
     'Un bicho verde con antenas': [['Al {n} le brillan las antenas.', '👽', 'tiembla'], ['{n} cuenta las monedas con sus seis dedos.', '🖐', 'lento'], ['{n} hace un ruidito que nadie entiende.', '📡', 'tiembla']],
-    'Un mediano viajante con ojeras': [['{n} bosteza largo.', '🥱', 'lento'], ['{n} mira el reloj de bolsillo.', '⏱', 'lento'], ['{n} le ofrece a {otro} un muestrario de enciclopedias.', '📚', 'lento']],
+    'Un viajante con ojeras': [['{n} bosteza largo.', '🥱', 'lento'], ['{n} mira el reloj de bolsillo.', '⏱', 'lento'], ['{n} le ofrece a {otro} un muestrario de enciclopedias.', '📚', 'lento']],
     'Un tipo sin afeitar con la corbata floja': [['{n} se afloja más la corbata.', '👔', 'lento'], ['{n} se rasca la barba de tres días.', '🧔', 'lento'], ['{n} revisa los bolsillos buscando algo.', '👖', 'tiembla']],
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': [['El loro de {n} grita «¡Doblones!».', '🦜', 'salta'], ['El loro de {n} repite lo último que dijo alguien.', '🦜', 'salta'], ['{n} le da una galletita al loro.', '🦜', 'lento'], ['El loro de {n} le picotea las monedas a {vecino}.', '🦜', 'tiembla']],
@@ -252,10 +252,10 @@ const TresCopas = (() => {
     'Una jubilada con vestido de flores': {siempre: ['{n}: «Con la jubilación no llego ni al martes.»'], bien: ['{n}: «¡Esto va para el viaje a Termas!»'], mal: ['{n}: «Mi difunto marido jugaba peor, y mirá cómo terminó.»']},
     'Una monja que juega fuerte': {siempre: ['{n}: «El Señor ama al que arriesga.»'], bien: ['{n}: «¡Milagro, hermanos!»'], mal: ['{n}: «Esto es una penitencia.»']},
     'Un paisano de boina y facón': {siempre: ['{n}: «Yo juego a lo macho.»'], bien: ['{n}: «¡Ahijuna, qué suerte la mía!»'], mal: ['{n}: «¡Dados engualichados!»']},
-    'Un soldado medio orco con una venda': {siempre: ['{n}: «Un soldado no se retira.»'], bien: ['{n}: «¡Victoria, mi sargento!»'], mal: ['{n}: «Ni en la trinchera la pasé tan mal.»']},
-    'Una media orca pelirroja y tatuada': {siempre: ['{n}: «Me tatúo esta noche si gano.»'], bien: ['{n}: «¡Esta va al brazo!»'], mal: ['{n}: «Mañana no me acuerdo de nada de esto.»']},
+    'Un soldado con una venda': {siempre: ['{n}: «Un soldado no se retira.»'], bien: ['{n}: «¡Victoria, mi sargento!»'], mal: ['{n}: «Ni en la trinchera la pasé tan mal.»']},
+    'Una pelirroja tatuada': {siempre: ['{n}: «Me tatúo esta noche si gano.»'], bien: ['{n}: «¡Esta va al brazo!»'], mal: ['{n}: «Mañana no me acuerdo de nada de esto.»']},
     'Un bicho verde con antenas': {siempre: ['{n}: «En mi planeta esto es ilegal.»'], bien: ['{n}: «¡Bzzzt! ¡Ganancia!»'], mal: ['{n}: «Me abduzco solo y me voy.»']},
-    'Un mediano viajante con ojeras': {siempre: ['{n}: «Mañana tengo que estar en Paraná a las seis.»'], bien: ['{n}: «¡Hoy cerré la venta del año!»'], mal: ['{n}: «Otra noche sin dormir, y para esto.»']},
+    'Un viajante con ojeras': {siempre: ['{n}: «Mañana tengo que estar en Paraná a las seis.»'], bien: ['{n}: «¡Hoy cerré la venta del año!»'], mal: ['{n}: «Otra noche sin dormir, y para esto.»']},
     'Un tipo sin afeitar con la corbata floja': {siempre: ['{n}: «A mi mujer le dije que estaba en la oficina.»'], bien: ['{n}: «¡Hoy cancelo todas las deudas!»'], mal: ['{n}: «Me empeño el reloj y sigo.»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
@@ -276,22 +276,22 @@ const TresCopas = (() => {
     'Iorio': {siempre: ['{n}: «Yo no chamullo: este soy yo.»', '{n}: «No puedo apostar a medias.»'], bien: ['{n}: «¡Vengan, guachos forros!»'], mal: ['{n}: «Sé que voy a perder… pero voy igual.»']},
     'Damián Rieme': {siempre: ['{n}: «¿Me explicás de nuevo cómo era?»'], bien: ['{n}: «¿Adivinen quién viene?»'], mal: ['{n}: «No vale, yo no estaba listo.»']},
     'Un contador con su libreta': {siempre: ['{n}: «Todo lo que entra, lo anoto.»'], bien: ['{n}: «¡Me compro la casa en la costa!»'], mal: ['{n}: «Esto no me cierra.»']},
-    'Una elfa bibliotecaria con anteojos': {siempre: ['{n}: «Un poco de silencio, por favor.»'], bien: ['{n}: «Como dice el libro: paciencia.»'], mal: ['{n}: «Esto no estaba en ningún libro.»']},
-    'Un gnomo oficinista pelado': {siempre: ['{n}: «Esto lo tiene que firmar mi jefe.»'], bien: ['{n}: «¡Con esto me jubilo antes!»'], mal: ['{n}: «Hoy no era mi día, y encima es lunes.»']},
+    'Una bibliotecaria con anteojos': {siempre: ['{n}: «Un poco de silencio, por favor.»'], bien: ['{n}: «Como dice el libro: paciencia.»'], mal: ['{n}: «Esto no estaba en ningún libro.»']},
+    'Un oficinista pelado': {siempre: ['{n}: «Esto lo tiene que firmar mi jefe.»'], bien: ['{n}: «¡Con esto me jubilo antes!»'], mal: ['{n}: «Hoy no era mi día, y encima es lunes.»']},
     'Un enano barbudo': {siempre: ['{n}: «Mi oro no se toca.»', '{n}: «En la mina se gana de a poco.»'], bien: ['{n}: «Esto brilla más que una veta de oro.»']},
-    'Un elfo jovencito y flaquito': {siempre: ['{n}: «¿Así se juega?»'], bien: ['{n}: «¿Gané? ¿En serio gané?»'], mal: ['{n}: «Mi vieja me va a matar.»']},
+    'Un pibe flaquito': {siempre: ['{n}: «¿Así se juega?»'], bien: ['{n}: «¿Gané? ¿En serio gané?»'], mal: ['{n}: «Mi vieja me va a matar.»']},
   };
   // Lo que ven los jugadores: un parroquiano cualquiera, sin su personalidad (dueño, 2026-12-18: «las personalidades es algo que los jugadores no ven»).
   const NOMBRES_PARRO = ['El Tuerto', 'Un personaje misterioso', 'Una mujer voluptuosa', 'Una vieja con dos dientes', 'Un medio orco gordo y sudado',
-    'Un marinero con un loro', 'Un enano barbudo', 'Una elfa oscura encapuchada', 'Un viejo lobo de mar', 'Un goblin con un garfio', 'Una media orca pelirroja y tatuada',
-    'Un elfo jovencito y flaquito', 'Un robot oxidado', 'Una señora con sombrero', 'Un cura sospechoso', 'Una gitana con anillos', 'Un mercader enano pelado',
-    'Un soldado medio orco con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
+    'Un marinero con un loro', 'Un enano barbudo', 'Una elfa oscura encapuchada', 'Un viejo lobo de mar', 'Un goblin con un garfio', 'Una pelirroja tatuada',
+    'Un pibe flaquito', 'Un robot oxidado', 'Una señora con sombrero', 'Un cura sospechoso', 'Una gitana con anillos', 'Un mercader enano pelado',
+    'Un soldado con una venda', 'Una moza de la taberna', 'Un bicho verde con antenas',
     'El Mosqui', 'Damián Rieme', 'Lautaro Rivero', 'Un paisano de boina y facón', 'Un sacerdote con olor a vino', 'Un paisano con su mate',
     'Una capitana pirata retirada', 'Un cantor de tangos', 'Un contrabandista de especias', 'Una monja que juega fuerte',
     'El enano Gavino', 'Coco Auto', 'Fabián Show', 'Billordo', 'Mirtha Legrand', 'El Pity', 'Iorio', 'Patricio, un linyera con un pato en la cabeza',
     'Un petiso vestido de Napoleón', 'Un tipo con banda presidencial', 'Barbudo de túnica y sandalias', 'Señora con collar de perlas',
     'Un elfo de traje impecable', 'Un poeta con la boina torcida', 'El Fua',
-    'Un gnomo oficinista pelado', 'Un contador con su libreta', 'Una elfa bibliotecaria con anteojos', 'Un mediano viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'];
+    'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'];
 
   // La personalidad sugerida de cada nombre (dueño, 2026-12-19): el GM la puede cambiar antes de sentarlo.
   const PERS_DE = {};
@@ -301,8 +301,8 @@ const TresCopas = (() => {
     rico: ['Mirtha Legrand', 'Una señora con sombrero', 'Un mercader enano pelado', 'Una capitana pirata retirada', 'Una gitana con anillos', 'Una mujer voluptuosa'],
     bocon: ['Iorio', 'Un marinero con un loro', 'Una moza de la taberna', 'Un cantor de tangos', 'Un paisano con su mate', 'Billordo', 'Lautaro Rivero'],
     ventajera: ['El Tuerto', 'Un goblin con un garfio', 'Un contrabandista de especias', 'Un cura sospechoso', 'Una elfa oscura encapuchada', 'Un personaje misterioso', 'El Mosqui'],
-    timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado medio orco con una venda', 'Una media orca pelirroja y tatuada', 'Un bicho verde con antenas', 'Un mediano viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'],
-    prudente: ['Un enano barbudo', 'Un robot oxidado', 'Un elfo jovencito y flaquito', 'Damián Rieme', 'Un gnomo oficinista pelado', 'Un contador con su libreta', 'Una elfa bibliotecaria con anteojos'],
+    timbero: ['Una monja que juega fuerte', 'Un paisano de boina y facón', 'Un soldado con una venda', 'Una pelirroja tatuada', 'Un bicho verde con antenas', 'Un viajante con ojeras', 'Un tipo sin afeitar con la corbata floja', 'Una jubilada con vestido de flores'],
+    prudente: ['Un enano barbudo', 'Un robot oxidado', 'Un pibe flaquito', 'Damián Rieme', 'Un oficinista pelado', 'Un contador con su libreta', 'Una bibliotecaria con anteojos'],
   }).forEach(([k, ns]) => ns.forEach(n => { PERS_DE[n] = k; }));
 
   const FR = {

@@ -93,7 +93,10 @@ const TresCopas = (() => {
   // Algunos parroquianos tienen gestos propios (dueño, 2026-12-20: «que cada uno tenga su propia gestualidad»): salen en lugar de la mitad de
   // los «claros» de su personalidad.
   const GESTOS_DE = {
-    'Linyera con pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['{n} le convida un poco de cerveza al pato.', '🦆', 'lento'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'], ['{n} le consulta la jugada al pato, que mira para otro lado.', '🦆', 'lento']],
+    // El que no sabe que tiene un pato en la cabeza, y lo niega (dueño, 2026-12-21: un homenaje al de Terry Pratchett).
+    'Linyera con pato en la cabeza': [['El pato de {n} le picotea la oreja.', '🦆', 'tiembla'], ['El pato de {n} hace «cuac» justo cuando alguien apuesta.', '🦆', 'salta'],
+      ['Alguien le señala el pato a {n}, que se da vuelta para ver qué hay atrás.', '🦆', 'lento'], ['El pato de {n} se come una moneda del pozo; {n} acusa a {otro}.', '🦆', 'salta'],
+      ['{n} se acomoda el sombrero… y el pato se acomoda con él.', '🎩', 'lento'], ['El pato de {n} pone un huevo en la mesa; {n} lo guarda en el bolsillo sin decir nada.', '🥚', 'lento']],
     // (dueño, 2026-12-20: «un loquito de Gualeguaychú que se comportaba como si anduviera en un auto invisible»)
     'Coco Auto': [['{n} hace ruido de motor con la boca.', '🚗', 'tiembla'], ['{n} toca bocina con la nariz del de al lado.', '📯', 'salta'], ['{n} cambia de marcha con la jarra.', '🕹', 'tambalea'],
       ['{n} pone el guiño antes de girar en la silla.', '🚦', 'lento'], ['{n} le pide nafta al tabernero.', '⛽', 'lento'], ['{n} da marcha atrás haciendo «pi, pi, pi».', '🚗', 'tambalea']],
@@ -206,6 +209,11 @@ const TresCopas = (() => {
   // 💬 Frases propias de algunos parroquianos (auditoría del dueño, 2026-12-20), en su turno: `bien` / `mal` según cómo le va (con las
   // reglas de su personalidad), `siempre` le venga como le venga. Salen en lugar de una de cada tres de las de su personalidad.
   const FRASES_DE = {
+    // Los del Loco (dueño, 2026-12-21).
+    'Linyera con pato en la cabeza': {siempre: ['{n}: «¿Qué pato?»', '{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»', '{n}: «No sé de qué pato me habla.»', 'El pato de {n}: «Cuac.»'],
+      bien: ['{n}: «Siento la cabeza calentita, como protegida.»'], mal: ['{n}: «Alguien en esta mesa está graznando, y me desconcentra.»']},
+    'Señora con collar de perlas': {siempre: ['{n}, a una moneda: «Saludá a la gente, Alberto.»', '{n}: «Las perlas me dicen que vas de farol.»', '{n}: «Silencio, que el té está escuchando.»',
+      '{n}: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»'], bien: ['{n}: «Las monedas vuelven a casa con mamá.»'], mal: ['{n}: «¡Alberto, volvé al bolsillo!»']},
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
     'Un robot oxidado': {siempre: ['{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},

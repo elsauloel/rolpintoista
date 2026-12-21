@@ -718,9 +718,17 @@ Auditado con el dueño el 2026-12-21 y programado:
 - **Fabián Show**: sin gestos propios.
 - **Linyera con pato en la cabeza**
   - 🦆 El pato de Linyera con pato en la cabeza le picotea la oreja. _(tiembla)_
-  - 🦆 Linyera con pato en la cabeza le convida un poco de cerveza al pato. _(lento)_
   - 🦆 El pato de Linyera con pato en la cabeza hace «cuac» justo cuando alguien apuesta. _(salta)_
-  - 🦆 Linyera con pato en la cabeza le consulta la jugada al pato, que mira para otro lado. _(lento)_
+  - 🦆 Alguien le señala el pato a Linyera con pato en la cabeza, que se da vuelta para ver qué hay atrás. _(lento)_
+  - 🦆 El pato de Linyera con pato en la cabeza se come una moneda del pozo; Linyera con pato en la cabeza acusa a Mengano. _(salta)_
+  - 🎩 Linyera con pato en la cabeza se acomoda el sombrero… y el pato se acomoda con él. _(lento)_
+  - 🥚 El pato de Linyera con pato en la cabeza pone un huevo en la mesa; Linyera con pato en la cabeza lo guarda en el bolsillo sin decir nada. _(lento)_
+  - 💬 Frase: Linyera con pato en la cabeza: «¿Qué pato?»
+  - 💬 Frase: Linyera con pato en la cabeza: «Disculpe, caballero, ¿por qué me mira la cabeza?»
+  - 💬 Frase: Linyera con pato en la cabeza: «No sé de qué pato me habla.»
+  - 💬 Frase: El pato de Linyera con pato en la cabeza: «Cuac.»
+  - 💬 Frase cuando viene bien: Linyera con pato en la cabeza: «Siento la cabeza calentita, como protegida.»
+  - 💬 Frase cuando viene mal: Linyera con pato en la cabeza: «Alguien en esta mesa está graznando, y me desconcentra.»
   - 👋 Despedida propia: Linyera con pato en la cabeza se va; el pato saluda con el ala.
 - **Un petiso vestido de Napoleón**
   - 🎩 Un petiso vestido de Napoleón se mete la mano adentro del chaleco y mira el horizonte. _(lento)_
@@ -749,6 +757,12 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 😤 Señora con collar de perlas se pone celosa cuando una de sus monedas va al pozo. _(tiembla)_
   - 🍸 Señora con collar de perlas le pide al tabernero «lo de siempre para mi marido». _(lento)_
   - 😘 Señora con collar de perlas le manda un beso con la mano a Mengano… y otro a su moneda preferida, para que no se ponga celosa. _(salta)_
+  - 💬 Frase: Señora con collar de perlas, a una moneda: «Saludá a la gente, Alberto.»
+  - 💬 Frase: Señora con collar de perlas: «Las perlas me dicen que vas de farol.»
+  - 💬 Frase: Señora con collar de perlas: «Silencio, que el té está escuchando.»
+  - 💬 Frase: Señora con collar de perlas: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»
+  - 💬 Frase cuando viene bien: Señora con collar de perlas: «Las monedas vuelven a casa con mamá.»
+  - 💬 Frase cuando viene mal: Señora con collar de perlas: «¡Alberto, volvé al bolsillo!»
 
 ### ✍ Decisiones
 

@@ -336,11 +336,33 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 ### Sus parroquianos (7)
 
-- **El Tuerto**: sin gestos propios.
-- **Un personaje misterioso**: sin gestos propios.
-- **Una encapuchada**: sin gestos propios.
-- **Un tipo con un garfio**: sin gestos propios.
-- **Un cura sospechoso**: sin gestos propios.
+- **El Tuerto**
+  - 🏴‍☠️ El Tuerto se acomoda el parche. _(lento)_
+  - 👁 El Tuerto mira fijo a Mengano con el ojo bueno. _(lento)_
+  - 👁 El Tuerto se levanta el parche para mirar los dados y se lo vuelve a bajar. _(lento)_
+  - 💬 Frase: El Tuerto: «Con un ojo me alcanza para verte.»
+  - 💬 Frase cuando viene mal: El Tuerto: «Debe ser que miré con el ojo malo.»
+- **Un personaje misterioso**
+  - 💬 Frase: Un personaje misterioso: «Ya sabía que iba a pasar esto.»
+  - 💬 Frase cuando viene bien: Un personaje misterioso: «Todo sale según lo planeado.»
+- **Una encapuchada**
+  - 😏 A Una encapuchada no se le ve la cara: solo una sonrisa. _(lento)_
+  - 🎲 Una encapuchada hace rodar un dado entre los dedos. _(lento)_
+  - 🧥 Una encapuchada se acomoda la capucha cuando la miran. _(lento)_
+  - 💬 Frase: Una encapuchada: «Mejor que no sepas mi nombre.»
+  - 💬 Frase cuando viene bien: Una encapuchada: «Las sombras están de mi lado.»
+  - 💬 Frase cuando viene mal: Una encapuchada: «…»
+- **Un tipo con un garfio**
+  - 🪝 Un tipo con un garfio rasca la mesa con el garfio. _(tiembla)_
+  - 🫒 Un tipo con un garfio pincha una aceituna con el garfio. _(lento)_
+  - 🪝 Un tipo con un garfio se rasca la espalda con el garfio. _(lento)_
+- **Un cura sospechoso**
+  - ✝ Un cura sospechoso bendice sus dados. _(lento)_
+  - 🎲 A Un cura sospechoso se le cae un dado de más de la manga de la sotana. _(tiembla)_
+  - 🙏 Un cura sospechoso se persigna antes de tirar. _(lento)_
+  - 💬 Frase: Un cura sospechoso: «Dios ve todo… menos estos dados.»
+  - 💬 Frase cuando viene bien: Un cura sospechoso: «La Providencia está de mi lado.»
+  - 💬 Frase cuando viene mal: Un cura sospechoso: «El Señor pone a prueba a sus hijos.»
 - **El Mosqui**
   - 🤝 El Mosqui le pasa algo a Mengano por abajo de la mesa, con un apretón de manos. _(lento)_
   - 📱 El Mosqui atiende el celular: «¿Cuántas querés?… De empanadas, digo». _(lento)_
@@ -350,7 +372,10 @@ Auditado con el dueño el 2026-12-20 y programado:
   - 💬 Frase: El Mosqui: «Si necesitás algo, cualquier cosa, me avisás.»
   - 💬 Frase cuando viene bien: El Mosqui: «Esto es más fácil que vender caramelos.»
   - 💬 Frase cuando viene mal: El Mosqui: «Si cae la yuta, yo no estuve acá.»
-- **Un contrabandista de especias**: sin gestos propios.
+- **Un contrabandista de especias**
+  - 🌶 Un contrabandista de especias huele una bolsita de especias. _(lento)_
+  - 🧂 Un contrabandista de especias le ofrece a Mengano pimienta «importada». _(lento)_
+  - 👜 Un contrabandista de especias esconde una bolsita debajo de la silla. _(lento)_
 
 ### ✍ Decisiones
 

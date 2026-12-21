@@ -122,6 +122,12 @@ const TresCopas = (() => {
     // (dueño, 2026-12-20: «el tranza más conocido de Gualeguaychú desde hace años»: pícaro, carismático; guiños, nunca dicho en claro)
     'El Mosqui': [['{n} le pasa algo a {otro} por abajo de la mesa, con un apretón de manos.', '🤝', 'lento'], ['{n} atiende el celular: «¿Cuántas querés?… De empanadas, digo».', '📱', 'lento'],
       ['{n} mira por la ventana cada vez que pasa un patrullero.', '🚓', 'tiembla'], ['{n} va un minuto al baño y vuelve con más plata.', '🚪', 'lento']],
+    // Los del Astuto (dueño, 2026-12-21).
+    'El Tuerto': [['{n} se acomoda el parche.', '🏴‍☠️', 'lento'], ['{n} mira fijo a {otro} con el ojo bueno.', '👁', 'lento'], ['{n} se levanta el parche para mirar los dados y se lo vuelve a bajar.', '👁', 'lento']],
+    'Un tipo con un garfio': [['{n} rasca la mesa con el garfio.', '🪝', 'tiembla'], ['{n} pincha una aceituna con el garfio.', '🫒', 'lento'], ['{n} se rasca la espalda con el garfio.', '🪝', 'lento']],
+    'Un contrabandista de especias': [['{n} huele una bolsita de especias.', '🌶', 'lento'], ['{n} le ofrece a {otro} pimienta «importada».', '🧂', 'lento'], ['{n} esconde una bolsita debajo de la silla.', '👜', 'lento']],
+    'Un cura sospechoso': [['{n} bendice sus dados.', '✝', 'lento'], ['A {n} se le cae un dado de más de la manga de la sotana.', '🎲', 'tiembla'], ['{n} se persigna antes de tirar.', '🙏', 'lento']],
+    'Una encapuchada': [['A {n} no se le ve la cara: solo una sonrisa.', '😏', 'lento'], ['{n} hace rodar un dado entre los dedos.', '🎲', 'lento'], ['{n} se acomoda la capucha cuando la miran.', '🧥', 'lento']],
     // Los del Bocón (auditoría del dueño, 2026-12-20).
     'Un marinero con un loro': [['El loro de {n} grita «¡Doblones!».', '🦜', 'salta'], ['El loro de {n} repite lo último que dijo alguien.', '🦜', 'salta'], ['{n} le da una galletita al loro.', '🦜', 'lento'], ['El loro de {n} le picotea las monedas a {vecino}.', '🦜', 'tiembla']],
     'Una moza de la taberna': [['{n} reparte jarras entre turno y turno.', '🍺', 'lento'], ['{n} le cobra la cuenta a {otro}.', '🧾', 'salta'], ['{n} se queja de los clientes.', '😤', 'tiembla']],
@@ -181,6 +187,11 @@ const TresCopas = (() => {
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
     'Un robot oxidado': {siempre: ['{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
       mal: ['{n}: «Error 404: suerte no encontrada.»', '{n}: «Batería baja…»', '{n}: «01010011 01001111 01010011»']},
+    // Los del Astuto (dueño, 2026-12-21).
+    'El Tuerto': {siempre: ['{n}: «Con un ojo me alcanza para verte.»'], mal: ['{n}: «Debe ser que miré con el ojo malo.»']},
+    'Un cura sospechoso': {siempre: ['{n}: «Dios ve todo… menos estos dados.»'], bien: ['{n}: «La Providencia está de mi lado.»'], mal: ['{n}: «El Señor pone a prueba a sus hijos.»']},
+    'Una encapuchada': {siempre: ['{n}: «Mejor que no sepas mi nombre.»'], bien: ['{n}: «Las sombras están de mi lado.»'], mal: ['{n}: «…»']},
+    'Un personaje misterioso': {siempre: ['{n}: «Ya sabía que iba a pasar esto.»'], bien: ['{n}: «Todo sale según lo planeado.»']},
     'El Mosqui': {siempre: ['{n}: «Tranqui, que acá somos todos amigos.»', '{n}: «Si necesitás algo, cualquier cosa, me avisás.»'],
       bien: ['{n}: «Esto es más fácil que vender caramelos.»'], mal: ['{n}: «Si cae la yuta, yo no estuve acá.»']},
     'El Fua': {siempre: ['{n}: «¡Hay que sacar el fua!»', '{n}: «El fua es sacar el carácter del estómago.»', '{n}: «Te leo la mano por un cigarro.»', '{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»'],

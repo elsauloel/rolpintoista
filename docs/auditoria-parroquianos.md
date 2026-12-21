@@ -589,6 +589,8 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🌊 Un viejo lobo de mar mira el horizonte por la ventana. _(tambalea)_
   - ⚓ Un viejo lobo de mar le muestra a Mengano una cicatriz y le cuenta cómo se la hizo. _(tambalea)_
   - 💬 Frase: Un viejo lobo de mar: «Los dados son como el mar: nunca se sabe.»
+  - 💬 Frase cuando viene bien: Un viejo lobo de mar: «¡Viento a favor, muchachos!»
+  - 💬 Frase cuando viene mal: Un viejo lobo de mar: «Este barco se hunde, y yo con él.»
 - **Un sacerdote con olor a vino**
   - ✝ Un sacerdote con olor a vino bendice su jarra antes de tomar. _(tambalea)_
   - 🍺 A Un sacerdote con olor a vino se le cae la estampita en la cerveza. _(tambalea)_

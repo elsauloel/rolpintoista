@@ -223,7 +223,7 @@ const TresCopas = (() => {
     'Un sacerdote con olor a vino': {siempre: ['{n}: «El vino es sangre de Cristo, hijo.»'], bien: ['{n}: «¡Aleluya, hermanos!»'], mal: ['{n}: «Señor, ¿por qué me abandonaste?»']},
     'Una vieja con dos dientes': {siempre: ['{n}: «En mis tiempos esto era más divertido.»'], bien: ['{n}: «¡Todavía tengo con qué, nene!»'], mal: ['{n}: «Me estoy quedando sin dientes y sin monedas.»']},
     'Un gordo sudado': {siempre: ['{n}: «¿Alguien va a terminar esas papas?»'], bien: ['{n}: «¡Esto se festeja con un asado!»'], mal: ['{n}: «Me bajó la presión, tráiganme un sándwich.»']},
-    'Un viejo lobo de mar': {siempre: ['{n}: «Los dados son como el mar: nunca se sabe.»']},
+    'Un viejo lobo de mar': {siempre: ['{n}: «Los dados son como el mar: nunca se sabe.»'], bien: ['{n}: «¡Viento a favor, muchachos!»'], mal: ['{n}: «Este barco se hunde, y yo con él.»']},
     'El enano Gavino': {siempre: ['{n}: «¡Si la belleza fuera delito, te daban perpetua!»', '{n}: «¡Mamita, sos más linda que una jarra llena!»', '{n}: «¡Abuela, con esos ojos me olvido dónde dejé la nariz!»', '{n}: «¡Si fueras un dado, serías el seis!»'],
       bien: ['{n}: «¡Esta noche invito yo, preciosas!»'], mal: ['{n}: «¡Esta mesa está muy alta para mí!»']},
     'El Pity': {siempre: ['{n}: «El rock es un escarabajo que carga cien veces su peso.»', '{n}: «Solo el universo me puede juzgar.»', '{n}: «¿Ya empezó? Yo pensé que no venía nadie… ni yo.»'], bien: ['{n}: «¡Está saliendo el sol!»'], mal: ['{n}: «Esto no es rock, esto es mala suerte.»']},

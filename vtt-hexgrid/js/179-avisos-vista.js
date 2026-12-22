@@ -6,7 +6,10 @@
    El color del borde izquierdo dice de qué se trata. El orden es fijo (`AV_ORDEN`), así no saltan de lugar al prenderse o apagarse.
    Uso: `avisoVista(id, {icono, titulo, detalle?, color?, accion?, alAccion?, latido?, titulo_globo?})` pone o actualiza; `avisoVista(id, null)` lo saca.
    Solo redibuja si algo cambió (lo llaman desde el dibujo del mapa). Se carga antes que js/01. */
-const AV_ORDEN = ['niebla', 'niebla-propia', 'niebla-propia-pj', 'como-jugador', 'revelando', 'riesgo', 've-boton', 'vista-enemiga', 'lentes'];
+// 📌 Lugares fijos (2026-12-22, dueño: «al activar algunos, se cambian el orden y la ubicación… quiero clickear y desclickear brevemente para pegar un
+// vistazo»): 🌫 👹 👁 siempre a la vista y en ese orden; 👥 y 👀 salen chiquitas al costado de la suya (mapa.css); los avisos, abajo. Las bolitas quedan arriba de todo
+// (`.av-toggle{order:-1}`, mapa.css): los carteles de lo seleccionado tampoco las corren.
+const AV_ORDEN = ['niebla', 'niebla-propia', 'como-jugador', 've-boton', 'niebla-propia-pj', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'];
 const avisosVistaFirma = new Map();
 const avisosAbiertos = new Set();   // los que el usuario desplegó (el resto, bolitas)
 function avisosVistaCol(){

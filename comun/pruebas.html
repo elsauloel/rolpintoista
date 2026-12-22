@@ -66,7 +66,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="recibidos.js?v=20261218taberna"></script>
 <script src="dar-jugador.js?v=azar1217"></script>
 <script src="tokens-auto.js"></script>
-<script src="creeps-mapas.js?v=20261105sync"></script>
+<script src="creeps-mapas.js?v=reset1222"></script>
 <script src="paso-a-paso.js"></script>
 <script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
@@ -6474,6 +6474,11 @@ prueba('🌀 ¿cuenta como escapado? (2026-11-29): pendiente → Sí (ids) o No 
     [{ids: ['x'], pend: [], no: []}, [{id: 'h', nombre: 'Hachero', portal: 'un Town portal'}], 1, {ids: ['h'], pend: [], no: []}, ['e'], ['h'], null, 0, ['h'], [], 0,
      '🌀 Hachero se fue por un Town portal: ¿cuenta como escapado?', true, false, true, false]);
 });
+prueba('↺ Reutilizar un creep que ya peleó: resetear le saca la marca de cobrado; al mudarlo de mapa se ofrece (2026-12-22)', () => {
+  const sc = creepPrueba({id: 'a', nivel: 1, hp: 0, recompensado: true});
+  const antes = CreepsMapas.usado(sc); CreepCalculo.resetear(sc);
+  igual([antes, CreepsMapas.usado(sc), !!sc.recompensado, CreepsMapas.usado({hp: 5, recompensado: true}), CreepsMapas.usado({hp: 0, recompensado: true, estandarte: {}})], [true, false, false, true, false]);
+});
 prueba('💰 Fin del combate: los caídos con la marca de «ya cobrado» se listan y se pueden sumar; la marca, solo a los que cayeron (2026-12-22)', () => {
   const creeps = [creepPrueba({id: 'a', nivel: 1, hp: 0}), creepPrueba({id: 'b', nivel: 1, hp: 0, recompensado: true}), creepPrueba({id: 'c', nivel: 1, hp: 5}), {...creepPrueba({id: 'e', nivel: 1, hp: 0, recompensado: true}), estandarte: {de: 'c'}}];
   const rep = CombateFin.nuevo(); rep.enMapa = new Set(['a', 'b', 'c', 'e']);
@@ -11259,7 +11264,7 @@ prueba('🌫 La niebla propia del GM (2026-12-18, vtt-hexgrid/js/178): solo GM; 
   cierto(/const nieblaPropiaAplica = \(\) => soyGM && nieblaPropiaGM && !nieblaComoJugador;/.test(m178) && /localStorage\.getItem\('niebla-propia-gm'\)/.test(m02), 'solo GM, por navegador');
   cierto(/t\.tipo !== 'creep' && typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica\(\)\) return nieblaPropiaVerPj \|\| creepsVen\(t, true\);/.test(m03) && /if\(!creeps\.length\) return !propia;/.test(m03), 'los personajes, solo si los ven; sin creeps, nada');
   cierto(/if\(nieblaPropiaYa\) nieblaPropiaDibujar\(z, a, b\);/.test(m05) && !/!nieblaAplica\(\) && !nieblaPropiaYa\) pintarNiebla\(\);/.test(m05) && !/visionCreepsActiva|gmNieblaCreeps|tapadasLista/.test(m02 + m03 + m05), 'el dibujo, encima de los tokens; el gris suave y el naranja, fuera (2026-12-22)');
-  cierto(/avisoVista\('niebla-propia', soyGM && fbMiembro && !nieblaComoJugador \?/.test(m178) && /Niebla de los creeps: prendida/.test(m178) && /Niebla de los jugadores: prendida/.test(m03), 'los dos nombres, y un solo 👹 a la vez');
+  cierto(/avisoVista\('niebla-propia', soyGM && fbMiembro \?/.test(m178) && /Niebla de los creeps: prendida/.test(m178) && /Niebla de los jugadores: prendida/.test(m03), 'los dos nombres; el 👹, siempre en su lugar');
   cierto(/id="btn-niebla-propia"/.test(mh) && /js\/178-niebla-gm\.js\?v=/.test(mh), 'el botón del 👁');
 });
 prueba('👥 La niebla propia del GM: ver u ocultar a los jugadores; 👹 la gris encima de los tokens propios (2026-12-18, vtt-hexgrid/js/178, js/177)', async () => {
@@ -11271,7 +11276,7 @@ prueba('🗂 La columna de avisos de la vista y ▶ Siguiente del GM con el orde
   const fs = ['179-avisos-vista', '178-niebla-gm', '03-asistente-trampa', '02-modo-niebla-sigilo', '124-zonas-riesgo', '177-vista-enemiga', '04-mantenimiento-e-iniciativa', '06-mouse'];
   const txt = await Promise.all([...fs.map(f => `../vtt-hexgrid/js/${f}.js`), '../vtt-hexgrid/mapa.html', '../vtt-hexgrid/mapa.css'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   const [m179, m178, m03, m02, m124, m177, m04, m06, mh, mc] = txt;
-  cierto(/const AV_ORDEN = \['niebla', 'niebla-propia', 'niebla-propia-pj', 'como-jugador', 'revelando', 'riesgo', 've-boton', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
+  cierto(/const AV_ORDEN = \['niebla', 'niebla-propia', 'como-jugador', 've-boton', 'niebla-propia-pj', 'revelando', 'riesgo', 'vista-enemiga', 'lentes'\];/.test(m179), 'el orden fijo');
   cierto([[m178, 'niebla-propia'], [m03, 'niebla'], [m03, 'como-jugador'], [m03, 'revelando'], [m124, 'riesgo'], [m177, 'vista-enemiga'], [m177, 've-boton'], [m02, 'lentes']].every(([t, id]) => t.includes(`avisoVista('${id}'`)), 'cada cartel usa la columna');
   cierto(!/riesgo-aviso|vista-enemiga-aviso|lentes-aviso|ojo-revelando-cartel|banner-niebla-propia|banner-como-jugador/.test(txt.join('')), 'los carteles viejos, fuera');
   cierto(mh.indexOf('js/179-avisos-vista.js') > 0 && mh.indexOf('js/179-avisos-vista.js') < mh.indexOf('js/01-base-y-mapas.js') && /#avisos-vista\{/.test(mc), 'se carga antes que js/01');

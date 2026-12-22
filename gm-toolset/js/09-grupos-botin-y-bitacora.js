@@ -221,10 +221,19 @@ function pedirMapaNuevo(marcado){
       if(!mapasGM.has(id)) mapasGM.set(id, {nombre: r.nombre, creadoMs: Date.now()});   // hasta que llegue de Firebase
       for(const cid of r.creeps){ const sc = S.creeps.find(s => s.id === cid); if(sc) await moverCreepAMapa(sc, id); }
       resolver(id);
+      ofrecerResetGM(r.creeps.map(cid => S.creeps.find(s => s.id === cid)));
     }, alCancelar: () => resolver(null)});
   });
 }
 // Mudar un creep a otro mapa (o a la Reserva), con su token: si tenía uno, aparece oculto en el mapa nuevo y se va del viejo.
+// ↺ Los que ya pelearon, después de mudarlos (comun/creeps-mapas.js, 2026-12-22).
+async function ofrecerResetGM(lista){
+  const l = (lista || []).filter(CreepsMapas.usado);
+  if(!l.length || !(await CreepsMapas.preguntarReset(l.map(nombreLimpioCreep)))) return;
+  l.forEach(x => { const sc = S.creeps.find(s => s.id === x.id); if(sc) CreepCalculo.resetear(sc); });
+  renderAll();
+  toast(`↺ ${l.map(nombreLimpioCreep).join(', ')}: como nuevo${l.length === 1 ? '' : 's'}`);
+}
 async function moverCreepAMapa(sc, destino){
   if(mapaDeCreepGM(sc) === destino) return;
   sc.mapa = destino;
@@ -285,7 +294,8 @@ document.addEventListener('change', async e => {
     await pedirMapaNuevo(sc.id);   // si lo deja marcado, el asistente ya lo muda
     renderAll(); return;
   }
-  moverCreepAMapa(sc, destino);
+  await moverCreepAMapa(sc, destino);
+  if(destino !== CreepsMapas.RESERVA) ofrecerResetGM([sc]);
 });
 // Dónde está el creep y «Mudar a…» (2026-11-05, dueño: que se lea que el mapa es el del tablero): «📍 <Mapa> · 🟢 en el tablero» (tiene su
 // token) o «⏸ fuera del tablero», o «🎒 En la Reserva»; al lado, el desplegable para mudarlo (con su token). compacto: el de la tarjeta.

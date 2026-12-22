@@ -146,8 +146,11 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
 - **💰 Los caídos ya cobrados, en el fin del combate** (2026-12-22; `comun/combate-fin.js`: `cobradosEnMapa`, `rep.recobrar`, `marcarCobrados`): se listan con su
   casilla («☠ Sumar a todos»); `recompensado` se escribe solo en los que cayeron. **✕➕ Traer tokens** ofrece volver a sumar a los sacados con la ✕
   (`ordenOfrecerSacados`, js/136) y, con el combate empezado y nadie nuevo, no toca el orden.
+- **↺ Mudar de mapa un creep que ya peleó** (2026-12-22): `CreepsMapas.usado` / `preguntarReset` (comun/creeps-mapas.js); en el mapa, `creepsOfrecerReset`
+  (js/101); en GM Tools, `ofrecerResetGM` (js/09). Ofrece resetearlo; a la Reserva no pregunta.
 - **🌫👹 Las dos nieblas, por quién mira** (2026-12-22, dueño): 🌫 **niebla de los jugadores** (negra = sin explorar; gris = fuera de la vista; no pinta nada en
-  la pantalla del GM) y 👹 **niebla de los creeps** (js/178, solo gris, solo en la pantalla del GM). Usar siempre estos nombres. Se fueron el gris suave y el
+  la pantalla del GM) y 👹 **niebla de los creeps** (js/178, solo gris, solo en la pantalla del GM). Usar siempre estos nombres. Las bolitas 🌫 👹 👁 tienen
+  lugar fijo (`AV_ORDEN`, js/179); el botón de los jugadores (js/177) es 👀 «Dónde te ven los creeps», ya no 👹. Se fueron el gris suave y el
   naranja del GM (`gmNieblaCreeps`, `visionCreepsActiva`, `tapadas`): lo de abajo y toda mención a «👹 Visión de los creeps» quedó viejo.
 - **(Viejo) 🌫 La niebla del GM muestra lo que ven los creeps** (dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo
   la visión de los creeps»): con la niebla prendida y sin «Ver como jugador», el GM ya no ve la niebla insinuada de los jugadores (`pintarNiebla` solo

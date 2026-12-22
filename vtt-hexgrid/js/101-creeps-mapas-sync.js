@@ -46,8 +46,29 @@ function creepMapaRevisar(creepId){
       if(nuevo === null) return;
       await modificarCreep(creepId, sc => { sc.mapa = nuevo; });
       toast(`🔗 El ${pub.nombre || 'creep'} pasó a «${creepMapaNombre(nuevo)}» en GM Tools`);
+      creepsOfrecerReset([creepId]);
     }catch(err){ console.error('No se pudo seguir el mapa del creep:', err); }
   }, CREEP_MAPA_ESPERA_MS));
+}
+
+// ↺ Los que ya pelearon (cayeron o se cobraron), al llegar a otro mapa: ofrecer resetearlos (comun/creeps-mapas.js, 2026-12-22). Lee la ficha guardada.
+const creepResetPreguntando = new Set();
+async function creepsOfrecerReset(ids){
+  const nuevos = [...new Set(ids || [])].filter(id => soyGM && id && !creepResetPreguntando.has(id));
+  if(!nuevos.length) return;
+  nuevos.forEach(id => creepResetPreguntando.add(id));
+  try{
+    const usados = [];
+    for(const id of nuevos){
+      const d = await fbDb.doc(fbRutaCampana(`creeps/${id}/privado/ficha`)).get();
+      let sc = null; try{ sc = JSON.parse((d.data() || {}).json || 'null'); }catch(err){}
+      if(sc && CreepsMapas.usado(sc)) usados.push({id, nombre: sc.nombre || 'Creep'});
+    }
+    if(!usados.length || !(await CreepsMapas.preguntarReset(usados.map(x => x.nombre)))) return;
+    for(const x of usados) await modificarCreep(x.id, sc => { CreepCalculo.resetear(sc); return {}; });
+    toast(`↺ ${usados.map(x => x.nombre).join(', ')}: como nuevo${usados.length === 1 ? '' : 's'}`);
+  }catch(err){ console.error('No se pudo ofrecer el reset de los creeps:', err); toast('No se pudo resetear — hacelo con ↺ en GM Tools'); }
+  finally{ nuevos.forEach(id => creepResetPreguntando.delete(id)); }
 }
 
 // Borrar al creep como GM Tools: su documento público y sus dos partes privadas (GM Tools abierto lo saca de su lista solo).

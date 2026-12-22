@@ -4945,6 +4945,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   marca de «ya cobrado». Ahora la marca es solo para los que cayeron, y los caídos con la marca vieja se listan arriba del reporte para sumarlos.
 - [x] **N33** · «Traer tokens» no reingresaba a quien se sacó con la ✕ (dueño, 2026-12-22, hecho): ahora pregunta si sumarlo, y con el combate empezado y sin
   nadie nuevo ya no devuelve el turno al primero.
+- [x] **N34** · mudar a otro mapa un creep que ya cayó o ya se cobró (dueño, 2026-12-22, hecho): un cartel ofrece «↺ Resetearlo» para que cuente como
+  nuevo, o dejarlo como está. El reset ya le sacaba la marca de «ya cobrado».
+- [x] **N35** · los botones redondos del GM cambiaban de lugar al prender otro, y había dos diablitos (dueño, 2026-12-22, hecho): 🌫 👹 👁 fijos; el 👥
+  aparece chiquito al costado del 👹 y el 👀, al costado del 👁; el del jugador pasa a ser 👀 «Dónde te ven los creeps» y su explicación, ❔.
 
 ## En cola
 

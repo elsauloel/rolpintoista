@@ -176,6 +176,22 @@ const CreepsMapas = (() => {
     return `El ${nombre} aparece en ${cuantos} mapas: ${lista}. Un creep puede estar en un solo lugar. ¿Dónde queda?`;
   }
 
-  return {RESERVA, PRINCIPAL, ordenar, mapaDe, idsDeMapas, tokensDeCreep, mudarTokens, crearMapa, confirmarBorrado, borrarMapa, migrar,
+  /* ↺ Reutilizar un creep que ya peleó (2026-12-22, dueño: «mover un creep de un mapa a otro, que tenga la marca de haber caído, le comunique al usuario
+     que si pretende reutilizarlo, debe apretar el botón de reset para que lo cuente como un creep nuevo»). `usado(sc)`: cayó (vida en 0) o ya se cobró
+     (`recompensado`); un estandarte no. `preguntarReset(nombres)` → true = resetearlos. Después de mudarlos a un mapa (a la Reserva no se pregunta):
+     GM Tools (js/09) y el mapa (js/101, `creepsOfrecerReset`). No bloquea: cerrar el cartel los deja como están. */
+  const usado = sc => !!sc && !sc.estandarte && (Number(sc.hp) <= 0 || !!sc.recompensado);
+  async function preguntarReset(nombres){
+    const l = (nombres || []).filter(Boolean);
+    if(!l.length) return false;
+    const uno = l.length === 1;
+    const op = await Confirmar.elegir(`${l.join(', ')} ${uno ? 'ya cayó o se cobró' : 'ya cayeron o se cobraron'} en otro combate. Si ${uno ? 'lo querés reutilizar, resetealo: cuenta como un creep nuevo y vuelve a dar su experiencia y su botín' : 'los querés reutilizar, resetealos: cuentan como creeps nuevos y vuelven a dar su experiencia y su botín'}.`,
+      {titulo: uno ? 'Este creep ya peleó' : 'Estos creeps ya pelearon', icono: '↺', no: 'Cerrar', opciones: [
+        {valor: 'reset', texto: uno ? '↺ Resetearlo' : '↺ Resetearlos', detalle: 'Vida, SP y No2 llenos, sin estados, cooldowns como al empezar. Su equipo y sus habilidades no cambian'},
+        {valor: 'dejar', texto: uno ? 'Dejarlo como está' : 'Dejarlos como están', detalle: 'Se muda igual, con su vida y sus estados de ahora'}]});
+    return op === 'reset';
+  }
+
+  return {usado, preguntarReset, RESERVA, PRINCIPAL, ordenar, mapaDe, idsDeMapas, tokensDeCreep, mudarTokens, crearMapa, confirmarBorrado, borrarMapa, migrar,
     tokensPorCreep, correcciones, trasCambioDeToken, quedarEn, textoDosMapas};
 })();

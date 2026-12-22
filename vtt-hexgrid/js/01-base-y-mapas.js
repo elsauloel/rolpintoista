@@ -454,6 +454,7 @@ function crearMapa(){
       try{ localStorage.setItem('mapa-viendo', id); }catch(e){}
       recalcularMapaMostrado();
       toast(`🗺 «${r.nombre}» creado${r.creeps.length ? ` con ${r.creeps.length} creep${r.creeps.length === 1 ? '' : 's'}` : ''}: lo ves solo vos hasta que lo publiques`);
+      creepsOfrecerReset(r.creeps);   // ↺ los que ya pelearon (js/101)
     }catch(err){ console.error('No se pudo crear el mapa:', err); toast('No se pudo crear el mapa'); return false; }
   }});
 }

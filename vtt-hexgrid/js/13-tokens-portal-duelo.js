@@ -31,6 +31,7 @@ async function creepLlegoAlMapa(creepId){
     await modificarCreep(creepId, sc => { sc.mapa = mapaMostrado; });
     const r = await CreepsMapas.mudarTokens({id: creepId, nombre: c.nombre, color: c.color}, mapaMostrado);
     toast(`🗺 ${c.nombre} pasó a «${nombreMapa(mapaMostrado)}»${r.borrados ? ' (su token se fue del otro mapa)' : ''}`);
+    creepsOfrecerReset([creepId]);   // ↺ si ya peleó (js/101)
   }catch(err){ console.error('No se pudo mudar el creep a este mapa:', err); }
 }
 // Los creeps para traer, marcados: los de este mapa, los de la Reserva y los de cada otro mapa (con o sin token acá).
@@ -58,17 +59,19 @@ async function traerCreepsElegidos(){
   const destino = mapaMostrado;
   try{
     let mudados = 0;
+    const llegaron = [];
     for(const id of elegidos){
       const c = creepsPub.get(id);
       if(!c || CreepsMapas.mapaDe(c, ids) === destino) continue;
       await modificarCreep(id, sc => { sc.mapa = destino; return true; });
       const otros = (await CreepsMapas.tokensDeCreep(id)).filter(t => t.mapaId !== destino);
       if(otros.length){ const lote = fbDb.batch(); otros.forEach(t => lote.delete(t.ref)); await lote.commit(); }
-      mudados++;
+      mudados++; llegaron.push(id);
     }
     const lista = elegidos.map(id => [id, creepsPub.get(id)]).filter(([, c]) => c).map(([id, c]) => ({nombre: c.nombre, color: c.color, tipo: 'creep', fichaId: id, oculto: true}));
     const r = await TokensAuto.crear(lista, {mapaId: destino, centro: centroDeLaVista()});
     toast(`👹 ${r.creados} token(s) de creeps, ocultos a los jugadores${mudados ? ` · ${mudados} mudado(s) a este mapa` : ''}${r.salteados ? ` · ${r.salteados} ya estaban` : ''}`);
+    creepsOfrecerReset(llegaron);   // ↺ los que ya pelearon (js/101)
   }catch(err){
     console.error('No se pudieron traer los creeps:', err);
     toast('No se pudieron traer los creeps' + (err.code === 'permission-denied' ? ' (sin permiso)' : ''));

@@ -67,9 +67,9 @@ function vistaEnemigaGrisEncima(z){
 }
 function vistaEnemigaLeyenda(c){   // 🗂 su explicación, en la columna de la derecha (js/179), abajo de su bolita
   avisoVista('vista-enemiga', !c ? null : c.cuantos
-    ? {icono: '👹', titulo: 'Lo que ven los creeps que ves', color: '#e0453f',
+    ? {icono: '❔', titulo: 'Lo que ven los creeps que ves', color: '#e0453f',
       detalle: '<span class="ve-rojo">rojo</span>: te ven · <span class="ve-oscuro">gris</span>: fuera de su vista. Si llevás luz, te ven de más lejos; desde donde atacás quedás a su vista hasta que pase la ronda. Un creep que no ves no cuenta.'}
-    : {icono: '👹', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f'});
+    : {icono: '❔', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f'});
 }
 /* 🔘 (2026-12-18, dueño: «para los jugadores quiero que este botón de ver como creeps también sea un botón redondo en el lateral derecho que se
    enciende y se apaga, con el menú desplegándose con la explicación»): una bolita fija (`ve-boton`) arriba de la columna de avisos; prendida, abajo
@@ -79,9 +79,10 @@ function renderBotonVistaEnemiga(){
   if(b && !b.hidden) b.hidden = true;
   const hay = vistaEnemigaDisponible();
   const act = hay && vistaEnemigaActiva;
-  avisoVista('ve-boton', hay ? {icono: '👹', titulo: act ? 'Viendo como los creeps' : 'Ver como los creeps', color: '#e0453f', toggle: true, on: act,
-    globo: act ? 'Viendo lo que ven los creeps que tenés a la vista — tocá para apagarlo'
-      : 'Ver como los creeps: en rojo lo que ven los creeps que tenés a la vista y en gris lo que está fuera de su vista — tocá para prenderlo',
+  // 👀 (2026-12-22, dueño: «aparecen dos botones con el diablito que no termino de entender la diferencia»): el 👹 es solo la niebla de los creeps del GM.
+  avisoVista('ve-boton', hay ? {icono: '👀', titulo: act ? 'Viendo dónde te ven los creeps' : 'Dónde te ven los creeps', color: '#e0453f', toggle: true, on: act,
+    globo: act ? 'Dónde te ven los creeps, prendido: en rojo, lo que ven los que tenés a la vista — tocá para apagarlo'
+      : 'Dónde te ven los creeps: en rojo lo que ven los creeps que tenés a la vista y en gris lo que está fuera de su vista — tocá para prenderlo',
     alAccion: () => alternarVistaEnemiga()} : null);
 }
 function alternarVistaEnemiga(prender){

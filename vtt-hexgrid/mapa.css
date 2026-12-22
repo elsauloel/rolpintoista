@@ -194,7 +194,13 @@ header h1{margin:0;font-size:16px;color:var(--brass);font-weight:700}
 .av-card.av-bolita .av-txt,.av-card.av-bolita .av-btn{display:none}
 .av-card.av-bolita .av-ico{font-size:26px;line-height:1}
 .av-card.av-bolita:hover{transform:scale(1.06)}
-.av-card.av-toggle{cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 12px color-mix(in srgb,var(--av) 55%,transparent)}
+.av-card.av-toggle{order:-1;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.5),0 0 12px color-mix(in srgb,var(--av) 55%,transparent)}
+/* ↤ Las que dependen de otra van chiquitas a su costado, sin correr a nadie (2026-12-22, dueño: «podría aparecer al costado»): 👥 al lado del 👹 (2.º lugar)
+   y, para el GM que ve como jugador, 👀 al lado del 👁 (3.º). Cada lugar de la columna mide 64 px (58 + 6 de aire). */
+.av-card.av-toggle[data-av="niebla-propia-pj"],[data-av="como-jugador"] ~ .av-card.av-toggle[data-av="ve-boton"]{position:absolute;right:64px;width:42px;height:42px}
+.av-card.av-toggle[data-av="niebla-propia-pj"]{top:72px}
+[data-av="como-jugador"] ~ .av-card.av-toggle[data-av="ve-boton"]{top:136px}
+.av-card.av-toggle[data-av="niebla-propia-pj"] .av-ico,[data-av="como-jugador"] ~ .av-card.av-toggle[data-av="ve-boton"] .av-ico{font-size:19px}
 .av-card.av-toggle.av-apagada{border-color:var(--line);box-shadow:0 8px 22px rgba(0,0,0,.5);opacity:.55;filter:grayscale(.7)}
 .av-card.av-toggle.av-apagada:hover{opacity:.85}
 .av-card .zr-rojo,.av-card .ve-rojo{color:#ff6b61;font-weight:700}

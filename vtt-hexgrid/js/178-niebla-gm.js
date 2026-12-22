@@ -31,10 +31,10 @@ function renderNieblaPropia(){
   // 🔘 Una sola bolita (2026-12-18, dueño: «hay tres botones que parecen trabajar sobre esa función… debería manejarse todo desde un único botón
   // redondo. El del menú desplegable ya no debería estar»): siempre a la vista para el GM, se prende y se apaga con un clic (antes: el botón del menú
   // 👁 y un aviso que se desplegaba con «Apagar»). El 👹 la separa de la 🌫 de arriba (la niebla del mapa, la de los jugadores).
-  // (Con «Ver como jugador» no sale: ahí va el 👹 «Ver como los creeps» que tiene un jugador, js/177, y quedaban dos iguales; 2026-12-22.)
-  avisoVista('niebla-propia', soyGM && fbMiembro && !nieblaComoJugador ? {icono: '👹', toggle: true, on: !!nieblaPropiaGM, color: '#c98b8b',
-    titulo: nieblaPropiaGM ? 'Niebla de los creeps: prendida' : 'Niebla de los creeps: apagada',
-    globo: nieblaPropiaGM ? 'Niebla de los creeps, prendida: en gris, lo que ninguno de tus creeps ve, con los personajes de ahí escondidos. Solo en tu pantalla — tocá para apagarla'
+  // (Siempre a la vista, también con «Ver como jugador»: ahí figura apagada porque manda esa, y un clic vuelve a la de los creeps; 2026-12-22.)
+  avisoVista('niebla-propia', soyGM && fbMiembro ? {icono: '👹', toggle: true, on: nieblaPropiaAplica(), color: '#c98b8b',
+    titulo: nieblaPropiaAplica() ? 'Niebla de los creeps: prendida' : 'Niebla de los creeps: apagada',
+    globo: nieblaPropiaAplica() ? 'Niebla de los creeps, prendida: en gris, lo que ninguno de tus creeps ve, con los personajes de ahí escondidos. Solo en tu pantalla — tocá para apagarla'
       : 'Niebla de los creeps, apagada: prendela para ver solo lo que ven tus creeps. Solo en tu pantalla — tocá para prenderla',
     alAccion: () => alternarNieblaPropia()} : null);   // 🗂 la columna de avisos (js/179)
   // 👥 (2026-12-18, dueño: «cuando el GM elige jugar con su propia niebla encendida, debe poder elegir si ver o no los tokens de los jugadores»):
@@ -51,7 +51,7 @@ function alternarNieblaPropiaVerPj(){
   renderNiebla(); pedirDibujo();
 }
 function alternarNieblaPropia(prender){
-  nieblaPropiaGM = typeof prender === 'boolean' ? prender : !nieblaPropiaGM;
+  nieblaPropiaGM = typeof prender === 'boolean' ? prender : !nieblaPropiaAplica();
   try{ localStorage.setItem('niebla-propia-gm', nieblaPropiaGM ? '1' : ''); }catch(e){}
   if(nieblaPropiaGM && nieblaComoJugador) $('#btn-niebla-jugador').click();   // las dos no van juntas: «Ver como jugador» taparía esta
   toast(nieblaPropiaGM ? '👹 Niebla de los creeps: solo ves lo que ellos ven' : '👹 Niebla de los creeps apagada: ves todo');

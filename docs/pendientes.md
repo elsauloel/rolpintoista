@@ -1625,4 +1625,4 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
 
 - [ ] **Apuntar (Shooter)**: ¿queda como está (X SP y X No2, +X PdG y Crítico potente +2X, no vence, se suma con Tensar, nv2 hasta 4) o se cambia?
   El dueño: «después lo veo». (El «Tiro a la cabeza» de los creeps pasó a la cola de programación, N7.)
-- ✅ El Headshot del Shooter usa el bono de Apuntar y lo gasta (dueño, 2026-12-22: «sí»).
+- Lo del Headshot con el bono de Apuntar se deshizo (dueño, 2026-12-22): pasó a la cola, N29.

@@ -1371,9 +1371,6 @@ function dueloElegirObjetivoMapa(msg){
         }
         // 🏹 Las mecánicas de arco (js/35, 2026-10-11): largo alcance, emboscada, matabestias, contra el Marcado, espalda a distancia y Tensar.
         try{ tiro = arcoBonos(mio, t, ataque, tiro); tiro = await arcoTensar(ataque, msg, tiro); arcoApuntarGastar(mio, ataque); repeticionGastar(mio, t, ataque); }catch(err){ console.error('No se pudieron sumar las mecánicas del arco:', err); }
-      }else if(mio && ataque && ataque.hab && typeof arcoUsaApuntar === 'function' && arcoUsaApuntar(ataque)){
-        // 🎯 El Headshot suma lo apuntado y lo gasta (dueño, 2026-12-22).
-        try{ tiro = arcoApuntarBonos(mio, tiro); arcoApuntarGastar(mio, ataque); }catch(err){ console.error('No se pudo sumar lo apuntado al Headshot:', err); }
       }
       try{ tiro = marcaBonos(mio, t, ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca:', err); }   // 🎯 Marcar (js/36)
       let espalda = false, embestida = 0, espaldaPdg = 0;

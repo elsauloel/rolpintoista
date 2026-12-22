@@ -4930,6 +4930,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N26** · modificar Regen
 - [ ] **N27** · Inmovilizado 1 turno
 - [ ] **N28** · estado 6 «± HP máx»
+- [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
+  había dicho que sí pensando que era otra cosa)
 
 ## En cola
 

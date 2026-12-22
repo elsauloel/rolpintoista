@@ -2756,7 +2756,8 @@ versión parecida en más de una, es candidato a juntar.
   (lo suyo marcado `deOpcion`, así cada vez que se invoca se cambia; `inv.opcion` = su nombre). En la plantilla, `statEspInvocador: 'con'|'fue'|'des'|'agl'`
   = ese stat es el Especial de quien invoca (`InvCalculo.espDelInvocador`, con la vida si es Constitución) y `explota: {modo: 'vida', tipo, radio,
   rompeArmadura, fuegoAmigo, pdgStat, danoStat}` (`danoStat`: el daño es una tirada de ese stat de la invocación —publicado como `danoVal` y `danoEtq`, js/54 lo pasa con `formulaParaValor`—, esté viva o muerta; sin él, su vida) (`pdgStat`: la tirada es ese stat de la invocación, publicado como `pdg` y `pdgEtq`; sin él, su Especial) (`fuegoAmigo`: el área lleva `fuegoAmigo` e `incluyePropio`, nuevo en js/13: también a quien la invocó) = explota con su vida (si murió, su máxima) contra la Evasión con el Especial como PdG (`ficha-resumen.js` publica `valor`/`pdg`,
-  vtt js/54 `elementalExplotar`). La prueba: «🐝 Invocación con variante y opción» (`pruebas.html`).
+  vtt js/54 `elementalExplotar`). La prueba: «🐝 Invocación con variante y opción» (`pruebas.html`). La cuarta abeja (Forzuda, Fuerza) la
+  suma sola `FichaGuardado.abejaForzuda` (2026-12-22), desde `migrarHabsDeClase`.
 - **`transformacion.js`** (`Transformacion`, 2026-12-07, la Transformación del Summoner) — la forma se guarda en `S.meta.transformacion` (parte
   «general»): `{nombre, armaNombre, tipoDado, peso, def, defEsp, resEsp, crit[5]}`, 10 puntos con `COSTO` (peso 3, lo demás 1: costos de prueba,
   docs/lista-de-diseno.md «⚖ Armamento natural por puntos»). `editar(S)` (la ventanita `.trf-*`), `transformar(S)` (el estado `transformado: true`

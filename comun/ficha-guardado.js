@@ -390,9 +390,26 @@ const FichaGuardado = (() => {
     if(typeof Combatiente !== 'undefined' && Combatiente.excavarConPiezas) Combatiente.excavarConPiezas(nueva);   // 🧩
     return nueva;
   }
+  /* 🐝 «Invocar Abeja Mejorada (nueva)» de Bizzante (habilidad propia, vive solo en su ficha): la cuarta abeja, la Forzuda, con la Fuerza igual al Especial
+     (dueño, 2026-12-22: «que las abejas permitan elegir cualquier stat»; el texto original dice «elije 1 stat»). Se arma con una copia de la Gorda, así
+     lleva lo mismo que las otras (vuelo, turnos, aguijón, explosión). Una sola vez: si ya hay una de Fuerza, no toca nada. → true si la sumó. */
+  function abejaForzuda(h){
+    const vs = h && Array.isArray(h.variantes) ? h.variantes : [];
+    const de = c => vs.find(v => v && v.clave === c && v.invocaPlantilla && /^Abeja /.test(v.nombre || ''));
+    const base = de('gorda');
+    if(!base || !de('diestra') || !de('agil') || vs.some(v => v && v.invocaPlantilla && v.invocaPlantilla.statEspInvocador === 'fue')) return false;
+    const nombre = base.nombre.replace('Gorda', 'Forzuda'), v = structuredClone(base), pl = v.invocaPlantilla;
+    const cambiar = t => typeof t === 'string' ? t.split(base.nombre).join(nombre).replace('salvo Constitución', 'salvo Fuerza').replace('su Constitución también', 'su Fuerza también') : t;
+    Object.assign(v, {clave: 'forzuda', nombre, icono: '💪', que: cambiar(v.que)});
+    Object.assign(pl, {nombre, color: '#D98C2B', con: 4, fue: 4, statEspInvocador: 'fue', notas: cambiar(pl.notas)});
+    vs.push(v);
+    if(typeof h.detalle === 'string') h.detalle = h.detalle.replace('(Diestra, Gorda o Ágil)', '(Diestra, Gorda, Ágil o Forzuda)').replace('(Destreza, Constitución o Agilidad, según la abeja)', '(Destreza, Constitución, Agilidad o Fuerza, según la abeja)');
+    return true;
+  }
   // Devuelve los nombres de las que se pusieron al día.
   function migrarHabsDeClase(S){
     const cambiadas = [];
+    (S.habilidades || []).forEach(h => { if(abejaForzuda(h)) cambiadas.push(h.nombre); });   // 🐝 (arriba)
     (S.habilidades || []).forEach((h, i) => {
       if(!h || !h.habClaseId || h.bibOrigen || String(h.habClaseId).startsWith('bib-')) return;
       const b0 = baseDeClase(h.habClaseId);
@@ -570,7 +587,7 @@ const FichaGuardado = (() => {
   return {vidaEstadosIniciar, ESCALA_TIPOS, DEFAULT, CATALOGO_IDS, PARTES, CLAVES_CON_PARTE,
     migrarModsIt2, migrarObjIt2, migrarEstadoIt2, migrarObjEspecial, migrarEstadoEspecial,
     correrTiposTexto, migrarObjTipos, migrarEstadoTipos, mergeDeep,
-    normalizar, completar, migrarDurabilidad, migrarHabsDeClase, huellaHab, baseDeClase, conNivel2, tieneNivel2, habEnNivel,
+    normalizar, completar, migrarDurabilidad, migrarHabsDeClase, abejaForzuda, huellaHab, baseDeClase, conNivel2, tieneNivel2, habEnNivel,
     serializar, imagenesInvocaciones, ponerImagenesInvocaciones, partes, leerParte, armarDatos, aplicarParte,
     leer, cargar};
 })();

@@ -4909,7 +4909,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Además el cuadro de la tirada decía «El brillo del cebo» y delataba: ahora «Algo brilla…»; y los textos dicen que camina en su turno
 - [x] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.) (hecho 2026-12-22): 🌫 «Niebla de los jugadores» y 👹 «Niebla de los
   creeps»; se fueron el gris suave y el naranja del GM; un solo 👹 a la vez. El diseño de los botones se revisa en la compu (`pendientes.md` 🖥)
-- [ ] **N4** · que las abejas permitan elegir cualquier stat
+- [x] **N4** · que las abejas permitan elegir cualquier stat — **hecho (2026-12-22)**: la cuarta, «Abeja Forzuda» (Fuerza = el Especial de quien invoca),
+  se suma sola a la habilidad nueva de Bizzante al abrir su ficha o su Botonera. La habilidad vieja queda: la borra quien la juega si quiere.
 - [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura»
 - [x] **N7** · el «Tiro a la cabeza» del Arquero del culto — **hecho (2026-12-22)**: usarlo termina el turno (dueño: «tiene que organizar su turno de

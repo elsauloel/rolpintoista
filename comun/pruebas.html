@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
-<script src="ficha-guardado.js?v=nv2bib1218"></script>
+<script src="ficha-guardado.js?v=abeja1222"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=sup1221"></script>
 <script src="ficha-sesion.js"></script>
@@ -3893,7 +3893,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=abeja1222');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -5311,6 +5311,26 @@ prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12
   b.con = 4; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo 2').explota.danoVal, 4);
   a.hp = 7; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);
   a.hp = 0; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);   // viva o muerta, su Constitución
+});
+prueba('🐝 La cuarta abeja de Bizzante, la Forzuda: se suma sola una vez, con la Fuerza = el Especial de quien invoca (2026-12-22)', async () => {
+  const v = (clave, nombre, st, stTxt) => ({clave, nombre, icono: '🛡', que: `Stats 4, salvo ${stTxt} = tu Especial · vida = Constitución × 5`, invocaPlantilla: {no2Invocador: 1, cooldown: 4, turnosMas1: true, nombre, fue: 4, con: 4, des: 4, agl: 4, statEspInvocador: st,
+    explota: {modo: 'vida', tipo: 'ácido', radio: 1, danoStat: 'con'}, equipo: [], notas: `De Bizzante (${nombre}). Usa el Especial de quien la invocó; su ${stTxt} también.`}});
+  const hab = {id: 'ab', nombre: 'Invocar Abeja', costo: '5', nitrosCosto: 1, modo: 'auto', automatizada: true, variantesElegir: true, detalle: 'cuál (Diestra, Gorda o Ágil); (Destreza, Constitución o Agilidad, según la abeja)',
+    variantes: [v('diestra', 'Abeja Diestra (nueva)', 'des', 'Destreza'), v('gorda', 'Abeja Gorda (nueva)', 'con', 'Constitución'), v('agil', 'Abeja Ágil (nueva)', 'agl', 'Agilidad')]};
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.nitros = 10; S.spGastado = -20; S.efectos = []; S.invocaciones = []; S.habilidades = [hab, {id: 'x', nombre: 'Otra', variantes: [{clave: 'gorda', nombre: 'Bicho'}]}];
+  const antes = JSON.stringify(hab.variantes);
+  igual([FichaGuardado.migrarHabsDeClase(S), FichaGuardado.migrarHabsDeClase(S)], [['Invocar Abeja'], []]);
+  const h = S.habilidades[0], f = h.variantes[3];
+  igual([JSON.stringify(h.variantes.slice(0, 3)) === antes, h.variantes.length, S.habilidades[1].variantes.length, f.nombre, f.que, f.invocaPlantilla.notas, h.detalle],
+    [true, 4, 1, 'Abeja Forzuda (nueva)', 'Stats 4, salvo Fuerza = tu Especial · vida = Constitución × 5', 'De Bizzante (Abeja Forzuda (nueva)). Usa el Especial de quien la invocó; su Fuerza también.',
+     'cuál (Diestra, Gorda, Ágil o Forzuda); (Destreza, Constitución, Agilidad o Fuerza, según la abeja)']);
+  const esp = FichaCalculo.calcular(S).final.esp;
+  const ui = {toast: () => {}, confirmar: async () => true, fijarHp: () => {}, efecto: () => null, colocarTrampa: () => {}, avisarZona: () => {}, cambio: () => {}, terminar: (it, a, x, y) => FichaAcciones.terminarEjecucionHab(S, it, a, x, y, ui), mesaHabilidad: () => {},
+    avisarSinNitros: () => {}, flashFuera: () => {}, cerrarCostoX: () => {}, yo: () => ({ref: 'f1'}), enMapa: () => true, alMapa: () => {}, elegir: async () => 'forzuda'};
+  await FichaAcciones.ejecutarHabilidad(S, 'ab', undefined, false, ui);
+  const i = S.invocaciones[0];
+  igual([i.nombre, i.fue, i.esp, i.con, i.des, i.agl, i.hpMax], ['Abeja Forzuda (nueva)', esp, esp, 4, 4, 4, 20]);
 });
 prueba('🎲 Creep al azar (Summoner, 2026-12-07): sale uno de nivel 1 de la bolsa, su tarjeta con sus stats, equipo y habilidades y el Especial del summoner; otra vez el mismo, copia', async () => {
   const habs = CLASES_SKILLS.find(k => k.id === 'summoner').habilidades, hab = habs.find(h => h.id === 'summoner-creep-al-azar');
@@ -13758,7 +13778,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=apuntar1222', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=abeja1222', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=apuntar1222', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -13958,7 +13978,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=abeja1222', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

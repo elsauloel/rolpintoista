@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=sp1216', '../comun/creep-botonera.js?v=sinsp1216', '../comun/creep-acciones.js?v=sup1221', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=porque1218'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=sp1216', '../comun/creep-botonera.js?v=sinsp1216', '../comun/creep-acciones.js?v=cabeza1222', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=porque1218'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -737,6 +737,12 @@ async function acExcavarMeterse(sc, h, tokenId){
   toast(`🕳 ${sc.nombre} se metió bajo tierra${pago ? ` · ${pago}` : ''}: con ${h.nombre || 'Excavar'} otra vez, sale apuñalando`);
   if(ac && ac.creepId === sc.id) acDibujar();
 }
+// ⏭ ¿Es ahora el turno de este creep? (en combate ya iniciado; en un turno libre, el del que lo tiene). Solo el GM pasa turnos.
+function acEsElTurnoDe(creepId){
+  if(!soyGM || modoMapa !== 'combate' || !iniciativa.orden.length || OrdenTurnos.porIniciar(iniciativa)) return false;
+  const e = tokenEntradaCreep(creepId), id = iniciativa.libre ? iniciativa.libre.id : (iniciativa.orden[iniciativa.turno] || {}).id;
+  return !!e && e[0] === id;
+}
 async function acEjecutarHab(sc, habId){
   const h = (sc.habilidades || []).find(x => x.id === habId);
   // ↩ Si quedó pendiente elegir el objetivo de otra habilidad (2026-11-09, cola de pruebas 12: se volvió a apretar «Ejecutar» sin elegir; se cobraba
@@ -768,6 +774,12 @@ async function acEjecutarHab(sc, habId){
   }
   const flashAjeno = !!(h.flash && modoMapa === 'combate' && (() => { const te = tokenEntradaCreep(sc.id); return te && esSuTurno(te[0]) === false; })());   // ⚡ (2026-12-11)
   if(!(await CreepAcciones.confirmarSP(sc, h, flashAjeno))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
+  // ⏭ Termina su turno (el Tiro a la cabeza; dueño, 2026-12-22: «tiene que venir acompañado de una notificación»): avisa antes de cobrar. Solo en
+  // combate y si es su turno (o su turno libre); fuera de eso no hay turno que pasar.
+  const cierra = () => CreepAcciones.cierraTurno(h, estadosPresetCreep()) && acEsElTurnoDe(sc.id);
+  const pasaTurno = cierra();
+  if(pasaTurno && !(await Confirmar.preguntar(`Usar ${h.nombre || 'esta habilidad'} termina el turno de ${sc.nombre} y pasa solo al siguiente. Si le falta moverse o hacer algo más, hacelo antes.`,
+    {titulo: h.nombre || 'Termina el turno', icono: '⏭', si: 'Confirmar', no: 'Cancelar'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   // 💍 Una habilidad que mueve (Dash, Salto, Takle, Carga, Parpadeo) con Puntería certera / Foco activos: el aviso antes de cobrar (js/126, 2026-11-21).
   if(typeof quietoAvisoHab === 'function' && Quieto.habMueve(h)){ const e = tokenEntradaCreep(sc.id); if(e && !(await quietoAvisoHab(e[0], h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; } }
   // 🌀 El Barrido / Coletazo / Remolino sin ningún rival a la vista al alcance: «¿Querés ejecutarlo igual?» antes de cobrar (js/108, P405).
@@ -840,6 +852,10 @@ async function acEjecutarHab(sc, habId){
     CreepAcciones.terminarHab(sc2, h2, p, acHabUi());
     if(h2 && h2.temblorAbajo && typeof temblorAbajoSalida === 'function'){ const e = tokenEntradaCreep(id); if(e) temblorAbajoSalida(e[0], sc2.nombre); }   // 🌋 el d10 de salir (js/46)
     acDibujar();
+    if(pasaTurno && cierra()){   // ⏭ (si mientras tanto el turno ya pasó, no se pasa otro)
+      mesaLinea(`⏭ ${sc2.nombre || 'El creep'} usó ${h.nombre || 'la habilidad'}: termina su turno`, 'recordatorio');
+      iniciativaSiguiente().catch(err => { console.error('No se pudo terminar el turno:', err); toast('No se pudo pasar el turno: pasalo con ▶ Siguiente'); });
+    }
   });
 }
 // ✨ ¿De qué elemento? (el Misil elemental, 2026-10-25) → la variante elegida, o null si cancela.
@@ -991,7 +1007,7 @@ function cerrarAccionesNuevas(){
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
 const ACE_PIEZAS = ['../comun/creep-editor.js?v=rev1221', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=guanaco1217'];
+const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=cabeza1222'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){

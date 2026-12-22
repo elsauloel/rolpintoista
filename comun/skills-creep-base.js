@@ -369,7 +369,7 @@
     {}, 'un ataque con su arma; si pega, Presa (Evasión −1, +2 al daño de todos) y Marcado 2 turnos', 2,
     [{nombre: 'Presa', turnos: 2}, {nombre: 'Marcado', turnos: 2}]));
   // ✔ Crítico potente revisado (dueño, 2026-11-05: «La revisión de crítico potente en skills. Sugerencias me parecen bien»): Potente +1 → +3.
-  H('Tiro a la cabeza', 'B', 'hd', 'r', 3, {detalle: 'Apunta con calma: este turno no dispara y su próximo disparo con un arma a distancia suma +2 a la Probabilidad de Golpe, Crítico frecuente +1 y Crítico potente +3. Cuesta 1 No2 y 2 SP, o cooldown 3.',
+  H('Tiro a la cabeza', 'B', 'hd', 'r', 3, {detalle: 'Apunta con calma y termina su turno: su próximo disparo con un arma a distancia suma +2 a la Probabilidad de Golpe, Crítico frecuente +1 y Crítico potente +3. Cuesta 1 No2 y 2 SP, o cooldown 3.',
     no2: 1, spCosto: 2, auditada: true, cuentaComoAtaque: true, efecto: {nombre: 'Apuntando a la cabeza'}, anuncio: '{nombre} apunta con calma…'});
   // (El Escupitajo ácido pasó a ser la versión bestia de Corroer, 2026-10-25: más abajo, junto a ella.)
   H('Proyectil', 'D', '*', 'r', 2, aT('Lanza lo que tenga a mano.', 'L'));
@@ -1683,8 +1683,8 @@
     // 🏹 Rango, 🛡 Tanque, 🐾 Bestia y otras
     "Disparo señalador": {antes: "Un disparo con su arma que señ", detalle: "Un disparo con su arma que señala a la presa: si pega, además del daño, el objetivo queda Presa 2 turnos y Marcado. Cuesta lo de un ataque y 2 SP, o cooldown 3.",
       reglas: ["Presa: su Evasión baja 1 y todo el que lo ataca le hace +2 de daño.", "Marcado: no se puede esconder y se lo ve aunque haya niebla."]},
-    "Tiro a la cabeza": {antes: "Apunta con calma: este turno n", detalle: "Apunta con calma: este turno no dispara y su próximo disparo con un arma a distancia suma +2 a la Probabilidad de Golpe, Crítico frecuente +1 y Crítico potente +3. Cuesta 1 No2 y 2 SP, o cooldown 3.",
-      reglas: ["Apuntar es su ataque del turno: queda Apuntando a la cabeza.", "El bono vale para el próximo disparo, en este turno o más adelante, y se gasta al disparar.", "Si antes le hacen daño (que le llegue a la vida), pierde la puntería."]},
+    "Tiro a la cabeza": {v: 2, antes: "Apunta con calma: este turno n", detalle: "Apunta con calma y termina su turno: su próximo disparo con un arma a distancia suma +2 a la Probabilidad de Golpe, Crítico frecuente +1 y Crítico potente +3. Cuesta 1 No2 y 2 SP, o cooldown 3.",
+      reglas: ["Tiene que ser lo último que haga: al usarla queda Apuntando a la cabeza y el turno pasa solo al siguiente (avisa antes).", "El bono vale para el próximo disparo, en un turno siguiente, y se gasta al disparar.", "Si antes le hacen daño (que le llegue a la vida), pierde la puntería."]},
     "Red tendida": {antes: "Tiende una red oculta en una f", detalle: "Tiende una red oculta en una flor de 7 casillas dentro de su Rango: al pisar cualquiera de las 7, la red cae sobre todas y el que no se escurre queda Inmovilizado. Cuesta 2 No2 y 3 SP, o cooldown 3.",
       reglas: ["Si queda en el cono de visión de un rival, se avisa: si la pone igual, ese rival la ve.", "Al caer, cada uno tira Fuerza contra la Destreza del cazador para escurrirse antes de que caiga.", "Inmovilizado: hasta el final de la ronda y una ronda completa más.", "🔓 Soltarse: Fuerza contra su Destreza, 1 No2 por intento.", "Se detecta con Percepción contra su Destreza."]},
     "Cebo": {antes: "Semientierra algo que parece d", detalle: "Semientierra algo que brilla y parece de mucho valor en una casilla de su Rango que vea: durante 3 turnos, los rivales que lo ven y no resisten caminan hacia el brillo. Cuesta 1 No2 y 2 SP, o cooldown 3.",

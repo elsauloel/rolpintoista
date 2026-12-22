@@ -3798,3 +3798,7 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
 
 - **La luz propia se ve desde cualquier distancia** (dueño, 2026-12-22, por Bizzante con su antorcha bajo «Tu niebla» del GM): un personaje con luz
   (antorcha, Iluminado) lo ve un creep con la línea libre, esté donde esté (`creepsVen`, js/03). Decidido así: no lleva límite.
+
+- **⏭ Una habilidad de creep que termina el turno** (dueño, 2026-12-22, el Tiro a la cabeza): el estado que pone lleva `cierraTurno`
+  (comun/estados-presets.js) y `CreepAcciones.cierraTurno(h, presets)` lo reconoce, también en las copias ya guardadas. `acEjecutarHab` (js/12) avisa
+  antes de cobrar (Confirmar / Cancelar) y, después de usarla, llama a `iniciativaSiguiente()`. Solo en combate y si es su turno (`acEsElTurnoDe`).

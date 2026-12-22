@@ -4902,13 +4902,18 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > Cada punto es una tarea aparte; se encaran de a una, cuando el dueño dice cuál sigue. Están tal como las dictó el dueño: antes de programar
 > cada una, preguntarle lo que no se entienda.
 
-- [ ] **N1** · repasar «Tiro a la cabeza»: ¿puede apuntar y disparar en el mismo turno?
+- [x] **N1** · repasar «Tiro a la cabeza» — hecho el 2026-12-22 junto con N7.
+- [ ] **N30** · (va primera, apenas se termine N1/N7; dueño, 2026-12-22) cambiarle el nombre a una de las dos: el «Tiro a la cabeza» de los creeps
+  (apunta y termina su turno; el bono es para el próximo disparo) y el «Headshot» del Shooter (dispara ya, todo o nada: sin crítico no hace nada).
+  Significan lo mismo y no son la misma habilidad. Ojo: los creeps ya guardados llevan el nombre viejo.
 - [ ] **N2** · revisar el Cebo
 - [ ] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.)
 - [ ] **N4** · que las abejas permitan elegir cualquier stat
 - [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura»
-- [ ] **N7** · el «Tiro a la cabeza» del Arquero del culto: revisar (dice «este turno no dispara»; el dueño: al ejecutarla debería terminar su turno, o al menos no poder atacar)
+- [x] **N7** · el «Tiro a la cabeza» del Arquero del culto — **hecho (2026-12-22)**: usarlo termina el turno (dueño: «tiene que organizar su turno de
+  manera tal que la última acción sea tiro a la cabeza»). Avisa antes de cobrar («…termina el turno de X y pasa solo al siguiente», Confirmar /
+  Cancelar). Vale también para los creeps ya guardados. Fuera de combate o si no es su turno, no avisa ni pasa nada. Probado con clics en el mapa.
 - [ ] **N8** · revisar cómo funciona el revive
 - [ ] **N9** · Desinvocar no las hace explotar
 - [ ] **N10** · débil al ácido: yogur

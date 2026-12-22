@@ -473,6 +473,9 @@ const CreepAcciones = (() => {
     const sil = Combatiente.preguntaSilencio(sc.estados, h, sc.nombre, sc.id);
     return !sil || !!(await Confirmar.preguntar(sil, {titulo: 'Silencio', icono: '🤐', si: 'Usarla igual'}));
   }
+  // ⏭ ¿Usarla termina el turno del creep? (el Tiro a la cabeza; dueño, 2026-12-22). Se mira en el estado que pone (`cierraTurno` del preset), así vale
+  // también para las copias ya guardadas en las partidas. El mapa pregunta antes de cobrar y pasa el turno (vtt-hexgrid/js/12).
+  const cierraTurno = (h, presets) => !!(h && h.efectoNombre && (presets || []).some(p => p && p.nombre === h.efectoNombre && p.cierraTurno));
   // Lo que cambia al ejecutar una 💰 o ✨ (no manual ni Flash): {error} o el plan para terminarHab.
   // `silencioOk`: ya se preguntó con confirmarSilencio y dijo que sí; sin eso, en Silencio no la usa.
   // 🩸 Maldito en un creep (2026-10-18, dueño, hasta que los creeps gasten SP): cada habilidad que usa le saca tanta vida como su cooldown.
@@ -893,6 +896,6 @@ const CreepAcciones = (() => {
   return {elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
-    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
+    FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, cierraTurno, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,
     zonaDeHab, cdMod, apurarConSp, apurables, costoApurar, transfusionMax, transfusionDar, transfusionRecibir};
 })();

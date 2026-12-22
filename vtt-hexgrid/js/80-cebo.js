@@ -56,10 +56,10 @@ async function ceboAtraer(elId, c, soloId){
     const tDe = [...tokens.entries()].find(([, y]) => String(y.fichaId) === deRef && y.tipo === 'creep');
     const k = typeof contiendaDuelo === 'function' ? await contiendaDuelo({yo: {ref: deRef, tipo: 'creep', nombre: c.quien || (tDe ? nombreDe(tDe[1]) : 'El cazador'), uid: tDe ? (tDe[1].duenoUid || '') : ''},
       deTokenId: tDe ? tDe[0] : '', aTokenId: id, esperar: true, pdgCompartido: {total: c.dif, formula: String(c.dif), rolls: [], mod: 0}, hab: {
-        nombre: 'El brillo del cebo', objetivo: 'enemigo',
-        detalle: `${quien} ve algo que brilla, semienterrado: su Res.Mt contra ${c.dif} (fijo; empate: no se tienta). Si no llega, camina hasta ${c.mueve} casillas hacia el brillo (gratis, sin ataques de oportunidad).`,
+        nombre: 'Algo brilla…', objetivo: 'enemigo',
+        detalle: `${quien} ve algo que brilla, semienterrado: su Res.Mt contra ${c.dif} (fijo; empate: no se tienta). Si no llega, queda tentado: en su turno camina hasta ${c.mueve} casillas hacia el brillo (gratis, sin ataques de oportunidad).`,
         tira: {formula: String(c.dif), etq: 'El brillo'}, contra: [{modo: 'resm', stat: 'resm', etq: 'Res.Mt'}], dano: null, empatePierde: true, efectos: []}}) : {falla: true};
-    if(!k.gana){ mesaLinea(`💎 ${quien}: ✋ a mano: Res.Mt contra ${c.dif} (si pierde, camina hasta ${c.mueve} casillas hacia el brillo)`, 'alerta-roja'); continue; }
+    if(!k.gana){ mesaLinea(`💎 ${quien}: ✋ a mano: Res.Mt contra ${c.dif} (si pierde, en su turno camina hasta ${c.mueve} casillas hacia el brillo)`, 'alerta-roja'); continue; }
     const tiro = k.d && k.d.eva ? num(k.d.eva.total) : '?';
     if(k.gana !== 'atacante'){ mesaLinea(`💎 ${quien}: Res.Mt ${tiro} contra ${c.dif} → no se tienta`, 'recordatorio'); continue; }
     await ceboTentar(elId, id, c);
@@ -105,8 +105,15 @@ async function ceboCaminar(id, x, centro, c, tiro){
   }
 }
 // Al empezar el turno de un token (js/04, la pantalla del GM): si es rival de algún cebo y lo ve, tira de nuevo.
-async function ceboInicioTurno(tokenId){
-  if(!soyGM) return;
+// 🐛 (2026-12-22, dueño: «revisar el Cebo») Si el inicio lo aplica el jugador con su «✔ Aplicar», esto corre en SU pantalla: antes no hacía nada y el
+// tentado no caminaba (solo si el GM aplicaba por él). Ahora se lo pide a la pantalla del GM (momento `cebo-turno`, js/16). Una vez por turno (`clave`).
+const ceboTurnos = new Set();
+async function ceboInicioTurno(tokenId, clave){
+  if(!soyGM){
+    if(ceboAlcanza(tokenId)) await momentoAbrir({tipo: 'cebo-turno', icono: '💎', titulo: `Algo brilla cerca de ${nombreDe(tokens.get(tokenId) || {})}`, estado: 'esperandoGM', datos: {tokenId, clave: String(clave || '')}});
+    return;
+  }
+  if(clave){ const k = `${tokenId}@${clave}`; if(ceboTurnos.has(k)) return; ceboTurnos.add(k); }
   for(const [elId, el] of elementos){
     const c = ceboDe(el);
     if(!c) continue;
@@ -117,6 +124,18 @@ async function ceboInicioTurno(tokenId){
       else await ceboAtraer(elId, cc, tokenId);
     }catch(err){ console.error('El cebo:', err); }
   }
+}
+// ¿Hay algún cebo que tenga algo que hacerle a este token al empezar su turno? (ya está tentado, o es su rival y está en el alcance)
+function ceboAlcanza(tokenId){
+  const t = tokens.get(tokenId);
+  return !!t && [...elementos.values()].some(el => { const c = ceboDe(el); return !!c && (ceboTentadoEn(c, tokenId) || (ceboRivalesDe(c)(t) && distanciaHex(t, el.origen) <= c.radio)); });
+}
+async function ceboTurnoDelGM(mid, d){   // la pantalla del GM (js/16): el jugador aplicó el inicio de su turno
+  if(!soyGM || ceboRevelados.has('t:' + mid)) return;
+  ceboRevelados.add('t:' + mid);
+  const dt = d.datos || {};
+  try{ momentoActualizar(mid, {estado: 'listo'}); }catch(err){}
+  await ceboInicioTurno(dt.tokenId, dt.clave);
 }
 // Pegado al brillo, en su turno: «🪨 Levantar el cebo» en el primer anillo de su token.
 function ceboPegadoAviso(id, x){

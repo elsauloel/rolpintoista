@@ -3632,6 +3632,8 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(!Array.isArray(habs)) return false;
     let cambio = false;
     habs.forEach(h => {
+      // 🎯 «Tiro a la cabeza» pasó a llamarse «Apuntar a la cabeza» (dueño, 2026-12-22: era lo mismo que Headshot, que es otra habilidad).
+      if(h && h.nombre === 'Tiro a la cabeza' && h.efectoNombre === 'Apuntando a la cabeza'){ h.nombre = 'Apuntar a la cabeza'; cambio = true; }
       // ☠ La Nube tóxica de los creeps pega al empezar el turno de quien está adentro, no al pasar de ronda (P295, dueño, 2026-11-25), y es de piso y
       // aire: la copia guardada en un creep se pone al día (`alEmpezar` adentro de su zonaEstado, `zonaAltura` y los textos nuevos).
       if(h && /^nube t[oó]xica$/i.test(String(h.nombre || '').trim()) && h.duelo && typeof h.duelo === 'object' && h.duelo.objetivo === 'zona' && h.duelo.zonaEstado && typeof h.duelo.zonaEstado === 'object' && !h.duelo.zonaEstado.alEmpezar){

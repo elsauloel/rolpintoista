@@ -53,14 +53,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=mago1221b"></script>
+<script src="combatiente.js?v=apuntar1222"></script>
 <script src="creep-calculo.js?v=sup1221"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
-<script src="creep-acciones.js?v=cabeza1222"></script>
+<script src="creep-acciones.js?v=apuntar1222"></script>
 <script src="creep-duelo.js?v=porque1218"></script>
 <script src="ficha-calculo.js?v=sup1221"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=cabeza1222"></script>
+<script src="estados-presets.js?v=apuntar1222"></script>
 <script src="estados-aplicar.js?v=sup1221b"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
@@ -138,8 +138,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=cabeza1222"></script>
-<script src="creeps-esenciales.js?v=luz1218"></script>
+<script src="skills-creep-base.js?v=apuntar1222"></script>
+<script src="creeps-esenciales.js?v=apuntar1222"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=20261210gusano"></script>
 <script src="editar-item.js"></script>
@@ -2621,18 +2621,25 @@ prueba('⚡ Cadena de rayos de creep (2026-10-21): 2d4 eléctrico que salta y 20
   igual([h.cd, hab.objetivo, hab.dano && hab.dano.formula, hab.dano && hab.dano.tipo, hab.cadena && hab.cadena.rango, hab.cadena && hab.cadena.saltos, e.nombre, e.caras, e.exitos],
     [5, 'enemigo', '2d4', 'eléctrico', 4, 99, 'Parálisis', 10, 2]);
 });
-prueba('🎯 Tiro a la cabeza (2026-10-21): el estado propio con su bono y que se pierde con daño', () => {
-  const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Tiro a la cabeza').datos, 2);
+prueba('🎯 Apuntar a la cabeza (2026-10-21): el estado propio con su bono y que se pierde con daño', () => {
+  const h = armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === 'Apuntar a la cabeza').datos, 2);
   const sc = {nombre: 'Arquero', nivel: 2, con: 3, esp: 2, nitros: 5, sp: 6, modoSP: true, estados: [], habilidades: [h], cooldowns: {}};
   const p = CreepAcciones.ejecutarHab(sc, h, estadosPresetCreep(), true);
   const e = sc.estados.find(x => x.nombre === 'Apuntando a la cabeza') || {};
   igual([h.cd, h.cuentaComoAtaque, h.anuncio, !p.error, JSON.stringify(e.apunta), e.pierdeAlDano, e.permanente], [4, true, '{nombre} apunta con calma…', true, '{"pdg":2,"crit":1,"critpot":3}', true, true]);
 });
-prueba('⏭ Tiro a la cabeza termina el turno (2026-12-22), también en una copia ya guardada; el Tiro certero, no; y el texto guardado se pone al día', () => {
+prueba('💎 El Cebo: si el jugador aplica el inicio de su turno, su pantalla se lo pide a la del GM (antes el tentado no caminaba) (2026-12-22)', async () => {
+  const a = await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js').then(r => r.text()), c = await fetch('../vtt-hexgrid/js/80-cebo.js').then(r => r.text()), m = await fetch('../vtt-hexgrid/js/16-momentos.js').then(r => r.text());
+  igual([/if\(inicio && typeof ceboInicioTurno === 'function'\) ceboInicioTurno\(tokenId, clave\)/.test(a), /tipo: 'cebo-turno'[^\n]*estado: 'esperandoGM'/.test(c), /ceboTurnos\.has\(k\)\) return/.test(c),
+    /d\.tipo === 'cebo-turno' && d\.estado === 'esperandoGM' && soyGM/.test(m)], [true, true, true, true]);
+});
+prueba('⏭ Apuntar a la cabeza termina el turno (2026-12-22), también en una copia ya guardada; el Tiro certero, no; y el texto guardado se pone al día', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2), P = estadosPresetCreep();
-  const t = ar('Tiro a la cabeza');
+  const t = ar('Apuntar a la cabeza');
   igual([CreepAcciones.cierraTurno(t, P), CreepAcciones.cierraTurno({nombre: 'Otra', efectoNombre: 'Apuntando a la cabeza'}, P), CreepAcciones.cierraTurno(ar('Tiro certero'), P), /termina su turno/.test(t.detalle), /este turno no dispara/.test(t.detalle)],
     [true, true, false, true, false]);
+  const viejas = [{nombre: 'Tiro a la cabeza', efectoNombre: 'Apuntando a la cabeza'}, {nombre: 'Tiro a la cabeza'}];   // el nombre viejo se cambia; una propia de la mesa, no
+  igual([Combatiente.migrarLuzSanadora(viejas), viejas.map(h => h.nombre).join()], [true, 'Apuntar a la cabeza,Tiro a la cabeza']);
 });
 prueba('🗡 Puñaladas (2026-10-21): un ataque con su arma que lleva la puñalada; Paso ligero', () => {
   const ar = n => armarHabilidadDeCreep(HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos, 2);
@@ -4007,7 +4014,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=cabeza1222'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=apuntar1222'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -12285,7 +12292,7 @@ prueba('🏹 El Tirador de precisión al pool esencial y el Hachero con sus atri
   const t = d('Tirador de precisión'), h = d('Hachero');
   igual([t.des, t.agl, t.con, t.fue, t.esp, t.hp, t.equipo.map(i => i.nombre).join(), t.habilidades.map(x => x.nombre + ':' + x.cd).join(), t.cinturon.map(i => i.nombre).join(),
     [h.fue, h.con, h.agl, h.des, h.esp, h.hp].join()],
-    [11, 7, 7, 5, 3, 35, 'Arco de la espera,Chaleco de cuero,Botas de cuero de vaca', 'Tiro certero:3,Tiro a la cabeza:4', 'Flecha perforante', '9,7,6,7,4,35']);
+    [11, 7, 7, 5, 3, 35, 'Arco de la espera,Chaleco de cuero,Botas de cuero de vaca', 'Tiro certero:3,Apuntar a la cabeza:4', 'Flecha perforante', '9,7,6,7,4,35']);
 });
 prueba('🎲 Contiendas en el cuadro del duelo (dueño, 2026-11-10: «¿por qué no usás el menú del duelo habitual?»): Golpe en la sien / Carga / Salto con empatePierde y el bono; Tolerar con empateGana', () => {
   const sien = Duelo.limpiarHab({nombre: 'Golpe en la sien: aturdido', objetivo: 'enemigo', tira: {stat: 'fue', etq: 'Fuerza'}, contra: [{modo: 'rescc', stat: 'rescc', etq: 'Res.CC'}], dano: null, empatePierde: true,
@@ -13729,7 +13736,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=cabeza1222', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=excj1215', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=apuntar1222', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {

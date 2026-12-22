@@ -4877,7 +4877,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   entrar se leen una vez los que quedaron fuera de los últimos 20. Probado con clics: dos avisos con `espera: seq` (como el Meteoro mientras cae), el GM
   recarga (siguen esperando, sin cartel), se suelta la secuencia de uno → la pregunta sale al segundo.
   **Paso 4: el tope ✅**: el otro aviso, que nunca se suelta (y con la recarga en el medio), sale solo a los 331 s (el tope es 330).
-- **✅ hecho (corroborado 2026-12-22: las 107 skills de las 9 clases tienen su nivel 2 en `comun/skills-clase.js`) — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
+- **✅ hecho (corroborado 2026-12-22: las 97 skills de las 9 clases tienen su nivel 2 en `comun/skills-clase.js`) — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
 - **✅ hecho (2026-12-04) — ☥ Volver de la muerte sin elegir** (dueño: «vamos a quitar que el jugador elija con qué revivir. Habíamos hecho una tabla
   de prioridades»): con más de una forma, se usa sola la primera de la tabla (dueño, 2026-10-28): 🔥 Llama de Fénix → 😇 Pacto → ☥ Ankh del cinturón.
   Ya no sale «¿Con qué volvés? Elegí» (ni en la ficha, ni en la pantalla roja, ni el ☥ del token). Probado con clics en «Prueba · General»: Jugador 1
@@ -4903,10 +4903,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 > cada una, preguntarle lo que no se entienda.
 
 - [x] **N1** · repasar «Tiro a la cabeza» — hecho el 2026-12-22 junto con N7.
-- [ ] **N30** · (va primera, apenas se termine N1/N7; dueño, 2026-12-22) cambiarle el nombre a una de las dos: el «Tiro a la cabeza» de los creeps
-  (apunta y termina su turno; el bono es para el próximo disparo) y el «Headshot» del Shooter (dispara ya, todo o nada: sin crítico no hace nada).
-  Significan lo mismo y no son la misma habilidad. Ojo: los creeps ya guardados llevan el nombre viejo.
-- [ ] **N2** · revisar el Cebo
+- [x] **N30** · el «Tiro a la cabeza» de los creeps se llama **«Apuntar a la cabeza»** (hecho 2026-12-22; los creeps guardados se renombran solos). El
+  Headshot del Shooter queda como está.
+- [x] **N2** · revisar el Cebo (hecho 2026-12-22): si el jugador tocaba su «✔ Aplicar», el tentado no caminaba (solo si aplicaba el GM); ahora camina.
+  Además el cuadro de la tirada decía «El brillo del cebo» y delataba: ahora «Algo brilla…»; y los textos dicen que camina en su turno
 - [ ] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.)
 - [ ] **N4** · que las abejas permitan elegir cualquier stat
 - [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
@@ -4937,6 +4937,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N28** · estado 6 «± HP máx»
 - [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
   había dicho que sí pensando que era otra cosa)
+- [ ] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
+  objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier
+  distancia con la línea libre.
 
 ## En cola
 

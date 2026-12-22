@@ -121,7 +121,9 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   turno… deben caminar hasta el casillero contiguo, y ahí les debe aparecer una opción de levantar el cebo»): perder la Res.Mt lo deja tentado (la lista
   `tentados` en el `trampaEstado` del cebo) y no lo mueve; al empezar su turno camina hacia el brillo (`ceboInicioTurno`); pegado, 🪨 «Levantar el cebo» en
   el primer anillo de su token (`ceboLevantable`, js/10) → `ceboLevantar` (un jugador se lo pide al GM con el momento `cebo-levantar`, js/16) →
-  `ceboDarVuelta`. Ya no se da vuelta solo al quedar pegado. Probado con clics en «Prueba · General» (GM y J1).
+  `ceboDarVuelta`. Ya no se da vuelta solo al quedar pegado. **🐛 2026-12-22**: si
+  el jugador aplica el inicio de su turno con su «✔ Aplicar», su pantalla se lo pide a la del GM (momento `cebo-turno`, `ceboTurnoDelGM`): antes no
+  caminaba salvo que aplicara el GM. Una vez por turno (`ceboTurnos`); el duelo se llama «Algo brilla…» (antes decía «cebo» y delataba). Probado con clics en «Prueba · General» (GM y J1).
 - **📌 La cabecera de la Botonera y de las Acciones, fija** (`PANEL_CSS`, js/11; dueño: «esta cabecera debe estar fija, y el resto es lo que scrollée… tanto
   para jugadores como para creeps»): el nombre, los No2/SP y Cerrar quedan arriba al bajar.
 - **🔘 🌫 Niebla y 👁 Como jugador, bolitas fijas** (dueño: «el botón de la niebla quiero que esté siempre como un círculo ahí, y desde ahí se activa o

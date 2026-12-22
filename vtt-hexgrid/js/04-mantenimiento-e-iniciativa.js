@@ -1027,7 +1027,7 @@ async function turnoDeToken(tokenId, clave, inicio){
   if(!t || !t.fichaId) return [];
   if(!inicio) try{ await levitarAterrizar(tokenId); }catch(err){ console.error('No se pudo resolver la trampa al aterrizar:', err); }
   if(inicio && soyGM && typeof tunelBorrar === 'function') tunelBorrar(tokenId);   // 🕳 la estela del túnel dura hasta que empieza su próximo turno (js/46)
-  if(inicio && soyGM && typeof ceboInicioTurno === 'function') ceboInicioTurno(tokenId).catch(err => console.error('El cebo:', err));   // 💎 el brillo vuelve a tentar (js/80)   // Levitar: al terminar el turno toca el piso
+  if(inicio && typeof ceboInicioTurno === 'function') ceboInicioTurno(tokenId, clave).catch(err => console.error('El cebo:', err));   // 💎 el brillo vuelve a tentar (js/80)   // Levitar: al terminar el turno toca el piso
   const o = iniciativa.orden.find(x => x.id === tokenId);
   // 🙈 (2026-11-23) Si está escondido, sus líneas vuelven igual, marcadas (`.escondido`): la Crónica las muestra solo a quienes lo ven (js/29).
   // 👑 (2026-11-30) Solo un creep escondido: de un personaje, lo de su turno (estados, vida) lo ven todos, el GM también (js/29 escondidoTurnoDe).

@@ -2770,6 +2770,7 @@ versión parecida en más de una, es candidato a juntar.
   `habDeClaseParaForma(clase, base)` (mismo costo). `transformar` las copia a `S.pasivas`/`S.habilidades` con `deForma: true`, `job: false`
   (ids `forma-pas-N`/`forma-hab-N`); `volver`/`alDia` las sacan. Una habilidad `deForma` no pide el aviso. **🐾 Invocar Creep** (2026-12-08): la misma ventanita con `editar(S, {cual: 'creep'})` (`CUAL`: 6 puntos,
   `S.meta.creepInvocado`), `creep(S)`, `plantillaCreep(f)` (la `invocaPlantilla`: F/C/D/A 7, Defensa y crítico en sus campos, Def. y Res. especial en la
+  (🎚 2026-12-22: `topeAtrib(S)`, el Especial de quien invoca, es el máximo de cada atributo repartido; `atribQueEntran`)
   pasiva «Armadura natural», el arma natural, la habilidad con `spInvocador`; `no2Invocador` 1 y `mantenerSp` 1) y `antesDeInvocar(S, it, ui)` (lo llama
   `ejecutarHabilidad` con `it.invocaForma`; la tarjeta, `FichaAcciones.tarjetaDeForma`). Se carga antes de `ficha-acciones.js` (ficha, pruebas, `BN_PIEZAS` del mapa).
 - **💥 `ZonaDetalle.esGas(nombre)` y `GAS_EXPLOTA_TXT`** (2026-12-10, P459): qué zona es una nube de gas (Nube tóxica, Pedos tóxicos, Nube de metano,

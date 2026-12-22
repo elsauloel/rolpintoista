@@ -86,8 +86,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js?v=porque1218"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=20261207ver1"></script>
-<script src="transformacion.js?v=explota1217b"></script>
-<script src="ficha-acciones.js?v=sup1221"></script>
+<script src="transformacion.js?v=tope1222"></script>
+<script src="ficha-acciones.js?v=tope1222"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -133,7 +133,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=serena1221"></script>
 <script src="explota-morir.js?v=rev1221"></script>
-<script src="skills-clase.js?v=sinhs1222"></script>
+<script src="skills-clase.js?v=tope1222"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -5311,6 +5311,20 @@ prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12
   b.con = 4; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo 2').explota.danoVal, 4);
   a.hp = 7; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);
   a.hp = 0; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);   // viva o muerta, su Constitución
+});
+prueba('🎚 Invocación: ningún atributo repartido pasa el Especial de quien invoca (2026-12-22): la ventanita, el Especial bajo y los puntos del Creep al azar', async () => {
+  const T = Transformacion, S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.efectos = []; S.inventario = []; S.pasivas = [];
+  const esp0 = FichaCalculo.calcular(S).final.esp, poner = v => { S.efectos = [{id: 'x', nombre: 'Prueba', permanente: true, mods: [{stat: 'esp', val: v - esp0}]}]; };
+  const abrir = async (base, cual) => { const pr = T.editar(S, {cual: cual || 'creep', base}); await new Promise(z => setTimeout(z, 0)); const c = document.querySelector('.trf-fondo'); return {pr, q: x => c.querySelector(x), clic: x => c.querySelector(x).click()}; };
+  poner(8); igual([T.topeAtrib(S), T.atribQueEntran(28, 8), T.atribQueEntran(28, 5)], [8, 28, 20]);
+  let v = await abrir({nombre: 'Lobo', atrib: {fue: 10, con: 7, des: 6, agl: 5}});
+  igual([v.q('[data-ok]').disabled, /Fuerza 10 pasa el tope: 8, tu Especial/.test(v.q('[data-quedan-a]').textContent), v.q('[data-mas="a-fue"]').disabled], [true, true, true]);
+  v.clic('[data-menos="a-fue"]'); v.clic('[data-menos="a-fue"]'); v.clic('[data-mas="a-con"]'); v.clic('[data-mas="a-con"]');   // Constitución 7 → 8: el segundo no entra
+  igual([v.q('[data-val="a-con"]').textContent, v.q('[data-ok]').disabled], ['8', true]);
+  v.clic('[data-mas="a-des"]'); igual(v.q('[data-ok]').disabled, false); v.clic('[data-ok]');
+  igual((await v.pr).atrib, {fue: 8, con: 8, des: 7, agl: 5});
+  poner(5); v = await abrir({nombre: 'Chico', atrib: {fue: 5, con: 5, des: 5, agl: 5}}); igual(v.q('[data-ok]').disabled, false); v.clic('[data-x]'); await v.pr;
+  v = await abrir({nombre: 'Forma'}, 'forma'); igual([v.q('[data-ok]').disabled, v.q('[data-mas="a-fue"]').disabled], [false, false]); v.clic('[data-x]'); await v.pr;   // la Transformación, sin tope
 });
 prueba('🐝 La cuarta abeja de Bizzante, la Forzuda: se suma sola una vez, con la Fuerza = el Especial de quien invoca (2026-12-22)', async () => {
   const v = (clave, nombre, st, stTxt) => ({clave, nombre, icono: '🛡', que: `Stats 4, salvo ${stTxt} = tu Especial · vida = Constitución × 5`, invocaPlantilla: {no2Invocador: 1, cooldown: 4, turnosMas1: true, nombre, fue: 4, con: 4, des: 4, agl: 4, statEspInvocador: st,

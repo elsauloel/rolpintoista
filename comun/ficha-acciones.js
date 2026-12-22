@@ -888,7 +888,7 @@ const FichaAcciones = (() => {
       // ⬆ Nivel 2 (P474, dueño 2026-12-14: «en principio los elige el jugador»): el creep de nivel 1 con `masPuntos` de atributos de más, repartidos acá.
       const mas = Math.round(num(it.invocaCreep.masPuntos));
       let extra = it._extra || null;
-      if(mas > 0 && !extra){ extra = await repartirPuntosCreep(c, mas, it, ui); if(!extra) return; }
+      if(mas > 0 && !extra){ extra = await repartirPuntosCreep(c, mas, it, ui, S); if(!extra) return; }
       it = {...it, _creep: c, ...(extra ? {_extra: extra} : {})};
       vSel = c;
     }
@@ -1965,12 +1965,15 @@ const FichaAcciones = (() => {
   }
   // ⬆ Los puntos de más del Creep al azar de nivel 2: uno por uno, a Fuerza, Constitución, Destreza o Agilidad. → {fue, con, des, agl} | null (canceló).
   const ATRIB_CREEP = [['fue', 'Fuerza'], ['con', 'Constitución'], ['des', 'Destreza'], ['agl', 'Agilidad']];
-  async function repartirPuntosCreep(c, mas, h, ui){
+  async function repartirPuntosCreep(c, mas, h, ui, S){
     const elegir = ui.elegir || ((t, o) => Confirmar.elegir(t, o));
     const d = (c && c.datos) || {}, ex = {fue: 0, con: 0, des: 0, agl: 0};
+    // 🎚 Los puntos que se reparten no pasan el Especial de quien invoca (2026-12-22, Transformacion.topeAtrib); si todos ya lo pasan, van a cualquiera.
+    const tope = S && typeof Transformacion !== 'undefined' && Transformacion.topeAtrib ? Transformacion.topeAtrib(S) : Infinity;
     for(let i = 0; i < mas; i++){
+      const entran = ATRIB_CREEP.filter(([id]) => num(d[id]) + ex[id] < tope);
       const k = await elegir(`${nombreCreepBolsa(c)} es de nivel 2: ¿a qué atributo va el punto ${i + 1} de ${mas}?`, {titulo: h.nombre, icono: '⬆', no: 'Cancelar',
-        opciones: ATRIB_CREEP.map(([id, txt]) => ({valor: id, texto: `${txt} ${num(d[id]) + ex[id]} → ${num(d[id]) + ex[id] + 1}`}))});
+        opciones: (entran.length ? entran : ATRIB_CREEP).map(([id, txt]) => ({valor: id, texto: `${txt} ${num(d[id]) + ex[id]} → ${num(d[id]) + ex[id] + 1}`}))});
       if(!k || !(k in ex)) return null;
       ex[k]++;
     }

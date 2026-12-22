@@ -111,6 +111,18 @@ const Transformacion = (() => {
     return Object.fromEntries(ATRIB_IDS.map(k => { const v = Math.round(Number(a[k])); return [k, Number.isFinite(v) && v >= 1 ? v : (base || ATRIB_CREEP)]; }));
   }
   const atribUsados = (f, clave) => ATRIB_IDS.reduce((s, k) => s + normAtrib(f && f[clave || 'atrib'], clave === 'atribForma' ? ATRIB : ATRIB_CREEP)[k], 0);
+  /* 🎚 El tope de cada atributo de la Invocación (dueño, 2026-12-22: «que las invocaciones no puedan tener ningún stat más alto que el Especial del
+     summoner»): solo donde se reparten puntos (esta ventanita y los puntos de más del Creep al azar de nivel 2), y solo los puntos: un bono o un estado
+     de la invocación sí lo puede pasar. Las criaturas de stats fijos no tienen tope. Con un Especial tan bajo que no entran todos los puntos (menos
+     de 7), se reparten los que entran. Transformación: sin tope. → el Especial de quien invoca (con su equipo), o Infinity si no se sabe. */
+  function topeAtrib(S){
+    let v = NaN;
+    try{ v = Math.floor(Number(FichaCalculo.calcular(S).final.esp)); }catch(e){}
+    return Number.isFinite(v) ? Math.max(1, v) : Infinity;
+  }
+  const atribQueEntran = (total, tope) => Math.min(total, tope * ATRIB_IDS.length);
+  const pasadosDe = (at, tope) => ATRIB_IDS.filter(k => n(at && at[k]) > tope);
+  const pasadosTxt = (at, tope) => { const l = pasadosDe(at, tope); return l.length ? `${l.map(k => `${ATRIB_TXT[k]} ${at[k]}`).join(', ')} pasa${l.length > 1 ? 'n' : ''} el tope: ${tope}, tu Especial` : ''; };
   const puntosDe = f => { f = normForma(f); return (f.peso - 1) * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit + bonosUsados(f); };
   /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 11 puntos) o 'creep'
      (7 puntos, guardado en `S.meta.creepInvocado`). */
@@ -225,6 +237,7 @@ const Transformacion = (() => {
     o = o || {};
     // ⬆ El nivel 2 (P474, 2026-12-14): más puntos de armamento (`o.puntos`) y de atributos (`o.atribTotal`), de la habilidad (it.formaPuntos / it.formaAtribTotal).
     const C0 = cualDe(o), C = {...C0, puntos: n(o.puntos) || C0.puntos}, PUNTOS = C.puntos, AT = n(o.atribTotal) || C.atribTotal, AK = C.atribClave;
+    const TOPE = C.clave === 'creepInvocado' ? topeAtrib(S) : Infinity, ATX = atribQueEntran(AT, TOPE);   // 🎚 (arriba)
     const f = normForma(o.base || guardada(S, C) || {});   // 🎒 `o.base`: una de la bolsa, para empezar de ahí
     if(typeof document === 'undefined') return Promise.resolve(null);
     if(!document.getElementById('trf-estilos')){
@@ -261,7 +274,7 @@ const Transformacion = (() => {
         <div class="trf-cuerpo">
           <p class="trf-nota">${esc(C.nota(PUNTOS, AT))}</p>
           <div class="trf-fila"><label>${esc(C.nombreEtq)} <small>(opcional)</small></label><input type="text" data-nombre maxlength="40" placeholder="${esc(C.ph)}"></div>
-          ${C.atrib ? `<div class="trf-sec" style="margin:0 0 10px"><h4>🎚 Atributos <small style="font-weight:400;opacity:.75">(${AT} puntos para repartir; 1 como mínimo cada uno)</small></h4>
+          ${C.atrib ? `<div class="trf-sec" style="margin:0 0 10px"><h4>🎚 Atributos <small style="font-weight:400;opacity:.75">(${AT} puntos para repartir; 1 como mínimo cada uno${Number.isFinite(TOPE) ? ` y ${TOPE} como máximo, tu Especial` : ''})</small></h4>
             ${ATRIB_IDS.map(k => `<div class="trf-fila"><label>${ATRIB_TXT[k]}${k === 'con' ? ' <small data-vida></small>' : ''}</label><span class="trf-paso"><button type="button" data-menos="a-${k}">−</button><b data-val="a-${k}"></b><button type="button" data-mas="a-${k}">+</button></span></div>`).join('')}
             <p class="trf-quedan" data-quedan-a></p></div>` : ''}
           <div class="trf-fila" data-con-arma><label>${esc(C.armaEtq)}</label><input type="text" data-arma maxlength="40" placeholder="Garras, colmillos, cuernos…"></div>
@@ -295,14 +308,15 @@ const Transformacion = (() => {
         const quedan = PUNTOS - puntosDe(f), el = q('[data-quedan]');
         el.textContent = quedan >= 0 ? `Te quedan ${quedan} de ${PUNTOS} puntos` : `Te pasaste por ${-quedan} punto${quedan === -1 ? '' : 's'}`;
         el.classList.toggle('mal', quedan < 0);
-        const quedanA = C.atrib ? AT - atribUsados(f, AK) : 0;
+        const quedanA = C.atrib ? ATX - atribUsados(f, AK) : 0, pasa = C.atrib ? pasadosTxt(f[AK], TOPE) : '';
         if(C.atrib){
           const ea = q('[data-quedan-a]');
-          ea.textContent = quedanA > 0 ? `Te quedan ${quedanA} puntos de atributos` : quedanA === 0 ? `Repartiste los ${AT} puntos` : `Te pasaste por ${-quedanA}`;
-          ea.classList.toggle('mal', quedanA !== 0);
+          ea.textContent = [pasa ? `${pasa}. Bajalo y repartí esos puntos` : '', quedanA > 0 ? `Te quedan ${quedanA} puntos de atributos` : quedanA === 0 ? (pasa ? '' : `Repartiste los ${ATX} puntos${ATX < AT ? ` que entran con Especial ${TOPE} (de ${AT})` : ''}`) : `Te pasaste por ${-quedanA}`].filter(Boolean).join('. ');
+          ea.classList.toggle('mal', quedanA !== 0 || !!pasa);
+          ATRIB_IDS.forEach(k => { q(`[data-val="a-${k}"]`).style.color = f[AK][k] > TOPE ? '#ff8a8a' : ''; const b = q(`[data-mas="a-${k}"]`); b.disabled = f[AK][k] >= TOPE; b.style.opacity = b.disabled ? '.35' : ''; b.title = b.disabled ? `El máximo es ${TOPE}: tu Especial` : ''; });
           q('[data-vida]').textContent = `· vida ${f[AK].con * C.vidaPor}`;
         }
-        q('[data-ok]').disabled = quedan < 0 || quedanA !== 0;
+        q('[data-ok]').disabled = quedan < 0 || quedanA !== 0 || !!pasa;
         const item = (k, x, i, det) => `<div class="trf-item"><span><b>${esc(x.nombre)}</b><small>${esc(det)}</small></span><button type="button" data-quitar="${k}:${i}" title="Sacarla">✕</button></div>`;
         const descP = x => [String(x.detalle || '').slice(0, 140), (x.mods || []).map(m => `${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[m.stat]) || m.stat} ${m.val > 0 ? '+' : ''}${m.val}`).join(', ')].filter(Boolean).join(' · ');
         const descH = x => [x.habClase || '', x.costo ? `${x.costo} SP` : '', x.nitrosCosto ? `${x.nitrosCosto} No2` : '', String(x.detalle || '').slice(0, 120)].filter(Boolean).join(' · ');
@@ -323,14 +337,14 @@ const Transformacion = (() => {
         const rasgo = t.closest('[data-rasgo]'); if(rasgo){ f[rasgo.dataset.rasgo] = !f[rasgo.dataset.rasgo]; return pintar(); }
         const dist = t.closest('[data-distancia]'); if(dist){ f.sinArma = dist.dataset.distancia === 'sin'; f.distancia = dist.dataset.distancia === 'si'; if(f.sinArma){ f.peso = 1; f.bonos = {}; } return pintar(); }
         const mas = t.closest('[data-mas]'), menos = t.closest('[data-menos]');
-        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f, AK) > AT : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX || (BONOS_ARMA.find(x => 'b-' + x.id === k) || {}).max < get(k))) set(k, get(k) - 1); return pintar(); }
+        if(mas){ const k = mas.dataset.mas; set(k, get(k) + 1); if(/^a-/.test(k) ? atribUsados(f, AK) > ATX || get(k) > TOPE : (puntosDe(f) > PUNTOS || bonosUsados(f) > BONO_MAX || (BONOS_ARMA.find(x => 'b-' + x.id === k) || {}).max < get(k))) set(k, get(k) - 1); return pintar(); }
         if(menos){ const k = menos.dataset.menos; set(k, Math.max(k === 'peso' || /^a-/.test(k) ? 1 : 0, get(k) - 1)); return pintar(); }
         if(t.closest('[data-pas-cat]')) return sumar('pasivas', elegirPasivaCatalogo());
         if(t.closest('[data-pas-mano]')) return sumar('pasivas', pasivaAMano());
         if(t.closest('[data-hab-elegir]')) return sumar('habilidades', elegirHabilidad(o.ui));
         const qt = t.closest('[data-quitar]'); if(qt){ const [k, i] = qt.dataset.quitar.split(':'); f[k].splice(Number(i), 1); return pintar(); }
         if(t.closest('[data-ok]')){
-          if(puntosDe(f) > PUNTOS || (C.atrib && atribUsados(f, AK) !== AT)) return;
+          if(puntosDe(f) > PUNTOS || (C.atrib && (atribUsados(f, AK) !== ATX || pasadosDe(f[AK], TOPE).length))) return;
           f.nombre = q('[data-nombre]').value.trim().slice(0, 40); f.armaNombre = q('[data-arma]').value.trim().slice(0, 40) || 'Garras';
           return fin(guardar(S, normForma(f), C));
         }
@@ -521,16 +535,19 @@ const Transformacion = (() => {
       const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui, ...nivelDe(it), ...(base ? {base} : {})}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null;
     }
     // ⬆ Subiste de nivel y le quedan puntos de atributos sin repartir (28 → 32): se reparten antes de invocarla.
-    if(op === 'invocar' && n(it.formaAtribTotal) && atribUsados(normForma(creep(S))) < n(it.formaAtribTotal)){
-      ui.toast(`🐾 ${it.nombre} de nivel 2: tu invocación tiene ${n(it.formaAtribTotal) - atribUsados(normForma(creep(S)))} puntos más para repartir`);
+    const faltan = atribQueEntran(n(it.formaAtribTotal) || ATRIB_TOTAL, topeAtrib(S)) - atribUsados(normForma(creep(S)));   // (o te subió el Especial y ahora entran más)
+    if(op === 'invocar' && faltan > 0){
+      ui.toast(`🐾 ${it.nombre}${n(it.formaAtribTotal) ? ' de nivel 2' : ''}: tu invocación tiene ${faltan} punto${faltan === 1 ? '' : 's'} más para repartir`);
       const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarla', ui, ...nivelDe(it)});
       if(!f) return null;
       ui.cambio(['meta']);
     }
+    // 🎚 Te bajó el Especial desde que la armaste: solo se avisa (la mesa decide).
+    else if(op === 'invocar'){ const x = pasadosTxt(normForma(creep(S)).atrib, topeAtrib(S)); if(x) ui.toast(`🎚 ${x}. Podés reacomodarla con «Editar mi invocación»`); }
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, esDeForma, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {topeAtrib, atribQueEntran, pasadosTxt, BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, esDeForma, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

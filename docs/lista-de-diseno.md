@@ -336,6 +336,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 
 ## Puntuales
+- 🎒 **Revisar una por una las invocaciones ya armadas** (dueño, 2026-12-22: «habría que revisarlas una por una y rediseñarlas»), con el tope nuevo: ningún
+  atributo repartido más alto que el Especial del summoner. Las 7 de la bolsa de Invocación, con su atributo más alto: Lobo de guerra (Fuerza 10), Tortuga de
+  piedra (Constitución 11), Comadreja sombría (8), Avispa arquera (Destreza 10), Fuego fatuo (Agilidad 10), Hada de la suerte (Destreza 9), Murciélago de
+  la peste (9). Mientras tanto se pueden elegir: la ventanita marca lo que se pasa y hace repartirlo antes de guardar.
 - 🌋 **¿Frenar el juego para el Flash del Topo?** (dueño, 2026-12-11: «hay que evaluar que si alguien pasa caminando por un área, tal vez el juego tenga como que frenarse a preguntarle al GM si quiere usar el temblor del topo»): cuando un rival pasa pegado al montículo de un creep bajo tierra con el Temblor subterráneo, que el movimiento se frene y le pregunte al GM si lo usa (como una oportunidad). Va con la revisión del Flash.
 - ⚡ **Revisar el Flash de los creeps: el concepto y su costo** (dueño, 2026-12-11: «cuando terminamos de definir el topo, revisemos el concepto de flash, el costo de flash para creeps»). Va después del Topo excavador, la Rata de socavón y el Gusano de roca (orden del dueño, 2026-12-11).
 - 🪤 **Una animación por trampa** (dueño, 2026-12-06): «siempre, en principio, vamos a poner la misma animación genérica y después iré más a detalle a ver si vale la pena distintas animaciones para distintas trampas». Hoy todas las que se pisan muestran el cepo (vtt js/157 `cepoDibujar`; las que explotan, su explosión).

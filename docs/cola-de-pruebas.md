@@ -4911,7 +4911,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   creeps»; se fueron el gris suave y el naranja del GM; un solo 👹 a la vez. El diseño de los botones se revisa en la compu (`pendientes.md` 🖥)
 - [x] **N4** · que las abejas permitan elegir cualquier stat — **hecho (2026-12-22)**: la cuarta, «Abeja Forzuda» (Fuerza = el Especial de quien invoca),
   se suma sola a la habilidad nueva de Bizzante al abrir su ficha o su Botonera. La habilidad vieja queda: la borra quien la juega si quiere.
-- [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
+- [x] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner — **hecho (2026-12-22)**: vale donde se reparten
+  puntos (Invocación, y los puntos de más del Creep al azar de nivel 2); no en las criaturas de stats fijos; los bonos y estados sí lo pueden pasar.
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura»
 - [x] **N7** · el «Tiro a la cabeza» del Arquero del culto — **hecho (2026-12-22)**: usarlo termina el turno (dueño: «tiene que organizar su turno de
   manera tal que la última acción sea tiro a la cabeza»). Avisa antes de cobrar («…termina el turno de X y pasa solo al siguiente», Confirmar /

@@ -383,9 +383,16 @@ function iniciativaOcupaLugar(id){ const t = tokens.get(id); return !t || OrdenT
 // sacó con la ✕ tampoco (P328: queda afuera hasta que lo sume con ➕ o se vacíe el orden).
 async function iniciativaPonerTodos(o){
   const previos = new Map(iniciativa.orden.map(o => [o.id, o]));
+  // ✕ (2026-12-22, dueño: «sin querer quité a Larry… aprieto "Traer tokens" pero no reingresa») Con el combate empezado y sin nadie nuevo para sumar, el
+  // orden no se toca (antes el turno volvía al primero); y si hay sacados con la ✕ que siguen en el mapa, se ofrece volver a sumarlos (js/136).
+  const idsLista = [...tokens.keys()].filter(id => iniciativaOcupaLugar(id) && !OrdenTurnos.sacado(iniciativa, id));
+  if(!(o && o.sinAviso) && iniciativa.iniciado && idsLista.length === iniciativa.orden.length && idsLista.every(id => previos.has(id))){
+    if(!(await ordenOfrecerSacados())) toast('Todos los tokens del mapa ya están en el orden de turnos');
+    return;
+  }
   const lista = [...tokens.keys()].filter(id => iniciativaOcupaLugar(id) && !OrdenTurnos.sacado(iniciativa, id)).map(id => ({...(previos.get(id) || {}), id, valor: num(previos.get(id) && previos.get(id).valor), oculto: !!(previos.get(id) && previos.get(id).oculto)}));
   await guardarIniciativa({orden: ordenSerial(ordenarIniciativa(lista)), turno: 0, actuaron: [], empezados: [], demoras: {}, repite: null, ordenPendientes: [], ordenUsados: null, mufas: {}});   // (`iniciado` se conserva: sumar un token a mitad de combate no vuelve a ofrecer «Iniciar combate»)
-  if(!(o && o.sinAviso)) await iniciativaAvisoSinToken();
+  if(!(o && o.sinAviso)){ await ordenOfrecerSacados(); await iniciativaAvisoSinToken(); }
 }
 // ⏸ «Traer tokens» solo suma lo que está en el mapa (2026-12-17, dueño: «trajo a algunos al mapa y otros siguen figurando fuera del tablero y no
 // entiendo bien por qué»): si quedan creeps de este mapa sin token (en GM Tools, «⏸ fuera del tablero»), avisa y ofrece traerlos. Los caídos no cuentan.
@@ -1964,7 +1971,7 @@ async function modoPasarA(nuevo){
    desactivada, ¿querés activarla? Sí, no»; pasó en «minas final», que tenía la niebla apagada). Pregunta antes de cambiar el modo; «No» sigue igual. */
 async function nieblaOfrecerAlCombate(){
   if(!soyGM || nieblaActiva) return;
-  const si = await Confirmar.preguntar('La niebla está desactivada en este mapa. ¿Querés activarla?', {titulo: '🌫 Niebla', si: 'Sí, activarla', no: 'No'});
+  const si = await Confirmar.preguntar('La niebla de los jugadores está desactivada en este mapa. ¿Querés activarla?', {titulo: '🌫 Niebla de los jugadores', si: 'Sí, activarla', no: 'No'});
   if(!si) return;
   try{ await fbDb.doc(fbRutaCampana(rutaMapaEstado('niebla'))).set({activa: true, actualizado: firebase.firestore.FieldValue.serverTimestamp()}, {merge: true}); }
   catch(err){ console.error('No se pudo prender la niebla:', err); toast('No se pudo prender la niebla'); }

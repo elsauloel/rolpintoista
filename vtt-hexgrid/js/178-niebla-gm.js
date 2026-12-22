@@ -1,4 +1,4 @@
-/* 🌫 La niebla propia del GM (2026-12-18, dueño: «una herramienta para probar como máster… activar la niebla de guerra propia… que el GM tenga
+/* 👹 La niebla de los creeps (el nombre desde el 2026-12-22; antes «tu niebla» o «la niebla propia del GM»; en el código, `nieblaPropia…`) (2026-12-18, dueño: «una herramienta para probar como máster… activar la niebla de guerra propia… que el GM tenga
    una niebla de guerra gris que le permita ver solamente lo que ve sus fichas, sus tokens»).
    Solo el GM, por navegador (`nieblaPropiaGM`, js/02; `localStorage` `niebla-propia-gm`). Se prende y se apaga con la bolita 👹 de la columna de
    la derecha (js/179; desde el 2026-12-18 ya no está en el menú 👁).
@@ -31,10 +31,11 @@ function renderNieblaPropia(){
   // 🔘 Una sola bolita (2026-12-18, dueño: «hay tres botones que parecen trabajar sobre esa función… debería manejarse todo desde un único botón
   // redondo. El del menú desplegable ya no debería estar»): siempre a la vista para el GM, se prende y se apaga con un clic (antes: el botón del menú
   // 👁 y un aviso que se desplegaba con «Apagar»). El 👹 la separa de la 🌫 de arriba (la niebla del mapa, la de los jugadores).
-  avisoVista('niebla-propia', soyGM && fbMiembro ? {icono: '👹', toggle: true, on: !!nieblaPropiaGM, color: '#c98b8b',
-    titulo: nieblaPropiaGM ? 'Tu niebla: ves solo lo que ven tus creeps' : 'Tu niebla (la de tus creeps): apagada',
-    globo: nieblaPropiaGM ? 'Tu niebla: ves solo lo que ven tus creeps (en gris, lo que ninguno ve). Solo en tu pantalla — tocá para apagarla'
-      : 'Tu niebla: ver solo lo que ven tus creeps, para probar como máster. Solo en tu pantalla — tocá para prenderla',
+  // (Con «Ver como jugador» no sale: ahí va el 👹 «Ver como los creeps» que tiene un jugador, js/177, y quedaban dos iguales; 2026-12-22.)
+  avisoVista('niebla-propia', soyGM && fbMiembro && !nieblaComoJugador ? {icono: '👹', toggle: true, on: !!nieblaPropiaGM, color: '#c98b8b',
+    titulo: nieblaPropiaGM ? 'Niebla de los creeps: prendida' : 'Niebla de los creeps: apagada',
+    globo: nieblaPropiaGM ? 'Niebla de los creeps, prendida: en gris, lo que ninguno de tus creeps ve, con los personajes de ahí escondidos. Solo en tu pantalla — tocá para apagarla'
+      : 'Niebla de los creeps, apagada: prendela para ver solo lo que ven tus creeps. Solo en tu pantalla — tocá para prenderla',
     alAccion: () => alternarNieblaPropia()} : null);   // 🗂 la columna de avisos (js/179)
   // 👥 (2026-12-18, dueño: «cuando el GM elige jugar con su propia niebla encendida, debe poder elegir si ver o no los tokens de los jugadores»):
   // una bolita que se prende y se apaga, solo mientras la niebla propia está prendida. Prendida, los personajes, invocaciones y tokens sueltos de
@@ -53,7 +54,7 @@ function alternarNieblaPropia(prender){
   nieblaPropiaGM = typeof prender === 'boolean' ? prender : !nieblaPropiaGM;
   try{ localStorage.setItem('niebla-propia-gm', nieblaPropiaGM ? '1' : ''); }catch(e){}
   if(nieblaPropiaGM && nieblaComoJugador) $('#btn-niebla-jugador').click();   // las dos no van juntas: «Ver como jugador» taparía esta
-  toast(nieblaPropiaGM ? '🌫 Jugando con la niebla de tus creeps: solo ves lo que ellos ven' : '🌫 Volviste a verlo todo');
+  toast(nieblaPropiaGM ? '👹 Niebla de los creeps: solo ves lo que ellos ven' : '👹 Niebla de los creeps apagada: ves todo');
   renderNiebla(); pedirDibujo();
 }
 if($('#btn-niebla-propia')) $('#btn-niebla-propia').onclick = () => alternarNieblaPropia();

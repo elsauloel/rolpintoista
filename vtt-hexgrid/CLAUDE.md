@@ -143,7 +143,13 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   «arrastrá el mapa, usá las flechas del teclado o la rueda». Sin botones (se fueron 🔭 Ver mis objetivos y Sin objetivo · tirada suelta). Probado (J1).
 - **÷2 una sola vez en el botón de defensa** (dueño: «el ÷2 rojo está dos veces… que aparezca solo una vez; el porqué se ve en la lupa o en el hover»):
   se sacó el renglón «Modificado por: …» de la Evasión y el Parry del duelo (comun/ficha-duelo.js, creep-duelo.js, inv-duelo.js); queda el ÷2 de la fórmula.
-- **🌫 La niebla del GM muestra lo que ven los creeps** (dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo
+- **💰 Los caídos ya cobrados, en el fin del combate** (2026-12-22; `comun/combate-fin.js`: `cobradosEnMapa`, `rep.recobrar`, `marcarCobrados`): se listan con su
+  casilla («☠ Sumar a todos»); `recompensado` se escribe solo en los que cayeron. **✕➕ Traer tokens** ofrece volver a sumar a los sacados con la ✕
+  (`ordenOfrecerSacados`, js/136) y, con el combate empezado y nadie nuevo, no toca el orden.
+- **🌫👹 Las dos nieblas, por quién mira** (2026-12-22, dueño): 🌫 **niebla de los jugadores** (negra = sin explorar; gris = fuera de la vista; no pinta nada en
+  la pantalla del GM) y 👹 **niebla de los creeps** (js/178, solo gris, solo en la pantalla del GM). Usar siempre estos nombres. Se fueron el gris suave y el
+  naranja del GM (`gmNieblaCreeps`, `visionCreepsActiva`, `tapadas`): lo de abajo y toda mención a «👹 Visión de los creeps» quedó viejo.
+- **(Viejo) 🌫 La niebla del GM muestra lo que ven los creeps** (dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo
   la visión de los creeps»): con la niebla prendida y sin «Ver como jugador», el GM ya no ve la niebla insinuada de los jugadores (`pintarNiebla` solo
   corre para quien ve como jugador) sino la 👹 Visión de los creeps (js/05, `gmNieblaCreeps`): gris sobre lo que ningún creep ve, naranja lo que les
   tapan los sólidos. Los jugadores siguen con su niebla de siempre. Probado con clics (GM).

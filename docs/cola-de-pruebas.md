@@ -4907,7 +4907,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Headshot del Shooter queda como está.
 - [x] **N2** · revisar el Cebo (hecho 2026-12-22): si el jugador tocaba su «✔ Aplicar», el tentado no caminaba (solo si aplicaba el GM); ahora camina.
   Además el cuadro de la tirada decía «El brillo del cebo» y delataba: ahora «Algo brilla…»; y los textos dicen que camina en su turno
-- [ ] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.)
+- [x] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.) (hecho 2026-12-22): 🌫 «Niebla de los jugadores» y 👹 «Niebla de los
+  creeps»; se fueron el gris suave y el naranja del GM; un solo 👹 a la vez. El diseño de los botones se revisa en la compu (`pendientes.md` 🖥)
 - [ ] **N4** · que las abejas permitan elegir cualquier stat
 - [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura»
@@ -4940,6 +4941,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
   objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier
   distancia con la línea libre.
+- [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la
+  marca de «ya cobrado». Ahora la marca es solo para los que cayeron, y los caídos con la marca vieja se listan arriba del reporte para sumarlos.
+- [x] **N33** · «Traer tokens» no reingresaba a quien se sacó con la ✕ (dueño, 2026-12-22, hecho): ahora pregunta si sumarlo, y con el combate empezado y sin
+  nadie nuevo ya no devuelve el turno al primero.
 
 ## En cola
 

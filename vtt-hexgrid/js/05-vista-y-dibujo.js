@@ -937,38 +937,9 @@ function dibujarLienzo(){
     });
     ctx.globalAlpha = 1;
   };
-  const nieblaPropiaYa = typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica();   // 🌫 la niebla propia del GM (js/178): reemplaza a la insinuada y a la 👹 visión
-  // 🌫 (2026-12-18, dueño: «la niebla de guerra del master… NO debe mostrar la visión de los jugadores, sólo la visión de los creeps»): con la
-  // niebla prendida, el GM (sin «Ver como jugador») ya no ve la niebla insinuada de los jugadores: ve la de sus creeps (la 👹 de abajo).
-  const gmNieblaCreeps = nieblaActiva && soyGM && !nieblaAplica();
-
-  // 👹 Visión de los creeps (solo GM): niebla semitransparente sobre lo que ningún creep ve, y en naranja lo que los sólidos les tapan.
-  if((visionCreepsActiva || gmNieblaCreeps) && soyGM && !nieblaPropiaYa){
-    const vc = visionCreepsCalcular();
-    const margen = HEX * 2;
-    const x0 = a.x - margen, y0 = a.y - margen, x1 = b.x + margen, y1 = b.y + margen;
-    const dentro = c => { const p = hexCentro(c.col, c.fila); return p.x >= x0 && p.x <= x1 && p.y >= y0 && p.y <= y1; };
-    const vistasLista = [], tapadasLista = [];
-    vc.vistas.forEach(k => { const c = nbUnpack(k); if(dentro(c)) vistasLista.push(c); });
-    vc.tapadas.forEach(k => { const c = nbUnpack(k); if(dentro(c)) tapadasLista.push(c); });
-    const trazarLista = lista => lista.forEach(c => { const p = hexCentro(c.col, c.fila); trazarHex(p.x, p.y); });
-    ctx.beginPath();
-    ctx.rect(x0, y0, x1 - x0, y1 - y0);
-    trazarLista(vistasLista);
-    ctx.fillStyle = 'rgba(58,60,70,.55)';   // gris: los creeps solo tienen la niebla gris (dueño, 2026-12-18)
-    ctx.fill('evenodd');
-    if(tapadasLista.length){
-      ctx.beginPath();
-      trazarLista(tapadasLista);
-      ctx.fillStyle = 'rgba(255,150,40,.32)'; ctx.fill();
-      ctx.strokeStyle = 'rgba(255,170,60,.85)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
-    }
-    if(vistasLista.length){
-      ctx.beginPath();
-      trazarLista(vistasLista);
-      ctx.strokeStyle = 'rgba(214,69,69,.45)'; ctx.lineWidth = 1.5 / z; ctx.stroke();
-    }
-  }
+  const nieblaPropiaYa = typeof nieblaPropiaAplica === 'function' && nieblaPropiaAplica();   // 👹 la niebla de los creeps (js/178)
+  // (2026-12-22, dueño: «hacelo así») La 🌫 niebla de los jugadores no pinta nada en la pantalla del GM: se fueron el gris suave y el naranja (lo que los
+  // sólidos les tapan a los creeps). Para ver lo que ven sus creeps está la 👹 niebla de los creeps (js/178), que se dibuja después de los tokens.
 
   // Estelas: la ruta que se está dibujando, la que espera confirmación y las
   // de movimientos recientes (se desvanecen).

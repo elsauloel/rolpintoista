@@ -5,7 +5,7 @@
    terminada» (XP, oro, quién cobra, despojos), 📢 Publicar despojos y el botín para despojar. Los creeps salen de su parte privada
    (solo cuentan los que tienen token en el mapa publicado); al publicar, se marcan recompensados con modificarCreep (GM Tools, abierto
    en otra pestaña, se entera por la firma). El Ver de un ítem, con comun/creep-lupa.js (verItem). */
-const VG_PIEZAS = ['../comun/combate-fin.js?v=20261204feerico'];
+const VG_PIEZAS = ['../comun/combate-fin.js?v=cobrados1222'];
 var vg = null;            // {host, raiz}
 var vgRep = null;         // el estado del reporte (CombateFin.nuevo)
 var vgCreeps = [];        // los creeps del reporte, con su parte privada
@@ -175,7 +175,7 @@ async function vgPublicar(){
   if(!res) return;
   if(res.error){ toast(res.error); vgFinDibujar(); return; }
   // No se vuelven a contar en el próximo reporte (GM Tools, abierto en otra pestaña, se entera por la firma).
-  for(const f of res.filas){
+  for(const f of CombateFin.marcarCobrados(res.filas)){   // (solo los que cayeron: 2026-12-22)
     try{ await modificarCreep(f.sc.id, c => { c.recompensado = true; return {}; }); }
     catch(err){ console.error(`No se pudo marcar como recompensado al creep ${f.sc.id}`, err); }
   }

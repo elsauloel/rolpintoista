@@ -68,7 +68,7 @@ function vistaEnemigaGrisEncima(z){
 function vistaEnemigaLeyenda(c){   // 🗂 su explicación, en la columna de la derecha (js/179), abajo de su bolita
   avisoVista('vista-enemiga', !c ? null : c.cuantos
     ? {icono: '👹', titulo: 'Lo que ven los creeps que ves', color: '#e0453f',
-      detalle: '<span class="ve-rojo">rojo</span>: te ven · <span class="ve-oscuro">gris</span>: su niebla. Si llevás luz, te ven de más lejos; desde donde atacás quedás a su vista hasta que pase la ronda. Un creep que no ves no cuenta.'}
+      detalle: '<span class="ve-rojo">rojo</span>: te ven · <span class="ve-oscuro">gris</span>: fuera de su vista. Si llevás luz, te ven de más lejos; desde donde atacás quedás a su vista hasta que pase la ronda. Un creep que no ves no cuenta.'}
     : {icono: '👹', titulo: 'No ves ningún creep', detalle: 'No hay visión enemiga para mostrar.', color: '#e0453f'});
 }
 /* 🔘 (2026-12-18, dueño: «para los jugadores quiero que este botón de ver como creeps también sea un botón redondo en el lateral derecho que se
@@ -81,7 +81,7 @@ function renderBotonVistaEnemiga(){
   const act = hay && vistaEnemigaActiva;
   avisoVista('ve-boton', hay ? {icono: '👹', titulo: act ? 'Viendo como los creeps' : 'Ver como los creeps', color: '#e0453f', toggle: true, on: act,
     globo: act ? 'Viendo lo que ven los creeps que tenés a la vista — tocá para apagarlo'
-      : 'Ver como los creeps: en rojo lo que ven los creeps que tenés a la vista y en gris su niebla — tocá para prenderlo',
+      : 'Ver como los creeps: en rojo lo que ven los creeps que tenés a la vista y en gris lo que está fuera de su vista — tocá para prenderlo',
     alAccion: () => alternarVistaEnemiga()} : null);
 }
 function alternarVistaEnemiga(prender){

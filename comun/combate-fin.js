@@ -444,12 +444,30 @@ const CombateFin = (() => {
      Tools la borraba), así que un creep que ya había escapado una vez y volvía a pelear no aparecía más: ni «Escapó 🌀» ni derrotado. Ahora la
      marca solo vale mientras siga caído (lo que ya se cobró como derrotado no se vuelve a cobrar); si está en pie, cuenta de nuevo. */
   const yaCobrado = sc => !!sc.recompensado && caeDeVerdad(sc);
+  /* 💰 (2026-12-22, dueño: «cuantifica sólo dos enemigos caídos, pero en la lista hay muchísimos más») Un creep que terminó VIVO un combate anterior quedaba
+     marcado igual, y al caer en el siguiente el reporte se lo salteaba sin decir nada. Ahora: 1) la marca se pone solo a los que cayeron (`marcarCobrados`,
+     lo usan el mapa y GM Tools); 2) los caídos con la marca (los de antes también) se listan arriba del reporte y el GM tilda los que cuentan en
+     este combate (`rep.recobrar` = {creepId: true}). Un estandarte o un tótem nace con la marca a propósito: no se lista. */
+  const recobra = (rep, sc) => !!(rep && rep.recobrar && rep.recobrar[sc.id]);
+  const cobradosEnMapa = (rep, creeps) => (creeps || []).filter(sc => yaCobrado(sc) && !sc.estandarte && rep.enMapa && rep.enMapa.has(sc.id));
+  const marcarCobrados = filas => (filas || []).filter(f => f.derrotado);
+  function cobradosHtml(rep, creeps){
+    const l = cobradosEnMapa(rep, creeps);
+    if(!l.length) return '';
+    const faltan = l.some(sc => !recobra(rep, sc));
+    return `<div class="rep-cobrados" style="padding:10px 12px;border:1px solid #c9a227;border-radius:10px;background:rgba(201,162,39,.12);display:flex;flex-direction:column;gap:6px;margin:8px 0">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#f0d68a">⚠ ${l.length === 1 ? 'Un caído figura' : `${l.length} caídos figuran`} como ya cobrado${l.length === 1 ? '' : 's'} en un combate anterior</b>
+        <span class="hint" style="flex:1;min-width:220px">Tildá los que cayeron en este combate: suman su experiencia, su oro y su botín.</span>
+        ${faltan ? '<button type="button" class="iconbtn" data-rep-cobrar-todos>☠ Sumar a todos</button>' : ''}</div>
+      ${l.map(sc => `<label style="display:flex;gap:8px;align-items:center;margin:0;cursor:pointer"><input type="checkbox" data-rep-cobrar="${esc(sc.id)}"${recobra(rep, sc) ? ' checked' : ''} style="width:16px;height:16px;margin:0"><span><b>${esc(sc.nombre)}</b> <span class="hint">Lv ${fmt(num(sc.nivel) || 1)}</span></span></label>`).join('')}
+    </div>`;
+  }
   /* 🌀 El GM tilda o destilda «Escapó» de cada creep que sigue en pie (P418 3, dueño, 2026-11-29: «quiero que el GM tilde o destilde»; 2026-12-03:
      arranca tildado, salvo los 🙈 ocultos —los que estaban armados para otro encuentro—). Destildado = no cuenta para nada en este combate (como si
      no hubiera estado). `rep.escapoMarca` = {creepId: bool}, solo lo que el GM cambió. */
   const escapoTildado = (rep, sc, oculto, portal) => rep && rep.escapoMarca && Object.prototype.hasOwnProperty.call(rep.escapoMarca, sc.id) ? !!rep.escapoMarca[sc.id] : (portal || !oculto);   // (el 🌀 del portal arranca tildado aunque esté escondido)
   function generar(rep, creeps, cat){
-    const filas = creeps.filter(sc => !yaCobrado(sc) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
+    const filas = creeps.filter(sc => (!yaCobrado(sc) || recobra(rep, sc)) && rep.enMapa && rep.enMapa.has(sc.id)).map(sc => {
       const derrotado = cae(rep, sc), deVerdad = caeDeVerdad(sc);
       const xpBase = xpDeCreep(sc).total;   // ⭐ P237
       const xp = derrotado ? xpBase : Math.round(xpBase * XP_ESCAPO_PCT);
@@ -602,6 +620,7 @@ const CombateFin = (() => {
   }
   function vista(rep, creeps, cat){
     const v = vistaReporte(rep, creeps, cat);
+    if(rep.enMapa !== null) v.html = cobradosHtml(rep, creeps) + v.html;   // 💰 los caídos con la marca vieja
     if(!rep.simulacion) return v;
     return {...v, html: CARTEL_SIMULACION + simListaHtml(rep, creeps, cat) + v.html, publicar: 'oculto'};
   }
@@ -733,6 +752,7 @@ const CombateFin = (() => {
       return true;
     }
     if(d.repEscapados !== undefined){ rep.contarEscapados = t.checked; return true; }
+    if(d.repCobrar !== undefined){ (rep.recobrar = rep.recobrar || {})[d.repCobrar] = !!t.checked; return true; }   // 💰 2026-12-22
     if(d.repEscapo !== undefined){ (rep.escapoMarca = rep.escapoMarca || {})[d.repEscapo] = !!t.checked; return true; }   // 🌀 P418 3
     if(d.repOcultos !== undefined){ rep.ocultosDespojos = t.checked; return true; }
     if(d.repSimCae !== undefined){ if(!rep.simulacion) return false; (rep.simCae = rep.simCae || {})[d.repSimCae] = !!t.checked; return true; }   // 🔮 solo en memoria
@@ -748,6 +768,7 @@ const CombateFin = (() => {
       return it ? {ver: it.template} : null;
     }
     if(d.repIr !== undefined){ rep.paso = d.repIr; return true; }   // 📋 los pasos
+    if(d.repCobrarTodos !== undefined){ rep.recobrar = {}; cobradosEnMapa(rep, creeps).forEach(sc => { rep.recobrar[sc.id] = true; }); return true; }
     if(d.repAvanzar !== undefined){ rep.simulacion = false; rep.simCae = {}; return true; }   // (en Avanzar cuentan los creeps como están)
     if(d.repSimReal !== undefined){ rep.simCae = {}; return true; }
     if(d.repSimTodos !== undefined){
@@ -1047,7 +1068,7 @@ const CombateFin = (() => {
     return {total, cada, n: inc.length};
   }
 
-  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
+  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, marcarCobrados, cobradosEnMapa, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
     plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, progresoXp, progresoXpTexto, calcularReparto,
     itemsPublicables, ocultos, vista, cambio, clic, lineaVerde, publicar, nuevoBotin, jugadoresBotin, botinVista, botinCambio, botinItem, despojar};
 })();

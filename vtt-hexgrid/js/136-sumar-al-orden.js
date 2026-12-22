@@ -106,3 +106,13 @@ async function ordenSacarDeTabla(id){
   if(publico) mesaLinea(linea, 'recordatorio');
   else if(t) toast(`${linea} (Los jugadores no lo ven: no va a la Mesa.)`);
 }
+
+// ✕➕ «Traer tokens» (js/04): los que el GM sacó con la ✕ y siguen en el mapa. Pregunta y suma de a uno, con su número. → true si había alguno.
+async function ordenOfrecerSacados(){
+  const ids = [...tokens.keys()].filter(id => OrdenTurnos.sacado(iniciativa, id) && !ordenManoEsta(id) && iniciativaOcupaLugar(id));
+  if(!soyGM || !ids.length || !iniciativa.orden.length) return false;
+  const quienes = ids.map(id => nombreDe(tokens.get(id))).join(', ');
+  const si = await Confirmar.preguntar(`${quienes} ${ids.length === 1 ? 'quedó afuera porque lo sacaste' : 'quedaron afuera porque los sacaste'} con la ✕. ¿Volver a ${ids.length === 1 ? 'sumarlo' : 'sumarlos'}?`, {titulo: 'Traer tokens', icono: '➕', si: 'Sí, sumar', no: 'Dejar afuera'});
+  if(si) for(const id of ids) await ordenSumarAMano(id);
+  return true;
+}

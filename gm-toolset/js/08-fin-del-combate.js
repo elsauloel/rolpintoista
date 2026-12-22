@@ -84,7 +84,7 @@ async function publicarRecompensas(){
   const items = res.items;
   combateActual = {...(combateActual || {}), estado: items.length ? 'publicado' : 'cerrado'};   // sin esperar al snapshot
   actualizarBotonDespojos();
-  res.filas.forEach(f => { f.sc.recompensado = true; });   // no se vuelven a contar en el próximo reporte
+  CombateFin.marcarCobrados(res.filas).forEach(f => { f.sc.recompensado = true; });   // no se vuelven a contar en el próximo reporte
   combateRep = nuevoCombateRep();
   renderAll();
   $('#scrim-finalizar-combate').classList.remove('open');

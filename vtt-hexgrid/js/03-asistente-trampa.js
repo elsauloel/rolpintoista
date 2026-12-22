@@ -832,14 +832,15 @@ function renderNiebla(){
   $('#ojo-caja').hidden = !(soyGM && fbMiembro);   // el menú del ojo es del GM
   b.classList.toggle('primary', nieblaActiva);
   b.textContent = nieblaActiva ? '🌫 Niebla: sí' : '🌫 Niebla: no';
-  b.title = nieblaActiva ? 'Apagar la niebla de guerra en este mapa' : 'Prender la niebla de guerra en este mapa';
+  b.title = nieblaActiva ? 'Apagar la niebla de los jugadores en este mapa' : 'Prender la niebla de los jugadores en este mapa';
   // 🔘 (2026-12-18, dueño) La niebla y «Ver como jugador» salieron del menú del 👁: son dos bolitas fijas de la columna de avisos (js/179) que
   // se prenden y apagan con un clic. Los botones viejos quedan escondidos y hacen el trabajo.
   b.hidden = true; j.hidden = true;
   j.textContent = nieblaComoJugador ? '👁 Viendo como jugador · volver' : '👁 Ver como jugador';
   const gmAca = soyGM && fbMiembro;
-  avisoVista('niebla', gmAca ? {icono: '🌫', titulo: nieblaActiva ? 'Niebla: prendida' : 'Niebla: apagada', color: '#8fb3d9', toggle: true, on: nieblaActiva,
-    globo: nieblaActiva ? 'Niebla de guerra del mapa (la de los jugadores) prendida — tocá para apagarla' : 'Niebla de guerra del mapa (la de los jugadores) apagada — tocá para prenderla',
+  avisoVista('niebla', gmAca ? {icono: '🌫', titulo: nieblaActiva ? 'Niebla de los jugadores: prendida' : 'Niebla de los jugadores: apagada', color: '#8fb3d9', toggle: true, on: nieblaActiva,
+    globo: nieblaActiva ? 'Niebla de los jugadores, prendida: en negro, lo que no exploraron; en gris, lo que ahora está fuera de su vista. En tu pantalla no cambia nada — tocá para apagarla'
+      : 'Niebla de los jugadores, apagada: ven todo el mapa — tocá para prenderla',
     alAccion: () => $('#btn-niebla').click()} : null);
   avisoVista('como-jugador', gmAca ? {icono: '👁', titulo: nieblaComoJugador ? 'Viendo como jugador' : 'Ver como jugador', color: '#E0A458', toggle: true,
     on: nieblaComoJugador, globo: nieblaComoJugador ? 'Estás viendo el mapa como un jugador (sin lo oculto y con su niebla) — tocá para volver a verlo todo'
@@ -847,11 +848,7 @@ function renderNiebla(){
     alAccion: () => $('#btn-niebla-jugador').click()} : null);   // 🗂 la columna de avisos (js/179)
   j.classList.toggle('primary', nieblaComoJugador);
   j.title = nieblaComoJugador ? 'Volver a verlo todo, como GM' : 'Ver el mapa como lo ve un jugador: sin lo oculto, con su niebla';
-  $('#btn-ojo-menu').classList.toggle('activo', nieblaActiva || nieblaComoJugador || visionCreepsActiva || (typeof nieblaPropiaGM !== 'undefined' && nieblaPropiaGM));
   renderLuz();
-  const vc = $('#btn-vision-creeps');
-  vc.classList.toggle('primary', visionCreepsActiva);
-  vc.title = visionCreepsActiva ? 'Volver a verlo todo (apagar la visión de los creeps)' : 'Ver lo que ven los creeps: una niebla semitransparente sobre lo que ningún creep alcanza a ver, y en naranja lo que verían si los objetos sólidos no les taparan la vista';
   if(typeof renderNieblaPropia === 'function') renderNieblaPropia();   // 🌫 js/178
 }
 // Luz de la escena (GM): el radio de visión base de este mapa, guardado en el mismo doc de la niebla (`luz`).
@@ -889,29 +886,17 @@ document.addEventListener('pointerdown', e => {
 });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !$('#ojo-menu').hidden) abrirMenuOjo(false); });
 $('#btn-niebla-reiniciar').onclick = () => nieblaReiniciar();
-$('#btn-vision-creeps').onclick = () => {
-  visionCreepsActiva = !visionCreepsActiva;
-  try{ localStorage.setItem('vision-creeps', visionCreepsActiva ? '1' : ''); }catch(e){}
-  renderNiebla(); pedirDibujo();
-};
-
 // Visión de los creeps (solo GM): lo que ve cada creep con el mismo cono de visión que los personajes (celdasVisionDe: radio y punto
-// ciego, y los sólidos tapan la vista). `vistas` = casillas que algún creep alcanza a ver; `tapadas` = las que verían si no hubiera
-// sólidos (y ahora no ven). Se recalcula solo si se mueve o gira un creep, o cambian los sólidos.
-let visionCreepsCache = {firma: '', vistas: new Set(), tapadas: new Set()};
+// ciego, y los sólidos tapan la vista). `vistas` = casillas que algún creep alcanza a ver (la 👹 niebla de los creeps, js/178). Se recalcula solo si se mueve o gira un creep, o cambian los sólidos.
+let visionCreepsCache = {firma: '', vistas: new Set()};
 function visionCreepsCalcular(){
   const creeps = [...tokens.entries()].filter(([, t]) => t.tipo === 'creep' && !(estadoDe(t) || {}).muerto);   // un creep caído no ve (como en creepsVen)
   const delat = typeof delatadasPjCeldas === 'function' ? delatadasPjCeldas() : new Set();   // 🔦 la casilla desde donde atacó un personaje (js/82)
   const firma = creeps.map(([id, t]) => `${id}:${t.col},${t.fila},${t.rotacion || 0}`).join('|') + '#' + solidosFirma() + '#' + [...delat].join(',');
   if(firma !== visionCreepsCache.firma){
-    const vistas = new Set(delat), sinSolidos = new Set();
-    creeps.forEach(([, t]) => {
-      celdasVisionDe(t).forEach(k => vistas.add(k));
-      celdasVisionDe(t, true).forEach(k => sinSolidos.add(k));
-    });
-    const tapadas = new Set();
-    sinSolidos.forEach(k => { if(!vistas.has(k)) tapadas.add(k); });
-    visionCreepsCache = {firma, vistas, tapadas};
+    const vistas = new Set(delat);
+    creeps.forEach(([, t]) => celdasVisionDe(t).forEach(k => vistas.add(k)));
+    visionCreepsCache = {firma, vistas};
   }
   return visionCreepsCache;
 }

@@ -451,15 +451,17 @@ alias: [Niebla, Visión del grupo, Fog of war]
 tags: [mapa, sigilo]
 estado: borrador
 +++
-Con la **niebla de guerra** prendida (la activa el GM por mapa), **solo ves lo que tu grupo ve o vio**:
+La **niebla de los jugadores** (la 🌫, la activa el GM por mapa): **solo ves lo que tu grupo ve o vio**:
 
-- **Negro**: nunca visto. No se ve ni el mapa ni los tokens.
-- **Gris semitransparente**: ya descubierto pero fuera de la visión de ahora. Se ve el mapa, pero **no los tokens** que no sean aliados.
+- **Negra = sin explorar**: nadie del grupo estuvo ahí. No se ve ni el mapa ni los tokens.
+- **Gris = fuera de la vista**: el lugar se conoce, pero ahora nadie lo está mirando. Se ve el mapa, pero **no los tokens** que no sean aliados.
 - **Visión por defecto:** un radio de **6 casilleros** menos una **cuña ciega de 120° hacia atrás**. Gira con el frente del token.
 - **El oído:** un enemigo que se acerca **a 3 casilleros o menos**, aunque venga por la espalda (o desde la oscuridad), **se oye y se ve**. Las paredes y los obstáculos sólidos lo tapan. No vale para quien está en [[Sigilo]]; a quien tiene **Pasos silenciosos** (una pasiva, un sigilo suave) se lo ve recién al quedar pegado. Oírlo no descubre el terreno de alrededor. Cuando lo oís venir por la espalda, podés darte vuelta: ver [[Atacar por la espalda]].
 - Cada jugador ve la **unión** de lo que ven todos los personajes (incluidas las [[Invocaciones]] mientras estén invocadas y vivas).
 - **Lo descubierto es del grupo y persiste.**
 - Cuando un enemigo sale de tu visión queda una marca **"?"** donde lo viste por última vez.
+
+La **niebla de los creeps** (la 👹 del GM, solo en su pantalla) tapa en gris lo que sus creeps no ven y esconde a los personajes que están ahí. No tiene negra.
 
 El GM puede **destapar o tapar a mano** con un pincel, "ver como jugador" y reiniciar. El stat **Visión** de la ficha permite cambiar el radio.
 

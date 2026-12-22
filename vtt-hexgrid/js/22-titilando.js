@@ -62,6 +62,15 @@ function elegirCaidoParaRevivir(o){
   return new Promise(res => {
     let listo = false;
     const fin = x => { if(listo) return; listo = true; AvisoCombate.cerrar(); res(x); };
+    // Uno solo (dueño, 2026-12-22): se nombra y se pregunta Sí / No.
+    if(lista.length === 1){
+      const c = lista[0];
+      AvisoCombate.mostrar({icono: '✚', titulo: `${o.item}: ¿revivir a ${c.nombre}?`,
+        texto: `${c.nombre} está inconsciente${c.distancia !== null ? `, a ${c.distancia} casilla${c.distancia === 1 ? '' : 's'} (dentro de tu rango)` : ''}${c.extra}. Vuelve con el ${o.pct} % de su vida máxima y queda titilando (invulnerable) hasta que empiece su turno.`,
+        botones: [{texto: '✚ Sí', detalle: `revivir a ${c.nombre}`, alClic: () => fin(c)}, {texto: 'No', detalle: 'no se gasta', sec: true, alClic: () => fin(null)}],
+        alCerrar: () => fin(null)});
+      return;
+    }
     AvisoCombate.mostrar({icono: '✚', titulo: `${o.item}: ¿a quién revivís?`,
       texto: `Vuelve con el ${o.pct} % de su vida máxima y queda titilando (invulnerable) hasta que empiece su turno. Solo aliados caídos a ${rango} casillas o menos.`,
       botones: [...lista.map(c => ({texto: `✚ ${c.nombre}`, detalle: `${c.distancia !== null ? `a ${c.distancia} casilla${c.distancia === 1 ? '' : 's'}` : 'sin distancia (tu token no está en este mapa)'}${c.extra}`, alClic: () => fin(c)})),
@@ -70,20 +79,24 @@ function elegirCaidoParaRevivir(o){
   });
 }
 // Revivir al elegido: un personaje por aviso a su pantalla; un creep, directo.
-async function revivirElegido(c, pct, origen){
+// `forma`: la animación ('revive', o 'ankh' si se usó un Ankh).
+async function revivirElegido(c, pct, origen, forma){
+  forma = forma || 'revive';
   if(c.tipo === 'creep'){
     let vuelta = null;
     await modificarCreep(c.fichaId, sc => {
       sc.hp = Math.max(1, Math.floor(num(sc.hpMax) * pct / 100));
-      Combatiente.volverLimpio(sc, 'estados', 'revive'); vuelta = Combatiente.vueltaTomar(sc);   // ☥ al volver se van los estados
+      Combatiente.volverLimpio(sc, 'estados', forma); vuelta = Combatiente.vueltaTomar(sc);   // ☥ al volver se van los estados
       const e = typeof estadosPresetCreep === 'function' ? Combatiente.estadoTitilando(estadosPresetCreep()) : null;
       if(e){ sc.estados = sc.estados || []; Combatiente.agregarEstado(sc.estados, e); }
     });
-    if(vuelta && typeof resurreccionAnunciar === 'function'){ const tk = [...tokens.values()].find(x => x && x.tipo === 'creep' && x.fichaId === c.fichaId); resurreccionAnunciar({t: tk, nombre: c.nombre, forma: 'revive', sacados: vuelta.sacados, de: reviveOrigenId}); }
+    if(vuelta && typeof resurreccionAnunciar === 'function'){ const tk = [...tokens.values()].find(x => x && x.tipo === 'creep' && x.fichaId === c.fichaId); resurreccionAnunciar({t: tk, nombre: c.nombre, forma, sacados: vuelta.sacados, de: reviveOrigenId}); }
     return;
   }
   const f = fichasPub.get(c.fichaId);
   if(!f) throw new Error('no encuentro su ficha');
-  if(typeof resuFxPista === 'function') resuFxPista(c.tokenId, reviveOrigenId);   // ✨ el frasquito sale de quien lo usó (js/125)
+  // ✨ La animación arranca ya, desde la pantalla de quien lo usó (2026-12-22, dueño: acortar la demora): la vida la pone la pantalla del caído, que tarda
+  // lo que tarden los avisos; la animación que publique esa pantalla se descarta por repetida (`adelanto`, js/125).
+  if(typeof resuFxPublicar === 'function') resuFxPublicar({a: c.tokenId, forma, de: reviveOrigenId, adelanto: true});
   await EstadosAplicar.encolarPj({fichaId: c.fichaId, duenoUid: f.duenoUid, spec: {nombre: 'Revivir', pct}, origen});
 }

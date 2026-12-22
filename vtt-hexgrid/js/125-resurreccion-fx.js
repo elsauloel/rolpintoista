@@ -15,14 +15,15 @@
 // CÓMO LLEGA A TODAS LAS PANTALLAS: la pantalla que revive pasa por resurreccionAnunciar (js/123) → resuFxPublicar({a, forma, de}) publica UN
 // momento «resu-fx» (sin tarjeta, js/16 → resuFxRecibido) y cada pantalla lo dibuja. Una sola vez por token (otro aviso del mismo token dentro de
 // los 6 s se descarta). Lo que esta pantalla no ve (oculto, niebla, sigilo) no se dibuja.
-// QUIÉN USÓ EL REVIVE: el que lo usa sobre un personaje no lo revive él (le llega por aviso a la pantalla del caído): antes publica una «pista»
-// (momento «resu-pista» {a, de}); cada pantalla la guarda y, cuando llega el «resu-fx» de ese token, el frasquito sale de ahí.
+// EL REVIVE DE UN ALIADO (2026-12-22): la animación la publica quien lo usa, en el momento (`adelanto`, con `de`: de ahí sale el frasquito); la pantalla del
+// caído pone la vida unos instantes después y la suya se descarta por repetida.
 // EL TOKEN MIENTRAS DURA: arranca «apagado» (oscuro y con la ✕, aunque el dato ya diga que vive) y se enciende en el momento que toca
 // (resuFxAlfa y resuFxPosToken los usa js/05: el Fénix lo hace desaparecer, el Revive lo hace latir, el Pacto lo levanta).
 // LOS CARTELES ESPERAN: el aviso al centro («Volviste…») y la línea de la Mesa salen cuando la animación terminó (resuFxOcupado; js/16 y js/123).
 const RESU_FX = [];           // {a, forma, de: {x,y}|null, t0, semilla, corta}
 const resuFxVistos = new Set();
 const resuFxUltimo = new Map();   // tokenId → hora de la última animación (para no repetirla)
+const resuFxAdelantos = new Set();   // tokenIds cuya última animación la adelantó quien usó el Revive (js/22): la de la pantalla del caído, que llega después, se descarta
 const resuFxPistas = new Map();   // tokenId del caído → {de: tokenId, t}
 const RESU_DUR = {ankh: 3000, llama: 3300, revive: 2950, pacto: 2950, corta: 950};
 const resuFxPoco = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
@@ -39,17 +40,11 @@ function resuFxPublicar(o){
   o = o || {};
   if(!o.a || !tokens.get(o.a)) return 0;
   const forma = RESU_DUR[o.forma] && o.forma !== 'corta' ? o.forma : 'otra';
-  const datos = {a: String(o.a), forma, ...(o.de && o.de !== o.a ? {de: String(o.de)} : {}), semilla: Math.floor(Math.random() * 1e9)};
+  const datos = {a: String(o.a), forma, ...(o.de && o.de !== o.a ? {de: String(o.de)} : {}), semilla: Math.floor(Math.random() * 1e9), ...(o.adelanto ? {adelanto: true} : {})};
   resuFxEmpezar(datos);   // acá, ya (las demás pantallas, cuando les llegue; si a esta le vuelve, se descarta por repetida)
   try{ if(typeof momentoAbrir === 'function') momentoAbrir({tipo: 'resu-fx', icono: '', titulo: '', estado: 'listo', datos}).catch(() => {}); }
   catch(err){ console.error('Resurrección: no se pudo publicar la animación', err); }
   return resuFxDurDe(forma);
-}
-// Quien usa un Revive sobre un personaje (js/22): avisa de quién sale el frasquito.
-function resuFxPista(aId, deId){
-  if(!aId || !deId || aId === deId) return;
-  resuFxPistas.set(String(aId), {de: String(deId), t: Date.now()});
-  try{ if(typeof momentoAbrir === 'function') momentoAbrir({tipo: 'resu-pista', icono: '', titulo: '', estado: 'listo', datos: {a: String(aId), de: String(deId)}}).catch(() => {}); }catch(e){}
 }
 // Llegan a cada pantalla (js/16). Una sola vez, y solo si son de recién.
 const resuFxReciente = d => { const t = d.creado && d.creado.toMillis ? d.creado.toMillis() : Date.now(); return Date.now() - t < 20000; };
@@ -65,8 +60,9 @@ function resuFxEmpezar(dt){
   const t = tokens.get(dt.a);
   if(!t) return;
   const ahoraR = Date.now();
-  if(ahoraR - (resuFxUltimo.get(dt.a) || 0) < 6000) return;   // ya la está viendo (la pantalla que revive y el aviso que le vuelve; dos avisos del mismo)
+  if(ahoraR - (resuFxUltimo.get(dt.a) || 0) < (resuFxAdelantos.has(dt.a) ? 25000 : 6000)) return;   // ya la está viendo (la pantalla que revive y el aviso que le vuelve; dos avisos del mismo)
   resuFxUltimo.set(dt.a, ahoraR);
+  if(dt.adelanto) resuFxAdelantos.add(dt.a); else resuFxAdelantos.delete(dt.a);
   let deId = dt.de || '';
   if(!deId && dt.forma === 'revive'){ const p = resuFxPistas.get(dt.a); if(p && ahoraR - p.t < 120000) deId = p.de; }
   resuFxPistas.delete(dt.a);

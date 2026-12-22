@@ -182,14 +182,14 @@ async function acConsumir(sc, itemId){
     if(!(await townPortalColocar({fichaId: sc.id, tipoToken: 'creep', nombre: it.nombre}))){ ac.host.hidden = false; return; }
   }
   // ✚ Revive (2026-10-06, js/22): a otro creep caído a 5 casillas o menos; se elige antes de gastarlo.
-  const pctRevive = it.revive ? Math.max(1, Math.min(100, num(it.revive.pct) || 50)) : 0;
-  const revive = it.revive ? await elegirCaidoParaRevivir({fichaId: ac.creepId, bando: 'creep', rango: num(it.revive.rango) || 5, pct: pctRevive, item: it.nombre}) : null;
-  if(it.revive && !revive) return;
+  const reviveDatos = Combatiente.reviveDe(it), pctRevive = reviveDatos ? reviveDatos.pct : 0;   // (el Ankh también, 2026-12-22)
+  const revive = reviveDatos ? await elegirCaidoParaRevivir({fichaId: ac.creepId, bando: 'creep', rango: reviveDatos.rango, pct: pctRevive, item: it.nombre}) : null;
+  if(reviveDatos && !revive) return;
   let res = null;
   const x = await acCambiar(c => { res = CreepAcciones.consumir(c, itemId, estadosPresetCreep(), forzar, pSp); return res; });
   if(!x || !res) return;
   if(revive){
-    try{ await revivirElegido(revive, pctRevive, sc.nombre); res.aviso += ` · ✚ revivió a ${revive.nombre}`; if(res.anuncio){ res.anuncio.resultado = [res.anuncio.resultado, `✚ revive a ${revive.nombre}`].filter(Boolean).join(' · '); res.anuncio.texto += ` · ✚ revive a ${revive.nombre}`; } }
+    try{ await revivirElegido(revive, pctRevive, sc.nombre, reviveDatos.forma); res.aviso += ` · ✚ revivió a ${revive.nombre}`; if(res.anuncio){ res.anuncio.resultado = [res.anuncio.resultado, `✚ revive a ${revive.nombre}`].filter(Boolean).join(' · '); res.anuncio.texto += ` · ✚ revive a ${revive.nombre}`; } }
     catch(e){ console.error(e); toast(`No se pudo revivir a ${revive.nombre}: ${e.message}`); }
   }
   (res.tiradas || []).forEach(t => acPublicar(sc, t));

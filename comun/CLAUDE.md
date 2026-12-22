@@ -1208,7 +1208,7 @@ versión parecida en más de una, es candidato a juntar.
   `colocarZonaDeHab(S, it, xSp, xNitros, ui)` (zona persistente); ui suma `enMapa()` y `alMapa(tipo, msg)` (la ficha manda el aviso
   por `MensajesMapa`; el mapa lo resuelve directo, `bnAlMapa`). Desde el 7: `tirarSocial(S, i, ui)` (un talento; ui: `toast`,
   `registrarTirada`), `colocarTrampaDeItem(fichaId, it, ui)` (la trampa consumible junto al token; es el `colocarTrampa` de
-  `consumir`) y `ankhAMano(S, key, id)` (el Ankh usado desde la mochila; devuelve el nombre o null).
+  `consumir`). El Ankh se consume como un Revive (`Combatiente.reviveDe`, 2026-12-22).
 - **`ficha-duelo.js`** (`FichaDuelo`, 2026-10-01, paso 4 etapa 3c-4c) — **lo que el duelo (`duelo.js`) le pide a un personaje**:
   `hooks(() => S, ui)` devuelve los ganchos (`soy`, `controlDe`, `registrarTirada`, `atacar`, `statsCritico`,
   `resistenciaCritico`, `efectosArma`, `dano`, `rerollInfo`, `rerollUsar`, `flashOpciones`, `flashUsar`, `habTirar`, `habValor`,

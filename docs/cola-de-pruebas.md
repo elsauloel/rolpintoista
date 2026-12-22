@@ -4917,8 +4917,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   manera tal que la última acción sea tiro a la cabeza»). Avisa antes de cobrar («…termina el turno de X y pasa solo al siguiente», Confirmar /
   Cancelar). Vale también para los creeps ya guardados. Fuera de combate o si no es su turno, no avisa ni pasa nada. Probado con clics en el mapa.
 - [x] **N8** · revisar cómo funciona el revive — **revisado (2026-12-22)**: el Revive de un personaje era una copia de antes de automatizarlo (2026-10-06) y se
-  gastaba sin revivir a nadie; ahora esas copias se ponen al día solas (`ITEMS_AL_DIA`, `porNombre`). Probado con dos jugadores en el mapa. Para que el
-  dueño defina: que un aliado use su Ankh sobre un caído (el manual lo dice, no está automatizado), las invocaciones, y el jugador caído desconectado.
+  gastaba sin revivir a nadie; ahora esas copias se ponen al día solas (`ITEMS_AL_DIA`, `porNombre`). Con lo que definió el dueño: cartel Sí / No con el
+  nombre si hay uno solo (con varios, se elige); el Ankh se consume igual que un Revive (`Combatiente.reviveDe`: 25 %, 5 casillas); si el jugador del
+  caído no está, a los 6 s lo levanta la pantalla del GM (`recibidosRevivirAusentes`, js/11); más rápido (la animación arranca en el momento, y el caído
+  queda leído de antemano: `vidaCeroTener`, js/98). A las invocaciones no: al llegar a 0 desaparecen.
 - [ ] **N9** · Desinvocar no las hace explotar
 - [ ] **N10** · débil al ácido: yogur
 - [ ] **N11** · programar debilidades, resistencias e inmunidades

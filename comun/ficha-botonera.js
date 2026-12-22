@@ -174,13 +174,8 @@ const FichaBotonera = (() => {
   function consumeButton(i, key, conLupa, lupa, S){
     if(!i.consumible) return '';
     const tip = tipConsumible(i);
-    if(i.nombre === 'Ankh de Reencarnación'){
-      if(key === 'cinturon') return `<span class="hint">Se activa solo al llegar tu HP a 0</span>`;
-      return `<button class="consume-btn" ${tip} data-consumirankh="${key}:${i.id}" ${num(i.unidades)<=0?'disabled':''}>
-      Consumir <span class="consume-fx">(revive con 25% del HP máx.)</span>
-    </button>
-    <span class="hint">En la mochila no se activa solo — usalo a mano para el caso de un aliado a distancia cero.</span>`;
-    }
+    // ☥ El Ankh se consume como un Revive, sobre un aliado caído (dueño, 2026-12-22); en el cinturón, además, se activa solo si el que cae es uno.
+    const ankhSolo = i.nombre === 'Ankh de Reencarnación' && key === 'cinturon' ? '<span class="hint">Si caés vos, se activa solo</span>' : '';
     const partes = [];
     if(i.trampaDatos) partes.push('🪤 se coloca en el mapa');
     if(i.curahp) partes.push(`${num(i.curahp)>0?'+':''}${fmt(num(i.curahp))} HP`);
@@ -194,7 +189,7 @@ const FichaBotonera = (() => {
     if(conLupa){
       return `<button class="consume-btn con-lupa${agotado ? " sin-recursos" : ""}" ${tip} data-consume="${i.id}"${agotado ? ' aria-disabled="true"' : ""}>
       Consumir <span class="consume-fx">(${partes.join(" · ")})</span>${lupa(`cons:${key}:${i.id}`, "en-boton")}
-    </button>`;
+    </button>${ankhSolo}`;
     }
     return `<button class="consume-btn" ${tip} data-consume="${i.id}" ${agotado?"disabled":""}>
     Consumir <span class="consume-fx">(${partes.join(" · ")})</span>

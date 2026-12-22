@@ -343,7 +343,7 @@ Cuando tu [[HP]] llega a **0**, quedás **inconsciente**. Todavía no estás mue
 Al terminar un combate, un personaje **inconsciente** recibe solo el **25%** de la experiencia que le tocaba (redondeado hacia abajo). Uno **muerto** no recibe nada. Ver [[Experiencia y despojos]].
 
 > [!tip] Un aliado puede salvarte
-> Aunque el Ankh no esté en tu cinturón, **un aliado puede usarlo sobre tu cuerpo** para revivirte.
+> Un aliado a **5 casillas o menos** puede consumir un *Revive* (volvés con la mitad de tu vida) o un *Ankh de Reencarnación* (con el 25 %) para levantarte. Le aparece un cartel con tu nombre para confirmarlo.
 
 > [!question] Estando inconsciente
 > - ¿Podés hacer algo estando inconsciente, o quedás fuera de juego hasta que te revivan?

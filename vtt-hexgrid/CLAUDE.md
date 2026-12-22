@@ -1381,8 +1381,9 @@ dueño); sí puede crear uno nuevo a nombre de otro jugador (ver arriba).
   arranca acá y publica el momento `resu-fx` (sin tarjeta, js/16 → `resuFxRecibido`) para las demás pantallas; un token no repite la suya en 6 s
   (`resuFxUltimo`). El toast, la línea de la Mesa y el cartel «Volviste…» de js/123 salen cuando terminó; los avisos al centro que lleguen mientras
   tanto esperan (`resuFxAvisoEspera` en `momentoAvisoCentro`, js/16; `resuFxOcupado`). **Quién usó el Revive:** sobre un creep va directo (`de`);
-  sobre un personaje, quien lo usa publica antes una pista (`resuFxPista` → momento `resu-pista`, desde `revivirElegido`, js/22, con
-  `reviveOrigenId`) y cada pantalla la junta con el `resu-fx` que llega después. **El token mientras dura** (ganchos en js/05): `resuFxAlfa(id)` (el
+  sobre un personaje, la animación la publica en el momento quien lo usa (`adelanto`, desde `revivirElegido`, js/22, con `reviveOrigenId`; 2026-12-22)
+  y la que manda después la pantalla del caído se descarta. El caído queda leído de antemano (`vidaCeroTener`, js/98) y, si su jugador no está, a los
+  6 s lo levanta la pantalla del GM (`recibidosRevivirAusentes`, js/11). **El token mientras dura** (ganchos en js/05): `resuFxAlfa(id)` (el
   Fénix lo hace desaparecer), `resuFxPosToken(id)` → {s, dy} en `calcularDisposicion` (el latido del Revive, el levantarse del Pacto),
   `resuFxDibujarPiso` (debajo de los tokens: el círculo) y `dibujarEfectosResu` (encima); arranca «apagado» (`resuOscuro`) aunque el dato ya diga
   que vive. Si hay un cuadro de duelo abierto, se aparta (`Duelo.apartar`). **Otra vía** (alguien que esta pantalla veía caído y aparece vivo sin

@@ -208,6 +208,8 @@
   tareas sin su ok. **«Avanzá con el resto» NO es permiso para encadenar** (2026-11-23: se encadenaron cuatro y el dueño lo frenó: «cuando termines me
   contás y no seguías automáticamente… te tengo que decir yo avanzá después de ver los resultados de cada trabajo»): un «avanzá» = una tarea. El dueño (2026-11-23): «por default vamos a ir avanzando de a una tarea. Puede que en algún contexto yo te
   pida que sigas con la siguiente, si veo que tengo más tiempo y atención… pero si no, vamos de a una» (solo si lo pide con claridad).
+  **«Avanzá con la siguiente» = avanzar con la DISCUSIÓN de la siguiente, no programarla** (dueño, 2026-12-22): se le pasa cuál es, cómo la anotó él,
+  cómo la interpreta Claude y qué propone, y se discute. No se toca código (ni para arreglar algo que aparezca al mirar) hasta que diga que se programa.
 - **Videos de las animaciones, no capturas** (2026-11-10, dueño: «si pudieras mandarme videítos de las animaciones en lugar de capturas, sería
   genial»). Para todo lo que se mueve (pulsos, duelos que se despliegan, vaquita, lava, rayos…), grabar con Playwright
   (`newContext({recordVideo: {dir, size: {width: 1280, height: 720}}, viewport: {width: 1280, height: 720}})`, cerrar el contexto para que se

@@ -436,10 +436,11 @@ const FichaAcciones = (() => {
       }
       // Revive (2026-10-06, dueño: «hagámoslo»): con el mapa, se elige al aliado caído antes de gastarlo (si no se elige, no se gasta).
       let revive = null;
-      if(it.revive && ui.elegirCaido){
+      const reviveDatos = Combatiente.reviveDe(it, num(FichaCalculo.calcular(S).final.ankhvida));   // (☥ el Ankh también, 2026-12-22)
+      if(reviveDatos && ui.elegirCaido){
         if(consumiendoTrampa.has(id)) return;
         consumiendoTrampa.add(id);
-        try{ revive = await ui.elegirCaido(it); }finally{ consumiendoTrampa.delete(id); }
+        try{ revive = await ui.elegirCaido(it, reviveDatos); }finally{ consumiendoTrampa.delete(id); }
         if(!revive) return;
       }
       // Un consumible que deja una zona en el mapa (2026-10-08, las bengalas: `zonaUso`, la misma Ejecución de una zona): se usa desde el mapa;
@@ -521,10 +522,10 @@ const FichaAcciones = (() => {
       const reparados = it.nombre === 'Oleo reparador' ? repararArmadura(S) : 0;
       const armRotaTxt = num(it.reparaArmRota) > 0 ? repararArmRota(S, it.reparaArmRota) : '';
       let reviveTxt = '';
-      if(it.revive){
-        const pct = Math.max(1, Math.min(100, num(it.revive.pct) || 50));
+      if(reviveDatos){
+        const pct = reviveDatos.pct;
         if(revive){
-          try{ await ui.revivir(revive, pct, it); reviveTxt = `✚ revive a ${revive.nombre} (${pct} % de su vida)`; }
+          try{ await ui.revivir(revive, pct, it, reviveDatos); reviveTxt = `✚ revive a ${revive.nombre} (${pct} % de su vida)`; }
           catch(e){ console.error(e); reviveTxt = `✚ no se pudo revivir a ${revive.nombre}: aplicalo a mano (✚ Revivir en su ficha)`; }
         } else reviveTxt = `✚ ✋ a mano: revivilo con ✚ Revivir en su ficha (${pct} % de su vida); desde el mapa se elige solo`;
       }
@@ -2083,16 +2084,9 @@ const FichaAcciones = (() => {
       return false;
     }catch(err){ console.error('No se pudo colocar la trampa:', err); ui.toast('No se pudo colocar la trampa — revisá la consola'); return false; }
   }
-  // El Ankh usado a mano (el botón Consumir de uno de la mochila): revive con el 25 % del HP máximo. Devuelve el nombre del
-  // ítem, o null si no está o no le quedan unidades.
-  function ankhAMano(S, key, id){
-    const it = S[key] && S[key].find(x => x.id === id);
-    if(!it || num(it.unidades) <= 0) return null;
-    return aplicarRevivirConAnkh(S, key, id);
-  }
 
   return {_cargaElemental: cargaElemental, esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
-    tirarSocial, colocarTrampaDeItem, itemDeTrampa, ankhAMano,
+    tirarSocial, colocarTrampaDeItem, itemDeTrampa,
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,
     ataqueDeHabArma, aplicarHabSobreMiDirecto, terminarEjecucionHab,

@@ -12,6 +12,23 @@ const vidaCeroEnCurso = new Set();
 const vidaCeroVisto = new Map();     // fichaId → desde cuándo está en 0 sin marcar (se espera un momento: la ficha abierta puede resolverlo antes)
 const vidaCeroIntento = new Map();   // fichaId → cuándo se probó por última vez (no reintentar en 30 s si el resumen no cambió)
 
+/* ⏱ El personaje caído queda leído de antemano en la pantalla que lo maneja (2026-12-22, dueño: «definitivamente buscá cómo acortarla»): leerlo recién
+   cuando llega el «Revivir» era uno de los pasos más largos. Se suelta al levantarse, al morir del todo o si deja de manejarlo. */
+const vidaCeroLeidas = new Map();   // fichaId → promesa de su sesión (mantSesionTemporal, js/11)
+function vidaCeroTener(){
+  for(const [id, f] of fichasPub){
+    const r = f && f.resumen;
+    if(!r || r.hp === undefined || num(r.hp) > 0 || r.muerto !== true || r.muertoDef || !bnManejo(id) || vidaCeroLeidas.has(id)) continue;
+    vidaCeroLeidas.set(id, bnCargarPiezas().then(() => mantSesionTemporal(id)).catch(err => { console.error('El caído, leído de antemano:', err); return null; }));
+  }
+  for(const [id, p] of [...vidaCeroLeidas]){
+    const f = fichasPub.get(id), r = f && f.resumen;
+    if(r && num(r.hp) <= 0 && r.muerto === true && !r.muertoDef && bnManejo(id)) continue;
+    vidaCeroLeidas.delete(id);
+    p.then(st => { if(st) mantSesionSoltar(st); });
+  }
+}
+
 async function vidaCeroRevisar(fichaId){
   if(vidaCeroEnCurso.has(fichaId) || Date.now() - (vidaCeroIntento.get(fichaId) || 0) < 30000) return;
   vidaCeroEnCurso.add(fichaId);
@@ -90,6 +107,7 @@ async function volverPreguntar(fichaId){
 setInterval(() => {
   try{
     if(typeof fichasPub === 'undefined' || typeof bnManejo !== 'function' || typeof editarPersonajeMapa !== 'function' || window.parent !== window) return;
+    vidaCeroTener();
     const ahora = Date.now();
     for(const [fichaId, f] of fichasPub){
       const r = f && f.resumen;

@@ -121,7 +121,7 @@ async function atajoUsar(t){
   let boton = null;
   for(let i = 0; i < 40; i++){
     const r = panel(), c = r && r.querySelector(sel), fila = c && c.closest('.bot-fila, .accion-row');
-    boton = fila && fila.querySelector('[data-ejecutar], [data-consume], [data-consumirankh], [data-cin-consumir]');
+    boton = fila && fila.querySelector('[data-ejecutar], [data-consume], [data-cin-consumir]');
     if(boton) break;
     await atajoEspera(100);
   }

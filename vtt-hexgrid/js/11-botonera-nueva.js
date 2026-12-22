@@ -118,7 +118,7 @@ function abrirBotoneraPrincipal(){
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
 const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=oleo1217', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=sup1221', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=botica1217', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=mago1221b', '../comun/ficha-resumen.js?v=sup1221', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=ciego1217', '../comun/inv-duelo.js?v=porque1218', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=tope1222', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
+  '../comun/catalogo.js?v=revive1222b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=revive1222b', '../comun/ficha-resumen.js?v=sup1221', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=ciego1217', '../comun/inv-duelo.js?v=porque1218', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=revive1222b', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=porque1218', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=mago1221c'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -638,8 +638,8 @@ const BN_ACCIONES = {
     colocarZona: it => FichaAcciones.colocarZonaDeHab(S, {id: 'zona:' + it.id, nombre: it.nombre, detalle: it.detalle || '', modo: 'auto', duelo: it.zonaUso}, 0, 0,
       {...ui, enMapa: () => true, yo: () => ({ref: bn.fichaId, tipo: 'pj'}), alMapa: (t, m) => bnAlMapa(t, m)}),
     // ✚ Revive (2026-10-06, js/22): elegir al aliado caído antes de gastarlo, y revivirlo.
-    elegirCaido: it => elegirCaidoParaRevivir({fichaId: bn.fichaId, bando: 'pj', rango: num(it.revive.rango) || 5, pct: num(it.revive.pct) || 50, item: it.nombre}),
-    revivir: (c, pct, it) => revivirElegido(c, pct, `${(S.meta && S.meta.nombre) || 'Un aliado'} (${it.nombre})`),
+    elegirCaido: (it, r) => elegirCaidoParaRevivir({fichaId: bn.fichaId, bando: 'pj', rango: r.rango, pct: r.pct, item: it.nombre}),
+    revivir: (c, pct, it, r) => revivirElegido(c, pct, `${(S.meta && S.meta.nombre) || 'Un aliado'} (${it.nombre})`, r.forma),
   }),
 };
 /* Etapa 3c, paso 4a: las tiradas de combate sueltas (Esquivar, Parry, Bloqueo, Fuerza del golpe, Daño) — comun/ficha-acciones.js.
@@ -1028,17 +1028,6 @@ function bnAccionAca(b){
   if(b.dataset.tirarsocial){
     const i = (bn.S.sociales || []).find(x => x.id === b.dataset.tirarsocial);
     if(i) FichaAcciones.tirarSocial(bn.S, i, {toast: t => toast(t), registrarTirada: (origen, r) => bnPublicar(origen, r)});
-    return true;
-  }
-  // Paso 3c-7: el Ankh usado a mano (uno de la mochila): revive con el 25 % del HP máximo.
-  if(b.dataset.consumirankh){
-    if(!bnPuedeGuardar()) return false;
-    const [key, id] = b.dataset.consumirankh.split(':');
-    const ui = bnUi(FichaGuardado.partes(bn.S));
-    const nombre = FichaAcciones.ankhAMano(bn.S, key, id);
-    if(!nombre) return true;
-    ui.cambio();
-    toast(`${nombre} activado a mano. Revivís con ${fmt(bn.S.hp)} HP.`);
     return true;
   }
   if(b.dataset.talisman){ if(typeof talismanAccion === 'function') talismanAccion(bn.fichaId, b.dataset.talisman); return true; }   // 🔮 la Campana, el Matelisto (js/53)
@@ -1678,8 +1667,25 @@ function recibidosCreeps(){
     }).catch(err => console.error('Cura robada:', err)).then(() => curaRobadaCreepEnCurso.delete(d.id));
   });
 }
+/* ✚ Si el jugador del caído no está (dueño, 2026-12-22): el «Revivir» que nadie tomó en unos segundos lo aplica la pantalla del GM. La transacción de
+   Recibidos.tomar hace que no se aplique dos veces si el jugador aparece justo. Solo ese aviso: lo demás que tenga pendiente lo espera a él. */
+const REVIVIR_AUSENTE_MS = 6000;
+const revivirVistos = new Set();
+function recibidosRevivirAusentes(){
+  if(!soyGM) return;
+  (recibidosPend.estados || []).forEach(d => {
+    const id = String(d.data().fichaId || '');
+    if(!id || id.includes(SEP_INVOCACION) || revivirVistos.has(d.id) || bnManejo(id) || (Recibidos.spec(d) || {}).nombre !== 'Revivir') return;
+    revivirVistos.add(d.id);
+    setTimeout(() => {
+      if(bnManejo(id) || !(recibidosPend.estados || []).some(x => x.id === d.id)) return;   // ya lo tomó su pantalla
+      recibidosCola = recibidosCola.then(() => recibidosAplicar(id, d.id)).catch(err => console.error('No se pudo revivir a un personaje sin su jugador:', err));
+    }, REVIVIR_AUSENTE_MS);
+  });
+}
 function recibidosRevisar(){
   recibidosCreeps();
+  recibidosRevivirAusentes();
   const ids = new Set([...recibidosPend.estados, ...recibidosPend.recompensas].map(d => String(d.data().fichaId || '').split(SEP_INVOCACION)[0]));
   ids.forEach(id => {
     if(!id || !bnManejo(id) || recibidosEnCurso.has(id)) return;
@@ -1695,8 +1701,9 @@ function recibidosRevisar(){
    - falló al aplicarlo, o no se pudo guardar la ficha: vuelve a la cola (Recibidos.noAplicados) y se reintenta solo; a la tercera, se le pide al GM
      que lo aplique a mano. Con la Botonera abierta lo aplicado sigue en la memoria de esta pantalla y el guardado se reintenta solo (no se devuelve,
      para no aplicarlo dos veces): se avisa en la Mesa. */
-async function recibidosAplicar(fichaId){
-  const de = col => Recibidos.deFicha(recibidosPend[col], fichaId);
+// `solo` (opcional): el id del único aviso de estado que se aplica (el GM, por un jugador que no está).
+async function recibidosAplicar(fichaId, solo){
+  const de = col => Recibidos.deFicha(recibidosPend[col], fichaId).filter(d => !solo || (col === 'estados' && d.id === solo));
   if(!de('estados').length && !de('recompensas').length) return;
   const tomados = [], fallidos = [];
   let nombre = '', enBn = false;
@@ -1710,7 +1717,7 @@ async function recibidosAplicar(fichaId){
       // frenó una inmunidad, 2026-11-20).
       const ui = {presets: estadosPresetFicha(), cambio: () => {}, toast: aviso,
         recordatorios: lista => (lista || []).forEach(r => r && r.nombre && mesaLinea(`${r.nombre}${r.detalle ? ' — ' + r.detalle : ''}`, 'recordatorio', nombre))};
-      const borrar = controloFicha(fichaId);   // 🎮 el GM lo borra en vez de marcarlo
+      const borrar = !!solo || controloFicha(fichaId);   // 🎮 el GM lo borra en vez de marcarlo
       let hubo = false;
       for(const d of de('recompensas')){
         if(!await Recibidos.tomar(d, borrar)) continue;

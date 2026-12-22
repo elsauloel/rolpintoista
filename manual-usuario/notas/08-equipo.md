@@ -128,7 +128,7 @@ Los **consumibles** (pociones, pergaminos, vendas, bombas…) se gastan al usarl
 - Cada consumible viene en **unidades**; algunos tienen varias cargas.
 
 > [!example] Efecto de un pergamino
-> *Pergamino de Buena Fortuna*: al usarlo se activa el estado [[Afortunado]] durante todo el combate. *Ankh de Reencarnación*: solo funciona si está **en el cinturón** cuando llegás a HP 0 ([[Muerte]]).
+> *Pergamino de Buena Fortuna*: al usarlo se activa el estado [[Afortunado]] durante todo el combate. *Ankh de Reencarnación*: se activa solo si está **en el cinturón** cuando llegás a HP 0 ([[Muerte]]); también podés consumirlo para revivir a un aliado caído a 5 casillas o menos.
 
 Ver también: [[Estados alterados]].
 

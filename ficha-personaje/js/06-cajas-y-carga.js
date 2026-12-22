@@ -636,16 +636,6 @@ document.addEventListener('click', async e => {
     invEjecutarHab(invId, habId);
     return;
   }
-  if(b.dataset.consumirankh){
-    const [key, id] = b.dataset.consumirankh.split(':');
-    const nombre = FichaAcciones.ankhAMano(S, key, id);   // comun/ficha-acciones.js (paso 3c-7)
-    if(!nombre) return;
-    $('#f-hp').value = S.hp;
-    renderInventario(); renderList('cinturon');
-    refresh();
-    toast(`${nombre} activado a mano. Revivís con ${fmt(S.hp)} HP.`);
-    return;
-  }
   if(b.dataset.consume){ FichaAcciones.consumir(S, b.dataset.consume, false, consumoUi); return; }   // comun/ficha-acciones.js
 });
 

@@ -3788,3 +3788,10 @@ cuenta en una habilidad que tira PdG.Esp; `quietoDe` (js/13) la suma a `quieto` 
 antes de crear la cascada: un `Confirmar.elegir` entre los aliados de adentro («A ninguno» corta), una vez por compra; línea en la Mesa. **Eco**:
 `dueloGrupoResuelto` (js/13) cuenta en `hab.ecoPego` los que recibieron el golpe entero o la mitad y, al terminar, `ecoArcano(a)` da 2 SP por compra
 con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonajeMapa` + momento). La Tormenta / el Meteoro (js/118) lo llaman con lo que pegó.
+
+- **✕ Cancelar la batalla** (2026-12-22, dueño: «que esta parte de empieza la batalla se pueda cancelar con un botón al poner modo combate»): la
+  ventana «¡Empieza la batalla!» (js/146) tiene, solo para el GM, «✕ Cancelar» al lado de «Achicar», hasta «▶ Iniciar combate». `arranqueCancelar`:
+  la tabla vuelve a sus números de antes, el mapa al modo de antes (narrativo libre, o con rondas con la misma cuenta: `arranque.antes`, que guarda
+  `arranqueEmpezar(vuelve)` con lo que le pasa `modoPasarA`), se cancelan los piedra, papel o tijera en juego y se cierran el Estado del grupo y el
+  cartel del Registro («Seguir con el mismo»). El cartel del Registro, al lado, ya no tapa la ventana (`pointer-events`). Si se cancela antes de que
+  salgan el Registro y el Estado del grupo, `modoPasarA` no los abre. Probado con clics (canc1).

@@ -42,7 +42,7 @@ async function arranquePasarAJugadores(){
   if(a && a.fase === 'gm') await guardarIniciativa({arranque: {...a, fase: 'jugadores'}});
 }
 // El GM pasó el mapa a Combate (y el combate no está iniciado): los números en 0 y empieza la tirada.
-async function arranqueEmpezar(){
+async function arranqueEmpezar(vuelve){
   if(!soyGM || iniciativa.iniciado === true) return;
   arrAchicada = '';
   // Un desempate que quedó sin jugar de un combate anterior se cierra (si no, le vuelve a aparecer a los jugadores).
@@ -51,7 +51,29 @@ async function arranqueEmpezar(){
     for(const d of viejos.docs) if(d.data().aMano && /desempatar la iniciativa/.test(String((d.data().motivo || {}).texto || '')))
       await d.ref.update({estado: 'cancelado', aManoTxt: 'Quedó sin jugar: empezó otra batalla.', actualizado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(err){ console.error('Los desempates viejos:', err); }
-  await guardarIniciativa({arranque: {fase: 'gm', tiraron: {}, ppt: {}, desde: Date.now()}, orden: iniciativa.orden.map(o => ({...o, valor: 0, sobre: 0})), turno: 0, ...OrdenTurnos.SIN_INICIAR});
+  // ✕ Lo de antes, por si el GM cancela (dueño, 2026-12-22): el modo al que vuelve y los números de la tabla.
+  const antes = {modo: (vuelve && vuelve.modo === 'rondas') ? 'rondas' : 'libre', rondaDesde: num(vuelve && vuelve.rondaDesde), turno: num(iniciativa.turno),
+    valores: Object.fromEntries(iniciativa.orden.map(o => [o.id, {valor: num(o.valor), sobre: num(o.sobre)}]))};
+  await guardarIniciativa({arranque: {fase: 'gm', tiraron: {}, ppt: {}, desde: Date.now(), antes}, orden: iniciativa.orden.map(o => ({...o, valor: 0, sobre: 0})), turno: 0, ...OrdenTurnos.SIN_INICIAR});
+}
+/* ✕ Cancelar la tirada de iniciativa (dueño, 2026-12-22: «que esta parte de empieza la batalla se pueda cancelar con un botón al poner modo
+   combate»): solo el GM, antes de «▶ Iniciar combate». La tabla vuelve a los números de antes, la ventana se va y el mapa vuelve al modo de antes
+   (narrativo libre, o con rondas con la misma cuenta de rondas). Los desempates de piedra, papel o tijera que estén jugándose se cancelan. */
+async function arranqueCancelar(){
+  if(!soyGM || !arranqueActivo()) return;
+  const a = iniciativa.arranque || {}, antes = a.antes || {}, val = antes.valores || {};
+  try{
+    for(const e of Object.values(a.ppt || {})) if(e && e.juego && !e.fin)
+      await fbDb.doc(fbRutaCampana(`ppt/${e.juego}`)).update({estado: 'cancelado', aManoTxt: 'Se canceló la batalla.', actualizado: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {});
+    await guardarIniciativa({arranque: {fase: 'cancelado'}, orden: iniciativa.orden.map(o => val[o.id] ? {...o, ...val[o.id]} : o), turno: num(antes.turno), ...OrdenTurnos.SIN_INICIAR});
+    if(antes.modo === 'rondas') await fbDb.doc(fbRutaCampana(rutaMapaEstado('modo'))).set({modo: 'narrativo', rondas: true, rondaDesde: num(antes.rondaDesde),
+      actualizado: firebase.firestore.FieldValue.serverTimestamp()});
+    else await TokensAuto.ponerModo(mapaMostrado, 'narrativo');
+    if(typeof cerrarEstadoDelGrupo === 'function') cerrarEstadoDelGrupo();
+    if(arrRegistroFondo && arrRegistroFondo.isConnected){ const no = arrRegistroFondo.querySelector('[data-cfj="no"]'); if(no) no.click(); }   // «Seguir con el mismo» registro
+    arrRegistroFondo = null;
+    toast('✕ Se canceló la batalla: el mapa volvió al modo de antes');
+  }catch(err){ console.error('No se pudo cancelar la batalla:', err); toast('No se pudo cancelar la batalla'); }
 }
 
 /* ---------- 💥 El cartel «¡Empieza la batalla!» ---------- */
@@ -86,6 +108,7 @@ body.arr-temblor #lienzo-caja{animation:arrTiembla .55s .75s linear}
 @keyframes arrVentana{from{opacity:0;transform:translate(-50%,-46%) scale(.92)}}
 #arr-ventana header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #3d2c2c}
 #arr-ventana header b{flex:1;font:700 19px/1.2 Georgia,serif;color:#ffd9a0}
+#arr-ventana .arr-cancelar{margin-left:6px;border-color:#8a4a4a;color:#f0b8b0}#arr-ventana .arr-cancelar:hover{background:rgba(200,80,70,.18)}
 #arr-ventana .arr-x{background:none;border:1px solid #5a4650;color:#d9c8bd;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:12px}
 #arr-ventana .arr-estado{padding:12px 16px 4px;font-size:15px}
 #arr-ventana .arr-estado.espera{color:#f0c890}
@@ -146,10 +169,13 @@ function arranqueGrupoAlLado(){
   f.style.setProperty('--arrArr', Math.max(60, r.top - 60) + 'px');
 }
 // …y sale a la izquierda de la ventana de la iniciativa, sin tapar el mapa entero.
+let arrRegistroFondo = null;   // ✕ el cartel del Registro, para cerrarlo si el GM cancela la batalla
 function arranqueAlLado(fondo){
   const v = document.getElementById('arr-ventana'), caja = fondo && fondo.querySelector('.cfj-caja');
   if(!v || v.hidden || !caja) return;
+  arrRegistroFondo = fondo;
   fondo.style.background = 'rgba(0,0,0,.18)';
+  fondo.style.pointerEvents = 'none'; caja.style.pointerEvents = 'auto';   // ✕ que se pueda tocar «Cancelar» de la ventana de al lado
   const r = v.getBoundingClientRect(), w = Math.min(caja.offsetWidth || 440, Math.max(260, r.left - 32));
   caja.style.position = 'fixed'; caja.style.width = w + 'px'; caja.style.margin = '0';
   caja.style.left = Math.max(12, r.left - w - 18) + 'px';
@@ -231,7 +257,7 @@ function arranqueRender(){
   const pptMano = ppt.filter(e => e.juego && (soyGM || e.ua === yo || e.ub === yo));
   const yaTiro = (o, t) => t && t.tipo === 'creep' ? fase !== 'gm' : !!tir[o.id];
   const filasAntes = arrPosiciones(caja.querySelector('.arr-filas'), '.arr-fila');
-  caja.innerHTML = `<header><span style="font-size:22px">⚔</span><b>¡Empieza la batalla! · Iniciativa</b><button type="button" class="arr-x" data-arr="achicar" title="Achicarla: el orden de turnos sigue en su lugar">Achicar</button></header>
+  caja.innerHTML = `<header><span style="font-size:22px">⚔</span><b>¡Empieza la batalla! · Iniciativa</b><button type="button" class="arr-x" data-arr="achicar" title="Achicarla: el orden de turnos sigue en su lugar">Achicar</button>${soyGM ? '<button type="button" class="arr-x arr-cancelar" data-arr="cancelar" title="Cancelar la batalla: el mapa vuelve al modo de antes y la tabla, a sus números">✕ Cancelar</button>' : ''}</header>
     <div class="arr-estado ${clase}">${esc(estado)}</div>
     ${empTxt ? `<div class="arr-empates">${esc(empTxt)}${pptMano.map(e => `<div style="margin-top:6px"><button type="button" class="btn" data-arr-amano="${esc(e.juego)}" title="Lo arreglan entre ustedes: se elige quién va primero">✋ Resolver a mano: ${esc(e.na)} o ${esc(e.nb)}</button></div>`).join('')}</div>` : ''}
     <div class="arr-filas">${filas.length ? filas.map(o => {
@@ -254,6 +280,7 @@ function arranqueRender(){
   caja.querySelectorAll('[data-arr]').forEach(b => b.onclick = () => {
     const q = b.dataset.arr;
     if(q === 'achicar'){ arrAchicada = fase; caja.hidden = true; arranqueRender(); toast('La volvés a abrir con «⚔ Ver la tirada de iniciativa», en la tabla de turnos'); }
+    else if(q === 'cancelar'){ b.disabled = true; arranqueCancelar().finally(() => { b.disabled = false; }); }
     else if(q === 'traer') iniciativaPonerTodos();
     else if(q === 'tirar'){ b.disabled = true; Promise.resolve(iniciativaTirar()).finally(() => { b.disabled = false; }); }
     else if(q === 'ordenar') iniciativaOrdenar();

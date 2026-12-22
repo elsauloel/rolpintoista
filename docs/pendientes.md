@@ -1620,3 +1620,12 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
 - [ ] **🏹 Flechas especiales y el carcaj** (dueño, 2026-10-09): las flechas comunes son ilimitadas; las especiales se compran en la Talabartería, con calidad, precio y efecto; todo arco viene con un carcaj de 10. Propuesta y tandas en [`ideas-arcos-flechas.md`](ideas-arcos-flechas.md) (faltan 3 confirmaciones del dueño). Ahí también la lista completa de ideas para podar.
 - [ ] **Perfora N (ignora N de Defensa)** (dueño, 2026-10-09; ya programado en el duelo para las flechas: falta como bono de armas Tipo 4 y 6, con
   un recargo de sinergia en la calculadora si se combina con efectos que necesitan que el golpe haga daño): en muchas punzantes, alguna cortante, algunas flechas y como marca de los virotes de ballesta. **La casa de la ballesta: Rompe armadura.** Medida propuesta en [`ideas-arcos-flechas.md`](ideas-arcos-flechas.md).
+
+## 🎯 Para revisar con el dueño (2026-12-22)
+
+- [ ] **Apuntar (Shooter)**: ¿queda como está (X SP y X No2, +X PdG y Crítico potente +2X, no vence, se suma con Tensar, nv2 hasta 4) o se cambia?
+  El dueño: «después lo veo».
+- [ ] **«Tiro a la cabeza» de los creeps** (el del Arquero del culto, `comun/skills-creep-base.js`): dice «este turno no dispara», pero hoy el creep
+  puede seguir atacando. El dueño: «al ejecutarla debería terminarse su turno, o al menos imposibilitarlo de atacar». Decidir cuál de las dos y
+  programarlo.
+- ✅ El Headshot del Shooter usa el bono de Apuntar y lo gasta (dueño, 2026-12-22: «sí»).

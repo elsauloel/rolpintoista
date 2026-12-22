@@ -983,7 +983,7 @@ const Duelo = (() => {
       inicial.ataque.rompeEscudo = cfg.ataque.rompeEscudo.slice(0, 3).map(e => ({nombre: txtCorto(e.nombre || 'Rompe armadura', 40), caras: Math.max(1, Math.min(20, Math.round(_num(e.caras)) || 1)), exitos: Math.max(1, Math.min(20, Math.round(_num(e.exitos)) || 1)), stacks: Math.max(1, Math.min(5, Math.round(_num(e.stacks)) || 1))}));
     if(cfg.ataque.puntaDiamante && !hab) inicial.ataque.puntaDiamante = true;   // contra Defensa 10 o más, Perfora +2 (el mapa, 2026-10-11)
     if(cfg.ataque.remachadora && !hab) inicial.ataque.remachadora = true;   // golpes seguidos al mismo blanco, Perfora +1 cada uno (el mapa del GM)   // si lo paran con escudo, el escudo se abolla (el mapa, js/26)
-    const tiro = cfg.tiro && !hab ? limpiarTiroBono(cfg.tiro) : null;
+    const tiro = cfg.tiro && (!hab || cfg.ataque.soloCritico) ? limpiarTiroBono(cfg.tiro) : null;   // 🎯 el Headshot sí lleva lo apuntado (dueño, 2026-12-22)
     if(tiro) inicial.ataque.tiro = tiro;
     // 🏹 La flecha especial del disparo (2026-10-09): sus efectos al golpear (siempre, sin %) se suman a los del arco al tirar el daño, y su
     // Perfora (N puntos del golpe pasan siempre la Defensa) lo aplica el mapa con el daño. Sus bonos de PdG / crítico ya vienen en `tiro`.

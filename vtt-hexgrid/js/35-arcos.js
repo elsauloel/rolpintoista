@@ -37,14 +37,21 @@ function arcoEsBestia(t){
   const v = vinculo(t);
   return String((v && v.tipoCriatura) || '').toLowerCase() === 'bestia';
 }
-// Los bonos de las mecánicas del arma contra ese objetivo → el tiro (o el mismo, si no suma nada).
-function arcoBonos(mio, t, ataque, tiro){
-  if(!mio || !t || !ataque || !ataque.rango || ataque.hab) return tiro;
-  // 🎯 Apuntar (Shooter, 2026-10-11): +X PdG y Crítico potente +2X en este disparo (2026-11-05, dueño: el potente al doble, tope +6); el estado se gasta al disparar (arcoApuntarGastar, js/13).
+// 🎯 Apuntar (Shooter, 2026-10-11): +X PdG y Crítico potente +2X en este disparo (2026-11-05, dueño: el potente al doble, tope +6); el estado se
+// gasta al disparar (arcoApuntarGastar). Lo usa también el 🎯 Headshot (dueño, 2026-12-22: «¿el Headshot tiene que usar el bono de Apuntar?» «sí»).
+function arcoApuntarBonos(mio, tiro){
   const ax = Combatiente.apuntandoX(((vinculo(mio) || {}).resumen || {}).estados);
   if(ax) tiro = arcoSumar(tiro, {pdg: ax, critpot: Math.min(8, 2 * ax)}, `apuntando (+${ax})`);
   const apc = apuntaCreep(mio);   // 🎯 Tiro a la cabeza de un creep (2026-10-21): +2 PdG, Crítico frecuente +1 y potente +3 (2026-11-05)
   if(apc) tiro = arcoSumar(tiro, {pdg: num(apc.apunta.pdg), crit: num(apc.apunta.crit), critpot: num(apc.apunta.critpot)}, 'apuntando a la cabeza');
+  return tiro;
+}
+// ¿Es un disparo que usa lo apuntado? Un ataque de rango con el arma, o el Headshot (la habilidad «todo o nada», soloCritico).
+const arcoUsaApuntar = ataque => !!(ataque && ataque.rango && (!ataque.hab || ataque.soloCritico));
+// Los bonos de las mecánicas del arma contra ese objetivo → el tiro (o el mismo, si no suma nada).
+function arcoBonos(mio, t, ataque, tiro){
+  if(!mio || !t || !ataque || !ataque.rango || ataque.hab) return tiro;
+  tiro = arcoApuntarBonos(mio, tiro);
   tiro = repeticionBonos(mio, t, ataque, tiro);   // 🔁 Repetición (Shooter, 2026-10-13)
   const d = distanciaHex({col: mio.col, fila: mio.fila}, {col: t.col, fila: t.fila});
   const la = Combatiente.largoAlcance(ataque, d, ataque.alcance);
@@ -144,12 +151,12 @@ function apuntaCreep(mio){
   return sc ? (sc.estados || []).find(e => e && e.activo !== false && e.apunta) || null : null;
 }
 async function arcoApuntarGastar(mio, ataque){
-  if(mio && ataque && ataque.rango && !ataque.hab && apuntaCreep(mio)){   // 🎯 el de un creep: se gasta al disparar
+  if(mio && arcoUsaApuntar(ataque) && apuntaCreep(mio)){   // 🎯 el de un creep: se gasta al disparar
     try{ await modificarCreep(String(mio.fichaId), c => { c.estados = (c.estados || []).filter(e => !(e && e.apunta)); return {}; }); }
     catch(err){ console.error('No se pudo gastar el apuntado:', err); mesaLinea(`🎯 ${nombreDe(mio)}: sacale «Apuntando a la cabeza» a mano (ya disparó)`); }
     return;
   }
-  if(!mio || !ataque || !ataque.rango || ataque.hab || mio.tipo !== 'pj' || String(mio.fichaId).includes(SEP_INVOCACION)) return;
+  if(!mio || !arcoUsaApuntar(ataque) || mio.tipo !== 'pj' || String(mio.fichaId).includes(SEP_INVOCACION)) return;
   if(!Combatiente.apuntandoX(((vinculo(mio) || {}).resumen || {}).estados)) return;
   try{ await editarPersonajeMapa(mio.fichaId, S => { const antes = (S.efectos || []).length; S.efectos = (S.efectos || []).filter(e => e.nombre !== Combatiente.APUNTANDO); return S.efectos.length !== antes; }); }
   catch(err){ console.error('No se pudo gastar el Apuntar:', err); mesaLinea(`🎯 ${nombreDe(mio)}: sacale «Apuntando» a mano (ya disparó)`); }

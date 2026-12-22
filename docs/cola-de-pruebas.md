@@ -4897,6 +4897,40 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   de cada una (por ejemplo: el fuego que se consume en brasas y humo, el agua que se seca o se filtra, el aceite que se escurre, el hielo que se derrite,
   la lava que se enfría y se vuelve piedra, las nubes y la niebla que se deshilachan, las zonas comunes que se apagan desde la orilla). Ojo: el elemento
   ya no está en Firebase cuando se borra, así que cada pantalla tiene que guardar una copia para dibujar la salida. Diseñarlas con el dueño antes.
+### 📝 Notas de la partida con los jugadores (dueño, 2026-12-22: «cosas que salieron en la partida con los jugadores anoche»)
+
+> Cada punto es una tarea aparte; se encaran de a una, cuando el dueño dice cuál sigue. Están tal como las dictó el dueño: antes de programar
+> cada una, preguntarle lo que no se entienda.
+
+- [ ] **N1** · repasar «Tiro a la cabeza»: ¿puede apuntar y disparar en el mismo turno?
+- [ ] **N2** · revisar el Cebo
+- [ ] **N3** · acomodar los botones redondos del GM (la niebla duplicada, etc.)
+- [ ] **N4** · que las abejas permitan elegir cualquier stat
+- [ ] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner
+- [ ] **N6** · revisar la skill del summoner «Invocar criatura»
+- [ ] **N7** · el «Tiro a la cabeza» del Arquero del culto: revisar (dice «este turno no dispara»; el dueño: al ejecutarla debería terminar su turno, o al menos no poder atacar)
+- [ ] **N8** · revisar cómo funciona el revive
+- [ ] **N9** · Desinvocar no las hace explotar
+- [ ] **N10** · débil al ácido: yogur
+- [ ] **N11** · programar debilidades, resistencias e inmunidades
+- [ ] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión
+- [ ] **N13** · Enyetar tiene Flash: no tiene que salir la restricción de «cuesta cero No2»
+- [ ] **N14** · falta el botón PdG en la Botonera, debajo de Des
+- [ ] **N15** · anillo de chispa + arma elemental (eléctrico): revisar
+- [ ] **N16** · programar que los puntos de Job se puedan modificar a mano
+- [ ] **N17** · que la Botonera se cierre sola después de usarla
+- [ ] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes
+- [ ] **N19** · que se pueda caminar por encima de los cadáveres rivales
+- [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
+- [ ] **N21** · corregir que la Vigilancia se puede usar una sola vez
+- [ ] **N22** · revisar el contador de turnos del arma elemental
+- [ ] **N23** · que la Boss protection aparezca como mensaje flotante
+- [ ] **N24** · definir la Boss protection: mostrarla en el token, y programar que se rompa durante una ronda
+- [ ] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida
+- [ ] **N26** · modificar Regen
+- [ ] **N27** · Inmovilizado 1 turno
+- [ ] **N28** · estado 6 «± HP máx»
+
 ## En cola
 
 28. [x] (✅ ya estaba hecha: la prueba pasó el 2026-11-11, con las reglas del campo `pf` pegadas — ver `docs/pendientes.md`; esta línea había quedado sin tachar. Revisado el 2026-11-18: el código guarda `pf` en el token y no hay nada pendiente) **Paso Fantasma guardado en la partida: mismo estado en todas las pantallas, se gasta una sola vez, sobrevive a recargar la página** (2026-11-09; antes, pegar las reglas nuevas de Firestore del campo `pf`).

@@ -1624,8 +1624,5 @@ sobre vos) y Drenar vida (diferencia + drena, tope 50 %). Probado en vivo desde 
 ## 🎯 Para revisar con el dueño (2026-12-22)
 
 - [ ] **Apuntar (Shooter)**: ¿queda como está (X SP y X No2, +X PdG y Crítico potente +2X, no vence, se suma con Tensar, nv2 hasta 4) o se cambia?
-  El dueño: «después lo veo».
-- [ ] **«Tiro a la cabeza» de los creeps** (el del Arquero del culto, `comun/skills-creep-base.js`): dice «este turno no dispara», pero hoy el creep
-  puede seguir atacando. El dueño: «al ejecutarla debería terminarse su turno, o al menos imposibilitarlo de atacar». Decidir cuál de las dos y
-  programarlo.
+  El dueño: «después lo veo». (El «Tiro a la cabeza» de los creeps pasó a la cola de programación, N7.)
 - ✅ El Headshot del Shooter usa el bono de Apuntar y lo gasta (dueño, 2026-12-22: «sí»).

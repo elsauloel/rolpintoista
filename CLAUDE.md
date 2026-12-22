@@ -56,7 +56,7 @@
 >
 > **Pruebas pendientes en el mapa → [`docs/pruebas-en-el-mapa.md`](docs/pruebas-en-el-mapa.md)** (protocolo del dueño, 2026-10-09): lo que hay que ver en el mapa, si no se puede (Chrome desconectado, falta una cuenta), no se prueba «por detrás»: se anota ahí y se prueba apenas se pueda, con capturas.
 >
-> **Tres listas (dueño, 2026-11-24)**: desarrollo → la cola, [`docs/cola-de-pruebas.md`](docs/cola-de-pruebas.md) («🛠 Cola de programación»); para ver en la compu → [`docs/pendientes.md`](docs/pendientes.md) «🖥»; diseño (catálogo, tiers altos, razas, creeps…) → [`docs/lista-de-diseno.md`](docs/lista-de-diseno.md).
+> **Tres listas (dueño, 2026-11-24)**: desarrollo → la cola, [`docs/cola-de-pruebas.md`](docs/cola-de-pruebas.md) («🛠 Cola de programación»); para ver en la compu → [`docs/pendientes.md`](docs/pendientes.md) «🖥»; diseño (catálogo, tiers altos, razas, creeps…) → [`docs/lista-de-diseno.md`](docs/lista-de-diseno.md). **Y una cuarta, la de la taberna** (2026-12-22) → [`docs/pendientes-taberna.md`](docs/pendientes-taberna.md), con el mismo ciclo de a una.
 >
 > **💡 Ideas pendientes (dueño, 2026-12-18) → [`docs/ideas-pendientes.md`](docs/ideas-pendientes.md)**: ideas para no olvidar; cuando el dueño pregunte qué tenemos pendiente, se mira ahí y se elige por dónde avanzar.
 >

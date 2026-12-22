@@ -3795,3 +3795,6 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
   `arranqueEmpezar(vuelve)` con lo que le pasa `modoPasarA`), se cancelan los piedra, papel o tijera en juego y se cierran el Estado del grupo y el
   cartel del Registro («Seguir con el mismo»). El cartel del Registro, al lado, ya no tapa la ventana (`pointer-events`). Si se cancela antes de que
   salgan el Registro y el Estado del grupo, `modoPasarA` no los abre. Probado con clics (canc1).
+
+- **La luz propia se ve desde cualquier distancia** (dueño, 2026-12-22, por Bizzante con su antorcha bajo «Tu niebla» del GM): un personaje con luz
+  (antorcha, Iluminado) lo ve un creep con la línea libre, esté donde esté (`creepsVen`, js/03). Decidido así: no lleva límite.

@@ -3755,6 +3755,10 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   (antes no vencía); el que rehace el fuego conserva su reloj y uno recién hecho no se junta con otro por 12 s (que termine de derretirse).
 
 
+**💨💥 Desinvocar una que explota** (2026-12-22, dueño; js/54 `desinvocarElegir`, `invocacionExplotar`): el 💨 del token pregunta «Explota / No explota», con
+«No volver a preguntar» (localStorage `desinvocar-explota`, por personaje y nombre; clic derecho en el 💨 lo olvida). Misma explosión que al morir, gratis.
+La que se va por no pagar el SP no explota.
+
 **💥 Explota al morir** (2026-12-17, P477; `js/175-explota-morir.js`): solo la pantalla del GM. Cada 700 ms mira qué creeps cayeron
 (`tokenFueraDeCombate`); el que pasa de en pie a caído y tiene la pasiva con `explota` se encola y estalla cuando no hay otro duelo o área abierta
 (espera hasta 90 s): momento `estallido`, línea de la Mesa, `explosionEmpezar` y `dueloElegirAreaMapa` con `centroFijo` = su casilla y la habilidad de

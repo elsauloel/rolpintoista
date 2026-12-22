@@ -4921,7 +4921,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   nombre si hay uno solo (con varios, se elige); el Ankh se consume igual que un Revive (`Combatiente.reviveDe`: 25 %, 5 casillas); si el jugador del
   caído no está, a los 6 s lo levanta la pantalla del GM (`recibidosRevivirAusentes`, js/11); más rápido (la animación arranca en el momento, y el caído
   queda leído de antemano: `vidaCeroTener`, js/98). A las invocaciones no: al llegar a 0 desaparecen.
-- [ ] **N9** · Desinvocar no las hace explotar
+- [x] **N9** · Desinvocar no las hace explotar — **hecho (2026-12-22)**: el 💨 de una que explota al morir (abejas, elementales, pasiva Explota al morir)
+  pregunta «Explota / No explota», con la casilla «No volver a preguntar» (por personaje e invocación, en ese navegador; clic derecho en el 💨 = vuelve a
+  preguntar). Es la misma explosión que al morir y no cuesta nada. Si se va por no pagar el SP, no explota. Explotar a propósito: iría como una skill.
 - [ ] **N10** · débil al ácido: yogur
 - [ ] **N11** · programar debilidades, resistencias e inmunidades
 - [ ] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión

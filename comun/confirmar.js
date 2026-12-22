@@ -7,7 +7,7 @@
    Va arriba de todo (z-index 100020) y no cierra ninguna otra ventana. `peligro: true` pinta el botón de sí en rojo (borrar, retirar…).
    Uso: `if(!(await Confirmar.preguntar('¿Borrar X?', {si: 'Borrar', peligro: true}))) return;` — la función que lo llama tiene que ser async.
    Confirmar.elegir(texto, {titulo, icono, opciones: [{valor, texto, detalle}], no}) → Promise<valor | null> (2026-10-13, Carga Elemental): una opción
-   por botón (con una línea chica debajo), y «no» (Cancelar) = null. Esc / ✕ / clic afuera = null.
+   por botón (con una línea chica debajo), y «no» (Cancelar) = null. Esc / ✕ / clic afuera = null. Con `casilla: {texto}`, una casilla abajo.
    Confirmar.texto(texto, {titulo, icono, valor, sugerencias}) → Promise<string | null> (2026-10-26): un campo de texto (ver abajo).
    Confirmar.avisar(texto, {titulo, icono, si}) → Promise (2026-10-31, en vez de alert()): un aviso con un solo botón («Entendido»).
    ========================================================= */
@@ -59,6 +59,7 @@ const Confirmar = (() => {
       const b = f.querySelector('[data-cfj="si"]'); if(b) b.focus();
     });
   }
+  // `o.casilla` = {texto, marcada} (2026-12-22, «No volver a preguntar»): una casilla debajo de las opciones; al elegir, `o.casilla.marcada` dice cómo quedó.
   function elegir(texto, o){
     o = o || {};
     estilos();
@@ -70,13 +71,14 @@ const Confirmar = (() => {
         <div class="cfj-cab"><span>${esc(o.icono || '❓')} ${esc(o.titulo || 'Elegí')}</span><button type="button" data-cfj-x title="Cancelar">✕</button></div>
         <div class="cfj-cuerpo">${texto ? `<p class="cfj-texto">${esc(texto)}</p>` : ''}
           <div class="cfj-ops">${ops.map((x, i) => `<button type="button" data-cfj-op="${i}">${esc(x.texto)}${x.detalle ? `<small>${esc(x.detalle)}</small>` : ''}</button>`).join('')}</div>
+          ${o.casilla ? `<label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:13.5px;cursor:pointer"><input type="checkbox" data-cfj-casilla${o.casilla.marcada ? ' checked' : ''} style="width:16px;height:16px;accent-color:#2d6cdf">${esc(o.casilla.texto)}</label>` : ''}
           <div class="cfj-pie"><button type="button" class="sec" data-cfj-x>${esc(o.no || 'Cancelar')}</button></div></div>
       </div>`;
       const tecla = ev => { if(ev.key === 'Escape'){ ev.stopImmediatePropagation(); ev.preventDefault(); fin(null); } };
       const fin = v => { document.removeEventListener('keydown', tecla, true); f.remove(); ok(v); };
       f.onclick = ev => {
         const b = ev.target.closest('[data-cfj-op]');
-        if(b){ const x = ops[Number(b.dataset.cfjOp)]; fin(x ? x.valor : null); return; }
+        if(b){ const x = ops[Number(b.dataset.cfjOp)], cas = f.querySelector('[data-cfj-casilla]'); if(cas) o.casilla.marcada = cas.checked; fin(x ? x.valor : null); return; }
         if(ev.target.closest('[data-cfj-x]') || ev.target === f) fin(null);
       };
       document.addEventListener('keydown', tecla, true);

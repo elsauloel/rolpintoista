@@ -444,6 +444,53 @@ function elementalExplotar(t, ex, ficha){
     catch(err){ console.error('La explosión del elemental:', err); mesaLinea(`💥 ${nom} explota: resolvelo a mano`, 'recordatorio'); }
   }, 400);
 }
+/* 💨💥 Desinvocar una invocación que explota al morir (dueño, 2026-12-22: «al momento de desinvocar te pregunte, ¿explota, no explota? Y que tenga un
+   checkbox que sea no volver a preguntar. La explosión sería lo mismo que cuando muere»): el 💨 del token (hudDesinvocar, js/10). No cuesta nada: explotar
+   a propósito, si se quiere, va a ser una skill aparte. La que se va porque no le pagaron el SP no explota. Lo elegido con «No volver a preguntar» se
+   recuerda en este navegador, por personaje y nombre de la invocación; el clic derecho en el 💨 lo olvida (lo dice su tooltip). */
+const DESINVOCAR_LS = 'desinvocar-explota';
+const desinvocarLeer = () => { try{ return JSON.parse(localStorage.getItem(DESINVOCAR_LS) || '{}') || {}; }catch(e){ return {}; } };
+const desinvocarClave = t => String(t.fichaId || '').split(SEP_INVOCACION)[0] + '|' + String(nombreDe(t) || '').replace(/\s*#?\d+$/, '').trim();
+const desinvocarExplosivo = t => { const r = (vinculo(t) || {}).resumen || {}; return r.explota || r.explotaPasiva ? {explota: r.explota || null, pasiva: r.explotaPasiva || null} : null; };
+const desinvocarRecordado = t => desinvocarExplosivo(t) ? desinvocarLeer()[desinvocarClave(t)] || '' : '';   // 'explota' | 'sin' | ''
+function desinvocarRecordar(t, que){
+  const o = desinvocarLeer(), k = desinvocarClave(t);
+  if(que) o[k] = que; else delete o[k];
+  try{ localStorage.setItem(DESINVOCAR_LS, JSON.stringify(o)); }catch(e){}
+}
+function desinvocarTip(t){
+  const q = desinvocarRecordado(t);
+  return 'Desinvocar: se va del mapa (queda dormida en la ficha)' + (q ? `. ${q === 'explota' ? 'Explota' : 'No explota'}, sin preguntar (clic derecho: volver a preguntar)` : '');
+}
+// → 'explota' | 'sin' | null (canceló)
+async function desinvocarElegir(t){
+  const ya = desinvocarRecordado(t);
+  if(ya) return ya;
+  const nombre = nombreDe(t), casilla = {texto: 'No volver a preguntar'}, amigos = (desinvocarExplosivo(t).explota || {}).fuegoAmigo || desinvocarExplosivo(t).pasiva;
+  const op = await Confirmar.elegir(`${nombre} explota al morir. ¿Explota al desinvocarla?`, {titulo: 'Desinvocar', icono: '💨', casilla, opciones: [
+    {valor: 'explota', texto: '💥 Explota', detalle: 'Igual que cuando muere' + (amigos ? ': también alcanza a los aliados que estén cerca' : '')},
+    {valor: 'sin', texto: '💨 No explota', detalle: 'Se va del mapa y queda dormida en la ficha (se puede volver a invocar)'}]});
+  if(op && casilla.marcada){ desinvocarRecordar(t, op); toast(`💨 ${nombre}: ${op === 'explota' ? 'explota' : 'no explota'} al desinvocarla, sin preguntar. Para que pregunte de nuevo: clic derecho en el 💨`); }
+  return op;
+}
+// La misma explosión que al morir (el vigilante de arriba): la animación, y cuando estalla, el duelo de área.
+function invocacionExplotar(t, tokenId, ex, ficha){
+  const vida = !!(ex.explota && ex.explota.modo === 'vida'), acido = (vida || !!ex.pasiva) && typeof acidoFxPublicar === 'function';
+  if(acido) acidoFxPublicar(t, tokenId, ex.pasiva && !vida ? ex.pasiva.tipo : '');
+  setTimeout(() => {
+    if(ex.explota) elementalExplotar(t, ex.explota, ficha);
+    if(ex.pasiva && typeof explotaInvocacionEstallar === 'function') explotaInvocacionEstallar(t, ex.pasiva, ficha, acido);
+  }, acido ? acidoEstallaMs() : 0);
+}
+document.addEventListener('contextmenu', ev => {
+  if(!(ev.target.closest && ev.target.closest('[data-hud-boton="desinvocar"]'))) return;
+  ev.preventDefault();
+  const t = tokens.get(seleccion);
+  if(!t || !desinvocarRecordado(t)) return;
+  desinvocarRecordar(t, '');
+  toast(`💨 ${nombreDe(t)}: vuelve a preguntar si explota al desinvocarla`);
+  ev.target.closest('[data-hud-boton]').title = desinvocarTip(t);
+});
 /* ⏳ Turnos agotados (dueño, 2026-10-30: «que no sea automatizado… aparezca una notificación: los turnos de tu invocación se agotaron. Y borrar
    token, sumar turnos, resolver a mano, que lo decida el propietario»): el Mantenimiento ya no la duerme sola (comun/ficha-mantenimiento.js), la
    marca `turnosAgotados`; acá, en la pantalla de quien la maneja (su dueño, o el GM con 🎮 el control), se pregunta qué hacer. Borrar la duerme
@@ -497,8 +544,7 @@ async function turnosAgotadosPreguntar(t, ficha, invId){   // → true si decidi
   });
   if(!ok){ toast(`No se pudo cambiar a ${nom}`); return false; }
   if(op === 'explota'){
-    if(rEx && rEx.modo === 'vida' && typeof acidoFxPublicar === 'function'){ acidoFxPublicar(t, ([...tokens.entries()].find(([, x]) => x && x.fichaId === t.fichaId) || [''])[0]); setTimeout(() => elementalExplotar(t, rEx, ficha), acidoEstallaMs()); }   // 🧪 (js/158)
-    else elementalExplotar(t, rEx, ficha);
+    invocacionExplotar(t, ([...tokens.entries()].find(([, x]) => x && x.fichaId === t.fichaId) || [''])[0], {explota: rEx}, ficha);
   }
   if(op === 'sumar') mesaLinea(`⏳ ${nom}: +${n} turno${n === 1 ? '' : 's'} de invocación`, 'recordatorio');
   else if(op === 'mano') mesaLinea(`✋ ${nom}: se le agotaron los turnos, se resuelve a mano`, 'recordatorio');

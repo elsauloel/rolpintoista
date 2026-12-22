@@ -56,7 +56,10 @@ async function hudDesinvocar(t){
   const [fichaId, invId] = String(t.fichaId || '').split(SEP_INVOCACION);
   if(!fichaId || !invId) return;
   const nombre = nombreDe(t);
-  if(!await AvisoCombate.preguntar(`¿Desinvocar a ${nombre}? Se va del mapa y queda dormida en la ficha (se puede volver a invocar).`, {icono: '💨', titulo: 'Desinvocar', si: 'Desinvocar', no: 'Cancelar'})) return;
+  // 💥 Una que explota al morir: ¿explota o no? (js/54, dueño, 2026-12-22)
+  const ex = desinvocarExplosivo(t), tokenId = ([...tokens.entries()].find(([, x]) => x === t) || [''])[0], op = ex ? await desinvocarElegir(t) : '';
+  if(ex && !op) return;
+  if(!ex && !await AvisoCombate.preguntar(`¿Desinvocar a ${nombre}? Se va del mapa y queda dormida en la ficha (se puede volver a invocar).`, {icono: '💨', titulo: 'Desinvocar', si: 'Desinvocar', no: 'Cancelar'})) return;
   try{
     let ok = false;
     await editarPersonajeMapa(fichaId, S => {
@@ -66,6 +69,7 @@ async function hudDesinvocar(t){
       return true;
     });
     if(!ok) toast(`${nombre} ya no estaba invocada`);
+    else if(op === 'explota') invocacionExplotar({...t}, tokenId, ex, fichaId);
   }catch(err){
     console.error('No se pudo desinvocar:', err);
     toast(err && err.code === 'permission-denied' ? 'No podés desinvocarla' : 'No se pudo desinvocar: ' + ((err && err.message) || err));
@@ -188,7 +192,7 @@ function hudHtml(t){
     // es mío → a la vista, al lado del ⚡. Hace lo mismo que el botón de la Botonera (el costo, Extenuado…): la abre y lo toca (hudLevantarse).
     // 💨 Desinvocar (dueño, 2026-12-14: «que las invocaciones, en el menú inicial de botones redondos alrededor del token, tengan un botón para
     // desinvocar»): su dueño (o quien tiene el control) o el GM. La invocación se duerme y el token se va (js/54), como al no mantenerla.
-    (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', 'Desinvocar: se va del mapa (queda dormida en la ficha)') : '') +
+    (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', desinvocarTip(t)) : '') +
     (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // ✨ con brillo, para que se vea primero (dueño, 2026-12-15)
     (conRayo && typeof ceboLevantable === 'function' && ceboLevantable(t) ? icono('cebo', '🪨', 'Levantar el cebo: está pegado al brillo; al levantarlo, pasa lo que pasa').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // 💎 (js/80, 2026-12-18)
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +

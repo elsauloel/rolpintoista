@@ -4924,8 +4924,13 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N9** · Desinvocar no las hace explotar — **hecho (2026-12-22)**: el 💨 de una que explota al morir (abejas, elementales, pasiva Explota al morir)
   pregunta «Explota / No explota», con la casilla «No volver a preguntar» (por personaje e invocación, en ese navegador; clic derecho en el 💨 = vuelve a
   preguntar). Es la misma explosión que al morir y no cuesta nada. Si se va por no pagar el SP, no explota. Explotar a propósito: iría como una skill.
-- [ ] **N10** · débil al ácido: yogur
-- [ ] **N11** · programar debilidades, resistencias e inmunidades
+- [ ] **N10 + N11** (van juntas) · débil al ácido: Yogur · programar debilidades, resistencias e inmunidades — **definido por el dueño (2026-12-22), sin programar**:
+  - Tres estados preset: **Débil** (recibe el doble), **Resistente** (la mitad) e **Inmune** (nada) a un elemento. Al elegir uno se abre «¿A qué
+    elemento?» con casillas (se puede marcar más de uno). Para personajes, creeps e invocaciones.
+  - Lo mismo como pasivas; al agregarlas ofrecen «racial», que no gasta Job.
+  - Yogur (un amigo): su personaje lleva la pasiva Débil al ácido. Enrra (otro amigo) lleva otra: falta que el dueño diga cuál y a qué elemento.
+  - A debatir: pasiva «Resistencia elemental» (−2 a todo daño elemental; propuesta: 2 de Job, una compra) · costo de «Inmunidad a un elemento»
+    (propuesta: 3 de Job, una compra, gratis si es racial) · los turnos del estado (propuesta: los pregunta el menú, con «permanente»).
 - [ ] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión
 - [ ] **N13** · Enyetar tiene Flash: no tiene que salir la restricción de «cuesta cero No2»
 - [ ] **N14** · falta el botón PdG en la Botonera, debajo de Des
@@ -4947,7 +4952,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   había dicho que sí pensando que era otra cosa)
 - [ ] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
   objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier
-  distancia con la línea libre.
+  distancia con la línea libre. Y (dueño, 2026-12-22) que se note por qué se ve: un ícono de antorcha o fuego; las cosas que dan luz cuentan ese efecto en su
+  descripción.
 - [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la
   marca de «ya cobrado». Ahora la marca es solo para los que cayeron, y los caídos con la marca vieja se listan arriba del reporte para sumarlos.
 - [x] **N33** · «Traer tokens» no reingresaba a quien se sacó con la ✕ (dueño, 2026-12-22, hecho): ahora pregunta si sumarlo, y con el combate empezado y sin

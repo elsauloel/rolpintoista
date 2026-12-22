@@ -4877,7 +4877,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   entrar se leen una vez los que quedaron fuera de los últimos 20. Probado con clics: dos avisos con `espera: seq` (como el Meteoro mientras cae), el GM
   recarga (siguen esperando, sin cartel), se suelta la secuencia de uno → la pregunta sale al segundo.
   **Paso 4: el tope ✅**: el otro aviso, que nunca se suelta (y con la recarga en el medio), sale solo a los 331 s (el tope es 330).
-- **⬜ en cola — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
+- **✅ hecho (corroborado 2026-12-22: las 107 skills de las 9 clases tienen su nivel 2 en `comun/skills-clase.js`) — 🆙 Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-03: «anotá en cola diseñar lvl2 de skills de clase»). Es diseño: el detalle y lo que se vaya decidiendo, en `docs/lista-de-diseno.md` («🆙 Diseñar el nivel 2 de las skills de clase», anotado ahí el 2026-12-02).
 - **✅ hecho (2026-12-04) — ☥ Volver de la muerte sin elegir** (dueño: «vamos a quitar que el jugador elija con qué revivir. Habíamos hecho una tabla
   de prioridades»): con más de una forma, se usa sola la primera de la tabla (dueño, 2026-10-28): 🔥 Llama de Fénix → 😇 Pacto → ☥ Ankh del cinturón.
   Ya no sale «¿Con qué volvés? Elegí» (ni en la ficha, ni en la pantalla roja, ni el ☥ del token). Probado con clics en «Prueba · General»: Jugador 1

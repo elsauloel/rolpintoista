@@ -262,7 +262,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   Claude: Voluntad de hierro +🌐; Temple mágico 🌐 🛡 (sin Mago); Vuela solo 🌐.
 - [ ] **🧑 Clases / roles de los personajes de los jugadores** — hoy el personaje no dice qué clase es (anotado en la cola como tarea de
   desarrollo para más adelante; el «qué es una clase» es de diseño).
-- [ ] **🆙 ⏭ PRÓXIMO (dueño, 2026-12-06: «es el próximo, está para encarar pronto») · Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
+- [x] **✅ Hecho (corroborado 2026-12-22: las 107 skills de las 9 clases tienen nivel 2) · Diseñar el nivel 2 de las skills de clase** (dueño, 2026-12-02: «diseñar level 2 de las skills de clase»): una versión de nivel 2 para cada
   skill de las clases (comun/skills-clase.js).
 - [ ] **🐾 Las skills de la clase Summoner** (dueño, 2026-12-02: «creá la clase Summoner… todavía no le pongas skills, pero ya tiene que existir la piedra
   Summoner»): la clase y su piedra ya existen. **Cargadas (2026-12-02), sin auditar ni automatizar** (se anuncian y se resuelven a mano), las 10 del

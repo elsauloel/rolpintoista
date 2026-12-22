@@ -4913,11 +4913,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   se suma sola a la habilidad nueva de Bizzante al abrir su ficha o su Botonera. La habilidad vieja queda: la borra quien la juega si quiere.
 - [x] **N5** · que las invocaciones no puedan tener ningún stat más alto que el Especial del summoner — **hecho (2026-12-22)**: vale donde se reparten
   puntos (Invocación, y los puntos de más del Creep al azar de nivel 2); no en las criaturas de stats fijos; los bonos y estados sí lo pueden pasar.
-- [ ] **N6** · revisar la skill del summoner «Invocar criatura»
 - [x] **N7** · el «Tiro a la cabeza» del Arquero del culto — **hecho (2026-12-22)**: usarlo termina el turno (dueño: «tiene que organizar su turno de
   manera tal que la última acción sea tiro a la cabeza»). Avisa antes de cobrar («…termina el turno de X y pasa solo al siguiente», Confirmar /
   Cancelar). Vale también para los creeps ya guardados. Fuera de combate o si no es su turno, no avisa ni pasa nada. Probado con clics en el mapa.
-- [ ] **N8** · revisar cómo funciona el revive
+- [x] **N8** · revisar cómo funciona el revive — **revisado (2026-12-22)**: el Revive de un personaje era una copia de antes de automatizarlo (2026-10-06) y se
+  gastaba sin revivir a nadie; ahora esas copias se ponen al día solas (`ITEMS_AL_DIA`, `porNombre`). Probado con dos jugadores en el mapa. Para que el
+  dueño defina: que un aliado use su Ankh sobre un caído (el manual lo dice, no está automatizado), las invocaciones, y el jugador caído desconectado.
 - [ ] **N9** · Desinvocar no las hace explotar
 - [ ] **N10** · débil al ácido: yogur
 - [ ] **N11** · programar debilidades, resistencias e inmunidades
@@ -4953,6 +4954,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   aparece chiquito al costado del 👹 y el 👀, al costado del 👁; el del jugador pasa a ser 👀 «Dónde te ven los creeps» y su explicación, ❔.
 - [x] **N36** · al pasar a Combate, si hay en el mapa creeps ya cobrados, avisa y deja resetear los que se elijan (dueño, 2026-12-22, hecho): los que
   están en pie vienen marcados; los caídos, no.
+- [ ] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
+  final de la lista, «ahora no tengo tiempo de verlos uno por uno»). Propuesta para arrancar: ningún atributo más alto que 8; el detalle está en
+  `lista-de-diseno.md`, «Puntuales».
 
 ## En cola
 

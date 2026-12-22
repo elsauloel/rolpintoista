@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=apuntar1222"></script>
+<script src="combatiente.js?v=revive1222"></script>
 <script src="creep-calculo.js?v=sup1221"></script>
 <script src="creep-botonera.js?v=sinsp1216"></script>
 <script src="creep-acciones.js?v=apuntar1222"></script>
@@ -5311,6 +5311,11 @@ prueba('🐝 Invocación con variante y opción (las abejas de Bizzante, 2026-12
   b.con = 4; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo 2').explota.danoVal, 4);
   a.hp = 7; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);
   a.hp = 0; igual(FichaResumen.resumen(S).invocaciones.find(i => i.nombre === 'Bicho gordo').explota.danoVal, esp);   // viva o muerta, su Constitución
+});
+prueba('✚ El Revive guardado de antes (sin la parte automática) se pone al día solo; uno editado a mano, no (2026-12-22)', () => {
+  const viejo = {id: 'abc', nombre: 'Revive', tipoItem: 'consumibles', consumible: true, unidades: 1, detalle: 'Revive con 50% del HP a 1 aliado caído hace 5 turnos o menos, dentro de un área de 5 casillas.'};
+  const propio = {...viejo, id: 'def', detalle: 'Mi revive.'}, l = [viejo, propio];
+  igual([Combatiente.ponerAlDiaItemsFabrica(l), viejo.id, viejo.unidades, viejo.revive, /⚙ Automatizado/.test(viejo.detalle), propio.revive, Combatiente.ponerAlDiaItemsFabrica(l)], [true, 'abc', 1, {pct: 50, rango: 5}, true, undefined, false]);
 });
 prueba('🎚 Invocación: ningún atributo repartido pasa el Especial de quien invoca (2026-12-22): la ventanita, el Especial bajo y los puntos del Creep al azar', async () => {
   const T = Transformacion, S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.efectos = []; S.inventario = []; S.pasivas = [];

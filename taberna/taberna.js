@@ -1129,7 +1129,9 @@ function asientoHtml(s, i){
   const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : '🎭 Parroquiano') : (!mio && apodoDe(s.uid)) || 'Personaje';   // la personalidad, solo el GM
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   let puesto = '';
-  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = TC.faltaExtra(D, s.id) ? `🎉 ¡Invita la casa! ${mio ? 'Tirá' : 'Tira'} otro ${TC.DADO[D.copa]}`
+  // 🎉 «Invita la casa» lo ve solo el que tira (y el GM, en sus parroquianos); en la copa a la vista, todos (dueño, 2026-12-22).
+  const veCasa = D.copa === 2 || mio || (soyGM && s.tipo === 'parro');
+  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = TC.faltaExtra(D, s.id) && veCasa ? `🎉 ¡Invita la casa! ${mio ? 'Tirá' : 'Tira'} otro ${TC.DADO[D.copa]}`
     : mio ? `🎲 Tirá tu ${TC.DADO[D.copa]}` : `🎲 Tiene que tirar el ${TC.DADO[D.copa]}`;
   else if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
   else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';

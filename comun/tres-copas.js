@@ -500,11 +500,12 @@ const TresCopas = (() => {
       s.d[k] = dd(v); s.x[k] = 0;
       if(k === 2) log(D, `🎲 ${s.n} saca un ${s.d[k]} en el ${DADO[k]}.`); else log(D, `🎲 ${s.n} tira su ${DADO[k]}.`);
       if(s.d[k] === c){
-        if(x == null){ log(D, `¡Invita la casa! ${s.n} sacó el máximo en el ${DADO[k]}: tira otro y se lo suma.`); return {ok: true, extra: true}; }
+        // (en las copas tapadas no va a la crónica: lo ve solo el que tira, dueño, 2026-12-22)
+        if(x == null){ if(k === 2) log(D, `¡Invita la casa! ${s.n} sacó el máximo en el ${DADO[k]}: tira otro y se lo suma.`); return {ok: true, extra: true}; }
         s.x[k] = dd(x);
       }
     } else s.x[k] = dd(v);   // la de más (invita la casa)
-    if(s.x[k]) log(D, `¡Invita la casa! ${s.n} suma ${k === 2 ? `+${s.x[k]}` : `otro ${DADO[k]}`}.`);
+    if(s.x[k] && k === 2) log(D, `¡Invita la casa! ${s.n} suma +${s.x[k]}.`);
     D.porTirar = faltan.filter(o => o !== id);
     return revisarTiro(D, rnd);
   }

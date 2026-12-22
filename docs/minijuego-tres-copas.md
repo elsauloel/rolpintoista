@@ -396,3 +396,7 @@ noche y a lo sumo uno por mano; se despide con una frase que dice por qué. «Lo
 - 🍺 **Borracho**: de la mano 6 en adelante (ya es tarde), 15 de cada 100 («Me voy a dormir… ¿dónde era mi casa?»).
 - 🌀 **Loco**: porque sí, 20 de cada 100 en cada mano («¡Mi planeta me necesita!»).
 - 💎 **Rico**: de aburrido, de la mano 5 en adelante, 15 de cada 100 («Me aburrí.»); ofendido, si le queda menos de la mitad de lo que trajo, 30 de cada 100 («Esta mesa no está a mi altura.»).
+
+- **🎉 «Invita la casa» es secreto en las copas tapadas** (dueño, 2026-12-22: «lo debe ver solamente su propio usuario, jugador o GM… no todos los
+  demás»): en el d20 y el d12 no va a la crónica, y la tarjeta dice «¡Invita la casa! Tirá otro…» solo al que tira (y al GM, en sus parroquianos);
+  los demás leen «Tiene que tirar». En el d6, que está a la vista, lo ven todos como antes.

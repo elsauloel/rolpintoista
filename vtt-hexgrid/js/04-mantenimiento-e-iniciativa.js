@@ -1945,6 +1945,7 @@ async function modoPasarARondas(){
 async function modoPasarA(nuevo){
   if(!soyGM) return false;
   if(nuevo === 'combate' && modoMapa !== 'combate') await nieblaOfrecerAlCombate();   // 🌫 (abajo)
+  if(nuevo === 'combate' && modoMapa !== 'combate') await creepsCobradosAlCombate();   // ↺ los que ya se cobraron en otro combate (js/101)
   const vuelve = {modo: modoActualId(), rondaDesde: num(modoRondaDesde)};   // ✕ para «Cancelar» la tirada de iniciativa (js/146)
   try{
     await TokensAuto.ponerModo(mapaMostrado, nuevo);   // la misma escritura que usa el fin del combate para volver a narrativo (comun/tokens-auto.js)

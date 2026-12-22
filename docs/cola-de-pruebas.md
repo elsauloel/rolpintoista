@@ -4949,6 +4949,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   nuevo, o dejarlo como está. El reset ya le sacaba la marca de «ya cobrado».
 - [x] **N35** · los botones redondos del GM cambiaban de lugar al prender otro, y había dos diablitos (dueño, 2026-12-22, hecho): 🌫 👹 👁 fijos; el 👥
   aparece chiquito al costado del 👹 y el 👀, al costado del 👁; el del jugador pasa a ser 👀 «Dónde te ven los creeps» y su explicación, ❔.
+- [x] **N36** · al pasar a Combate, si hay en el mapa creeps ya cobrados, avisa y deja resetear los que se elijan (dueño, 2026-12-22, hecho): los que
+  están en pie vienen marcados; los caídos, no.
 
 ## En cola
 

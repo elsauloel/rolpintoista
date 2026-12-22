@@ -71,6 +71,23 @@ async function creepsOfrecerReset(ids){
   finally{ nuevos.forEach(id => creepResetPreguntando.delete(id)); }
 }
 
+// ⚔ Al pasar a Combate (modoPasarA, js/04; 2026-12-22): los creeps de este mapa que ya se cobraron. Cerrar o «Seguir sin resetear» no frena nada.
+async function creepsCobradosAlCombate(){
+  if(!soyGM || typeof CreepsMapas === 'undefined') return;
+  const ids = [...new Set([...tokens.values()].filter(t => t && t.tipo === 'creep' && t.fichaId).map(t => t.fichaId))];
+  const grupos = CreepsMapas.gruposCobrados(ids.map(id => { const sc = creepPrivadoDe(id); return sc ? {...sc, id} : null; }));
+  if(!grupos.length) return;
+  const elegidos = await Confirmar.marcar('Estos creeps ya se cobraron en otro combate: su experiencia y su botín no se suman solos en este. Los que resetees cuentan como nuevos: vida, SP y No2 llenos, sin estados y con los cooldowns como al empezar.',
+    {titulo: 'Creeps ya cobrados', icono: '↺', si: '↺ Resetear ({n})', no: 'Seguir sin resetear', grupos});
+  if(!elegidos || !elegidos.length) return;
+  const fallas = [];
+  for(const id of elegidos){
+    try{ await modificarCreep(id, sc => { CreepCalculo.resetear(sc); return {}; }); }
+    catch(err){ console.error('No se pudo resetear el creep', err); fallas.push((creepsPub.get(id) || {}).nombre || 'creep'); }
+  }
+  toast(fallas.length ? `No se pudo resetear: ${fallas.join(', ')} — hacelo con ↺ en GM Tools` : `↺ ${elegidos.length === 1 ? '1 creep, como nuevo' : elegidos.length + ' creeps, como nuevos'}`);
+}
+
 // Borrar al creep como GM Tools: su documento público y sus dos partes privadas (GM Tools abierto lo saca de su lista solo).
 async function creepEliminarDelTodo(creepId){
   const base = fbDb.doc(fbRutaCampana(`creeps/${creepId}`));

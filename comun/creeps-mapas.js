@@ -192,6 +192,13 @@ const CreepsMapas = (() => {
     return op === 'reset';
   }
 
-  return {usado, preguntarReset, RESERVA, PRINCIPAL, ordenar, mapaDe, idsDeMapas, tokensDeCreep, mudarTokens, crearMapa, confirmarBorrado, borrarMapa, migrar,
+  /* Al empezar un combate (2026-12-22, dueño: «si al poner iniciar combate hay algún token en el mapa que ya figure como cobrado, te puede tirar la
+     advertencia ahí»): los ya cobrados del mapa, en dos grupos: los que están en pie vienen marcados; los caídos (cuerpos de otra pelea), no. */
+  function gruposCobrados(lista){
+    const l = (lista || []).filter(sc => sc && sc.recompensado && !sc.estandarte);
+    const it = (sc, marcado) => ({valor: sc.id, texto: sc.nombre || 'Creep', detalle: marcado ? `Vida ${Number(sc.hp) || 0} de ${Number(sc.hpMax) || 0}` : 'Caído', marcado});
+    return [{titulo: 'En pie', items: l.filter(sc => Number(sc.hp) > 0).map(sc => it(sc, true))}, {titulo: 'Caídos', items: l.filter(sc => !(Number(sc.hp) > 0)).map(sc => it(sc, false))}].filter(g => g.items.length);
+  }
+  return {usado, preguntarReset, gruposCobrados, RESERVA, PRINCIPAL, ordenar, mapaDe, idsDeMapas, tokensDeCreep, mudarTokens, crearMapa, confirmarBorrado, borrarMapa, migrar,
     tokensPorCreep, correcciones, trasCambioDeToken, quedarEn, textoDosMapas};
 })();

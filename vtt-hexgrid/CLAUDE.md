@@ -148,6 +148,7 @@ queda un botón «… · ▲ Ver» que la vuelve a abrir; sigue esperando la res
   (`ordenOfrecerSacados`, js/136) y, con el combate empezado y nadie nuevo, no toca el orden.
 - **↺ Mudar de mapa un creep que ya peleó** (2026-12-22): `CreepsMapas.usado` / `preguntarReset` (comun/creeps-mapas.js); en el mapa, `creepsOfrecerReset`
   (js/101); en GM Tools, `ofrecerResetGM` (js/09). Ofrece resetearlo; a la Reserva no pregunta.
+  Al pasar a Combate, `creepsCobradosAlCombate` (js/101) lista los ya cobrados del mapa para resetear los que se elijan.
 - **🌫👹 Las dos nieblas, por quién mira** (2026-12-22, dueño): 🌫 **niebla de los jugadores** (negra = sin explorar; gris = fuera de la vista; no pinta nada en
   la pantalla del GM) y 👹 **niebla de los creeps** (js/178, solo gris, solo en la pantalla del GM). Usar siempre estos nombres. Las bolitas 🌫 👹 👁 tienen
   lugar fijo (`AV_ORDEN`, js/179); el botón de los jugadores (js/177) es 👀 «Dónde te ven los creeps», ya no 👹. Se fueron el gris suave y el

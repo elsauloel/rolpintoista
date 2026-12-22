@@ -66,7 +66,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="recibidos.js?v=20261218taberna"></script>
 <script src="dar-jugador.js?v=azar1217"></script>
 <script src="tokens-auto.js"></script>
-<script src="creeps-mapas.js?v=reset1222"></script>
+<script src="creeps-mapas.js?v=cobr1222b"></script>
 <script src="paso-a-paso.js"></script>
 <script src="asistente-item.js?v=apurar1211"></script>
 <script src="asistente-duelo-hab.js"></script>
@@ -6478,6 +6478,13 @@ prueba('↺ Reutilizar un creep que ya peleó: resetear le saca la marca de cobr
   const sc = creepPrueba({id: 'a', nivel: 1, hp: 0, recompensado: true});
   const antes = CreepsMapas.usado(sc); CreepCalculo.resetear(sc);
   igual([antes, CreepsMapas.usado(sc), !!sc.recompensado, CreepsMapas.usado({hp: 5, recompensado: true}), CreepsMapas.usado({hp: 0, recompensado: true, estandarte: {}})], [true, false, false, true, false]);
+});
+prueba('↺ Al empezar un combate avisa por los creeps ya cobrados: en pie marcados, caídos sin marcar (2026-12-22)', async () => {
+  const g = CreepsMapas.gruposCobrados([{id: 'a', nombre: 'A', hp: 5, hpMax: 9, recompensado: true}, {id: 'b', nombre: 'B', hp: 0, recompensado: true}, {id: 'c', hp: 0}, {id: 'd', hp: 3, recompensado: true, estandarte: {}}, null]);
+  igual(g.map(x => [x.titulo, x.items.map(i => [i.valor, i.marcado])]), [['En pie', [['a', true]]], ['Caídos', [['b', false]]]]);
+  igual(CreepsMapas.gruposCobrados([{id: 'c', hp: 4}]), []);
+  const t = await fetch('../vtt-hexgrid/js/04-mantenimiento-e-iniciativa.js', {cache: 'no-store'}).then(r => r.text());
+  cierto(/await creepsCobradosAlCombate\(\);[\s\S]*?TokensAuto\.ponerModo\(mapaMostrado, nuevo\)/.test(t), 'antes de cambiar el modo');
 });
 prueba('💰 Fin del combate: los caídos con la marca de «ya cobrado» se listan y se pueden sumar; la marca, solo a los que cayeron (2026-12-22)', () => {
   const creeps = [creepPrueba({id: 'a', nivel: 1, hp: 0}), creepPrueba({id: 'b', nivel: 1, hp: 0, recompensado: true}), creepPrueba({id: 'c', nivel: 1, hp: 5}), {...creepPrueba({id: 'e', nivel: 1, hp: 0, recompensado: true}), estandarte: {de: 'c'}}];

@@ -4175,7 +4175,7 @@ const Duelo = (() => {
       const res = ef.omitido ? `<span class="no">no entra</span>` : !ef.res ? '<span class="espera">—</span>'
         : ef.res.exito ? `<b class="duelo-dado ok${nuevo ? ' nuevo' : ''}">${dadoTxt}</b> <span class="ok duelo-funciono${nuevo ? ' nuevo' : ''}">${ef.res.txt ? '→ ' + _esc(ef.res.txt) : '¡FUNCIONÓ!'}</span>`
         : `<b class="duelo-dado${nuevo ? ' nuevo' : ''}">${dadoTxt}</b> <span class="no">✘ no funcionó</span>`;
-      return `<tr><td>🎲 d${_fmt(ef.caras)}</td><td><b>${_esc(ef.nombre)}</b> <span class="hint">${pctEf(ef)} %</span></td><td>${desde === ef.caras ? _fmt(desde) : `${_fmt(desde)}–${_fmt(ef.caras)}`}</td><td>${res}</td></tr>`;
+      return `<tr><td>🎲 d${_fmt(ef.caras)}</td><td><b>${nombreEfGlo(ef.nombre)}</b> <span class="hint">${pctEf(ef)} %</span></td><td>${desde === ef.caras ? _fmt(desde) : `${_fmt(desde)}–${_fmt(ef.caras)}`}</td><td>${res}</td></tr>`;
     };
     // Mientras el daño espera su «💔 Aplicar el daño» (fase 'dano'), los efectos no se pueden tirar todavía: antes los botones se veían y no
     // hacían nada (2026-10-20, probado en el mapa). Se avisa en su lugar.
@@ -4222,7 +4222,7 @@ const Duelo = (() => {
       }
       else if(puedeAtq && !conDado.length) estado = `<button type="button" data-ef-tirar="${i}">🎲 Tirar ${siempreEf(ef) ? _esc(ef.dado) : '1d' + _fmt(ef.caras)}</button><div class="duelo-nota">${siempreEf(ef) ? '' : 'de ' + _fmt(ef.caras - ef.exitos + 1) + (ef.exitos > 1 ? ' a ' + _fmt(ef.caras) : '') + ' funciona · '}${ef.requiereDano ? 'necesita que el golpe haga daño' : 'entra aunque no pase el daño'}</div>`;
       else estado = `<div class="espera duelo-nota">esperando que ${_esc(d.atacante.nombre)} tire…</div>`;
-      return `<div class="duelo-ef"><div class="duelo-ef-top"><b>${_esc(ef.nombre)}</b><span class="duelo-ef-prob">${_esc(prob)}</span></div>${ef.detalle ? `<div class="duelo-nota">${_esc(ef.detalle)}</div>` : ''}${estado}</div>`;
+      return `<div class="duelo-ef"><div class="duelo-ef-top"><b>${nombreEfGlo(ef.nombre)}</b><span class="duelo-ef-prob">${_esc(prob)}</span></div>${ef.detalle ? `<div class="duelo-nota">${_esc(ef.detalle)}</div>` : ''}${estado}</div>`;
     }).join('');
     const contraCard = contraOtro ? `<div class="duelo-ef"><div class="duelo-nota">✋ Se resiste con: ${_esc(contraOtro)}</div></div>` : '';
     const notaCard = contraCard + (nota ? `<div class="duelo-ef"><div class="duelo-nota">✋ <b>A mano:</b> ${_esc(nota)}</div></div>` : '')
@@ -4247,6 +4247,11 @@ const Duelo = (() => {
     return null;
   };
   const quienDeLado = l => !l || !l.nombre ? {} : l.tipo === 'creep' ? {quien: String(l.nombre), desde: 'gm', ...(jugadorGM() || {jugador: String(l.nombre)})} : {quien: String(l.nombre), ...jugadorDeLado(l)};
+  // 📖 El nombre del efecto con su globo al pasar el mouse, si el glosario lo conoce (dueño, 2026-12-22: «el estado debería tener hover»).
+  const nombreEfGlo = n => {
+    try{ if(typeof Glosario !== 'undefined' && Glosario.def && Glosario.def(n)) return `<span class="glo" tabindex="0" data-glo="${_esc(Glosario.def(n).titulo)}">${_esc(n)}</span>`; }catch(e){}
+    return _esc(n);
+  };
   const EstadosAplicarTexto = (spec, ef) => spec.cura ? `Curación de ${spec.cura} HP` : (typeof EstadosAplicar !== 'undefined' ? EstadosAplicar.texto(spec) : spec.nombre + (spec.stacks > 1 ? ` ×${spec.stacks}` : ''));   // EstadosAplicar.texto ya dice «×N» (2026-11-03: salía «Armadura rota ×2 ×2»)
 
   // Paso 5 · Daño: la tirada del arma, la cuenta y, cuando el GM lo aplica, el número grande y la vida.
@@ -6047,5 +6052,5 @@ const Duelo = (() => {
   const abiertoId = () => actual && !actual.min ? actual.id : null;
   const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
   const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

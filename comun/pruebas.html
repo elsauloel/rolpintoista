@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=porque1218"></script>
-<script src="duelo.js?v=sup1221"></script>
+<script src="duelo.js?v=glo1222"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=mago1221c"></script>
@@ -8684,6 +8684,9 @@ prueba('arena movediza: si falla al soltarse, se hunde más (+1 turno), en perso
   igual([est.soltar.hunde, t.ok, hundio, est.turnos, Combatiente.textoSoltarse(est), tc.ok, sc.estados[0].turnos, /se hundió más: \+1 turno/.test(x.aviso), sc.nitros,
     Combatiente.hundirSiFalla({turnos: 1}, {ok: true, s: {hunde: 1}})],
     [1, false, true, 2, '🔓 Soltarse · Fuerza contra 99 · 1 No2 · si falla, se hunde: +1 turno', false, 2, true, 4, false]);
+});
+prueba('📖 en el paso de los efectos del duelo, el nombre del estado lleva su globo (Punto débil); uno que el glosario no conoce, texto solo', () => {
+  igual([/class="glo"[^>]*data-glo="Punto débil"/.test(Duelo.nombreEfGlo('Punto débil')), Duelo.nombreEfGlo('Algo inventado <x>')], [true, 'Algo inventado &lt;x&gt;']);
 });
 prueba('el pop-up de efectos de combate usa la estética del duelo: cabecera, una tarjeta por paso, el veredicto con su color y «Entendido»', () => {
   let cerrado = 0;

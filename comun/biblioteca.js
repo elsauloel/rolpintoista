@@ -511,7 +511,8 @@ const Biblioteca = (() => {
       }else if(acc === 'agregar'){
         // meta: de dónde salió la copia, para el aviso de "hay una versión nueva" (la herramienta la guarda en bibOrigen).
         const vr = b.dataset.var !== undefined && ent.variantes ? ent.variantes[Number(b.dataset.var)] : null;   // 🔁 con otro de sus nombres
-        st.opts.alElegir(structuredClone(vr ? vr.datos : ent.datos), {tipo: tipoAct, id: vr ? vr.id : ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || ''});
+        st.opts.alElegir(structuredClone(vr ? vr.datos : ent.datos), {tipo: tipoAct, id: vr ? vr.id : ent.id, version: ent.version || 1, reemplaza: ent.reemplaza || '',
+          ...(st.opts.casilla ? {casilla: !!(document.getElementById('bib-casilla') || {}).checked} : {})});
         document.getElementById('scrim-biblioteca').classList.remove('open');
       }else if(acc === 'rechazar'){
         if(!(await Confirmar.preguntar(`¿Rechazar la propuesta "${ent.nombre}"? Se borra.`, {titulo: 'Rechazar propuesta', si: 'Rechazar', peligro: true}))) return;
@@ -582,6 +583,12 @@ const Biblioteca = (() => {
       if(opts.alCrearDeCero) q('bib-cero-btn').onclick = () => { q('scrim-biblioteca').classList.remove('open'); opts.alCrearDeCero(); };
       if(opts.alAsistente) q('bib-asistente-btn').onclick = () => { q('scrim-biblioteca').classList.remove('open'); opts.alAsistente(); };
     }else cero.style.display = 'none';
+    // `opts.casilla` {texto}: una casilla para lo que se elija de la lista; le llega a alElegir en `meta.casilla` (2026-12-22, «Es racial»).
+    if(opts.casilla){
+      cero.style.display = '';
+      if(!(opts.alCrearDeCero || opts.alAsistente)) cero.innerHTML = '';
+      cero.insertAdjacentHTML('beforeend', `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;cursor:pointer"><input type="checkbox" id="bib-casilla" style="width:auto;margin:0"> ${esc(opts.casilla.texto)}</label>`);
+    }
     // opts.z: abrirla por encima de otra ventana (ej. el editor de una habilidad, en la ventana común paso a paso); si no, la altura de siempre.
     q('scrim-biblioteca').style.zIndex = opts.z ? String(opts.z) : '';
     q('scrim-biblioteca').classList.add('open');

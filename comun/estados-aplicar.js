@@ -19,8 +19,8 @@ const EstadosAplicar = (() => {
   // `escudoMagico` es el mismo campo que entiende el resto del juego (HUD del mapa, chip de la ficha): una barra
   // secundaria que absorbe daño antes que el HP real.
   const TODOS = typeof estadosPresetCreep === 'function' ? estadosPresetCreep() : [];
-  const DEBUFFS = TODOS.filter(p => p.polaridad === 'debuff');
-  const BUFFS = TODOS.filter(p => p.polaridad === 'buff');
+  const DEBUFFS = TODOS.filter(p => p.polaridad === 'debuff' && !p.eligeElem);
+  const BUFFS = TODOS.filter(p => p.polaridad === 'buff' && !p.eligeElem);
   // (2026-11-04) Un estado con el nombre del arma («🔥 Arma ígnea: Lanza corta») se encuentra por su nombre de base (Combatiente.baseNombreEstado).
   const presetExacto = nombre => TODOS.find(p => p.nombre === nombre || (p.alias || []).includes(nombre));
   const presetPorNombre = nombre => presetExacto(nombre) || (typeof Combatiente !== 'undefined' && Combatiente.baseNombreEstado && /: |^[^A-Za-zÁÉÍÓÚÑáéíóúñ]/.test(String(nombre || ''))
@@ -28,7 +28,7 @@ const EstadosAplicar = (() => {
 
   function limpiarSpec(spec){
     const s = spec || {};
-    const out = {nombre: String(s.nombre || 'Estado').slice(0, 40)};
+    const out = {nombre: String(s.nombre || 'Estado').slice(0, Combatiente.elementosDeNombre && Combatiente.elementosDeNombre(s.nombre) ? 120 : 40)};   // (🧪 «Resistente al fuego, al hielo y a lo eléctrico»: el elemento va en el nombre)
     if(s.turnos !== undefined && s.turnos !== null) out.turnos = Math.max(0, Math.round(Number(s.turnos) || 0));
     if(Array.isArray(s.mods)) out.mods = s.mods.filter(m => m && m.stat).map(m => ({stat: String(m.stat), val: Number(m.val) || 0})).slice(0, 8);
     if(s.hp) out.hp = Math.round(Number(s.hp) || 0);

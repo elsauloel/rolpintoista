@@ -512,6 +512,12 @@ const trampaPendiente30 = d => {
 /* PURAS-INICIO (las prueba comun/pruebas.html, sacándolas de este archivo) */
 // 🧮 La cuenta del daño de una trampa en una línea (función pura): `r` = lo que devuelve resolverGolpe (js/10), con sus `defPartes`.
 // «9 de daño − Defensa 4 = 5 a la vida», «ignora la Defensa: 9 a la vida», con los escudos, la Armadura arcana y la Vida extra en el medio.
+// La cuenta con lo que multiplica adelante (🧪 débil / resistente / inmune, 2026-12-22): «débil al ácido ×2: 6 → 12 · 12 de daño − …». `v` = trampaDanoCalcular.
+function trampaCuentaCon(v, ignoraDef){
+  const c = v && v.res && v.res.r ? trampaCuentaTexto(v.monto, v.res.r, ignoraDef) : null;
+  if(!v || !v.idTxt) return c;
+  return c ? {...c, texto: `${v.idTxt} · ${c.texto}`} : v.monto <= 0 ? {texto: v.idTxt, final: 0} : null;
+}
 function trampaCuentaTexto(monto, r, ignoraDef){
   const n = v => String(Math.round(Number(v) || 0));
   if(r && r.invulnerable) return {texto: `${n(monto)} de daño → Invulnerable: no le hace nada`, final: 0};
@@ -846,7 +852,7 @@ async function trampaPasoDano(id, dt, mano){
   const xD = tokens.get(dt.tokenId);
   if(xD) try{
     const v = await trampaDanoCalcular(sigD, xD, true);
-    const c = v && v.res && v.res.r ? trampaCuentaTexto(v.monto, v.res.r, sigD.ignoraDef) : null;
+    const c = trampaCuentaCon(v, sigD.ignoraDef);
     if(c) sigD.danoCuenta = {...c, base: monto};
   }catch(err){ console.warn('La cuenta del daño de la trampa:', err); }
   await trampaGuardar(id, sigD);
@@ -856,7 +862,10 @@ async function trampaPasoDano(id, dt, mano){
 // cuenta sin escribir nada (la vista previa del paso «Aplicar el daño», 2026-11-12); si no, lo aplica (danioPj / danioCreep / danioInv, js/10).
 async function trampaDanoCalcular(dt, x, simular){
   const agT = typeof aguaRayo === 'function' && x ? aguaRayo(x, dt.elemento, num(dt.danoMonto)) : null;   // 💧 en el agua, el rayo ×1,5 (js/50)
-  const monto = agT ? agT.monto : num(dt.danoMonto);
+  // 🧪 Débil / Resistente / Inmune a ese elemento (dueño, 2026-12-22), como en el duelo y las zonas.
+  const idT = dt.elemento && x && x.fichaId ? Combatiente.identidadElemento(dt.elemento, ((vinculo(x) || {}).tipoCriatura), (((vinculo(x) || {}).resumen || {}).estados)) : null;
+  const base = agT ? agT.monto : num(dt.danoMonto), monto = idT ? Math.ceil(base * idT.mult) : base, idTxt = idT && idT.mult !== 1 && base > 0 ? `${idT.txt}: ${fmt(base)} → ${fmt(monto)}` : '';
+  if(monto <= 0 && base > 0 && !simular && typeof inmuneCartelElemento === 'function') inmuneCartelElemento(x, dt.elemento, 0, idT);
   let res = null, freno = '', restaFreno = 0;
   if(monto > 0 && x && x.fichaId){
     try{
@@ -875,7 +884,7 @@ async function trampaDanoCalcular(dt, x, simular){
       else res = await (String(x.fichaId).includes(SEP_INVOCACION) ? danioInv : danioPj)(x, String(monto), dt.ignoraDef, arm, rr.res, oT);
     }catch(err){ if(!simular) console.error('No se pudo aplicar el daño de la trampa:', err); else console.warn('La cuenta del daño de la trampa (vista previa):', err); }
   }
-  return {monto, res, freno, restaFreno};
+  return {monto, res, freno, restaFreno, idTxt};
 }
 // La vista previa, una vez por paso (se recalcula si cambia el daño); al llegar, se vuelve a dibujar el cartel.
 const trampaDanoVistas = new Map();
@@ -886,7 +895,7 @@ function trampaDanoVista(id, dt){
   const x = tokens.get(dt.tokenId);
   if(!x) return null;
   trampaDanoCalcular(dt, x, true).then(v => {
-    const c = v && v.res && v.res.r ? trampaCuentaTexto(v.monto, v.res.r, dt.ignoraDef) : null;
+    const c = trampaCuentaCon(v, dt.ignoraDef);
     trampaDanoVistas.set(k, c);
     if(c && trampaEnPantalla === id) trampaDibujar(id);
   }).catch(() => {});
@@ -900,8 +909,9 @@ async function trampaPasoDanoAplicar(id, dt, mano){
     sig.fase = trampaFaseSiguiente(sig, 'dano');
     return trampaGuardar(id, sig);
   }
-  const {monto, res, freno, restaFreno} = await trampaDanoCalcular(dt, x, false);
+  const {monto, res, freno, restaFreno, idTxt} = await trampaDanoCalcular(dt, x, false);
   let texto = dt.danoFijo ? `${num(dt.danoTirado)} de descarga` : monto <= 0 ? `${dt.danoFormula} = ${num(dt.danoTirado)}` : `${fmt(monto)}`;
+  if(idTxt) texto = monto <= 0 && !dt.danoFijo ? idTxt : `${idTxt} · ${texto}`;
   if(monto <= 0) texto += ' → sin daño';
   else if(res){
     const g = res.r;

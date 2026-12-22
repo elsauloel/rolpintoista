@@ -21,6 +21,7 @@ const EstadoPreguntas = (() => {
   function preguntas(p, cfg){
     cfg = conf(cfg);
     const qs = [];
+    if(p.eligeElem) qs.push({clave: 'elementos', tipo: 'elementos', etiqueta: 'Elemento', texto: '¿A qué elemento? (podés marcar más de uno)'});   // 🧪 (dueño, 2026-12-22)
     const hp = num(p[cfg.hp]);
     // Veneno (regla del dueño, 2026-09-25): el daño por stack es SIEMPRE 1 HP, así que no se pregunta: solo cuántos stacks (y los turnos).
     if(hp && !p.esVeneno){
@@ -56,7 +57,7 @@ const EstadoPreguntas = (() => {
     // ⭐ La duración estándar de un estado del core (2026-12-01, ESTADOS_DURACION en comun/estados-presets.js): el recuadro viene con ese número (se cambia igual).
     const std = typeof ESTADOS_DURACION !== 'undefined' && p && ESTADOS_DURACION[p.nombre];
     const stdT = std && num(std.turnos) > 0 ? num(std.turnos) : 0;
-    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: stdT ? false : !!p.permanente, inicial: stdT || (num(p.turnos) > 0 ? num(p.turnos) : undefined), texto: '¿Cuántos turnos dura?'});
+    qs.push({clave: 'turnos', etiqueta: 'Turnos', min: 1, turnos: true, sinLimiteInicial: stdT ? false : !!p.permanente, ...(p.eligeElem ? {sinLimiteTexto: 'Permanente (no vence: dura hasta que se lo saquen)'} : {}), inicial: stdT || (num(p.turnos) > 0 ? num(p.turnos) : undefined), texto: '¿Cuántos turnos dura?'});
     return qs;
   }
 
@@ -90,6 +91,7 @@ const EstadoPreguntas = (() => {
   function aplicar(p, resp, cfg){
     cfg = conf(cfg);
     const r = structuredClone(p);
+    if(p.eligeElem && resp.elementos){ const e = Combatiente.estadoElemental(p.eligeElem, resp.elementos); if(e){ r.nombre = e.nombre; r.detalle = e.detalle; } delete r.eligeElem; }
     if('hp' in resp){
       if(p.esSangrado || p.esQuemadura){ r[cfg.hp] = -1; r.stacks = resp.hp; }   // Sangrado sube de a 1 con cada aplicación: N stacks de 1 HP
       else r[cfg.hp] = (num(p[cfg.hp]) < 0 ? -1 : 1) * resp.hp;
@@ -116,7 +118,11 @@ const EstadoPreguntas = (() => {
 .ep-c input[type=number],.ep-c input[type=text]{width:100%;box-sizing:border-box;font-size:18px}
 .ep-c input:disabled{opacity:.4}
 .ep-c .ep-sin{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:14px;cursor:pointer}
-.ep-c .ep-sin input{width:auto;flex:none;margin:0}`;
+.ep-c .ep-sin input{width:auto;flex:none;margin:0}
+.ep-c .ep-elems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ep-c .ep-elem{display:flex;gap:8px;align-items:center;padding:9px 10px;border:1px solid rgba(255,255,255,.18);border-radius:6px;font-size:15px;cursor:pointer}
+.ep-c .ep-elem:has(input:checked){border-color:#D9A441;background:rgba(217,164,65,.14)}
+.ep-c .ep-elem input{width:auto;flex:none;margin:0}`;
     document.head.appendChild(s);
   }
 
@@ -129,6 +135,8 @@ const EstadoPreguntas = (() => {
   }
 
   // El cartelito genérico (2026-09-24): preguntas de a una con Siguiente/Atrás/Listo. cab = {titulo, nombre}. Cada pregunta:
+  // tipo 'elementos' (2026-12-22): casillas con los 7 elementos; la respuesta es la lista (['fuego', 'acido']). `casilla: {clave, texto, inicial}`: una casilla
+  // aparte en ese paso (la pasiva «Es racial»), que se responde en su propia clave. `alPie(crudo)`: un renglón que se actualiza al marcar.
   // {clave, texto, min, tipo?: 'numero' (por defecto) | 'texto', patron?, error?, opcional?, turnos?, sinLimiteInicial?}.
   // Al terminar llama a alTerminar(respuestas) y devuelve lo que ella devuelva (o null si se cancela).
   function preguntar(cab, qs, alTerminar){
@@ -137,7 +145,7 @@ const EstadoPreguntas = (() => {
       // Lo escrito en cada pregunta (texto crudo) y si está marcado "sin límite"; se valida al pasar de paso y al terminar.
       const crudo = {}, sin = {};
       // Cada pregunta arranca con el valor del preset (2026-10-09: «Afortunado arranca en 3 turnos»), y se cambia igual.
-      qs.forEach(q => { sin[q.clave] = !!((q.turnos || q.sinLimite) && q.sinLimiteInicial); crudo[q.clave] = q.inicial !== undefined && q.inicial !== null && q.inicial !== '' ? String(q.inicial) : ''; });
+      qs.forEach(q => { sin[q.clave] = !!((q.turnos || q.sinLimite) && q.sinLimiteInicial); if(q.casilla) crudo[q.casilla.clave] = !!q.casilla.inicial; crudo[q.clave] = q.tipo === 'elementos' ? [...(q.inicial || [])] : q.inicial !== undefined && q.inicial !== null && q.inicial !== '' ? String(q.inicial) : ''; });
       // Se resuelve una sola vez: con lo armado (Listo) o null (Cancelar, Escape). El aviso 'ep-cerrado' sale después de que la ventana
       // se cerró (la Botonera/Acciones del mapa se fijan si quedó algo abierto).
       let resuelta = false;
@@ -146,6 +154,7 @@ const EstadoPreguntas = (() => {
       const leer = k => {
         const q = qs[k];
         if((q.turnos || q.sinLimite) && sin[q.clave]) return {v: null};
+        if(q.tipo === 'elementos') return crudo[q.clave].length ? {v: [...crudo[q.clave]]} : {error: 'Marcá al menos uno.'};
         const t = String(crudo[q.clave] ?? '').trim();
         if(q.tipo === 'texto'){
           if(!t && !q.opcional) return {error: 'Escribí algo.'};
@@ -162,7 +171,7 @@ const EstadoPreguntas = (() => {
         const problema = faltaAntes(qs.length);
         if(problema){ api.aviso(problema); return false; }
         const resp = {};
-        qs.forEach((q, k) => { resp[q.clave] = leer(k).v; });
+        qs.forEach((q, k) => { resp[q.clave] = leer(k).v; if(q.casilla) resp[q.casilla.clave] = !!crudo[q.casilla.clave]; });
         listo(alTerminar(resp));
       }
       const campoDe = () => api.raiz.querySelector('#ep-valor');
@@ -171,7 +180,11 @@ const EstadoPreguntas = (() => {
         pasos: qs.map((q, k) => ({id: q.clave, nombre: q.etiqueta || 'Pregunta ' + (k + 1), html: () => {
           const conCheckSin = q.turnos || q.sinLimite, marcado = conCheckSin && sin[q.clave];
           return `<div class="ep-c">${cab.detalle ? `<div class="ep-detalle">${esc(cab.detalle)}</div>` : ''}<div class="ep-pregunta">${esc(q.texto)}</div>
-            ${q.tipo === 'texto'
+            ${q.tipo === 'elementos'
+              ? `<div class="ep-elems">${Object.entries(Combatiente.ELEMENTOS).map(([el, x]) => { const n = el === 'rayo' ? 'eléctrico' : x.etq.replace('Res. ', ''); return `<label class="ep-elem"><input type="checkbox" data-ep-elem="${el}"${crudo[q.clave].includes(el) ? ' checked' : ''}> ${x.icono} ${esc(n.charAt(0).toUpperCase() + n.slice(1))}</label>`; }).join('')}</div>
+                ${q.casilla ? `<label class="ep-sin"><input type="checkbox" data-ep-casilla="${esc(q.casilla.clave)}"${crudo[q.casilla.clave] ? ' checked' : ''}> ${esc(q.casilla.texto)}</label>` : ''}
+                ${q.alPie ? `<div class="hint" id="ep-pie" style="margin-top:10px">${esc(q.alPie(crudo))}</div>` : ''}`
+              : q.tipo === 'texto'
               ? `<input type="text" id="ep-valor" placeholder="${esc(q.placeholder || 'Escribí acá')}" value="${esc(crudo[q.clave])}">`
               : `<input type="number" id="ep-valor" min="${q.min}" step="1" inputmode="numeric" placeholder="Escribí un número" value="${esc(crudo[q.clave])}"${marcado ? ' disabled' : ''}>`}
             ${conCheckSin ? `<label class="ep-sin"><input type="checkbox" id="ep-sin"${marcado ? ' checked' : ''}> ${esc(q.sinLimiteTexto || 'Sin límite (no vence: dura hasta que se lo saquen)')}</label>` : ''}</div>`;
@@ -179,7 +192,13 @@ const EstadoPreguntas = (() => {
         puedeIr: i => faltaAntes(i),
         alInput: e => { const t = e.target; if(t.id === 'ep-valor') crudo[qs[api.paso()].clave] = t.value; },
         alCambio: e => {
-          const t = e.target;
+          const t = e.target, q0 = qs[api.paso()];
+          if(t.dataset.epElem || t.dataset.epCasilla){
+            if(t.dataset.epElem){ const l = crudo[q0.clave].filter(x => x !== t.dataset.epElem); if(t.checked) l.push(t.dataset.epElem); crudo[q0.clave] = l; }
+            else crudo[t.dataset.epCasilla] = t.checked;
+            const pie = api.raiz.querySelector('#ep-pie'); if(pie && q0.alPie) pie.textContent = q0.alPie(crudo);
+            return;
+          }
           if(t.id !== 'ep-sin') return;
           sin[qs[api.paso()].clave] = t.checked;
           const c = campoDe();

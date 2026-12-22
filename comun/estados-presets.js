@@ -319,7 +319,7 @@ const ESTADOS_PRESET = [
   {nombre:'Perforante', polaridad:'buff', permanente:true, perforaGolpe:2,
     detalle:'Pasiva: en cada golpe que da, 2 puntos de daño pasan siempre la Defensa del rival (el resto va contra ella como siempre; con crítico no hace falta, ya la ignora). Se suma a la Perfora del arma. ⚙ Automatizado en el mapa.'},
   {nombre:'Inmune a lo tóxico', polaridad:'buff', permanente:true, sangrePura:true,
-    detalle:'Lo tóxico no le hace nada: no se le puede aplicar Veneno y el que tuviera no le hace daño. (Con la pasiva racial, además, el daño tóxico no entra.)'},
+    detalle:'Lo tóxico no le hace nada: el daño tóxico no entra, no se le puede aplicar Veneno y el que tuviera no le hace daño.'},
   // 🦔 Púas (2026-12-15, el Puercoespín de las rocas): las Espinas permanentes; lo deja la pasiva del mismo nombre (comun/pasivas.js).
   {nombre:'Púas', polaridad:'buff', permanente:true, turnos:0, espinas:true,
     detalle:'El cuerpo lleno de púas: cada ataque cuerpo a cuerpo que recibe le devuelve al atacante 1/4 (25 %) del daño del golpe (con el crítico, antes de la Defensa), redondeado hacia arriba, directo a la vida. Solo un golpe directo: un área, un veneno o una trampa no se devuelven. ⚙ Automatizado en el duelo.'},
@@ -329,6 +329,14 @@ const ESTADOS_PRESET = [
   // 🪨 Cuerpo de piedra (2026-12-15, la Roca viva): lo deja la pasiva racial del mismo nombre (comun/pasivas.js). `multElem` y `debilTipo`: Combatiente.identidadElemento / debilTipoArma.
   {nombre:'Cuerpo de piedra', polaridad:'otro', permanente:true, sangrePura:true, coagulacionExtrema:true, multElem:'fuego:0.5,acido:1.5', debilTipo:10,
     detalle:'Es de piedra: no se le pueden aplicar Sangrado ni Veneno. El fuego le hace la mitad; el ácido y las armas contundentes (Tipo 10), 50 % más.'},
+  // 🧪 Débil / Resistente / Inmune a un elemento (N10 + N11, dueño, 2026-12-22). `eligeElem`: al elegirlo se pregunta a qué elementos
+  // (comun/estado-preguntas.js) y queda «Débil al fuego y al ácido» (Combatiente.estadoElemental, que lo lee del nombre).
+  {nombre:'Débil a un elemento', polaridad:'debuff', turnos:3, eligeElem:'debil',
+    detalle:'Ese elemento le hace el doble de daño. Con Resistente al mismo elemento se anulan; Inmune le gana. ⚙ Automatizado.'},
+  {nombre:'Resistente a un elemento', polaridad:'buff', turnos:3, eligeElem:'resistente',
+    detalle:'Ese elemento le hace la mitad de daño. Con Débil al mismo elemento se anulan. ⚙ Automatizado.'},
+  {nombre:'Inmune a un elemento', polaridad:'buff', turnos:3, eligeElem:'inmune',
+    detalle:'Ese elemento no le hace nada, aunque también sea débil a él. Inmune al fuego: no le entra la Quemadura; a lo tóxico: tampoco el Veneno. ⚙ Automatizado.'},
   // Coagulación (2026-10-08, dueño: antes «Coagulación extrema»; la marca interna sigue siendo coagulacionExtrema).
   {nombre:'Coagulación', alias:['Coagulación extrema'], polaridad:'buff', turnos:3, coagulacionExtrema:true,
     detalle:'Inmune a Sangrado: no se le puede aplicar y el que ya tenga puesto no le hace daño mientras dure.'},
@@ -459,9 +467,9 @@ const ESTADOS_CORE = {
   'Daño o cura por turno': ['Veneno', 'Sangrado', 'Quemadura', 'Regeneración'],
   'No deja actuar o controla': ['Stun', 'Sueño', 'Pajaritos', 'Parálisis', 'Confusión', 'Miedo', 'Provocado', 'Silencio', 'Ceguera', 'Inmovilizado', 'Sentado'],
   'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
-    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita'],
+    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita', 'Débil a un elemento'],
   'Buffs': ['Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
-    'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila'],
+    'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila', 'Resistente a un elemento', 'Inmune a un elemento'],
 };
 const ESTADOS_DURACION = {
   'Veneno': {stacks: 4}, 'Sangrado': {turnos: 3}, 'Quemadura': {turnos: 3}, 'Regeneración': {turnos: 3},
@@ -474,6 +482,7 @@ const ESTADOS_DURACION = {
   'Afortunado': {turnos: 2}, 'Espinas': {turnos: 3}, 'Espejo': {turnos: 3}, 'Vida extra': {turnos: 3, escudo: 10}, 'Escudo especial': {turnos: 3, escudo: 10},
   'Invulnerable': {turnos: 1}, 'Inmunidad a CC': {turnos: 2}, 'Vaquita de San Antonio': {sinTurnos: 'hasta que frene un estado'}, 'Arma bendecida': {turnos: 2},
   'Piel de hierro': {turnos: 2}, 'Pila pila': {turnos: 1},
+  'Débil a un elemento': {turnos: 3}, 'Resistente a un elemento': {turnos: 3}, 'Inmune a un elemento': {turnos: 3},
 };
 
 

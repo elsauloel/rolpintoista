@@ -4924,13 +4924,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N9** · Desinvocar no las hace explotar — **hecho (2026-12-22)**: el 💨 de una que explota al morir (abejas, elementales, pasiva Explota al morir)
   pregunta «Explota / No explota», con la casilla «No volver a preguntar» (por personaje e invocación, en ese navegador; clic derecho en el 💨 = vuelve a
   preguntar). Es la misma explosión que al morir y no cuesta nada. Si se va por no pagar el SP, no explota. Explotar a propósito: iría como una skill.
-- [ ] **N10 + N11** (van juntas) · débil al ácido: Yogur · programar debilidades, resistencias e inmunidades — **definido por el dueño (2026-12-22), sin programar**:
-  - Tres estados preset: **Débil** (recibe el doble), **Resistente** (la mitad) e **Inmune** (nada) a un elemento. Al elegir uno se abre «¿A qué
-    elemento?» con casillas (se puede marcar más de uno). Para personajes, creeps e invocaciones.
-  - Lo mismo como pasivas; al agregarlas ofrecen «racial», que no gasta Job.
-  - Yogur (un amigo): su personaje lleva la pasiva Débil al ácido. Enrra (otro amigo) lleva otra: falta que el dueño diga cuál y a qué elemento.
-  - A debatir: pasiva «Resistencia elemental» (−2 a todo daño elemental; propuesta: 2 de Job, una compra) · costo de «Inmunidad a un elemento»
-    (propuesta: 3 de Job, una compra, gratis si es racial) · los turnos del estado (propuesta: los pregunta el menú, con «permanente»).
+- [x] **N10 + N11** (van juntas) · débil al ácido: Yogur · programar debilidades, resistencias e inmunidades — **hecho (2026-12-22)**:
+  - Tres estados en «+ Estado»: **Débil** (el doble), **Resistente** (la mitad), **Inmune** (nada) a un elemento; pregunta a qué elementos (casillas, más de
+    uno) y los turnos, con «Permanente». Para personajes, creeps e invocaciones. Débil + Resistente se anulan; Inmune gana. También en trampas, el salto
+    del rayo y la Quemadura; Inmune al fuego no puede tener Quemadura, a lo tóxico tampoco Veneno.
+  - Las mismas como pasivas: Débil 0 de Job, Resistente 1, Inmune 3, por cada elemento; y **Resistencia elemental** (−2 a todo daño elemental, 2 de Job).
+    Una sola compra. Volver a elegir una de las tres cambia los elementos.
+  - «🧬 Es racial (no gasta Job)» para cualquier pasiva, al agregarla en la ficha y en el personaje nuevo.
+  - Rockardo (Yogur) la suma desde «+ Pasiva»: Débil a un elemento → Ácido. Larry (Enrra) ya tiene su inmunidad racial a lo tóxico.
 - [ ] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión
 - [ ] **N13** · Enyetar tiene Flash: no tiene que salir la restricción de «cuesta cero No2»
 - [ ] **N14** · falta el botón PdG en la Botonera, debajo de Des

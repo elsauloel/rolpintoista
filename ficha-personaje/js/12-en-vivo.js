@@ -538,6 +538,12 @@ async function crearPersonajeNuevo(datos, o){
     const el = await AfinidadElemental.pedir(`${(datos.meta && datos.meta.nombre) || 'Tu personaje'}: Afinidad elemental`);
     if(el) Object.assign(p, AfinidadElemental.con({}, el));
   }
+  if(datos && typeof PasivaElemental !== 'undefined') for(const p of (datos.pasivas || [])){   // 🧪 Débil / Resistente / Inmune (2026-12-22)
+    if(!PasivaElemental.falta(p)) continue;
+    const r = await PasivaElemental.pedir(p, {titulo: (datos.meta && datos.meta.nombre) || 'Tu personaje', racial: p.job === false});
+    if(r){ Object.assign(p, PasivaElemental.con(p, r.els)); marcarRacial(p, r.racial); }
+  }
+  if(datos) datos.pasivas = (datos.pasivas || []).filter(p => typeof PasivaElemental === 'undefined' || !PasivaElemental.falta(p));   // (sin elemento no hace nada)
   await fichaSoltar();
   if(datos) aplicarFicha(datos); else fichaNueva();
   try{

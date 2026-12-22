@@ -159,11 +159,19 @@ function abrirPasivaNuevaInv(invId){
         if(!x) return;
         x.pasivas = Array.isArray(x.pasivas) ? x.pasivas : [];
       }
-      if(ya) ya.compras = Math.max(1, num(ya.compras) || 1) + 1;
+      if(typeof PasivaElemental !== 'undefined' && PasivaElemental.es(datos)){   // 🧪 (2026-12-22): los elementos; si ya la tiene, se cambian
+        const r = await PasivaElemental.pedir(datos, {titulo: x.nombre, els: ya ? ya.elementos : []});
+        x = S.invocaciones.find(y => y.id === invId);
+        if(!r || !x) return;
+        datos = PasivaElemental.con(datos, r.els);
+        x.pasivas = (x.pasivas || []).filter(p => p.poolId !== datos.poolId);
+        x.pasivas.push(pasivaParaCombatiente(datos, uid()));
+      }else if(ya && ya.unaCompra){ toast(`${x.nombre}: ${ya.nombre} ya la tiene, va una sola vez`); return; }
+      else if(ya) ya.compras = Math.max(1, num(ya.compras) || 1) + 1;
       else x.pasivas.push(pasivaParaCombatiente(datos, uid()));
       Combatiente.sincronizarEstadosDePasivas(x.estados = x.estados || [], x.pasivas, estadosPresetFicha(), uid);
       if(modsAfectanHpInv(datos.mods)) actualizarHpMaxPorConInv(x);
-      toast(`${x.nombre}: ${datos.nombre}${ya ? ' ×' + ya.compras : ''}`);
+      toast(`${x.nombre}: ${datos.nombre}${ya && !datos.elemTipo ? ' ×' + ya.compras : ''}`);
       renderInvocaciones();
     }});
 }
@@ -1111,7 +1119,7 @@ const LISTS = {
     row:i => `<div class="item">
       <div class="ihead">
         ${thumb(i)}
-        <div><div class="iname">${esc(i.nombre)}${pasivaCompras(i) > 1 ? ' <span class="tag cost">×' + pasivaCompras(i) + '</span>' : ''}${i.job !== false ? ` <span class="tag" title="Cada copia cuesta 1 de Job más que la anterior (1, 2, 3…)">${fmt(jobCostoDe(i))} Job · la próxima copia: ${fmt(FichaLupa.jobCostoProxima(i))}</span>` : ''}${versionNuevaDePasiva(i) ? ` <button type="button" class="mini" data-versionpasiva="${i.id}" title="Alguien corrigió la pasiva de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div><div class="idesc">${esc(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(i) : i.detalle)}</div>
+        <div><div class="iname">${esc(i.nombre)}${pasivaCompras(i) > 1 ? ' <span class="tag cost">×' + pasivaCompras(i) + '</span>' : ''}${i.job !== false ? (i.unaCompra ? ` <span class="tag" title="Se compra una sola vez">${fmt(jobCostoDe(i))} Job</span>` : ` <span class="tag" title="Cada copia cuesta 1 de Job más que la anterior (1, 2, 3…)">${fmt(jobCostoDe(i))} Job · la próxima copia: ${fmt(FichaLupa.jobCostoProxima(i))}</span>`) : i.origen === 'Racial' ? ' <span class="tag" title="No gasta Job">🧬 Racial</span>' : ''}${versionNuevaDePasiva(i) ? ` <button type="button" class="mini" data-versionpasiva="${i.id}" title="Alguien corrigió la pasiva de la que salió esta: ver y decidir si actualizarla">🔔 versión nueva</button>` : ''}</div><div class="idesc">${esc(typeof ItemCorto !== 'undefined' && ItemCorto.descripcion ? ItemCorto.descripcion(i) : i.detalle)}</div>
         ${typeof ItemCorto !== 'undefined' && ItemCorto.detalleHtml ? ItemCorto.detalleHtml(i, {plegable: true}) : ''}
         <div class="imeta">${modTags(i.mods)}</div></div>
         <div class="rowbtns"><button class="mini" data-proponerpasiva="${i.id}" title="Subir esta pasiva a la biblioteca compartida: queda disponible para todos al instante">⬆ Subir</button><button class="mini" data-view="pasivas:${i.id}">Ver</button><button class="mini" data-edit="pasivas:${i.id}">Editar</button></div>

@@ -5215,3 +5215,17 @@ el mapa: vtt-hexgrid/js/184):
 - Lo frena (el que manda en el duelo): lo congela la pantalla de quien cura (`extraEfecto` en `efAplicarPedir`, comun/duelo.js).
 
 **Falta**: Ángel de la guarda; Presencia tranquila y Vínculo (con el aviso al entrar y salir).
+
+## P487 — 🧪 Débil, Resistente e Inmune a un elemento (2026-12-22) ✅
+
+Dueño: Débil recibe el doble, Resistente la mitad, Inmune nada; como estados (a mano, por turnos o permanentes) y como pasivas. Débil 0 de Job,
+Resistente 1, Inmune 3 (por cada elemento); Resistencia elemental (−2 a todo daño elemental) 2. Una sola compra; las raciales no gastan Job. Débil y
+Resistente al mismo elemento se anulan; Inmune gana. Vale también para las trampas y la Quemadura. Lo que decidió Claude: la mitad se redondea para
+arriba y va antes que la Defensa especial y las resistencias con número (como ya era en el duelo); lo que deja una pasiva cuenta como naturaleza (ni
+bueno ni malo: no se purga).
+
+## P488 — 🧿 Pasivas nuevas del Debuffer (2026-12-22) — elegidas, sin programar
+
+- **Maldición persistente**: los estados malos que ponés duran 1 turno más.
+- **Ensañamiento**: +1 de daño contra un rival con 2 o más estados malos.
+- **Contagio**: si cae un rival con un estado malo tuyo, salta a un rival pegado, que tira la misma resistencia para ver si zafa.

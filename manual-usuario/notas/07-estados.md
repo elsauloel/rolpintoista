@@ -526,6 +526,7 @@ Parientes más limitados:
 
 - **Inmunidad a CC:** inmune a los estados de control: [[Stun]], Exhausto, [[Inmovilizado]], Rengo, Lisiado y Pajaritos (Veneno y Sangrado no cuentan como control).
 
+- **Débil / Resistente / Inmune a un elemento:** ese elemento le hace el doble, la mitad o nada de daño (se eligen uno o más elementos). Débil y Resistente al mismo elemento se anulan; Inmune gana. Vale también para las trampas y la [[Quemadura]]; el inmune al fuego no puede tenerla, ni el inmune a lo tóxico tener [[Veneno]].
 - **Sangre pura:** inmune a [[Veneno]]. **Coagulación extrema:** inmune a [[Sangrado]].
 
 

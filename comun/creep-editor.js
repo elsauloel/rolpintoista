@@ -75,7 +75,7 @@ const CreepEditor = (() => {
   function opcionesEstadosHtml(personalizados){
     const presets = estadosPresetCreep();
     return ['buff','debuff','otro'].map(pol => {
-      const opts = presets.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol);
+      const opts = presets.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol && !p.eligeElem);
       if(!opts.length) return '';
       return `<optgroup label="${POLARIDAD_ESTADO_LABEL[pol]}">${opts.map(({p,i}) => `<option value="std:${i}">${esc(p.nombre)}</option>`).join('')}</optgroup>`;
     }).join('') + ((personalizados || []).length ? `<optgroup label="Mis presets">${personalizados.map((p,i) => `<option value="custom:${i}">${esc(p.nombre)}</option>`).join('')}</optgroup>` : '');

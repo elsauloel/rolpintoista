@@ -149,9 +149,17 @@ async function agregarPasivaACreep(sc, datos){
     if(!el) return;
     datos = AfinidadElemental.con(datos, el);
   }
+  if(typeof PasivaElemental !== 'undefined' && PasivaElemental.es(datos)){   // 🧪 Débil / Resistente / Inmune (2026-12-22): se eligen los elementos; si ya la tiene, se cambian
+    const ya = (sc.pasivas || []).find(p => p.poolId === datos.poolId);
+    const r = await PasivaElemental.pedir(datos, {titulo: sc.nombre, els: ya ? ya.elementos : []});
+    if(!r) return;
+    datos = PasivaElemental.con(datos, r.els);
+    if(ya) sc.pasivas = sc.pasivas.filter(p => p !== ya);
+  }
   const clave = datos.poolId || String(datos.nombre || '').toLowerCase();
   sc.pasivas = Array.isArray(sc.pasivas) ? sc.pasivas : [];
   const ya = sc.pasivas.find(p => (p.poolId || String(p.nombre || '').toLowerCase()) === clave);
+  if(ya && ya.unaCompra){ toast(`${sc.nombre}: ${ya.nombre} ya la tiene, va una sola vez`); return; }
   if(ya) ya.compras = CreepCalculo.pasivaComprasCreep(ya) + 1;
   else sc.pasivas.push(pasivaParaCombatiente(datos, uid()));   // comun/pasivas.js (con el estado que da, si da uno)
   Combatiente.sincronizarEstadosDePasivas(sc.estados = sc.estados || [], sc.pasivas, estadosPresetCreep(), uid);   // Vuela… (2026-10-16)
@@ -181,6 +189,7 @@ document.addEventListener('click', e => {
   const [scId, pId] = String(b.dataset.pasivacreepMas || b.dataset.pasivacreepMenos || b.dataset.pasivacreepQuitar).split('|');
   const sc = S.creeps.find(s => s.id === scId), p = sc && (sc.pasivas || []).find(x => x.id === pId);
   if(!p) return;
+  if(b.dataset.pasivacreepMas && p.unaCompra){ toast(`${p.nombre}: va una sola vez`); return; }
   if(b.dataset.pasivacreepMas) p.compras = CreepCalculo.pasivaComprasCreep(p) + 1;
   else if(b.dataset.pasivacreepMenos && CreepCalculo.pasivaComprasCreep(p) > 1) p.compras = CreepCalculo.pasivaComprasCreep(p) - 1;
   else sc.pasivas = sc.pasivas.filter(x => x !== p);

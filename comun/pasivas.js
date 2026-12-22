@@ -27,6 +27,21 @@ const PASIVAS_BASE = [
   {poolId: 'inmunidad-toxica', nombre: 'Inmunidad tóxica (racial)', jobCosto: 0, etiquetas: ['cualquiera', 'resistencias', 'racial'], estado: 'Inmune a lo tóxico',
    mods: [{stat: 'restoxico', val: 99}],
    detalle: 'Racial. Lo tóxico no le hace nada: el daño tóxico no entra (Res. tóxico 99) y no se le puede aplicar Veneno. ⚙ Automatizado: las dos cosas.'},
+  /* 🧪 Débil / Resistente / Inmune a un elemento, y Resistencia elemental (N10 + N11, dueño, 2026-12-22). `configura: 'elementos'`: al sumarla se eligen los
+     elementos y si es racial (PasivaElemental, más abajo); el costo es por cada elemento. `unaCompra`: no se compra dos veces. */
+  {poolId: 'debil-elemento', nombre: 'Débil a un elemento', jobCosto: 0, etiquetas: ['cualquiera', 'resistencias'], mods: [], configura: 'elementos', elemTipo: 'debil', unaCompra: true,
+   detalle: 'El elemento que elijas te hace el doble de daño: es tu punto flaco. No cuesta Job.',
+   reglas: ['Podés marcar más de un elemento. Para cambiarlos, volvé a elegirla en «+ Pasiva».', 'Si también sos Resistente a ese elemento, se anulan; si sos Inmune, gana la inmunidad.', '⚙ Automatizado: en los golpes, las habilidades, las zonas y las trampas; al fuego, también la Quemadura.'].join('\n')},
+  {poolId: 'resistente-elemento', nombre: 'Resistente a un elemento', jobCosto: 1, etiquetas: ['cualquiera', 'resistencias'], mods: [], configura: 'elementos', elemTipo: 'resistente', unaCompra: true,
+   detalle: 'El elemento que elijas te hace la mitad de daño.',
+   reglas: ['1 de Job por cada elemento que marques; si es racial, no gasta Job. Para cambiarlos, volvé a elegirla en «+ Pasiva».', 'La mitad se redondea para arriba y va antes que la Defensa especial y las resistencias con número.', '⚙ Automatizado: en los golpes, las habilidades, las zonas y las trampas; al fuego, también la Quemadura.'].join('\n')},
+  {poolId: 'inmune-elemento', nombre: 'Inmune a un elemento', jobCosto: 3, etiquetas: ['cualquiera', 'resistencias'], mods: [], configura: 'elementos', elemTipo: 'inmune', unaCompra: true,
+   detalle: 'El elemento que elijas no te hace nada.',
+   reglas: ['3 de Job por cada elemento que marques; si es racial, no gasta Job. Para cambiarlos, volvé a elegirla en «+ Pasiva».', 'Inmune al fuego: no te puede quedar Quemadura. Inmune a lo tóxico: tampoco Veneno.', '⚙ Automatizado: todo.'].join('\n')},
+  {poolId: 'resistencia-elemental', nombre: 'Resistencia elemental', jobCosto: 2, etiquetas: ['cualquiera', 'resistencias'], unaCompra: true,
+   mods: ['resfuego', 'reshielo', 'resrayo', 'restoxico', 'resacido', 'resluz', 'ressiniestro'].map(stat => ({stat, val: 2})),
+   detalle: 'Recibís 2 menos de cualquier daño elemental.',
+   reglas: ['Los siete elementos: fuego, hielo, eléctrico, tóxico, ácido, luz y siniestro. Se compra una sola vez.', '⚙ Automatizado: se suma a tus resistencias, con lo que den tus ítems.'].join('\n')},
   // 🪨 Cuerpo de piedra (2026-12-15, dueño, la Roca viva: «no le entra el sangrado ni el veneno… lo tóxico no le hace daño… el fuego le hace la mitad…
   // el ácido le hace el 50 % más… y 50 % más las armas contundentes, que son tipo 10»; eléctrico, normal). Racial, como la Inmunidad tóxica.
   {poolId: 'cuerpo-de-piedra', nombre: 'Cuerpo de piedra', jobCosto: 0, etiquetas: ['tanque', 'resistencias', 'racial', 'criatura'], estado: 'Cuerpo de piedra',
@@ -434,6 +449,30 @@ const AfinidadElemental = (() => {
 })();
 if(typeof window !== 'undefined') window.AfinidadElemental = AfinidadElemental;
 
+/* 🧪 Las pasivas Débil / Resistente / Inmune a un elemento (dueño, 2026-12-22). `pedir(datos, {titulo, els, racial})`: el menú «¿A qué elemento?» con
+   casillas y, si `racial` no es undefined (un personaje), «Es racial (no gasta Job)» → {els, racial} o null. `con(datos, els)`: la pasiva ya armada
+   («Débil al ácido»): el nombre, lo que hace, el estado que mantiene puesto y el costo (el de fábrica por cada elemento). */
+const PasivaElemental = (() => {
+  const es = d => !!d && d.configura === 'elementos' && !!d.elemTipo;
+  const falta = d => es(d) && !(Array.isArray(d.elementos) && d.elementos.length);
+  const costoUno = d => { const b = PASIVAS_BASE.find(p => p.poolId === d.poolId); return Math.max(0, Number(b ? b.jobCosto : d.jobCosto) || 0); };
+  function con(datos, els){
+    const e = Combatiente.estadoElemental(datos.elemTipo, els);
+    return e ? {...datos, nombre: e.nombre, estado: e.nombre, detalle: e.detalle, elementos: e.elementos, jobCosto: costoUno(datos) * e.elementos.length} : datos;
+  }
+  function pedir(datos, o){
+    o = o || {};
+    const uno = costoUno(datos), conJob = o.racial !== undefined;
+    return EstadoPreguntas.preguntar({titulo: o.titulo || 'Pasiva', nombre: datos.elemTipo ? Combatiente.NIVELES_ELEM[datos.elemTipo].nombre : datos.nombre,
+      detalle: (PASIVAS_BASE.find(p => p.poolId === datos.poolId) || datos).detalle}, [{clave: 'els', tipo: 'elementos', etiqueta: 'Elemento', texto: '¿A qué elemento? (podés marcar más de uno)', inicial: o.els || [],
+      ...(conJob && uno ? {casilla: {clave: 'racial', texto: '🧬 Es racial (no gasta Job)', inicial: !!o.racial}} : {}),
+      ...(conJob ? {alPie: c => !uno || c.racial ? 'No gasta Job.' : `Cuesta ${uno} de Job por elemento${c.els.length ? `: ${uno * c.els.length} en total` : ''}.`} : {})}],
+      r => ({els: r.els, racial: !!('racial' in r ? r.racial : o.racial)}));
+  }
+  return {es, falta, con, pedir};
+})();
+if(typeof window !== 'undefined') window.PasivaElemental = PasivaElemental;
+
 // Una pasiva del catálogo (o de la biblioteca) lista para un creep o una invocación (2026-10-16: la usan GM Tools y la ficha): lo que suma,
 // la vida por turno, el estado que da y las compras (sin Job). `id`: el id nuevo.
 function pasivaParaCombatiente(datos, id){
@@ -441,6 +480,7 @@ function pasivaParaCombatiente(datos, id){
   return {id, poolId: clave, nombre: datos.nombre, detalle: datos.detalle || '', mods: (datos.mods || []).map(m => ({...m})),
     regenHp: Number(datos.regenHp) || 0, ...(String(datos.estado || '').trim() ? {estado: String(datos.estado).trim()} : {}),
     ...(datos.explota && typeof datos.explota === 'object' ? {explota: JSON.parse(JSON.stringify(datos.explota))} : {}),
+    ...(datos.elemTipo ? {elemTipo: datos.elemTipo, elementos: [...(datos.elementos || [])]} : {}), ...(datos.unaCompra ? {unaCompra: true} : {}),   // 🧪 (2026-12-22)
     ...(datos.configura ? {configura: datos.configura} : {}), ...(datos.masDanoElem && datos.masDanoElem.el ? {masDanoElem: {...datos.masDanoElem}, elemento: datos.masDanoElem.el} : {}), compras: 1};   // 💥 su configuración (2026-12-17)
 }
 

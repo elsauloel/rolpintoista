@@ -99,7 +99,7 @@ function creepPublico(sc, orden){
         .filter(es => es && es.activo !== false && es.nombre)
         .slice(0, 30)
         .map(es => ({
-          nombre: String(es.nombre).slice(0, 60),
+          nombre: String(es.nombre).slice(0, 120),
           turnos: num(es.turnos),
           permanente: !!es.permanente, ...Combatiente.hastaPub(es), ...(es.invulnerable ? {invulnerable: true} : {}),
           ...((es.escudoMagicoActual !== undefined || num(es.escudoMagico) > 0) ? {escudo: num(es.escudoMagicoActual ?? es.escudoMagico), ...(es.excedenteVida ? {excedente: true, ...(es.excedenteTope ? {tope: num(es.excedenteTope)} : {})} : {escudoMax: num(es.escudoMagico)})} : {}), ...(es.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(es.stacks) || 1)} : {}), ...Combatiente.stacksAManoPub(es),

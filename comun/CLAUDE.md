@@ -2835,3 +2835,8 @@ versión parecida en más de una, es candidato a juntar.
   Escudo de aliento), `esBuen(spec)` y `conBendicion(spec, n)` (+n turnos a un estado bueno con turnos; uno permanente, «hasta…» o de fin de
   combate, igual). Las pasivas (`bendicion`, `aliento`, `desborda`) están en `pasivas.js`; las usan `ficha-acciones.js`, `creep-acciones.js`,
   `duelo.js` (`extraEfecto`) y el mapa (vtt-hexgrid/js/184).
+- **🧪 Débil / Resistente / Inmune a un elemento** (2026-12-22, P487): `Combatiente.estadoElemental(tipo, els)` arma el estado y **el elemento va en el
+  nombre** («Débil al fuego y al ácido»); `elementosDeNombre(nombre)` lo lee, así llega igual por cualquier camino que solo lleve el nombre (el resumen
+  público deja 120 letras). `multElemDe` junta todo: el Débil más fuerte × el Resistente más fuerte, y ×0 gana. Los presets llevan `eligeElem`: los
+  resuelve `EstadoPreguntas` (tipo `elementos`); una lista que use un preset sin preguntar tiene que saltearlos. Pasivas: `PasivaElemental` (pasivas.js,
+  `configura: 'elementos'`, `unaCompra`). Racial: `job: false, origen: 'Racial'` (casilla `opts.casilla` de `Biblioteca.abrir`).

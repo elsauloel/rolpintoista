@@ -335,7 +335,7 @@ const ESTADOS_PRESET_GM = estadosPresetCreep();
 const POLARIDAD_ESTADO_LABEL = {buff:'Buffs', debuff:'Debuffs', otro:'Otros'};
 function optgroupsEstadosPresetHtml(){
   return ['buff','debuff','otro'].map(pol => {
-    const opts = ESTADOS_PRESET_GM.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol && !p.soloSistema);
+    const opts = ESTADOS_PRESET_GM.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol && !p.soloSistema && !p.eligeElem);
     if(!opts.length) return '';
     return `<optgroup label="${POLARIDAD_ESTADO_LABEL[pol]}">${opts.map(({p,i}) => `<option value="std:${i}">${esc(p.nombre)}</option>`).join('')}</optgroup>`;
   }).join('');

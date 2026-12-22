@@ -87,6 +87,7 @@ const AsistentePersonaje = (() => {
       fp: typeof FiltroPasivas !== 'undefined' ? FiltroPasivas.inicial([]) : null, buscaPasiva: '',   // 🏷 filtros de las pasivas (2026-11-24)
       fpClase: '',            // la clase cuyo rol ya se marcó en las pasivas (P315)
       habs: new Map(),        // `${claseId}:${habId}` → {claseId, habId}
+      raciales: new Set(),    // 🧬 las elegidas que son raciales: no gastan Job (2026-12-22)
       pasivas: new Set(),     // índice en ctx.pasivas()
       talentos: [],           // [{nombre, puntos}]
       carrito: new Map(),     // id del ítem → cantidad
@@ -107,7 +108,7 @@ const AsistentePersonaje = (() => {
     const propiasArmadas = () => (S.habilidades || []);   // las custom armadas en el paso a paso de habilidades
     const jobUsado = () => [...st.habs.values()].reduce((a, x) => a + costoHab(x.claseId), 0)
       + propiasArmadas().reduce((a, h) => a + (h.job === false ? 0 : Math.max(0, num(h.jobCosto))), 0)
-      + [...st.pasivas].reduce((a, i) => { const c = ((pasivasLista[i] || {}).datos || {}).jobCosto; return a + ((c === 0 || c === '0') ? 0 : Math.max(0, num(c) || 1)); }, 0);   // (0: la racial, 2026-10-28)
+      + [...st.pasivas].filter(i => !st.raciales.has(i)).reduce((a, i) => { const c = ((pasivasLista[i] || {}).datos || {}).jobCosto; return a + ((c === 0 || c === '0') ? 0 : Math.max(0, num(c) || 1)); }, 0);   // (0: la racial, 2026-10-28)
     const intTotal = () => FichaBotonera.inteligenciaAuto(S);
     const intUsado = () => st.talentos.reduce((a, t) => a + Math.max(0, num(t.puntos)), 0);
     const totalCompra = () => { let t = 0; st.carrito.forEach((n, id) => { const it = itemTienda(id); if(it) t += precioDe(it) * n; }); return t; };
@@ -235,6 +236,7 @@ const AsistentePersonaje = (() => {
       if(st.fp) FiltroPasivas.css();
       return guia('Las pasivas funcionan solas, siempre: más vida, más SP, regenerar… Comparten el Job con las habilidades. Los filtros ayudan a encontrar; podés elegir cualquiera.')
         + contador(`Job: ${ju} de ${jt} (habilidades + pasivas)${ju > jt ? ` · ${ju - jt} de más` : ''}`, ju > jt)
+        + (st.pasivas.size ? `<div style="margin:2px 0 8px"><small>🧬 ¿Alguna es racial? Tocala y no gasta Job:</small> ${[...st.pasivas].map(i => `<button type="button" class="ap-chip${st.raciales.has(i) ? ' on' : ''}" data-ap-racial="${i}">${st.raciales.has(i) ? '✔ ' : ''}${esc(((pasivasLista[i] || {}).datos || {}).nombre)}</button>`).join(' ')}</div>` : '')
         + `<div class="pap-fila" style="margin:4px 0 6px"><input id="ap-busca-pasiva" type="search" placeholder="Buscar por nombre, descripción o lo que suma (PdG, Evasión, SP…)" value="${esc(st.buscaPasiva)}"></div>`
         + (st.fp ? `<div class="ap-fp" style="margin-bottom:8px">${FiltroPasivas.filasHtml(st.fp, {chip: 'ap-chip', on: 'on', n: coinciden, total: visibles.length, hayTexto: !!st.buscaPasiva, orden: true})}</div>` : '')
         + (visibles.length ? `<div class="ap-grid">${visibles.map((x, k) => (conTramos && (k === 0 || visibles[k - 1].nv !== x.nv)
@@ -322,7 +324,7 @@ const AsistentePersonaje = (() => {
       d.meta.clase = nombreClase(); d.meta.claseId = st.claseId && nombreClase() ? st.claseId : '';   // 🧑 comun/clases-personaje.js
       d.meta.dde = Math.max(0, st.dde - totalCompra());
       d.habilidades = [...(d.habilidades || []), ...[...st.habs.values()].map(x => ctx.habilidad(x.claseId, x.habId)).filter(Boolean)];   // las armadas a mano + las elegidas
-      d.pasivas = [...st.pasivas].map(i => pasivasLista[i] ? ctx.pasiva(pasivasLista[i].datos, pasivasLista[i].meta) : null).filter(Boolean);
+      d.pasivas = [...st.pasivas].map(i => { const p = pasivasLista[i] ? ctx.pasiva(pasivasLista[i].datos, pasivasLista[i].meta) : null; if(p && st.raciales.has(i)){ p.job = false; p.origen = 'Racial'; } return p; }).filter(Boolean);
       d.sociales = st.talentos.map(t => ({...FichaEditor.borrador(null), id: uid(), nombre: t.nombre, detalle: '', puntosInt: Math.max(0, num(t.puntos)), nivelExtra: 0}));
       d.inventario = [];
       st.carrito.forEach((n, id) => { const it = itemTienda(id); if(it && n > 0) FichaTienda.crearItems(d, it, n); });
@@ -394,7 +396,8 @@ const AsistentePersonaje = (() => {
         }
         if(d.apHabQuitar){ S.habilidades = (S.habilidades || []).filter(h => h.id !== d.apHabQuitar); api.redibujar(); return; }
         if(d.apAbrir){ if(st.abiertas.has(d.apAbrir)) st.abiertas.delete(d.apAbrir); else st.abiertas.add(d.apAbrir); api.redibujar(); return; }
-        if(d.apPasiva !== undefined){ const i = num(d.apPasiva); if(st.pasivas.has(i)) st.pasivas.delete(i); else st.pasivas.add(i); api.redibujar(); return; }
+        if(d.apRacial !== undefined){ const i = num(d.apRacial); if(st.raciales.has(i)) st.raciales.delete(i); else st.raciales.add(i); api.redibujar(); return; }
+        if(d.apPasiva !== undefined){ st.raciales.delete(num(d.apPasiva)); const i = num(d.apPasiva); if(st.pasivas.has(i)) st.pasivas.delete(i); else st.pasivas.add(i); api.redibujar(); return; }
         if(d.apTalento){ st.talentos.push({nombre: d.apTalento, puntos: intUsado() < intTotal() ? 1 : 0}); api.redibujar(); return; }
         if(d.apTalentoPropio){ const i = api.raiz.querySelector('#ap-talento-propio'), n = i && i.value.trim(); if(n){ st.talentos.push({nombre: n.slice(0, 40), puntos: 0}); api.redibujar(); } return; }
         if(d.apTal !== undefined){ const t = st.talentos[num(d.apTal)]; if(t){ t.puntos = Math.max(0, num(t.puntos) + num(d.apDelta)); api.redibujar(); } return; }

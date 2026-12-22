@@ -319,10 +319,11 @@ function verPresetEfecto(valor){
   $('#scrim-view').classList.add('open');
 }
 
-function editarPresetEfecto(valor){
+async function editarPresetEfecto(valor){
   const [tipo, idx] = valor.split(':');
-  const preset = (tipo === 'std' ? EFECTOS_PRESET : (S.efectosPersonalizados || []))[+idx];
+  let preset = (tipo === 'std' ? EFECTOS_PRESET : (S.efectosPersonalizados || []))[+idx];
   if(!preset) return;
+  if(preset.eligeElem){ preset = await EstadoPreguntas.pedir(preset, CFG_PREGUNTAS_FICHA); if(!preset) return; }   // 🧪 primero, a qué elemento (2026-12-22)
   $('#scrim-presets').classList.remove('open');
   openEditor('efectos', null);
   const {nombre, ...resto} = preset;
@@ -500,7 +501,7 @@ function aplicarPresetEfecto(valor){
 
 function optgroupsEfectosPresetHtml(){
   return ['buff','debuff','otro'].map(pol => {
-    const opts = EFECTOS_PRESET.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol && !p.soloSistema);
+    const opts = EFECTOS_PRESET.map((p,i) => ({p,i})).filter(({p}) => (p.polaridad||'otro') === pol && !p.soloSistema && !p.eligeElem);
     if(!opts.length) return '';
     return `<optgroup label="${POLARIDAD_EFECTO_LABEL[pol]}">${opts.map(({p,i}) => `<option value="std:${i}">${esc(p.nombre)}</option>`).join('')}</optgroup>`;
   }).join('');

@@ -106,7 +106,7 @@ const ExplotaMorir = (() => {
     const s = document.createElement('style'); s.id = 'explota-morir-css'; s.textContent = CSS; document.head.appendChild(s);
   }
   function nombresEstados(){
-    const base = typeof ESTADOS_PRESET !== 'undefined' ? ESTADOS_PRESET.map(e => e && e.nombre).filter(Boolean) : ['Veneno', 'Sangrado', 'Quemadura', 'Lento', 'Ceguera', 'Stun', 'Armadura rota'];
+    const base = typeof ESTADOS_PRESET !== 'undefined' ? ESTADOS_PRESET.map(e => e && !e.eligeElem && e.nombre).filter(Boolean) : ['Veneno', 'Sangrado', 'Quemadura', 'Lento', 'Ceguera', 'Stun', 'Armadura rota'];
     return [...new Set(base)].sort((a, b) => a.localeCompare(b, 'es'));
   }
   function pedir(cfg, o){

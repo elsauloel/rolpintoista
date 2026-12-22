@@ -251,7 +251,7 @@ const FichaResumen = (() => {
         .filter(e => e && e.activo !== false && e.nombre)
         .slice(0, 30)
         .map(e => ({
-          nombre: String(e.nombre).slice(0, 60),
+          nombre: String(e.nombre).slice(0, 120),
           turnos: num(e.turnos),
           permanente: !!e.permanente, ...Combatiente.hastaPub(e), ...(e.invulnerable ? {invulnerable: true} : {}),
           ...(num(e.absorbePct) > 0 ? {absorbePct: num(e.absorbePct), absorbeMax: num(e.absorbeMax), absorbido: num(e.absorbido)} : {}),   // Armadura arcana (la vista previa del mapa)
@@ -336,7 +336,7 @@ const FichaResumen = (() => {
             .filter(e => e && e.activo !== false && e.nombre)
             .slice(0, 30)
             .map(e => ({
-              nombre: String(e.nombre).slice(0, 60),
+              nombre: String(e.nombre).slice(0, 120),
               turnos: num(e.turnos),
               permanente: !!e.permanente, ...Combatiente.hastaPub(e), ...(e.invulnerable ? {invulnerable: true} : {}),
           ...(num(e.absorbePct) > 0 ? {absorbePct: num(e.absorbePct), absorbeMax: num(e.absorbeMax), absorbido: num(e.absorbido)} : {}),   // Armadura arcana (la vista previa del mapa)

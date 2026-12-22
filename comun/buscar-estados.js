@@ -19,6 +19,8 @@ const BuscarEstados = (() => {
     'Inmovilizado': 'control cc atrapado quieto mover', 'Rengo': 'control cc mover lento', 'Lento': 'control mover paso',
     'Lisiado': 'control cc mitad', 'Parálisis': 'control cc paralizado', 'Sentado': 'control derribado suelo caido',
     'Inmunidad mental': 'mente inmune mental control', 'Confusión': 'control confundido mental', 'Miedo': 'control asustado mental', 'Pánico': 'panico control aterrado terror miedo todos mental', 'Malviaje de floripondio': 'floripondio malviaje mal viaje panico aliados todos control mental droga flor', 'Provocado': 'taunt control mental', 'Silencio': 'control sin habilidades mudo mental', 'Sueño': 'control dormido mental',
+    'Débil a un elemento': 'debilidad vulnerable elemental fuego hielo rayo electrico toxico acido luz siniestro doble', 'Resistente a un elemento': 'resistencia elemental fuego hielo rayo electrico toxico acido luz siniestro mitad',
+    'Inmune a un elemento': 'inmunidad elemental fuego hielo rayo electrico toxico acido luz siniestro nada',   // (2026-12-22)
     'Desarmado': 'control arma suelta', 'Ceguera': 'control ciego vista', 'Cansado': 'no2 nitros fatiga', 'Exhausto': 'no2 nitros fatiga',
     'Hypeado': 'no2 nitros buff', 'Invulnerable': 'inmune inmunidad sin daño titilando titila revivido', 'Inmunidad a CC': 'inmune inmunidad control cc',
     'Espinas': 'devuelve refleja daño', 'Espejo': 'devuelve refleja daño especial',

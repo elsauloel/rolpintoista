@@ -431,9 +431,10 @@ function abrirPasivaNueva(){
     textoCrearDeCero: '+ Crear de cero',
     alCrearDeCero: () => openEditor('pasivas', null),
     alElegir: agregarPasivaDeCatalogo,
+    casilla: {texto: '🧬 Es racial: la pasiva que elija de la lista no gasta Job'},   // (dueño, 2026-12-22: para cualquiera)
     // 🏷 Filtros por Rol, Estilo y Función (comun/pasivas.js). Abre con su clase y las desbloqueadas marcadas y después recuerda lo último (paso 5).
     ...(typeof FiltroPasivas !== 'undefined' ? {filtro: filtroPasivasDelPersonaje()} : {}),
-    subtitulo: e => { const ya = pasivaYaComprada(e.datos, e); return ya ? ` · ya la tenés ×${pasivaCompras(ya)}: la próxima copia cuesta ${fmt(FichaLupa.jobCostoProxima(ya))} Job` : ` · ${fmt(jobCostoPasiva(e.datos.jobCosto))} Job`; },
+    subtitulo: e => { const ya = pasivaYaComprada(e.datos, e); return ya && e.datos.unaCompra ? (e.datos.elemTipo ? ` · ya la tenés (${ya.nombre}): elegila para cambiar los elementos` : ' · ya la tenés (una sola compra)') : ya ? ` · ya la tenés ×${pasivaCompras(ya)}: la próxima copia cuesta ${fmt(FichaLupa.jobCostoProxima(ya))} Job` : ` · ${fmt(jobCostoPasiva(e.datos.jobCosto))} Job${e.datos.elemTipo && num(e.datos.jobCosto) ? ' por elemento' : ''}`; },
   });
 }
 
@@ -464,13 +465,31 @@ function pasivaYaComprada(datos, meta){
   const clave = datos.poolId || (meta && String(meta.reemplaza || '').startsWith('base-') ? meta.reemplaza.slice(5) : claveDePasiva(datos));
   return S.pasivas.find(p => (p.poolId || claveDePasiva(p)) === clave) || null;
 }
+const marcarRacial = (p, racial) => { if(racial){ p.job = false; p.origen = 'Racial'; } else if(p.origen === 'Racial'){ p.job = true; p.origen = ''; } return p; };   // 🧬 (2026-12-22)
+// 🧪 Débil / Resistente / Inmune a un elemento: se eligen los elementos y si es racial; si ya la tiene, se cambian (no es otra compra).
+async function agregarPasivaElemental(datos, meta){
+  const buscar = () => S.pasivas.find(p => p.poolId === datos.poolId), ya0 = buscar(), hoja = S;
+  const r = await PasivaElemental.pedir(datos, {titulo: 'Pasiva', els: ya0 ? ya0.elementos : [], racial: ya0 ? ya0.job === false : !!(meta && meta.casilla)});
+  if(!r || S !== hoja) return;
+  const armada = PasivaElemental.con(datos, r.els), ya = buscar();
+  if(ya) Object.assign(ya, {nombre: armada.nombre, estado: armada.estado, detalle: armada.detalle, elementos: armada.elementos, jobCosto: armada.jobCosto});
+  const p = marcarRacial(ya || pasivaDeCatalogo(armada, meta), r.racial);
+  if(!ya) S.pasivas.push(p);
+  toast(`${p.nombre} ${ya ? 'cambiada' : 'agregada'} (${p.job === false ? 'racial, no gasta Job' : `${fmt(p.jobCosto)} de Job`}) · te quedan ${fmt(jobBudget().resto)}`);
+  renderList('pasivas');
+  refresh();
+}
 function agregarPasivaDeCatalogo(datos, meta){
+  if(typeof PasivaElemental !== 'undefined' && PasivaElemental.es(datos)){ agregarPasivaElemental(datos, meta); return; }
   // La corrección de una de fábrica se acumula con la de fábrica (misma clave), no como otra pasiva distinta.
   const clave = datos.poolId || (meta && String(meta.reemplaza || '').startsWith('base-') ? meta.reemplaza.slice(5) : claveDePasiva(datos));
   const costo = Math.max(0, jobCostoPasiva(datos.jobCosto));
   const tope = PASIVA_TOPE();
   const ya = S.pasivas.find(p => (p.poolId || claveDePasiva(p)) === clave);
+  const racial = !!(meta && meta.casilla), costoTxt = racial ? 'racial, no gasta Job' : `${costo} de Job`;
   if(ya){
+    if(datos.unaCompra){ toast(`${ya.nombre}: ya la tenés, se compra una sola vez`); return; }
+    if(racial){ toast(`${ya.nombre}: ya la tenés; para hacerla racial, editala en «Cómo se consiguió»`); return; }
     if(pasivaCompras(ya) >= tope){ toast(`${ya.nombre}: ya tenés el máximo de compras (${tope}, la mitad de tu nivel)`); return; }
     const esta = FichaLupa.jobCostoProxima(ya);   // 🔁 cada copia cuesta 1 de Job más que la anterior (P260 (7))
     ya.compras = pasivaCompras(ya) + 1;
@@ -478,15 +497,15 @@ function agregarPasivaDeCatalogo(datos, meta){
   }else if(typeof AfinidadElemental !== 'undefined' && AfinidadElemental.falta(datos)){   // 🔥 Afinidad elemental (P485): primero, el elemento
     AfinidadElemental.pedir().then(el => {
       if(!el) return;
-      S.pasivas.push(pasivaDeCatalogo(AfinidadElemental.con(datos, el), meta));
-      toast(`${datos.nombre} (${AfinidadElemental.nombreEl(el)}) agregada (${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);
+      S.pasivas.push(marcarRacial(pasivaDeCatalogo(AfinidadElemental.con(datos, el), meta), racial));
+      toast(`${datos.nombre} (${AfinidadElemental.nombreEl(el)}) agregada (${costoTxt}) · te quedan ${fmt(jobBudget().resto)}`);
       renderList('pasivas');
       refresh();
     });
     return;
   }else{
-    S.pasivas.push(pasivaDeCatalogo(datos, meta));
-    toast(`${datos.nombre} agregada (${costo} de Job) · te quedan ${fmt(jobBudget().resto)}`);
+    S.pasivas.push(marcarRacial(pasivaDeCatalogo(datos, meta), racial));
+    toast(`${datos.nombre} agregada (${costoTxt}) · te quedan ${fmt(jobBudget().resto)}`);
   }
   renderList('pasivas');
   refresh();
@@ -497,7 +516,7 @@ function proponerPasiva(id){
   const p = S.pasivas.find(x => x.id === id);
   if(!p) return;
   const datos = {nombre: p.nombre, detalle: p.detalle || '', ...(String(p.reglas || '').trim() ? {reglas: String(p.reglas)} : {}), jobCosto: Math.max(1, num(p.jobCosto) || 1),
-    mods: (p.mods || []).map(m => ({stat: m.stat, val: num(m.val)})), regenHp: num(p.regenHp) || 0};
+    mods: (p.mods || []).map(m => ({stat: m.stat, val: num(m.val)})), regenHp: num(p.regenHp) || 0, ...(String(p.estado || '').trim() ? {estado: String(p.estado).trim()} : {})};
   const o = origenDePasiva(p);
   Biblioteca.guardar({tipo: 'pasivas', datos, nombre: p.nombre, nivel: datos.jobCosto, base: typeof PASIVAS_BASE !== 'undefined' ? PASIVAS_BASE : [],
     basadoEn: o ? {id: o.id, nombre: p.nombre} : null,

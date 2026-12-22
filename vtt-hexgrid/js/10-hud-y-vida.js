@@ -927,7 +927,8 @@ async function rayoCadenaAplicar(cadena, o){
   for(const s of cadena.slice(1)){
     const dano0 = Math.floor(prev / 2) + Math.max(0, num(s.masDano));   // 💍 + el del Anillo de tormenta Bueno
     if(dano0 < 1) break;
-    const agua = typeof aguaRayo === 'function' ? aguaRayo(s.t, 'rayo', dano0) : {monto: dano0, txt: ''}, dano = agua.monto;   // 💧 en el agua, ×1,5 (js/50)
+    const agua = typeof aguaRayo === 'function' ? aguaRayo(s.t, 'rayo', dano0) : {monto: dano0, txt: ''};   // 💧 en el agua, ×1,5 (js/50)
+    const idR = Combatiente.identidadElemento('rayo', ((vinculo(s.t) || {}).tipoCriatura), (((vinculo(s.t) || {}).resumen || {}).estados)), dano = idR ? Math.ceil(agua.monto * idR.mult) : agua.monto;   // 🧪 débil / resistente / inmune (2026-12-22)
     const nombre = s.t.oculto ? 'Alguien' : nombreDe(s.t);
     let ok = false, entro = dano, resTxt = '', antes = null, despues = null, nota = '', vidaTxt = '', r0 = null, res0 = 0;
     try{
@@ -935,9 +936,10 @@ async function rayoCadenaAplicar(cadena, o){
       const puede = s.t.fichaId && (s.t.tipo === 'creep' ? soyGM : (soyGM || puedoMover(s.t)));   // personajes e invocaciones: el GM también (2026-10-05)
       if(puede){
         const res = (await resistenciasDe(s.t, 'rayo')).res;
-        if(typeof inmuneCartelElemento === 'function') inmuneCartelElemento(s.t, 'rayo', res, null);   // 🛡 «INMUNE A LO ELÉCTRICO» (js/121)
+        if(typeof inmuneCartelElemento === 'function') inmuneCartelElemento(s.t, 'rayo', res, idR);   // 🛡 «INMUNE A LO ELÉCTRICO» (js/121)
         const vxAntes = rayoVidaExtraDe(s.t);
-        if(res) resTxt = ` − ${Combatiente.resElementalTxt('rayo', res)}`;
+        if(idR && idR.mult !== 1) resTxt = ` (${idR.txt})`;
+        if(res) resTxt += ` − ${Combatiente.resElementalTxt('rayo', res)}`;
         const r = s.t.tipo === 'creep' ? await danioCreep(s.t, String(dano), true, 0, res, {magico: true}) : esInv ? await danioInv(s.t, String(dano), true, 0, res, {magico: true}) : await danioPj(s.t, String(dano), true, 0, res, {magico: true});
         r0 = r; res0 = res;
         entro = r && r.r ? Combatiente.danoAVida(r.r) : Math.max(0, dano - res);   // ❤ la Vida extra es vida (2026-11-18)
@@ -952,7 +954,7 @@ async function rayoCadenaAplicar(cadena, o){
     if(ok && r0) danoDirectoCuentaYAviso(s.t, dano, r0, {nombre: 'el salto del rayo', titulo: 'El salto del rayo', icono: '⚡', resElem: res0, elZ: 'rayo', mesa: false});
     hubo.push({id: s.id, t: s.t, dano, entro, antes, despues, ...(vidaTxt ? {vidaTxt} : {}), ...(nota ? {nota} : {})});
     (ok ? hechos : manual).push(`${nombre}: ${dano}${Combatiente.resSinNumero(resTxt)}${ok && entro !== dano ? ` → ${entro}` : ''}${nota ? ` (${nota})` : ''}`);
-    prev = dano - Math.max(0, num(s.masDano));   // ⚡ (2026-11-18, dueño: «debería haber saltado a Bizzante y a Larry»): el salto que sigue es la mitad de lo que LLEGABA, no de lo que entró (un invulnerable o una resistencia no cortan la cadena)
+    prev = agua.monto - Math.max(0, num(s.masDano));   // ⚡ (2026-11-18, dueño: «debería haber saltado a Bizzante y a Larry»): el salto que sigue es la mitad de lo que LLEGABA, no de lo que entró (un invulnerable o una resistencia no cortan la cadena)
   }
   if(hubo.length && !o.callado) alertaRojaAnonima('⚡ Relámpago en cadena', `Saltó a ${hubo.length} más (la mitad de lo que le entró al anterior, para abajo; cada uno resta su Res. eléctrica). ${hechos.length ? 'Aplicado solo: ' + hechos.join(' · ') + '. ' : ''}${manual.length ? 'Aplicalo a mano: ' + manual.join(' · ') + ' (directo a la vida).' : ''}`);
   return hubo;
@@ -1935,7 +1937,7 @@ function abrirFichaDeToken(t){
    con sus preguntas, los "Mis presets" del personaje y "Crear estado nuevo (paso a paso)" — y lo aplica con la regla común
    (Combatiente.agregarEstado: inmunidades, acumular, renovar). Un personaje o una invocación se guardan con editarPersonajeMapa (js/11);
    un creep, con modificarCreep. Antes abría la ficha o GM Tools escondidas en el marco. */
-const SE_PIEZAS = ['../comun/estado-preguntas.js?v=20261201i', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=20261201core', '../comun/selector-estados.js?v=20261201tarjeta'];
+const SE_PIEZAS = ['../comun/estado-preguntas.js?v=elem1222', '../comun/asistente-estado.js?v=20261018f', '../comun/buscar-estados.js?v=elem1222', '../comun/selector-estados.js?v=20261201tarjeta'];
 const idEstadoNuevo = () => Math.random().toString(36).slice(2, 9);
 // Los stats que ofrece el asistente de estados y sus nombres, como en GM Tools (un creep) y en la ficha (un personaje o invocación).
 const SE_STATS_CREEP = {def: ['Def', 'Defensa'], dmg: ['Dmg', 'Daño'], pdg: ['PdG', 'Probabilidad de golpe'], eva: ['Eva', 'Evasión'], parry: ['Parry', 'Parry'],

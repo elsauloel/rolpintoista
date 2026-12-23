@@ -281,6 +281,28 @@ prueba('🛡 jefe: «Aplicar igual» (sinJefe) le pone el Stun y el Miedo comple
   window.avisoJefe = antes;
   igual([a.ok, b.estado.turnos, !!b.estado.jefeUnTurno], [true, 2, false]);
 });
+prueba('👑 Protección de jefe (N23, 2026-12-23): sin ventana — cartel flotante con lo que pasó y, solo al GM, el botón junto al token que lo aplica igual', async () => {
+  const src = await fetch('../vtt-hexgrid/js/90-proteccion-jefe.js', {cache: 'no-store'}).then(r => r.text());
+  const correr = async gm => {
+    const w = {}, carteles = [], mesa = [], sc = {id: 'c1', nombre: 'J', jefe: true, estados: []};
+    const doc = document.implementation.createHTMLDocument('');
+    const f = new Function('window', 'document', 'tokens', 'soyGM', 'nombreDe', 'ganchoEvaPublicar', 'mesaLinea', 'modificarCreep', 'idEstadoNuevo', 'esc', 'toast', 'requestAnimationFrame', 'creepPrivadoDe',
+      src + '\n;return {jefeSubTxt, jefeSalvado, jefeBotones};');
+    const M = f(w, doc, new Map([['t1', {tipo: 'creep', fichaId: 'c1', nombre: 'J'}]]), gm, t => t.nombre, (id, tx, o) => { carteles.push([id, tx, o.color, o.sub].join('|')); }, t => mesa.push(t),
+      async (id, fn) => fn(sc), () => 'nuevo', x => String(x), () => {}, () => 1, () => null);
+    w.avisoJefe({tipo: 'inmune', creepId: 'c1', creepNombre: 'J', estado: {nombre: 'Stun', polaridad: 'debuff', turnos: 2}, txt: 'x'});
+    w.avisoJefe({tipo: 'unTurno', creepId: 'c1', creepNombre: 'J', estado: {nombre: 'Silencio', polaridad: 'debuff', turnos: 3}, txt: 'y'});
+    let muerto = 0; M.jefeSalvado('t1', true, async () => { muerto++; });
+    const bs = [...doc.querySelectorAll('.jefe-boton button b')].map(b => b.textContent);
+    for(const b of [...doc.querySelectorAll('.jefe-boton button')]) b.onclick({stopPropagation(){}});
+    await new Promise(r => setTimeout(r, 30));
+    return [carteles, bs, sc.estados.map(e => e.nombre + e.turnos), muerto, M.jefeBotones.length];
+  };
+  const C = ['Inmune a Stun', 'Silencio: 1 turno', 'No muere'].map(x => 't1|👑 PROTECCIÓN DE JEFE|jefe|' + x);
+  igual(await correr(true), [C, ['Aplicar igual', 'Aplicar completo', 'Que muera igual'], ['Stun2', 'Silencio3'], 1, 0]);
+  igual(await correr(false), [C, [], [], 0, 0]);
+  cierto(!/Confirmar/.test(src), 'ya no abre la ventana del medio');
+});
 prueba('el «+ Estado» de un creep copia todo el preset (Sueño trae sueno y stun; Pánico, panico)', () => {
   const pre = n => estadosPresetCreep().find(p => p.nombre === n);
   const su = SelectorEstados.estadoCreep(pre('Sueño'), 'x', CreepAcciones.FLAGS_ESTADO), pa = SelectorEstados.estadoCreep(pre('Pánico'), 'y', CreepAcciones.FLAGS_ESTADO);

@@ -149,11 +149,13 @@ async function zonaExtraAplicar(id, d, porGM){
   catch(err){ console.error('Zona: no se pudo tomar la aplicación', err); }
   if(!tomo){ toast('Eso ya se aplicó'); if(zonaExtraAbierto === id) AvisoCombate.cerrar(); return; }
   const txt = Combatiente.porTiradaFilaTxt(fila), origen = dt.zona || 'Zona';
-  let hecho = '';
+  let hecho = '', salvado = false;
   try{
     if(o.tipo === 'creep'){
       await modificarCreep(o.ref, sc => {
-        if(fila.caer){ if(sc.jefe) throw new Error('🛡 Protección de jefe: no cae ni muere'); sc.hp = 0; return; }
+        salvado = !!(fila.caer && sc.jefe);
+        if(salvado) return false;
+        if(fila.caer){ sc.hp = 0; return; }
         const r = EstadosAplicar.aplicarACreep(sc, {...fila.estado});
         if(r && r.ok === false) throw new Error(r.motivo || 'no entró');
       });
@@ -174,7 +176,11 @@ async function zonaExtraAplicar(id, d, porGM){
         if(ok === null) throw new Error('no pude abrir su ficha');
       }
     }
-    hecho = fila.muere ? `${dt.quien} muere` : fila.caer ? `${dt.quien} cae (la vida a 0)` : `${dt.quien}: ${txt}`;
+    if(salvado && typeof jefeSalvado === 'function'){   // 👑 (N23)
+      const p = [...tokens.entries()].find(([, t]) => t && t.tipo === 'creep' && t.fichaId === o.ref);
+      if(p) jefeSalvado(p[0], !!fila.muere, () => modificarCreep(o.ref, sc => { sc.hp = 0; }));
+    }
+    hecho = salvado ? `🛡 ${dt.quien}: Protección de jefe, ${fila.muere ? 'no muere' : 'no se desmaya'}` : fila.muere ? `${dt.quien} muere` : fila.caer ? `${dt.quien} cae (la vida a 0)` : `${dt.quien}: ${txt}`;
   }catch(err){
     console.error('Zona: no se pudo aplicar lo de la tirada', err);
     hecho = `${dt.quien}: ${txt} — no se pudo aplicar (${err && err.message || err}); va a mano`;
@@ -182,6 +188,6 @@ async function zonaExtraAplicar(id, d, porGM){
   try{ mesaLinea(`${origen} → ${hecho}`, 'recordatorio', dt.casteador || ''); }catch(err){}
   await momentoActualizar(id, {estado: 'listo', resultado: `✔ ${hecho}${porGM ? ' (lo aplicó el GM)' : ''}`});
   if(zonaExtraAbierto === id) AvisoCombate.mostrar({clave: 'zona-extra-ap:' + id, icono: fila.caer ? '💀' : '◎', titulo: `${dt.zona} · ${dt.quien}`, texto: hecho,
-    veredicto: {tono: 'malo', grande: `✔ ${fila.caer ? 'cae' : txt}`}, botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}],
+    veredicto: {tono: salvado ? 'neutro' : 'malo', grande: salvado ? '🛡 Protección de jefe' : `✔ ${fila.caer ? 'cae' : txt}`}, botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cerrar()}],
     alCerrar: () => { zonaExtraAbierto = null; setTimeout(zonaExtraMostrar, 300); }});
 }

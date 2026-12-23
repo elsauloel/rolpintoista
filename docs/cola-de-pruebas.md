@@ -4965,7 +4965,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   rival al que le pega; se va al cuarto, al terminar el combate o al soltar el arma; usarla de nuevo vuelve a 4. Se ve «quedan N golpes» y el aviso al gastarse. Costos: nivel 1 igual (2 SP al azar / 3
   eligiendo), nivel 2 sube a 4 / 5 SP; los creeps, igual. En el mapa (personaje): uno que pega, uno que falla y el último. Sin ver en el mapa: el creep, la
   invocación, el Remolino y «Finalizar combate».
-- [ ] **N23** · que la Boss protection aparezca como mensaje flotante
+- [x] **N23** · que la Boss protection aparezca como mensaje flotante → **hecho 2026-12-23**: cartel dorado sobre el jefe, que ven todos («👑 PROTECCIÓN DE JEFE» y
+  «Inmune a Stun» / «Silencio: 1 turno» / «No muere»), sin la ventana del medio. El GM tiene 15 segundos «Aplicar igual», unido al token (dueño: «vinculado al
+  token de alguna manera cerca»). En el mapa: los tres carteles, los clics y que sigue al mapa. Sin ver en el mapa: desde un duelo o una nube de verdad.
 - [ ] **N24** · definir la Boss protection: mostrarla en el token, y programar que se rompa durante una ronda
 - [ ] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida
 - [ ] **N26** · modificar Regen

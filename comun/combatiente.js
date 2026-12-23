@@ -2595,7 +2595,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   const nomJefe = e => String((e && e.nombre) || '').trim().toLowerCase();
   /* No es obligatoria (dueño, 2026-11-01: «un recordatorio de reglas y una opción de automatización… que el GM pueda definir sobre la marcha»): la regla
      se aplica por defecto y, apenas pasa, `reglaJefe(info)` le avisa a la pantalla. Si la pantalla define `window.avisoJefe(info)` (el mapa y GM Tools,
-     en la del GM) le muestra el cartel «Aplicar la regla / Aplicar igual» y, si elige aplicarlo igual, lo vuelve a poner con `{sinJefe: true}`. Si no,
+     en la del GM) se la muestra (el mapa: cartel flotante y botón junto al token, N23; GM Tools: la pregunta) y, si elige aplicarlo igual, lo vuelve a poner con `{sinJefe: true}`. Si no,
      una línea en la Mesa. info = {tipo: 'inmune'|'unTurno', creepId, creepNombre, estado (como llegó, sin recortar), turnos (los que traía), txt}.
      Va fuera de la transacción (setTimeout) y una sola vez aunque la transacción se repita. */
   /* 🐞 Vaquita de San Antonio (dueño, 2026-11-10): «mientras lo tengas activo, el primer debuff que te entre se cancela automáticamente». La del

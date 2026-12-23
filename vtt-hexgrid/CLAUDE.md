@@ -3093,6 +3093,9 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   escudo o la Vida extra no cuenta). La pantalla que aplica el daño necesita poder tocar sus estados (el dueño o el GM); si no, avisa para hacerlo a mano.
 
 
+- **👑 Protección de jefe sin ventana** (N23, 2026-12-23; `js/90`): la regla se aplica sola; flota un cartel dorado de dos renglones que ven todos
+  (`ganchoEvaPublicar(…, {color: 'jefe', sub})`, js/96) y el GM tiene 15 s un botón DOM unido al token (`jefeBoton(tokId, texto, que, alClic)`): «Aplicar igual» /
+  «Aplicar completo» / «Que muera igual» (`jefeSalvado`, desde js/13 + js/112 y js/66). Los 15 s corren cuando el cuadro del duelo no tapa el mapa. Reemplaza a la ventana de abajo.
 - **🛡 Protección de jefe como recordatorio** (2026-11-01, dueño: «no obligatorio, un recordatorio de reglas y una opción de automatización; que el GM pueda
   definir sobre la marcha»), `js/90-proteccion-jefe.js`: Combatiente aplica la regla por defecto (inmune a Stun, Sueño, Parálisis, Confusión, Pánico; máximo 1
   turno a Pajaritos, Miedo, Provocado, Silencio, Ceguera, Inmovilizado, Agarrado, Sentado, Exhausto) y llama a `window.avisoJefe(info)`: en la pantalla del GM,

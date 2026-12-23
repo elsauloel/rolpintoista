@@ -1030,3 +1030,12 @@ body.con-ruta .toast{bottom:auto;top:74px}
 .dop-cab{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .dop-cab button{background:none;border:0;color:#EDE3D2;cursor:pointer;font-size:15px}
 #herramienta-flotante #lapiz-estilo-select{width:100%}
+/* 👑 «Aplicar igual» junto al jefe (N23, js/90) */
+.jefe-boton{position:fixed;z-index:80;display:flex;align-items:center;pointer-events:none}
+.jefe-boton i{width:22px;height:2px;background:#d9a441;flex:none}
+.jefe-boton.izq{flex-direction:row-reverse}
+.jefe-boton button{pointer-events:auto;cursor:pointer;background:#2a2112;color:#ffe3a0;border:2px solid #d9a441;border-radius:20px;padding:7px 13px;font:inherit;font-size:14px;white-space:nowrap;box-shadow:0 0 12px rgba(201,138,18,.55)}
+.jefe-boton button:hover{background:#43341a}
+.jefe-boton em{display:none;font-style:normal;color:#fff3cf}
+.jefe-boton.varios em{display:inline}
+.jefe-boton span{opacity:.7;font-size:12.5px}

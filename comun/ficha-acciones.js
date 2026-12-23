@@ -604,12 +604,11 @@ const FichaAcciones = (() => {
     else if(sobrepeso === 'pagado') r.estados.push({n: 'Sobrepeso (pagó 1 No2)', p: 'otro'});
     ui.registrarTirada(nombre, r);
   }
-  /* 🎲 PdG, Evasión, Parry o Bloqueo sueltos, desde «Tiradas de stats» (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. El
-     neto no usa ni gasta ningún estado. `ui`: la de tirarValorStat. */
+  /* 🎲 PdG, Evasión, Parry o Bloqueo sueltos, desde «Tiradas de stats» (N14, 2026-12-23): sin costo; con dos armas
+     que dan distinto, pregunta neto o con cuál (ModTirada.elegirSuelta). `ui`: la de tirarValorStat. */
   async function tirarSuelta(S, stat, ui){
     const o = ModTirada.opcionesPj(S, stat), x = await ModTirada.elegirSuelta({stat, ...o, elegir: ui.elegir});
     if(!x) return false;
-    if(x.neta){ ui.registrarTirada(x.nombre, Combatiente.tirarStat(x.valor, [], stat)); return true; }
     tirarValorStat(S, x.nombre, x.valor, stat, undefined, x.sobre ? 'penal' : 'sin', x.sobre, ui);
     return true;
   }

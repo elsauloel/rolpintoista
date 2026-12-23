@@ -43,10 +43,10 @@ const CreepAcciones = (() => {
     if(!sc || !d) return null;
     return tirada(`${sc.nombre} · ${d.label}`, C().statValor(sc, statId), sc, statId);
   }
-  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. → la tirada, o null si canceló.
+  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; con dos armas que dan distinto, pregunta neto o con cuál. → la tirada, o null si canceló.
   async function tiradaSuelta(sc, stat, elegir){
     const x = await ModTirada.elegirSuelta({stat, ...ModTirada.opcionesCriatura(sc, stat, C()), elegir});
-    return x && tirada(`${sc.nombre} · ${x.nombre}`, x.valor, x.neta ? {...sc, estados: []} : sc, stat);
+    return x && tirada(`${sc.nombre} · ${x.nombre}`, x.valor, sc, stat);
   }
   const esquivar = sc => tirada(`${sc.nombre} · Esquivar`, C().statValor(sc, 'eva'), sc, 'eva');
   /* 🛡 Con qué para (2026-11-03, dueño: Parry con un arma o un escudo, como un personaje): con más de una, se elige (la pieza común Confirmar);

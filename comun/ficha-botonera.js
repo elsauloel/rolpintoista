@@ -332,7 +332,7 @@ const FichaBotonera = (() => {
   </div>`;
     if(modoMapa === 'narrativo') html += socialesHtml;
 
-    // PdG, Eva, Parry y Bloqueo van también acá, sueltos (N14, dueño, 2026-12-23): sin costo ni duelo (ModTirada.elegirSuelta pregunta neto o con bonos). La
+    // PdG, Eva, Parry y Bloqueo van también acá, sueltos (N14, dueño, 2026-12-23): sin costo ni duelo (ModTirada.elegirSuelta pregunta con dos armas). La
     // Defensa especial (no se tira) va con la Defensa, en los valores de Combate (2026-10-02).
     // Los 5 principales (Con, Fue, Agi, Des, Esp) van siempre, igual que en el contenedor de Atributos.
     const STATS_REDUNDANTES_COMBATE = ['armadmg'];

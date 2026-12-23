@@ -56,9 +56,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=suelta1223"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
-<script src="creep-acciones.js?v=suelta1223"></script>
+<script src="creep-acciones.js?v=suelta1223b"></script>
 <script src="creep-duelo.js?v=nitros1223"></script>
-<script src="ficha-calculo.js?v=suelta1223"></script>
+<script src="ficha-calculo.js?v=suelta1223b"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=elem1222"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=suelta1223"></script>
+<script src="ficha-acciones.js?v=suelta1223b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -4038,7 +4038,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=suelta1223'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=suelta1223b'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -12732,35 +12732,36 @@ prueba('🎲 La tirada de un creep publicada desde la pantalla de un jugador lle
   window.fbMiembro = antes; if(habia) window.miembros = m0; else delete window.miembros;
   igual([a, b], [{quien: 'Escudero', desde: 'gm', jugador: 'La GM'}, {quien: 'Escudero', desde: 'gm'}]);
 });
-prueba('🎲 PdG, Evasión, Parry y Bloqueo sueltos (N14, 2026-12-23): sin nada encima tiran directo; con bonos preguntan neto o con eso, y dicen de dónde sale', async () => {
+prueba('🎲 PdG, Evasión, Parry y Bloqueo sueltos (N14, 2026-12-23): van con todos los bonos; solo con dos armas que dan distinto preguntan neto o con cuál', async () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; Object.assign(S.attrs, {fue: 5, agl: 6, des: 8}); S.nitros = 4; S.efectos = []; S.inventario = [];
-  const pregs = [], pide = v => async (t, o) => { pregs.push(o.opciones.map(x => [x.valor, x.texto, x.detalle])); return v; };
-  const el = async (stat, v) => ModTirada.elegirSuelta({stat, ...ModTirada.opcionesPj(S, stat), elegir: pide(v)});
-  const directo = await el('pdg', 'neto'), sinPreg = pregs.length;
+  const pregs = [], pide = v => async (t, o) => { pregs.push(o.opciones.map(x => [x.texto.split(' · ')[0], x.detalle])); return v; };
+  const el = async (stat, v) => { const r = await ModTirada.elegirSuelta({stat, ...ModTirada.opcionesPj(S, stat), elegir: pide(v)}); return r && [r.valor, r.nombre]; };
   const arma = (id, nombre, pdg, peso) => ({id, nombre, tipoItem: 'arma_1m', tipoDado: 6, peso, equipado: true, mods: pdg ? [{stat: 'pdg', val: pdg}] : []});
-  S.inventario = [arma('h', 'Hacha', 2, 3), {id: 'an', nombre: 'Anillo', tipoItem: 'anillo', equipado: true, mods: [{stat: 'des', val: 1}]}];
-  S.efectos = [{id: 'e', nombre: 'Pajaritos', activo: true, polaridad: 'debuff', stacks: 1, turnos: 2, mitadPdgEva: true, mods: []}];
-  const neto = await el('pdg', 'neto'), con = await el('pdg', '0'), canc = await el('pdg', null), bloq = await el('bloqueo', '0');
-  igual([directo.valor, directo.nombre, sinPreg], [8, 'PdG', 0]);
-  igual([neto.neta, neto.valor, neto.nombre, con.valor, con.de, canc], [true, 8, 'PdG (neto)', 11, ['+2 Hacha', '+1 Anillo (Destreza)', 'Pajaritos ÷2'], null]);
-  igual([bloq.valor, bloq.de], [8, ['+3 Peso de Hacha']]);
-  igual(pregs[0].map(x => x[0]), ['neto', '0']);
-  // dos armas que dan distinto: una opción por cada una, sin los bonos de la otra
-  S.efectos = []; S.inventario = [arma('h', 'Hacha', 2, 3), arma('d', 'Daga', 1, 1)];
-  igual(ModTirada.opcionesPj(S, 'pdg').ops.map(o => [o.pieza, o.valor, o.de]), [['Hacha', 10, ['+2 Hacha']], ['Daga', 9, ['+1 Daga']]]);
+  const anillo = {id: 'an', nombre: 'Anillo', tipoItem: 'anillo', equipado: true, mods: [{stat: 'pdg', val: 1}]};
+  S.efectos = [{id: 'e', nombre: 'Bendecido', activo: true, polaridad: 'buff', stacks: 1, turnos: 2, mods: [{stat: 'pdg', val: 1}, {stat: 'eva', val: 2}]}];
+  S.inventario = [anillo];
+  igual([await el('pdg'), await el('eva'), await el('bloqueo')], [[10, 'PdG'], [8, 'Evasión'], [5, 'Bloqueo']]);   // sin armas: directo, con todo
+  S.inventario = [anillo, arma('h', 'Hacha', 2, 3)];
+  igual([await el('pdg'), await el('bloqueo'), pregs.length], [[12, 'PdG'], [8, 'Bloqueo'], 0]);   // una sola arma: directo, con lo que da
+  S.inventario = [anillo, arma('h', 'Hacha', 2, 3), arma('d', 'Daga', 1, 3)];
+  igual([await el('pdg', 'neto'), await el('pdg', '0'), await el('pdg', '1'), await el('pdg', null)], [[10, 'PdG (neto)'], [12, 'PdG · Hacha'], [11, 'PdG · Daga'], null]);
+  igual(pregs[0], [['PdG neto', 'con todo lo que tenés, menos lo que dan las armas'], ['PdG con Hacha', '+2 PdG'], ['PdG con Daga', '+1 PdG']]);
+  const n = pregs.length; igual([await el('bloqueo'), await el('parry'), pregs.length === n], [[8, 'Bloqueo'], [8, 'Parry'], true]);   // dan lo mismo: no pregunta
   // tirar: sin costo, sin contar como ataque ni Parry
-  const tir = []; await FichaAcciones.tirarSuelta(S, 'parry', {toast: () => {}, cambio: () => {}, registrarTirada: (n, r) => tir.push([n, !!r])});
-  await FichaAcciones.tirarSuelta(S, 'pdg', {elegir: async () => 'neto', toast: () => {}, cambio: () => {}, registrarTirada: (n, r) => tir.push([n, r.estados.length])});
-  igual([tir, S.nitros, Object.keys(S.ataquesArma || {}).length], [[['Parry', true], ['PdG (neto)', 0]], 4, 0]);
+  const tir = [], ui = v => ({elegir: async () => v, toast: () => {}, cambio: () => {}, registrarTirada: (nm, r) => tir.push([nm, !!r])});
+  await FichaAcciones.tirarSuelta(S, 'parry', ui()); await FichaAcciones.tirarSuelta(S, 'pdg', ui('neto')); await FichaAcciones.tirarSuelta(S, 'pdg', ui(null));
+  igual([tir, S.nitros, Object.keys(S.ataquesArma || {}).length], [[['Parry', true], ['PdG (neto)', true]], 4, 0]);
 });
-prueba('🎲 Sueltos en creeps e invocaciones (N14): los cuatro botones, y neto o con el bono del arma y los estados', async () => {
+prueba('🎲 Sueltos en creeps e invocaciones (N14): los cuatro botones; directo con un arma, y neto o con cuál con dos', async () => {
   const sc = creepPrueba({nombre: 'Orco', nitros: 3, fue: 4, agl: 5, des: 6, armaMods: [{stat: 'pdg', val: 1}], estados: [{nombre: 'Lento', activo: true, stacks: 1, polaridad: 'debuff', mods: [{stat: 'eva', val: -2}]}]});
-  const ver = (x, C) => ['pdg', 'eva', 'parry', 'bloqueo'].map(s => { const o = ModTirada.opcionesCriatura(x, s, C); return [o.neto, o.ops.map(y => [y.valor, y.de])]; });
-  const espera = [[6, [[7, ['+1 Hacha']]]], [5, [[3, ['−2 Lento']]]], [6, [[6, []]]], [4, [[6, ['+2 Peso de Hacha']]]]];
-  igual(ver(sc, CreepCalculo), espera);
-  igual(ver({...structuredClone(sc), id: 'inv1'}, InvCalculo), espera);
-  const t = await CreepAcciones.tiradaSuelta(sc, 'pdg', async () => 'neto'), n = await CreepAcciones.tiradaSuelta(sc, 'pdg', async () => null);
-  igual([t.origen, sc.nitros, n], ['Orco · PdG (neto)', 3, null]);
+  const ver = (x, C) => ['pdg', 'eva', 'parry', 'bloqueo'].map(s => { const o = ModTirada.opcionesCriatura(x, s, C); return [o.neto, o.ops.map(y => [y.pieza, y.valor])]; });
+  const una = [[6, [['Hacha', 7]]], [3, []], [6, [['Hacha', 6]]], [4, [['Hacha', 6]]]];
+  igual([ver(sc, CreepCalculo), ver({...structuredClone(sc), id: 'inv1'}, InvCalculo)], [una, una]);
+  const dos = structuredClone(sc); dos.equipo.push({id: 'dg', nombre: 'Daga', tipoItem: 'arma_1m', tipoDado: 4, peso: 1, equipado: true, mods: [{stat: 'pdg', val: 3}, {stat: 'parry', val: 1}]});
+  const espera = [[6, [['Hacha', 7], ['Daga', 9]]], [3, []], [6, [['Hacha', 6], ['Daga', 7]]], [4, [['Hacha', 6], ['Daga', 5]]]];
+  igual([ver(dos, CreepCalculo), ver({...structuredClone(dos), id: 'inv1'}, InvCalculo)], [espera, espera]);
+  const t = await CreepAcciones.tiradaSuelta(sc, 'pdg', async () => { throw new Error('no tenía que preguntar'); }), n = await CreepAcciones.tiradaSuelta(dos, 'pdg', async () => null);
+  igual([t.origen, sc.nitros, n], ['Orco · PdG', 3, null]);
   const d = document.createElement('div'); d.innerHTML = CreepBotonera.html(sc, {}).html || CreepBotonera.html(sc, {});
   igual(['pdg', 'eva', 'parry', 'bloqueo'].map(s => !!d.querySelector(`[data-tirarstatcreep$=":${s}"]`)), [true, true, true, true]);
 });

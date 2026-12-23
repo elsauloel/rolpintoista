@@ -22,10 +22,10 @@ const InvAcciones = (() => {
     if(statId === 'ini') r = Combatiente.conIniFijo(r, I().iniFijo(inv));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
     return {origen: `${inv.nombre} · ${nombre}`, r};
   }
-  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. → la tirada, o null si canceló.
+  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; con dos armas que dan distinto, pregunta neto o con cuál. → la tirada, o null si canceló.
   async function tiradaSuelta(inv, stat, elegir){
     const x = await ModTirada.elegirSuelta({stat, ...ModTirada.opcionesCriatura(inv, stat, I()), elegir});
-    return x && tirada(x.neta ? {...inv, estados: []} : inv, x.nombre, x.valor, stat);
+    return x && tirada(inv, x.nombre, x.valor, stat);
   }
   // Una tirada de stat de la Botonera (también Esquivar, Parry y Bloqueo). o: {parryPendiente (¿tiene un Parry esperando su
   // Bloqueo?), trasParry (el duelo ya sabe que el Parry se ganó)}. Devuelve {error} o {tirada, parry: 'poner'|'sacar'|'',

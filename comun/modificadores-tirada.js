@@ -119,71 +119,48 @@ const ModTirada = (() => {
   }
 
   /* ---------- 🎲 PdG, Evasión, Parry y Bloqueo sueltos (N14, dueño, 2026-12-23) ----------
-     Los botones de «Tiradas de stats»: tiran ese stat y nada más (no cuestan No2, no cuentan como ataque ni defensa, no abren un duelo). Si algo lo
-     modifica (un arma, cualquier equipo, una pasiva, un estado), antes se pregunta: neto (solo el atributo) o con eso, diciendo de dónde sale cada
-     cosa; con dos armas (o un escudo) que den distinto, una opción por cada una.
-       opcionesPj(S, stat) / opcionesCriatura(x, stat, CreepCalculo | InvCalculo) → {neto, ops: [{pieza, valor, de: ['+2 Hacha', …], sobre}]}
-       await elegirSuelta({stat, neto, ops}) → null (canceló) | {neta: true, valor, nombre} | {valor, sobre, nombre} */
+     Los botones de «Tiradas de stats»: tiran ese stat y nada más (no cuestan No2, no cuentan como ataque ni defensa, no abren un duelo). Van siempre con
+     todo lo que tengas (anillos, pasivas, estados, pociones). Solo con dos armas (o arma y escudo) que den distinto pregunta: neto (todo eso, sin lo que
+     dan las armas) o con una de ellas. Con una sola, o si dan lo mismo, tira directo, con lo que da.
+       opcionesPj(S, stat) / opcionesCriatura(x, stat, CreepCalculo | InvCalculo) → {neto, ops: [{pieza, valor, de: '+2 PdG'}], sobre}
+       await elegirSuelta({stat, neto, ops, sobre}) → null (canceló) | {valor, nombre, sobre} */
   const SUELTAS = ['pdg', 'eva', 'parry', 'bloqueo'];
-  const SUELTA_TXT = {pdg: ['PdG', 'Destreza', 'des'], eva: ['Evasión', 'Agilidad', 'agl'], parry: ['Parry', 'Destreza', 'des'], bloqueo: ['Bloqueo', 'Fuerza', 'fue']};
-  const signo = v => `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v * 100) / 100)}`;
-  // `fuentes`: [{nombre, val}] ya sumadas en `valor`; lo que no explican (la familia del arma: guantes, maestrías) va aparte.
-  function opcionSuelta(stat, netoV, estados, pieza, valor, fuentes, sobre){
-    const de = fuentes.filter(f => num(f.val)).map(f => `${signo(num(f.val))} ${f.nombre}`);
-    const resto = valor - netoV - fuentes.reduce((a, f) => a + num(f.val), 0);
-    if(Math.abs(resto) > 0.001) de.push(`${signo(resto)} ${pieza ? 'por su tipo de arma' : 'otros'}`);
-    if(num(sobre)) de.push(`−${num(sobre)} Sobrepeso`);
-    lista(estados, stat).filter(x => /[÷×]\d+$/.test(x.txt)).forEach(x => de.push(x.txt));
-    const emp = Combatiente.unaTiradaDe(estados);
-    if(emp && !emp.cubre.has(stat)) de.push(`${signo(emp.n)} ${emp.nombres.join(', ')}`);
-    if(stat === 'eva' && Combatiente.stuneado(estados)) de.push('Stun: 1, sin tirar');
-    else if(stat === 'eva' && Combatiente.planta(estados)) de.push('Planta: 1, sin tirar');
-    return {pieza: pieza ? pieza.nombre : '', valor, de, ...(num(sobre) ? {sobre: num(sobre)} : {})};
-  }
-  function sinRepetir(ops){   // dos piezas que dan exactamente lo mismo: una sola opción
+  const SUELTA_TXT = {pdg: 'PdG', eva: 'Evasión', parry: 'Parry', bloqueo: 'Bloqueo'};
+  const modsDePieza = (p, stat) => ((p && p.mods) || []).filter(m => m && m.stat === stat).reduce((a, m) => a + num(m.val), 0);
+  // Una opción por pieza; las que dan el mismo número, una sola.
+  function opcionesSueltas(stat, netoV, piezas, valorDe){
     const vistas = new Map();
-    ops.forEach(o => { const k = o.valor + '|' + o.de.join('|'); if(!vistas.has(k)) vistas.set(k, o); else vistas.get(k).pieza = ''; });
+    piezas.forEach(p => {
+      const valor = valorDe(p), peso = stat === 'bloqueo' ? num(p.peso) : 0, bono = valor - netoV - peso;
+      if(!vistas.has(valor)) vistas.set(valor, {pieza: p.nombre, valor, de: [bono ? `${bono > 0 ? '+' : '−'}${Math.abs(bono)} ${SUELTA_TXT[stat]}` : '', peso ? `+${peso} por su Peso` : ''].filter(Boolean).join(' · ')});
+    });
     return [...vistas.values()];
   }
   function opcionesPj(S, stat){
-    const c = FichaCalculo.calcular(S), attr = SUELTA_TXT[stat][2], netoV = FichaCalculo.neto(S, stat);
+    const c = FichaCalculo.calcular(S), sobre = stat === 'eva' ? num(c.sobrecarga) : 0;
     const piezas = stat === 'eva' ? [] : (stat === 'pdg' ? FichaCombate.armasEquipadasConDano(S) : FichaCombate.armasYEscudosParaParry(S)).map(x => x.item);
+    if(!piezas.length) return {neto: c.final[stat], ops: [], sobre};
     const enMano = id => (S.inventario || []).some(i => i.id === id && i.equipado && FichaCombate.esMano(i.tipoItem) && (stat !== 'pdg' || FichaCombate.esArma(i.tipoItem)));
-    const deAttr = (c.mods[attr] || []).map(m => ({nombre: `${m.origen} (${SUELTA_TXT[stat][1]})`, val: m.val}));
-    const ops = (piezas.length ? piezas : [null]).map(p => {
-      const valor = !p ? c.final[stat] : stat === 'pdg' ? FichaCombate.pdgParaArma(S, p, c).valor : stat === 'bloqueo' ? FichaCombate.bloqueoValor(S, p, c) : FichaCombate.statParaArma(S, stat, p, c);
-      const fuentes = [...(c.mods[stat] || []).filter(m => !p || !m.itemId || m.itemId === p.id || !enMano(m.itemId)).map(m => ({nombre: m.origen, val: m.val})), ...deAttr,
-        ...(p && stat === 'bloqueo' ? [{nombre: `Peso de ${p.nombre}`, val: num(p.peso)}] : [])];
-      return opcionSuelta(stat, netoV, S.efectos, p, valor, fuentes, stat === 'eva' ? c.sobrecarga : 0);
-    });
-    return {neto: netoV, ops: sinRepetir(ops)};
+    const netoV = c.final[stat] - (c.mods[stat] || []).filter(m => m.itemId && enMano(m.itemId)).reduce((a, m) => a + num(m.val), 0);
+    return {neto: netoV, sobre, ops: opcionesSueltas(stat, netoV, piezas, p => stat === 'pdg' ? FichaCombate.pdgParaArma(S, p, c).valor : stat === 'bloqueo' ? FichaCombate.bloqueoValor(S, p, c) : FichaCombate.statParaArma(S, stat, p, c))};
   }
   function opcionesCriatura(x, stat, C){
-    const attr = SUELTA_TXT[stat][2], netoV = num(x[attr]);
-    const armas = stat === 'pdg' ? Combatiente.armasDeMano(x) : [];
-    const piezas = stat === 'eva' ? [] : stat === 'pdg' ? (armas.length ? armas : [null]) : C.defensas(x);
-    const deAttr = C.aportesMod(x, attr).map(a => ({nombre: `${a.nombre} (${SUELTA_TXT[stat][1]})`, val: a.val}));
-    const ops = (piezas.length ? piezas : [null]).map(p => {
-      const y = stat === 'pdg' && p ? {...x, armaActiva: p.id} : x;
-      const con = p && stat !== 'pdg' ? p.nombre : undefined;
-      const valor = stat === 'pdg' ? C.statValor(y, 'pdg') + C.pdgExtra(y) : stat === 'eva' ? C.statValor(x, 'eva') : !p ? C.statValor(x, stat) : stat === 'bloqueo' ? C.bloqueoValor(x, con) : C.parryValor(x, con);
-      const fuentes = [...C.aportesMod(y, stat, con && (p.id || p.nombre)), ...deAttr, ...(p && stat === 'bloqueo' ? [{nombre: `Peso de ${p.nombre}`, val: num(p.peso)}] : [])];
-      return opcionSuelta(stat, netoV, x.estados, p, valor, fuentes, 0);
-    });
-    return {neto: netoV, ops: sinRepetir(ops)};
+    const piezas = stat === 'eva' ? [] : stat === 'pdg' ? Combatiente.armasDeMano(x) : C.defensas(x);
+    if(!piezas.length) return {neto: C.statValor(x, stat) + (stat === 'pdg' ? C.pdgExtra(x) : 0), ops: []};
+    const p0 = piezas[0], con = p => stat === 'pdg' ? {...x, armaActiva: p.id} : x;
+    const netoV = C.statValor(con(p0), stat, stat === 'pdg' ? undefined : (p0.id || p0.nombre)) - modsDePieza(stat === 'pdg' ? p0 : Combatiente.piezaDeDefensa(x, p0), stat);
+    return {neto: netoV, ops: opcionesSueltas(stat, netoV, piezas, p => stat === 'pdg' ? C.statValor(con(p), 'pdg') + C.pdgExtra(con(p)) : stat === 'bloqueo' ? C.bloqueoValor(x, p.nombre) : C.parryValor(x, p.nombre))};
   }
   async function elegirSuelta(o){
-    const [etq, atributo] = SUELTA_TXT[o.stat], dado = v => { const f = formulaParaValor(v); return f ? f.formula : String(Math.round(num(v))); };
-    const conAlgo = o.ops.filter(x => x.de.length);
-    if(!conAlgo.length) return {...o.ops[0], nombre: etq};   // nada lo modifica: tira directo
-    const varias = conAlgo.length > 1;
+    const etq = SUELTA_TXT[o.stat], sobre = num(o.sobre), dado = v => { const f = formulaParaValor(v); return f ? f.formula : String(Math.round(num(v))); };
+    if(o.ops.length < 2) return {valor: o.ops.length ? o.ops[0].valor : o.neto, nombre: etq, sobre};
+    const ops = o.ops.filter(x => x.valor !== o.neto);
     const v = await (o.elegir || Confirmar.elegir)(`¿Cómo tirás ${etq}?`, {titulo: etq, icono: '🎲', opciones: [
-      {valor: 'neto', texto: `${etq} neto · ${dado(o.neto)}`, detalle: `solo ${atributo}, sin equipo ni efectos`},
-      ...conAlgo.map((x, i) => ({valor: String(i), texto: `${etq} con ${varias && x.pieza ? x.pieza : x.de.some(t => /^−|÷|Stun|Planta/.test(t)) ? 'bonos y penalidades' : 'bonos'} · ${dado(x.valor)}`, detalle: x.de.join(' · ')}))]});
+      {valor: 'neto', texto: `${etq} neto · ${dado(o.neto)}`, detalle: 'con todo lo que tenés, menos lo que dan las armas'},
+      ...ops.map((x, i) => ({valor: String(i), texto: `${etq} con ${x.pieza} · ${dado(x.valor)}`, detalle: x.de}))]});
     if(v === null || v === undefined) return null;
-    if(v === 'neto') return {neta: true, valor: o.neto, nombre: `${etq} (neto)`};
-    const x = conAlgo[Number(v)];
-    return {...x, nombre: `${etq} · ${varias && x.pieza ? x.pieza : 'con bonos'}`};
+    if(v === 'neto') return {valor: o.neto, nombre: `${etq} (neto)`, sobre};
+    return {valor: ops[Number(v)].valor, nombre: `${etq} · ${ops[Number(v)].pieza}`, sobre};
   }
 
   return {lista, tile, porQue, ayuda, AYUDA, SUELTAS, opcionesPj, opcionesCriatura, elegirSuelta};

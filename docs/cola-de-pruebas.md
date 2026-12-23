@@ -4934,7 +4934,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   - Rockardo (Yogur) la suma desde «+ Pasiva»: Débil a un elemento → Ácido. Larry (Enrra) ya tiene su inmunidad racial a lo tóxico.
 - [x] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión → **hecho 2026-12-23**: Evasión 1 sin tirar desde cualquier lado (armas y habilidades que solo se esquivan); por la espalda se suman los bonos; de lejos, la PdG a la mitad (provisorio, P489). Probado en el mapa de pruebas; el ataque de oportunidad, solo en el código
 - [x] **N13** · Enyetar tiene Flash: no tiene que salir la restricción de «cuesta cero No2» → **hecho 2026-12-23**: era la cuenta con los No2 en negativo (−2 < 0); lo que cuesta 0 No2 ya no lo frenan los No2, en personajes, creeps e invocaciones (`Combatiente.faltaNo2`). Lo que sí cuesta sigue con la regla de siempre
-- [x] **N14** · falta el botón PdG en la Botonera, debajo de Des → **hecho 2026-12-23**: PdG, Evasión, Parry y Bloqueo sueltos en «Tiradas de stats» (personajes, creeps e invocaciones), sin costo ni duelo; si algo los modifica, pregunta neto o con eso (una opción por arma o escudo si dan distinto)
+- [x] **N14** · falta el botón PdG en la Botonera, debajo de Des → **hecho 2026-12-23**: PdG, Evasión, Parry y Bloqueo sueltos en «Tiradas de stats» (personajes, creeps e invocaciones), sin costo ni duelo, con todos tus bonos; solo con dos armas que dan distinto pregunta: neto (sin lo de las armas) o con cuál (corregido por el dueño el mismo día)
 - [ ] **N15** · anillo de chispa + arma elemental (eléctrico): revisar
 - [ ] **N16** · programar que los puntos de Job se puedan modificar a mano
 - [ ] **N17** · que la Botonera se cierre sola después de usarla

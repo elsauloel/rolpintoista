@@ -460,6 +460,7 @@ function celdasQueTapan(id){
   if(!yo || modoMapa !== 'combate' || vuelaToken(yo) || nubeLibre(yo)) return s;   // 🕊 el que vuela pasa por encima (js/04; antes, la oportunidad: js/17)
   tokens.forEach((t, tid) => {
     if(tid === id || !t || !dueloEsRival(yo, t) || nubeLibre(t)) return;   // 🦟 la Nube no tapa (js/152)
+    if(tokenFueraDeCombate(t)) return;   // 💀 por encima de un caído se pasa, de los dos bandos y sin costo de más; no se termina encima (rutaSoltada) (N19, dueño, 2026-12-23)
     if(t.bajoTierra) return;   // 🕳 el montículo de uno bajo tierra se atraviesa (cuesta 2 No2, js/46; no se termina encima: más abajo) (2026-12-11)
     if((t.oculto && !soyGM) || sinOjo(() => !tokenVisiblePorNiebla(t) || ocultoPorSigiloParaMi(t))) return;   // 👁 sin el ojo del GM (P322)
     s.add(nbPack(t.col, t.fila));

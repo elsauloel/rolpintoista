@@ -1733,6 +1733,8 @@ sin campo `bando` todavía (rival = `dueloEsRival`: personajes contra creeps). E
 rivales que esta pantalla ve (los ocultos o en sigilo que no se ven, no); `extenderRuta` se choca con ellas y `rutaRodeo(desde, hasta, tapan)`
 las rodea como a un Sólido. Por un aliado se pasa, pero `rutaSoltada` no deja terminar encima de ningún token a la vista: recorta el final
 («No podés terminar en la casilla de X: quedás antes»). Con 🦶 Mover libre y en narrativo, nada de esto. Probado en el mapa.
+**Por encima de un caído se pasa** (N19, dueño, 2026-12-23): `tokenFueraDeCombate` no tapa en `celdasQueTapan`, ni en el Dash (`dashCamino`: no le pega ni
+lo cuenta; `queda` = la casilla libre a la que vuelve si el rival de atrás lo para), ni en Tomar carrera (js/55). Terminar encima, nunca.
 
 ## Dependencias con otras carpetas
 

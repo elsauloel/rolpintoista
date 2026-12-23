@@ -115,6 +115,7 @@ El **mapa** es un tablero de **hexágonos** compartido y en vivo. Todos ven los 
 
 ## Moverte
 Arrastrás tu token. Se dibuja **la ruta** casillero por casillero y todos ven una **estela** unos segundos. En combate **cada casillero cuesta Nitros**: al soltar se te pide confirmar (o cancelar). Otras cosas útiles:
+- **Los rivales cortan el paso** en combate: el camino los rodea. Por encima de un aliado o de alguien **caído** (de cualquier bando) se pasa, sin costo de más, pero nadie termina el movimiento encima de otro.
 - **Clic derecho mientras arrastrás** cancela el movimiento.
 - **Ctrl + Z** deshace el último movimiento.
 - **Girar** el token con el asa celeste ([[Campo de visión]]).

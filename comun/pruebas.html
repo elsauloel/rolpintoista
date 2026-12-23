@@ -12743,6 +12743,21 @@ prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-
   const elegir = src.slice(src.indexOf('function usoElegirEnMapa'), src.indexOf('function usoTexto'));
   cierto(/function elegirDestino\([^]{0,900}usoElegirEnMapa\(\)/.test(t02) && /function iniciarColocacion\([^]{0,300}usoElegirEnMapa\(\)/.test(t09) && /cerrarBotoneraNueva/.test(elegir) && /cerrarAccionesNuevas/.test(elegir) && !/usoFija/.test(elegir), 'elegir en el mapa la cierra también con el 📌');
 });
+prueba('💀 Por encima de un caído se pasa y no se termina encima (N19, 2026-12-23): caminar en combate y el Dash, que no le pega ni lo cuenta', async () => {
+  const [d, m, c] = await Promise.all(['76-dash', '06-mouse', '55-carrera'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));
+  // Una fila de casillas: M = quien hace el Dash, V = rival vivo, C = caído, A = aliado vivo, . = libre
+  const camino = (fila, casillas, maxR) => {
+    const tokens = new Map([...fila].map((x, i) => [x + i, {col: i, fila: 0, k: x}]).filter(([, t]) => t.k !== '.'));
+    const f = new Function('tokens', 'num', 'hexACubo', 'cuboACol', 'cuboAFila', 'elementoSolidoEn', 'mismoHex', 'tokenFueraDeCombate', 'dueloEsRival', d.slice(d.indexOf('function dashCamino'), d.indexOf('function dashMover')) + '\nreturn dashCamino;')(
+      tokens, Number, o => ({q: o.col, r: 0}), q => q, () => 0, () => false, (a, b) => a.col === b.col && a.fila === b.fila, id => tokens.get(id).k === 'C', (yo, x) => x.k === 'V');
+    const r = f({col: 0, fila: 0}, [1, 0], casillas, tokens.get('M0'), maxR);
+    return [r.fin.col, r.celdas.length, r.rivales.map(x => `${x.antes.col}/${x.queda.col}>${x.t.col}`).join()];
+  };
+  igual([camino('M...', 3), camino('MC..', 3), camino('M..C', 3), camino('MC', 1), camino('MCCC', 3), camino('MA..', 3)], [[3, 3, ''], [3, 3, ''], [2, 2, ''], [0, 0, ''], [0, 0, ''], [0, 0, '']]);
+  igual([camino('MV...', 3), camino('MCV..', 3), camino('M.CV.', 3), camino('M.VCV..', 3, 2), camino('MCV.V..', 3, 2)], [[4, 4, '0/0>1'], [4, 4, '1/0>2'], [4, 4, '2/1>3'], [1, 2, '1/1>2'], [5, 5, '1/0>2,3/3>4']]);
+  const tapa = m.slice(m.indexOf('function celdasQueTapan'), m.indexOf('const moverAvisoVez'));
+  cierto(/if\(tokenFueraDeCombate\(t\)\) return;/.test(tapa) && /camino\[camino\.length - 1\] \? ocupada\(c\) : corta\(c\)/.test(c), 'caminar y Tomar carrera');
+});
 prueba('🎚 El GM cambia a mano vida, SP y No2 de un personaje y su jugador se entera (N18, js/186, 2026-12-23): los renglones del cartelito y los ganchos', async () => {
   const [src, t10, t09, t08, t16, t03] = await Promise.all(['186-aviso-vital', '10-hud-y-vida', '09-colocar-y-panel', '08-mover-trampas-y-zonas', '16-momentos', '03-asistente-trampa'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));
   const A = new Function(src.slice(src.indexOf('const AvisoVital'), src.indexOf('function puedoEditarVital')) + '\nreturn AvisoVital;')();

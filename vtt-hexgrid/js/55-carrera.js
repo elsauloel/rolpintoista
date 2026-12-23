@@ -118,7 +118,8 @@ async function cargaEmbestida(mio, t, ataque, yo){
   const camino = lineaHex(mio, t).slice(0, -1);   // las casillas que corre: termina al lado del objetivo
   const ocupada = c => elementoSolidoEn(c.col, c.fila) || [...tokens.entries()].some(([id, x]) => id !== mio.id && x.col === c.col && x.fila === c.fila && !x.bajoTierra);
   let libre = true, prev = mio;
-  for(const c of camino){ if(ocupada(c) || (typeof paredCorta === 'function' && paredCorta(prev, c))){ libre = false; break; } prev = c; }
+  const corta = c => elementoSolidoEn(c.col, c.fila) || [...tokens.entries()].some(([id, x]) => id !== mio.id && x.col === c.col && x.fila === c.fila && !x.bajoTierra && !tokenFueraDeCombate(id));   // 💀 por encima de un caído corre, pero no termina encima (N19)
+  for(const c of camino){ if((c === camino[camino.length - 1] ? ocupada(c) : corta(c)) || (typeof paredCorta === 'function' && paredCorta(prev, c))){ libre = false; break; } prev = c; }
   const sc = mio.tipo === 'creep' ? creepPrivadoDe(mio.fichaId) : null;
   const cm = sc ? costoMoverCreep(mio) : null, por = cm ? num(cm.porCasillero) : 1;
   const n = camino.length, nom = nombreDe(mio), obj = nombreDe(t);

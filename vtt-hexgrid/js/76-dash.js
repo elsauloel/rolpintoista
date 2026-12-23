@@ -6,27 +6,31 @@
 // Lo usan las Acciones de un creep (js/12, `ui.dash`) y la Botonera de un personaje (js/11, el mensaje 'dash-habilidad').
 const dashPendientes = new Map();   // id del token que hace el Dash → {rivalId, fin, nombre}
 
-// El camino en la dirección `dir` (de VECINO_LADO): → {celdas, rival: [id, t] | null, antes, fin, rivales: [{id, t, antes}]}.
+// 💀 Por encima de un caído (0 de vida) se pasa sin pegarle y sin contarlo como uno de los que puede atravesar; ocupa una de las casillas que avanza y no se
+// termina encima (N19, dueño, 2026-12-23). `queda`: donde se queda si ese rival lo para (la última casilla libre: `antes` puede ser la de un caído).
+// El camino en la dirección `dir` (de VECINO_LADO): → {celdas, rival: [id, t] | null, antes, fin, rivales: [{id, t, antes, queda}]}.
 // `maxRivales` (⬆ nivel 2, P466, 2026-12-12): cuántos rivales puede atravesar (1 de fábrica; el Dash de nivel 2, 2). Cada uno suma una casilla.
 function dashCamino(origen, dir, casillas, tYo, maxRivales){
   const c0 = hexACubo(origen), maxR = Math.max(1, Math.round(num(maxRivales)) || 1);
   let q = c0.q, r = c0.r, max = casillas, prev = {col: origen.col, fila: origen.fila}, fin = {...prev};
   const celdas = [], rivales = [];
+  let libre = true;   // ¿hubo una casilla donde pararse desde el último rival?
   for(let i = 0; i < max && i < 10; i++){
     q += dir[0]; r += dir[1];
     const c = {col: cuboACol(q, r), fila: cuboAFila(q, r)};
     if(elementoSolidoEn(c.col, c.fila) || (typeof paredCorta === 'function' && paredCorta(prev, c))) break;
-    const ocup = [...tokens.entries()].find(([, x]) => x !== tYo && x.col === c.col && x.fila === c.fila && !x.bajoTierra);
+    const ahi = [...tokens.entries()].filter(([, x]) => x !== tYo && x.col === c.col && x.fila === c.fila && !x.bajoTierra);
+    const ocup = ahi.find(([xid]) => !tokenFueraDeCombate(xid));
     if(ocup){
       const [xid, x] = ocup;
-      const caido = tokenFueraDeCombate(xid);   // (con el id, 2026-10-26)
-      // atraviesa a uno: una casilla más (el anterior a él tiene que ser una casilla libre, no otro rival pegado)
-      const previoEsRival = rivales.length && celdas.length && celdas[celdas.length - 1] === rivales[rivales.length - 1].celda;
-      if(rivales.length < maxR && !caido && !previoEsRival && dueloEsRival(tYo, x)){ rivales.push({id: xid, t: x, antes: {...prev}, celda: c}); max++; celdas.push(c); prev = c; continue; }
+      // atraviesa a uno: una casilla más (antes de él tiene que haber una casilla libre, no otro rival pegado)
+      if(rivales.length < maxR && libre && dueloEsRival(tYo, x)){ rivales.push({id: xid, t: x, antes: {...prev}, queda: {...fin}, celda: c}); max++; celdas.push(c); prev = c; libre = false; continue; }
       break;
     }
-    celdas.push(c); prev = c; fin = {...c};
+    celdas.push(c); prev = c;
+    if(!ahi.length){ fin = {...c}; libre = true; }   // (💀 sobre un caído se pasa, no se queda)
   }
+  while(celdas.length && !mismoHex(celdas[celdas.length - 1], fin) && !(rivales.length && celdas[celdas.length - 1] === rivales[rivales.length - 1].celda)) celdas.pop();   // los caídos del final: hasta ahí no llega
   const r0 = rivales[0];
   return {celdas, rival: r0 ? [r0.id, r0.t] : null, antes: r0 ? r0.antes : null, fin, rivales};
 }
@@ -83,7 +87,11 @@ function dashResuelto(d){
   dashPendientes.delete(id);
   const paro = d.resultado === 'bloqueado' || d.resultado === 'mitad' || !!(d.defensa && /parry/.test(String(d.defensa.modo || '')) && d.contacto && d.contacto.gana === 'defensor');
   const t = tokens.get(id), nom = t ? nombreDe(t) : (d.atacante.nombre || 'Alguien');
-  if(paro){ mesaLinea(`💨 ${p.nombre}: ${d.defensor.nombre} lo paró — ${nom} se queda antes de pasarlo.`, 'recordatorio'); return; }
+  if(paro){
+    const rv = p.cola && p.cola[p.i];
+    if(rv && rv.queda && !mismoHex(rv.queda, rv.antes)) dashMover(id, rv.queda).catch(err => console.error('Dash:', err));   // 💀 lo paró parado sobre un caído: vuelve a la casilla libre
+    mesaLinea(`💨 ${p.nombre}: ${d.defensor.nombre} lo paró — ${nom} se queda antes de pasarlo.`, 'recordatorio'); return;
+  }
   if(p.cola && p.i + 1 < p.cola.length){   // ⬆ nivel 2: hay otro rival más adelante
     mesaLinea(`💨 ${p.nombre}: ${nom} pasa a ${d.defensor.nombre} y sigue hacia ${nombreDe(p.cola[p.i + 1].t)}.`, 'recordatorio');
     dashSiguiente(id, {...p, i: p.i + 1}).catch(err => { console.error('Dash:', err); toast(`💨 ${p.nombre}: no se pudo seguir — movelo a mano`); });

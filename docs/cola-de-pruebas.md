@@ -4947,7 +4947,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cancela, queda abierta; 🔍, Ver, 👁, editar y el equipo no la cierran. 📌 al lado de Cerrar la deja fija (en cada navegador) · **corregido 2026-12-23 (dueño)**: si después hay que elegir algo en el mapa se cierra sí o sí, también con el 📌
 - [x] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes → **hecho 2026-12-23** (`js/186`): desde los circulitos del token, también en las
   invocaciones; a su jugador le baja un cartelito con lo que cambió, «Aceptar» y 30 segundos (se cierra solo); los demás no lo ven. Ctrl+Z lo deshace
-- [ ] **N19** · que se pueda caminar por encima de los cadáveres rivales
+- [x] **N19** · que se pueda caminar por encima de los cadáveres rivales → **hecho 2026-12-23**: en combate, un caído (0 de vida) ya no corta el paso, de los
+  dos bandos y sin costar más No2; se pasa, pero no se termina encima. El Dash pasa sin pegarle ni contarlo; la carrera de los creeps, igual
 - [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
 - [ ] **N21** · corregir que la Vigilancia se puede usar una sola vez
 - [ ] **N22** · revisar el contador de turnos del arma elemental

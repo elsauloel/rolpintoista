@@ -174,6 +174,8 @@ const Duelo = (() => {
 .duelo-tiro .num{font-size:64px;font-weight:900;line-height:1}
 .duelo-tiro .det{font-size:12px;color:#aab3ca}
 .duelo-tiro .duelo-espalda{align-self:center;font-size:13px;font-weight:700;color:#ffd9a0;background:rgba(180,90,30,.28);border:1px solid #c9772e;border-radius:8px;padding:3px 10px}
+.duelo-tiro .duelo-sigilo{align-self:center;font-size:18px;font-weight:800;color:#ff9a94;background:rgba(200,40,40,.24);border:1px solid #e5484d;border-radius:8px;padding:5px 14px;line-height:1.25}
+.duelo-tiro .duelo-sigilo small{display:block;font-size:13px;font-weight:700;color:#ffc9c5}
 .duelo-tiro button,.duelo-pie button,.duelo-man button{background:#2d6cdf;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-size:15px;font-weight:700;cursor:pointer}
 .duelo-tiro button:disabled{opacity:.45;cursor:default}
 .duelo-tiro button.sec,.duelo-pie button.sec{background:#2b3347;color:#d5dbec}
@@ -3812,7 +3814,7 @@ const Duelo = (() => {
     }
     if(parCompleto) return numerosHtml(tiro, esNuevo, etiqueta, lado.nombre, lado);
     // 🥷 (N12) a la vista desde el primer momento: no hay tirada que esperar
-    if(campo === 'eva' && evaFija(d) && (tiro || (d.estado === 'esperando' && d.fase === fase))) return `<div class="duelo-tiro"><div class="que">Evasión · ${_esc(lado.nombre)}</div><div class="num" style="font-size:52px">1</div><div class="det">🥷 No lo vio venir: Evasión 1, sin tirar</div></div>`;
+    if(campo === 'eva' && evaFija(d) && (tiro || (d.estado === 'esperando' && d.fase === fase))) return `<div class="duelo-tiro"><div class="que">Evasión · ${_esc(lado.nombre)}</div><div class="num" style="font-size:52px">1</div><div class="duelo-sigilo">🥷 ¡No lo vio venir!<small>Evasión 1, sin tirar</small></div></div>`;
     if(tiro){
       // Quien tiró ve SU propia tirada mientras espera al otro (para el resto queda secreta hasta que tiren los dos).
       const propia = esMio(lado)

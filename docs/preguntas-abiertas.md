@@ -5230,7 +5230,7 @@ bueno ni malo: no se purga).
 - ✅ **Por la espalda**, además, los bonos de siempre: se suman (antes la Evasión 1 reemplazaba al +1 PdG, P201). Y ahí no se tira Percepción.
 - ❓ **De lejos** (con rango o con una habilidad, a más de 1 casillero): también Evasión 1, pero la **PdG de quien ataca se divide a la mitad**.
   Provisorio: «todavía lo tenemos que definir con mis compañeros» (con P184).
-- Interpretación de Claude, a confirmar: vale igual para las habilidades dirigidas que se esquivan; las que se resisten con otra cosa y las áreas no cambian.
+- ✅ Confirmado por el dueño (2026-12-23): vale igual para las habilidades dirigidas que se esquivan; las que se resisten con otra cosa y las áreas no cambian.
 
 ## P488 — 🧿 Pasivas nuevas del Debuffer (2026-12-22) — elegidas, sin programar
 

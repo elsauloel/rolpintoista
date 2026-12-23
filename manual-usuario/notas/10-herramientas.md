@@ -88,6 +88,9 @@ La **Botonera** (botón ⚡ del dock, o desde tu token en el mapa) es tu **contr
 - **🔎 Percepción** (tirada de [[Destreza]], para [[Trampas]] y detección).
 - **Sigilo:** el botón "Entrar en sigilo" aparece con solo tener la habilidad ([[Sigilo]]).
 
+## Se cierra sola
+Cuando la acción se hizo, la Botonera del mapa **se cierra sola** para que veas el tablero (con **B** la abrís de nuevo). Si preferís que quede abierta, tocá el **📌** al lado de Cerrar.
+
 ## La 🔍 lupa
 Al lado de cada botón hay una **🔍**: **no tira nada**, te explica **de qué stat sale la tirada**, sus modificadores con origen, cómo se reparte en dados y **cuánto cuesta** en Nitros o SP. Es la mejor forma de aprender el sistema.
 

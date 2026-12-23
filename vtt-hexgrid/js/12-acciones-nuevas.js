@@ -48,7 +48,7 @@ function acDibujar(){
         <span class="acciones-badge">${esc(r.badge)}</span>
         <span style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(r.titulo)}</span>
       </div>
-      <button class="iconbtn" data-ac-cerrar title="Cerrar (B o Esc)">Cerrar</button>
+      <div style="display:flex;gap:6px;flex:none">${usoFijaHtml()}<button class="iconbtn" data-ac-cerrar title="Cerrar (B o Esc)">Cerrar</button></div>
     </header>
     <div class="body">${r.html}</div>
   </div>`;
@@ -123,11 +123,13 @@ async function mantenimientoCreeps(numero){
 function acCambiar(cambiar){ return acCambiarCreep(ac.creepId, cambiar); }
 async function acCambiarCreep(creepId, cambiar){
   try{
-    return await modificarCreep(creepId, crudo => {
+    const hecho = await modificarCreep(creepId, crudo => {
       const x = cambiar(CreepCalculo.normalizar(crudo));
       if(x && x.error) throw Object.assign(new Error(x.error), {regla: true, reglaNo2: x.reglaNo2 || null});
       return x;
     });
+    if(hecho && ac && ac.creepId === creepId) usoHecho('ac', true);   // (js/185)
+    return hecho;
   }catch(err){
     // ⚖ Ya en No2 negativos (2026-11-03): «la regla dice que no podés» — con «Hacerlo igual», se vuelve a intentar (esta vez pasa).
     if(err.reglaNo2){ if(await Combatiente.reglaNo2(err.reglaNo2)) return acCambiarCreep(creepId, cambiar); return null; }
@@ -940,6 +942,7 @@ function acCrear(){
   raiz.addEventListener('click', e => {
     const b = e.target.closest('button');
     if(!b || !ac) return;
+    if(usoFijaClic(b)) return;   // 📌 (js/185)
     if(b.dataset.acCerrar !== undefined){ cerrarAccionesNuevas(); return; }
     if(b.dataset.controlFin !== undefined){ controlFinalizar(b.dataset.controlFin); return; }   // 🧠 Finalizar control (js/164)
     if(b.dataset.acObj){
@@ -974,6 +977,7 @@ function acCrear(){
     // Confusión (2026-10-04, js/20): la primera acción del turno tira antes.
     if(stunEsAccion(b)){ const tid = confusionTokenDe(ac.creepId, 'creep'); if(stunAntes(tid, () => stunReclic(raiz, b, tid), {reaccion: stunEsReaccion(b)})) return; }   // Stun (2026-10-06); Mareo (2026-10-20)
     if(confusionEsAccion(b)){ const tid = confusionTokenDe(ac.creepId, 'creep'); if(confusionAntes(tid, () => confusionReclic(raiz, b, tid))) return; avisarFueraDeTurno(tid, b); }
+    usoEmpieza('ac', b);   // ⚡ (js/185, N17)
     if(acAccionAca(b)) return;
     const datos = {...b.dataset};
     if(!Object.keys(datos).length) return;
@@ -998,6 +1002,7 @@ async function abrirAccionesNuevas(creepId){
 }
 function cerrarAccionesNuevas(){
   if(!ac) return;
+  usoOlvidar('ac');
   ac.host.hidden = true;
   ac.raiz.querySelector('#ac-vercreep').classList.remove('open');
   ac.soloVer = false;

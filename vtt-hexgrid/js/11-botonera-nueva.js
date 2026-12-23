@@ -240,7 +240,7 @@ function bnDibujar(){
         <span class="botonera-badge" title="${esc(defTit)}">${esc(def)}${est ? ' 🗿' : ''}</span>
         <span class="hint" style="font-size:11px">${esc((bn.S.meta && bn.S.meta.nombre) || '')}</span>
       </div>
-      <div style="display:flex;gap:6px;flex:none"><button class="iconbtn" data-bn-cerrar title="Cerrar (B o Esc)">Cerrar</button></div>
+      <div style="display:flex;gap:6px;flex:none">${usoFijaHtml()}<button class="iconbtn" data-bn-cerrar title="Cerrar (B o Esc)">Cerrar</button></div>
     </header>
     <div class="body" id="botonera-body">${r.html}</div>
   </div>`;
@@ -263,7 +263,7 @@ function bnDibujarInv(cuerpo){
         ${badge ? `<span class="botonera-badge">${esc(badge)}</span>` : ''}
         <span class="hint" style="font-size:11px">${esc((bn.S.meta && bn.S.meta.nombre) || '')}</span>
       </div>
-      <div style="display:flex;gap:6px;flex:none"><button class="iconbtn" data-bn-cerrar title="Cerrar (B o Esc)">Cerrar</button></div>
+      <div style="display:flex;gap:6px;flex:none">${usoFijaHtml()}<button class="iconbtn" data-bn-cerrar title="Cerrar (B o Esc)">Cerrar</button></div>
     </header>`;
   if(inv.activa === false){ cuerpo.innerHTML = marco(cab(inv.nombre) + `<div class="body"><div class="hint">${esc(inv.nombre)} está dormida — tocá «Invocar» en la ficha para reactivarla.</div></div>`); return; }
   const r = InvBotonera.html(inv, {parryPendiente: !!(bn.invParry && bn.invParry.has(inv.id)), ...(typeof armasOpciones === 'function' ? armasOpciones(tokenDePj(bn.fichaId + SEP_INVOCACION + inv.id)) : {}), ...(typeof atrapadosOpciones === 'function' ? atrapadosOpciones(tokenDePj(bn.fichaId + SEP_INVOCACION + inv.id)) : {})});
@@ -540,6 +540,7 @@ function bnUi(antes, comoGM){
       f.soloLectura = !(bnPuedeGuardar() || comoGM);
       FichaSesion.guardar(f, true, bnOpcionesGuardado(f)).catch(err => console.error('No se pudo guardar el personaje:', err));
       bnDibujar();
+      usoHecho('bn', true);   // (js/185)
     },
   };
 }
@@ -1395,6 +1396,7 @@ function bnCrear(){
   raiz.addEventListener('click', e => {
     const b = e.target.closest('button');
     if(!b || !bn) return;
+    if(usoFijaClic(b)) return;   // 📌 (js/185)
     if(b.dataset.bnSn){ const seguir = bnSinNitrosSeguir; bnCerrarSinNitros(); if(b.dataset.bnSn === 'si' && seguir) seguir(); return; }
     if(b.dataset.bnSobre){
       const p = bnSobrepeso, pagar = b.dataset.bnSobre === 'pagar';
@@ -1456,6 +1458,7 @@ function bnCrear(){
     // Confusión (2026-10-04, js/20): la primera acción del turno tira antes.
     if(stunEsAccion(b)){ const tid = confusionTokenDe(bn.invId ? bn.fichaId + SEP_INVOCACION + bn.invId : bn.fichaId, 'pj'); if(stunAntes(tid, () => stunReclic(raiz, b, tid), {reaccion: stunEsReaccion(b)})) return; }   // Stun (2026-10-06); Mareo (2026-10-20)
     if(confusionEsAccion(b)){ const tid = confusionTokenDe(bn.invId ? bn.fichaId + SEP_INVOCACION + bn.invId : bn.fichaId, 'pj'); if(confusionAntes(tid, () => confusionReclic(raiz, b, tid))) return; avisarFueraDeTurno(tid, b); }
+    usoEmpieza('bn', b);   // ⚡ se cierra sola cuando la acción se hizo (js/185, N17)
     if(bn.invId ? bnInvAca(b) : (bnTirarAca(b) || bnAccionAca(b))) return;
     const datos = {...b.dataset};
     if(!Object.keys(datos).length) return;
@@ -2437,6 +2440,7 @@ function bnTiendaClic(b){
 }
 function cerrarBotoneraNueva(){
   if(!bn) return;
+  usoOlvidar('bn');
   bn.host.hidden = true;
 }
 // El modo del mapa (narrativo/combate) cambia el orden de los Talentos: se redibuja.

@@ -3917,7 +3917,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=suelta1223');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -12732,6 +12732,14 @@ prueba('🎲 La tirada de un creep publicada desde la pantalla de un jugador lle
   window.fbMiembro = antes; if(habia) window.miembros = m0; else delete window.miembros;
   igual([a, b], [{quien: 'Escudero', desde: 'gm', jugador: 'La GM'}, {quien: 'Escudero', desde: 'gm'}]);
 });
+prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-23): qué es un uso, el parry que espera su Bloqueo y los ganchos', async () => {
+  const [src, bnS, acS, mapa] = await Promise.all(['js/185-cerrar-al-usar.js', 'js/11-botonera-nueva.js', 'js/12-acciones-nuevas.js', 'mapa.html'].map(u => fetch('../vtt-hexgrid/' + u, {cache: 'no-store'}).then(r => r.text())));
+  const U = new Function(src.slice(src.indexOf('const UsoBotonera'), src.indexOf('const USO_FIJA')) + '\nreturn UsoBotonera;')();
+  igual([{tirarstat: 'fue'}, {botoneraaccion: 'atacar'}, {ejecutar: 'h1'}, {consume: 'i1'}, {invatacar: 'x:1'}, {tirarstatcreep: 'c:fue'}, {cinConsumir: 'c:1'}].map(U.esUso), Array(7).fill(true));
+  igual([{view: 'inventario:1'}, {colapsar: 'x'}, {verhabaccion: 'c:1'}, {sacarpiezacreep: 'c:1'}, {cinAgregar: 'c'}, {cinQuitar: 'c:1'}, {cdmod: 'c:1:x'}, {modosp: 'c'}, {}].map(U.esUso), Array(9).fill(false));
+  igual([U.esParry({botoneraaccion: 'parry'}), U.esParry({parrycreep: 'c'}), U.esParry({botoneraaccion: 'bloqueo'}), U.nombrado('Larry · Fuerza', 'Larry'), U.nombrado('x', '')], [true, true, false, true, false]);
+  cierto(/usoEmpieza\('bn', b\)/.test(bnS) && /usoHecho\('bn', true\)/.test(bnS) && /usoEmpieza\('ac', b\)/.test(acS) && /usoHecho\('ac', true\)/.test(acS) && /185-cerrar-al-usar/.test(mapa), 'los ganchos');
+});
 prueba('💼 Job a mano (N16, 2026-12-23): se suma aparte de lo del nivel, siempre con su porqué, y se guarda con la ficha', () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.meta.nivel = 4;
   igual([FichaCalculo.jobTotalDe(S), FichaCalculo.jobAjustar(S, 2, '  '), FichaCalculo.jobAjustar(S, 0, 'nada'), FichaCalculo.jobTotalDe(S)], [12, null, null, 12]);
@@ -13910,7 +13918,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=suelta1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=suelta1223', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=cerrar1223', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -14110,7 +14118,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=suelta1223', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

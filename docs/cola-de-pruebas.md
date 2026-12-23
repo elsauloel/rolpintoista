@@ -4942,7 +4942,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N16** · programar que los puntos de Job se puedan modificar a mano → **hecho 2026-12-23**: en la ficha, ⭐ Exp y Job → tocar los puntos: − y +, con el
   porqué obligatorio; va aparte de lo del nivel («12 por nivel + 2 a mano»), queda en la lista con la fecha y sale en la Mesa. Lo hacen el GM y el dueño
   del personaje. Desde el mapa, por ahora no
-- [ ] **N17** · que la Botonera se cierre sola después de usarla
+- [x] **N17** · que la Botonera se cierre sola después de usarla → **hecho 2026-12-23** (`js/185`): se cierra cuando la acción se hizo (también las tiradas
+  sueltas, los consumibles, Levantarse, Sigilo), en la Botonera, la de las invocaciones y las Acciones de los creeps; si pregunta algo, espera; si se
+  cancela, queda abierta; 🔍, Ver, 👁, editar y el equipo no la cierran. 📌 al lado de Cerrar la deja fija (en cada navegador)
 - [ ] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes
 - [ ] **N19** · que se pueda caminar por encima de los cadáveres rivales
 - [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»

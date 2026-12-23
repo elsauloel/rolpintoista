@@ -1677,6 +1677,7 @@ const Duelo = (() => {
   // Los efectos al golpear del arma de quien ataca; en una ráfaga (`ataque.rafaga` = N cortes), N veces, cada uno con su «Corte k».
   function efectosArmaDe(d, h){
     const ea = h && h.efectosArma ? (h.efectosArma(d) || []) : [];
+    if(h && h.golpePego) Promise.resolve().then(() => h.golpePego(d)).catch(err => console.error('Arma elemental: no se pudo gastar el golpe', err));   // 🔥 se va a tirar el daño: el golpe entró (N22)
     const n = Math.max(1, Math.min(3, Math.round(_num(d.ataque && d.ataque.rafaga)) || 1));
     return n === 1 ? ea : Array.from({length: n}, (_, i) => ea.map(e => ({...e, detalle: `Corte ${i + 1}${e.detalle ? ': ' + e.detalle : ''}`.slice(0, 200)}))).flat();
   }

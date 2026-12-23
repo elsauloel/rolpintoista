@@ -53,14 +53,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=vig1223"></script>
+<script src="combatiente.js?v=golpe1223"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
-<script src="creep-acciones.js?v=vig1223c"></script>
-<script src="creep-duelo.js?v=vig1223"></script>
+<script src="creep-acciones.js?v=golpe1223"></script>
+<script src="creep-duelo.js?v=golpe1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=vig1223b"></script>
+<script src="estados-presets.js?v=golpe1223"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
@@ -75,7 +75,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="catalogo.js?v=chispa1223b"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
-<script src="ficha-habilidades.js?v=20261212mg1"></script>
+<script src="ficha-habilidades.js?v=golpe1223"></script>
 <script src="ficha-guardado.js?v=job1223"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=vig1223b"></script>
@@ -83,7 +83,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-calculo.js?v=suelta1223"></script>
 <script src="inv-botonera.js?v=suelta1223"></script>
 <script src="inv-acciones.js"></script>
-<script src="inv-duelo.js?v=nitros1223"></script>
+<script src="inv-duelo.js?v=golpe1223"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
@@ -117,8 +117,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=vig1223"></script>
-<script src="duelo.js?v=vig1223"></script>
+<script src="ficha-duelo.js?v=golpe1223"></script>
+<script src="duelo.js?v=golpe1223"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -133,12 +133,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=chispa1223b"></script>
 <script src="explota-morir.js?v=elem1222"></script>
-<script src="skills-clase.js?v=vig1223c"></script>
+<script src="skills-clase.js?v=golpe1223"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=vig1223b"></script>
+<script src="skills-creep-base.js?v=golpe1223"></script>
 <script src="creeps-esenciales.js?v=apuntar1222"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=elem1222"></script>
@@ -2735,7 +2735,32 @@ prueba('✍ El PdG a mano paga como el botón (2026-10-21): No2, el conteo y el 
   const ok = await hk.pagarManual({id: 'd1', atacante: {ref: 'c1'}, ataque: {tipo: 'normal'}});
   igual([ok, sc.nitros, sc.ataquesTurno, (sc.estados[0].duelos || []).join(), publicadas.length], [true, 4, 1, 'd1', 0]);
 });
-prueba('🔥 Arma elemental (2026-10-21): el estado suma a cada golpe por turnos, una sola a la vez, y lo del elemento viaja', () => {
+prueba('🔥 Arma elemental por golpes (N22, 2026-12-23): 4 golpes que pegan; el que falla no gasta, un duelo gasta uno solo, no baja por turnos y dice cuántos quedan', async () => {
+  const nom = '🔥 Arma ígnea: Daga', daga = {id: 'dg', nombre: 'Daga'}, spec = EstadosAplicar.limpiarSpec({nombre: nom, armaDe: daga});
+  const pj = FichaAcciones.estadoDeSpec(JSON.parse(JSON.stringify(spec)), estadosPresetFicha()), creep = EstadosAplicar.componer(spec);
+  igual([pj, creep].map(e => [e.nombre, e.cargas, !!e.soloSiPega, !!e.permanente, !!e.finCombate, num0(e.turnos), Combatiente.hastaTxt(e)]), Array(2).fill([nom, 4, true, true, true, 0, '4 golpes más']));
+  function num0(v){ return Number(v) || 0; }
+  let l = [pj];
+  const pega = id => { Combatiente.gastarCarga(l, id, daga); return Combatiente.golpePego(l, id); };
+  Combatiente.gastarCarga(l, 'falla', daga); const trasFalla = l[0].cargas;
+  Combatiente.gastarCarga(l, 'otra', {id: 'x', nombre: 'Maza'}); const conOtra = Combatiente.golpePego(l, 'otra').cambio;
+  const p1 = pega('d1'), repetida = Combatiente.golpePego(l, 'd1').cambio, tras1 = l[0].cargas;
+  for(let i = 0; i < 6; i++){ l = Combatiente.empezarTurnoEstados(l, {hp: 'hpturno', stacks: 'stacksturno'}).quedan; l = Combatiente.terminarTurnoEstados(l).quedan; }
+  const trasTurnos = l[0] && l[0].cargas;
+  const pub = Combatiente.hastaPub(l[0]); pega('d2'); const p3 = pega('d3'), p4 = pega('d4');
+  const ultimo = [Combatiente.cargaDeDuelo(l, 'd4').efectos.length, (Combatiente.armaElementalDelGolpe(l, 'd4', daga) || {}).corto, Combatiente.estadoVisible(l[0]), l[0].activo];
+  Combatiente.gastarCarga(l, 'd5', daga);
+  igual([trasFalla, conOtra, p1.txt, repetida, tras1, trasTurnos, pub, p3.txt, p4.txt, ultimo, l.length],
+    [4, false, nom + ': le quedan 3 golpes', false, 3, 3, {soloSiPega: true, cargas: 3}, nom + ': le queda 1 golpe', nom + ': era el último golpe', [1, '🔥1d6 fuego', false, false], 0]);
+  // Usarla de nuevo: vuelve a 4 (no se acumulan). Una guardada de antes, por turnos, sigue como estaba.
+  const r = [structuredClone(creep)]; r[0].cargas = 1; Combatiente.agregarEstado(r, structuredClone(creep));
+  const vieja = [{nombre: 'Arma ígnea', armaElemental: 'fuego', turnos: 2, golpePorTurnos: true, golpe: {efectos: [{nombre: 'Fuego', dado: '1d6'}]}}];
+  Combatiente.gastarCarga(vieja, 'v1', daga);
+  const h = CLASES_SKILLS.find(c => c.id === 'support').habilidades.find(x => x.id === 'support-arma-elemental'), n2 = FichaGuardado.habEnNivel({...structuredClone(h), id: 'x', habClaseId: h.id}, 2, 1);
+  igual([r.length, r[0].cargas, Combatiente.golpePego(vieja, 'v1').cambio, vieja[0].turnos, h.costo, n2.costo, [h, n2].every(x => /próximos 4 golpes/.test(x.detalle)), ESTADOS_PRESET.filter(p => p.armaElemental && p.cargas === 4 && p.soloSiPega).length],
+    [1, 4, false, 2, '2', '4', true, 7]);
+});
+prueba('🔥 Arma elemental (2026-10-21): el estado suma a cada golpe, una sola a la vez, y lo del elemento viaja', () => {
   const datos = n => HABILIDADES_CREEP_BASE.find(x => x.nombre === n).datos;
   const h0 = armarHabilidadDeCreep(datos('Arma elemental'), 2);
   const h = CreepAcciones.conVariante(h0, h0.variantes.find(v => v.clave === 'rayo'));   // (2026-10-31: una sola, con el elemento a elegir)
@@ -2747,9 +2772,9 @@ prueba('🔥 Arma elemental (2026-10-21): el estado suma a cada golpe por turnos
   const g1 = Combatiente.gastarCarga(est, 'd1'), g2 = Combatiente.gastarCarga(est, 'd2');
   const cg = Combatiente.cargaDeDuelo(est, 'd2'), ef = cg.efectos.map(e => EfectosGolpe.normalizar(e));
   const hel = EfectosGolpe.normalizar(pre('Arma helada').golpe.efectos[0]);
-  igual([h.cd, h.no2 ?? h.nitrosCosto, h.cuentaComoAtaque, hab.objetivo, hab.conmigo, (hab.efectos[0] || {}).nombre, est.map(e => e.nombre).join(','), est[0].turnos,
+  igual([h.cd, h.no2 ?? h.nitrosCosto, h.cuentaComoAtaque, hab.objetivo, hab.conmigo, (hab.efectos[0] || {}).nombre, est.map(e => e.nombre).join(','), est[0].cargas,
     !!g1.carga, !!g2.carga, ef[0].danoMagico, ef[0].cadena, ef[1].nombre, Duelo.specDeEfecto(ef[1]).nombre, hel.porDano.estado, hel.porDano.mas1, EfectosGolpe.normalizar(pre('Arma ígnea').golpe.efectos[0]).mult],
-    [4, 2, true, 'aliado', true, 'Arma eléctrica', 'Arma eléctrica', 3, true, true, true, true, 'Parálisis', 'Parálisis', 'Escarcha', true, 1.5]);
+    [4, 2, true, 'aliado', true, 'Arma eléctrica', 'Arma eléctrica', 4, true, true, true, true, 'Parálisis', 'Parálisis', 'Escarcha', true, 1.5]);
 });
 prueba('🔥 Arma elemental, una sola (2026-10-31): siete elementos, +1d6, tóxico mínimo 2, luz y siniestro, y los creeps viejos migran', () => {
   const datos = n => HABILIDADES_CREEP_BASE.filter(x => x.nombre === n);
@@ -3292,7 +3317,7 @@ prueba('⬆ Support (P470, 2026-12-13): el nivel 2 de las dieciséis con sus cos
     [ben.mods.every(m => m.val === 2), ben.mods.length, /^⬆/.test(ben.detalle), cf.mods[0].val, en.mods.find(m => m.stat === 'def').val, en.mods.find(m => m.stat === 'armadmg').val, en.mods.find(m => m.stat === 'tipo1').val, sh.escudoMagico, ad.turnos],
     [N('heal').duelo.efectos[0].cura, N('milagro').duelo.efectos[0].purgaN, N('milagro').duelo.efectos[1].cura, N('smite').tiradaExtra, N('arma-elemental').armaDado, N('transferir-sp').transferirSpMapa.formula,
      N('ojo-de-kicillof').invocaTemporal.turnos, N('ojo-de-kicillof').invocaTemporal.mov, N('acelerador').aceleradorMapa.no2, N('acelerador').aceleradorMapa.turnos, N('toque-de-carga').duelo.efectos[0].stacks, N('empower').empower]],
-    [true, ['7', '3', '14', '3', '3', '2', '3', '4'], ['4', '8', 1, '6'], [true, 13, true, 2, 4, 4, 1, 20, 3],
+    [true, ['7', '3', '14', '3', '4', '2', '3', '4'], ['4', '8', 1, '6'], [true, 13, true, 2, 4, 4, 1, 20, 3],
      ['2d6+4', 2, '3d8+3', '2d4', '2d6', '2d6+2', 3, 5, 3, 10, 2, 4]]);
 });
 prueba('🕷 Debuffer nivel 2 (P472, 2026-12-13): las catorce con sus costos; Debilitado −2, Punto débil −2, Confusión 3 turnos, Extenuado 2, Atormentado 2 stacks, Veneno 5', () => {
@@ -4038,7 +4063,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=vig1223c'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=golpe1223'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';

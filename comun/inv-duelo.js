@@ -174,6 +174,7 @@ const InvDuelo = (() => {
         const inv = ui.inv(d.defensor);
         return num(InvCalculo.critEfectivo(inv, i)) + (inv ? Combatiente.resCritPorVida(I().statValor(inv, 'rescritmitad'), I().statValor(inv, 'rescritcuarto'), inv.hp, inv.hpMax) : 0);   // 🩹 Mañas / Contra las cuerdas   // puede ser negativa con Punto débil (2026-11-05)   // con los estados (2026-10-12)
       },
+      golpePego: d => { const inv = ui.inv(d.atacante); if(!inv || !(inv.estados || []).some(e => e && e.soloSiPega)) return; let r = null; ui.cambiar(() => { r = Combatiente.golpePego(inv.estados, d.id); }); if(r && r.cambio) ui.toast(r.txt); },   // 🔥 (N22)
       efectosArma: d => {
         const inv = ui.inv(d.atacante);
         const cg = Combatiente.cargaDeDuelo(inv.estados, d.id);   // + los del arma envenenada / el óleo de este golpe

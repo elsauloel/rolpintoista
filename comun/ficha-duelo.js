@@ -234,6 +234,8 @@ const FichaDuelo = (() => {
         const vida = Combatiente.resCritPorVida(c.final.rescritmitad, c.final.rescritcuarto, getS().hp, c.final.hpmax);   // 🩹 Mañas / Contra las cuerdas
         return (Number.isNaN(v) ? 0 : Math.round(v)) + vida;   // puede ser negativa con Punto débil (2026-11-05)
       },
+      // 🔥 El golpe entró: gasta uno de los golpes del Arma elemental (N22).
+      golpePego: d => { const r = Combatiente.golpePego(getS().efectos, d.id); if(r.cambio){ ui.cambio(['efectos']); ui.toast(r.txt); } },
       // Los efectos al golpear del arma que el duelo resuelve uno por uno.
       efectosArma: d => {
         const S = getS();

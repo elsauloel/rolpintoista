@@ -257,3 +257,4 @@
 - **Mover una tarea «al final» de la cola es una sola vez** (dueño, 2026-12-01: «cuando te pedí que pasaras esta tarea al fondo la seguiste empujando
   como última. la idea era moverla al final y después que siguiera su flow»): lo que va al final queda fijo en ese lugar; las tareas nuevas se
   agregan después, no antes. Pasó con el bloque «🔥 Zonas, todas juntas al final» de `cola-de-pruebas.md`.
+- **Para costear una skill**: la calculadora de daño por SP está en `guia-de-diseno.md`, «🧮 Calculadora» (≈ 7 puntos por SP; lo gradual, un poquito más barato).

@@ -268,13 +268,21 @@ async function pergaminosAlTerminar(){
     try{
       await editarPersonajeMapa(t.fichaId, S => {
         const q = (S.efectos || []).filter(finDelCombate);
-        if(!q.length) return false;
+        const enInv = (S.invocaciones || []).filter(inv => inv && (inv.estados || []).some(finDelCombate));   // 🔥 el Arma elemental de una invocación (N22)
+        enInv.forEach(inv => { inv.estados = inv.estados.filter(e => !finDelCombate(e)); });
+        if(!q.length) return enInv.length > 0;
         fuera = q.map(e => e.nombre);
         S.efectos = S.efectos.filter(e => !q.includes(e));
         return true;
       });
     }catch(err){ console.error('No se pudieron sacar los pergaminos:', err); }
-    if(fuera.length) momentoAbrir({tipo: 'pergaminos', icono: '📜', titulo: `${nombreDe(t)}: terminó lo de sus pergaminos`, estado: 'listo', resultado: fuera.join(', ')});
+    if(fuera.length) momentoAbrir({tipo: 'pergaminos', icono: '📜', titulo: `${nombreDe(t)}: terminó lo que duraba hasta el fin del combate`, estado: 'listo', resultado: fuera.join(', ')});
+  }
+  if(!soyGM) return;
+  for(const [id, e] of creepsPriv){   // 🔥 y los creeps que quedan en pie (el Arma elemental, N22)
+    if(!e || !e.sc || !(e.sc.estados || []).some(x => x && x.finCombate)) continue;
+    try{ await modificarCreep(id, sc => { sc.estados = (sc.estados || []).filter(x => !(x && x.finCombate)); }); }
+    catch(err){ console.error('Fin del combate (estados de un creep):', err); }
   }
 }
 async function polillaAlTerminar(){

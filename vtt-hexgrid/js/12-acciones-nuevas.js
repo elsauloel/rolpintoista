@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=vig1223c', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=vig1223'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=golpe1223', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=golpe1223'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -1013,7 +1013,7 @@ function cerrarAccionesNuevas(){
    estados para la Ejecución, con el selector común (los "Mis presets" del GM no están en la partida: ver pendientes 7b). */
 const ACE_PIEZAS = ['../comun/creep-editor.js?v=elem1222', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 // Las recetas de habilidades de fábrica (para ↻ Reemplazar y ⬆ Subir): pesadas, recién cuando hacen falta.
-const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=vig1223b'];
+const ACE_BASE = ['../comun/creeps-base.js?v=tejon1215', '../comun/skills-creep-base.js?v=golpe1223'];
 async function acCargarEditor(){ await acCargarPiezas(); await cargarPiezas(SE_PIEZAS); await cargarPiezas(ACE_PIEZAS); }
 // ⬆ Subir una habilidad del creep a la biblioteca compartida (corrección o algo nuevo); su `bibOrigen` nuevo se guarda en el creep.
 async function acSubirHab(creepId, habId){

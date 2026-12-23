@@ -209,6 +209,20 @@ Y del lado del equipo: **el mundo del crítico es de las armas de Tipo 4 y 6** (
 
 - **Armas híbridas (P117):** armas físicas de tier alto con efectos mágicos y daño mágico ligado a un elemento (arcano, fuego, hielo, rayo). Tienen que ser **raras como mínimo** (mejor excepcionales o legendarias); nunca comunes ni de buena calidad.
 
+## 🧮 Calculadora: cuánto rinde cada SP (dueño, 2026-12-23: «guardala para tenerla a mano a la hora de costear»)
+**Referencia: unos 7 puntos de daño (o de vida, o de absorción) por SP** para las skills más fuertes. Se cuenta el promedio y, si hay que pegar, que pegue.
+- **Promedio de los dados**: 1d4 = 2,5 · 1d6 = 3,5 · 1d8 = 4,5 · 1d12 = 6,5 · 2d6 = 7. Fuego ×1,5 para arriba: 1d6 → 5,5 · 2d6 → 10,75.
+- **Cuenta**: promedio × cuántas veces ÷ SP. Lo que además cura, salta o deja un estado se anota aparte: vale algo más que el número.
+- **Lo gradual se cuesta un poquito más barato** (dueño: «no es lo mismo hacer 14 de daño en un golpe que en 4 golpes… lo gradual abarata un poquito el
+  efecto. Por eso la regeneración es más barata que la curación directa. Porque entre esos 4 turnos pueden pasar cosas, curaciones, etc.»).
+
+Ejemplos ya hechos (medidos el 2026-12-23):
+- **Arma elemental** (4 golpes que peguen): nivel 1 suma 14 (fuego 22) → 7 por SP al azar (2 SP), 4,7 eligiendo (3 SP; fuego 7,3). Nivel 2 suma 28 (fuego 43)
+  → 7 por SP al azar (4 SP; fuego 10,75), 5,6 eligiendo (5 SP; fuego 8,6).
+- **Shield**: absorbe 14 por 2 SP → 7. **Sanguijuela**: 2d6 + 1d6 por 4 turnos = 21 por 3 SP → 7, y además cura (a revisar, N37).
+- **Heal**: 7,5 por 2 SP → 3,75. **Chispazo**: 3,5 por 1 SP. **Smite**: 2,5 por 1 SP, sin tirada, y cura. **Orbe arcano**: 10,5 a cada uno del área por 4 SP
+  → 2,6 por rival.
+
 ## Para completar (a medida que el dueño las defina)
 - Mecánica de casa de las demás familias de arma (explosivos, rango, escudos, armas naturales).
 - Territorios por **clase** y por **tipo de skill** (tanque, asalto, mago, shooter…), ver [`clases-borrador.md`](clases-borrador.md).

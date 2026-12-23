@@ -3559,6 +3559,7 @@ async function cargaAlGolpeAbierto(t, tokenId, nombre){
     const e = (sc.estados || []).find(x => x && x.nombre === nombre && num(x.cargas) > 0 && !(x.duelos || []).length);
     if(!e) return false;
     e.duelos = [String(d.id)];
+    if(e.soloSiPega) return true;   // 🔥 el Arma elemental gasta su golpe al pegar (N22)
     e.cargas = num(e.cargas) - 1;
     if(e.cargas <= 0){ e.activo = false; e.agotada = true; }
     return true;

@@ -426,7 +426,7 @@ verifica con 1d20: hasta DES×2 → 7+; hasta DES×3 → 17+; más de DES×3 →
    *(Auditada 2026-12-13 con el dueño: «1d6+2»; original: «Transferir SP [1] — Transfiere 1d6 SP entre sí mismo y un aliado.»)*
 10. ✅ **Adrenalina** [5] — Otorga +1 a Destreza, Fuerza y Agilidad durante 2
     turnos. Acumulable. Lento. *(Auditada 2026-12-13: queda como está, 5 SP y 0 No2.)*
-- ✅ **Smite** queda como está (2026-12-13). ✅ **Arma elemental** (2026-11-01): auditada el 2026-12-13, ok el costo (1 No2 + 2 SP al azar, o 3 SP eligiéndolo).
+- ✅ **Smite** queda como está (2026-12-13). ✅ **Arma elemental** (2026-11-01): auditada el 2026-12-13, (desde el 2026-12-23 dura 4 golpes que peguen, N22; nivel 2: 4 SP al azar / 5 eligiendo) ok el costo (1 No2 + 2 SP al azar, o 3 SP eligiéndolo).
 - ✅ **Marca del cazador** — **SP:** 3. **No2:** 1. A vos o a un aliado a la vista dentro de tu Rango: **Crítico frecuente** 2 turnos (baja 1 el rango
   de sus críticos; mínimo 2). ⚙ Automatizado (auditada 2026-12-13; antes iba a mano).
 ~~11. **Afortunado**~~ (nueva el 2026-10-12 y retirada el mismo día: se juntó con Re-roll, ver el 7).

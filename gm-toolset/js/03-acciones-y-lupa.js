@@ -326,7 +326,7 @@ function habsMiniHtml(sc){
 // (nombre/turnos/stacks/hpTurno/etc.) — se guardan/leen todas igual, así
 // que un solo array evita repetirlas en los 4 lugares que las tocan
 // (abrir editor, guardar, elegir preset, guardar como preset personalizado).
-const FLAGS_ESTADO_CREEP = ['apila', 'turnosCompletos', 'armaduraRota','silencio','confusion','lisiado','paralisis','esEscarcha','mitadPdgEva','inmovilizado','rengo','lento','cansado','exhausto','hypeado','sentado','excedenteVida','invulnerable','inmunidadCC','sangrePura','coagulacionExtrema','afortunado','blindado','espinas','espejo','desarmado','ceguera','esCC','esVeneno','esSangrado','volador','sangraSp','sueno','miedo','panico','esQuemadura','acelera','alTerminarTurno','extenuante','tormenta','unaTirada','unGolpe','sinRecarga','seGasta','etereo','golpePorTurnos','mareado'];   // (2026-11-01: faltaban; igual ahora se copia todo el preset)
+const FLAGS_ESTADO_CREEP = ['apila', 'turnosCompletos', 'armaduraRota','silencio','confusion','lisiado','paralisis','esEscarcha','mitadPdgEva','inmovilizado','rengo','lento','cansado','exhausto','hypeado','sentado','excedenteVida','invulnerable','inmunidadCC','sangrePura','coagulacionExtrema','afortunado','blindado','espinas','espejo','desarmado','ceguera','esCC','esVeneno','esSangrado','volador','sangraSp','sueno','miedo','panico','esQuemadura','acelera','alTerminarTurno','extenuante','tormenta','unaTirada','unGolpe','sinRecarga','seGasta','etereo','golpePorTurnos', 'soloSiPega', 'finCombate','mareado'];   // (2026-11-01: faltaban; igual ahora se copia todo el preset)
 
 // Presets estándar de estados: la lista vive en comun/estados-presets.js (una sola
 // para ficha, gm-tools y mapa); acá se pide en la forma de un creep.

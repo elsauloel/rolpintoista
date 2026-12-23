@@ -197,6 +197,7 @@ const CreepDuelo = (() => {
         const i = [4, 6, 8, 10, 12].indexOf(num(d.ataque.tipoDado));
         return sc && i >= 0 ? num(CreepCalculo.critEfectivo(sc, i)) + Combatiente.resCritPorVida(C().modTotal(sc, 'rescritmitad'), C().modTotal(sc, 'rescritcuarto'), sc.hp, sc.hpMax) : 0;   // 🩹 Mañas / Contra las cuerdas   // puede ser negativa con Punto débil (2026-11-05)   // con los estados (2026-10-12)
       },
+      golpePego: async d => { if(!deLado(d.atacante)) return; let r = null; await ui.cambiar(d.atacante.ref, c => { r = Combatiente.golpePego(c.estados, d.id); return r.cambio ? r : false; }); if(r && r.cambio) ui.toast(r.txt); },   // 🔥 (N22)
       // Los efectos al golpear del arma del creep, que el duelo resuelve uno por uno.
       efectosArma: d => {
         const sc = deLado(d.atacante);

@@ -4960,7 +4960,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   salta con nadie más. Nivel 2: dos disparos, y a quien ya le tiró no le vuelve a saltar. Sin pregunta de «una vez por
   turno» (dueño: «quítalo… directamente se desactive el estado»). Descripciones nuevas. En el mapa: nivel 1 y los dos disparos del nivel 2 (el segundo, con el primer blanco anotado a mano).
   Sin ver en el mapa: el creep como vigilante.
-- [ ] **N22** · revisar el contador de turnos del arma elemental
+- [x] **N22** · revisar el contador de turnos del arma elemental → **hecho 2026-12-23**: el contador andaba, pero el dueño lo cambió: «que no sea por turno, sino
+  por golpes exitosos… Los próximos 4 golpes exitosos con el arma encantada hacen un daño elemental adicional». Un golpe que falla no se gasta; uno por cada
+  rival al que le pega; se va al cuarto, al terminar el combate o al soltar el arma; usarla de nuevo vuelve a 4. Se ve «quedan N golpes» y el aviso al gastarse. Costos: nivel 1 igual (2 SP al azar / 3
+  eligiendo), nivel 2 sube a 4 / 5 SP; los creeps, igual. En el mapa (personaje): uno que pega, uno que falla y el último. Sin ver en el mapa: el creep, la
+  invocación, el Remolino y «Finalizar combate».
 - [ ] **N23** · que la Boss protection aparezca como mensaje flotante
 - [ ] **N24** · definir la Boss protection: mostrarla en el token, y programar que se rompa durante una ronda
 - [ ] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida
@@ -4986,6 +4990,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
   final de la lista, «ahora no tengo tiempo de verlos uno por uno»). Propuesta para arrancar: ningún atributo más alto que 8; el detalle está en
   `lista-de-diseno.md`, «Puntuales».
+- [ ] **N37** · revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
+  Sanguijuela).
 
 ## En cola
 

@@ -5,7 +5,7 @@
 //   1. si el objetivo tiene más de un arma en la mano (sin escudos ni talismanes), quien la usa elige a cuál; con una, va a esa;
 //   2. el estado se aplica al instante, con el arma en el nombre («🔥 Arma ígnea: Lanza corta») y `armaDe` (solo suma con esa arma:
 //      Combatiente.estadoAplicaAlArma);
-//   3. un aviso para quien la recibe («🔥 Tu Lanza corta arde 3 turnos: +1d6 de fuego por golpe») y la línea en la Mesa.
+//   3. un aviso para quien la recibe («🔥 Tu Lanza corta está encantada, 4 golpes: +1d6 de fuego por golpe») y la línea en la Mesa.
 // Los costos ya los cobró la habilidad antes de elegir el objetivo (FichaAcciones / CreepAcciones).
 
 // ¿El ataque es un Arma elemental (todos sus efectos son estados de arma elemental y no tira nada)?
@@ -53,19 +53,19 @@ async function armaElementalDirecto(yo, mio, t, ataque){
   let r = null;
   try{ r = await dueloAplicarEfectoBase(d, {nombre, spec}); }catch(err){ console.error('Arma elemental: no se pudo aplicar', err); r = {manual: true, nota: 'aplicalo a mano'}; }
   try{ if(typeof cargaAlGolpeAbierto === 'function') await cargaAlGolpeAbierto(t, t.id, nombre); }catch(e){}
-  const turnos = Math.round(num((EstadosAplicar.presetPorNombre(def.estado) || {}).turnos)) || 3;
+  const golpes = Math.round(num((EstadosAplicar.presetPorNombre(def.estado) || {}).cargas)) || 4;   // (N22: dura por golpes que pegan, no por turnos)
   const queArma = arma ? arma.nombre : 'su arma';
   const efecto = `+${Combatiente.conDadoTxt(def.que, spec.golpeDado || '').replace(/^\+/, '')} por golpe`;   // 🎲 con su dado (2026-12-05)
   const mismo = mio && mio.id === t.id;
   const ok = r && !r.manual && !r.sinEfecto;
   try{ if(yo && yo.ref && typeof Duelo !== 'undefined' && Duelo.pagoHab) Duelo.pagoHab(yo.ref, null); }catch(e){}   // ya se usó: no queda para devolver
-  try{ mesaLinea(`${def.icono} ${quien} ${mismo ? 'encanta su' : `le encanta a ${nom} su`} ${arma ? queArma : 'arma'}: ${def.nombre.toLowerCase()} ${turnos} turnos — ${efecto}${ok ? '' : ` (${(r && r.nota) || 'a mano'})`}`, 'recordatorio'); }catch(e){}
+  try{ mesaLinea(`${def.icono} ${quien} ${mismo ? 'encanta su' : `le encanta a ${nom} su`} ${arma ? queArma : 'arma'}: ${def.nombre.toLowerCase()}, sus próximos ${golpes} golpes que peguen — ${efecto}${ok ? '' : ` (${(r && r.nota) || 'a mano'})`}`, 'recordatorio'); }catch(e){}
   if(ok){
     const para = t.tipo === 'creep' ? (fbUsuario && fbUsuario.uid) : t.duenoUid;
     try{
       momentoAbrir({tipo: 'buff', icono: def.icono, titulo: mismo ? `${quien} encantó su ${queArma}` : `${quien} le encantó el arma a ${t.oculto ? 'alguien' : nom}`,
-        resultado: `${def.icono} ${mismo || t.tipo !== 'creep' ? `${t.tipo === 'creep' ? `La ${queArma} de ${nom}` : `Tu ${queArma}`}` : `La ${queArma} de ${nom}`} arde ${turnos} turnos: ${efecto}. Solo con esa arma.`, estado: 'listo',
-        datos: para ? {paraUid: para, aviso: true, boton: 'Entendido', veredicto: {tono: 'bueno', grande: nombre, chico: `${def.icono} ${t.tipo === 'creep' ? `La ${queArma} de ${nom}` : `Tu ${queArma}`} arde ${turnos} turnos: ${efecto}`}} : {}});
+        resultado: `${def.icono} ${mismo || t.tipo !== 'creep' ? `${t.tipo === 'creep' ? `La ${queArma} de ${nom}` : `Tu ${queArma}`}` : `La ${queArma} de ${nom}`} está encantada para sus próximos ${golpes} golpes que peguen: ${efecto}. Solo con esa arma.`, estado: 'listo',
+        datos: para ? {paraUid: para, aviso: true, boton: 'Entendido', veredicto: {tono: 'bueno', grande: nombre, chico: `${def.icono} ${t.tipo === 'creep' ? `La ${queArma} de ${nom}` : `Tu ${queArma}`} está encantada, ${golpes} golpes: ${efecto}`}} : {}});
     }catch(err){ console.error('Arma elemental: el aviso', err); }
   }
   return true;

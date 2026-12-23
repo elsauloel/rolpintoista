@@ -96,7 +96,7 @@ function hudLevantarse(t){
 }
 function hudHtml(t){
   const d = hudDatos(t);
-  const puede = puedoCambiarVida(t);
+  const puede = puedoEditarVital(t);   // el GM también en los personajes (N18, js/186)
   // El máximo, a la vista (dueño, 2026-10-28: «te dice cuánto te queda pero no cuánto es tu máximo; esa información es relevante y debería ser
   // accesible fácilmente desde ese mismo menú»): chiquito debajo del círculo, en el cartel al pasar el mouse y al lado del campo al editarlo.
   const NOMBRE_RECURSO = {hp: 'Vida', sp: 'SP', no2: 'No2'};
@@ -1009,6 +1009,7 @@ async function hudHpAplicar(t, texto){
     const idTok = seleccion, antes = vitalActual(t, 'hp');
     const golpe = leerGolpe(texto);
     const resH = t.tipo === 'creep' ? await danioCreep(t, texto, false) : esTokenInv(t) ? await danioInv(t, texto, false, 0, 0, {reparte: true}) : await danioPj(t, texto, false, 0, 0, {reparte: true});   // reparte: Miti-Miti
+    if(resH && resH.nuevo !== undefined) vitalAvisar(t, {clave: 'hp', antes: resH.previo, despues: resH.nuevo, golpe});   // 🎚 (js/186)
     vitalRegistrar(idTok, 'hp', antes);   // (Ctrl+Z devuelve el HP; un escudo que absorbió el golpe no se recarga)
     hudGlobo = '';
   }catch(err){
@@ -1376,7 +1377,7 @@ function hudUbicar(){
   const px = vis.x * vista.zoom + vista.x, py = vis.y * vista.zoom + vista.y;
   // (2026-11-21: también quién puede tocar la vida y los estados — al tomar o devolver 🎮 el control el HUD quedaba con los círculos como estaban,
   // apagados para el GM y prendidos para el jugador, hasta que cambiara otra cosa.)
-  const firma = JSON.stringify([seleccion, hudNivel, hudGlobo, hudEditando, hpModo, hudDatos(t), barrasDe(t), t.aura || null, (t.imagen || '').length, soyGM, !!t.oculto, moverLibre === seleccion, puedoCambiarVida(t), puedoCambiarEstados(t), soyGM && iniciativa.orden.length ? iniciativa.orden.some(o => o.id === seleccion) : null]);   // (➕ js/136: el botón se va al entrar al orden y vuelve al salir)
+  const firma = JSON.stringify([seleccion, hudNivel, hudGlobo, hudEditando, hpModo, hudDatos(t), barrasDe(t), t.aura || null, (t.imagen || '').length, soyGM, !!t.oculto, moverLibre === seleccion, puedoEditarVital(t), puedoCambiarEstados(t), soyGM && iniciativa.orden.length ? iniciativa.orden.some(o => o.id === seleccion) : null]);   // (➕ js/136: el botón se va al entrar al orden y vuelve al salir)
   if(hud.dataset.firma !== firma){
     hud.dataset.firma = firma;
     hud.innerHTML = hudHtml(t);
@@ -1767,7 +1768,7 @@ ${e.stacksAMano ? 'Escribí cuántos stacks, +N o -N (0 la saca)' : 'Escribí cu
 
 async function hudAplicar(clave, texto){
   const t = seleccion ? tokens.get(seleccion) : null;
-  if(!t || !puedoCambiarVida(t) || !String(texto).trim()){ hudEditando = ''; pedirDibujo(); return; }
+  if(!t || !puedoEditarVital(t) || !String(texto).trim()){ hudEditando = ''; pedirDibujo(); return; }
   const idTok = seleccion, antes = vitalActual(t, clave);
   // ☥ Subirle la vida a mano a un caído (P256 (i), dueño, 2026-11-22: «te debe aparecer una notificación que diga: el personaje está caído,
   // ¿querés resucitarlo con esa cantidad de vida? Sí / No»). Sí: vuelve con esa vida y cuenta como resucitar (el mismo ✚ Revivir del token, js/98:
@@ -1786,9 +1787,8 @@ async function hudAplicar(clave, texto){
   }
   try{
     if(clave === 'hp' && TokensAuto.sueltoVida(t)) await cambiarVidaSuelto(t, texto);   // 📦 (2026-11-23)
-    else if(clave === 'no2') await cambiarNitros(t, texto);
-    else if(t.tipo === 'creep') await cambiarVidaCreep(t.fichaId, texto, clave);
-    else await cambiarVidaPj(t, clave, texto, levantar);
+    else if(t.tipo === 'creep') await (clave === 'no2' ? cambiarNitros(t, texto) : cambiarVidaCreep(t.fichaId, texto, clave));
+    else vitalAvisar(t, {clave, antes, despues: clave === 'no2' ? await cambiarNitros(t, texto) : await cambiarVidaPj(t, clave, texto, levantar)});   // 🎚 si fue el GM, le avisa a su jugador (js/186)
     vitalRegistrar(idTok, clave, antes);
   }catch(err){
     console.error('No se pudo cambiar el valor:', err);
@@ -1816,9 +1816,10 @@ async function cambiarVidaSuelto(t, texto){
 // conserva: subir el máximo suma SP disponible, bajarlo lo resta (sin quedar por debajo de 0).
 async function hudAplicarMax(clave, texto){
   const t = seleccion ? tokens.get(seleccion) : null;
-  if(!t || clave !== 'sp' || t.tipo !== 'pj' || !puedoCambiarVida(t) || !String(texto).trim()){ pedirDibujo(); return; }
+  if(!t || clave !== 'sp' || t.tipo !== 'pj' || !puedoEditarVital(t) || !String(texto).trim()){ pedirDibujo(); return; }
   try{
-    await cambiarSpMaxPj(t, texto);
+    const m = await cambiarSpMaxPj(t, texto);
+    if(m) vitalAvisar(t, {clave: 'spmax', antes: m.antes, despues: m.despues});
   }catch(err){
     console.error('No se pudo cambiar el SP máximo:', err);
     toast(err.message === ERROR_TIPEO ? 'Escribí un número, +5 / -3 o «auto»'
@@ -1833,7 +1834,7 @@ async function cambiarSpMaxPj(t, texto){
   const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`));
   const parteRef = base.collection('partes').doc('general');
   const ts = firebase.firestore.FieldValue.serverTimestamp();
-  await fbDb.runTransaction(async tx => {
+  return fbDb.runTransaction(async tx => {
     const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
     if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
     const datos = JSON.parse(parte.data().json || '{}');
@@ -1857,6 +1858,7 @@ async function cambiarSpMaxPj(t, texto){
     datos.spGastado = gastado;
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {actualizado: ts, 'resumen.spMax': nuevoMax, 'resumen.sp': nuevoMax - gastado});
+    return {antes: spMax, despues: nuevoMax};
   });
 }
 
@@ -1876,7 +1878,7 @@ async function cambiarNitros(t, texto){
     const [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
     const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`)), parteRef = base.collection('partes').doc('invocaciones');
     const ts = firebase.firestore.FieldValue.serverTimestamp();
-    await fbDb.runTransaction(async tx => {
+    return fbDb.runTransaction(async tx => {   // → los No2 que quedan
       const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
       if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
       const datos = JSON.parse(parte.data().json || '{}');
@@ -1888,13 +1890,13 @@ async function cambiarNitros(t, texto){
       const rs = ficha.data().resumen || {};
       tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
       tx.update(base, {actualizado: ts, 'resumen.invocaciones': (rs.invocaciones || []).map(i => i.id === invId ? {...i, nitros: inv.nitros} : i)});
+      return inv.nitros;
     });
-    return;
   }
   const base = fbDb.doc(fbRutaCampana(`fichas/${t.fichaId}`));
   const parteRef = base.collection('partes').doc('general');
   const ts = firebase.firestore.FieldValue.serverTimestamp();
-  await fbDb.runTransaction(async tx => {
+  return fbDb.runTransaction(async tx => {
     const [parte, ficha] = await Promise.all([tx.get(parteRef), tx.get(base)]);
     if(!parte.exists || !ficha.exists) throw new Error('La ficha todavía no se guardó en la mesa');
     const datos = JSON.parse(parte.data().json || '{}');
@@ -1905,6 +1907,7 @@ async function cambiarNitros(t, texto){
     datos.nitros = Math.max(0, nuevo);
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, {'resumen.nitros': datos.nitros, actualizado: ts});
+    return datos.nitros;
   });
 }
 

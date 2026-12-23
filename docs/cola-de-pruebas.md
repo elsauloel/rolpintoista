@@ -4945,7 +4945,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N17** · que la Botonera se cierre sola después de usarla → **hecho 2026-12-23** (`js/185`): se cierra cuando la acción se hizo (también las tiradas
   sueltas, los consumibles, Levantarse, Sigilo), en la Botonera, la de las invocaciones y las Acciones de los creeps; si pregunta algo, espera; si se
   cancela, queda abierta; 🔍, Ver, 👁, editar y el equipo no la cierran. 📌 al lado de Cerrar la deja fija (en cada navegador) · **corregido 2026-12-23 (dueño)**: si después hay que elegir algo en el mapa se cierra sí o sí, también con el 📌
-- [ ] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes
+- [x] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes → **hecho 2026-12-23** (`js/186`): desde los circulitos del token, también en las
+  invocaciones; a su jugador le baja un cartelito con lo que cambió, «Aceptar» y 30 segundos (se cierra solo); los demás no lo ven. Ctrl+Z lo deshace
 - [ ] **N19** · que se pueda caminar por encima de los cadáveres rivales
 - [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
 - [ ] **N21** · corregir que la Vigilancia se puede usar una sola vez

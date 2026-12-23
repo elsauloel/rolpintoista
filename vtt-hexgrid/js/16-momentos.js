@@ -130,6 +130,7 @@ function momentoRecibido(id, d){
   // Aviso al centro o una trampa, que se muestran igual) y `nv.modo` dice si va a la esquina. Los efectos de más abajo usan `d.datos`, no el texto.
   if(d && d.tipo === 'taberna') return;   // 🍺 la mesa de Tres copas (taberna/taberna.js): la dibuja su página, acá solo enciende el 🍺
   if(d && d.tipo === 'control') return;   // 🧠 el puente del Control Mental (js/164): no va a la Crónica
+  if(d && d.tipo === 'vital-gm'){ if(typeof vitalRecibido === 'function') vitalRecibido(id, d); return; }   // 🎚 el GM le cambió un valor a un personaje: solo a su jugador (js/186)
   const dCompleto = d;
   if(typeof ocultoFinRetener === 'function' && ocultoFinRetener(id, d)) return;   // 😈 lo de quien atacó a alguien oculto: al final del turno (js/130, P420)
   const nv = !soyGM && typeof inciertaMomento === 'function' ? inciertaMomento(id, d) : null;

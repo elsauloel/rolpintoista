@@ -121,7 +121,7 @@ Arrastrás tu token. Se dibuja **la ruta** casillero por casillero y todos ven u
 - **🦶 Mover libre:** mover sin gastar Nitros (para cuando el GM lo decide).
 
 ## Sobre el token
-Al seleccionar tu token aparecen controles flotantes: la **vida** (círculo rojo: escribís +N/−N), **SP**, ⚡ **Botonera**, 🛡 **Equipo**, girar, mover libre y editar.
+Al seleccionar tu token aparecen controles flotantes: la **vida** (círculo rojo: escribís +N/−N), **SP**, ⚡ **Botonera**, 🛡 **Equipo**, girar, mover libre y editar. El **GM** también puede cambiar a mano la vida, el SP y los No2 de cualquier personaje desde ahí: a su jugador le baja un cartelito con lo que cambió (**Aceptar**, o se cierra solo a los 30 segundos).
 
 ## Herramientas del mapa
 - **Caja de herramientas:** lápiz, terreno y formas (obstáculos, líneas, flores, áreas), regla, mediciones. → [[Terreno y dibujo]]

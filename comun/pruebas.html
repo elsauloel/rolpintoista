@@ -12743,6 +12743,15 @@ prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-
   const elegir = src.slice(src.indexOf('function usoElegirEnMapa'), src.indexOf('function usoTexto'));
   cierto(/function elegirDestino\([^]{0,900}usoElegirEnMapa\(\)/.test(t02) && /function iniciarColocacion\([^]{0,300}usoElegirEnMapa\(\)/.test(t09) && /cerrarBotoneraNueva/.test(elegir) && /cerrarAccionesNuevas/.test(elegir) && !/usoFija/.test(elegir), 'elegir en el mapa la cierra también con el 📌');
 });
+prueba('🎚 El GM cambia a mano vida, SP y No2 de un personaje y su jugador se entera (N18, js/186, 2026-12-23): los renglones del cartelito y los ganchos', async () => {
+  const [src, t10, t09, t08, t16, t03] = await Promise.all(['186-aviso-vital', '10-hud-y-vida', '09-colocar-y-panel', '08-mover-trampas-y-zonas', '16-momentos', '03-asistente-trampa'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));
+  const A = new Function(src.slice(src.indexOf('const AvisoVital'), src.indexOf('function puedoEditarVital')) + '\nreturn AvisoVital;')();
+  let f = A.sumar([], {clave: 'hp', antes: 20, despues: 25}); f = A.sumar(f, {clave: 'no2', antes: 3, despues: 1}); f = A.sumar(f, {clave: 'hp', antes: 25, despues: 14});
+  igual(f.map(A.renglon), [{nombre: '❤ Vida', valor: '20 → 14', dif: '−6', nota: ''}, {nombre: '⚡ No2', valor: '3 → 1', dif: '−2', nota: ''}]);
+  igual([A.renglon({clave: 'hp', antes: 20, despues: 14, golpe: 10}).nota, A.renglon({clave: 'sp', antes: 5, despues: 5}), A.SEGUNDOS], ['un golpe de 10', {nombre: '💧 SP', valor: 'quedó en 5', dif: '', nota: ''}, 30]);
+  cierto((t10.match(/puedoEditarVital\(t\)/g) || []).length >= 4 && (t10.match(/vitalAvisar\(t/g) || []).length === 3 && /vitalAvisar\(t/.test(t08) && /return queda;/.test(t09) && /'vital-gm'/.test(t16), 'los ganchos');
+  cierto(/!puedoCambiarVida\(t\) \|\| !enSigilo/.test(t03), 'romper el sigilo sigue siendo de quien maneja al personaje, no del GM');
+});
 prueba('💼 Job a mano (N16, 2026-12-23): se suma aparte de lo del nivel, siempre con su porqué, y se guarda con la ficha', () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.meta.nivel = 4;
   igual([FichaCalculo.jobTotalDe(S), FichaCalculo.jobAjustar(S, 2, '  '), FichaCalculo.jobAjustar(S, 0, 'nada'), FichaCalculo.jobTotalDe(S)], [12, null, null, 12]);
@@ -16285,7 +16294,7 @@ grupo('❤ Sacar un estado desde el token deja el máximo de la ficha y del toke
     cierto(/InvCalculo\.modsAfectanHp\(tocado\.mods\)\) InvCalculo\.actualizarHpMaxPorCon\(inv\)/.test(f));
     cierto(!/cambios\['resumen\.estados'\]/.test(f) && !/cambios\['resumen\.invocaciones'\]/.test(f) && !/runTransaction/.test(f));
     const mapa = await traer('../vtt-hexgrid/mapa.html');
-    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda|20261212pt1|20261214cm[0-9]+|brilla1215|sentado1215|sentado2|solocd1216|tapado1218|trampa1218|cebo1218|desinv1222|elem1222)"/.test(mapa));
+    cierto(/js\/10-hud-y-vida\.js\?v=(2026112[89](vidamax|caida|caido|vidaest)|20261130p432|20261201core|20261201tarjeta|20261201e|20261201f|20261201g|20261201h|20261201i|20261201j|20261201k|20261201l|20261201q|20261201r|20261201s|20261201t|20261201u|20261201w|20261201x|20261201y|20261201z|20261201za|20261201zb|20261201zc|20261201zd|20261201ze|20261201zf|20261201zg|20261201zh|20261201zi|20261201zj|20261202wc2|20261204forma|20261204volver|20261208anillos|20261209buenos|20261209espalda|20261212pt1|20261214cm[0-9]+|brilla1215|sentado1215|sentado2|solocd1216|tapado1218|trampa1218|cebo1218|desinv1222|elem1222|vital1223)"/.test(mapa));
   });
 })();
 

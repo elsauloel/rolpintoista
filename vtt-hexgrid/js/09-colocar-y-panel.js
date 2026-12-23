@@ -773,7 +773,7 @@ function caidaInvPub(i, idos){
 }
 async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, deja de estar inconsciente (sin Titilando)
   const [fichaId, invId] = t.fichaId.split(SEP_INVOCACION);
-  let caidaInv = null;
+  let caidaInv = null, queda;   // queda: el valor nuevo, que se devuelve (js/186)
   const base = fbDb.doc(fbRutaCampana(`fichas/${fichaId}`));
   const parteRef = base.collection('partes').doc(invId ? 'invocaciones' : 'general');
   const ts = firebase.firestore.FieldValue.serverTimestamp();
@@ -790,6 +790,7 @@ async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, 
       const nuevo = leerValorVital(texto, num(inv.hp));
       if(nuevo === null) throw new Error(ERROR_TIPEO);
       inv.hp = Math.max(0, num(inv.hpMax) > 0 ? Math.min(num(inv.hpMax), nuevo) : nuevo);
+      queda = inv.hp;
       const idos = Combatiente.caerInvLimpio(inv);   // ☠ si cayó, se le van los estados (también del resumen público)
       Combatiente.caidaTomar(inv);
       if(idos.length) caidaInv = {sacados: idos, nombre: String(inv.nombre || '').trim()};
@@ -799,7 +800,7 @@ async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, 
       const nuevo = leerValorVital(texto, num(datos.hp));
       if(nuevo === null) throw new Error(ERROR_TIPEO);
       datos.hp = Math.max(0, hpMax > 0 ? Math.min(hpMax, nuevo) : nuevo);
-      cambios['resumen.hp'] = datos.hp;
+      cambios['resumen.hp'] = queda = datos.hp;
       if(levantar && datos.hp > 0 && datos.muerto && datos.muerto.activo && !datos.muerto.definitivo){ datos.muerto = {activo: false, turnos: 5, definitivo: false}; cambios['resumen.muerto'] = false; }
     }else{
       // SP disponible = máximo - gastado (igual que en la ficha).
@@ -808,12 +809,13 @@ async function cambiarVidaPj(t, clave, texto, levantar){   // levantar: a mano, 
       if(nuevo === null) throw new Error(ERROR_TIPEO);
       const sp = Math.min(spMax, nuevo);
       datos[campoGastado] = spMax - sp;
-      cambios[campoResumen] = sp;
+      cambios[campoResumen] = queda = sp;
     }
     tx.set(parteRef, {json: JSON.stringify(datos), actualizado: ts});
     tx.update(base, cambios);
   });
   if(caidaInv && typeof caidaAnunciar === 'function') caidaAnunciar({fichaId: t.fichaId, nombre: caidaInv.nombre, sacados: caidaInv.sacados});   // ☠ (js/123)
+  return queda;
 }
 
 // 📜 Historial (comun/historial.js): cada segundo se le pasan los creeps con token para que anote cambios de HP y de estados.

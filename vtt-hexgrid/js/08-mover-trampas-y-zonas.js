@@ -116,7 +116,8 @@ function vitalRegistrar(id, clave, antes){
 }
 async function deshacerVital(u){
   const t = tokens.get(u.id);
-  if(!t || !puedoCambiarVida(t)) return;
+  if(!t || !puedoEditarVital(t)) return;
+  const ahora = vitalActual(t, u.clave);
   const txt = String(u.antes);
   const nombre = u.clave === 'hp' ? 'HP' : u.clave === 'sp' ? 'SP' : 'No2';
   try{
@@ -124,6 +125,7 @@ async function deshacerVital(u){
     else if(u.clave === 'no2') await cambiarNitros(t, txt);
     else if(t.tipo === 'creep') await cambiarVidaCreep(t.fichaId, txt, u.clave);
     else await cambiarVidaPj(t, u.clave, txt);
+    vitalAvisar(t, {clave: u.clave, antes: ahora, despues: u.antes});   // 🎚 el GM que se arrepiente: su jugador también lo ve (js/186)
     pedirDibujo();
     toast(`Deshecho: ${nombre} vuelve a ${fmt(u.antes)}`);
   }catch(err){

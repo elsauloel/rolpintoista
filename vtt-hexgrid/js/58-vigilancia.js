@@ -2,8 +2,9 @@
    Quien usa Vigilancia queda «Vigilancia» (estado `vigilancia`) hasta que empiece su próximo turno; su resumen público publica el alcance del disparo
    (`vigilancia: N` en el estado: el de su arma a distancia). El primer rival que se mueve dentro de ese alcance, a la vista y con línea de tiro libre, se
    frena ahí (`oportunidadCorte`, js/17, con `vigilancia: true`) y quien maneja al vigilante ve «¿Dispara?» (el cartel de la oportunidad): sí → un duelo
-   normal con su arma (paga los No2 al tirar el PdG) y se le va la vigilancia; «Dejarlo pasar» → la vigilancia sigue. Si no le alcanzan los No2, avisa y
-   el rival sigue su camino. Quien ya estaba adentro: solo si se mueve. Un rival en sigilo que no se ve, no. El alcance se dibuja para todos. */
+   normal con su arma (paga los No2 al tirar el PdG) y se le va la vigilancia; «Dejarlo pasar» → la vigilancia sigue. Los No2 (N20, dueño, 2026-12-23), como
+   las otras reacciones: con 0 o más dispara igual y queda debiendo (`ataque.fueraTurno` en el duelo); ya en negativo, ⚖ «Respetar la regla» o «Hacerlo
+   igual». El cartel dice cuánto cuesta y con cuántos queda. Con la niebla de guerra, solo a quien su bando ve (`vigilanciaSeVe`). Quien ya estaba adentro: solo si se mueve. Un rival en sigilo que no se ve, no. El alcance se dibuja para todos. */
 const VIGILANCIA_PDG = 2;   // el disparo sale con +2 PdG (dueño, 2026-10-21: «para justificar los 2 SP, asumiendo el riesgo de que nadie entre»)
 // Los rivales de `t` que vigilan (lo público): [{rid, r, alcance}].
 function vigilantesDe(t){
@@ -11,6 +12,18 @@ function vigilantesDe(t){
   return [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !r.bajoTierra && !etereoDe(r) && !tokenFueraDeCombate(rid))   // (con el id: con el token nunca daba caído, 2026-10-26)
     .map(([rid, r]) => { const e = (((vinculo(r) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0); return e ? {rid, r, alcance: num(e.vigilancia), ...(e.acecho ? {acecho: true} : {})} : null; })
     .filter(Boolean);
+}
+/* 🌫 ¿El bando de quien vigila lo ve en esa casilla? (N20, dueño, 2026-12-23: «la vigilancia se triggereó cuando se movió un creep que un jugador no podía
+   ver… tapado por la niebla»). Lo que ve el grupo (o lo que ven los creeps, al revés), no solo quien vigila; también si lo oyen, está Marcado o lleva una
+   luz a la vista. Con la niebla apagada, siempre. Se mira como si ya estuviera parado en `c` (todavía no caminó). */
+function vigilanciaSeVe(t, c, r){
+  if(!nieblaActiva || marcado(t)) return true;
+  const x = {...t, col: c.col, fila: c.fila}, k = nbPack(c.col, c.fila);
+  if(r.tipo === 'creep') return creepsVen(x);
+  if(nieblaVista.has(k) || oidoPorJugadores(x)) return true;
+  if(!(luzPortadaDe(t) > 0)) return false;   // 🔦 un creep con luz: se lo ve de lejos, con la línea libre
+  const solidos = new Set([...solidosSet(), ...nieblaSet()]);
+  return [...tokens.values()].some(p => daVision(p) && lineaLibre({col: p.col, fila: p.fila}, c, solidos));
 }
 // ¿Lo tiene en la mira en esa casilla? Dentro del alcance y con la línea libre (Sólidos y paredes).
 function vigilanciaLoVe(o, c){
@@ -39,7 +52,7 @@ function vigilanciaDibujar(z){
     if(e) dibujarRangoConVision({col: t.col, fila: t.fila}, num(e.vigilancia), '#E8A23A', z, (dq, dr) => vigilanciaEnCampo(t, dq, dr, num(e.vigilancia)));   // 👁 solo su campo de visión
   });
 }
-// Con qué dispara: su ataque normal (el arma a distancia, si tiene). [{nombre, costo, yo, ataque, detalle}]; vacío si no le alcanzan los No2.
+// Con qué dispara: su ataque normal (el arma a distancia, si tiene). [{nombre, costo, yo, ataque, detalle}]; `no2`: los que tiene. Vacío = sin un arma a distancia (los No2 no lo frenan: N20).
 async function vigilanciaArmasDe(r){
   const nombre = nombreDe(r);
   if(r.tipo === 'creep'){
@@ -47,9 +60,8 @@ async function vigilanciaArmasDe(r){
     if(!sc) return [];
     const costo = CreepCalculo.costoAtaque(sc);
     const n = sc.nitros === null || sc.nitros === undefined ? CreepCalculo.nitrosMax(sc) : num(sc.nitros);
-    if(n < costo) return [];
-    return [{nombre: Combatiente.armaEnMano(sc).nombre || 'su arma', costo, yo: {ref: r.fichaId, tipo: 'creep', nombre}, detalle: oporDetalle(CreepCalculo.ataqueTxt(sc), sc, Combatiente.armaDeCombatiente(sc)),
-      ataque: Combatiente.ataqueConSuArma(sc, 'normal', CreepCalculo.alcance(sc), st => CreepCalculo.modTotal(sc, st))}];
+    return [{nombre: Combatiente.armaEnMano(sc).nombre || 'su arma', costo, no2: n, yo: {ref: r.fichaId, tipo: 'creep', nombre}, detalle: oporDetalle(CreepCalculo.ataqueTxt(sc), sc, Combatiente.armaDeCombatiente(sc)),
+      ataque: {...Combatiente.ataqueConSuArma(sc, 'normal', CreepCalculo.alcance(sc), st => CreepCalculo.modTotal(sc, st)), fueraTurno: true}}];
   }
   await bnCargarPiezas();
   const fichaId = String(r.fichaId).split(SEP_INVOCACION)[0];
@@ -59,11 +71,13 @@ async function vigilanciaArmasDe(r){
   const disponibles = S.nitros === null || S.nitros === undefined ? num(calc.final.nitros) : num(S.nitros);
   const armas = FichaCombate.armasEquipadasConDano(S).map(x => x.item).filter(a => a && a.armaDeRango);
   const nv = vigilanciaNivelDe(S);   // ⬆ el nivel 2 (P469): +3 PdG y dos disparos
-  return armas.map(arma => ({arma, costo: FichaCombate.costoAtaque(arma, S)})).filter(x => x.costo <= disponibles)
-    .map(({arma, costo}) => ({nombre: arma.nombre, costo, yo: {ref: fichaId, tipo: 'pj', nombre}, vigPdg: nv.pdg, vigDisparos: nv.disparos, vigTiros: nv.tiros,
+  return armas.map(arma => ({arma, costo: FichaCombate.costoAtaque(S, arma)}))   // (N20: iban al revés, `(arma, S)`, y el costo salía mal)
+    .map(({arma, costo}) => ({nombre: arma.nombre, costo, no2: disponibles, yo: {ref: fichaId, tipo: 'pj', nombre}, vigPdg: nv.pdg, vigDisparos: nv.disparos, vigTiros: nv.tiros,
       detalle: [`Daño ${FichaCombate.armaDanoTxt(arma, FichaCombate.dmgParaArma(S, arma, calc))}`, typeof ItemCorto !== 'undefined' ? ItemCorto.armaEsencial(arma) : ''].filter(Boolean).join(' · '),
-      ataque: {tipo: 'normal', armaId: arma.id, armaNombre: arma.nombre, tipoDado: FichaCombate.tipoAtaque(arma), rango: true, alcance: FichaCombate.alcanceDeArma(S, arma), ...Combatiente.ataqueDeArma(arma, st => calc.final[st], 'normal')}}));
+      ataque: {tipo: 'normal', fueraTurno: true, armaId: arma.id, armaNombre: arma.nombre, tipoDado: FichaCombate.tipoAtaque(arma), rango: true, alcance: FichaCombate.alcanceDeArma(S, arma), ...Combatiente.ataqueDeArma(arma, st => calc.final[st], 'normal')}}));
 }
+// Lo que cuesta el disparo y con cuántos No2 queda, para el cartel (N20): «Cuesta 3 No2: tiene 2 y queda en −1».
+const vigilanciaCostoTxt = a => num(a.costo) > 0 ? `Cuesta ${num(a.costo)} No2: tiene ${String(num(a.no2)).replace('-', '−')} y queda en ${String(num(a.no2) - num(a.costo)).replace('-', '−')}` : 'No cuesta No2';
 // ⬆ Vigilancia de nivel 2 (P469, dueño 2026-12-13): la habilidad trae `vigilanciaPdg` y `vigilanciaDisparos`; el estado anota los que ya hizo (`vigTiros`).
 function vigilanciaNivelDe(S){
   const h = (S.habilidades || []).find(x => x && num(x.vigilanciaDisparos) > 0);

@@ -190,6 +190,11 @@ y un velo oscuro, con un agujero redondo de `CEGUERA_VISION + 0,5` casillas alre
 dentro de su campo de visión… que sólo se active si además el creep está dentro de su campo de visión»; js/58): `vigilanciaLoVe` pide además
 `vigilanciaEnCampo` = el cono de la vista (sin el punto ciego de atrás, `offsetsVision`) estirado hasta el alcance; con el 👁 Ojo, para todos lados;
 ciego, solo a 2 casillas. El alcance naranja del mapa dibuja solo esas casillas (`dibujarRangoConVision` con `filtro`, js/05) y gira con el token.
+**Los No2 y la niebla** (N20, dueño, 2026-12-23): el disparo es una reacción fuera de turno (`ataque.fueraTurno` en el duelo): con 0 No2 o más paga
+entero y queda debiendo (`FichaAcciones.atacarConArma` con `ui.fueraTurno`; `CreepAcciones.pagarAtaque(sc, 'normal', 'deuda')`), sin otra pregunta; ya en
+negativo, `oporAtacar` (js/17) muestra ⚖ `Combatiente.reglaNo2` antes de abrir el duelo. El cartel dice el costo (`oporVerCosto`,
+`vigilanciaCostoTxt`). `vigilanciaSeVe(t, casilla, vigilante)`: con la niebla de guerra solo frena donde el bando de quien vigila lo ve (o lo oye, o
+está Marcado, o lleva luz a la vista). 🌱 Al acecho comparte esta última regla.
 
 **🌫 Pasar a Combate con la niebla apagada** (2026-12-17, dueño): `modoPasarA('combate')` (js/04), si el mapa no estaba en combate y la niebla está
 apagada, pregunta antes «La niebla está desactivada en este mapa. ¿Querés activarla?» (`nieblaOfrecerAlCombate`): Sí la prende; No sigue igual.

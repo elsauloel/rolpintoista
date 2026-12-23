@@ -4949,8 +4949,11 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   invocaciones; a su jugador le baja un cartelito con lo que cambió, «Aceptar» y 30 segundos (se cierra solo); los demás no lo ven. Ctrl+Z lo deshace
 - [x] **N19** · que se pueda caminar por encima de los cadáveres rivales → **hecho 2026-12-23**: en combate, un caído (0 de vida) ya no corta el paso, de los
   dos bandos y sin costar más No2; se pasa, pero no se termina encima. El Dash pasa sin pegarle ni contarlo; la carrera de los creeps, igual
-- [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
+- [x] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
   · sumado por el dueño (2026-12-23), en discusión: «la vigilancia se triggereó cuando se movió un creep que un jugador no podía ver… tapado por la niebla»
+  → **hecho 2026-12-23**. El «no tiene No2» salía de un costo mal contado (los datos cruzados en `vigilanciaArmasDe`). Con 0 No2 o más dispara y queda
+  debiendo; el cartel dice cuánto cuesta y con cuántos queda; ya en negativo, «Respetar la regla» o «Hacerlo igual». Sin arma a distancia, lo dice.
+  Con la niebla de guerra, solo a quien su bando ve (los creeps, al revés). Vale para personajes y creeps
 - [ ] **N21** · corregir que la Vigilancia se puede usar una sola vez
 - [ ] **N22** · revisar el contador de turnos del arma elemental
 - [ ] **N23** · que la Boss protection aparezca como mensaje flotante

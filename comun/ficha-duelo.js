@@ -132,7 +132,7 @@ const FichaDuelo = (() => {
           const extra = tipo === 'habilidad-arma' ? num(d.ataque.mods && d.ataque.mods.pdg) : tipo === 'contra' ? statParaArma('pdgcontra', arma) + (d.ataque.contraHab ? 2 : 0) : tipo === 'oportunidad' ? statParaArma('pdgopor', arma) : 0;
           const costo = tipo === 'oportunidad' || tipo === 'contra' ? FichaCombate.costoAtaqueEspecial(arma, tipo, S) : FichaCombate.costoAtaque(S, arma);
           return {formula: f(FichaCombate.pdgParaArma(S, arma).valor + (Number.isNaN(extra) ? 0 : extra), 'pdg'), ...L('atacar:' + (arma ? arma.id : '')),
-            costo: Combatiente.costoAtaqueLineas({tipoArma: FichaCombate.tipoAtaque(arma), arma, hechos: FichaCombate.ataquesConArma(S, arma), costo, tiene: num(S.nitros), ataque: tipo, porArma: true, valorDe: st => c.final[st]})};
+            costo: Combatiente.costoAtaqueLineas({tipoArma: FichaCombate.tipoAtaque(arma), arma, hechos: FichaCombate.ataquesConArma(S, arma), costo, tiene: num(S.nitros), ataque: tipo, fueraTurno: d.ataque.fueraTurno, porArma: true, valorDe: st => c.final[st]})};
         }
         if(campo === 'fuerza'){
           const l = L('stat:fue');
@@ -161,7 +161,7 @@ const FichaDuelo = (() => {
         // Un arma envenenada, un óleo: este ataque gasta una carga (pegue o no), recién cuando se pagó (cancelar no la gasta).
         const gastar = () => { const gc = Combatiente.gastarCarga(S.efectos, d.id, {id: arma ? arma.id : d.ataque.armaId, nombre: arma ? arma.nombre : d.ataque.armaNombre}); if(gc.cambio) ui.cambio(['efectos']); if(gc.carga) ui.toast(Combatiente.cargaTxt(gc.carga)); };
         if(d.ataque.tipo === 'habilidad-arma') gastar();   // (los No2 ya los cobró la habilidad)
-        const uiA = {...ui, alPagar: paga => { gastar(); anotarPago(S, d.id, paga); }};
+        const uiA = {...ui, alPagar: paga => { gastar(); anotarPago(S, d.id, paga); }, fueraTurno: !!d.ataque.fueraTurno};
         if(d.ataque.tipo === 'habilidad-arma'){   // los No2 del ataque ya los cobró la habilidad: solo se tira el PdG (con lo que le suma)
           tirarValorStat(arma ? `PdG · ${arma.nombre}` : 'PdG', FichaCombate.pdgParaArma(S, arma).valor + num(d.ataque.mods && d.ataque.mods.pdg), 'pdg');
           return;
@@ -175,7 +175,7 @@ const FichaDuelo = (() => {
         const arma = d.ataque.armaId ? S.inventario.find(x => x.id === d.ataque.armaId) || null : null;
         const gastar = () => { const gc = Combatiente.gastarCarga(S.efectos, d.id, {id: arma ? arma.id : d.ataque.armaId, nombre: arma ? arma.nombre : d.ataque.armaNombre}); if(gc.cambio) ui.cambio(['efectos']); if(gc.carga) ui.toast(Combatiente.cargaTxt(gc.carga)); };
         if(d.ataque.tipo === 'habilidad-arma'){ gastar(); return true; }
-        const uiA = {...ui, alPagar: paga => { gastar(); anotarPago(S, d.id, paga); }, sinTirada: true};
+        const uiA = {...ui, alPagar: paga => { gastar(); anotarPago(S, d.id, paga); }, sinTirada: true, fueraTurno: !!d.ataque.fueraTurno};
         if(d.ataque.tipo === 'normal') await FichaAcciones.atacarConArma(S, arma, undefined, uiA); else await FichaAcciones.ataqueEspecialConArma(S, arma, d.ataque.tipo, undefined, uiA);
         return true;
       },

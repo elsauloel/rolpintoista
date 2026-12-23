@@ -53,11 +53,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=chispa1223b"></script>
+<script src="combatiente.js?v=vig1223"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
-<script src="creep-acciones.js?v=suelta1223b"></script>
-<script src="creep-duelo.js?v=nitros1223"></script>
+<script src="creep-acciones.js?v=vig1223"></script>
+<script src="creep-duelo.js?v=vig1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=elem1222"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=suelta1223b"></script>
+<script src="ficha-acciones.js?v=vig1223"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -117,8 +117,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=nitros1223"></script>
-<script src="duelo.js?v=chispa1223b"></script>
+<script src="ficha-duelo.js?v=vig1223"></script>
+<script src="duelo.js?v=vig1223"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -4038,7 +4038,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=suelta1223b'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=vig1223'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -12742,6 +12742,29 @@ prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-
   const [t02, t09] = await Promise.all(['js/02-modo-niebla-sigilo.js', 'js/09-colocar-y-panel.js'].map(u => fetch('../vtt-hexgrid/' + u, {cache: 'no-store'}).then(r => r.text())));
   const elegir = src.slice(src.indexOf('function usoElegirEnMapa'), src.indexOf('function usoTexto'));
   cierto(/function elegirDestino\([^]{0,900}usoElegirEnMapa\(\)/.test(t02) && /function iniciarColocacion\([^]{0,300}usoElegirEnMapa\(\)/.test(t09) && /cerrarBotoneraNueva/.test(elegir) && /cerrarAccionesNuevas/.test(elegir) && !/usoFija/.test(elegir), 'elegir en el mapa la cierra también con el 📌');
+});
+prueba('👁 Vigilancia (N20, 2026-12-23): con 0 No2 o más dispara y queda debiendo, el costo bien contado, y con la niebla solo a quien se ve', async () => {
+  const [src, t17] = await Promise.all(['58-vigilancia', '17-oportunidad'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));
+  // La niebla: el bando que mira es el de quien vigila.
+  const ve = (o, r) => new Function('o', `const nieblaActiva = o.niebla !== false, marcado = () => !!o.marcado, nbPack = (c, f) => c + ',' + f, nieblaVista = new Set(o.vista || []), oidoPorJugadores = x => (o.oye || []).includes(x.col + ',' + x.fila),
+    creepsVen = x => (o.creeps || []).includes(x.col + ',' + x.fila), luzPortadaDe = () => o.luz || 0, solidosSet = () => new Set(), nieblaSet = () => new Set(), tokens = new Map([['p', {col: 0, fila: 0}]]), daVision = () => true, lineaLibre = () => !o.tapa;
+    ${src.slice(src.indexOf('function vigilanciaSeVe'), src.indexOf('// ¿Lo tiene en la mira'))} return vigilanciaSeVe({col: 9, fila: 9}, {col: 5, fila: 5}, {tipo: o.r || 'pj'});`)(o);
+  igual([ve({}), ve({niebla: false}), ve({vista: ['5,5']}), ve({vista: ['9,9']}), ve({oye: ['5,5']}), ve({marcado: true}), ve({luz: 2}), ve({luz: 2, tapa: true}), ve({r: 'creep', vista: ['5,5']}), ve({r: 'creep', creeps: ['5,5']})],
+    [false, true, true, false, true, true, true, false, false, true]);
+  cierto(/vigilanciaLoVe\(o, despues\) && vigilanciaSeVe\(t, despues, o\.r\)/.test(t17) && /FichaCombate\.costoAtaque\(S, arma\)/.test(src), 'los ganchos');
+  const txt = new Function('num', src.slice(src.indexOf('const vigilanciaCostoTxt'), src.indexOf('// ⬆ Vigilancia de nivel 2')) + '\nreturn vigilanciaCostoTxt;')(Number);
+  igual([txt({costo: 3, no2: 2}), txt({costo: 0, no2: 2})], ['Cuesta 3 No2: tiene 2 y queda en −1', 'No cuesta No2']);
+  // El pago: entero y a negativo; un ataque común, como siempre (hasta 0).
+  const viejo = window.avisoDeudaNo2; window.avisoDeudaNo2 = () => {};
+  try{
+    const a = creepPrueba({nitros: 2}), b = creepPrueba({nitros: 2}), c = creepPrueba({nitros: -1}), costo = CreepCalculo.costoAtaque(a);
+    CreepAcciones.pagarAtaque(a, 'normal', 'deuda'); CreepAcciones.pagarAtaque(b, 'normal', true); CreepAcciones.pagarAtaque(c, 'normal', 'deuda');
+    igual([costo, a.nitros, b.nitros, c.nitros], [4, -2, 0, -5]);
+    const S = () => ({nitros: 2, efectos: [], inventario: [], habilidades: [], ataquesArma: {}, ataquesTurno: 0, meta: {}}), arma = {id: 'x', nombre: 'Arco', tipo: 'arma', tipoDado: 6, armaDeRango: true};
+    let avisos = 0; const ui = o => ({setParry(){}, cambio(){}, toast(){}, avisarSinNitros(){ avisos++; }, sinTirada: true, ...o}), s1 = S(), s2 = S();
+    await FichaAcciones.atacarConArma(s1, arma, undefined, ui({fueraTurno: true})); await FichaAcciones.atacarConArma(s2, arma, undefined, ui({}));
+    igual([s1.nitros, s2.nitros, avisos], [-1, 2, 1]);
+  }finally{ window.avisoDeudaNo2 = viejo; }
 });
 prueba('💀 Por encima de un caído se pasa y no se termina encima (N19, 2026-12-23): caminar en combate y el Dash, que no le pega ni lo cuenta', async () => {
   const [d, m, c] = await Promise.all(['76-dash', '06-mouse', '55-carrera'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));

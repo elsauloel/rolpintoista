@@ -4108,7 +4108,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
       l.push(especial ? `${o.ataque === 'contra' ? 'Contraataque' : 'Ataque de oportunidad'}: lo de un primer disparo = ${rc}; no cuenta como disparo del turno`
         : h ? `Ya disparó ${h === 1 ? 'una vez' : `${h} veces`} este turno: el disparo ${h + 1}.º = ${base}${base === rc * (h + 1) ? ` (${rc} × ${h + 1})` : ''}` : `Primer disparo del turno: ${rc}`);
       if(costo !== base) l.push(`${costo < base ? 'Ahorro' : 'Recargo'} (arma, equipo o estados): ${costo < base ? '−' : '+'}${Math.abs(base - costo)}`);
-      l.push(`Cuesta ${costo} No2 · tiene ${Math.round(n(o.tiene))}${costo > n(o.tiene) ? ' (no le alcanzan: pregunta y deja seguir)' : ''}`);
+      l.push(`Cuesta ${costo} No2 · tiene ${Math.round(n(o.tiene))}${costo > n(o.tiene) ? (o.fueraTurno ? ' (no le alcanzan: queda debiendo)' : ' (no le alcanzan: pregunta y deja seguir)') : ''}`);
       return {no2: costo, lineas: l};
     }
     const l = [`Tipo del arma: ${t}`];
@@ -4122,7 +4122,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(mh > 0) l.push(`🪓 Maestría en hachas (desde el segundo ataque del turno): −${mh} → ${t - mh}`);
     const base = base0 - mh;
     if(costo !== base) l.push(`${costo < base ? 'Ahorro' : 'Recargo'} (arma, equipo o estados): ${costo < base ? '−' : '+'}${Math.abs(base - costo)}`);
-    l.push(`Cuesta ${costo} No2 · tiene ${Math.round(n(o.tiene))}${costo > n(o.tiene) ? ' (no le alcanzan: pregunta y deja seguir)' : ''}`);
+    l.push(`Cuesta ${costo} No2 · tiene ${Math.round(n(o.tiene))}${costo > n(o.tiene) ? (o.fueraTurno ? ' (no le alcanzan: queda debiendo)' : ' (no le alcanzan: pregunta y deja seguir)') : ''}`);
     return {no2: costo, lineas: l};
   }
 

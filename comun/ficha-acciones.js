@@ -731,12 +731,13 @@ const FichaAcciones = (() => {
     if(!forzar){ const ok = confirmarSentado(S, ui), p = esperarSiHace(ok); if(!(p ? await p : ok)) return; }   // Sentado no puede atacar: avisa y deja seguir
     ui.setParry(null);
     const costo = FichaCombate.costoAtaque(S, arma);
-    if(Combatiente.faltaNo2(S.nitros, costo) && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, costo) && !forzar && !ui.fueraTurno){   // 👁 el disparo de la vigilancia (N20): fuera de turno, paga entero y queda debiendo
       ui.avisarSinNitros(costo, `atacar${arma ? ' con ' + arma.nombre : ''}`, () => atacarConArma(S, arma, true, ui));
       return;
     }
     const paga = forzar && costo > num(S.nitros) ? gastoNitrosForzado(S, costo, `atacó${arma ? ' con ' + arma.nombre : ''}`) : costo;
     S.nitros = num(S.nitros) - paga;
+    if(ui.fueraTurno) Combatiente.avisarDeudaNo2({nombre: ((S.meta && S.meta.nombre) || '').trim(), accion: 'el disparo de la vigilancia', costo, quedan: num(S.nitros)});
     tormentaPj(S, costo, `atacar${arma ? ' con ' + arma.nombre : ''}`, ui);
     const primero = FichaCombate.registrarAtaque(S, arma);   // cuenta el ataque con esa arma (comun/ficha-combate.js)
     if(ui.alPagar) ui.alPagar(paga);   // ya se pagó: un arma envenenada gasta su carga recién acá (2026-10-10); `paga`, lo que se pagó de verdad

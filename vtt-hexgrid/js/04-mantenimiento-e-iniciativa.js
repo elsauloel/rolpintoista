@@ -1494,7 +1494,7 @@ window.avisoDeudaNo2 = o => {
   const quien = o.nombre || 'Sin nombre';
   // (2026-11-03, probado en el mapa) El contraataque y el ataque de oportunidad no son una defensa: se hacen igual porque son una reacción
   // fuera de turno y arrancó en 0 No2 o más (la regla del 2026-11-01).
-  const reaccion = /contraataque|oportunidad/i.test(String(o.accion || ''));
+  const reaccion = /contraataque|oportunidad|vigilancia/i.test(String(o.accion || ''));
   const conMesa = num(o.quedan) + num(o.costo) < 0;   // ⚖ ya estaba en negativo: se hizo igual, con la mesa (2026-11-03)
   AvisoCombate.mostrar({icono: '⚠', titulo: `${quien}: no tenés Nitros`, pasos: [{titulo: o.accion, texto: conMesa ? `Cuesta ${fmt(num(o.costo))} No2 y ya estabas en negativo: la regla dice que no, pero se hizo igual (lo decidió la mesa).` : `Cuesta ${fmt(num(o.costo))} No2 y no te alcanzaban: igual se hace, porque ${reaccion ? 'es una reacción fuera de tu turno y no estabas en negativo' : 'es una defensa'}.`}],
     veredicto: {tono: 'malo', grande: `${fmt(num(o.quedan))} No2`, chico: 'esa deuda se descuenta en tu próxima recarga'}});

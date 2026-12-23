@@ -60,15 +60,15 @@ const CreepDuelo = (() => {
   // suficientes pregunta «¿Atacar igual?» (2026-10-02: antes se rechazaba y el aviso quedaba en GM Tools, escondido en el mapa).
   // `ui.confirmar` puede devolver una promesa (el mapa: el cartel del juego, nunca un confirm() nativo, que congela la pestaña).
   // `sinTirada` (2026-10-21): el PdG elegido a mano — paga y gasta lo mismo, pero no tira (el número lo escribió alguien). → true si pagó.
-  async function atacarCon(ui, ref, tipo, dueloId, sinTirada, bonoHab){
+  async function atacarCon(ui, ref, tipo, dueloId, sinTirada, bonoHab, fueraTurno){
     const sc = ui.creep(ref);
     if(!sc) return false;
     const qs = Combatiente.preguntaSentado(sc.estados, sc.nombre);   // Sentado no puede atacar (cualquier ataque): avisa y deja seguir
     if(qs && !(await ui.confirmar(qs))) return false;
-    const forzar = A().faltanNitros(sc, tipo);
-    if(forzar && !(await ui.confirmar(A().preguntaSinNitros(sc, tipo)))) return false;
+    const forzar = fueraTurno ? 'deuda' : A().faltanNitros(sc, tipo);   // 👁 la vigilancia ya preguntó en su cartel (N20)
+    if(!fueraTurno && forzar && !(await ui.confirmar(A().preguntaSinNitros(sc, tipo)))) return false;
     // ⚖ Ya en No2 negativos (2026-11-03): la regla dice que no, pero con la mesa se puede hacer igual.
-    if(Combatiente.defensaSinNo2(sc.nitros, A().costoAtaqueDe(sc, tipo))
+    if(!fueraTurno && Combatiente.defensaSinNo2(sc.nitros, A().costoAtaqueDe(sc, tipo))
       && !(await Combatiente.reglaNo2({nombre: sc.nombre, nitros: sc.nitros, accion: tipo === 'normal' ? 'atacar' : tipo === 'contra' ? 'contraatacar' : 'el ataque de oportunidad'}))) return false;
     let carga = null;
     return ui.cambiar(ref, c => {
@@ -133,7 +133,7 @@ const CreepDuelo = (() => {
         if(campo === 'pdg'){
           const t = d.ataque.tipo === 'habilidad-arma' ? pdgDeArreglos(sc, d.ataque) : A().tiradaAtaque(sc, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.ataque.contraHab ? 2 : 0);
           const tipo = d.ataque.tipo, costo = tipo === 'oportunidad' ? C().costoOportunidad(sc) : tipo === 'contra' ? C().costoContraataque(sc) : C().costoAtaque(sc);
-          return {formula: formulaDe(t), ...L('atacar|'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(sc).tipoDado, arma: Combatiente.armaDeCombatiente(sc), hechos: Combatiente.ataquesConArmaCreep(sc), ...(Combatiente.armasDeMano(sc).length > 1 ? {porArma: true} : {}), costo, tiene: num(sc.nitros), ataque: tipo, valorDe: st => C().modTotal(sc, st)})};
+          return {formula: formulaDe(t), ...L('atacar|'), costo: Combatiente.costoAtaqueLineas({tipoArma: Combatiente.armaEnMano(sc).tipoDado, arma: Combatiente.armaDeCombatiente(sc), hechos: Combatiente.ataquesConArmaCreep(sc), ...(Combatiente.armasDeMano(sc).length > 1 ? {porArma: true} : {}), costo, tiene: num(sc.nitros), ataque: tipo, fueraTurno: d.ataque.fueraTurno, valorDe: st => C().modTotal(sc, st)})};
         }
         if(campo === 'fuerza') return {formula: formulaDe(A().tirada('', C().fuerzaGolpeValor(sc))), ...L('stat|fue'), titulo: `${sc.nombre} · Fuerza del golpe`};
         if(campo === 'bloqueo') return {formula: formulaDe(A().tirada('', C().bloqueoValor(sc, d.defensa && d.defensa.itemNombre || '') + A().bloqueoFirmeCreep(sc), sc, 'bloqueo')), ...L('stat|bloqueo'), titulo: `${sc.nombre} · Bloqueo`};
@@ -150,7 +150,7 @@ const CreepDuelo = (() => {
           if(gc && gc.carga) ui.toast(`${sc.nombre} · ${Combatiente.cargaTxt(gc.carga)}`);
         }
         if(d.ataque.tipo === 'habilidad-arma'){ ui.publicar(sc, pdgDeArreglos(sc, d.ataque)); return; }   // los No2 ya los cobró la habilidad
-        return atacarCon(ui, d.atacante.ref, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.id, false, d.ataque.contraHab ? 2 : 0);
+        return atacarCon(ui, d.atacante.ref, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.id, false, d.ataque.contraHab ? 2 : 0, d.ataque.fueraTurno);
       },
       // ✍ El PdG elegido a mano (2026-10-21, dueño: «las mismas reglas que el botón»): paga y gasta lo que suma al golpe, sin tirar. → false si se canceló.
       pagarManual: async d => {
@@ -163,7 +163,7 @@ const CreepDuelo = (() => {
           }
           return true;
         }
-        return !!(await atacarCon(ui, d.atacante.ref, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.id, true));
+        return !!(await atacarCon(ui, d.atacante.ref, d.ataque.tipo === 'normal' ? 'normal' : d.ataque.tipo, d.id, true, 0, d.ataque.fueraTurno));
       },
       // Un duelo cancelado que no cuenta como ataque (2026-10-15): el conteo y los No2, de vuelta. → los No2 devueltos.
       devolverHab: d => ui.cambiar(d.atacante.ref, c => CreepAcciones.devolverHab(c, d.ataque.pagoHab)),   // ↩ una habilidad que no cuenta (P233) → qué se devolvió

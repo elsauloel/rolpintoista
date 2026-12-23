@@ -78,7 +78,7 @@ function oportunidadCorte(t, id, ruta){
   if(!ids.length && !vig.length) return null;
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];
-    for(const o of vig) if(vigilanciaLoVe(o, despues)) return {indice: i, rivalId: o.rid, vigilancia: true, ...(o.acecho ? {acecho: true} : {})};   // (🌱 Al acecho: un ataque de oportunidad)   // se mueve en la mira: se frena ahí
+    for(const o of vig) if(vigilanciaLoVe(o, despues) && vigilanciaSeVe(t, despues, o.r)) return {indice: i, rivalId: o.rid, vigilancia: true, ...(o.acecho ? {acecho: true} : {})};   // (🌱 Al acecho: un ataque de oportunidad)   // se mueve en la mira: se frena ahí
     for(const o of ids){
       const c = {col: o.r.col, fila: o.r.fila};
       // 🕊 Vuela (2026-10-16, dueño): el que cruza por encima de un rival, antes de pasar le da su oportunidad (se frena al lado).
@@ -270,7 +270,7 @@ function oporMomento(id, d){
     if(mv && typeof caminatas !== 'undefined' && caminatas.has(mv) && typeof caminataEspera === 'function'){
       if(!oporTrasCaminata.has(id)){ oporTrasCaminata.add(id); caminataEspera(mv).then(() => { oporTrasCaminata.delete(id); const u = oporUltimos.get(id); if(u) oporMomento(id, u); }); }
     }
-    else{ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); }
+    else{ oporDecision = {id, d, paso: 'pregunta', armas: null}; renderOporDecision(); if(d.datos && d.datos.vigilancia) oporVerCosto(oporDecision); }
   }
   if(d.estado !== 'esperando' && oporDecision && oporDecision.id === id && !oporDecision.cerrar){ oporDecision = null; renderOporDecision(); }   // lo contestó otra pantalla
   // Quien se aleja: la respuesta.
@@ -291,6 +291,15 @@ function oporMomento(id, d){
   }
 }
 const oporSecretosVistos = new Set();
+// 👁 El costo del disparo en la pregunta (N20): se lee la ficha y se vuelve a dibujar el cartel.
+async function oporVerCosto(od){
+  const r = tokens.get((od.d.datos || {}).rivalId);
+  if(!r) return;
+  let armas = null;
+  try{ armas = await vigilanciaArmasDe(r); }catch(err){ console.error('No se pudo leer el costo del disparo:', err); return; }
+  if(oporDecision !== od || od.paso !== 'pregunta') return;
+  od.costos = armas; renderOporDecision();
+}
 function renderOporDecision(){
   // Con la estética del cuadro del duelo (2026-10-03, pedido del dueño: unificar los carteles de combate): comun/aviso-combate.js.
   if(!oporDecision){ AvisoCombate.cartel('opor-decision', null); return; }
@@ -298,10 +307,10 @@ function renderOporDecision(){
   const m = tokens.get(dt.moverId), r = tokens.get(dt.rivalId);
   const nomM = m ? nombreDe(m) : 'Alguien', nomR = r ? nombreDe(r) : 'tu personaje';
   if(oporDecision.paso === 'arma'){
-    AvisoCombate.cartel('opor-decision', {icono: dt.vigilancia ? '👁' : '⚔', titulo: `¿Con qué arma ${dt.vigilancia ? 'dispara' : 'ataca'} ${nomR}?`, texto: dt.vigilancia ? 'Disparo desde la vigilancia: cuesta lo de un ataque.' : 'Ataque de oportunidad: cuesta lo de un primer ataque y no cuenta como ataque del turno.',
-      botones: [...oporDecision.armas.map(a => ({texto: `${a.nombre} — ${a.costo} No2`, detalle: a.detalle || '', alClic: () => oporAtacar(a)})), {texto: 'Mejor no', sec: true, alClic: () => oporResponder(false)}]});
+    AvisoCombate.cartel('opor-decision', {icono: dt.vigilancia ? '👁' : '⚔', titulo: `¿Con qué arma ${dt.vigilancia ? 'dispara' : 'ataca'} ${nomR}?`, texto: dt.vigilancia ? 'Disparo desde la vigilancia: cuesta lo de un ataque. Si no le alcanzan los No2, queda debiendo.' : 'Ataque de oportunidad: cuesta lo de un primer ataque y no cuenta como ataque del turno.',
+      botones: [...oporDecision.armas.map(a => ({texto: `${a.nombre} — ${a.costo} No2`, detalle: [dt.vigilancia ? vigilanciaCostoTxt(a) : '', a.detalle || ''].filter(Boolean).join(' · '), alClic: () => oporAtacar(a)})), {texto: 'Mejor no', sec: true, alClic: () => oporResponder(false)}]});
   }else{
-    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara? (después del disparo se le va la vigilancia; con el nivel 2, después del segundo, a otro rival)`,
+    AvisoCombate.cartel('opor-decision', dt.vigilancia ? {icono: '👁', titulo: `${nomM} se mueve en la mira de ${nomR}`, texto: `${nomR} está en vigilancia. ¿Dispara?${(oporDecision.costos || []).map(a => ` ${oporDecision.costos.length > 1 ? a.nombre + ': c' + vigilanciaCostoTxt(a).slice(1) : vigilanciaCostoTxt(a)}.`).join('')} Después del disparo se le va la vigilancia (con el nivel 2, después del segundo, a otro rival).`,
       botones: [{texto: 'Sí, disparar', alClic: () => oporResponder(true)}, {texto: 'Dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]}
     : {icono: '⚔', titulo: `${nomM} ${dt.acecho ? 'pasa al alcance de' : dt.cruza ? 'pasa por encima de' : 'se aleja de'} ${nomR}`, texto: dt.secreto ? `¿Ataque de oportunidad? (${nomM} no ve a ${nomR}: si lo dejás pasar, no se entera de nada)` : '¿Ataque de oportunidad?',
       botones: [{texto: 'Sí, atacar', alClic: () => oporResponder(true)}, {texto: 'No, dejarlo pasar', sec: true, alClic: () => oporResponder(false)}]});
@@ -323,10 +332,10 @@ async function oporResponder(si){
   if(!r){ oporDecision = null; renderOporDecision(); return; }
   let armas = [];
   try{ armas = dt.vigilancia ? await vigilanciaArmasDe(r) : await oporArmasDe(r); }catch(err){ console.error('No se pudieron leer las armas para el ataque de oportunidad:', err); }
-  if(!armas.length && dt.vigilancia){   // 👁 sin No2 para el disparo: avisa y el rival sigue su camino
+  if(!armas.length && dt.vigilancia){   // 👁 sin un arma a distancia: avisa y el rival sigue su camino
     oporDecision = null; renderOporDecision();
-    momentoActualizar(od.id, {estado: 'no', resultado: '…no le alcanzan los No2 para disparar: sigue su camino.'});
-    oporMesa(`👁 ${nombreDe(r)} no tiene los No2 para disparar desde la vigilancia`, 'alerta-roja');
+    momentoActualizar(od.id, {estado: 'no', resultado: '…no tiene un arma a distancia en la mano: sigue su camino.'});
+    oporMesa(`👁 ${nombreDe(r)} no tiene un arma a distancia en la mano: no puede disparar desde la vigilancia`, 'alerta-roja');
     return;
   }
   if(!dt.vigilancia && typeof golpeAnunciadoOpcion === 'function'){ const g = golpeAnunciadoOpcion(r, dt.moverId); if(g) armas = [g, ...armas]; }   // 🪓 (js/63)
@@ -384,6 +393,15 @@ async function oporArmasDe(r){
 async function oporAtacar(a){
   const od = oporDecision;
   if(!od || !a) return;
+  // ⚖ 👁 Ya en negativo (N20): la regla, o hacerlo igual con la mesa. Si la respeta, lo deja pasar y sigue en vigilancia.
+  if((od.d.datos || {}).vigilancia && Combatiente.defensaSinNo2(a.no2, a.costo)){
+    if(od.preguntando) return;
+    od.preguntando = true;
+    const si = await Combatiente.reglaNo2({nombre: a.yo.nombre, nitros: a.no2, accion: 'disparar desde la vigilancia'});
+    od.preguntando = false;
+    if(oporDecision !== od) return;   // mientras tanto lo contestó otra pantalla
+    if(!si){ oporResponder(false); return; }
+  }
   od.cerrar = true;
   oporDecision = null; renderOporDecision();
   const dt = od.d.datos || {}, m = tokens.get(dt.moverId), r = tokens.get(dt.rivalId);

@@ -164,13 +164,15 @@ const CreepAcciones = (() => {
   }
   function pagarAtaque(sc, tipo, forzar){
     const costo = costoAtaqueDe(sc, tipo), tenia = Math.max(0, num(sc.nitros));
-    if(Combatiente.defensaSinNo2(sc.nitros, costo)) return Combatiente.errorNo2(sc.nombre, sc.nitros, tipo === 'normal' ? 'atacar' : `el ${(NOMBRE_ESPECIAL[tipo] || 'Contraataque').toLowerCase()}`);   // ya en negativo (2026-11-01) · ⚖
-    const forzado = costo > tenia && !especialTipo(tipo) ? {costo, tenia} : null;   // la oportunidad / el contraataque no se fuerzan: van a negativo
+    const deuda = forzar === 'deuda';   // 👁 el disparo de la vigilancia (N20): fuera de turno, paga entero y queda debiendo (la regla ya se preguntó en su cartel)
+    if(!deuda && Combatiente.defensaSinNo2(sc.nitros, costo)) return Combatiente.errorNo2(sc.nombre, sc.nitros, tipo === 'normal' ? 'atacar' : `el ${(NOMBRE_ESPECIAL[tipo] || 'Contraataque').toLowerCase()}`);   // ya en negativo (2026-11-01) · ⚖
+    const forzado = !deuda && costo > tenia && !especialTipo(tipo) ? {costo, tenia} : null;   // la oportunidad / el contraataque no se fuerzan: van a negativo
     if(tipo === 'normal'){
       if(forzado && !forzar && !Combatiente.permisoNo2()) return {error: `${sc.nombre}: no le alcanzan los No2 — este ataque cuesta ${fmt(costo)} y tiene ${fmt(num(sc.nitros))}`};
       const dosArmas = Combatiente.armasDeMano(sc).length > 1, conArma = dosArmas ? Combatiente.armaPrincipal(sc) : null;
       const primero = Combatiente.ataquesConArmaCreep(sc) === 0;   // ⚔⚔ con dos armas, el primero con ESTA arma (2026-11-03)
       sc.nitros = forzado ? Math.min(0, num(sc.nitros)) : num(sc.nitros) - costo;   // (en negativo, con «Hacerlo igual»: queda como estaba, no vuelve a 0)
+      if(deuda) Combatiente.avisarDeudaNo2({nombre: sc.nombre, accion: 'el disparo de la vigilancia', costo, quedan: num(sc.nitros)});
       Combatiente.aplicarTormenta(sc, sc.estados, costo, {motivo: 'atacar'});
       sc.ataquesTurno = num(sc.ataquesTurno) + 1;
       contarConArma(sc, 1);

@@ -283,26 +283,28 @@ function renderBotoneraSiAbierta(){
 }
 
 function jobBudget(){
-  const total = FichaCalculo.jobTotal(S.meta.nivel);   // 3 al nivel 1 y 3 más por nivel (comun/ficha-calculo.js)
+  const total = FichaCalculo.jobTotalDe(S), aMano = FichaCalculo.jobAMano(S.meta);   // 3 al nivel 1 y 3 más por nivel, y lo que se sumó o sacó a mano (comun/ficha-calculo.js)
   const gastado = [...S.habilidades, ...S.pasivas].reduce((a, x) => a + jobCostoDe(x), 0)
     + (typeof ClasesPj !== 'undefined' ? ClasesPj.jobDesbloqueos(S.meta) : 0);   // 💎 las piedras de clase: 1 + 2 + … (js/15-clases.js)
-  return {total, gastado, resto: total - gastado};
+  return {total, aMano, gastado, resto: total - gastado};
 }
 
 function renderJob(){
   const jb = jobBudget();
+  if($('#scrim-job').classList.contains('open') && !jobMovN) renderJobLista();
   const box = $('#c-job');
   box.classList.toggle('penal', jb.resto < 0);
   $('#v-job').textContent = jb.resto < 0 ? '−' + fmt(-jb.resto) : fmt(jb.resto);
   // 💼 En deuda (2026-11-30): en rojo, con el cartelito; no bloquea nada.
-  $('#v-job-sub').innerHTML = `${jb.gastado} usados de ${jb.total}` + (jb.resto < 0
+  const deDonde = jb.aMano ? `${fmt(jb.total - jb.aMano)} por nivel ${jb.aMano < 0 ? '−' : '+'} ${fmt(Math.abs(jb.aMano))} a mano` : '';
+  $('#v-job-sub').innerHTML = `${jb.gastado} usados de ${jb.total}${deDonde ? ` (${deDonde})` : ''}` + (jb.resto < 0
     ? `<span class="job-deuda">Debe ${fmt(-jb.resto)} de Job: los va recuperando con los próximos que gane.</span>` : '')
-    + `<span class="job-ver">🔍 Ver en qué se gastó ▸</span>`;   // (dueño, 2026-11-30: «a simple vista no se nota» que se puede tocar)
+    + `<span class="job-ver">🔍 Ver en qué se gastó · ± a mano ▸</span>`;   // (dueño, 2026-11-30: «a simple vista no se nota» que se puede tocar)
   const dock = document.querySelector('[data-dock-panel="prog"] .dock-txt');
   if(dock) dock.innerHTML = 'Exp y Job' + (jb.resto < 0 ? ` <b class="job-deuda-dock" title="Debe ${fmt(-jb.resto)} de Job">−${fmt(-jb.resto)}</b>` : '');
   box.title = jb.resto < 0
     ? `Debe ${Math.abs(jb.resto)} de Job: ${jb.gastado} puntos gastados (habilidades, pasivas y clases desbloqueadas) contra ${jb.total} disponibles. No bloquea nada: los va recuperando con los próximos que gane.`
-    : `${jb.total} puntos (3 base + 3 por nivel) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
+    : `${jb.total} puntos (${deDonde || '3 base + 3 por nivel'}) − ${jb.gastado} usados = ${jb.resto} disponibles.`;
 }
 
 // Para trackear en qué se fueron los puntos de Job: la lista completa de
@@ -312,16 +314,47 @@ function renderJob(){
 function jobListaDeClase(x){
   return typeof ClasesPj === 'undefined' ? '' : ' ' + ClasesPj.origenHab(S.meta, x).corto;   // siempre dice de dónde salió (dueño, 2026-11-30)
 }
-function abrirJobLista(){
+function abrirJobLista(){ jobMovN = 0; renderJobLista(); $('#scrim-job').classList.add('open'); }
+function renderJobLista(){
   const con = [
     ...S.habilidades.filter(x => x.job !== false).map(x => ({...x, tipo:'habilidades'})),
     ...S.pasivas.filter(x => x.job !== false).map(x => ({...x, tipo:'pasivas'})),
   ];
   const desb = typeof ClasesPj !== 'undefined' ? ClasesPj.extras(S.meta) : [];
-  $('#job-lista').innerHTML = (con.length || desb.length)
+  $('#job-lista').innerHTML = jobAManoHtml() + `<div class="hint">En qué se gastó:</div>` + ((con.length || desb.length)
     ? desb.map((id, i) => `<div class="btn ghost" style="width:100%;text-align:left;cursor:default">💎 Piedra de ${esc(ClasesPj.nombre(id))} <span class="hint" style="float:right">Desbloqueada · ${fmt(i + 1)} Job</span></div>`).join('') + con.map(x => `<button type="button" class="btn ghost" data-jobver="${x.tipo}:${x.id}" style="width:100%;text-align:left">${esc(x.nombre)} <span class="hint" style="float:right">${x.tipo === "habilidades" ? "Habilidad" + jobListaDeClase(x) : "Pasiva"} · ${fmt(jobCostoDe(x))} Job</span></button>`).join('')
-    : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`;
-  $('#scrim-job').classList.add('open');
+    : `<div class="hint">Todavía no gastaste puntos de Job en nada.</div>`);
+}
+/* 💼 Job a mano (N16, dueño, 2026-12-23: «sumar o restar puntos de job, la acción te pida un comentario… una explicación de por qué»): con − y + se elige
+   cuántos; ahí aparece la caja del porqué (sin eso no se anota) y el botón. Queda en la lista con la fecha y sale en la Mesa. Lo hacen el GM y su dueño. */
+let jobMovN = 0;
+const jobSg = n => `${n < 0 ? '−' : '+'}${fmt(Math.abs(n))}`;
+const jobPuede = () => !(typeof fichaVivo !== 'undefined' && fichaVivo && fichaVivo.soloLectura && !fichaVivo.editaGM);
+function jobAManoHtml(){
+  const jb = jobBudget(), aj = [...(S.meta.jobAjustes || [])].reverse(), n = jobMovN;
+  const fecha = f => String(f || '').split('-').reverse().join('/');
+  return `<div class="job-mano"><div class="job-mano-cuenta"><b>${fmt(jb.total - jb.aMano)}</b> por nivel${jb.aMano ? ` ${jb.aMano < 0 ? '−' : '+'} <b>${fmt(Math.abs(jb.aMano))}</b> a mano = <b>${fmt(jb.total)}</b>` : ''} · ${jb.resto < 0 ? `debe <b>${fmt(-jb.resto)}</b>` : `quedan <b>${fmt(jb.resto)}</b>`}</div>
+    ${jobPuede() ? `<div class="job-mano-fila"><span>Sumar o sacar a mano</span><button type="button" class="btn ghost" data-jobmov="-1" title="Uno menos">−</button><b class="job-mano-n">${n ? jobSg(n) : '0'}</b><button type="button" class="btn ghost" data-jobmov="1" title="Uno más">+</button></div>
+    ${n ? `<textarea id="job-porque" maxlength="200" rows="3" placeholder="Anotá el porqué de esta modificación y la fecha (ej.: premio por salvar al pueblo, sesión del sábado)"></textarea>
+    <div class="job-mano-pie"><button type="button" class="btn ghost" data-jobno>Cancelar</button><button type="button" class="btn" data-jobsi>${n < 0 ? 'Sacar' : 'Sumar'} ${fmt(Math.abs(n))} de Job</button></div>` : ''}` : ''}
+    ${aj.map(x => `<div class="job-mano-aj"><b>${jobSg(num(x.n))}</b><span>${esc(x.por)}<small>${esc([fecha(x.cuando), x.quien].filter(Boolean).join(' · '))}</small></span></div>`).join('')}</div>`;
+}
+function jobMovClic(b){
+  if(b.dataset.jobmov !== undefined || b.dataset.jobno !== undefined){
+    const txt = ($('#job-porque') || {}).value || '';
+    jobMovN = b.dataset.jobno !== undefined ? 0 : jobMovN + num(b.dataset.jobmov);
+    renderJobLista();
+    const c = $('#job-porque'); if(c){ c.value = txt; if(b.dataset.jobmov !== undefined && !txt) c.focus({preventScroll: true}); }
+    return;
+  }
+  if(!jobPuede()) return;
+  const c = $('#job-porque'), gm = typeof fbMiembro !== 'undefined' && fbMiembro && fbMiembro.gm;
+  const r = FichaCalculo.jobAjustar(S, jobMovN, c && c.value, gm ? 'el GM' : 'su jugador');
+  if(!r){ toast('Falta el porqué: anotá por qué se cambian los puntos de Job'); if(c){ c.classList.add('falta'); c.focus(); } return; }
+  jobMovN = 0; refresh(); renderJobLista();
+  const txt = `💼 ${S.meta.nombre || 'Un personaje'}: ${jobSg(r.n)} de Job a mano (${r.quien}) — ${r.por}`;
+  toast(`${jobSg(r.n)} de Job a mano, anotado con su porqué`);
+  try{ mesaLinea(txt, 'recordatorio'); }catch(e){}
 }
 
 function renderPortrait(){

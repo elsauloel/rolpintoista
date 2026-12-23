@@ -117,8 +117,8 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=suelta1223b', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=chispa1223b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=suelta1223b', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=suelta1223', '../comun/inv-acciones.js?v=suelta1223b', '../comun/inv-duelo.js?v=nitros1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=suelta1223b', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=job1223', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
+  '../comun/catalogo.js?v=chispa1223b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=job1223', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=suelta1223b', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=suelta1223', '../comun/inv-acciones.js?v=suelta1223b', '../comun/inv-duelo.js?v=nitros1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=suelta1223b', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=nitros1223', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=nitros1223'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -188,7 +188,7 @@ function bnCargarPiezas(){
     bnCargando = cargarPiezas(BN_PIEZAS)
       // Lo que subió el grupo al catálogo (como la ficha): un consumible viejo busca ahí el estado que deja.
       .then(() => ItemsSubidos.cargar().then(l => { bnItemsSubidos = l || []; }))
-      .then(() => fetch('../ficha-personaje/ficha.css?v=20261203inv').then(r => r.text()))
+      .then(() => fetch('../ficha-personaje/ficha.css?v=job1223').then(r => r.text()))
       .then(css => { bnCss = css.replace(/:root\b/g, ':host'); })
       .catch(err => { bnCargando = null; throw err; });
   }
@@ -2112,7 +2112,7 @@ function bnRerollDibujar(){
    (comun/ficha-editor.js: el mismo formulario, el paso a paso de las habilidades, el asistente de ítems, la trampa y la Ejecución ✨),
    adentro del recuadro de la Botonera nueva (#bn-editor). Guardar pasa por bnUi (las partes que cambiaron y el resumen). Los estados de
    la lista (para "estado al usar" y para la Ejecución) se eligen con el selector común (comun/selector-estados.js). */
-const ED_PIEZAS = ['../comun/ficha-editor.js?v=elem1222', '../comun/asistente-item.js?v=apurar1211', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
+const ED_PIEZAS = ['../comun/ficha-editor.js?v=job1223', '../comun/asistente-item.js?v=apurar1211', '../comun/asistente-duelo-hab.js?v=20261127unico2'];
 let bnTipoItemResolver = null;
 // op.comoGM: el GM sin el control (el ⚙ de un estado del HUD, como hacía la ficha con "Editar como GM"). → true si se abrió.
 async function bnEditar(key, id, op = {}){

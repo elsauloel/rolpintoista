@@ -257,6 +257,19 @@ const FichaCalculo = (() => {
   const pasivaCompras = x => Math.max(1, Math.floor(num(x && x.compras)) || 1);
   // Presupuesto total de Job: 3 al nivel 1 y 3 más por cada nivel.
   const jobTotal = nivel => 3 + 3 * (Math.max(1, num(nivel) || 1) - 1);
+  /* 💼 Job a mano (N16, dueño, 2026-12-23): lo que el GM o el dueño del personaje le sumó o sacó por fuera del nivel, siempre con su porqué.
+     `meta.jobAjustes` = [{n: 2, por: 'premio por…', cuando: 'AAAA-MM-DD', quien: 'el GM'}]. El nivel sigue sumando lo suyo aparte.
+       jobAMano(meta) → la suma · jobTotalDe(S) → nivel + a mano · jobAjustar(S, n, por, quien) → el renglón anotado, o null (sin cantidad o sin porqué) */
+  const jobAMano = meta => (Array.isArray(meta && meta.jobAjustes) ? meta.jobAjustes : []).reduce((a, x) => a + Math.round(num(x && x.n)), 0);
+  const jobTotalDe = S => jobTotal(S.meta.nivel) + jobAMano(S.meta);
+  function jobAjustar(S, n, por, quien){
+    n = Math.round(num(n)); por = String(por || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+    if(!n || !por) return null;
+    const f = new Date(), dd = x => String(x).padStart(2, '0');
+    const r = {n, por, cuando: `${f.getFullYear()}-${dd(f.getMonth() + 1)}-${dd(f.getDate())}`, quien: String(quien || '').slice(0, 30)};
+    S.meta.jobAjustes = [...(Array.isArray(S.meta.jobAjustes) ? S.meta.jobAjustes : []), r];
+    return r;
+  }
 
   /* ---------- Cálculo ---------- */
   function modsDe(S){
@@ -309,7 +322,7 @@ const FichaCalculo = (() => {
 
     const ctx = {
       ...attrFinal,
-      nivel:num(S.meta.nivel), job:jobTotal(S.meta.nivel),
+      nivel:num(S.meta.nivel), job:jobTotalDe(S),
       sobrecarga:0,
       floor:Math.floor, ceil:Math.ceil, round:Math.round,
       min:Math.min, max:Math.max, abs:Math.abs
@@ -438,5 +451,5 @@ const FichaCalculo = (() => {
   }
   return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
     SLOT_MAP, SLOT_LABEL, slotDe, SLOTS_DURABLES, SLOTS_ARMADURA, durableItem, esArmaduraItem, esEscudoItem, pierdeDefPorRotura, durMax, durActual, itemRoto, armRotaDe,
-    pasivaCompras, jobTotal, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
+    pasivaCompras, jobTotal, jobAMano, jobTotalDe, jobAjustar, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
 })();

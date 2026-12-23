@@ -203,6 +203,7 @@ estado: borrador
 Los **puntos de Job** son la moneda con la que "comprás" las **habilidades y pasivas** de tu personaje. Son independientes de los puntos de atributo.
 
 - **Nivel 1:** 3 puntos. **Por nivel:** +3.
+- **A mano:** el GM o el dueño del personaje pueden sumar o sacar puntos (un premio, un castigo, una corrección), anotando siempre el porqué: ⭐ **Exp y Job**, tocando los puntos. Sale en la Mesa.
 - Una habilidad **de clase** (prefabricada, de la [[Clases|clase]] que sea) cuesta **1 punto**.
 - Una habilidad **custom** (inventada de cero) cuesta **2 puntos**.
 - Una [[Pasivas|pasiva]] cuesta, por defecto, **1 punto** (algunas del catálogo cuestan más).

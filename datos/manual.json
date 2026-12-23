@@ -1,6 +1,6 @@
 {
  "titulo": "Manual — Rol Pintoísta",
- "actualizado": "2026-12-23T00:11:33Z",
+ "actualizado": "2026-12-23T10:20:21Z",
  "capitulos": [
   {
    "id": "empezar",
@@ -393,7 +393,7 @@
    ],
    "estado": "borrador",
    "capitulo": "personaje",
-   "cuerpo": "Los **puntos de Job** son la moneda con la que \"comprás\" las **habilidades y pasivas** de tu personaje. Son independientes de los puntos de atributo.\n\n- **Nivel 1:** 3 puntos. **Por nivel:** +3.\n- Una habilidad **de clase** (prefabricada, de la [[Clases|clase]] que sea) cuesta **1 punto**.\n- Una habilidad **custom** (inventada de cero) cuesta **2 puntos**.\n- Una [[Pasivas|pasiva]] cuesta, por defecto, **1 punto** (algunas del catálogo cuestan más).\n\n> [!example] Un personaje de nivel 1\n> Con 3 puntos de Job puede llevarse, por ejemplo, tres skills de clase; o una skill de clase + una custom (1 + 2).\n\nEn la ficha, el contador de Job (⭐ **Exp y Job** en el dock) te muestra cuánto gastaste y cuánto te queda; al pasar el mouse ves en qué se fue cada punto.\n\n> [!question] Requisitos y árbol\n> ¿Una habilidad puede tener requisitos (nivel, otra habilidad previa) o es compra libre mientras haya puntos? Hoy es compra libre."
+   "cuerpo": "Los **puntos de Job** son la moneda con la que \"comprás\" las **habilidades y pasivas** de tu personaje. Son independientes de los puntos de atributo.\n\n- **Nivel 1:** 3 puntos. **Por nivel:** +3.\n- **A mano:** el GM o el dueño del personaje pueden sumar o sacar puntos (un premio, un castigo, una corrección), anotando siempre el porqué: ⭐ **Exp y Job**, tocando los puntos. Sale en la Mesa.\n- Una habilidad **de clase** (prefabricada, de la [[Clases|clase]] que sea) cuesta **1 punto**.\n- Una habilidad **custom** (inventada de cero) cuesta **2 puntos**.\n- Una [[Pasivas|pasiva]] cuesta, por defecto, **1 punto** (algunas del catálogo cuestan más).\n\n> [!example] Un personaje de nivel 1\n> Con 3 puntos de Job puede llevarse, por ejemplo, tres skills de clase; o una skill de clase + una custom (1 + 2).\n\nEn la ficha, el contador de Job (⭐ **Exp y Job** en el dock) te muestra cuánto gastaste y cuánto te queda; al pasar el mouse ves en qué se fue cada punto.\n\n> [!question] Requisitos y árbol\n> ¿Una habilidad puede tener requisitos (nivel, otra habilidad previa) o es compra libre mientras haya puntos? Hoy es compra libre."
   },
   {
    "id": "clases",

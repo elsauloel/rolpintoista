@@ -121,6 +121,18 @@ a{color:var(--brass)}
 .counter .val{font-family:"Space Mono",monospace;font-size:17px;font-weight:700;padding:2px 0;color:var(--brass)}
 .counter.calc{border-color:rgba(201,133,69,.45);cursor:help}
 #c-job{cursor:pointer}
+.job-mano{border:1px solid rgba(224,164,88,.35);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.job-mano-cuenta{font-size:13px}
+.job-mano-fila{display:flex;align-items:center;gap:8px;font-size:13px}
+.job-mano-fila span{flex:1}
+.job-mano-fila .btn{min-width:36px;padding:4px 0;text-align:center;font-size:17px}
+.job-mano-n{min-width:34px;text-align:center;font-size:17px}
+.job-mano textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:13px}
+.job-mano textarea.falta{border-color:var(--danger)}
+.job-mano-pie{display:flex;justify-content:flex-end;gap:8px}
+.job-mano-aj{display:flex;gap:10px;font-size:13px;border-top:1px solid rgba(224,164,88,.18);padding-top:7px}
+.job-mano-aj b{min-width:26px;color:var(--brass)}
+.job-mano-aj small{display:block;opacity:.65;font-size:11px}
 #c-job:hover{border-color:var(--copper)}
 .sp-nums{display:flex;align-items:baseline;gap:5px}
 .sp-input{

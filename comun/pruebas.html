@@ -58,7 +58,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="creep-botonera.js?v=nitros1223"></script>
 <script src="creep-acciones.js?v=suelta1223b"></script>
 <script src="creep-duelo.js?v=nitros1223"></script>
-<script src="ficha-calculo.js?v=suelta1223b"></script>
+<script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=elem1222"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
@@ -76,7 +76,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
-<script src="ficha-guardado.js?v=abeja1222"></script>
+<script src="ficha-guardado.js?v=job1223"></script>
 <script src="ficha-botonera.js"></script>
 <script src="ficha-resumen.js?v=elem1222"></script>
 <script src="ficha-sesion.js"></script>
@@ -122,7 +122,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
-<script src="ficha-editor.js?v=elem1222"></script>
+<script src="ficha-editor.js?v=job1223"></script>
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=nitros1223"></script>
 <script src="escapados.js"></script>
@@ -12731,6 +12731,13 @@ prueba('🎲 La tirada de un creep publicada desde la pantalla de un jugador lle
   window.fbMiembro = {nombre: 'La GM', gm: true}; const b = Duelo.quienDeLado({nombre: 'Escudero', tipo: 'creep'});
   window.fbMiembro = antes; if(habia) window.miembros = m0; else delete window.miembros;
   igual([a, b], [{quien: 'Escudero', desde: 'gm', jugador: 'La GM'}, {quien: 'Escudero', desde: 'gm'}]);
+});
+prueba('💼 Job a mano (N16, 2026-12-23): se suma aparte de lo del nivel, siempre con su porqué, y se guarda con la ficha', () => {
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.meta.nivel = 4;
+  igual([FichaCalculo.jobTotalDe(S), FichaCalculo.jobAjustar(S, 2, '  '), FichaCalculo.jobAjustar(S, 0, 'nada'), FichaCalculo.jobTotalDe(S)], [12, null, null, 12]);
+  const r = FichaCalculo.jobAjustar(S, 2, ' premio  por salvar al pueblo ', 'el GM'); FichaCalculo.jobAjustar(S, -1, 'castigo', 'su jugador');
+  igual([r.n, r.por, r.quien, /^\d{4}-\d\d-\d\d$/.test(r.cuando), FichaCalculo.jobAMano(S.meta), FichaCalculo.jobTotalDe(S)], [2, 'premio por salvar al pueblo', 'el GM', true, 1, 13]);
+  S.meta.nivel = 5; igual(FichaCalculo.jobTotalDe(FichaGuardado.normalizar(JSON.parse(JSON.stringify(S))).S), 16);   // sube de nivel y lo de a mano queda
 });
 prueba('🔥⚡ Dos daños de elemento en un golpe (N15, 2026-12-23): los iguales se juntan, los distintos van cada uno por su lado; la cuenta nombra el anillo', () => {
   const ig = {nombre: 'Fuego', dado: '1d6', danoMagico: true, mult: 1.5}, el = {nombre: 'Eléctrico', dado: '1d6', danoMagico: true, cadena: true};

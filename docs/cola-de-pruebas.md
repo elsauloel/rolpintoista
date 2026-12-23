@@ -4939,7 +4939,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   dice «Daño eléctrico 4 + Anillo de chispa 2 = 6» (vale para todos los anillos elementales, la Afinidad y la Botella). Con dos elementos en un golpe, cada
   uno con su anillo y su resistencia; si son iguales, se juntan. Del dueño: el +2 se suma una sola vez, en el primer golpe, y el rayo salta sobre ese total (dado 4 + 2 = 6 → salta 3 →
   salta 1; aclarado por el dueño el mismo día); lo dice la descripción. Cuenta el anillo de quien pega. Probado en el mapa con el arma; varitas y flechas, no
-- [ ] **N16** · programar que los puntos de Job se puedan modificar a mano
+- [x] **N16** · programar que los puntos de Job se puedan modificar a mano → **hecho 2026-12-23**: en la ficha, ⭐ Exp y Job → tocar los puntos: − y +, con el
+  porqué obligatorio; va aparte de lo del nivel («12 por nivel + 2 a mano»), queda en la lista con la fecha y sale en la Mesa. Lo hacen el GM y el dueño
+  del personaje. Desde el mapa, por ahora no
 - [ ] **N17** · que la Botonera se cierre sola después de usarla
 - [ ] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes
 - [ ] **N19** · que se pueda caminar por encima de los cadáveres rivales

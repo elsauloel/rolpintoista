@@ -620,6 +620,7 @@ $('#btn-fuerza-golpe').onclick = () => elegirArmaDefensa('fuerza');
 $('#elegir-arma-x').onclick = () => $('#scrim-elegir-arma').classList.remove('open');
 $('#scrim-elegir-arma').addEventListener('mousedown', e => { if(e.target.id==='scrim-elegir-arma') $('#scrim-elegir-arma').classList.remove('open'); });
 $('#c-job').addEventListener('click', abrirJobLista);
+$('#job-lista').addEventListener('click', e => { const b = e.target.closest('[data-jobmov],[data-jobno],[data-jobsi]'); if(b) jobMovClic(b); });   // 💼 a mano (N16)
 $('#job-x').onclick = () => $('#scrim-job').classList.remove('open');
 $('#scrim-job').addEventListener('mousedown', e => { if(e.target.id==='scrim-job') $('#scrim-job').classList.remove('open'); });
 $('#nivelsocial-tiradamax').onclick = nivelarSocialPorTiradaMaxima;

@@ -772,6 +772,7 @@ function elegirDestino(cb, texto, libre, alCancelar, marca){
   // ↩ (2026-11-09, cola de pruebas 14) Si ya había otra elección pendiente (por ejemplo, una habilidad de un creep esperando su objetivo, y el GM
   // aprieta Atacar con un personaje), la de antes se cancela como con Esc —se le devuelve lo cobrado— en vez de pisarla sin devolver nada.
   if(elegirDestinoCb){ const antes = elegirDestinoCancel; elegirDestinoTerminar(); if(antes) try{ antes(); }catch(err){ console.error('No se pudo cancelar la elección anterior', err); } }
+  if(typeof usoElegirEnMapa === 'function') usoElegirEnMapa();   // ⚡ hay que ver el mapa: la Botonera se cierra sí o sí (js/185)
   elegirDestinoCb = cb;
   elegirDestinoLibre = !!libre;
   elegirDestinoCancel = alCancelar || null;

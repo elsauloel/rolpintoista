@@ -2,7 +2,10 @@
    Se cierra cuando la acción SE HIZO, no al tocar el botón: `usoEmpieza` anota qué botón se tocó y `usoHecho` llega cuando ese personaje cambió
    (bnUi.cambio, acCambiarCreep) o cuando sale su línea o su tirada en la Mesa (mesaAntesDePublicar, como «actúa fuera de su turno»). Si pregunta algo
    (con qué arma, cuánto SP, «te faltan No2»), espera; si se cancela o no se pudo, nada llega y queda abierta. Mirar (🔍, Ver, 👁), editar, el
-   equipo y el cinturón no son usos. Al elegir un objetivo o abrirse un duelo ya se cerraba (js/13, js/155): eso sigue igual, con 📌 o sin él.
+   equipo y el cinturón no son usos. Al abrirse un duelo ya se cerraba (js/155), con 📌 o sin él.
+   🗺 Si después hay que elegir algo en el mapa (un token, una casilla, un área), se cierra sí o sí, también con el 📌 (dueño, 2026-12-23: «ocupa mucho
+   espacio del mapa»): `usoElegirEnMapa`, desde el único camino para elegir, `elegirDestino` (js/02), y `iniciarColocacion` (js/09). Solo se esconde:
+   lo que estaba haciendo sigue.
    📌 (`botonera-fija` en este navegador): no se cierra sola. */
 'use strict';
 const UsoBotonera = (() => {
@@ -53,13 +56,18 @@ function usoCerrar(){
   usoOlvidar();
   if(p.cual === 'ac') cerrarAccionesNuevas(); else cerrarBotoneraNueva();
 }
+function usoElegirEnMapa(){
+  usoOlvidar();
+  try{ if(typeof bn !== 'undefined' && bn && bn.host && !bn.host.hidden) cerrarBotoneraNueva(); }catch(err){ console.error(err); }
+  try{ if(typeof ac !== 'undefined' && ac && ac.host && !ac.host.hidden) cerrarAccionesNuevas(); }catch(err){ console.error(err); }
+}
 function usoTexto(texto){ if(usoPend && UsoBotonera.nombrado(texto, usoPend.nombre)) usoHecho(usoPend.cual); }
 { const antes = window.mesaAntesDePublicar, mias = window.mesaLlegaronMias;
   window.mesaAntesDePublicar = t => { if(antes) antes(t); usoTexto(t); };
   window.mesaLlegaronMias = docs => { if(mias) mias(docs); docs.forEach(t => usoTexto(`${t.quien || ''} ${t.origen || ''}`)); };
 }
 /* 📌 El botón, al lado de Cerrar */
-const usoFijaTitulo = si => si ? 'Fija: no se cierra sola después de usarla (al atacar o elegir a alguien se cierra igual, para ver el mapa). Tocá para soltarla.'
+const usoFijaTitulo = si => si ? 'Fija: no se cierra sola después de usarla (si hay que elegir algo en el mapa se cierra igual, para que lo veas). Tocá para soltarla.'
   : 'Dejarla fija: que no se cierre sola después de cada acción. Se recuerda en este navegador.';
 const usoFijaHtml = () => { const si = usoFija(); return `<button class="iconbtn" data-uso-fija aria-pressed="${si}" title="${usoFijaTitulo(si)}" style="${usoFijaEstilo(si)}">📌</button>`; };
 const usoFijaEstilo = si => si ? 'border-color:var(--brass);background:rgba(224,164,88,.22)' : 'opacity:.6';

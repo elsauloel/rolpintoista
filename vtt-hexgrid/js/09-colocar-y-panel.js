@@ -7,6 +7,7 @@ let colocando = null;   // {datos, paso: 'lugar' | 'orientacion', celda, hover, 
 
 function iniciarColocacion(datos){
   colocando = {datos, paso: 'lugar', celda: null, hover: null, rotacion: 0};
+  if(typeof usoElegirEnMapa === 'function') usoElegirEnMapa();   // ⚡ (js/185)
   creando = false;
   renderPanel(true);
   lienzo.style.cursor = 'crosshair';

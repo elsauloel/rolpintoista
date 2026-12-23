@@ -12739,6 +12739,9 @@ prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-
   igual([{view: 'inventario:1'}, {colapsar: 'x'}, {verhabaccion: 'c:1'}, {sacarpiezacreep: 'c:1'}, {cinAgregar: 'c'}, {cinQuitar: 'c:1'}, {cdmod: 'c:1:x'}, {modosp: 'c'}, {}].map(U.esUso), Array(9).fill(false));
   igual([U.esParry({botoneraaccion: 'parry'}), U.esParry({parrycreep: 'c'}), U.esParry({botoneraaccion: 'bloqueo'}), U.nombrado('Larry · Fuerza', 'Larry'), U.nombrado('x', '')], [true, true, false, true, false]);
   cierto(/usoEmpieza\('bn', b\)/.test(bnS) && /usoHecho\('bn', true\)/.test(bnS) && /usoEmpieza\('ac', b\)/.test(acS) && /usoHecho\('ac', true\)/.test(acS) && /185-cerrar-al-usar/.test(mapa), 'los ganchos');
+  const [t02, t09] = await Promise.all(['js/02-modo-niebla-sigilo.js', 'js/09-colocar-y-panel.js'].map(u => fetch('../vtt-hexgrid/' + u, {cache: 'no-store'}).then(r => r.text())));
+  const elegir = src.slice(src.indexOf('function usoElegirEnMapa'), src.indexOf('function usoTexto'));
+  cierto(/function elegirDestino\([^]{0,900}usoElegirEnMapa\(\)/.test(t02) && /function iniciarColocacion\([^]{0,300}usoElegirEnMapa\(\)/.test(t09) && /cerrarBotoneraNueva/.test(elegir) && /cerrarAccionesNuevas/.test(elegir) && !/usoFija/.test(elegir), 'elegir en el mapa la cierra también con el 📌');
 });
 prueba('💼 Job a mano (N16, 2026-12-23): se suma aparte de lo del nivel, siempre con su porqué, y se guarda con la ficha', () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; S.meta.nivel = 4;

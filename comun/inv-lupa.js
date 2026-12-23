@@ -68,7 +68,7 @@ const InvLupa = (() => {
       h += hechos === 0
         ? lupaFila(`Primer ataque: Tipo ÷ 2${tipoArma % 2 ? ', para arriba' : ''}`, `${fmt(costo)} No2`, 'lupa-total')
         : lupaFila('Ya atacó: Tipo completo', `${fmt(costo)} No2`, 'lupa-total');
-      h += lupaFila('No2 disponibles', fmt(num(inv.nitros)), costo > num(inv.nitros) ? 'lupa-falta' : '');
+      h += lupaFila('No2 disponibles', fmt(num(inv.nitros)), Combatiente.faltaNo2(inv.nitros, costo) ? 'lupa-falta' : '');
       h += lupaNota('El primer ataque del turno cuesta la mitad. Se reinicia en el Mantenimiento.');
       return {titulo: `${inv.nombre} · Atacar`, html: stat(inv, 'pdg', {ataque: true}) + (familia(inv, 'maestria').filas ? lupaSeccion('Maestría con esta arma', familia(inv, 'maestria').filas) : '') + lupaSeccion('Costo', h)};
     }
@@ -95,7 +95,7 @@ const InvLupa = (() => {
       const porDefecto = h0.nitrosCosto === undefined || h0.nitrosCosto === null || h0.nitrosCosto === '';
       let h = lupaFila(I.habAtaque(h0) ? `No2 · como un ataque <span class="lupa-gris">(${num(inv.ataquesTurno) ? 'Tipo completo' : 'primer ataque, Tipo ÷ 2'})</span>` : porDefecto ? `No2 (por defecto, ${fmt(I.IT2_INV.nitrosHabilidad)})` : 'No2 de la habilidad', `${fmt(n)} No2`, 'lupa-total');
       if(num(h0.cd) > 0) h += lupaFila('Cooldown', `${fmt(num(h0.cd))} turno(s)${num(h0.cdActual) > 0 ? ` · faltan ${fmt(num(h0.cdActual))}` : ''}`);
-      h += lupaFila('No2 disponibles', fmt(num(inv.nitros)), n > num(inv.nitros) ? 'lupa-falta' : '');
+      h += lupaFila('No2 disponibles', fmt(num(inv.nitros)), Combatiente.faltaNo2(inv.nitros, n) ? 'lupa-falta' : '');
       let out = lupaSeccion('Costo', h);
       if(h0.tiradaStat) out += lupaSeccion('Tirada del stat', lupaFila(esc(FichaCalculo.STAT_LABEL[h0.tiradaStat]||h0.tiradaStat), fmt(I.statValor(inv, h0.tiradaStat))));
       if((h0.tiradaExtra || '').trim()) out += lupaSeccion('Tirada', lupaFila('Fórmula de la habilidad', esc(h0.tiradaExtra)));

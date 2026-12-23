@@ -227,7 +227,7 @@ const habUi = {...combateUi,
       `<div class="hint">${esc(it.nombre)}: cuesta lo mismo que un ataque con el arma que elijas, y cuenta como ese ataque.</div>` +
       opciones.map(o => `
       <button class="btn" data-habarma="${esc(it.id)}:${esc(o.arma.id)}" style="width:100%">
-        ${o.mano ? `Mano ${o.mano}: ` : ''}${esc(o.arma.nombre)} — ${fmt(costoAtaqueNitros(o.arma))} No2${ataquesConArma(o.arma) ? '' : ' (primer ataque)'}${costoAtaqueNitros(o.arma) > num(S.nitros) ? ' · no te alcanza' : ''}
+        ${o.mano ? `Mano ${o.mano}: ` : ''}${esc(o.arma.nombre)} — ${fmt(costoAtaqueNitros(o.arma))} No2${ataquesConArma(o.arma) ? '' : ' (primer ataque)'}${Combatiente.faltaNo2(S.nitros, costoAtaqueNitros(o.arma)) ? ' · no te alcanza' : ''}
       </button>`).join('');
     $('#scrim-elegir-arma').classList.add('open');
   },

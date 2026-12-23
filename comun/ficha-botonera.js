@@ -98,10 +98,10 @@ const FichaBotonera = (() => {
   function sinNitrosPara(S, h){
     if(!habAutomatizada(h)) return false;
     // 🕳 Excavar (2026-10-28): meterse cuesta solo `excavarNo2` (1); lo de salir atacando lo revisa al ejecutarla (avisa y deja seguir), no apaga el botón.
-    if(h.excavar && h.emerger) return num(S.nitros) < num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1);
+    if(h.excavar && h.emerger) return Combatiente.faltaNo2(S.nitros, num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1));
     if(num(h.hpCosto) > 0 && num(S.hp) <= num(h.hpCosto)) return true;
     if(FichaHabilidades.nitrosVariable(h)) return false;
-    return num(S.nitros) < costoNitrosHab(S, h);
+    return Combatiente.faltaNo2(S.nitros, costoNitrosHab(S, h));
   }
   // 💧 Sin SP suficiente (dueño, 2026-10-29: «una habilidad sin SP suficiente se marca en rojo y aún así se deja ejecutar con advertencia previa»).
   const spLibre = S => spMaximo(S) - num(S.spGastado);
@@ -127,14 +127,14 @@ const FichaBotonera = (() => {
     if(!habAutomatizada(h)) return [];
     if(h.excavar && h.emerger && !h._costoExcavarAbajo){   // 🕳 los dos tiempos (2026-10-28)
       const arriba = [num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1))} No2` : '', num(h.excavarSp) ? `${fmt(num(h.excavarSp))} SP` : ''].filter(Boolean).join(' y ');
-      const fNo2 = num(S.nitros) < num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1) ? `${fmt(num(S.nitros))} No2` : '';
+      const fNo2 = Combatiente.faltaNo2(S.nitros, num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1)) ? `${fmt(num(S.nitros))} No2` : '';
       const pz = Combatiente.excavarPiezas(h), tb = h.temblorAbajo;   // 🧩 solo lo que eligió (2026-12-15)
       return [{txt: `meterse: ${arriba || 'sin costo'}`, falta: fNo2}, ...(pz.golpe ? [{txt: `salir atacando: ${costoHabilidadTxt(S, {...h, _costoExcavarAbajo: true})}`}] : []),
         ...(!pz.golpe && pz.temblor && tb ? [{txt: `temblor: ${fmt(num(tb.costo))} SP${tb.flash ? ' (⚡ Flash)' : ''}`}] : []), ...(!pz.golpe ? [{txt: 'salir: sin costo'}] : [])];
     }
     const partes = [], P = (txt, falta) => partes.push({txt, falta: falta || ''});
     const nitros = costoNitrosHab(S, h), tieneNo2 = num(S.nitros);
-    const faltaNo2 = !h._costoExcavarAbajo && nitros > tieneNo2 ? `${fmt(tieneNo2)} No2` : '';
+    const faltaNo2 = !h._costoExcavarAbajo && Combatiente.faltaNo2(tieneNo2, nitros) ? `${fmt(tieneNo2)} No2` : '';
     if(Combatiente.esFlash(h)) P('⚡ Flash (sin No2; el doble en turno ajeno)');   // un Flash nunca cobra No2 (P136)
     else if(FichaHabilidades.nitrosAtaque(h)) P(costoAtaqueHabTxt(S), faltaNo2);
     else if(FichaHabilidades.nitrosVariable(h)) P("X No2");
@@ -364,7 +364,7 @@ const FichaBotonera = (() => {
 
     // Sentado: levantarse cuesta 1 No2.
     if(efectoSentado(S)){
-      const falta = num(S.nitros) < Math.max(0, num(IT2().nitrosLevantarse) - num(c.final.levantarse));
+      const falta = Combatiente.faltaNo2(S.nitros, Math.max(0, num(IT2().nitrosLevantarse) - num(c.final.levantarse)));
       html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-levantarse="1" style="width:100%" ${falta ? 'aria-disabled="true" title="No te alcanzan los Nitros"' : ''}>🧍 Levantarse · ${fmt(num(IT2().nitrosLevantarse))} No2</button></div>`;
     }
 
@@ -375,20 +375,20 @@ const FichaBotonera = (() => {
     });
     // 🤝 Ayudar a un aliado atrapado al lado (2026-10-20, la Red Nerubian): 1 No2 y tu propia tirada (el mapa los pasa, js/54).
     (o.atrapadosCerca || []).forEach(a => {
-      const falta = num(S.nitros) < a.no2;
+      const falta = Combatiente.faltaNo2(S.nitros, a.no2);
       html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-ayudarsoltar="${esc(a.tokenId)}" style="width:100%" title="${esc(`${a.nombre} está atrapado (${a.est}): tirás tu ${a.etq} contra ${a.dif}; si llegás, se suelta. Cuesta ${a.no2} No2 aunque no lo logres.`)}">🤝 Ayudar a soltar a ${esc(a.nombre)} · ${esc(a.etq)} contra ${fmt(a.dif)} · ${fmt(a.no2)} No2</button></div>`;
     });
     // Soltarse (2026-10-03): un estado que dejó una trampa de Atrapar; el botón dice qué tira y cuánto cuesta.
     const soltable = Combatiente.estadoSoltable(S.efectos);
     if(soltable && !Combatiente.soltarNorm(soltable.soltar).alEmpezar){   // (la Red Nerubian: una sola tirada, al empezar el turno; dueño 2026-10-20)
-      const s = Combatiente.soltarNorm(soltable.soltar), falta = num(S.nitros) < s.no2;
+      const s = Combatiente.soltarNorm(soltable.soltar), falta = Combatiente.faltaNo2(S.nitros, s.no2);
       html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-soltarse="1" style="width:100%" title="${esc(`${soltable.nombre}: tirás ${s.etq} contra ${s.dif}; si llegás, te soltás. Cuesta ${s.no2} No2 aunque no lo logres.`)}"${falta ? ' aria-disabled="true"' : ''}>${esc(Combatiente.textoSoltarse(soltable))}</button></div>`;
     }
 
     // Sigilo: botón directo para quien tiene la habilidad.
     if(tieneSigilo(S)){
       const dentro = !!efectoSigilo(S);
-      const falta = !dentro && num(S.nitros) < num(IT2().nitrosSigilo);
+      const falta = !dentro && Combatiente.faltaNo2(S.nitros, num(IT2().nitrosSigilo));
       html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${dentro ? ' usada' : ''}${falta ? ' sin-recursos' : ''}" data-sigilo="1" style="width:100%" ${falta ? 'aria-disabled="true" title="No te alcanzan los Nitros"' : ''}>🕶 ${dentro ? 'Salir del sigilo' : `Entrar en sigilo · ${fmt(num(IT2().nitrosSigilo))} No2`}</button></div>`;
     }
 
@@ -411,7 +411,7 @@ const FichaBotonera = (() => {
             const nombre = armasBotonera.length > 1 ? ` · ${esc(arma.nombre)}` : '';
             const fPdg = formulaParaValor(FichaCombate.pdgParaArma(S, arma, c).valor);
             const costo = costoAtaqueNitros(S, arma);
-            const sinNitros = costo > num(S.nitros);
+            const sinNitros = Combatiente.faltaNo2(S.nitros, costo);
             const mtP = ModTirada.tile(S.efectos, 'pdg');
             return `
           <button type="button" class="botonera-tile${sinNitros ? ' bt-sin-nitros' : ''}${mtP.clase}" data-botoneraaccion="atacar" data-arma="${arma ? arma.id : ''}" title="Atacar${arma ? ` con ${esc(arma.nombre)}` : ''} · ${fmt(costo)} No2${esc(mtP.titulo)}">
@@ -430,7 +430,7 @@ const FichaBotonera = (() => {
           }).join('')}
           ${especiales.map(i => {
             // ✨ Un arma especial (2026-10-05, dueño): se usa desde Atacar, como un ataque más — «¿Qué ataque es?» → Ataque normal → sus reglas.
-            const e = i.especial || {}, costo = FichaAcciones.costoEspecialTxt(S, i), falta = FichaAcciones.costoEspecial(S, i).no2 > num(S.nitros);
+            const e = i.especial || {}, costo = FichaAcciones.costoEspecialTxt(S, i), falta = Combatiente.faltaNo2(S.nitros, FichaAcciones.costoEspecial(S, i).no2);
             const tipo = e.duelo && e.duelo.tipoDano ? ` ${e.duelo.tipoDano}` : '';
             return `
           <button type="button" class="botonera-tile${falta ? ' bt-sin-nitros' : ''}${e.flash ? ' bt-flash' : ''}" data-botoneraaccion="atacar" data-arma="${i.id}" title="Atacar con ${esc(i.nombre)} (arma especial) · ${esc(costo)}${e.flash ? ' · ⚡ Flash: se puede usar en turno ajeno (el SP cuesta el doble)' : ''}${e.unaVezPorTurno ? ' · una vez por turno' : ''}">

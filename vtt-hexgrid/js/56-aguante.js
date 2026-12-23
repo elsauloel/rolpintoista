@@ -83,7 +83,7 @@ async function aguanteAtacarPj(arma){
   if(!(await AvisoCombate.preguntar(texto, {icono: '🛡', titulo: 'Modo aguante', si: 'Atacar', no: 'Cancelar'}))) return true;   // (como los creeps)
   const qs = Combatiente.preguntaSentado(S.efectos, nombre);
   if(qs && !(await AvisoCombate.preguntar(qs, {icono: '⚔', titulo: 'Atacar igual', si: 'Sí, atacar'}))) return true;
-  const forzar = costo > num(S.nitros);
+  const forzar = Combatiente.faltaNo2(S.nitros, costo);
   if(forzar && !(await AvisoCombate.preguntar(`Te faltan No2 para atacar (cuesta ${fmt(costo)}, tenés ${fmt(num(S.nitros))}). ¿Atacar igual?`, {icono: '⚠', titulo: 'Sin No2', si: 'Sí, atacar'}))) return true;
   const antes = FichaGuardado.partes(S);
   S.nitros = num(S.nitros) - (forzar ? FichaAcciones.gastoNitrosForzado(S, costo, `atacó${arma ? ' con ' + arma.nombre : ''} (aguante)`) : costo);

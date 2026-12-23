@@ -343,7 +343,7 @@ const FichaDuelo = (() => {
           // durabilidad»): se avisa en el botón, antes de elegir, con lo que le queda.
           const clava = disparo ? Combatiente.disparoClavadoTxt(a.item, FichaCalculo.durableItem(a.item) ? FichaCalculo.durActual(a.item) : null) : '';
           ops.push({modo: 'parry', itemId: a.item.id, itemNombre: a.item.nombre, escudo: String(a.item.tipoItem).startsWith('escudo'), etiqueta: `${String(a.item.tipoItem).startsWith('escudo') ? '🛡' : '🗡'} Parry · ${a.item.nombre}${!costo ? ' · gratis (Parada fácil)' : ''}${clava ? ' · −1 durabilidad' : ''}`, costo, costoTxt, reglaNo2: Combatiente.defensaSinNo2(S.nitros, costo) ? {nombre: ((S.meta && S.meta.nombre) || 'Tu personaje').trim(), nitros: num(S.nitros), accion: 'Parry'} : null,
-            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', estEva)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(clava ? [clava] : []), ...(Combatiente.recargoSobrepeso(sobre) ? [`+1 No2 por sobrepeso (${sobreCuenta.replace(/^sobrepeso: /, '')})`] : []), ...(porQue(estEva, 'parry') ? [porQue(estEva, 'parry')] : []), ...(costo > num(S.nitros) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
+            info: [`Parry 🎲 ${fx(statParaArma('parry', a.item), 'parry', estEva)}`, disparo ? 'si ganás, el disparo queda parado (sin Bloqueo)' : `si ganás, Bloqueo 🎲 ${fx(FichaCombate.bloqueoValor(S, a.item))}`, ...(clava ? [clava] : []), ...(Combatiente.recargoSobrepeso(sobre) ? [`+1 No2 por sobrepeso (${sobreCuenta.replace(/^sobrepeso: /, '')})`] : []), ...(porQue(estEva, 'parry') ? [porQue(estEva, 'parry')] : []), ...(Combatiente.faltaNo2(S.nitros, costo) && num(S.nitros) >= 0 ? ['⚠ sin No2: quedás en negativo (se descuenta al recargar)'] : [])]});
         });
         // 🏹 Parry a distancia (Shooter, 2026-10-12): con la habilidad y un arma a distancia en mano, contra cualquier ataque: Evasión contra el PdG,
         // siempre 2 SP (dueño: se usa en turno ajeno, así que no es un Flash que cuesta el doble) + el No2 de un disparo; si gana, cuenta como un Parry
@@ -354,7 +354,7 @@ const FichaDuelo = (() => {
           ops.push({modo: 'parrydist', itemId: it.id, itemNombre: it.nombre, etiqueta: `🏹 Parry a distancia · ${it.nombre}`, costo: no2, arco, contraEsquiva: true, contraTiro: true,   // 🏹 su contraataque propio: un disparo (P469)
             // (P469, 2026-12-13) Ya no se apaga: una defensa se hace aunque falten No2 (queda en negativo, como toda defensa; en negativo lo frena
             // sinReaccionesNo2, con el «Hacerlo igual»), y sin SP avisa y deja seguir (la mesa decide).
-            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(no2 > num(S.nitros) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV + num(hp.parryDistEva), 'eva', estEva), ee)}${num(hp.parryDistEva) ? ` (con +${fmt(num(hp.parryDistEva))} del nivel 2)` : ''}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
+            info: [...(sp < 2 ? [`⚠ te falta SP (cuesta 2, tenés ${fmt(sp)}): igual podés, lo decide la mesa`] : []), ...(Combatiente.faltaNo2(S.nitros, no2) && num(S.nitros) >= 0 ? [`⚠ te faltan No2 (cuesta ${fmt(no2)}): quedás en negativo, como en cualquier defensa`] : []), `Evasión 🎲 ${Combatiente.conFijo(fx(evaV + num(hp.parryDistEva), 'eva', estEva), ee)}${num(hp.parryDistEva) ? ` (con +${fmt(num(hp.parryDistEva))} del nivel 2)` : ''}${evaInfo}`, `${fmt(no2)} No2 del disparo + 2 SP`,
               arco ? 'si ganás, podés contraatacarle con un disparo (su No2): antes, el dodge roll (alejarte 1 casillero, pagando sus No2)' : 'si ganás, podés contraatacarle con un disparo (su No2)']});
         });
         // ⚔ Contraataque (Warrior, 2026-10-13): con la habilidad, si esquiva con la Evasión puede contraatacar (2 SP + un primer ataque).
@@ -434,7 +434,7 @@ const FichaDuelo = (() => {
         // 🏹 El del Parry a distancia ya está pago (los 2 SP de la habilidad): solo el No2 del disparo, que cobra el duelo nuevo al tirar el PdG.
         if(d.defensa && d.defensa.contraTiro){
           const arma = armaDelInv(armaC && armaC.armaId), no2 = FichaCombate.costoAtaqueEspecial(arma, 'contra', S);
-          if(no2 > num(S.nitros)) return `te faltan No2 (el disparo cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
+          if(Combatiente.faltaNo2(S.nitros, no2)) return `te faltan No2 (el disparo cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
           return '';
         }
         if(!(S.habilidades || []).some(x => x && x.contraEsquiva)) return 'no tenés la habilidad Contraataque';
@@ -442,7 +442,7 @@ const FichaDuelo = (() => {
         const arma = armaDelInv(armaC && armaC.armaId);
         const no2 = FichaCombate.costoAtaqueEspecial(arma, 'contra', S);
         if(sp < 2) return `te falta SP (cuesta 2, tenés ${fmt(sp)})`;
-        if(no2 > num(S.nitros)) return `te faltan No2 (el contraataque cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
+        if(Combatiente.faltaNo2(S.nitros, no2)) return `te faltan No2 (el contraataque cuesta ${fmt(no2)}, tenés ${fmt(num(S.nitros))})`;
         FichaAcciones.gastarSp(S, 2, ui, 'contraataque');   // 🩸 Maldito
         ui.cambio(['vitals']);
         ui.toast('⚔ Contraataque: −2 SP');

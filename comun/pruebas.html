@@ -53,11 +53,11 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=elem1222"></script>
+<script src="combatiente.js?v=nitros1223"></script>
 <script src="creep-calculo.js?v=sup1221"></script>
-<script src="creep-botonera.js?v=sinsp1216"></script>
-<script src="creep-acciones.js?v=apuntar1222"></script>
-<script src="creep-duelo.js?v=porque1218"></script>
+<script src="creep-botonera.js?v=nitros1223"></script>
+<script src="creep-acciones.js?v=nitros1223"></script>
+<script src="creep-duelo.js?v=nitros1223"></script>
 <script src="ficha-calculo.js?v=sup1221"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=elem1222"></script>
@@ -81,13 +81,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-resumen.js?v=elem1222"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=20261214su4"></script>
-<script src="inv-botonera.js?v=20261206sum3"></script>
+<script src="inv-botonera.js?v=nitros1223"></script>
 <script src="inv-acciones.js"></script>
-<script src="inv-duelo.js?v=porque1218"></script>
+<script src="inv-duelo.js?v=nitros1223"></script>
 <script src="inv-habilidades.js"></script>
-<script src="inv-lupa.js?v=20261207ver1"></script>
+<script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=revive1222b"></script>
+<script src="ficha-acciones.js?v=nitros1223"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=20261212tq2"></script>
 <script src="estado-preguntas.js"></script>
@@ -97,7 +97,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-zona.js"></script>
 <script src="asistente-mapa.js"></script>
 <script src="selector-estados.js?v=20261126tope"></script>
-<script src="ficha-equipo.js?v=oleo1217"></script>
+<script src="ficha-equipo.js?v=nitros1223"></script>
 <script src="ficha-botin.js"></script>
 <script src="ppt.js"></script>
 <script src="escaneo-grupo.js"></script>
@@ -117,14 +117,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mesa-nuevas.js?v=20261126c128"></script>
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
-<script src="ficha-duelo.js?v=porque1218"></script>
+<script src="ficha-duelo.js?v=nitros1223"></script>
 <script src="duelo.js?v=sigilo1223"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
-<script src="ficha-lupa.js?v=mago1221c"></script>
+<script src="ficha-lupa.js?v=nitros1223"></script>
 <script src="ficha-editor.js?v=elem1222"></script>
 <script src="capas.js"></script>
-<script src="creep-lupa.js?v=20261204humanos"></script>
+<script src="creep-lupa.js?v=nitros1223"></script>
 <script src="escapados.js"></script>
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261209buenos"></script>
@@ -3917,7 +3917,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=revive1222b');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=nitros1223');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -4038,7 +4038,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=apuntar1222'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=nitros1223'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -12732,6 +12732,29 @@ prueba('🎲 La tirada de un creep publicada desde la pantalla de un jugador lle
   window.fbMiembro = antes; if(habia) window.miembros = m0; else delete window.miembros;
   igual([a, b], [{quien: 'Escudero', desde: 'gm', jugador: 'La GM'}, {quien: 'Escudero', desde: 'gm'}]);
 });
+prueba('🐈‍⬛ Lo que cuesta 0 No2 nunca lo frenan los No2, ni en negativo: Enyetar, las de los creeps y las invocaciones (N13, 2026-12-23)', () => {
+  const eny = CLASES_SKILLS.flatMap(c => c.habilidades).find(x => x.id === 'debuffer-enyetar');
+  const S = {...FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S, nitros: -2, efectos: []};
+  const h0 = {id: 'g', nombre: 'Gratis', nitrosCosto: 0, costo: '2', modo: 'auto'}, h1 = {...h0, id: 'p', nitrosCosto: 1};
+  const sc = creepPrueba({nitros: -2, estados: []});
+  igual([[-2, 0], [0, 0], [-2, 1], [0, 1], [2, 2], [1, 2]].map(x => Combatiente.faltaNo2(...x)), [false, false, true, true, false, true]);
+  igual([FichaBotonera.sinNitrosPara(S, eny), FichaBotonera.sinNitrosPara(S, h0), FichaBotonera.sinNitrosPara(S, h1)], [false, false, true]);
+  igual([CreepCalculo.bloqueoHab(sc, {...h0, costo: ''}), CreepCalculo.bloqueoHab(sc, {...h1, costo: ''}), Combatiente.bloqueoHab(h0, {nitros: -2, costo: 0})], ['', 'Sin No2', '']);
+  igual(FichaAcciones.gastoNitrosForzado({nitros: -2, meta: {}}, 0, 'prueba'), 0);
+});
+prueba('🐈‍⬛ Enyetar con −2 No2: se ejecuta sin el cartel de los Nitros, cobra su SP y la deuda queda igual; con 1 No2 de costo sigue avisando (N13)', async () => {
+  const correr = async mas => {
+    const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S, reg = [];
+    S.nitros = -2; S.spGastado = 0; S.sp = 30; S.efectos = [];
+    S.habilidades = [{...structuredClone(CLASES_SKILLS.flatMap(c => c.habilidades).find(x => x.id === 'debuffer-enyetar')), id: 'g', turnoAjenoSp: '', costo: '2', ...mas}];
+    const ui = {toast: t => reg.push('t:' + t), confirmar: async () => true, avisarSinNitros: () => reg.push('sin No2'), cambio: () => {}, fijarHp: () => {}, efecto: () => null, terminar: () => reg.push('terminó'),
+      colocarTrampa: () => {}, avisarZona: () => {}, flashFuera: () => {}, yo: () => ({ref: 'x'}), mesaHabilidad: () => {}};
+    try{ await FichaAcciones.ejecutarHabilidad(S, 'g', undefined, false, ui); }catch(e){ reg.push('error ' + e.message); }
+    return [reg.includes('sin No2'), S.nitros, S.spGastado, reg.filter(x => /^error/.test(x))];
+  };
+  igual(await correr({}), [false, -2, 2, []]);
+  igual(await correr({nitrosCosto: 1}), [true, -2, 0, []]);
+});
 prueba('⚖ No2 negativos: la regla se puede saltar con la mesa — «Hacerlo igual» abre un permiso corto; el error lleva lo que hace falta para preguntar (2026-11-03)', () => {
   const antes = Combatiente.defensaSinNo2(-2, 1);
   const cero = Combatiente.defensaSinNo2(0, 1), gratis = Combatiente.defensaSinNo2(-2, 0);
@@ -13832,7 +13855,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=revive1222b', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=revive1222b', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=nitros1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=nitros1223', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -14032,7 +14055,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=revive1222b', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=nitros1223', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

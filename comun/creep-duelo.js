@@ -271,7 +271,7 @@ const CreepDuelo = (() => {
         if(def) C().defensas(sc, {soloEscudo: disparo}).forEach(x => {   // 🛡 una opción por arma y por escudo (2026-11-03: las mismas reglas que un personaje)
           const esArma = !x.escudo && Combatiente.armasDeMano(sc).some(a => a.nombre === x.nombre);   // ⚔⚔ la segunda arma también es arma, no escudo (2026-11-07)
           ops.push({modo: 'parry', itemId: x.id || x.nombre, itemNombre: x.nombre, escudo: !esArma, natural: !!x.natural || (esArma && !!(Combatiente.armasDeMano(sc).find(a => a.nombre === x.nombre) || {}).natural), etiqueta: `${esArma ? '🗡' : '🛡'} Parry · ${x.nombre}${gratis ? ' · gratis (Parada fácil)' : ''}`, costo: c, reglaNo2: Combatiente.defensaSinNo2(sc.nitros, c) ? {nombre: sc.nombre, nitros: num(sc.nitros), accion: 'Parry'} : null,
-            info: [`Parry 🎲 ${fx(C().parryValor(sc, x.id || x.nombre), 'parry')}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si gana, Bloqueo 🎲 ${fx(C().bloqueoValor(sc, x.nombre))}`, ...(c > num(sc.nitros) && num(sc.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]});
+            info: [`Parry 🎲 ${fx(C().parryValor(sc, x.id || x.nombre), 'parry')}`, disparo ? 'si gana, el disparo queda parado (sin Bloqueo)' : `si gana, Bloqueo 🎲 ${fx(C().bloqueoValor(sc, x.nombre))}`, ...(Combatiente.faltaNo2(sc.nitros, c) && num(sc.nitros) >= 0 ? ['⚠ sin No2: queda en negativo (se descuenta al recargar)'] : [])]});
         });
         else if(disparo && C().defensa(sc)) ops.push(Combatiente.parryApagado({modo: 'parry', itemId: '', itemNombre: C().defensa(sc).nombre, etiqueta: `🗡 Parry · ${C().defensa(sc).nombre}`, costo: 0, info: []}, 'contra un disparo solo se parrea con escudo'));   // 🚫 (2026-10-29)
         // ⚔ Con el Contraataque (2026-10-27): si gana la Evasión o el Parry, puede contestar (el duelo pregunta «¿Contraataca?»).
@@ -288,7 +288,7 @@ const CreepDuelo = (() => {
         if(!sc) return 'no se encontró el creep';
         const ct = contraListo(sc);
         if(!ct.h || ct.motivo) return ct.motivo || 'no tiene la habilidad Contraataque';
-        if(num(sc.nitros) < C().costoContraataque(sc)) return `le faltan No2 (el contraataque cuesta ${fmt(C().costoContraataque(sc))}, tiene ${fmt(num(sc.nitros))})`;
+        if(Combatiente.faltaNo2(sc.nitros, C().costoContraataque(sc))) return `le faltan No2 (el contraataque cuesta ${fmt(C().costoContraataque(sc))}, tiene ${fmt(num(sc.nitros))})`;
         const r = await ui.cambiar(d.defensor.ref, c => {
           const h = contraHab(c);
           if(!h) return {error: 'no tiene la habilidad Contraataque'};

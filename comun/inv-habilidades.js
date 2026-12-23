@@ -155,7 +155,7 @@ const InvHabilidades = (() => {
     const X = costoX(h) ? Math.max(1, Math.round(num(x))) : null;
     if(X !== null && !(num(x) > 0)) return {error: `${inv.nombre}: elegí cuántos No2 usa en ${h.nombre || 'la habilidad'}`};
     const costo = X !== null ? Combatiente.conExtenuado(inv.estados, X) : I().costoNitrosHab(inv, h), costoHp = num(h.hpCosto), curaHp = num(h.curaHp);
-    if(X !== null && num(inv.nitros) < costo) return {error: `${inv.nombre}: ${h.nombre || 'la habilidad'} con X = ${fmt(X)} cuesta ${fmt(costo)} No2 y le quedan ${fmt(num(inv.nitros))}`};
+    if(X !== null && Combatiente.faltaNo2(inv.nitros, costo)) return {error: `${inv.nombre}: ${h.nombre || 'la habilidad'} con X = ${fmt(X)} cuesta ${fmt(costo)} No2 y le quedan ${fmt(num(inv.nitros))}`};
     inv.nitros = num(inv.nitros) - costo;
     Combatiente.aplicarTormenta(inv, inv.estados, costo, {motivo: `usar ${h.nombre || 'una habilidad'}`});
     if(I().habAtaque(h)) inv.ataquesTurno = num(inv.ataquesTurno) + 1;

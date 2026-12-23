@@ -197,7 +197,7 @@ const Intercambio = (() => {
   // La pregunta es el cartel del juego (no el confirm() nativo), así que es async; cobrarNitros es el cobro solo, sin preguntar.
   async function pagarNitros(S, costo, hizo, sinPreguntar){
     if(!(await reglaNeg(S, costo, 'pasar algo'))) return false;   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
-    if(costo > 0 && num(S.nitros) >= 0 && num(S.nitros) < costo && !sinPreguntar && !(await preguntarNitros(S, costo))) return false;
+    if(costo > 0 && num(S.nitros) >= 0 && Combatiente.faltaNo2(S.nitros, costo) && !sinPreguntar && !(await preguntarNitros(S, costo))) return false;
     cobrarNitros(S, costo, hizo);
     return true;
   }
@@ -206,7 +206,7 @@ const Intercambio = (() => {
     if(!(costo > 0)) return;
     if(typeof FichaAcciones !== 'undefined' && FichaAcciones.tormentaPj) FichaAcciones.tormentaPj(S, costo, 'pasar algo');   // ⛈ Atormentado
     if(num(S.nitros) < 0){ S.nitros = num(S.nitros) - costo; return; }   // ⚖ ya en negativo y la mesa dijo que sí: la deuda crece (2026-11-03)
-    if(num(S.nitros) < costo){
+    if(Combatiente.faltaNo2(S.nitros, costo)){
       const pagado = typeof FichaAcciones !== 'undefined' && FichaAcciones.gastoNitrosForzado ? FichaAcciones.gastoNitrosForzado(S, costo, hizo) : num(S.nitros);
       S.nitros = Math.max(0, num(S.nitros) - pagado);
       return;
@@ -236,7 +236,7 @@ const Intercambio = (() => {
       const combate = !!(host && host.enCombate());
       const costo = combate ? costoEntrega(S, origenDe(f.key, f.it)) : 0;   // 💸 se cobra cuando lo acepte (reconciliar), no ahora
       if(!(await reglaNeg(S, costo, 'dar un ítem'))) return 'cancelado';   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
-      if(costo > 0 && num(S.nitros) >= 0 && num(S.nitros) < costo && !(await Confirmar.preguntar(`Cuando lo acepte vas a pagar ${fmt(costo)} No2 y tenés ${fmt(num(S.nitros))}. ¿Ofrecérselo igual?`, {titulo: 'Sin No2', si: 'Ofrecer igual'}))) return 'cancelado';
+      if(costo > 0 && num(S.nitros) >= 0 && Combatiente.faltaNo2(S.nitros, costo) && !(await Confirmar.preguntar(`Cuando lo acepte vas a pagar ${fmt(costo)} No2 y tenés ${fmt(num(S.nitros))}. ¿Ofrecérselo igual?`, {titulo: 'Sin No2', si: 'Ofrecer igual'}))) return 'cancelado';
       await ref.set({...base, tipo: 'item', nombre: String(f.it.nombre || '').slice(0, 80), json, cantidad: f.it.consumible ? k : 1, despojoNombre: origenDe(f.key, f.it)});   // despojoNombre: de dónde sale (cinturon | correa | inventario)
       const parte = separar(S, f, k);
       parte.reservado = ref.id; parte.reservadoPara = base.paraNombre;
@@ -297,7 +297,7 @@ const Intercambio = (() => {
       }
       const costo = combate ? costoRecibe(S, destino) : 0;   // 💸 lo suyo, al aceptar (2026-11-01)
       if(!(await reglaNeg(S, costo, 'recibir un ítem'))) return false;   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
-      if(costo > 0 && num(S.nitros) >= 0 && num(S.nitros) < costo && !(await preguntarNitros(S, costo))) return false;
+      if(costo > 0 && num(S.nitros) >= 0 && Combatiente.faltaNo2(S.nitros, costo) && !(await preguntarNitros(S, costo))) return false;
       const ref = col('paquetes').doc(p.id);
       let ok = false;
       try{
@@ -554,7 +554,7 @@ const Intercambio = (() => {
     if(!(await avisoInconsciente(S))) return 'cancelado';
     const costo = combate ? costoRecibe(S, destino) : 0;   // lo paga al recibirlo; acá solo avisa si no le van a alcanzar
     if(!(await reglaNeg(S, costo, 'pedir un ítem'))) return 'cancelado';   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
-    if(costo > 0 && num(S.nitros) >= 0 && num(S.nitros) < costo && !(await Confirmar.preguntar(`Cuando te lo dé vas a pagar ${fmt(costo)} No2 y tenés ${fmt(num(S.nitros))}. ¿Pedírselo igual?`, {titulo: 'Sin No2', si: 'Pedir igual'}))) return 'cancelado';
+    if(costo > 0 && num(S.nitros) >= 0 && Combatiente.faltaNo2(S.nitros, costo) && !(await Confirmar.preguntar(`Cuando te lo dé vas a pagar ${fmt(costo)} No2 y tenés ${fmt(num(S.nitros))}. ¿Pedírselo igual?`, {titulo: 'Sin No2', si: 'Pedir igual'}))) return 'cancelado';
     await col('paquetes').add({tipo: 'pedido', nombre: String(it.nombre || '').slice(0, 80), json: '', itemId: it.id, cantidad: 1, despojo: 'mano', despojoNombre: (['cinturon', 'correa'].includes(key) ? key : 'inventario') + '>' + destino,
       deFicha: aliado.id, deNombre: String(aliado.nombre || '').slice(0, 60), paraFicha: miFicha, paraNombre: nombreDe(S), creadoPor: fbUsuario.uid,
       uids: [...new Set([fbUsuario.uid, aliado.duenoUid || '', (fichas.find(f => f.id === miFicha) || {}).duenoUid || ''].filter(Boolean))],
@@ -572,7 +572,7 @@ const Intercambio = (() => {
       const origenP = origenDe(f.key, f.it);
       const costo = combate ? costoEntrega(S, origenP) : 0;   // 💸 lo suyo, al aceptar (2026-11-01)
       if(!(await reglaNeg(S, costo, 'dar un ítem'))) return false;   // ya en negativo: la regla, o hacerlo igual (2026-11-03)
-      if(costo > 0 && num(S.nitros) >= 0 && num(S.nitros) < costo && !(await preguntarNitros(S, costo))) return false;
+      if(costo > 0 && num(S.nitros) >= 0 && Combatiente.faltaNo2(S.nitros, costo) && !(await preguntarNitros(S, costo))) return false;
       const k = f.it.consumible ? 1 : undefined;
       const json = JSON.stringify(copia(f.it, k));
       if(json.length > 200000){ host.toast('El ítem es demasiado grande para mandarlo'); return false; }

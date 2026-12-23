@@ -86,7 +86,7 @@ const CreepLupa = (() => {
       h += hechos === 0
         ? lupaFila(`Primer ataque: Tipo ÷ 2${tipoArma % 2 ? ', para arriba' : ''}`, `${fmt(costo)} No2`, 'lupa-total')
         : lupaFila(`Ya atacó: Tipo completo${K.famExtra(sc, 'ahorro') ? ` − ${fmt(K.famExtra(sc, 'ahorro'))} (🪓 Maestría en hachas)` : ''}`, `${fmt(costo)} No2`, 'lupa-total');
-      h += lupaFila('No2 disponibles', fmt(num(sc.nitros)), costo > num(sc.nitros) ? 'lupa-falta' : '');
+      h += lupaFila('No2 disponibles', fmt(num(sc.nitros)), Combatiente.faltaNo2(sc.nitros, costo) ? 'lupa-falta' : '');
       h += lupaNota('El primer ataque del turno cuesta la mitad. Se reinicia en el Mantenimiento.');
       return {titulo: `${sc.nombre} · Atacar`, html: stat(sc, 'pdg', {ataque: true}) + (familia(sc, 'maestria').filas ? lupaSeccion('Maestría con esta arma', familia(sc, 'maestria').filas) : '') + lupaSeccion('Costo', h)};
     }
@@ -113,7 +113,7 @@ const CreepLupa = (() => {
       const porDefecto = h0.nitrosCosto === undefined || h0.nitrosCosto === null || h0.nitrosCosto === '';
       let h = lupaFila(K.habAtaque(h0) ? `No2 · como un ataque <span class="lupa-gris">(${num(sc.ataquesTurno) ? "Tipo completo" : "primer ataque, Tipo ÷ 2"})</span>` : porDefecto ? `No2 (por defecto, ${fmt(K.IT2_CREEP.nitrosHabilidad)})` : "No2 de la habilidad", `${fmt(n)} No2`, "lupa-total");
       if(num(h0.cd) > 0) h += lupaFila('Cooldown', `${fmt(num(h0.cd))} turno(s)${num(h0.cdActual) > 0 ? ` · faltan ${fmt(num(h0.cdActual))}` : ''}`);
-      h += lupaFila('No2 disponibles', fmt(num(sc.nitros)), n > num(sc.nitros) ? 'lupa-falta' : '');
+      h += lupaFila('No2 disponibles', fmt(num(sc.nitros)), Combatiente.faltaNo2(sc.nitros, n) ? 'lupa-falta' : '');
       let out = lupaSeccion('Costo', h);
       if(h0.tiradaStat && K.STAT_LOOKUP[h0.tiradaStat]) out += lupaSeccion("Tirada del stat", lupaFila(esc(K.STAT_LOOKUP[h0.tiradaStat].label), fmt(K.statValor(sc, h0.tiradaStat))));
       if((h0.tiradaExtra || '').trim()) out += lupaSeccion('Tirada', lupaFila('Fórmula de la habilidad', esc(h0.tiradaExtra)));

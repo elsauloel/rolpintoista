@@ -79,7 +79,7 @@ const CreepAcciones = (() => {
     const lv = Combatiente.levantable(sc.estados);
     if(!lv) return {error: `${sc.nombre}: no tiene nada que levantar`};
     const costo = Combatiente.conExtenuado(sc.estados, Combatiente.costoLevantarse(st => C().modTotal(sc, st)));   // + Extenuado   // Levantarse rápido (2026-10-06)
-    if(num(sc.nitros) < costo) return {error: `${sc.nombre}: no le alcanzan los No2 — ${'levantarse'} cuesta ${costo}`};
+    if(Combatiente.faltaNo2(sc.nitros, costo)) return {error: `${sc.nombre}: no le alcanzan los No2 — ${'levantarse'} cuesta ${costo}`};
     sc.nitros = num(sc.nitros) - costo;
     Combatiente.aplicarTormenta(sc, sc.estados, costo, {motivo: 'levantarse'});
     sc.estados = (sc.estados || []).filter(e => e !== lv.est);
@@ -95,7 +95,7 @@ const CreepAcciones = (() => {
     return {...t, s, estId: est.id, origen: `${sc.nombre} · Soltarse (${est.nombre}) · ${s.etq} contra ${s.dif}`};
   }
   function aplicarSoltarse(sc, t){
-    if(num(sc.nitros) < t.s.no2) return {error: `${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
+    if(Combatiente.faltaNo2(sc.nitros, t.s.no2)) return {error: `${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
     sc.nitros = num(sc.nitros) - t.s.no2;
     Combatiente.aplicarTormenta(sc, sc.estados, t.s.no2, {motivo: 'intentar soltarse'});
     if(t.ok) sc.estados = (sc.estados || []).filter(e => e.id !== t.estId);
@@ -134,7 +134,7 @@ const CreepAcciones = (() => {
   // 💸 (2026-11-01, dueño): el ataque de oportunidad y el contraataque, sin No2, se hacen igual y dejan en negativo (como una defensa): no se pregunta.
   // Ya en negativo no se pregunta tampoco: pagarAtaque lo frena con el aviso.
   const especialTipo = tipo => tipo === 'oportunidad' || tipo === 'contra';
-  const faltanNitros = (sc, tipo) => !especialTipo(tipo) && num(sc.nitros) >= 0 && costoAtaqueDe(sc, tipo) > num(sc.nitros);
+  const faltanNitros = (sc, tipo) => !especialTipo(tipo) && num(sc.nitros) >= 0 && Combatiente.faltaNo2(sc.nitros, costoAtaqueDe(sc, tipo));
   // Un duelo cancelado que no cuenta como ataque (2026-10-15): se descuenta del conteo y se devuelven los No2. → los No2 devueltos.
   // `pagado` (2026-10-28): lo que se pagó de verdad (Combatiente.pagoDeDuelo); sin él, el costo entero.
   // ⚔⚔ La cuenta por arma (dos armas, 2026-11-03): sube o baja la del arma de la mano (`armaActiva`).
@@ -324,7 +324,7 @@ const CreepAcciones = (() => {
   // Los consumibles del catálogo para el desplegable del cinturón: [{id, nombre, tier}], por nombre. `cat`: la lista del catálogo.
   const consumiblesDe = cat => (cat || []).filter(it => it && it.tipoItem === 'consumibles' && !it.trofeo && !it.archivo)
     .map(it => ({id: it.id, nombre: it.nombre, tier: it.tier || ''})).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
-  function faltanNitrosConsumir(sc){ return num(sc.nitros) < Combatiente.conExtenuado(sc.estados, costoConsumir()); }
+  function faltanNitrosConsumir(sc){ return Combatiente.faltaNo2(sc.nitros, Combatiente.conExtenuado(sc.estados, costoConsumir())); }
   /* 💧 Una poción de SP en un creep (2026-11-03, dueño: «los creeps también tienen el modo SP… cuando juegan con CD, sí, que le bajen 1 turno»): en modo
      SP le devuelve SP como a un personaje; con cooldowns, le baja 1 turno de espera a una habilidad. → null (no es de SP) | {modo: 'sp'} |
      {modo: 'cd', enEspera: [{i, nombre, cd}]} (i: el lugar de la habilidad en sc.habilidades). */
@@ -381,7 +381,7 @@ const CreepAcciones = (() => {
     }
     if(Combatiente.defensaSinNo2(sc.nitros, costo)) return Combatiente.errorNo2(sc.nombre, sc.nitros, `usar ${it.nombre}`);   // ya en negativo (2026-11-01) · ⚖ la regla, o hacerlo igual (2026-11-03)
     const deuda = costo > 0 && num(sc.nitros) < 0;   // ⚖ en negativo con el permiso de la mesa: paga y la deuda crece
-    if(costo > num(sc.nitros) && !forzar && !deuda) return {error: `${sc.nombre}: no le alcanzan los No2 — usar ${it.nombre} cuesta ${fmt(costo)}`};
+    if(Combatiente.faltaNo2(sc.nitros, costo) && !forzar && !deuda) return {error: `${sc.nombre}: no le alcanzan los No2 — usar ${it.nombre} cuesta ${fmt(costo)}`};
     const pagado = deuda ? costo : Math.min(costo, Math.max(0, num(sc.nitros)));
     sc.nitros = num(sc.nitros) - pagado;
     Combatiente.aplicarTormenta(sc, sc.estados, costo, {motivo: `usar ${it.nombre}`});

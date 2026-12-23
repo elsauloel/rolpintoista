@@ -22,7 +22,7 @@ const InvBotonera = (() => {
     o = o || {};
     const lupaBotonHtml = (clave, cls) => o.lupa === false || typeof window.lupaBotonHtml !== 'function' ? '' : window.lupaBotonHtml(clave, cls);
     const costoAtaque = I.costoAtaque(inv);
-    const sinNitrosAtaque = num(inv.nitros) < costoAtaque;
+    const sinNitrosAtaque = Combatiente.faltaNo2(inv.nitros, costoAtaque);
     const cualAtaque = Combatiente.ataquesConArmaCreep(inv) === 0 ? 'primer ataque del turno (Tipo ÷ 2)' : 'ataque extra (Tipo completo)';
     const titulo = inv.nombre, badge = `No2 ${fmt(num(inv.nitros))}/${fmt(I.nitrosMax(inv))}`;
 
@@ -42,7 +42,7 @@ const InvBotonera = (() => {
     const armasMano = Combatiente.armasDeMano(inv), dosArmas = armasMano.length > 1 ? armasMano : null;
     // 🌰 `inv.noAtaca` (la Wallnut del Summoner, 2026-12-06): no ataca, así que no muestra Atacar ni Daño. 🌱 Una Planta esquiva con 1 fijo.
     const combate = [
-      ...(inv.noAtaca ? [] : dosArmas ? dosArmas.flatMap(a => { const ia = {...inv, armaActiva: a.id}, c = I.costoAtaqueCon(inv, a.id), sinN = num(inv.nitros) < c, prim = Combatiente.ataquesConArmaCreep(ia) === 0;
+      ...(inv.noAtaca ? [] : dosArmas ? dosArmas.flatMap(a => { const ia = {...inv, armaActiva: a.id}, c = I.costoAtaqueCon(inv, a.id), sinN = Combatiente.faltaNo2(inv.nitros, c), prim = Combatiente.ataquesConArmaCreep(ia) === 0;
         return [{stat:'pdg', nombre:`Atacar con ${a.nombre} · ${fmt(c)} No2${prim ? ' · 1.º ataque' : ''}`, dado: f(I.statValor(ia,'pdg') + I.pdgExtra(ia)), sinNitros: sinN, clave:`inv:${inv.id}:atacar`, motivo:`${sinN?'Sin No2 · ':''}Cuesta ${fmt(c)} No2 · ${prim ? 'primer ataque con esta arma (Tipo ÷ 2)' : 'ya atacó con esta arma (Tipo completo)'}${a.id === (Combatiente.armaPrincipal(inv) || {}).id ? ' · en la mano' : ''}`, attr:`data-invatacar="${inv.id}" data-atacararma="${esc(a.id)}"`},
           {nombre:`Daño · ${a.nombre}`, dado: I.danoTxt(ia, I.statValor(ia,'dmg')), clave:`inv:${inv.id}:danio`, motivo:'Sin costo', attr:`data-invdanio="${inv.id}" data-danioarma="${esc(a.id)}"`}]; }) : [
       {stat:'pdg', nombre:`Atacar (PdG) · ${fmt(costoAtaque)} No2`, dado: f(I.statValor(inv,'pdg') + I.pdgExtra(inv)), sinNitros: sinNitrosAtaque, clave:`inv:${inv.id}:atacar`, motivo:`${sinNitrosAtaque?'Sin No2 · ':''}Cuesta ${fmt(costoAtaque)} No2 · ${cualAtaque}`, attr:`data-invatacar="${inv.id}"`},
@@ -63,14 +63,14 @@ const InvBotonera = (() => {
     const tilesArmas = (o.armasCerca || []).map(a => `
       <button type="button" class="botonera-tile${num(inv.nitros) < Combatiente.COSTO_LEVANTAR_ARMA ? ' bt-sin-nitros' : ''}" data-invlevantararma="${inv.id}:${a.id}" title="Cuesta 1 No2. Si es la suya, vuelve a tenerla; si no, se la queda"><span class="bt-label">🗡️ Levantar ${esc(a.nombre)}${a.propia ? ' (la suya)' : ''} · ${fmt(Combatiente.COSTO_LEVANTAR_ARMA)} No2</span></button>`).join('');
     const tilesExtra = (sentadaInv ? `
-      <button type="button" class="botonera-tile${num(inv.nitros) < costoLev ? ' bt-sin-nitros' : ''}" data-invlevantarse="${inv.id}" title="Cuesta ${fmt(costoLev)} No2 y saca el estado Sentado"><span class="bt-label">🧍 Levantarse · ${fmt(costoLev)} No2</span></button>` : '')
+      <button type="button" class="botonera-tile${Combatiente.faltaNo2(inv.nitros, costoLev) ? ' bt-sin-nitros' : ''}" data-invlevantarse="${inv.id}" title="Cuesta ${fmt(costoLev)} No2 y saca el estado Sentado"><span class="bt-label">🧍 Levantarse · ${fmt(costoLev)} No2</span></button>` : '')
       + (sSol ? `
-      <button type="button" class="botonera-tile${num(inv.nitros) < sSol.no2 ? ' bt-sin-nitros' : ''}" data-invsoltarse="${inv.id}" title="${esc(`${soltableInv.nombre}: tira ${sSol.etq} contra ${sSol.dif}; si llega, se suelta. Cuesta ${sSol.no2} No2 aunque no lo logre`)}"><span class="bt-label">${esc(Combatiente.textoSoltarse(soltableInv))}</span></button>` : '');
+      <button type="button" class="botonera-tile${Combatiente.faltaNo2(inv.nitros, sSol.no2) ? ' bt-sin-nitros' : ''}" data-invsoltarse="${inv.id}" title="${esc(`${soltableInv.nombre}: tira ${sSol.etq} contra ${sSol.dif}; si llega, se suelta. Cuesta ${sSol.no2} No2 aunque no lo logre`)}"><span class="bt-label">${esc(Combatiente.textoSoltarse(soltableInv))}</span></button>` : '');
     // Atacar es siempre un ataque normal (dueño, 2026-10-06): la oportunidad y el contraataque los ofrece el mapa solo; esto, a mano.
     const tileOtro = `
       <button type="button" class="botonera-tile" data-invotroataque="${inv.id}" title="A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal." style="opacity:.75;min-height:0"><span class="bt-label">↪ Oportunidad o contraataque, a mano</span></button>`;
     const tilesAyuda = (o.atrapadosCerca || []).map(a => `
-      <button type="button" class="botonera-tile${num(inv.nitros) < a.no2 ? ' bt-sin-nitros' : ''}" data-invayudarsoltar="${inv.id}:${a.tokenId}" title="${esc(`${a.nombre} está atrapado (${a.est}): tira su ${a.etq} contra ${a.dif}; si llega, lo suelta. Cuesta ${a.no2} No2 aunque no lo logre`)}"><span class="bt-label">🤝 Ayudar a soltar a ${esc(a.nombre)} · ${fmt(a.no2)} No2</span></button>`).join('');   // 🤝 (2026-10-20, js/54)
+      <button type="button" class="botonera-tile${Combatiente.faltaNo2(inv.nitros, a.no2) ? ' bt-sin-nitros' : ''}" data-invayudarsoltar="${inv.id}:${a.tokenId}" title="${esc(`${a.nombre} está atrapado (${a.est}): tira su ${a.etq} contra ${a.dif}; si llega, lo suelta. Cuesta ${a.no2} No2 aunque no lo logre`)}"><span class="bt-label">🤝 Ayudar a soltar a ${esc(a.nombre)} · ${fmt(a.no2)} No2</span></button>`).join('');   // 🤝 (2026-10-20, js/54)
     // 🔁 Lo que tiene guardado y va en la mano (paso 7, 2026-10-22): sacarlo cuesta 1 No2 en combate.
     const tilesSacar = Combatiente.gruposDeEquipo(inv).guardado.filter(Combatiente.vaEnLaMano).map(it => `
       <button type="button" class="botonera-tile${num(inv.nitros) < Combatiente.COSTO_SACAR_PIEZA ? ' bt-sin-nitros' : ''}" data-invsacarpieza="${inv.id}:${it.id}" title="La tiene guardada: la pone en la mano (en combate, 1 No2); lo que tenga en la mano y no entre se guarda"><span class="bt-label">🔁 Sacar ${esc(it.nombre)} · ${fmt(Combatiente.COSTO_SACAR_PIEZA)} No2</span></button>`).join('');

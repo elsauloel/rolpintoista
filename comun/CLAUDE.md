@@ -2845,3 +2845,5 @@ versión parecida en más de una, es candidato a juntar.
   `ataque.sorpresa` (Evasión 1 sin tirar) y `ataque.sorpresaLejos` (la PdG ÷2 al final de `guardarTiro`). `evaFija(m)`: cuándo no se elige defensa
   (arma, o habilidad que solo se esquiva). La anota sola `sigiloEvaRevisar` desde la pantalla de quien defiende (con su Resistencia a crítico); si
   tarda, la del GM o la de quien ataca, y `sigiloCritCompletar` suma después los datos del crítico. Las áreas no pasan por acá.
+- **¿Le faltan No2? → `Combatiente.faltaNo2(nitros, costo)`** (N13, 2026-12-23): lo que cuesta 0 nunca lo frenan los No2, ni en negativo. No comparar
+  `nitros < costo` a mano.

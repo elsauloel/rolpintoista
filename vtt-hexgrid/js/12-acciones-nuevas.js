@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=sp1216', '../comun/creep-botonera.js?v=sinsp1216', '../comun/creep-acciones.js?v=apuntar1222', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=porque1218'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=nitros1223', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=nitros1223'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -248,7 +248,7 @@ function acAccionAca(b){
   if(d.soltarcreep){   // trampas de Atrapar (2026-10-03): la tirada una vez (afuera de la transacción), después cobra y, si salió, saca el estado
     const sc = acCreep(), t = sc && CreepAcciones.tiradaSoltarse(sc);
     if(!t) return true;
-    if(num(sc.nitros) < t.s.no2){ toast(`${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }
+    if(Combatiente.faltaNo2(sc.nitros, t.s.no2)){ toast(`${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }
     acPublicar(sc, {origen: t.origen, r: t.r});
     acCambiar(c => CreepAcciones.aplicarSoltarse(c, t)).then(x => { if(x) toast(x.error || x.aviso); });
     return true;
@@ -724,11 +724,11 @@ function acUsarEspecial(sc, itemId){
 async function acExcavarMeterse(sc, h, tokenId){
   const costo = Math.max(0, Math.round(num(h.excavarNo2 !== undefined ? h.excavarNo2 : 1)));
   const sp = CreepCalculo.modoSP(sc) ? Math.max(0, Math.round(num(h.excavarSp !== undefined ? h.excavarSp : 1))) : 0;
-  const falta = [costo > num(sc.nitros) ? `${fmt(num(sc.nitros))} No2 (cuesta ${fmt(costo)})` : '', sp > CreepCalculo.spActual(sc) ? `${fmt(CreepCalculo.spActual(sc))} SP (cuesta ${fmt(sp)})` : ''].filter(Boolean);
+  const falta = [Combatiente.faltaNo2(sc.nitros, costo) ? `${fmt(num(sc.nitros))} No2 (cuesta ${fmt(costo)})` : '', sp > CreepCalculo.spActual(sc) ? `${fmt(CreepCalculo.spActual(sc))} SP (cuesta ${fmt(sp)})` : ''].filter(Boolean);
   if(falta.length && !(await Confirmar.preguntar(`${sc.nombre} tiene ${falta.join(' y ')} para meterse bajo tierra. ¿Hacerlo igual (gasta lo que tenga)?`,
     {titulo: h.nombre || 'Excavar', icono: '🕳', si: 'Hacerlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'Excavar'}`); return; }
   if(costo > 0 || sp > 0){
-    try{ await modificarCreep(sc.id, x => { x.nitros = Math.max(0, num(x.nitros) - costo); if(sp) x.sp = Math.max(0, CreepCalculo.spActual(x) - sp); }); }
+    try{ await modificarCreep(sc.id, x => { if(costo > 0) x.nitros = Math.max(0, num(x.nitros) - costo); if(sp) x.sp = Math.max(0, CreepCalculo.spActual(x) - sp); }); }
     catch(err){ console.error('No se pudo cobrar Excavar:', err); toast('No se pudo cobrar — revisá la consola'); return; }
   }
   if(!(await excavarToken(tokenId))) return;

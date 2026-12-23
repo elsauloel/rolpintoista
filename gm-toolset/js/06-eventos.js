@@ -217,7 +217,7 @@ document.addEventListener('click', async e => {
     const sc = S.creeps.find(s=>s.id===b.dataset.soltarcreep);
     const t = sc && CreepAcciones.tiradaSoltarse(sc);
     if(!t) return;
-    if(num(sc.nitros) < t.s.no2){ toast(`${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return; }
+    if(Combatiente.faltaNo2(sc.nitros, t.s.no2)){ toast(`${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return; }
     publicarTiradaCreep({origen: t.origen, r: t.r});
     const x = CreepAcciones.aplicarSoltarse(sc, t);
     renderAll();
@@ -318,7 +318,7 @@ document.addEventListener('click', async e => {
     const sc = S.creeps.find(s=>s.id===b.dataset.contraatacarcreep);
     if(!sc) return;
     const costo = costoContraataqueCreep(sc);
-    if(costo > num(sc.nitros)){
+    if(Combatiente.faltaNo2(sc.nitros, costo)){
       toast(`${sc.nombre}: no le alcanzan los No2 — el contraataque cuesta ${fmt(costo)} y tiene ${fmt(num(sc.nitros))}`);
       return;
     }

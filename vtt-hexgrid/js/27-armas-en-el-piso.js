@@ -340,7 +340,7 @@ async function bnLevantarArma(elId){
     }
     mesaLinea(`${iconoDeItem(x.it)} ${quien} levantó ${x.it.nombre}${r.destino === 'mano' ? ' y lo tiene en la mano' : alCarcaj ? ' (al carcaj)' : ' (a la mochila)'}${r.soltar.length ? ` · guardó ${r.soltar.map(i => i.nombre).join(' y ')} (+${fmt(costo)} No2)` : ''}`);
   };
-  if(num(S.nitros) < costo) bnSinNitros(costo, 'levantar el arma', () => seguir()); else seguir();
+  if(Combatiente.faltaNo2(S.nitros, costo)) bnSinNitros(costo, 'levantar el arma', () => seguir()); else seguir();
 }
 /* 🎒 Dónde va lo que levanta un creep o una invocación (paso 4, como el personaje): con la mano libre, «¿En la mano?» (sí o guardarlo); con las manos
    ocupadas, «Reemplazar …» (eso pasa a guardado, 1 No2 más) o «Guardarlo». Lo que no va en la mano (una armadura), guardado. El GM elige por el creep.

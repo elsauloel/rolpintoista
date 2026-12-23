@@ -117,9 +117,9 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=oleo1217', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=sup1221', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=revive1222b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=revive1222b', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=20261127unico2', '../comun/inv-acciones.js?v=ciego1217', '../comun/inv-duelo.js?v=porque1218', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=revive1222b', '../comun/inv-habilidades.js?v=20261208s', '../comun/inv-lupa.js?v=20261207ver1',
-  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=porque1218', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=mago1221c'];
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=sup1221', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
+  '../comun/catalogo.js?v=revive1222b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=nitros1223', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=nitros1223', '../comun/inv-acciones.js?v=nitros1223', '../comun/inv-duelo.js?v=nitros1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=nitros1223', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
+  '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=nitros1223', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=nitros1223'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
    anterior"): en la ficha las columnas se juntan recién con la PANTALLA angosta (@media), pero en el mapa la pantalla es ancha y el panel
@@ -333,7 +333,7 @@ function bnInvAca(b){
     }
     const t = InvAcciones.tiradaSoltarse(inv);
     if(!t) return true;
-    if(num(inv.nitros) < t.s.no2){ toast(`${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }
+    if(Combatiente.faltaNo2(inv.nitros, t.s.no2)){ toast(`${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }
     bnPublicarInv(inv, {origen: t.origen, r: t.r});
     const x = InvAcciones.aplicarSoltarse(inv, t);
     ui.cambio(); toast(x.error || x.aviso);
@@ -964,7 +964,7 @@ function bnHabUi(){
     flashFuera: it => FichaDuelo.usarFlashFueraDelDuelo(bn.S, it, ui),
     elegirArmaHab: (it, opciones) => {
       bn.raiz.querySelector('#bn-arma-lista').innerHTML = `<div class="hint">${esc(it.nombre)}: cuesta lo mismo que un ataque con el arma que elijas, y cuenta como ese ataque.</div>` +
-        opciones.map(o => `<button class="btn" data-bn-habarma="${esc(it.id)}:${esc(o.arma.id)}" style="width:100%">${o.mano ? `Mano ${o.mano}: ` : ''}${esc(o.arma.nombre)} — ${fmt(FichaCombate.costoAtaque(bn.S, o.arma))} No2${FichaCombate.ataquesConArma(bn.S, o.arma) ? '' : ' (primer ataque)'}${FichaCombate.costoAtaque(bn.S, o.arma) > num(bn.S.nitros) ? ' · no te alcanza' : ''}</button>`).join('');
+        opciones.map(o => `<button class="btn" data-bn-habarma="${esc(it.id)}:${esc(o.arma.id)}" style="width:100%">${o.mano ? `Mano ${o.mano}: ` : ''}${esc(o.arma.nombre)} — ${fmt(FichaCombate.costoAtaque(bn.S, o.arma))} No2${FichaCombate.ataquesConArma(bn.S, o.arma) ? '' : ' (primer ataque)'}${Combatiente.faltaNo2(bn.S.nitros, FichaCombate.costoAtaque(bn.S, o.arma)) ? ' · no te alcanza' : ''}</button>`).join('');
       bnAbrirCartel('bn-elegir-arma');
     },
     pedirCostoX: (it, armaPend) => {

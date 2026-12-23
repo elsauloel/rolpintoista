@@ -161,7 +161,7 @@ const FichaLupa = (() => {
       : (mh ? lupaFila('Ya atacó con ella: Tipo completo', fmt(tipo)) + filasFamilia(S, FichaCalculo.calcular(S), 'ahorrot8', 'desde el segundo ataque del turno con el hacha').replace(/\+(\d)/g, '−$1') + lupaFila('Cuesta', `${fmt(costo)} No2`, 'lupa-total')
         : lupaFila('Ya atacó con ella: Tipo completo', `${fmt(costo)} No2`, 'lupa-total'));
     if(hechos === 0 && mhProx) h += lupaNota(`🪓 Maestría en hachas: desde el segundo ataque del turno con esta arma, ${fmt(mhProx)} No2 menos (${fmt(Math.max(0, tipo - mhProx))} en vez de ${fmt(tipo)}).`);
-    h += lupaFila('Nitros disponibles', fmt(num(S.nitros)), costo > num(S.nitros) ? 'lupa-falta' : '');
+    h += lupaFila('Nitros disponibles', fmt(num(S.nitros)), Combatiente.faltaNo2(S.nitros, costo) ? 'lupa-falta' : '');
     h += lupaNota('Cada arma tiene su propio primer ataque a mitad de precio. Se reinicia en el Mantenimiento.');
     return lupaSeccion('Costo', h);
   }
@@ -246,7 +246,7 @@ const FichaLupa = (() => {
       if(num(h0.hpCosto) > 0){ usaHp = true; costo += lupaFila('HP', fmt(num(h0.hpCosto))); }
       if(!costo) costo = lupaFila('Costo', 'gratis');
       let disp = '';
-      if(usaNitros) disp += lupaFila('No2', fmt(num(S.nitros)), B.costoNitrosHab(S, h0) > num(S.nitros) ? 'lupa-falta' : '');
+      if(usaNitros) disp += lupaFila('No2', fmt(num(S.nitros)), Combatiente.faltaNo2(S.nitros, B.costoNitrosHab(S, h0)) ? 'lupa-falta' : '');
       if(usaHp) disp += lupaFila('HP', fmt(num(S.hp)), num(S.hp) <= num(h0.hpCosto) ? 'lupa-falta' : '');
       if(usaSp){
         const spDisp = B.spMaximo(S, c) - num(S.spGastado);
@@ -287,7 +287,7 @@ const FichaLupa = (() => {
       const it = (S[lista] || []).find(x => x.id === id);
       if(!it) return {titulo: 'Consumible', html: ''};
       let h = lupaFila(`Consumir desde ${lista === 'cinturon' ? 'el cinturón' : 'la mochila'}`, `${fmt(B.costoConsumirNitros(lista))} No2`, 'lupa-total');
-      h += lupaFila("No2 que tenés", fmt(num(S.nitros)), B.costoConsumirNitros(lista) > num(S.nitros) ? "lupa-falta" : "");
+      h += lupaFila("No2 que tenés", fmt(num(S.nitros)), Combatiente.faltaNo2(S.nitros, B.costoConsumirNitros(lista)) ? "lupa-falta" : "");
       h += lupaFila("Unidades", fmt(num(it.unidades)), num(it.unidades) <= 0 ? "lupa-falta" : "");
       h += lupaNota(`Del cinturón cuesta ${fmt(IT2().nitrosConsumirCinturon)} No2; de la mochila, ${fmt(IT2().nitrosConsumirMochila)}.`);
       let ef = '';

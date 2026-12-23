@@ -56,7 +56,7 @@ const CreepBotonera = (() => {
     const {statValor, defensa, danoTxt, costoParry, costoAtaque, bloqueoHab, costoNitrosHab, costoHabTxt, defensaEfectiva, armadmgEfectiva, critEfectivo, nitrosMax, pesoArma, STAT_LOOKUP, STATS_TIRADA_IDS} = C();
     const costoAtaqueSc = costoAtaque(sc);
     const dosArmas = Combatiente.armasDeMano(sc).length > 1 && !Combatiente.sinArmaEnMano(sc) ? Combatiente.armasDeMano(sc) : null;   // ⚔⚔
-    const sinNitrosAtaque = num(sc.nitros) < costoAtaqueSc;
+    const sinNitrosAtaque = Combatiente.faltaNo2(sc.nitros, costoAtaqueSc);
     const cualAtaque = num(sc.ataquesTurno) === 0 ? 'primer ataque del turno (Tipo ÷ 2)' : 'ataque extra (Tipo completo)';
 
     const tileStat = d => `
@@ -77,7 +77,7 @@ const CreepBotonera = (() => {
       // Atacar sin No2 no se deshabilita (un botón deshabilitado no deja abrir la 🔍): al tocarlo avisa.
       // ⚔⚔ Con dos armas (dueño, 2026-11-03), un «Atacar» y un «Daño» por arma, cada uno con su costo (su propio primer ataque a mitad de
       // precio), como la Botonera del personaje. Tocar uno la deja en la mano (`armaActiva`) y ataca con ella.
-      ...(soloEspecial ? [] : dosArmas ? dosArmas.flatMap(a => { const sa = {...sc, armaActiva: a.id}, c = C().costoAtaqueCon(sc, a.id), sinN = num(sc.nitros) < c, prim = Combatiente.ataquesConArmaCreep(sa) === 0, fa = formulasCombate(sa);
+      ...(soloEspecial ? [] : dosArmas ? dosArmas.flatMap(a => { const sa = {...sc, armaActiva: a.id}, c = C().costoAtaqueCon(sc, a.id), sinN = Combatiente.faltaNo2(sc.nitros, c), prim = Combatiente.ataquesConArmaCreep(sa) === 0, fa = formulasCombate(sa);
         return [{stat:'pdg', nombre:`Atacar con ${a.nombre} · ${fmt(c)} No2${prim ? ' · 1.º ataque' : ''}`, dado: fa.pdg, sinNitros: sinN, lupa:'atacar', motivo: `${sinN ? 'Sin No2 · ' : ''}Cuesta ${fmt(c)} No2 · ${prim ? 'primer ataque con esta arma (Tipo ÷ 2)' : 'ya atacó con esta arma (Tipo completo)'}${a.id === (Combatiente.armaPrincipal(sc) || {}).id ? ' · en la mano' : ''}`, attr:`data-atacarcreep="${sc.id}" data-atacararma="${esc(a.id)}"`},
           {nombre: `Daño · ${a.nombre}`, dado: danoTxt(sa, statValor(sa, 'dmg')), lupa:'danio', motivo: 'Sin costo', attr:`data-daniocreep="${sc.id}" data-danioarma="${esc(a.id)}"`}]; }) : [
       {stat:'pdg', nombre:`Atacar (PdG) · ${fmt(costoAtaqueSc)} No2`, dado: fc.pdg, sinNitros: sinNitrosAtaque, lupa:'atacar', motivo: `${sinNitrosAtaque ? 'Sin No2 · ' : ''}Cuesta ${fmt(costoAtaqueSc)} No2 · ${cualAtaque}`, attr:`data-atacarcreep="${sc.id}"`},
@@ -86,7 +86,7 @@ const CreepBotonera = (() => {
       {stat:'eva', nombre:'Esquivar (Eva)', dado: Combatiente.stuneado(sc.estados) ? '1 (Stun)' : fc.eva, lupa:'stat|eva', motivo:'Sin costo', attr:`data-esquivarcreep="${sc.id}"`},
       // Parry y Bloqueo solo con un arma de verdad o un escudo (regla del dueño, 2026-09-30): sin eso, o con un arma
       // natural, no aparecen (defensa).
-      ...(defCreep ? [{stat:'parry', nombre:`Parry · ${fmt(costoParry(sc))} No2`, dado: fc.parry, sinNitros: num(sc.nitros) < costoParry(sc), lupa:'stat|parry', motivo:`${num(sc.nitros) < costoParry(sc) ? 'Sin No2 · ' : ''}Cuesta ${fmt(costoParry(sc))} No2 · con ${defCreep.nombre}`, attr:`data-parrycreep="${sc.id}"`},
+      ...(defCreep ? [{stat:'parry', nombre:`Parry · ${fmt(costoParry(sc))} No2`, dado: fc.parry, sinNitros: Combatiente.faltaNo2(sc.nitros, costoParry(sc)), lupa:'stat|parry', motivo:`${Combatiente.faltaNo2(sc.nitros, costoParry(sc)) ? 'Sin No2 · ' : ''}Cuesta ${fmt(costoParry(sc))} No2 · con ${defCreep.nombre}`, attr:`data-parrycreep="${sc.id}"`},
         // El Bloqueo solo se tira después de un Parry; antes queda apagado pero muestra lo que tiraría (para decidir).
         o.parryPendiente
           ? {stat:'bloqueo', nombre:`Bloqueo · ${defCreep.nombre}`, dado: fc.bloqueo, lupa:'stat|bloqueo', motivo:`Tras el Parry · sin costo · su Bloqueo + el Peso de ${defCreep.nombre} (${fmt(num(defCreep.peso))}) es el dado`, attr:`data-bloqueocreep="${sc.id}"`}
@@ -97,7 +97,7 @@ const CreepBotonera = (() => {
     combate.push({nombre: '↪ Oportunidad o contraataque, a mano', dado: '', soloTexto: true, motivo: 'A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal.', attr: `data-otroataquecreep="${sc.id}"`});
     // ✨ Sus armas especiales (2026-10-05): un «Atacar» más cada una, con su costo: No2 y SP (desde el 2026-12-11 pagan SP también en modo cooldown, sin espera).
     if(typeof CreepAcciones !== 'undefined' && CreepAcciones.especialesCreep) CreepAcciones.especialesCreep(sc).forEach(it => {
-      const c = CreepAcciones.costoEspecialCreep(sc, it), e = it.especial || {}, sinNitros = num(sc.nitros) < c.no2;
+      const c = CreepAcciones.costoEspecialCreep(sc, it), e = it.especial || {}, sinNitros = Combatiente.faltaNo2(sc.nitros, c.no2);
       combate.push({nombre: `✨ Atacar · ${e.nombre || it.nombre} · ${fmt(c.no2)} No2${c.sp ? ` · ${fmt(c.sp)} SP` : ''}`, dado: e.dano ? `${e.dano}${e.sumaEspecial ? (e.sumaEspecial === true ? ' + Ef.Esp' : num(e.sumaEspecial) === 0.25 ? ' + ¼ Ef.Esp' : ' + ½ Ef.Esp') : ''}` : '✨',
         sinNitros: sinNitros || c.enEspera > 0, motivo: `${c.enEspera ? `En espera ${fmt(c.enEspera)} turno(s) · ` : sinNitros ? 'Sin No2 · ' : ''}Cuesta ${fmt(c.no2)} No2${c.sp ? ` y ${fmt(c.sp)} SP (tiene ${fmt(CreepCalculo.spActual(sc))})` : ''} · ${String(it.detalle || '').split(' ⚙')[0]}`,
         attr: `data-especialcreep="${sc.id}:${it.id}"`});
@@ -122,12 +122,12 @@ const CreepBotonera = (() => {
     });
     // Soltarse (2026-10-03): el estado que dejó una trampa de Atrapar dice qué tira y cuánto cuesta.
     (o.atrapadosCerca || []).forEach(a => {   // 🤝 ayudar a un aliado atrapado al lado (2026-10-20, js/54)
-      const sinNo2 = num(sc.nitros) < a.no2;
+      const sinNo2 = Combatiente.faltaNo2(sc.nitros, a.no2);
       combate.push({nombre: `🤝 Ayudar a soltar a ${a.nombre} · ${a.etq} contra ${a.dif} · ${a.no2} No2`, dado: '', soloTexto: true, sinNitros: sinNo2, motivo: `${sinNo2 ? 'Sin No2 · ' : ''}${a.nombre} está atrapado (${a.est}): tira su ${a.etq} contra ${a.dif}; si llega, lo suelta. Cuesta ${a.no2} No2 aunque no lo logre`, attr: `data-ayudarsoltarcreep="${a.tokenId}"`});
     });
     const soltableCreep = Combatiente.estadoSoltable(sc.estados);
     if(soltableCreep && !Combatiente.soltarNorm(soltableCreep.soltar).alEmpezar){   // (una sola tirada, al empezar el turno)
-      const s = Combatiente.soltarNorm(soltableCreep.soltar), sinNitrosSol = num(sc.nitros) < s.no2;
+      const s = Combatiente.soltarNorm(soltableCreep.soltar), sinNitrosSol = Combatiente.faltaNo2(sc.nitros, s.no2);
       combate.push({nombre: Combatiente.textoSoltarse(soltableCreep), dado:'', soloTexto:true, sinNitros: sinNitrosSol, motivo: `${sinNitrosSol ? 'Sin No2 · ' : ''}${soltableCreep.nombre}: tira ${s.etq} contra ${s.dif}; si llega, se suelta. Cuesta ${s.no2} No2 aunque no lo logre`, attr:`data-soltarcreep="${sc.id}"`});
     }
     // Estados alterados que modifican cada tirada (2026-09-25): el botón se pinta de verde/rojo y dice cuáles (comun/modificadores-tirada.js).
@@ -260,7 +260,7 @@ const CreepBotonera = (() => {
     const filas = (sc.cinturon || []).map(it => `
       <div class="accion-row">
         ${at ? Atajos.cuadroHtml(at, 'cons', it.id) : ''}<div class="accion-nombre"><span${it.detalle ? ` title="${esc(it.detalle)}" style="text-decoration:underline dotted;cursor:help"` : ''}>${esc(it.nombre)}</span>${it.azar ? ' <span title="Su consumible al azar: si lo usa, lo suelta seguro; si no, con la chance de su tipo">🎲</span>' : ''} <span class="hint">×${fmt(num(it.unidades))}${num(it.curahp) ? ` · ${num(it.curahp) > 0 ? '+' : ''}${fmt(num(it.curahp))} HP` : ''}${it.efectoNombre ? ` · ${esc(it.efectoNombre)}` : ''}</span></div>
-        <button class="hab-ejecutar" data-cin-consumir="${sc.id}:${it.id}" ${num(sc.nitros) < costo ? 'title="No le alcanzan los No2: pregunta antes"' : ''}>Usar · ${fmt(costo)} No2</button>
+        <button class="hab-ejecutar" data-cin-consumir="${sc.id}:${it.id}" ${Combatiente.faltaNo2(sc.nitros, costo) ? 'title="No le alcanzan los No2: pregunta antes"' : ''}>Usar · ${fmt(costo)} No2</button>
         <button class="verbtn" data-cin-quitar="${sc.id}:${it.id}" title="Sacarlo del cinturón">✕</button>
       </div>`).join('');
     const lista = o.consumibles;

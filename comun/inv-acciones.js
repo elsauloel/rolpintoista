@@ -78,7 +78,7 @@ const InvAcciones = (() => {
   const especial = tipo => tipo === 'oportunidad' || tipo === 'contra';
   const costoAtaqueDe = (inv, tipo) => especial(tipo) ? Combatiente.conExtenuado(inv.estados, Math.max(0, Combatiente.costoEspecial(Combatiente.armaEnMano(inv).tipoDado, Combatiente.armaDeCombatiente(inv), tipo) - Combatiente.ahorroEspecial(tipo, st => I().modTotal(inv, st)))) : I().costoAtaque(inv);
   // 💸 (2026-11-01, dueño): la oportunidad y el contraataque, sin No2, van a negativo sin preguntar; ya en negativo, pagarAtaque lo frena.
-  const faltanNitros = (inv, tipo) => !especial(tipo) && num(inv.nitros) >= 0 && costoAtaqueDe(inv, tipo) > num(inv.nitros);
+  const faltanNitros = (inv, tipo) => !especial(tipo) && num(inv.nitros) >= 0 && Combatiente.faltaNo2(inv.nitros, costoAtaqueDe(inv, tipo));
   // Un duelo cancelado que no cuenta como ataque (2026-10-15): el conteo y los No2, de vuelta. → los No2 devueltos.
   // `pagado` (2026-10-28): lo que se pagó de verdad (Combatiente.pagoDeDuelo); sin él, el costo entero.
   // ⚔⚔ Dos armas (dueño, 2026-11-07, como los creeps): `armaActiva` = con cuál ataca; cada una lleva su cuenta (`ataquesArma`, su primer ataque a
@@ -125,7 +125,7 @@ const InvAcciones = (() => {
   function pagarAtaque(inv, forzar, tipo){
     const costo = costoAtaqueDe(inv, tipo), tenia = Math.max(0, num(inv.nitros));
     if(Combatiente.defensaSinNo2(inv.nitros, costo)) return Combatiente.errorNo2(inv.nombre, inv.nitros, especial(tipo) ? 'el ' + NOMBRE_ESPECIAL[tipo].toLowerCase() : 'atacar');   // ya en negativo (2026-11-01) · ⚖
-    const forzado = costo > num(inv.nitros) && !especial(tipo) ? {costo, tenia} : null;   // la oportunidad / el contraataque van a negativo
+    const forzado = Combatiente.faltaNo2(inv.nitros, costo) && !especial(tipo) ? {costo, tenia} : null;   // la oportunidad / el contraataque van a negativo
     if(forzado && !forzar && !Combatiente.permisoNo2()) return {error: `${inv.nombre}: no le alcanzan los Nitros — ${especial(tipo) ? 'el ' + NOMBRE_ESPECIAL[tipo].toLowerCase() : 'este ataque'} cuesta ${fmt(costo)} y tiene ${fmt(num(inv.nitros))}`};
     if(especial(tipo)){
       inv.nitros = num(inv.nitros) - costo;   // sin No2, queda en negativo (2026-11-01)
@@ -167,7 +167,7 @@ const InvAcciones = (() => {
     if(!lv) return null;
     const est = lv.est;
     const costo = Combatiente.conExtenuado(inv.estados, Math.max(0, num(FichaCalculo.IT2.nitrosLevantarse) - num(I().modTotal(inv, 'levantarse'))));   // + Extenuado   // Levantarse rápido (2026-10-06)
-    if(num(inv.nitros) < costo) return {error: `${inv.nombre}: no le alcanzan los No2 — ${'levantarse'} cuesta ${costo}`};
+    if(Combatiente.faltaNo2(inv.nitros, costo)) return {error: `${inv.nombre}: no le alcanzan los No2 — ${'levantarse'} cuesta ${costo}`};
     inv.nitros = num(inv.nitros) - costo;
     Combatiente.aplicarTormenta(inv, inv.estados, costo, {motivo: 'levantarse'});
     inv.estados = inv.estados.filter(e => e !== est);
@@ -181,7 +181,7 @@ const InvAcciones = (() => {
     return {...t, s, est, origen: `${inv.nombre} · Soltarse (${est.nombre}) · ${s.etq} contra ${s.dif}`};
   }
   function aplicarSoltarse(inv, t){
-    if(num(inv.nitros) < t.s.no2) return {error: `${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
+    if(Combatiente.faltaNo2(inv.nitros, t.s.no2)) return {error: `${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
     inv.nitros = num(inv.nitros) - t.s.no2;
     Combatiente.aplicarTormenta(inv, inv.estados, t.s.no2, {motivo: 'intentar soltarse'});
     if(t.ok) inv.estados = (inv.estados || []).filter(e => e !== t.est && !(t.est.id && e.id === t.est.id));

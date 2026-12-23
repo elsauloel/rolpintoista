@@ -17,6 +17,7 @@ const FichaAcciones = (() => {
 
   // Publica la línea roja y devuelve cuántos Nitros descontar (los que haya, nunca de más). (js/09)
   function gastoNitrosForzado(S, costo, hizo){
+    if(num(costo) <= 0) return 0;   // lo que no cuesta No2 no avisa nada (N13)
     const disp = Math.max(0, num(S.nitros));
     if(typeof fbDb !== 'undefined' && fbDb && fbUsuario && fbMiembro){
       const nombre = ((S.meta && S.meta.nombre) || '').trim() || fbMiembro.nombre;
@@ -46,7 +47,7 @@ const FichaAcciones = (() => {
     // Marcado (2026-10-05): mientras dure la marca no se puede entrar en sigilo (se le saca a mano si la mesa decide otra cosa).
     if(Combatiente.marcadoEn(S.efectos)){ ui.toast('Estás Marcado: no podés entrar en sigilo hasta que se te vaya la marca'); return; }
     const costo = Combatiente.conExtenuado(S.efectos, num(IT2().nitrosSigilo));   // + Extenuado
-    if(num(S.nitros) < costo && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, costo) && !forzar){
       ui.avisarSinNitros(costo, 'entrar en sigilo', () => alternarSigilo(S, true, ui));
       return;
     }
@@ -66,7 +67,7 @@ const FichaAcciones = (() => {
     if(!lv) return;
     const actual = lv.est;
     const costo = Combatiente.conExtenuado(S.efectos, Math.max(0, num(IT2().nitrosLevantarse) - num(FichaCalculo.calcular(S).final.levantarse)));   // Levantarse rápido (2026-10-06) + Extenuado
-    if(num(S.nitros) < costo && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, costo) && !forzar){
       ui.avisarSinNitros(costo, 'levantarte', () => levantarse(S, true, ui));
       return;
     }
@@ -83,7 +84,7 @@ const FichaAcciones = (() => {
     const est = Combatiente.estadoSoltable(S.efectos);
     if(!est) return;
     const s0 = Combatiente.soltarNorm(est.soltar), s = {...s0, no2: Combatiente.conExtenuado(S.efectos, s0.no2)};   // + Extenuado
-    if(num(S.nitros) < s.no2 && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, s.no2) && !forzar){
       ui.avisarSinNitros(s.no2, 'intentar soltarte', () => soltarse(S, true, ui));
       return;
     }
@@ -427,7 +428,7 @@ const FichaAcciones = (() => {
       const sac = sacado || costoDeSacar(S, key, ui, it);   // Saque rápido / Bolsillo exterior: se calcula una vez (si pide «hacerlo igual», no se vuelve a tirar)
       const costoNitros = sac.costo;
       let gastoNitros = costoNitros;
-      if(costoNitros > num(S.nitros)){
+      if(Combatiente.faltaNo2(S.nitros, costoNitros)){
         if(!forzar){
           ui.avisarSinNitros(costoNitros, `consumir ${it.nombre} ${key === 'cinturon' ? 'del cinturón' : 'de la mochila'}`, () => consumir(S, id, true, ui, sac));
           return;
@@ -722,7 +723,7 @@ const FichaAcciones = (() => {
     if(!forzar){ const ok = confirmarSentado(S, ui), p = esperarSiHace(ok); if(!(p ? await p : ok)) return; }   // Sentado no puede atacar: avisa y deja seguir
     ui.setParry(null);
     const costo = FichaCombate.costoAtaque(S, arma);
-    if(costo > num(S.nitros) && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, costo) && !forzar){
       ui.avisarSinNitros(costo, `atacar${arma ? ' con ' + arma.nombre : ''}`, () => atacarConArma(S, arma, true, ui));
       return;
     }
@@ -964,7 +965,7 @@ const FichaAcciones = (() => {
       // Meterse (dueño, 2026-10-28): 1 No2 y 1 SP (`excavarNo2`, `excavarSp`); salir atacando, lo de la habilidad (2 SP y los No2 del ataque).
       const costoE = Math.max(0, Math.round(num(it.excavarNo2 !== undefined ? it.excavarNo2 : 1)));
       const spE = Math.max(0, Math.round(num(it.excavarSp)));
-      if(costoE > num(S.nitros) && !forzar){ ui.avisarSinNitros(costoE, 'meterte bajo tierra', () => ejecutarHabilidad(S, id, armaId, true, ui)); return; }
+      if(Combatiente.faltaNo2(S.nitros, costoE) && !forzar){ ui.avisarSinNitros(costoE, 'meterte bajo tierra', () => ejecutarHabilidad(S, id, armaId, true, ui)); return; }
       if(spE > spDisponible(S) && !(await (ui.confirmar || (txt => Confirmar.preguntar(txt, {titulo: it.nombre, icono: '🕳', si: 'Igual'})))(`Meterte bajo tierra cuesta ${fmt(spE)} SP y tenés ${fmt(spDisponible(S))}. ¿Igual?`))) return;
       if(spE && Combatiente.sangraPorSp(S.efectos) && !(await confirmarMaldito(S, spE, ui, it.nombre))) return;   // 🩸 Maldito
       if(!(await ui.excavar(it))) return;
@@ -1005,7 +1006,7 @@ const FichaAcciones = (() => {
     const armaPendiente = FichaHabilidades.nitrosAtaque(it) ? arma : undefined;
     if(FichaHabilidades.habCostoVariable(it)){ ui.pedirCostoX(it, armaPendiente); return; }
     let costoNitros = FichaBotonera.costoNitrosHab(S, it, arma);
-    if(costoNitros > num(S.nitros) && !forzar && !(it._temblorAbajo && it.flash)){   // (⚡ el Temblor subterráneo en turno ajeno no cobra No2: se ve abajo)
+    if(Combatiente.faltaNo2(S.nitros, costoNitros) && !forzar && !(it._temblorAbajo && it.flash)){   // (⚡ el Temblor subterráneo en turno ajeno no cobra No2: se ve abajo)
       ui.avisarSinNitros(costoNitros, `usar ${it.nombre}${FichaHabilidades.nitrosAtaque(it) ? ` (ataque con ${arma ? arma.nombre : 'sin arma'})` : ''}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel));
       return;
     }
@@ -1015,7 +1016,7 @@ const FichaAcciones = (() => {
       const elegido = await ConfirmarTurno.pedir(it.nombre, costoSp, num(it.turnoAjenoSp), {ident: {nombre: ((S.meta && S.meta.nombre) || '').trim(), ref: ui.yo ? (ui.yo() || {}).ref : ''}});
       if(elegido === null) return;   // canceló: no se cobra ni se ejecuta nada
       if(it._temblorAbajo && it.flash && elegido !== costoSp) costoNitros = 0;   // ⚡ un Flash en turno ajeno no cobra No2 (P136)
-      else if(it._temblorAbajo && costoNitros > num(S.nitros) && !forzar){ ui.avisarSinNitros(costoNitros, `usar ${it.nombre}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel)); return; }
+      else if(it._temblorAbajo && Combatiente.faltaNo2(S.nitros, costoNitros) && !forzar){ ui.avisarSinNitros(costoNitros, `usar ${it.nombre}`, () => ejecutarHabilidad(S, id, armaId, true, ui, vSel)); return; }
       costoSp = elegido;
     }
     // 💧 Sin SP suficiente (dueño, 2026-10-29): avisa antes y deja usarla igual; gasta el SP que tenga y queda en 0 (como un creep en modo SP).
@@ -1162,7 +1163,7 @@ const FichaAcciones = (() => {
       return usarArmaEspecial(S, itemId, forzar, ui, true, spFijo);
     }
     if(sinSp === true){ no2 += sp; sp = 0; }
-    if(no2 > num(S.nitros) && !forzar){
+    if(Combatiente.faltaNo2(S.nitros, no2) && !forzar){
       ui.avisarSinNitros(no2, `usar ${it.nombre}`, () => usarArmaEspecial(S, itemId, true, ui, sinSp, spFijo));
       return;
     }
@@ -1201,7 +1202,7 @@ const FichaAcciones = (() => {
       return false;
     }
     const pagaN = FichaHabilidades.nitrosVariable(it) ? Combatiente.conExtenuado(S.efectos, nitros) : nitros;   // X No2 + Extenuado (lo fijo ya lo trae)
-    if(pagaN > num(S.nitros)){
+    if(Combatiente.faltaNo2(S.nitros, pagaN)){
       ui.toast(`No te alcanzan los Nitros — tenés ${fmt(num(S.nitros))}`);
       return false;
     }
@@ -1222,7 +1223,7 @@ const FichaAcciones = (() => {
   }
   function cobrarCostoVariable(S, it, sp, nitros, arma, ui, hp, hpX, pagaN){
     if(FichaBotonera.esHechizo(S, it)) S.ataquesArma = {...(S.ataquesArma || {}), _hechizo: num((S.ataquesArma || {})._hechizo) + 1};   // ⚡ Hechizo veloz (P485)
-    S.nitros = Math.max(0, num(S.nitros) - pagaN);
+    if(pagaN > 0) S.nitros = Math.max(0, num(S.nitros) - pagaN);   // (con costo 0 y en negativo, la deuda no se toca: N13)
     tormentaPj(S, pagaN, `usar ${it.nombre}`, ui);
     gastarSp(S, sp, ui, it.nombre);   // 🩸 Maldito
     const costoHp = hpX ? Math.round(num(hp)) : num(it.hpCosto);

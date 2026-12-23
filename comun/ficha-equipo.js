@@ -272,7 +272,7 @@ const FichaEquipo = (() => {
       accion();
       ui.toast(`−${fmt(gasto)} No2 (equipar en combate)`);
     };
-    if(costo > num(S.nitros)) ui.avisarSinNitros(costo, infinitivo, () => pagar(true));
+    if(Combatiente.faltaNo2(S.nitros, costo)) ui.avisarSinNitros(costo, infinitivo, () => pagar(true));
     else pagar(false);
   }
   /* 🏹 El carcaj (2026-10-09, dueño; docs/ideas-arcos-flechas.md): una pieza propia del equipo (`tipoItem: 'carcaj'`, `capFlechas`, de fábrica 10)

@@ -582,7 +582,7 @@ function invSoltarse(invId){
   const inv = S.invocaciones.find(x => x.id === invId);
   const t = inv && InvAcciones.tiradaSoltarse(inv);
   if(!t) return;
-  if(num(inv.nitros) < t.s.no2){ toast(`${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return; }
+  if(Combatiente.faltaNo2(inv.nitros, t.s.no2)){ toast(`${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return; }
   publicarTiradaInv({origen: t.origen, r: t.r});
   const x = InvAcciones.aplicarSoltarse(inv, t);
   renderInvocaciones();

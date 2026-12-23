@@ -4950,6 +4950,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N19** · que se pueda caminar por encima de los cadáveres rivales → **hecho 2026-12-23**: en combate, un caído (0 de vida) ya no corta el paso, de los
   dos bandos y sin costar más No2; se pasa, pero no se termina encima. El Dash pasa sin pegarle ni contarlo; la carrera de los creeps, igual
 - [ ] **N20** · Vigilancia: revisar «no tiene No2 suficientes» (le quedaban dos); al menos un botón «Hacer igual»
+  · sumado por el dueño (2026-12-23), en discusión: «la vigilancia se triggereó cuando se movió un creep que un jugador no podía ver… tapado por la niebla»
 - [ ] **N21** · corregir que la Vigilancia se puede usar una sola vez
 - [ ] **N22** · revisar el contador de turnos del arma elemental
 - [ ] **N23** · que la Boss protection aparezca como mensaje flotante

@@ -4992,6 +4992,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   `lista-de-diseno.md`, «Puntuales».
 - [ ] **N37** · revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
   Sanguijuela).
+- [ ] **N38** · revisar dónde se ubica la descripción del skill que está pasando durante un duelo (dueño, 2026-12-23): hoy, según recuerda, el cuadro de texto queda
+  arriba a la izquierda, con un espacio en el medio, y después está el menú del duelo; «me parece un poco contraproducente o contraintuitivo». El texto tiene
+  que estar **junto al menú del duelo** y destacarse «con algún brillo alrededor o algo así para que sea súper claro visualmente qué es lo que está sucediendo».
 
 ## En cola
 

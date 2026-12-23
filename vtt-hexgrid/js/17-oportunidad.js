@@ -394,8 +394,8 @@ async function oporAtacar(a){
   if(dt.vigilancia && r && typeof vigilanciaDisparo === 'function') vigilanciaDisparo(r, a);   // un solo disparo (dos con el nivel 2, P469)
   if(typeof a.alUsar === 'function') a.alUsar();   // 🪓 el golpe anunciado se gasta (js/63)
   try{
-    let espaldaPdg = 0, espalda = false;   // 🗡 quien se aleja dándole la espalda (js/13): +1 PdG, o desde el sigilo su defensa vale 1
-    try{ espalda = r ? porLaEspalda(r, m) : false; espaldaPdg = r && !espalda ? espaldaBono(r, m, a.ataque) : 0; }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }
+    let espaldaPdg = 0, espalda = false;   // 🗡 quien se aleja dándole la espalda (js/13): +1 PdG (desde el sigilo, además, su Evasión vale 1)
+    try{ espalda = r ? porLaEspalda(r, m) : false; espaldaPdg = r ? espaldaBono(r, m, a.ataque) : 0; }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }
     let miedo = 0;
     let malviaje = false;
     try{ miedo = r ? miedoContra(r, m) : 0; malviaje = !!(miedo && miedoEsMalviaje(r, m)); }catch(err){ console.error('No se pudo ver el miedo:', err); }   // 😱 (js/52) · 🌺 malviajando

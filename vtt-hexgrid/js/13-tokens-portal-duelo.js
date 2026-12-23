@@ -1377,7 +1377,7 @@ function dueloElegirObjetivoMapa(msg){
       }
       try{ tiro = marcaBonos(mio, t, ataque, tiro); }catch(err){ console.error('No se pudo sumar la marca:', err); }   // 🎯 Marcar (js/36)
       let espalda = false, embestida = 0, espaldaPdg = 0;
-      try{ espalda = porLaEspalda(mio, t); espaldaPdg = espalda ? 0 : espaldaBono(mio, t, ataque); }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }   // nunca traba el ataque
+      try{ espalda = porLaEspalda(mio, t); espaldaPdg = espaldaBono(mio, t, ataque); }catch(err){ console.error('No se pudo ver si es por la espalda:', err); }   // nunca traba el ataque
       // 🗡 Backstab (P465, dueño 2026-12-12): solo desde la espalda; si no lo está, avisa y deja seguir (las herramientas avisan, no prohíben).
       try{ if(ataque && ataque.soloEspalda && mio && t && !espalda && !enCunaCiega(mio, t)) toast(`🗡 ${ataque.habNombre || 'Esta habilidad'} es solo desde la espalda del rival, y no estás a su espalda: sigue igual (lo decide la mesa).`); }catch(err){}
       let carancho = 0;
@@ -2000,12 +2000,19 @@ function presaContra(atq, def){
   const est = (((vinculo(def) || {}).resumen || {}).estados || []);
   return est.reduce((m, e) => Math.max(m, Combatiente.presaValor(e)), 0);
 }
+/* 🥷 Atacar desde el sigilo (N12, dueño, 2026-12-22): lo pregunta comun/duelo.js al crear cualquier duelo (`Duelo.crear`), con los ids de los dos tokens.
+   → null si quien ataca no está en sigilo; si está, {lejos}: con un arma de rango o una habilidad, a más de 1 casillero (la PdG va a la mitad). */
+function sigiloDeAtaque(atqId, defId, ataque){
+  const atq = tokens.get(atqId), def = tokens.get(defId);
+  if(!atq || !def || atqId === defId || !enSigilo({...atq, id: atqId})) return null;
+  return {lejos: !!(ataque && (ataque.rango || ataque.hab)) && distanciaHex(atq, def) > 1};
+}
 function porLaEspalda(atq, def){
   return !!(atq && def && enSigilo(atq) && enCunaCiega(atq, def));
 }
 // 🗡 Ataque por la espalda, regla general (2026-10-15, dueño): +1 PdG si quien ataca está en la cuña ciega del defensor (a cualquier distancia, sin
 // hacer falta sigilo); con Paso ligero (pasos silenciosos), +1 más. Solo ataques (con el arma o con arreglos), no una habilidad dirigida. Desde el
-// sigilo no se suma: lo reemplaza la defensa en 1 (porLaEspalda → `cfg.espalda`, dueño, 2026-10-30: «la del sigilo reemplaza a la otra»).
+// sigilo también se suma, encima de la Evasión en 1 (N12, dueño, 2026-12-22; antes lo reemplazaba).
 function espaldaBono(atq, def, ataque){
   if(!atq || !def || (ataque && ataque.hab) || !enCunaCiega(atq, def)) return 0;
   return 1 + (pasosSilenciosos(atq) ? 1 : 0) + Math.max(0, Math.min(3, Math.round(num(ataque && ataque.espaldaMas))));   // + 🗡 Maestría en armas punzantes (2026-11-20: lo trae el ataque, Combatiente.ataqueDeArma)

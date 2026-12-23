@@ -698,7 +698,7 @@ const Duelo = (() => {
   }
 
   /* «Por la espalda» (2026-10-03, pedido del dueño): el mapa avisa (`cfg.espalda`) si el atacante está en el punto ciego del defensor (la
-     misma cuña ciega de la visión) y está EN SIGILO —si lo ve, se da vuelta— y el ataque trae el bono de su arma o habilidad (`cfg.ataque.espalda` = {pdg, fijo, critpot}). Queda en
+     misma cuña ciega de la visión) y está EN SIGILO y el ataque trae el bono de su arma o habilidad (`cfg.ataque.espalda` = {pdg, fijo, critpot}). Queda en
      `ataque.porLaEspalda` y `ataque.espalda`, y se suma acá mismo, igual para todos: el PdG al guardarlo, el daño fijo al guardar el daño y el
      Crítico potente al evaluar el crítico. */
   function limpiarEspalda(e){
@@ -999,7 +999,6 @@ const Duelo = (() => {
         paralisis: (Array.isArray(cfg.flecha.salto.paralisis) ? cfg.flecha.salto.paralisis : []).slice(0, 4).map(v => Math.min(100, Math.max(0, Math.round(_num(v)))))}} : {})};
     if(cfg.espalda && !hab){
       inicial.ataque.porLaEspalda = true;
-      inicial.ataque.sorpresa = true;   // 🗡 desde el sigilo por la espalda (dueño, 2026-10-30): la Evasión del defensor vale 1, en lugar del +1 PdG
       const be = limpiarEspalda(cfg.ataque.espalda);
       if(be) inicial.ataque.espalda = be;
     }
@@ -1018,13 +1017,23 @@ const Duelo = (() => {
     if(_num(cfg.huele) > 0 && hab && hab.tira && hab.tira.stat === 'pdgmg') inicial.ataque.huele = Math.min(5, Math.round(_num(cfg.huele)));
     if(inicial.pdg && _num(inicial.ataque.huele) > 0){ const k = inicial.ataque.huele, p0 = inicial.pdg; inicial.pdg = {...p0, total: p0.total + k, mod: p0.mod + k, formula: `${p0.formula} +${k} Huele la muerte`.slice(0, 90)}; }
     if(inicial.pdg && _num(inicial.ataque.carancho) > 0){ const k = inicial.ataque.carancho, p0 = inicial.pdg; inicial.pdg = {...p0, total: p0.total + k, mod: p0.mod + k, formula: `${p0.formula} +${k} Ojo de carancho`.slice(0, 90)}; }   // la tirada compartida de un área, contra este objetivo
-    if(_num(cfg.espaldaPdg) > 0 && !hab && !cfg.espalda){ inicial.ataque.porLaEspalda = true; inicial.ataque.espaldaPdg = Math.min(5, Math.round(_num(cfg.espaldaPdg))); if(cfg.pasoLigero) inicial.ataque.pasoLigero = true; }   // 🥷 (2026-12-09) para decir cuánto es del Paso ligero
+    if(_num(cfg.espaldaPdg) > 0 && !hab){ inicial.ataque.porLaEspalda = true; inicial.ataque.espaldaPdg = Math.min(5, Math.round(_num(cfg.espaldaPdg))); if(cfg.pasoLigero) inicial.ataque.pasoLigero = true; }   // 🥷 (2026-12-09) para decir cuánto es del Paso ligero
     // 🐈‍⬛ Sobre alguien de su mismo bando (personajes con personajes, creeps con creeps), sin tirada (Echar la mufa, 2026-11-05).
     if(hab && hab.aliadoDirecto && (inicial.atacante.tipo === 'creep') === (inicial.defensor.tipo === 'creep')) hab.sinOposicion = true;
     if(hab){
       inicial.hab = hab;   // (la regla de Firestore tiene que conocer el campo `hab`)
       if(hab.soloDodge && cfg.grupo){ inicial.fase = 'dodge'; inicial.estado = 'esperando'; inicial.contacto = {gana: 'defensor', dif: 0, soloDodge: true}; }   // la Tormenta arcana: directo al dodge roll
       else if(hab.sinOposicion){ inicial.resultado = 'pego'; entrarHab(inicial); }   // sin oposición: el cuadro se abre directo en los efectos
+    }
+    /* 🥷 Desde el sigilo (N12, dueño, 2026-12-22: «siempre saca uno el que esquiva un ataque de alguien que está en sigilo»): la Evasión del que recibe
+       queda en 1 sin tirar, venga de donde venga; por la espalda, además, los bonos de siempre (se suman). De lejos (con rango o con una habilidad, a
+       más de 1 casillero), la PdG de quien ataca se divide a la mitad (provisorio: P489). Lo dice el mapa (`sigiloDeAtaque`, js/13), así vale para todo
+       ataque, nazca donde nazca. Las áreas (`grupo` de una habilidad) no cambian. */
+    if(miTokenId && typeof sigiloDeAtaque === 'function' && !(hab && (cfg.grupo || hab.sinOposicion || !contraEsquiva(hab)))){
+      try{
+        const sg = sigiloDeAtaque(miTokenId, inicial.defensor.tokenId, {...cfg.ataque, hab, rango: !!(cfg.ataque.rango || cfg.flecha)});
+        if(sg){ inicial.ataque.sorpresa = true; if(sg.lejos && (!hab || (hab.tira && ['pdg', 'pdgmg'].includes(hab.tira.stat)))) inicial.ataque.sorpresaLejos = true; }
+      }catch(err){ console.error('No se pudo ver si ataca desde el sigilo:', err); }
     }
     if(cfg.grupo) inicial.grupo = limpiarGrupo(cfg.grupo);   // hechizo de área (Paso 4/7): ata este sub-duelo a la cascada (docs/reglas-casteo.md §1.3)
     const ref = await col().add(inicial);
@@ -1053,6 +1062,7 @@ const Duelo = (() => {
   // 🙈 `publico` (2026-12-17, dueño: «el duelo le muestra a los jugadores todos los detalles y las pasivas de los creeps… los jugadores no deberían
   // tener tanta información»): solo lo de la situación (por la espalda, el miedo, la nube, el estandarte, el desarme, que no se puede parrear); lo
   // que sale del creep (sus bonos, maestrías, pasivas, flechas) queda para el GM. Ver `modsPublico`.
+  const sigiloTxt = d => d.ataque && d.ataque.sorpresa ? `🥷 desde el sigilo: Evasión 1${d.ataque.sorpresaLejos ? ' y, de lejos, la PdG a la mitad' : ''}` : '';
   const modsTxt = (d, publico) => {
     const m = (d.ataque && d.ataque.mods) || {}, t = [], priv = x => ({priv: x});
     if(_num(m.pdg)) t.push(priv(`${_num(m.pdg) > 0 ? '+' : ''}${_fmt(m.pdg)} PdG`));
@@ -1063,8 +1073,9 @@ const Duelo = (() => {
     if(_num(m.critpotBono)) t.push(priv(`Crítico potente +${_fmt(m.critpotBono)}`));
     if(_num(m.ignoraResistCrit)) t.push(priv(`ignora ${_fmt(m.ignoraResistCrit)} de Res. a crítico`));
     if(d.ataque && d.ataque.sinParry) t.push('no se puede parrear');
+    if(sigiloTxt(d)) t.push(sigiloTxt(d));
     if(d.ataque && d.ataque.porLaEspalda){
-      const pe = [d.ataque.sorpresa ? 'desde el sigilo, la defensa vale 1' : '', _num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG${[d.ataque.pasoLigero ? '1 por Paso ligero' : '', _num(d.ataque.espaldaMas) > 0 ? `${_fmt(d.ataque.espaldaMas)} por la Maestría en armas punzantes` : ''].filter(Boolean).map(x => ` (${x})`).join('')}` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
+      const pe = [_num(d.ataque.espaldaPdg) > 0 ? `+${_fmt(d.ataque.espaldaPdg)} PdG${[d.ataque.pasoLigero ? '1 por Paso ligero' : '', _num(d.ataque.espaldaMas) > 0 ? `${_fmt(d.ataque.espaldaMas)} por la Maestría en armas punzantes` : ''].filter(Boolean).map(x => ` (${x})`).join('')}` : '', d.ataque.espalda ? espaldaTxt(d.ataque.espalda) : ''].filter(Boolean).join(', ');
       t.push(`🗡 por la espalda${pe ? ': ' + pe : ''}`);
     }
     if(d.ataque && _num(d.ataque.huele) > 0) t.push(priv(`💀 +${_fmt(d.ataque.huele)} Huele la muerte (el rival tiene la mitad de la vida o menos)`));
@@ -1282,7 +1293,8 @@ const Duelo = (() => {
         info: c.formula ? [`${c.etq} 🎲 ${c.formula}`] : hk && hk.habValor ? [`${c.etq} 🎲 ${hk.habValor(d, 'defensor', c.stat) || '—'}${_num(c.bono) ? ` ${_num(c.bono) > 0 ? '+' : ''}${_num(c.bono)}` : ''}`] : []}));
     // 🚫 Una habilidad que se esquiva pero no se parrea (la Red): el Parry se ve apagado, con el motivo, si el objetivo tiene con qué parrear (2026-10-29).
     if(contra.some(c => c.stat === 'eva') && !contra.some(c => c.stat === 'parry') && hk && hk.puedeParry && hk.puedeParry(d))
-      ops.push(Combatiente.parryApagado({modo: 'parry', stat: 'parry', itemId: '', itemNombre: '', etiqueta: '🛡 Parry', costo: 0, info: []}, `${d.hab.nombre || 'esta habilidad'} se esquiva, no se parrea`));
+      if(!(d.ataque && d.ataque.sorpresa)) ops.push(Combatiente.parryApagado({modo: 'parry', stat: 'parry', itemId: '', itemNombre: '', etiqueta: '🛡 Parry', costo: 0, info: []}, `${d.hab.nombre || 'esta habilidad'} se esquiva, no se parrea`));
+    if(d.ataque && d.ataque.sorpresa) return ops.map(o => o.stat === 'eva' ? {...o, info: ['🥷 No lo viste venir: tu Evasión vale 1, sin tirar']} : o);
     return ops;
   }
   // Pasa a lo que sigue cuando quien usa la habilidad ganó la contienda (o no había): daño, efectos o fin.
@@ -1316,6 +1328,14 @@ const Duelo = (() => {
   }
 
   /* ---------- las reglas del duelo (puras, sobre el documento) ---------- */
+  // 🥷 ¿Esta habilidad se puede esquivar? · ¿a este duelo le toca la Evasión en 1 sin tirar? (si la habilidad deja resistir también con otra cosa
+  // —Res.CC, Res.Mt…—, el objetivo elige: solo la Evasión queda en 1) · ¿esta defensa es un esquive (o un Parry)?
+  const contraEsquiva = hab => !!(hab && (hab.contra || []).some(c => c && c.stat === 'eva'));
+  const evaFija = m => !!(m && m.ataque && m.ataque.sorpresa && (!m.hab || (contraEsquiva(m.hab) && m.hab.contra.every(c => c.stat === 'eva' || c.stat === 'parry'))));
+  const defensaEsquiva = (m, defensa) => !m.hab || evaFija(m) || !!(m.hab.contra || []).find(c => c && defensa && c.modo === defensa.modo && c.stat === 'eva');
+  // La PdG de lejos desde el sigilo: la mitad de TODO lo que sumó (para abajo, mínimo 1).
+  const NOTA_SIGILO = '÷2 (de lejos, desde el sigilo)';
+  const pdgDeSigilo = t => ({...t, total: Math.max(1, Math.floor(_num(t.total) / 2)), formula: `${String(t.formula || '').slice(0, 88 - NOTA_SIGILO.length)} ${NOTA_SIGILO}`});
   // Compara dos tiradas (a = del atacante, b = del defensor). Devuelve {gana, dif, desempate} o {empate: true}.
   function resolverPar(a, b){
     const dif = a.total - b.total;
@@ -1507,7 +1527,8 @@ const Duelo = (() => {
       if((campo === 'fuerza' || campo === 'bloqueo') && yetaFrena(m, campo)) return;   // 😈 en pausa por Enyetar (la yeta es sobre el contacto)
       m[campo] = tiro;
       // 🗡 Lo sorprendieron por la espalda desde el sigilo (2026-09-26 / 2026-10-30, dueño): su defensa vale 1, tire lo que tire.
-      if(campo === 'eva' && m.ataque && m.ataque.sorpresa) m.eva = {...tiro, total: 1, nota: 'lo sorprendieron por la espalda: vale 1'};
+      // Desde el 2026-12-22 (N12), venga de donde venga y sin tirar (`sigiloEvaRevisar`); acá, por si igual llega una tirada.
+      if(campo === 'eva' && m.ataque && m.ataque.sorpresa && defensaEsquiva(m, defensa)) m.eva = {total: 1, formula: '1', rolls: [], mod: 0, nota: 'no lo vio venir'};
       const be = campo === 'pdg' && m.ataque && m.ataque.espalda;   // por la espalda: el PdG del arma o la habilidad
       if(be && be.pdg) m.pdg = {...tiro, total: tiro.total + be.pdg, mod: tiro.mod + be.pdg, formula: `${tiro.formula} +${be.pdg} por la espalda`.slice(0, 90)};
       const bep = campo === 'pdg' && m.ataque ? _num(m.ataque.espaldaPdg) : 0;   // 🗡 ataque por la espalda (la regla general, 2026-10-15)
@@ -1536,6 +1557,7 @@ const Duelo = (() => {
       else if(campo === 'pdg' && m.ataque && m.ataque.tiro && /tiro alto/.test(String(m.ataque.tiro.motivo || ''))){ const p0 = m.pdg; m.pdg = {...p0, formula: `${p0.formula} ±0 (${m.ataque.tiro.motivo})`.slice(0, 90)}; }
       const cpd = campo === 'pdg' && extra ? Math.round(_num(extra.cargaPdg)) : 0;   // 👁 lo que una carga suma a la Probabilidad de Golpe (Ojo de asesino, 2026-10-26)
       if(cpd > 0){ const p0 = m.pdg; m.pdg = {...p0, total: p0.total + cpd, mod: p0.mod + cpd, formula: `${p0.formula} +${cpd} ${extra.cargaPdgNombre || 'carga'}`.slice(0, 60)}; }
+      if(campo === 'pdg' && m.ataque && m.ataque.sorpresaLejos) m.pdg = pdgDeSigilo(m.pdg);   // 🥷 de lejos desde el sigilo: la mitad de todo (N12)
       if(campo === 'eva' && defensa) m.defensa = defensa;
       if(extra && (campo === 'pdg' || campo === 'eva')){ const {cargaPdg, cargaPdgNombre, ...cd} = extra; m.critDatos = {...(m.critDatos || {}), ...cd}; }   // Crítico frecuente/potente del atacante; Resistencia a crítico del defensor
       anuncio = avanzar(m) || '';
@@ -2735,6 +2757,7 @@ const Duelo = (() => {
   function puedeReabrir(m, campo, tipo){
     if(!m || m.estado === 'cancelado') return false;
     if(enYeta(m) && yetaTipo(m) !== tipo) return false;
+    if(campo === 'eva' && evaFija(m)) return false;   // 🥷 no hubo tirada: no hay nada que repetir (N12)
     if(m.rerollUsado && m.rerollUsado[campo]) return false;   // una moneda por tirada: esta ya usó la suya
     // 🪙 El daño ya tirado de un duelo en curso (P368 3, dueño 2026-11-27: «la moneda de reroll… reemplaza una tirada por otra. Entonces, cualquier
     // tirada puede ser reemplazada por otra»): mientras no se aplicó (ni lo tomó nadie para aplicarlo), se borra y se vuelve a tirar.
@@ -2793,7 +2816,7 @@ const Duelo = (() => {
     const t = m[campo];
     return t && (campo === 'pdg' || campo === 'eva' || campo === 'fuerza' || campo === 'bloqueo') ? t : null;
   }
-  const tiradasDeLado = (m, lado) => (CAMPOS_LADO[lado] || []).filter(c => !!tiroDe(m, c));
+  const tiradasDeLado = (m, lado) => (CAMPOS_LADO[lado] || []).filter(c => !!tiroDe(m, c) && !(c === 'eva' && evaFija(m)));   // (🥷 la Evasión 1 de quien no lo vio venir no es una tirada)
   function repetirTotal(t0, rolls, campo){
     const f = String((t0 && t0.formula) || ''), mit = (f.match(/÷2/g) || []).length;
     const suma = (rolls || []).reduce((a, b) => a + _num(b), 0);
@@ -3396,7 +3419,7 @@ const Duelo = (() => {
         ahora = _num(m.dano.crudo);
         m.fase = 'dano'; m.estado = 'esperando';
       }else{
-        nueva = tiro.formulaBase ? (campo === 'eva' ? Math.max(1, tiro.totalBase) : tiro.totalBase) : repetirTotal(t0, tiro.rolls, campo);   // (el «÷2» y la Evasión mínima 1, como la tirada de antes)
+        nueva = tiro.formulaBase ? (campo === 'eva' ? Math.max(1, tiro.totalBase) : campo === 'pdg' && m.ataque && m.ataque.sorpresaLejos ? Math.max(1, Math.floor(tiro.totalBase / 2)) : tiro.totalBase) : repetirTotal(t0, tiro.rolls, campo);   // (el «÷2» y la Evasión mínima 1, como la tirada de antes)
         queda = mejor ? nueva > _num(t0.total) : nueva < _num(t0.total);
         const conBase = queda && tiro.formulaBase;   // (a mano con un número: si queda la nueva, quedan los dados de la estadística)
         m[campo] = {...t0, ...(queda ? {total: nueva, rolls: tiro.rolls} : {}), ...(conBase ? {mod: nueva - tiro.rolls.reduce((a, b) => a + b, 0)} : {}),
@@ -3788,6 +3811,8 @@ const Duelo = (() => {
       return `<div class="duelo-tiro${esNuevo && parCompleto ? ' nuevo' : ''}"><div class="que">${_esc(linea)}</div><div class="num">${_fmt(tiro.total)}</div>${desgloseOculto(lado) ? '' : `<div class="det">${_esc(tiro.formula || '')}${tiro.rolls && tiro.rolls.length ? ' → ' + tiro.rolls.join(' + ') : ''}</div>`}</div>`;
     }
     if(parCompleto) return numerosHtml(tiro, esNuevo, etiqueta, lado.nombre, lado);
+    // 🥷 (N12) a la vista desde el primer momento: no hay tirada que esperar
+    if(campo === 'eva' && evaFija(d) && (tiro || (d.estado === 'esperando' && d.fase === fase))) return `<div class="duelo-tiro"><div class="que">Evasión · ${_esc(lado.nombre)}</div><div class="num" style="font-size:52px">1</div><div class="det">🥷 No lo vio venir: Evasión 1, sin tirar</div></div>`;
     if(tiro){
       // Quien tiró ve SU propia tirada mientras espera al otro (para el resto queda secreta hasta que tiren los dos).
       const propia = esMio(lado)
@@ -4761,11 +4786,11 @@ const Duelo = (() => {
         ${d.defensor && d.defensor.interpuesto ? `<div class="duelo-interpuesto">🛡 Ahora le pega a <b>${_esc(d.defensor.nombre)}</b>: se interpuso${d.defensor.interpuesto.aliado ? ` por ${_esc(d.defensor.interpuesto.aliado)}` : ''}</div>` : ''}
         <div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
           <div class="duelo-vs">
-            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d, modsPublico(d)) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d, modsPublico(d))) : _esc(modsTxt(d, modsPublico(d)))) : '')}</div></div>
+            <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (sigiloTxt(d) ? ' · ' + _esc(sigiloTxt(d)) : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d, modsPublico(d)) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d, modsPublico(d))) : _esc(modsTxt(d, modsPublico(d)))) : '')}</div></div>
             <div class="vs">VS</div>
             <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${_esc(tipoTxt(d.defensor))}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
           </div></div>
-        ${d.hab && d.hab.sinOposicion ? '' : `<div class="duelo-paso"><h4><span class="n">2</span>${d.hab ? '' : 'Contacto: '}${_esc(etqTira(d))} contra ${d.defensa || (d.hab && d.hab.contra.length === 1) ? _esc(etqContra(d)) : 'la defensa que elija'}</h4>
+        ${d.hab && d.hab.sinOposicion ? '' : `<div class="duelo-paso"><h4><span class="n">2</span>${d.hab ? '' : 'Contacto: '}${_esc(etqTira(d))} contra ${d.defensa || (d.hab && d.hab.contra.length === 1) ? _esc(etqContra(d)) : evaFija(d) ? 'Evasión' : 'la defensa que elija'}</h4>
           <div class="duelo-tiros">${cajaHtml(d, 'pdg', 'eva', nuevoContacto)}${cajaHtml(d, 'eva', 'pdg', nuevoContacto)}</div>
           ${miniHtml(d, 'contacto')}
         </div>`}
@@ -5588,6 +5613,7 @@ const Duelo = (() => {
       yetaRevisarTodos();
       todosH.forEach(publicarResumenSiCorresponde);   // el resumen final en la Mesa (también el de un duelo oculto, marcado)
       atqOcultoRevisar();   // 🥷 el Barrido a un escondido: lo de quien ataca, desde su pantalla (P394)
+      sigiloEvaRevisar();   // 🥷 (N12)
       marcarEsperaOcultos();   // ⏱ (P321)
       ocultoResueltoRevisar(todosH);
       // Hechizo de área (Paso 4/7 del casteo): un sub-duelo con `grupo` que se resolvió — el mapa (GM) avanza la cascada
@@ -5996,6 +6022,60 @@ const Duelo = (() => {
     if(ocultoResPrimera){ ocultoResPrimera = false; return; }
     if(cfgEscuchar.ocultoResuelto) nuevos.forEach(d => { try{ cfgEscuchar.ocultoResuelto(d); }catch(err){ console.error('Duelo: ocultoResuelto', err); } });
   }
+  /* 🥷 La Evasión 1 de quien no lo vio venir (N12, 2026-12-22): la anota sola la pantalla de quien defiende (con su Resistencia a crítico y su Blindado,
+     que solo sabe ella) o la del GM por un creep. Si no llega (nadie conectado), un rato después la anota la del GM o la de quien ataca, y los datos del crítico
+     los completa la pantalla de quien defiende apenas los tiene (`sigiloCritFalta`), mientras no se hayan tirado los d20 ni el daño. */
+  const SIGILO_EVA_MS = 6000, sigiloEvaDesde = new Map(), sigiloEvaVa = new Set();
+  const sigiloCritFalta = m => !!(evaFija(m) && m.eva && !enYeta(m) && (!m.hab || m.hab.critTipo) && !(m.critDatos && m.critDatos.resistencia !== undefined)
+    && m.estado === 'esperando' && !m.dano && !(m.crit && m.crit.d20) && ['contacto', 'critico', 'dano'].includes(m.fase));
+  // Puro: el duelo con los datos que faltaban; si el golpe ya pegó, el crítico se vuelve a calcular con ellos.
+  function sigiloCritCompletar(m, extra){
+    m.critDatos = {...(m.critDatos || {}), ...extra};
+    if(m.fase !== 'contacto' && m.resultado === 'pego'){ m.crit = null; entrarCritico(m); }
+    return m;
+  }
+  async function sigiloCritPedir(d){
+    const extra = await extraManual(d, 'eva');
+    if(!extra) return false;
+    const ref = col().doc(d.id);
+    await fbDb.runTransaction(async tx => {
+      const doc = await tx.get(ref);
+      if(doc.exists && sigiloCritFalta(doc.data())) tx.update(ref, cambiosDe(sigiloCritCompletar({...doc.data()}, extra)));
+    });
+    return true;
+  }
+  const sigiloCritVa = new Map();
+  function sigiloEvaRevisar(){
+    for(const d of todosDuelos){
+      if(sigiloCritFalta(d) && (esMio(d.defensor) || (soyGM() && d.defensor.tipo === 'creep')) && (sigiloCritVa.get(d.id) || 0) < 20){   // (hasta unos 30 s)
+        sigiloCritVa.set(d.id, (sigiloCritVa.get(d.id) || 0) + 1);
+        sigiloCritPedir(d).catch(err => { console.error('No se pudieron completar los datos del crítico (sigilo):', err); return false; })
+          .then(ok => { if(!ok) setTimeout(sigiloEvaRevisar, 1500); });
+        continue;
+      }
+      if(!evaFija(d) || d.eva || d.estado !== 'esperando' || d.fase !== 'contacto' || enYeta(d) || sigiloEvaVa.has(d.id)) continue;
+      if(!sigiloEvaDesde.has(d.id)) sigiloEvaDesde.set(d.id, Date.now());
+      const van = Date.now() - sigiloEvaDesde.get(d.id), dueno = esMio(d.defensor) || (soyGM() && d.defensor.tipo === 'creep');
+      if(!dueno && !(van >= SIGILO_EVA_MS + 2000 && (soyGM() || d.creadoPor === yo()))) continue;
+      sigiloEvaVa.add(d.id);
+      (async () => {
+        let ok = false;
+        try{
+          // (el duelo recién creado por esta misma pantalla llega primero de la memoria local: se espera a que el servidor lo tenga)
+          const doc = await col().doc(d.id).get({source: 'server'});
+          const extra = doc.exists ? await extraManual(d, 'eva') : null;
+          if(doc.exists && (extra || (d.hab && !d.hab.critTipo) || van >= SIGILO_EVA_MS)){
+            const c = d.hab ? d.hab.contra.find(x => x.stat === 'eva') : null;
+            await guardarTiro(d.id, 'eva', {total: 1, formula: '1', rolls: [], mod: 0}, {modo: c ? c.modo : 'evasion', itemId: '', itemNombre: '', costo: 0}, extra);
+            ok = true;
+          }
+        }catch(err){ console.error('No se pudo anotar la Evasión 1 (sigilo):', err); }
+        if(!ok) setTimeout(() => { sigiloEvaVa.delete(d.id); sigiloEvaRevisar(); }, 1000);
+        else setTimeout(() => sigiloEvaVa.delete(d.id), 5000);
+      })();
+    }
+    if(todosDuelos.some(d => evaFija(d) && !d.eva && d.estado === 'esperando' && d.fase === 'contacto' && !sigiloEvaVa.has(d.id))) setTimeout(sigiloEvaRevisar, 1500);
+  }
   // Una tirada con el valor de un stat (como «🎲 Tirar a mano»), sin nada en pantalla.
   function tiroDeValor(valor){
     const f = typeof formulaParaValor === 'function' ? formulaParaValor(Math.max(1, Math.round(_num(valor)))) : null;
@@ -6052,5 +6132,5 @@ const Duelo = (() => {
   const abiertoId = () => actual && !actual.min ? actual.id : null;
   const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
   const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, evaFija, pdgDeSigilo, sigiloCritFalta, sigiloCritCompletar, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

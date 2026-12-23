@@ -927,7 +927,7 @@ tira el dado estándar más chico que alcance, repitiendo lo que se pase; movimi
   hacen ataques de oportunidad. Para debatir con el grupo: ¿se puede disparar más cerca, **con desventaja**? Por ejemplo, **cara a cara** (adyacente)
   el rival tiene un **ataque de oportunidad** («hay algo en tensar el arco que lleva tiempo»); y a **2 o 3 casilleros**, ¿alguna desventaja extra?
   Ver [`rework-armas-rango.md`](rework-armas-rango.md). Va también a Herramientas de diseño → Preguntas (para los colegas).
-- ❓ **P184. El arco y el sigilo — 2026-10-09, para afinar más adelante** (dueño: «el dilema eterno… un dilema filosófico previo a
+- ❓ **P184. El arco y el sigilo — 2026-10-09, para afinar más adelante** (regla provisoria desde el 2026-12-22: ver P489) (dueño: «el dilema eterno… un dilema filosófico previo a
   Aristóteles»). Regla de hoy: quien es atacado por alguien **en sigilo** tira **1 de Evasión**. Con el arco eso arma un francotirador: dispara
   escondido desde lejos, sin riesgo, y la Evasión de 1 le da muchos niveles de crítico (el Tipo 4 es el de rango más chico). Para debatir:
   ¿disparar rompe el sigilo (o lo rompe después del primer tiro)? ¿El primer disparo desde el sigilo vale como «sorpresa» y los siguientes no?
@@ -1040,7 +1040,7 @@ tira el dado estándar más chico que alcance, repitiendo lo que se pase; movimi
   sea necesariamente sigilo, como un sigilo soft». El mapa ya la respeta: un estado con `pasosSilenciosos` (o llamado «Pasos silenciosos»)
   no se oye. Falta decidir quién lo tiene y cómo: ¿una pasiva (para personajes y creeps), un estado que da una habilidad (cuántos turnos,
   cuánto cuesta), o algo propio de ciertos creeps (lobos, felinos, goblins exploradores)? ¿Pisar ciertos terrenos (hojas secas, agua) lo anula?
-- ✅ **P201. ¿Los creeps también se dan vuelta? — 2026-10-15.** **Decidido (dueño, 2026-10-30):** «los creeps también» (la pregunta le sale al GM por sus creeps visibles), y «la del sigilo reemplaza a la otra, no se suman»: atacar por la espalda desde el sigilo deja la defensa del defensor en 1, sin el +1 PdG. Las dos, automatizadas (vtt-hexgrid/js/49, comun/duelo.js `ataque.sorpresa`). Planteo original: La regla del dueño habla del personaje: «el pj debe tener la opción de darse
+- ✅ **P201. ¿Los creeps también se dan vuelta? — 2026-10-15.** *(Lo de «reemplaza» cambió el 2026-12-22, P489: ahora se suman.)* **Decidido (dueño, 2026-10-30):** «los creeps también» (la pregunta le sale al GM por sus creeps visibles), y «la del sigilo reemplaza a la otra, no se suman»: atacar por la espalda desde el sigilo deja la defensa del defensor en 1, sin el +1 PdG. Las dos, automatizadas (vtt-hexgrid/js/49, comun/duelo.js `ataque.sorpresa`). Planteo original: La regla del dueño habla del personaje: «el pj debe tener la opción de darse
   vuelta». Hoy la pregunta le aparece solo a quien maneja un personaje o una invocación (vtt-hexgrid/js/49); a un creep que un personaje se le
   acerca por la espalda, el GM lo gira a mano si quiere. ¿Va también para los creeps (la pregunta al GM), o los creeps «poco inteligentes» no
   se dan vuelta? Y, relacionado: la Evasión 1 de atacar desde el sigilo por la espalda (regla del 2026-09-26, a mano), ¿sigue además del +1 PdG?
@@ -5223,6 +5223,14 @@ Resistente 1, Inmune 3 (por cada elemento); Resistencia elemental (−2 a todo d
 Resistente al mismo elemento se anulan; Inmune gana. Vale también para las trampas y la Quemadura. Lo que decidió Claude: la mitad se redondea para
 arriba y va antes que la Defensa especial y las resistencias con número (como ya era en el duelo); lo que deja una pasiva cuenta como naturaleza (ni
 bueno ni malo: no se purga).
+
+## P489 — 🥷 Atacar desde el sigilo (2026-12-22, N12) — decidido, salvo de lejos
+- ✅ La Evasión de quien recibe queda en **1, sin tirar**, desde cualquier lado («siempre saca uno el que esquiva un ataque de alguien que está en
+  sigilo»). Sin Parry ni dodge roll.
+- ✅ **Por la espalda**, además, los bonos de siempre: se suman (antes la Evasión 1 reemplazaba al +1 PdG, P201). Y ahí no se tira Percepción.
+- ❓ **De lejos** (con rango o con una habilidad, a más de 1 casillero): también Evasión 1, pero la **PdG de quien ataca se divide a la mitad**.
+  Provisorio: «todavía lo tenemos que definir con mis compañeros» (con P184).
+- Interpretación de Claude, a confirmar: vale igual para las habilidades dirigidas que se esquivan; las que se resisten con otra cosa y las áreas no cambian.
 
 ## P488 — 🧿 Pasivas nuevas del Debuffer (2026-12-22) — elegidas, sin programar
 

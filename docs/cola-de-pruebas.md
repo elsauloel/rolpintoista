@@ -4932,7 +4932,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
     Una sola compra. Volver a elegir una de las tres cambia los elementos.
   - «🧬 Es racial (no gasta Job)» para cualquier pasiva, al agregarla en la ficha y en el personaje nuevo.
   - Rockardo (Yogur) la suma desde «+ Pasiva»: Débil a un elemento → Ácido. Larry (Enrra) ya tiene su inmunidad racial a lo tóxico.
-- [ ] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión
+- [x] **N12** · revisar: atacar en sigilo no debería permitir tirar Evasión → **hecho 2026-12-23**: Evasión 1 sin tirar desde cualquier lado (armas y habilidades que solo se esquivan); por la espalda se suman los bonos; de lejos, la PdG a la mitad (provisorio, P489). Probado en el mapa de pruebas; el ataque de oportunidad, solo en el código
 - [ ] **N13** · Enyetar tiene Flash: no tiene que salir la restricción de «cuesta cero No2»
 - [ ] **N14** · falta el botón PdG en la Botonera, debajo de Des
 - [ ] **N15** · anillo de chispa + arma elemental (eléctrico): revisar

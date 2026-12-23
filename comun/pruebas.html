@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=porque1218"></script>
-<script src="duelo.js?v=sinhs1222"></script>
+<script src="duelo.js?v=sigilo1222"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=mago1221c"></script>
@@ -1421,6 +1421,30 @@ prueba('⏸ El cierre solo del duelo en el código: baja a la tira a los 8 s (en
   cierto(/const filaOps = filaOpciones\(d\);[^\n]*\n\s+autoCierreArmar\(d, terminado, motivoEspera\(filaOps\)\)/.test(t));
   cierto(/data-dejar-pasar/.test(t) && /⏳ Esperando: /.test(t) && /if\(ok\) usoFila\.add\(d\.id\)/.test(t));
   cierto(/const ESPERA_TOPE_MS = 90 \* 1000;/.test(t) && /data-espera-txt/.test(t) && /if\(q === 0\)\{ autoCierreParar\(\); if\(actual && actual\.id === a\.id\) cerrar\(\); \}/.test(t));
+});
+prueba('🥷 Atacar desde el sigilo (N12): la Evasión queda en 1 sin tirar (ataque con arma, y habilidad que solo se esquiva), no se repite ni se enyeta, y de lejos la PdG va a la mitad de todo', () => {
+  const eva = {modo: 'eva', stat: 'eva', etq: 'Evasión'}, cc = {modo: 'rescc', stat: 'rescc', etq: 'Res.CC'}, parry = {modo: 'parry', stat: 'parry', etq: 'Parry'};
+  const m = (hab, sorpresa = true) => ({estado: 'esperando', fase: 'contacto', ataque: {sorpresa}, ...(hab ? {hab: {contra: hab}} : {})});
+  igual([Duelo.evaFija(m()), Duelo.evaFija(m(null, false)), Duelo.evaFija(m([eva])), Duelo.evaFija(m([eva, parry])), Duelo.evaFija(m([eva, cc])), Duelo.evaFija(m([cc])), Duelo.evaFija(m([]))], [true, false, true, true, false, false, false]);
+  const d = {...m(), fase: 'dano', pdg: {total: 6, formula: '1d8'}, eva: {total: 1, formula: '1', rolls: []}};
+  igual([Duelo.puedeReabrir(d, 'eva'), Duelo.puedeReabrir(d, 'pdg'), Duelo.tiradasDeLado(d, 'defensor'), Duelo.tiradasDeLado({...d, ataque: {}}, 'defensor')], [false, true, [], ['eva']]);
+  const p = Duelo.pdgDeSigilo({total: 9, formula: '1d8 +2 por la espalda', rolls: [7], mod: 2});
+  igual([p.total, /÷2 \(de lejos, desde el sigilo\)$/.test(p.formula), Duelo.pdgDeSigilo({total: 1, formula: '1d8'}).total, Duelo.repetirTotal(p, [3], 'pdg')], [4, true, 1, 2]);
+  cierto(Duelo.pdgDeSigilo({total: 9, formula: 'x'.repeat(200)}).formula.length <= 90);
+  // La Resistencia a crítico que llega tarde (la pantalla de quien defiende recién la tiene): el crítico se vuelve a calcular; con los d20 tirados, ya no.
+  const g = {...m(), ataque: {sorpresa: true, tipoDado: 4}, fase: 'critico', resultado: 'pego', pdg: {total: 12, formula: '1d12', mod: 0}, eva: {total: 1, formula: '1'}, critDatos: {frecuente: 0, potente: 0}, contacto: {gana: 'atacante', dif: 11}};
+  const sinR = Duelo.sigiloCritCompletar({...g}, {resistencia: 0}), conR = Duelo.sigiloCritCompletar({...g}, {resistencia: 40});
+  igual([Duelo.sigiloCritFalta(g), Duelo.sigiloCritFalta({...g, critDatos: {resistencia: 0}}), Duelo.sigiloCritFalta({...g, crit: {d20: [4]}}), Duelo.sigiloCritFalta({...g, ataque: {}}), sinR.fase, conR.fase], [true, false, false, false, 'critico', 'dano']);
+});
+prueba('🥷 Atacar desde el sigilo (N12) en el mapa: con rango o habilidad a más de 1 casillero es «de lejos»; por la espalda se suman los bonos; quien no está en sigilo, nada', async () => {
+  const js = await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'}).then(r => r.text());
+  const f = js.slice(js.indexOf('function sigiloDeAtaque('), js.indexOf('function porLaEspalda('));
+  const tokens = new Map([['a', {s: true, x: 0}], ['b', {x: 1}], ['c', {x: 4}], ['v', {x: 0}]]);
+  const sg = new Function('tokens', 'enSigilo', 'distanciaHex', f + 'return sigiloDeAtaque;')(tokens, t => !!t.s, (p, q) => Math.abs(p.x - q.x));
+  igual([sg('a', 'b', {}), sg('a', 'b', {rango: true}), sg('a', 'c', {rango: true}), sg('a', 'c', {hab: {}}), sg('a', 'c', {}), sg('v', 'b', {}), sg('a', 'a', {}), sg('', 'b', {})],
+    [{lejos: false}, {lejos: false}, {lejos: true}, {lejos: true}, {lejos: false}, null, null, null]);
+  const op = await fetch('../vtt-hexgrid/js/17-oportunidad.js', {cache: 'no-store'}).then(r => r.text());
+  cierto(/espaldaPdg = espaldaBono\(mio, t, ataque\)/.test(js) && /espaldaPdg = r \? espaldaBono\(r, m, a\.ataque\) : 0/.test(op));
 });
 prueba('😈 Enyetar C: qué tiradas se pueden cambiar sin deshacer (el daño tirado y sin aplicar sí; aplicado o tomado, no) y la regla de cada una al repetirla', () => {
   const d = {estado: 'esperando', fase: 'dano', crit: {critico: true, d20: [9], mejor: 9, mult: 2}, dano: {crudo: 6, formula: '1d8', rolls: [6], mod: 0, aplicado: false, reclamado: 'libre'}, pdg: {total: 9}, eva: {total: 2}};

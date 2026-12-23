@@ -360,7 +360,7 @@ estado: confirmado
 Reglas del dueño (2026-10-15 y 2026-10-30; la de sigilo, del 2026-09-26).
 
 ## +1 a la PdG
-Si quien ataca está **en el punto ciego** del defensor (la cuña de atrás, la que no ve), el ataque suma **+1 a la PdG**. Vale a cualquier distancia y no hace falta estar en [[Sigilo]]. Con la pasiva **Paso ligero**, **+1 más** (+2 en total). Si viene en [[Sigilo]], en lugar del +1 corre la regla de abajo: no se suman.
+Si quien ataca está **en el punto ciego** del defensor (la cuña de atrás, la que no ve), el ataque suma **+1 a la PdG**. Vale a cualquier distancia y no hace falta estar en [[Sigilo]]. Con la pasiva **Paso ligero**, **+1 más** (+2 en total). Si viene en [[Sigilo]], se suma a la regla de abajo.
 
 ## Darse vuelta
 Un enemigo que se acerca por la espalda **se oye** a 3 casilleros o menos ([[Niebla de guerra|el oído]]). En ese momento, el personaje (o el creep) puede **darse vuelta** para no darle la espalda, **sin costo de No2**.
@@ -368,10 +368,12 @@ Un enemigo que se acerca por la espalda **se oye** a 3 casilleros o menos ([[Nie
 - **Paso ligero:** a quien tiene esta pasiva se lo ve recién **al quedar pegado**, y no da la oportunidad de darse vuelta.
 
 ## Con sigilo
-Si el atacante está en [[Sigilo]] y ataca por la espalda, **la defensa del defensor vale 1**, tire lo que tire (como cuando el [[Stun]] hace fallar la Evasión), y las armas que lo traen (dagas, estiletes) suman su bono «por la espalda». **Reemplaza** al +1 a la PdG: no se suman.
+Si el atacante está en [[Sigilo]], **la Evasión del defensor es 1, sin tirar**, venga de donde venga (tampoco hay Parry). Si además ataca por la espalda, suma el +1 a la PdG de arriba y el bono «por la espalda» de las armas que lo traen (dagas, estiletes), y no se tira Percepción para descubrirlo.
+
+**De lejos** (con un arma de rango o una habilidad, a más de 1 casillero), la Evasión también es 1, pero la **PdG de quien ataca se divide a la mitad**. Esta parte es provisoria: la mesa todavía la está definiendo. Las habilidades que se resisten con otra cosa y las áreas no cambian.
 
 > [!info] Qué hace el mapa solo
-> ⚙ El +1 (y el +2 con Paso ligero) se suma solo en el duelo, también en el ataque de oportunidad; desde el sigilo, la defensa del defensor queda en 1. ⚙ La pregunta de darse vuelta le aparece a quien maneja al personaje o a la invocación, y al GM por sus creeps, solo en modo combate, y lo gira solo; si está flanqueado, se lo avisa.
+> ⚙ El +1 (y el +2 con Paso ligero) se suma solo en el duelo, también en el ataque de oportunidad; desde el sigilo, la Evasión del defensor queda en 1 sola, y de lejos la PdG se divide. ⚙ La pregunta de darse vuelta le aparece a quien maneja al personaje o a la invocación, y al GM por sus creeps, solo en modo combate, y lo gira solo; si está flanqueado, se lo avisa.
 
 +++
 titulo: Sigilo
@@ -382,7 +384,7 @@ estado: borrador
 Un personaje o un creep puede **entrar en sigilo desde el mapa**: queda oculto para el bando rival.
 
 ## Cómo se entra
-- **Atacar desde el sigilo por la espalda:** ver [[Atacar por la espalda]] (la Evasión del defensor es 1).
+- **Atacar desde el sigilo:** la Evasión del defensor es 1, sin tirar. Ver [[Atacar por la espalda]].
 - Es una **habilidad estándar** ("Sigilo") que aplica el estado [[Sigilo (estado)|Sigilo]] sobre uno mismo. Quien la tenga cargada la ve como botón directo en la [[La Botonera|Botonera]].
 - Cuesta **1 No2** (a revisar). Moverte en sigilo cuesta lo mismo que moverte normal.
 - **Esconderse a la vista se anuncia.** Si algún rival te ve en el momento en que entrás en sigilo, la [[La Mesa|Mesa]] y la Crónica lo cuentan («entra en sigilo a la vista»): saben dónde te escondiste. Si no te ve nadie del otro bando (estás detrás de una pared o un objeto, en la niebla, fuera de su visión), no se anuncia nada.

@@ -2840,3 +2840,8 @@ versión parecida en más de una, es candidato a juntar.
   público deja 120 letras). `multElemDe` junta todo: el Débil más fuerte × el Resistente más fuerte, y ×0 gana. Los presets llevan `eligeElem`: los
   resuelve `EstadoPreguntas` (tipo `elementos`); una lista que use un preset sin preguntar tiene que saltearlos. Pasivas: `PasivaElemental` (pasivas.js,
   `configura: 'elementos'`, `unaCompra`). Racial: `job: false, origen: 'Racial'` (casilla `opts.casilla` de `Biblioteca.abrir`).
+
+- **🥷 Atacar desde el sigilo (N12, P489, 2026-12-22, `duelo.js`)**: `Duelo.crear` le pregunta al mapa (`sigiloDeAtaque`, vtt-hexgrid/js/13) y deja
+  `ataque.sorpresa` (Evasión 1 sin tirar) y `ataque.sorpresaLejos` (la PdG ÷2 al final de `guardarTiro`). `evaFija(m)`: cuándo no se elige defensa
+  (arma, o habilidad que solo se esquiva). La anota sola `sigiloEvaRevisar` desde la pantalla de quien defiende (con su Resistencia a crítico); si
+  tarda, la del GM o la de quien ataca, y `sigiloCritCompletar` suma después los datos del crítico. Las áreas no pasan por acá.

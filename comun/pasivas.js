@@ -258,7 +258,7 @@ const PASIVAS_BASE = [
    mods: [{stat: 'sangremana', val: 2}]},
   {poolId: 'afinidad-elemental', nombre: 'Afinidad elemental', jobCosto: 1, etiquetas: ['mago', 'mágico', 'ataque'], mods: [], configura: 'elemento',
    detalle: 'Elegís un elemento: +1 al daño de ese elemento que hacés, y la Carga Elemental de ese elemento te cuesta 1 SP menos.',
-   reglas: ['El elemento se elige al sumarla (para cambiarlo, se saca y se vuelve a sumar).', '⚙ Automatizado: el +1 lo suma el duelo, como un anillo elemental (habilidades de ese elemento y el daño elemental de un arma); la Carga Elemental ya cobra 1 SP menos con ese elemento.'].join('\n')},
+   reglas: ['El elemento se elige al sumarla (para cambiarlo, se saca y se vuelve a sumar).', '⚙ Automatizado: el +1 lo suma el duelo, como un anillo elemental (habilidades de ese elemento y el daño elemental de un arma; si el rayo salta, solo al primer objetivo); la Carga Elemental ya cobra 1 SP menos con ese elemento.'].join('\n')},
   {poolId: 'eco-arcano', nombre: 'Eco arcano', jobCosto: 1, etiquetas: ['mago', 'mágico', 'recursos'],
    detalle: 'Si un área tuya le pega a 3 o más, recuperás 2 SP: el hechizo resuena y te devuelve algo.',
    reglas: ['Cuenta a los que recibieron el golpe (entero o a la mitad); los que lo esquivaron o lo pararon, no.', 'No vale para las áreas que curan o que son solo para aliados.', '⚙ Automatizado en el mapa: al terminar el área, el SP vuelve solo (sin pasar de tu máximo), con su aviso y la línea en la Mesa.'].join('\n'),

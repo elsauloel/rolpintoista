@@ -229,9 +229,10 @@ function diablitoMomento(id, d){
   return true;
 }
 // 💍 Los anillos elementales: cuánto suma quien atacó al daño de ese elemento (y lo cuenta en la Mesa).
-function talMasDanoElem(d, el, simular){
+const talMasDanoElem = (d, el, simular) => talMasDanoDe(d, el, simular).n;
+function talMasDanoDe(d, el, simular){   // → {n, de: 'Anillo de chispa'}
   const ta = tokens.get(d.atacante.tokenId), eq = talEquipoDe(ta);
-  if(!el) return 0;
+  if(!el) return {n: 0, de: ''};
   let n = 0, de = 'El anillo';
   if(eq && eq.creep){ const r = CreepCalculo.masDanoElem(eq.creep, el); n = r.n; if(r.fuentes.length) de = r.fuentes.join(' y '); }   // anillos y pasivas (comun/creep-calculo.js)
   else if(eq){ n = num((eq.resumen.masDanoElem || {})[el]); const de0 = (eq.resumen.masDanoElemDe || {})[el]; if(de0) de = de0; }   // (🔥 con la Afinidad elemental, P485)
@@ -240,7 +241,7 @@ function talMasDanoElem(d, el, simular){
     if(x){ n = num(x.n); if(x.de) de = x.de; }
   }
   if(n > 0 && !simular && !(d.atacante && d.atacante.tipo === 'creep')) try{ mesaLinea(`💍 ${de} de ${d.atacante.nombre}: +${n} al daño de ${Combatiente.ELEMENTOS && Combatiente.ELEMENTOS[el] ? Combatiente.ELEMENTOS[el].nombre || el : el}`, 'recordatorio'); }catch(err){}
-  return n;
+  return {n, de: String(de).slice(0, 60)};
 }
 /* 🔔 La Campana de bronce y 🧉 el Matelisto Taragüí (2026-10-18): el botón de la Botonera (data-talisman). La Campana: una vez por combate (la
    marca `S.meta.campanaUsada`, que se libera al volver a narrativo, js/25), 1 No2; a quien la toca y a sus aliados a 2 o menos les saca Pajaritos

@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=suelta1223"></script>
+<script src="combatiente.js?v=chispa1223"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
 <script src="creep-acciones.js?v=suelta1223b"></script>
@@ -72,7 +72,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=revive1222b"></script>
+<script src="catalogo.js?v=chispa1223"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=nitros1223"></script>
-<script src="duelo.js?v=sigilo1223"></script>
+<script src="duelo.js?v=chispa1223"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=elem1222"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=elem1222"></script>
+<script src="pasivas.js?v=chispa1223"></script>
 <script src="explota-morir.js?v=elem1222"></script>
 <script src="skills-clase.js?v=tope1222"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -12732,6 +12732,21 @@ prueba('🎲 La tirada de un creep publicada desde la pantalla de un jugador lle
   window.fbMiembro = antes; if(habia) window.miembros = m0; else delete window.miembros;
   igual([a, b], [{quien: 'Escudero', desde: 'gm', jugador: 'La GM'}, {quien: 'Escudero', desde: 'gm'}]);
 });
+prueba('🔥⚡ Dos daños de elemento en un golpe (N15, 2026-12-23): los iguales se juntan, los distintos van cada uno por su lado; la cuenta nombra el anillo', () => {
+  const ig = {nombre: 'Fuego', dado: '1d6', danoMagico: true, mult: 1.5}, el = {nombre: 'Eléctrico', dado: '1d6', danoMagico: true, cadena: true};
+  const uno = Duelo.magicoDeEfectos([el]), iguales = Duelo.magicoDeEfectos([{nombre: 'Rayo', dado: '1d4', danoMagico: true}, el]), dos = Duelo.magicoDeEfectos([{nombre: 'Fuego', dado: '2d4+1', danoMagico: true}, el, ig]);
+  igual([uno, iguales], [{tipo: 'Eléctrico', formula: '1d6', cadena: true, total: 0, rolls: [], pend: true}, {tipo: 'Rayo', formula: '1d4+1d6', cadena: true, total: 0, rolls: [], pend: true}]);
+  igual([dos.tipo, dos.formula, dos.cadena, dos.partes], ['Fuego y Eléctrico', '2d4+1+1d6+1d6', undefined, [{tipo: 'Fuego', formula: '2d4+1+1d6', mult: 1.5}, {tipo: 'Eléctrico', formula: '1d6', cadena: true}]]);
+  const tot = m => Duelo.partesMag(m).map(p => p.total);
+  igual([tot({...dos, total: 16, rolls: [2, 3, 4, 6]}), tot({...dos, total: 18, rolls: [2, 3, 4, 6]}), tot({...uno, total: 4, rolls: [4]})], [[10, 6], [12, 6], [4]]);
+  const mg = {tipo: 'Eléctrico', formula: '1d6', total: 4, mas: [{txt: 'Anillo de chispa', v: 2}], recibido: 6, hpAntes: 20, hpDespues: 14};
+  const dn = {recibido: 5, hpAntes: 25, hpDespues: 20, magico: mg, cuenta: [{s: '', txt: 'Tirada de daño', v: 5}, {s: '=', txt: 'entra a la vida', v: 5, f: 1}]};
+  igual([Duelo.magLinea(mg), Duelo.magLinea(Duelo.danoSinEquipo(dn).magico)], ['⚡ eléctrico 4 + 2 (Anillo de chispa) = 6 directo', '⚡ eléctrico 4 + 2 (otros modificadores) = 6 directo']);
+  igual(Duelo.cuentaConMag(dn).slice(-4).map(f => [f.s, f.txt, f.v]), [['+', '⚡ Daño eléctrico', 4], ['+', 'Anillo de chispa', 2], ['=', 'el eléctrico, a la vida', 6], ['=', 'entra a la vida', 11]]);
+  // el anillo que ya tiene alguien se pone al día con la aclaración (cada calidad, la suya)
+  const de = n => { const it = {id: 'x' + n, nombre: 'Anillo de chispa', masDanoElem: {el: 'rayo', n}, detalle: `+${n} al daño de rayo (eléctrico) que hacés.`}; return [Combatiente.ponerAlDiaItemsFabrica([it]), it.detalle.slice(0, 2), /primer objetivo/.test(it.detalle), Combatiente.ponerAlDiaItemsFabrica([it])]; };
+  igual([de(2), de(3)], [[true, '+2', true, false], [true, '+3', true, false]]);
+});
 prueba('🎲 PdG, Evasión, Parry y Bloqueo sueltos (N14, 2026-12-23): van con todos los bonos; solo con dos armas que dan distinto preguntan neto o con cuál', async () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S; Object.assign(S.attrs, {fue: 5, agl: 6, des: 8}); S.nitros = 4; S.efectos = []; S.inventario = [];
   const pregs = [], pide = v => async (t, o) => { pregs.push(o.opciones.map(x => [x.texto.split(' · ')[0], x.detalle])); return v; };
@@ -14712,7 +14727,7 @@ grupo('🔍 Ver detalle de una zona (comun/zona-detalle.js)');
     // 💍 (2026-12-18) El equipo de quien pega, junto en «otros modificadores» para el bando rival y la Mesa.
     const eqd = Duelo.danoSinEquipo({cuenta: [{s: '', txt: 'Tirada de daño', v: 3}, {s: '+', txt: 'la Botella con un diablito', v: 1, eq: 1}, {s: '+', txt: 'el anillo de acido', v: 2, eq: 1}, {s: '=', txt: 'el golpe', v: 6}]});
     igual(eqd.cuenta.map(c => c.txt + ' ' + c.v).join(' | '), 'Tirada de daño 3 | otros modificadores 3 | el golpe 6');
-    ok(/R\('\+', `más daño de \$\{elHab\} \(anillo o afinidad\)`, anilloHab, '', 0, 0, 1\)/.test(t13));   // (el texto, desde la Afinidad elemental, P485)
+    ok(/R\('\+', `\$\{anilloDe\.de\} \(más daño de .*anilloHab, '', 0, 0, 1\)/.test(t13));   // (con su nombre, N15)
   });
   prueba('🔥 con resistencia 0 al elemento, el cartel y el renglón no la nombran (P300, dueño, 2026-11-23, opción a); sin el número, como antes', async () => {
     const varita = {zona: true, zonaDano: '1d4', zonaDanoTipo: 'de fuego', zonaIgnoraDef: true, zonaDirecto: true, zonaCasteadorRef: 'c1', zonaCasteadorTipo: 'creep'};

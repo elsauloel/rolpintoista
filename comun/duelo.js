@@ -746,13 +746,18 @@ const Duelo = (() => {
       return f;
     });
     if(dn.freno) o.freno = resSinN(dn.freno);
-    if(dn.magico && typeof dn.magico === 'object'){ o.magico = {...dn.magico}; if(dn.magico.resEl) o.magico.resEl = resSinN(dn.magico.resEl); if(dn.magico.frenos) o.magico.frenos = resSinN(dn.magico.frenos); }
+    if(dn.magico && typeof dn.magico === 'object'){ o.magico = {...dn.magico}; if(dn.magico.resEl) o.magico.resEl = resSinN(dn.magico.resEl); if(dn.magico.frenos) o.magico.frenos = resSinN(dn.magico.frenos);
+      if(Array.isArray(dn.magico.partes)) o.magico.partes = dn.magico.partes.map(p => ({...p, ...(p.resEl ? {resEl: resSinN(p.resEl)} : {}), ...(p.frenos ? {frenos: resSinN(p.frenos)} : {})})); }
     return o;
   }
   /* 💍 El equipo de quien pega, solo para su bando (2026-12-18, dueño: «muestra que tiene un anillo de ácido. Me gustaría que no lo muestre. A lo sumo
      que agrupe… "otros modificadores: +n"… Si fuera un modificador de un skill que se jugó, sí»): los renglones con `eq` (los marca el mapa, js/13: los
      anillos, la Botella) se juntan en uno, «otros modificadores», para el bando rival de quien pega (un jugador ante un creep) y en la Mesa. */
   function danoSinEquipo(dn){
+    if(dn && dn.magico){   // lo que se le sumó al daño de elemento (N15)
+      const junto = p => (p && p.mas || []).length ? {...p, mas: [{txt: 'otros modificadores', v: p.mas.reduce((a, x) => a + _num(x.v), 0)}]} : p;
+      dn = {...dn, magico: {...junto(dn.magico), ...(Array.isArray(dn.magico.partes) ? {partes: dn.magico.partes.map(junto)} : {})}};
+    }
     if(!dn || !Array.isArray(dn.cuenta) || !dn.cuenta.some(c => c && c.eq)) return dn;
     const cuenta = [];
     dn.cuenta.forEach(c => {
@@ -800,7 +805,6 @@ const Duelo = (() => {
      general del daño»): lo que entró del golpe pasa a ser un subtotal, se suma el elemental (con su resistencia o su × si los tuvo) y el final es el total. */
   const cuentaConMag = dn => {
     if(!magJunto(dn) || dn.invulnerable) return dn.cuenta;
-    const m = dn.magico, tipo = String(m.tipo || '').toLowerCase(), tot = _num(m.total), rec = _num(m.recibido);
     const filas = [];
     dn.cuenta.forEach(c => {
       if(!c.f) return filas.push(c);
@@ -808,10 +812,14 @@ const Duelo = (() => {
       if(ant && ant.s === '=' && _num(ant.v) === _num(c.v)) filas[filas.length - 1] = {...ant, txt: `${ant.txt} (del golpe, a la vida)`};
       else filas.push({s: '=', txt: 'del golpe, a la vida', v: c.v});
     });
-    filas.push({s: '+', txt: `${magIcono(m.tipo)} ${magTitulo(m.tipo)}`, v: tot, nota: `${m.formula || ''}${magMult(m)} · directo: no lo frena la Defensa`.replace(/^ · /, '')});
-    if(rec !== tot || _num(m.mult) > 1 || m.resEl || m.frenos || _num(m.salvajeMult) > 1) filas.push({s: '=', txt: `el ${tipo}, a la vida`, v: rec, nota: [_num(m.mult) > 1 ? `×${String(_num(m.mult)).replace('.', ',')}, para arriba` : '',
-      _num(m.salvajeMult) > 1 ? `🔮 ${m.salvajeNombre || 'Orbe salvaje'} ×${_fmt(m.salvajeMult)}` : '', m.resEl ? `− ${m.resEl}` : '', m.frenos ? `− ${m.frenos}` : ''].filter(Boolean).join(' · ')});
-    filas.push({s: '=', txt: 'entra a la vida', v: _num(dn.recibido) + rec, f: 1});
+    magYa(dn.magico).forEach(m => {   // cada elemento, por su lado (N15)
+      const tipo = String(m.tipo || '').toLowerCase(), tot = _num(m.total), rec = entroDn(m), mas = m.mas || [];
+      filas.push({s: '+', txt: `${magIcono(m.tipo)} ${magTitulo(m.tipo)}`, v: tot, nota: `${m.formula || ''}${magMult(m)} · directo: no lo frena la Defensa`.replace(/^ · /, '')});
+      mas.forEach(x => filas.push({s: '+', txt: x.txt, v: x.v}));
+      if(rec !== tot || mas.length || _num(m.mult) > 1 || m.resEl || m.frenos || _num(m.salvajeMult) > 1) filas.push({s: '=', txt: `el ${tipo}, a la vida`, v: rec, nota: [_num(m.mult) > 1 ? `×${String(_num(m.mult)).replace('.', ',')}, para arriba` : '',
+        _num(m.salvajeMult) > 1 ? `🔮 ${m.salvajeNombre || 'Orbe salvaje'} ×${_fmt(m.salvajeMult)}` : '', m.resEl ? `− ${m.resEl}` : '', m.frenos ? `− ${m.frenos}` : ''].filter(Boolean).join(' · ')});
+    });
+    filas.push({s: '=', txt: 'entra a la vida', v: entroDn(dn) + entroDn(dn.magico), f: 1});
     return filas;
   };
   function cuentaHtml(dn){
@@ -1940,17 +1948,8 @@ const Duelo = (() => {
         if(magicos.length && typeof tirarDados === 'function'){
           // 🔥❄⚡ En su propia tirada (dueño, 2026-11-18: «sí», como el Meteoro): acá ya NO se tira; queda pendiente (`magicoPend`) y quien atacó la
           // tira aparte, con su botón y los dados de su elemento (tirarMagico/guardarMagico). Hasta entonces el daño no se aplica.
-          const forms = magicos.map(e => String(e.dado || '').trim()).filter(f => typeof parseDados !== 'function' || parseDados(f));
-          if(forms.length) m.dano.magico = {tipo: magicos.map(e => String(e.nombre || 'mágico').slice(0, 20)).join(' y '), total: 0, formula: forms.join('+').slice(0, 60), rolls: [], pend: true};
-          const ex = magicos.find(e => _num(e.mult) > 1 || (e.porDano && e.porDano.estado) || e.cadena || _num(e.identidadTurnos) > 0 || _num(e.luzSanadora) > 0);   // 🔥 lo de su elemento (Arma elemental, 2026-10-21)
-          if(ex){
-            if(_num(ex.mult) > 1) m.dano.magico.mult = Math.min(3, _num(ex.mult));
-            if(ex.porDano && ex.porDano.estado) m.dano.magico.porDano = (typeof Combatiente !== 'undefined' && Combatiente.porDanoNorm && Combatiente.porDanoNorm(ex.porDano))
-              || {estado: String(ex.porDano.estado).slice(0, 40), cada: Math.max(1, Math.round(_num(ex.porDano.cada)) || 1), ...(ex.porDano.mas1 ? {mas1: true} : {})};   // con su mínimo, tope y turnos (2026-10-31)
-            if(ex.cadena) m.dano.magico.cadena = true;
-            if(_num(ex.identidadTurnos) > 0) m.dano.magico.identidadTurnos = Math.min(9, Math.round(_num(ex.identidadTurnos)));   // 🌑 Arma siniestra: Herida sombría 2 turnos
-            if(_num(ex.luzSanadora) > 0) m.dano.magico.luzSanadora = Math.min(100, Math.round(_num(ex.luzSanadora)));   // ☀ Arma luminosa: Luz sanadora (2026-10-31)
-          }
+          const forms = magicos.filter(magDadoOk);
+          if(forms.length) m.dano.magico = magicoDeEfectos(magicos);
           crudos = crudos.filter(e => !(e && e.danoMagico));
         }
       }
@@ -1980,6 +1979,53 @@ const Duelo = (() => {
     try{ const t = cfgEscuchar.orbeSalvajeTipo(m); if(t && t.tipo) m.dano.salvaje = {pend: true, nombre: String(t.nombre || 'Orbe salvaje').slice(0, 40), ...(t.tipo === 'domado' ? {domado: true} : {})}; }
     catch(err){ console.error('Duelo: el Orbe salvaje', err); }
   }
+
+  /* 🔥⚡ Más de un daño de elemento en el mismo golpe (N15, dueño, 2026-12-23): los del mismo elemento se juntan en uno (el anillo suma una vez); con
+     elementos distintos se tiran juntos y cada uno va por su lado (`partes`: su anillo, su resistencia, lo suyo: ×1,5, Escarcha, el salto…).
+       magicoDeEfectos(efectos con dado) → {tipo, total, formula, rolls, pend, …lo suyo} o, con varios elementos, {…, partes: [{tipo, formula, …lo suyo}]}
+       partesMag(magico) → [{tipo, formula, total, …}]: lo que sacó cada uno (los dados van en el orden de la fórmula). */
+  const magDadoOk = e => !!String((e && e.dado) || '').trim() && (typeof parseDados !== 'function' || !!parseDados(e.dado));
+  function magicoDeEfectos(magicos){
+    const grupos = new Map();
+    magicos.filter(magDadoOk).forEach(e => {
+      const n = String(e.nombre || 'mágico'), el = (typeof Combatiente !== 'undefined' && Combatiente.elementoDe && Combatiente.elementoDe(n)) || n.toLowerCase();
+      if(!grupos.has(el)) grupos.set(el, []);
+      grupos.get(el).push(e);
+    });
+    const partes = [...grupos.values()].map(es => {
+      const o = {tipo: String(es[0].nombre || 'mágico').slice(0, 20), formula: es.map(e => String(e.dado).trim()).join('+').slice(0, 60)};
+      const con = f => es.find(f);   // lo de su elemento (Arma elemental, 2026-10-21)
+      const mu = con(e => _num(e.mult) > 1), pd = con(e => e.porDano && e.porDano.estado), it = con(e => _num(e.identidadTurnos) > 0), ls = con(e => _num(e.luzSanadora) > 0);
+      if(mu) o.mult = Math.min(3, _num(mu.mult));
+      if(pd) o.porDano = (typeof Combatiente !== 'undefined' && Combatiente.porDanoNorm && Combatiente.porDanoNorm(pd.porDano))
+        || {estado: String(pd.porDano.estado).slice(0, 40), cada: Math.max(1, Math.round(_num(pd.porDano.cada)) || 1), ...(pd.porDano.mas1 ? {mas1: true} : {})};   // con su mínimo, tope y turnos (2026-10-31)
+      if(con(e => e.cadena)) o.cadena = true;
+      if(it) o.identidadTurnos = Math.min(9, Math.round(_num(it.identidadTurnos)));   // 🌑 Arma siniestra: Herida sombría 2 turnos
+      if(ls) o.luzSanadora = Math.min(100, Math.round(_num(ls.luzSanadora)));   // ☀ Arma luminosa: Luz sanadora (2026-10-31)
+      return o;
+    });
+    if(!partes.length) return null;
+    return partes.length === 1 ? {...partes[0], total: 0, rolls: [], pend: true}
+      : {tipo: partes.map(p => p.tipo).join(' y ').slice(0, 60), total: 0, formula: partes.map(p => p.formula).join('+').slice(0, 60), rolls: [], pend: true, partes};
+  }
+  function partesMag(mg){
+    if(!mg) return [];
+    if(!Array.isArray(mg.partes) || !mg.partes.length) return [mg];
+    const rolls = (mg.rolls || []).map(_num);
+    let i = 0;
+    const ps = mg.partes.map(p => {
+      const x = typeof parseDados === 'function' ? parseDados(p.formula) : null, n = x ? x.dados.reduce((a, d) => a + d.n, 0) : 0;
+      const suyos = rolls.slice(i, i + n); i += n;
+      return {...p, rolls: suyos, total: Math.max(0, suyos.reduce((a, b) => a + b, 0) + _num(x && x.mod))};
+    });
+    const dif = _num(mg.total) - ps.reduce((a, p) => a + p.total, 0);   // un total corregido a mano: la diferencia, al primero
+    if(dif) ps[0].total = Math.max(0, ps[0].total + dif);
+    return ps;
+  }
+  // «4 + 2 (Anillo de chispa) × 1,5 − Res. = 6»: `mas` = lo que se le sumó (el anillo, la Afinidad, la Botella; lo anota el mapa).
+  const magSuma = p => { const t = `${_fmt(_num(p.total))}${(p.mas || []).map(x => ` + ${_fmt(_num(x.v))} (${x.txt})`).join('')}`; return (p.mas || []).length && _num(p.mult) > 1 ? `(${t})${magMult(p)}` : t + magMult(p); };
+  const magYa = mg => Array.isArray(mg.partes) && mg.partes.length && mg.partes[0].recibido !== undefined ? mg.partes : [mg];   // las partes ya aplicadas
+  const magLinea = mg => magYa(mg).map(p => `${magIcono(p.tipo)} ${String(p.tipo).toLowerCase()} ${magSuma(p)}${p.resEl ? ` − ${p.resEl}` : ''} = ${entroDn(p)} directo`).join(' · ');
 
   /* 🔥❄⚡ El daño de elemento de un arma, en su propia tirada (dueño, 2026-11-18): quien atacó (o el GM por él) toca «🔥 Tirar el daño de fuego (1d6)»;
      se tira con los dados 3D del color del elemento (MAGICO_DADOS: los juegos de la librería), va a la Mesa en su línea y, con los dados quietos, queda
@@ -2093,17 +2139,17 @@ const Duelo = (() => {
     if(dn && dn.aplicado){
       const crit = d.resultado === 'pego' && d.crit && d.crit.critico;
       if(dn.invulnerable) L.push('Daño: era Invulnerable, no hizo nada');
-      else if(tieneCuenta(dn) && !dn.manual && magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${cuentaTxt(dn)} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 (2026-11-04)
+      else if(tieneCuenta(dn) && !dn.manual && magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${cuentaTxt(dn)} · ${magLinea(dn.magico)} · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 (2026-11-04)
       else if(tieneCuenta(dn) && !dn.manual) L.push(`Daño: ${cuentaTxt(dn)} (vida ${vidaCambioDn(dn)})`);
       else if(d.hab && dn.ignoraDef && !dn.manual) L.push(`Daño ${d.hab.dano ? d.hab.dano.tipo : 'mágico'}: ${dn.golpe} directo a la vida${dn.cargaMult ? ` (${dn.cargaMult})` : ''}${dn.freno ? ` (lo frenan: ${dn.freno})` : ''} (vida ${vidaCambioDn(dn)})`);
       else if(dn.manual) L.push(`Daño: ${dn.golpe} (se aplicó a mano)`);
       else if(crit) L.push(`Daño: ${dn.crudo} × ${dn.mult} = ${dn.golpe} derecho a la vida (vida ${vidaCambioDn(dn)})`);
       else if(dn.mitad) L.push(`Daño: pasó la mitad → ${entroDn(dn)} (vida ${vidaCambioDn(dn)})`);
-      else if(magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} · ${magIcono(dn.magico.tipo)} ${String(dn.magico.tipo).toLowerCase()} ${dn.magico.total}${magMult(dn.magico)}${dn.magico.resEl ? ` − ${dn.magico.resEl}` : ''} = ${dn.magico.recibido} directo · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 el golpe y el elemental en UNA línea que cierra (dueño, 2026-11-04)
+      else if(magJunto(dn) && (juntoMag = true)) L.push(`Daño: ${d.ataque.armaNombre || 'el golpe'} ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} · ${magLinea(dn.magico)} · total ${_fmt(entroDn(dn) + entroDn(dn.magico))} (vida ${vidaCambioDn(dn)})`);   // 🔥 el golpe y el elemental en UNA línea que cierra (dueño, 2026-11-04)
       else L.push(`Daño: ${dn.crudo} − ${defTxt(dn)}${dn.freno ? ` − ${dn.freno}` : ''} = ${entroDn(dn)} (vida ${vidaCambioDn(dn)})`);
     }
     if(juntoMag) L.push(`   (${magIcono(dn.magico.tipo)} ${dn.magico.formula}: ignora la Defensa, sin multiplicar por crítico)`);
-    else if(dn && dn.magico) L.push(`${magTitulo(dn.magico.tipo)}: ${dn.magico.total}${magMult(dn.magico)} (${dn.magico.formula}; ignora la Defensa, sin multiplicar${dn.magico.resEl ? `; − ${dn.magico.resEl}` : ''})${dn.magico.recibido !== undefined ? ` → recibió ${entroDn(dn.magico)}` : ''}${dn.magico.hpDespues !== undefined ? ` (vida ${vidaDn(dn.magico.hpAntes, dn.magico.extraAntes, dn.magico.hpMax || dn.hpMax)} → ${vidaDn(dn.magico.hpDespues, dn.magico.extraDespues, dn.magico.hpMax || dn.hpMax)})` : ''}`);
+    else if(dn && dn.magico) L.push(`${magTitulo(dn.magico.tipo)}: ${magYa(dn.magico).map(magSuma).join(' y ')} (${dn.magico.formula}; ignora la Defensa, sin multiplicar${dn.magico.resEl ? `; − ${dn.magico.resEl}` : ''})${dn.magico.recibido !== undefined ? ` → recibió ${entroDn(dn.magico)}` : ''}${dn.magico.hpDespues !== undefined ? ` (vida ${vidaDn(dn.magico.hpAntes, dn.magico.extraAntes, dn.magico.hpMax || dn.hpMax)} → ${vidaDn(dn.magico.hpDespues, dn.magico.extraDespues, dn.magico.hpMax || dn.hpMax)})` : ''}`);
     if(dn && dn.porDano) L.push(`${dn.porDano.estado} ×${dn.porDano.stacks} (por ${dn.porDano.entro} de daño)${dn.porDano.manual ? ' (a mano)' : ''}`);
     if(dn && dn.luzSanadora) L.push(`☀ Luz sanadora (${_num(dn.luzSanadora.pct)} %): ${dn.luzSanadora.quien || d.atacante.nombre} se cura ${dn.luzSanadora.monto}${dn.luzSanadora.manual ? ` (a mano${dn.luzSanadora.motivo ? ': ' + dn.luzSanadora.motivo : ''})` : dn.luzSanadora.hpAntes !== undefined && dn.luzSanadora.hpAntes !== null ? ` (${dn.luzSanadora.hpAntes} → ${dn.luzSanadora.hpDespues} HP)` : ''}`);
     if(dn && dn.drena) L.push(`Drena: ${dn.drena.quien || d.atacante.nombre} se cura ${dn.drena.monto}${dn.drena.manual ? ` (a mano${dn.drena.motivo ? ': ' + dn.drena.motivo : ''})` : `${dn.drena.hpAntes !== undefined && dn.drena.hpAntes !== null ? ` (${dn.drena.hpAntes} → ${dn.drena.hpDespues} HP)` : ''}${_num(dn.drena.excedente) ? ` · Vida extra ${dn.drena.excedente}` : ''}${dn.drena.nota ? ' · ' + dn.drena.nota : ''}`}`);
@@ -2842,11 +2888,12 @@ const Duelo = (() => {
   }
   // ↩ Al deshacer el daño o los d20 del crítico: el daño vuelve a como lo dejó quien lo tiró (sin lo que anotó al aplicarse) y los efectos, sin tirar.
   const DANO_BASE = ['crudo', 'formula', 'rolls', 'mod', 'tiroBase', 'drenaPct', 'defensaManual', 'magico', 'salvaje', 'compartido'];
-  const MAGICO_BASE = ['tipo', 'total', 'formula', 'rolls', 'pend', 'mult', 'porDano', 'cadena', 'identidadTurnos', 'luzSanadora'];
+  const MAGICO_BASE = ['tipo', 'total', 'formula', 'rolls', 'pend', 'mult', 'porDano', 'cadena', 'identidadTurnos', 'luzSanadora', 'partes'];
   function danoBase(dn){
     const o = {};
     DANO_BASE.forEach(k => { if(dn && dn[k] !== undefined) o[k] = dn[k]; });
-    if(o.magico){ const mg = {}; MAGICO_BASE.forEach(k => { if(o.magico[k] !== undefined) mg[k] = o.magico[k]; }); o.magico = mg; }
+    if(o.magico){ const mg = {}; MAGICO_BASE.forEach(k => { if(o.magico[k] !== undefined) mg[k] = o.magico[k]; });
+      if(mg.partes) mg.partes = mg.partes.map(p => Object.fromEntries(MAGICO_BASE.filter(k => p[k] !== undefined && k !== 'total' && k !== 'rolls').map(k => [k, p[k]]))); o.magico = mg; }
     return {...o, reclamado: LIBRE, aplicado: false};
   }
   function efectosReset(efs){
@@ -3294,7 +3341,7 @@ const Duelo = (() => {
       if(dn.drena && _num(dn.drena.excedente) > 0) mano.push(`la Vida extra que ganó ${A} con el drenaje (${_fmt(dn.drena.excedente)})`);
       if(dn.desgaste) auto.push(`1 de durabilidad de ${dn.desgaste}`);
       if(_num(dn.mitiMiti) > 0) mano.push(`lo que se llevó el ${dn.mitiMitiTxt || 'Miti-Miti'}${dn.mitiMitiNombre ? ` de ${dn.mitiMitiNombre}` : ''} (${_fmt(dn.mitiMiti)})`);
-      if((d.hab && d.hab.cadena) || (dn.magico && dn.magico.cadena) || (d.ataque && d.ataque.flecha && d.ataque.flecha.salto)) mano.push('el rayo que saltó a otros (sus duelos quedan como están)');
+      if((d.hab && d.hab.cadena) || (dn.magico && partesMag(dn.magico).some(p => p.cadena)) || (d.ataque && d.ataque.flecha && d.ataque.flecha.salto)) mano.push('el rayo que saltó a otros (sus duelos quedan como están)');
       if(d.ataque && d.ataque.flecha && (d.ataque.flecha.humo || d.ataque.flecha.luz || d.ataque.flecha.explota || d.ataque.flecha.clava)) mano.push('lo que dejó el virote en el mapa (humo, luz, la explosión o la flecha clavada)');
       if(cayo && !(d.ataque && d.ataque.danoSuelto)) mano.push(`si ${A} subió en el orden de turnos por Sed de sangre`);
     }
@@ -6134,5 +6181,5 @@ const Duelo = (() => {
   const abiertoId = () => actual && !actual.min ? actual.id : null;
   const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
   const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, evaFija, pdgDeSigilo, sigiloCritFalta, sigiloCritCompletar, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, magicoDeEfectos, partesMag, magLinea, cuentaConMag, danoSinEquipo, evaFija, pdgDeSigilo, sigiloCritFalta, sigiloCritCompletar, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

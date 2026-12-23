@@ -2850,3 +2850,6 @@ versión parecida en más de una, es candidato a juntar.
 - **🎲 PdG, Evasión, Parry y Bloqueo sueltos** (N14, 2026-12-23): `ModTirada.opcionesPj` / `opcionesCriatura` + `elegirSuelta`. Tiran con todo (anillos,
   pasivas, estados); solo con dos armas (o arma y escudo) que dan distinto preguntan: neto (todo menos lo de las armas) o con una. Los usan
   `FichaAcciones.tirarSuelta`, `CreepAcciones.tiradaSuelta` e `InvAcciones.tiradaSuelta`. No cobran ni cuentan como ataque o defensa.
+- **🔥⚡ El daño de elemento de un arma, elemento por elemento** (N15, 2026-12-23): `Duelo.magicoDeEfectos` arma `dano.magico` (los iguales, juntos; con
+  distintos, `partes`) y `Duelo.partesMag` dice cuánto sacó cada uno; lo aplica `aplicarMag` (vtt js/13), que anota `mas` (lo que sumó el anillo) y
+  `sinAnillo` (lo que se usa para el salto: el +N es solo del primer objetivo).

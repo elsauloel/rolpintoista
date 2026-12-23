@@ -276,7 +276,7 @@ const FichaResumen = (() => {
             ...(e.golpe && Array.isArray(e.golpe.efectos) ? {golpe: {efectos: e.golpe.efectos.slice(0, 2).map(f => ({nombre: String((f && f.nombre) || '').slice(0, 30), ...(f && f.dado ? {dado: String(f.dado).slice(0, 10)} : {}), ...(f && num(f.mult) ? {mult: num(f.mult)} : {})}))}} : {})} : {}),
           ...(e.soltar && (e.soltar.ayuda || e.soltar.de) && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar)} : {}), ...Combatiente.atrapaPub(e),   // 🤝 un aliado pegado lo puede ayudar a soltarse (el mapa, js/54)
           ...(num(e.sprint) > 0 ? {sprint: num(e.sprint)} : {}),   // Sprint (Asalto, 2026-10-13): los casilleros pagos que le quedan
-          ...(e.vigilancia ? {vigilancia: alcanceVigilancia(S)} : {}),   // 👁 Vigilancia (Shooter, 2026-10-21): el alcance de su arma a distancia (el mapa, js/58)
+          ...(e.vigilancia ? {vigilancia: alcanceVigilancia(S), ...(Array.isArray(e.vigBlancos) && e.vigBlancos.length ? {vigBlancos: e.vigBlancos.slice(0, 4).map(x => String(x).slice(0, 80))} : {})} : {}),   // 👁 Vigilancia (Shooter, 2026-10-21): el alcance de su arma a distancia (el mapa, js/58)
           ...(e.repetir ? {repetir: {quedan: Math.max(0, num(e.stacks)), hechos: num(e.repHechos), arma: String(e.repArma || ''), blanco: String(e.repBlanco || '')}} : {}),   // Repetición (Shooter, 2026-10-13)
           // 🔘 Lo que el globo del token necesita para decir el número (2026-11-23, dueño: «que diga cuánto cura cada turno»): la vida por turno (ya por
           // los stacks), los stacks, el dado de cura, los números del estado y el sobrepeso (comun/estado-corto.js).

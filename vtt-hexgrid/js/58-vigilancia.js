@@ -6,11 +6,17 @@
    las otras reacciones: con 0 o más dispara igual y queda debiendo (`ataque.fueraTurno` en el duelo); ya en negativo, ⚖ «Respetar la regla» o «Hacerlo
    igual». El cartel dice cuánto cuesta y con cuántos queda. Con la niebla de guerra, solo a quien su bando ve (`vigilanciaSeVe`). Quien ya estaba adentro: solo si se mueve. Un rival en sigilo que no se ve, no. El alcance se dibuja para todos. */
 const VIGILANCIA_PDG = 2;   // el disparo sale con +2 PdG (dueño, 2026-10-21: «para justificar los 2 SP, asumiendo el riesgo de que nadie entre»)
-// Los rivales de `t` que vigilan (lo público): [{rid, r, alcance}].
-function vigilantesDe(t){
+// Recién disparó y su estado público todavía no se puso al día (N21): no le salta a nadie más hasta que cambie (o pasen 20 segundos).
+const vigRecien = new Map();
+const vigEstadoDe = r => (((vinculo(r) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0);
+const vigFirma = e => (e.vigBlancos || []).join('|');
+function vigilanciaRecien(rid){ const r = tokens.get(rid), e = r && vigEstadoDe(r); if(e && !e.acecho) vigRecien.set(rid, {firma: vigFirma(e), hasta: Date.now() + 20000}); }
+function vigilanciaPorIrse(rid, e){ const v = vigRecien.get(rid); if(!v) return false; if(Date.now() < v.hasta && v.firma === vigFirma(e)) return true; vigRecien.delete(rid); return false; }
+// Los rivales de `t` que vigilan (lo público): [{rid, r, alcance}]. `id` = el token de `t`: con el nivel 2, a quien ya le disparó no le vuelve a saltar (N21).
+function vigilantesDe(t, id){
   const rivales = new Set(rivalesDe(t));
   return [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !r.bajoTierra && !etereoDe(r) && !tokenFueraDeCombate(rid))   // (con el id: con el token nunca daba caído, 2026-10-26)
-    .map(([rid, r]) => { const e = (((vinculo(r) || {}).resumen || {}).estados || []).find(x => x && num(x.vigilancia) > 0); return e ? {rid, r, alcance: num(e.vigilancia), ...(e.acecho ? {acecho: true} : {})} : null; })
+    .map(([rid, r]) => { const e = vigEstadoDe(r); return e && !vigilanciaPorIrse(rid, e) && !(id && (e.vigBlancos || []).includes(id)) ? {rid, r, alcance: num(e.vigilancia), ...(e.acecho ? {acecho: true} : {})} : null; })
     .filter(Boolean);
 }
 /* 🌫 ¿El bando de quien vigila lo ve en esa casilla? (N20, dueño, 2026-12-23: «la vigilancia se triggereó cuando se movió un creep que un jugador no podía
@@ -84,19 +90,31 @@ function vigilanciaNivelDe(S){
   const e = (S.efectos || []).find(x => x && x.nombre === 'Vigilancia');
   return {pdg: h && num(h.vigilanciaPdg) > 0 ? num(h.vigilanciaPdg) : VIGILANCIA_PDG, disparos: h ? Math.max(1, Math.round(num(h.vigilanciaDisparos))) : 1, tiros: e ? Math.round(num(e.vigTiros)) : 0};
 }
-// Disparó: con dos disparos, el primero solo se anota (sigue en vigilancia); el último se la saca.
-async function vigilanciaDisparo(r, a){
+/* Disparó (N21, dueño, 2026-12-23: «una vez que hacés ese disparo, se termina el estado de vigilancia. Y en nivel 2 se puede activar hasta 2 veces con 2
+   enemigos distintos»): el último disparo la termina ahí mismo, mientras se abre el duelo; con el nivel 2, el primero se anota con a quién le tiró
+   (`vigTiros`, `vigBlancos`: a ese no le vuelve a saltar, `vigilantesDe`). */
+async function vigilanciaDisparo(r, a, blanco){
   const disp = Math.round(num(a && a.vigDisparos)) || 1, hechos = Math.round(num(a && a.vigTiros)) + 1;
   if(r.tipo !== 'pj' || disp <= 1 || hechos >= disp) return vigilanciaQuitar(r);
-  try{ await editarPersonajeMapa(String(r.fichaId).split(SEP_INVOCACION)[0], S => { const e = (S.efectos || []).find(x => x && x.nombre === 'Vigilancia'); if(!e) return false; e.vigTiros = hechos; return true; }); }
+  try{ await editarPersonajeMapa(String(r.fichaId).split(SEP_INVOCACION)[0], S => vigilanciaAnotar(S, hechos, blanco)); }
   catch(err){ console.error('Vigilancia: no se pudo anotar el disparo', err); }
   oporMesa(`👁 ${nombreDe(r)} sigue en vigilancia: le queda ${disp - hechos === 1 ? 'un disparo' : (disp - hechos) + ' disparos'} (a otro rival)`);
 }
-// Se le va la vigilancia (disparó): un creep directo; un personaje, por aviso a su pantalla.
+function vigilanciaAnotar(S, hechos, blanco){
+  const e = (S.efectos || []).find(x => x && x.nombre === 'Vigilancia');
+  if(!e) return false;
+  e.vigTiros = hechos;
+  if(blanco) e.vigBlancos = [...(e.vigBlancos || []).filter(x => x !== blanco), blanco];
+  return true;
+}
+// Se le va la vigilancia: directo en su ficha (si no se puede, por aviso a la pantalla de su jugador).
 async function vigilanciaQuitar(r){
+  const sin = l => (l || []).filter(e => !(e && e.nombre === 'Vigilancia'));
   try{
-    if(r.tipo === 'creep') await modificarCreep(String(r.fichaId), c => { c.estados = (c.estados || []).filter(e => !(e && e.vigilancia)); return {}; });
-    else{ const f = fichasPub.get(String(r.fichaId).split(SEP_INVOCACION)[0]); await EstadosAplicar.encolarPj({fichaId: r.fichaId, duenoUid: (f && f.duenoUid) || r.duenoUid, spec: {nombre: 'Quitar estado', estado: 'Vigilancia'}, origen: 'Disparó desde la vigilancia'}); }
+    if(r.tipo === 'creep'){ await modificarCreep(String(r.fichaId), c => { c.estados = (c.estados || []).filter(e => !(e && e.vigilancia)); return {}; }); return; }
+    let hecho = null;
+    try{ hecho = await editarPersonajeMapa(String(r.fichaId).split(SEP_INVOCACION)[0], S => { S.efectos = sin(S.efectos); return true; }); }catch(err){ console.warn('Vigilancia: va por aviso', err); }
+    if(!hecho){ const f = fichasPub.get(String(r.fichaId).split(SEP_INVOCACION)[0]); await EstadosAplicar.encolarPj({fichaId: r.fichaId, duenoUid: (f && f.duenoUid) || r.duenoUid, spec: {nombre: 'Quitar estado', estado: 'Vigilancia'}, origen: 'Disparó desde la vigilancia'}); }
   }catch(err){ console.error('Vigilancia: no se pudo sacar el estado', err); toast(`Sacale Vigilancia a ${nombreDe(r)} a mano`); }
 }
 // Un creep que se pone en vigilancia: es su acción de ataque del turno.

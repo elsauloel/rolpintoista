@@ -65,7 +65,7 @@ const ESTADOS_PRESET = [
   // ⏳ `hasta` (2026-11-20, dueño: «en Vigilancia y Aguante estaría bien que en lugar de infinito dijera se van al empezar tu próximo turno»): solo lo que
   // se muestra en vez de «∞ / no vence» (Combatiente.hastaTxt → «hasta que empiece su próximo turno»); no cambia cuándo se va.
   {nombre:'Vigilancia', polaridad:'buff', turnos:0, permanente:true, hasta:'que empiece su próximo turno', alEmpezarTurno:true, vigilancia:true,
-    detalle:'En vigilancia: hasta que empiece su próximo turno, el primer rival que se mueva dentro del alcance de su arma, a la vista y con línea de tiro libre, recibe un disparo con +2 a la Probabilidad de Golpe (el movimiento se frena ahí). Quien ya estaba adentro, solo si se mueve. Un solo disparo. ⚙ Automatizado en el mapa.'},
+    detalle:'En vigilancia: hasta que empiece su próximo turno, puede dispararle al primer rival que se mueva a la vista y al alcance de su arma, con +2 a la Probabilidad de Golpe (el movimiento se frena ahí). Quien ya estaba adentro, solo si se mueve. Al disparar se termina (con el nivel 2 del Shooter, al segundo disparo, a otro rival). ⚙ Automatizado en el mapa.'},
   // 🛡 Aguante (2026-10-21, dueño, los creeps de choque pesado): +2 Defensa y +2 Defensa especial hasta que empiece su próximo turno; cuenta los golpes
   // que le pegan (`golpes`) y su próximo ataque suma +1 dado del Tipo de su arma por cada uno (vtt-hexgrid/js/56).
   {nombre:'Aguante', polaridad:'buff', turnos:0, permanente:true, hasta:'que empiece su próximo turno', alEmpezarTurno:true, aguante:true, mods:[{stat:'def', val:2}, {stat:'armadmg', val:2}],

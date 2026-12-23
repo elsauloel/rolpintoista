@@ -520,6 +520,7 @@ document.addEventListener('click', async e => {
     // Lo que cambia al creep (cobrar, cura y estado del sistema anterior, el atajo «solo sobre sí») y lo que pasa después (Mesa,
     // duelo, trampa, zona, a quién le pegó, el aviso): comun/creep-acciones.js (paso 4 etapa 4c, tanda 5), con gmHabUi (js/04).
     if(!(await CreepAcciones.confirmarSilencio(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // el cartel del juego, antes de cobrar
+    if(!(await CreepAcciones.confirmarVigilancia(sc, h))) return;   // 👁 ya está vigilando (N21)
     if(!(await CreepAcciones.confirmarSP(sc, h))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
     // ✨ El elemento a elegir (el Misil elemental, el Arma elemental; 2026-10-31: antes GM Tools no preguntaba y salía el primero), antes de cobrar.
     const variante = Array.isArray(h.variantes) && h.variantes.length ? await CreepAcciones.elegirVariante(sc, h) : null;

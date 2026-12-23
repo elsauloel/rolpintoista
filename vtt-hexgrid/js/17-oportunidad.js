@@ -74,7 +74,7 @@ function oportunidadCorte(t, id, ruta){
   const rivales = new Set(rivalesDe(t));
   oportunidadSecretas = [];
   const ids = [...tokens.entries()].filter(([rid, r]) => rivales.has(r) && !(dop && dop.excluir && rid === dop.excluir) && !r.bajoTierra && !etereoDe(r) && !nubeLibre(r) && !(typeof tokenFueraDeCombate === 'function' && tokenFueraDeCombate(rid)) && !oporEscondidoPara(t, r) && oporPuede(r)).map(([rid, r]) => ({rid, r, usada: oporUsada(id, rid), escondido: !oporRivalVisible(r)}));
-  const vig = typeof vigilantesDe === 'function' ? vigilantesDe(t).filter(o => !oportunidadUsadas.has(vigClave(id, o.rid)) && !oporEscondidoPara(t, o.r)) : [];   // 👁 Vigilancia (js/58)
+  const vig = typeof vigilantesDe === 'function' ? vigilantesDe(t, id).filter(o => !oportunidadUsadas.has(vigClave(id, o.rid)) && !oporEscondidoPara(t, o.r)) : [];   // 👁 Vigilancia (js/58)
   if(!ids.length && !vig.length) return null;
   for(let i = 1; i < ruta.length; i++){
     const antes = ruta[i - 1], despues = ruta[i];
@@ -263,6 +263,7 @@ function oporMomento(id, d){
   if(d.tipo !== 'oportunidad') return;
   if(d.datos && d.datos.moverId) oporPorMover.set(String(d.datos.moverId), d.estado);
   // Quien decide: la pregunta al centro.
+  if(d.estado === 'si' && d.datos && d.datos.vigilancia && (oporUltimos.get(id) || {}).estado === 'esperando' && typeof vigilanciaRecien === 'function') vigilanciaRecien(d.datos.rivalId);   // 👁 ya disparó (N21)
   oporUltimos.set(id, d);
   if(d.estado === 'esperando' && oporSoyDecisor(d) && !(oporDecision && oporDecision.id === id)){
     // 🚶💢 Si en esta pantalla el que se aleja todavía camina (o amaga, js/157), la pregunta espera a que termine (dueño, 2026-12-06: «vibra un poco y ahí aparece el cartel»).
@@ -409,7 +410,7 @@ async function oporAtacar(a){
   const conArma = a.nombre && a.nombre !== 'sin arma' && a.nombre !== 'su arma' ? ` con ${a.nombre}` : '';
   await momentoActualizar(od.id, {estado: 'si', resultado: dt.vigilancia ? `…y ${r ? nombreDe(r) : 'su rival'} le dispara desde la vigilancia${conArma}.` : `…y ${r ? nombreDe(r) : 'su rival'} lo ataca de oportunidad${conArma}.`});
   oporMesa(dt.vigilancia ? `👁 ${r ? nombreDe(r) : 'El rival'} le dispara a ${nombreDe(m)} desde la vigilancia${conArma}` : `${r ? nombreDe(r) : 'El rival'} ataca de oportunidad a ${nombreDe(m)}${conArma}`);
-  if(dt.vigilancia && r && typeof vigilanciaDisparo === 'function') vigilanciaDisparo(r, a);   // un solo disparo (dos con el nivel 2, P469)
+  if(dt.vigilancia && r && typeof vigilanciaDisparo === 'function') vigilanciaDisparo(r, a, dt.moverId);   // (a la par del duelo: esperarla lo demoraba)   // un solo disparo (dos con el nivel 2, P469)
   if(typeof a.alUsar === 'function') a.alUsar();   // 🪓 el golpe anunciado se gasta (js/63)
   try{
     let espaldaPdg = 0, espalda = false;   // 🗡 quien se aleja dándole la espalda (js/13): +1 PdG (desde el sigilo, además, su Evasión vale 1)

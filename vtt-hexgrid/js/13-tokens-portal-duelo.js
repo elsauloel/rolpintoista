@@ -2638,8 +2638,8 @@ async function dueloAplicarDanoBase(d, o){
   const vidaCampos = r => ({...(r && r.extraAntes !== undefined ? {extraAntes: num(r.extraAntes), extraDespues: num(r.extraDespues)} : {}), ...(r && num(r.max) > 0 ? {hpMax: num(r.max)} : {})});
   /* 🔥⚡ El daño elemental del arma o de la flecha, elemento por elemento (N15, dueño, 2026-12-23; Duelo.partesMag): a cada uno su anillo o Afinidad, su
      resistencia y su multiplicador. `sim`: la vista previa (sin escribir; lo que dejó el golpe). → `dano.magico` con lo que entró; con más de un elemento,
-     la suma y sus `partes`. `mas`: lo que se le sumó, para la cuenta. `sinAnillo`: lo que entró sin el +N del anillo (lo que salta: dueño, «el +2 lo
-     tiene que hacer el primer objetivo y no cada vez que salta»). */
+     la suma y sus `partes`. `mas`: lo que se le sumó, para la cuenta. `llega`: lo que le llegó con todo eso, antes de su
+     resistencia (la mitad es lo que salta: el anillo suma una sola vez, en el primer golpe). */
   const aplicarMag = async sim => {
     const out = [];
     for(const p of Duelo.partesMag(dn.magico).filter(p => num(p.total) > 0)){
@@ -2654,13 +2654,13 @@ async function dueloAplicarDanoBase(d, o){
         if(typeof inmuneCartelElemento === 'function') inmuneCartelElemento(t, el, res, id);   // 🛡 (js/121)
       }
       const orbe = salvaje && !habMagica ? salvaje.mult : 1, mul = (num(p.mult) > 1 ? num(p.mult) : 1) * (id ? id.mult : 1);   // 🔥 Arma ígnea (2026-10-21): ×1,5, para arriba
-      const llega = n => { const x = Math.ceil((num(p.total) + bot + n) * orbe * mul); return typeof aguaRayo === 'function' ? aguaRayo(t, el, x).monto : x; };   // 💧 (js/50)
-      const monto = llega(an.n), oM = {magico: true, reparte: true, ...(simular ? {simular: true, sim} : {})};
+      const x = Math.ceil((num(p.total) + bot + an.n) * orbe * mul), monto = typeof aguaRayo === 'function' ? aguaRayo(t, el, x).monto : x;   // 💧 (js/50)
+      const oM = {magico: true, reparte: true, ...(simular ? {simular: true, sim} : {})};
       const r = esInv ? await danioInv(t, String(monto), true, 0, res, oM) : t.tipo === 'creep' ? await danioCreep(t, String(monto), true, 0, res, oM) : await danioPj(t, String(monto), true, 0, res, oM);
       if(!r) return null;
       if(simular && r.sim) sim = r.sim;
       const mas = [...(bot ? [{txt: 'la Botella con un diablito', v: bot}] : []), ...(an.n ? [{txt: an.de, v: an.n}] : [])];
-      out.push({...p, recibido: num(r.r.recibido), sinAnillo: Math.max(0, num(r.r.recibido) - (monto - llega(0))), ...(mas.length ? {mas} : {}), ...(num(r.r.vida) > 0 ? {vidaAbs: num(r.r.vida)} : {}), ...vidaCampos(r.r),
+      out.push({...p, recibido: num(r.r.recibido), llega: monto, ...(mas.length ? {mas} : {}), ...(num(r.r.vida) > 0 ? {vidaAbs: num(r.r.vida)} : {}), ...vidaCampos(r.r),
         hpAntes: num(r.previo), hpDespues: num(r.nuevo), ...(res ? {resEl: Combatiente.resElementalTxt(el, res), ...(res > 0 ? {resiste: true} : {debil: true})} : {}),
         ...(orbe > 1 ? {salvajeMult: orbe, salvajeNombre: salvaje.nombre} : {}), ...magFrenos(r.r)});
       if(!simular && id && id.estado && num(r.r.recibido) > 0 && !r.r.invulnerable) await dueloIdentidadEstado(d, el, id).catch(err => console.error('La identidad del elemento:', err));
@@ -2725,12 +2725,9 @@ async function dueloAplicarDanoBase(d, o){
     // ⚡💧 El rayo corre por el agua (dueño, 2026-10-17): si el golpeado está en un charco, el mismo golpe eléctrico les llega a todos los que
     // están parados en ese charco, salte o no el Relámpago (js/50, aguaConduceRayo).
     const rayoP = magPartes.find(p => Combatiente.elementoDe(p.tipo) === 'rayo'), rayoMag = rayoP ? num(rayoP.total) : 0;
-    // 💍 Lo que salta va sin el +N del anillo o la Afinidad: ese es solo del primero (N15, dueño, 2026-12-23).
-    const crudoSA = anilloHab ? Math.ceil(Math.max(0, num(dn.crudo) - menosDist + (habMagica ? botella : 0) + ensana) * multHab * multId) : crudo;
-    const llegaSA = anilloHab && crudo > 0 ? Math.ceil(num(aplicar) * crudoSA / crudo) : num(aplicar);
-    const entroSA = Math.max(0, num(res.r.recibido) - (num(aplicar) - llegaSA));
+    // 💍 El +N del anillo o la Afinidad entra una vez, en el primer golpe; lo que salta es la mitad de ese total (N15, dueño, 2026-12-23).
     const saltaSolo = !!(d.hab && d.hab.cadena) || !!(!d.hab && d.ataque && d.ataque.flecha && d.ataque.flecha.salto) || !!(!d.hab && magPartes.some(p => p.cadena));   // (su cadena ya recorre el charco, P214)
-    if((golpeRayo || rayoMag) && !saltaSolo && !res.r.invulnerable && typeof aguaConduceRayo === 'function') await aguaConduceRayo(d, t, golpeRayo ? entroSA : num(rayoP && rayoP.sinAnillo)).catch(err => console.error('El rayo por el agua:', err));
+    if((golpeRayo || rayoMag) && !saltaSolo && !res.r.invulnerable && typeof aguaConduceRayo === 'function') await aguaConduceRayo(d, t, golpeRayo ? num(res.r.recibido) : num(rayoP && rayoP.recibido)).catch(err => console.error('El rayo por el agua:', err));
     // 🕶 Un golpe de área que le saca más vida que su Sigilo lo delata (dueño, 2026-11-01; js/03 sigiloDelatarPorDano). Lo que sacó: el golpe y lo
     // elemental del arma especial, si lo hubo. (P320, 2026-11-24: antes de los talismanes y del Espejo, así lo que sigue ya va a la vista si se delató;
     // el «se delató» va siempre a la vista: `areaOcultaAfuera`.)
@@ -2780,12 +2777,12 @@ async function dueloAplicarDanoBase(d, o){
       : !d.hab && !res.r.invulnerable ? await magPorDano() : null;   // ❄🧪☠ Arma elemental (2026-10-21)
     if(idHab && idHab.estado && num(res.r.recibido) > 0 && !res.r.invulnerable && !(d.contacto && d.contacto.resistioEstado)) await dueloIdentidadEstado(d, elHab, idHab).catch(err => console.error('La identidad del elemento:', err));   // ☀ Marcado · 🌑 Herida sombría
     // ⚡ Arma eléctrica (2026-10-21): el daño eléctrico del arma salta como el rayo (la mitad de lo que entró).
-    const saltaP = !d.hab ? magPartes.find(p => p.cadena && num(p.total) > 1) : null;
-    if(saltaP) await dueloCadena(d, num(saltaP.total), {golpe: {id: d.defensor.tokenId, entro: num(saltaP.recibido), antes: saltaP.hpAntes, despues: saltaP.hpDespues}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
+    const saltaP = !d.hab ? magPartes.find(p => p.cadena && num(p.llega) > 1) : null;
+    if(saltaP) await dueloCadena(d, num(saltaP.llega), {golpe: {id: d.defensor.tokenId, entro: num(saltaP.recibido), antes: saltaP.hpAntes, despues: saltaP.hpDespues}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));
     // Rayo en cadena (2026-10-05): el golpe de una habilidad o arma especial de rayo salta (la misma regla de ⚡ Rayo en cadena del token).
-    if(d.hab && d.hab.cadena && llegaSA > 1) await dueloCadena(d, llegaSA, {golpe: {id: d.defensor.tokenId, entro: num(res.r.recibido), antes: num(res.previo), despues: num(res.nuevo)}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));   // la mitad de lo que entró (2026-10-13)
+    if(d.hab && d.hab.cadena && num(aplicar) > 1) await dueloCadena(d, num(aplicar), {golpe: {id: d.defensor.tokenId, entro: num(res.r.recibido), antes: num(res.previo), despues: num(res.nuevo)}}).catch(err => console.error('No se pudo hacer saltar el rayo:', err));   // la mitad de lo que entró (2026-10-13)
     // ⚡ La flecha que salta (relámpago, tormenta: js/33): pase o no el daño, salta igual (el golpe entró).
-    if(!d.hab && d.ataque && d.ataque.flecha && d.ataque.flecha.salto && !res.r.invulnerable) await flechaSalto(d, rayoP ? num(rayoP.sinAnillo) : magPartes[0] ? num(magPartes[0].sinAnillo) : 0).catch(err => console.error('No se pudo hacer saltar la flecha:', err));
+    if(!d.hab && d.ataque && d.ataque.flecha && d.ataque.flecha.salto && !res.r.invulnerable) await flechaSalto(d, rayoP ? num(rayoP.recibido) : magPartes[0] ? num(magPartes[0].recibido) : 0).catch(err => console.error('No se pudo hacer saltar la flecha:', err));
     // 🏹 El virote que hace algo en el mapa al pegar (2026-10-10): humo, luz, explota, clava (js/33).
     if(!d.hab && d.ataque && d.ataque.flecha && (d.ataque.flecha.humo || d.ataque.flecha.luz || d.ataque.flecha.explota || d.ataque.flecha.clava)) await flechaAlPegar(d, !!res.r.invulnerable).catch(err => console.error('No se pudo aplicar el virote en el mapa:', err));
     if(d.hab && d.hab.atrae && !res.r.invulnerable) await dueloAtraer(d).catch(err => console.error('No se pudo atraer al objetivo:', err));   // el gancho

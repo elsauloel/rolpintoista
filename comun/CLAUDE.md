@@ -2852,4 +2852,4 @@ versión parecida en más de una, es candidato a juntar.
   `FichaAcciones.tirarSuelta`, `CreepAcciones.tiradaSuelta` e `InvAcciones.tiradaSuelta`. No cobran ni cuentan como ataque o defensa.
 - **🔥⚡ El daño de elemento de un arma, elemento por elemento** (N15, 2026-12-23): `Duelo.magicoDeEfectos` arma `dano.magico` (los iguales, juntos; con
   distintos, `partes`) y `Duelo.partesMag` dice cuánto sacó cada uno; lo aplica `aplicarMag` (vtt js/13), que anota `mas` (lo que sumó el anillo) y
-  `sinAnillo` (lo que se usa para el salto: el +N es solo del primer objetivo).
+  `llega` (el total con el anillo: la mitad es lo que salta; el +N no se vuelve a sumar en cada salto).

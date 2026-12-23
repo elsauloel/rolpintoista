@@ -4937,8 +4937,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N14** · falta el botón PdG en la Botonera, debajo de Des → **hecho 2026-12-23**: PdG, Evasión, Parry y Bloqueo sueltos en «Tiradas de stats» (personajes, creeps e invocaciones), sin costo ni duelo, con todos tus bonos; solo con dos armas que dan distinto pregunta: neto (sin lo de las armas) o con cuál (corregido por el dueño el mismo día)
 - [x] **N15** · anillo de chispa + arma elemental (eléctrico): revisar → **hecho 2026-12-23**: el anillo sumaba, pero el duelo no lo mostraba. Ahora la cuenta
   dice «Daño eléctrico 4 + Anillo de chispa 2 = 6» (vale para todos los anillos elementales, la Afinidad y la Botella). Con dos elementos en un golpe, cada
-  uno con su anillo y su resistencia; si son iguales, se juntan. Del dueño: el +2 es solo del primer objetivo: lo que salta sale sin el anillo, con armas,
-  varitas, habilidades y flechas, y por el agua; lo dice la descripción. Cuenta el anillo de quien pega. Probado en el mapa con el arma; varitas y flechas, no
+  uno con su anillo y su resistencia; si son iguales, se juntan. Del dueño: el +2 se suma una sola vez, en el primer golpe, y el rayo salta sobre ese total (dado 4 + 2 = 6 → salta 3 →
+  salta 1; aclarado por el dueño el mismo día); lo dice la descripción. Cuenta el anillo de quien pega. Probado en el mapa con el arma; varitas y flechas, no
 - [ ] **N16** · programar que los puntos de Job se puedan modificar a mano
 - [ ] **N17** · que la Botonera se cierre sola después de usarla
 - [ ] **N18** · que el GM pueda editar a mano SP, No2 y HP de los personajes

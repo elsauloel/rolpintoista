@@ -3853,9 +3853,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     {id: 'esp-varita-de-niebla', nombre: 'Varita de niebla', claves: ['detalle', 'descripcionNarrativa'],
       vieja: it => typeof it.descripcionNarrativa === 'string' && /no se va con el viento/.test(it.descripcionNarrativa)},
     {id: 'virote-de-humo', nombre: 'Virote de humo', claves: ['detalle'], vieja: it => typeof it.detalle === 'string' && /por 2 turnos:/.test(it.detalle)},
-    // ⚡ (N15, dueño, 2026-12-23: «lo tiene que aclarar la descripción»): el +N del Anillo de chispa es solo del primer objetivo, no de los saltos.
+    // ⚡ (N15, dueño, 2026-12-23: «lo tiene que aclarar la descripción»): el +N del Anillo de chispa se suma una sola vez, en el primer golpe.
     ...[2, 3].map(n => ({id: `tal-anillo-de-chispa${n === 3 ? '-buena' : ''}`, nombre: 'Anillo de chispa', porNombre: true, claves: ['detalle'],
-      vieja: it => typeof it.detalle === 'string' && it.detalle.startsWith(`+${n} al daño de rayo`) && !/primer objetivo/.test(it.detalle), sirve: it => num(it.masDanoElem && it.masDanoElem.n) === n})),
+      vieja: it => typeof it.detalle === 'string' && it.detalle.startsWith(`+${n} al daño de rayo`) && !/una sola vez/.test(it.detalle), sirve: it => num(it.masDanoElem && it.masDanoElem.n) === n})),
   ];
   function ponerAlDiaItemsFabrica(lista){
     if(!Array.isArray(lista) || typeof CATALOGO_BASE === 'undefined') return false;

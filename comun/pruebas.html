@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=chispa1223"></script>
+<script src="combatiente.js?v=chispa1223b"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
 <script src="creep-acciones.js?v=suelta1223b"></script>
@@ -72,7 +72,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=chispa1223"></script>
+<script src="catalogo.js?v=chispa1223b"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=20261212mg1"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=nitros1223"></script>
-<script src="duelo.js?v=chispa1223"></script>
+<script src="duelo.js?v=chispa1223b"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -131,7 +131,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="aviso-propuestas.js"></script>
 <script src="creep-editor.js?v=elem1222"></script>
 <script src="ficha-lite.js?v=debil1218"></script>
-<script src="pasivas.js?v=chispa1223"></script>
+<script src="pasivas.js?v=chispa1223b"></script>
 <script src="explota-morir.js?v=elem1222"></script>
 <script src="skills-clase.js?v=tope1222"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
@@ -12744,7 +12744,7 @@ prueba('🔥⚡ Dos daños de elemento en un golpe (N15, 2026-12-23): los iguale
   igual([Duelo.magLinea(mg), Duelo.magLinea(Duelo.danoSinEquipo(dn).magico)], ['⚡ eléctrico 4 + 2 (Anillo de chispa) = 6 directo', '⚡ eléctrico 4 + 2 (otros modificadores) = 6 directo']);
   igual(Duelo.cuentaConMag(dn).slice(-4).map(f => [f.s, f.txt, f.v]), [['+', '⚡ Daño eléctrico', 4], ['+', 'Anillo de chispa', 2], ['=', 'el eléctrico, a la vida', 6], ['=', 'entra a la vida', 11]]);
   // el anillo que ya tiene alguien se pone al día con la aclaración (cada calidad, la suya)
-  const de = n => { const it = {id: 'x' + n, nombre: 'Anillo de chispa', masDanoElem: {el: 'rayo', n}, detalle: `+${n} al daño de rayo (eléctrico) que hacés.`}; return [Combatiente.ponerAlDiaItemsFabrica([it]), it.detalle.slice(0, 2), /primer objetivo/.test(it.detalle), Combatiente.ponerAlDiaItemsFabrica([it])]; };
+  const de = n => { const it = {id: 'x' + n, nombre: 'Anillo de chispa', masDanoElem: {el: 'rayo', n}, detalle: `+${n} al daño de rayo (eléctrico) que hacés.`}; return [Combatiente.ponerAlDiaItemsFabrica([it]), it.detalle.slice(0, 2), /una sola vez/.test(it.detalle), Combatiente.ponerAlDiaItemsFabrica([it])]; };
   igual([de(2), de(3)], [[true, '+2', true, false], [true, '+3', true, false]]);
 });
 prueba('🎲 PdG, Evasión, Parry y Bloqueo sueltos (N14, 2026-12-23): van con todos los bonos; solo con dos armas que dan distinto preguntan neto o con cuál', async () => {

@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=vig1223b', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=vig1223'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=vig1223c', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=vig1223'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -776,7 +776,6 @@ async function acEjecutarHab(sc, habId){
       {titulo: h.nombre || 'Temblor subterráneo', icono: '🌋', si: 'Usarlo igual'}))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }
   }
   const flashAjeno = !!(h.flash && modoMapa === 'combate' && (() => { const te = tokenEntradaCreep(sc.id); return te && esSuTurno(te[0]) === false; })());   // ⚡ (2026-12-11)
-  if(!(await CreepAcciones.confirmarVigilancia(sc, h))) return;   // 👁 ya está vigilando (N21)
   if(!(await CreepAcciones.confirmarSP(sc, h, flashAjeno))){ toast(`${sc.nombre}: no usó ${h.nombre || 'la habilidad'}`); return; }   // 💧 modo SP: no le alcanza
   // ⏭ Termina su turno (el Apuntar a la cabeza; dueño, 2026-12-22: «tiene que venir acompañado de una notificación»): avisa antes de cobrar. Solo en
   // combate y si es su turno (o su turno libre); fuera de eso no hay turno que pasar.

@@ -188,8 +188,8 @@ y un velo oscuro, con un agujero redondo de `CEGUERA_VISION + 0,5` casillas alre
 
 **👁 La Vigilancia se termina al disparar** (N21, 2026-12-23; js/58): `vigilanciaQuitar` saca el estado directo de la ficha (`editarPersonajeMapa`; si no puede,
 por aviso). Nivel 2: `vigilanciaAnotar` guarda `vigTiros` y `vigBlancos` (el resumen los publica; `vigilantesDe(t, id)` saltea al vigilante que ya le tiró a
-ese token). Hasta que el resumen se pone al día, `vigilanciaRecien` (lo marca `oporMomento` en todas las pantallas) no la deja saltar. Una vez por turno:
-`unaVezPorTurno` en la habilidad; en un creep, `CreepAcciones.confirmarVigilancia`.
+ese token). Hasta que el resumen se pone al día, `vigilanciaRecien` (lo marca `oporMomento` en todas las pantallas) no la deja saltar. Usarla de nuevo no pregunta nada
+(dueño, 2026-12-23).
 
 **👁 La Vigilancia, solo con lo que tiene adelante** (2026-12-17, dueño: «la vigilancia se activó porque el creep está dentro de su rango, pero no
 dentro de su campo de visión… que sólo se active si además el creep está dentro de su campo de visión»; js/58): `vigilanciaLoVe` pide además

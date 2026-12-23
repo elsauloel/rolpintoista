@@ -525,12 +525,6 @@ const CreepAcciones = (() => {
     const t = `${sc.nombre} tiene ${fmt(tiene)} de SP y ${h.nombre || 'la habilidad'} cuesta ${fmt(cuesta)}. ¿Usarla igual? (queda en 0)`;
     return typeof Confirmar !== 'undefined' ? Confirmar.preguntar(t, {titulo: 'No le alcanza el SP', icono: '💧', si: 'Usarla igual', no: 'No'}) : confirm(t);
   }
-  // 👁 La Vigilancia, una sola a la vez (N21, dueño, 2026-12-23): si ya está vigilando, avisa antes de cobrar y deja seguir.
-  async function confirmarVigilancia(sc, h){
-    if(!h || h.efectoNombre !== 'Vigilancia' || !(sc.estados || []).some(e => e && e.activo !== false && e.vigilancia)) return true;
-    const t = `${sc.nombre} ya está en vigilancia: usarla otra vez no suma otro disparo. ¿Usarla igual?`;
-    return typeof Confirmar !== 'undefined' ? Confirmar.preguntar(t, {titulo: 'Vigilancia', icono: '👁', si: 'Usarla igual', no: 'No'}) : confirm(t);
-  }
   // `o.doble` (2026-10-24): una habilidad Flash usada en turno ajeno cuesta más — el SP el doble; el cooldown, un 50 % más (mínimo +1; 2026-11-03) (P136; lo decide el mapa, que sabe de quién es el turno).
   function ejecutarHab(sc, h, presets, silencioOk, o = {}){
     const sil = Combatiente.preguntaSilencio(sc.estados, h, sc.nombre, sc.id);   // Silencio (2026-10-04): avisa y deja seguir (también el Tótem de silencio)
@@ -906,7 +900,7 @@ const CreepAcciones = (() => {
     c.ataquesTurno = Math.max(0, num(c.ataquesTurno) - 1);
     return true;
   }
-  return {tiradaSuelta, elegirVariante, conVariante, varianteTxt, confirmarVigilancia, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
+  return {tiradaSuelta, elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, cierraTurno, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,

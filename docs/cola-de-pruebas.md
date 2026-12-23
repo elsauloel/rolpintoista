@@ -4957,8 +4957,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N21** · corregir que la Vigilancia se puede usar una sola vez
   → **hecho 2026-12-23** (dueño: «una vez que hacés ese disparo, se termina el estado de vigilancia. Y en nivel 2 se puede activar hasta 2 veces con 2
   enemigos distintos… así debería estar descrito»). El estado se va al confirmar el disparo, sin esperar a la pantalla del jugador, y mientras tanto no
-  salta con nadie más. Nivel 2: dos disparos, y a quien ya le tiró no le vuelve a saltar. Usarla dos veces en el turno pregunta y deja seguir; un creep
-  que ya vigila, también. Descripciones nuevas. En el mapa: nivel 1 y los dos disparos del nivel 2 (el segundo, con el primer blanco anotado a mano).
+  salta con nadie más. Nivel 2: dos disparos, y a quien ya le tiró no le vuelve a saltar. Sin pregunta de «una vez por
+  turno» (dueño: «quítalo… directamente se desactive el estado»). Descripciones nuevas. En el mapa: nivel 1 y los dos disparos del nivel 2 (el segundo, con el primer blanco anotado a mano).
   Sin ver en el mapa: el creep como vigilante.
 - [ ] **N22** · revisar el contador de turnos del arma elemental
 - [ ] **N23** · que la Boss protection aparezca como mensaje flotante

@@ -360,7 +360,7 @@ Salvo Carga Elemental, todas son **Hechizo (PG: Esp · Daño: Esp)**.
     obstáculos entre el tirador y el objetivo. Desvío máximo: 2 casillas en una dirección. Cada casilla de desvío cuenta como +1 de distancia.»)*
 11. ✅ **Vigilancia** — **SP:** 2. **No2:** 1. Hasta que empiece tu próximo turno, el primer rival que se mueva dentro del alcance de tu arma a
     distancia, a la vista y con línea de tiro libre, se frena ahí y podés dispararle con **+2 a la Probabilidad de Golpe** (un duelo normal, que paga los No2 de un ataque). Quien ya estaba
-    adentro, solo si se mueve. Al hacer ese disparo se termina la vigilancia; si lo dejás pasar, seguís vigilando. Una vez por turno (N21, 2026-12-23). **Solo con un arma a distancia en la mano** (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
+    adentro, solo si se mueve. Al hacer ese disparo se termina la vigilancia; si lo dejás pasar, seguís vigilando (N21, 2026-12-23). **Solo con un arma a distancia en la mano** (P469). ⚙ Automatizado en el mapa. *(Nueva, 2026-10-21: la Vigilancia
     de los creeps, sumada al Shooter a pedido del dueño.)*
 
 **⬆ Nivel 2 del Shooter (P469, dueño 2026-12-13; en `comun/skills-clase.js`, campo `nv2`):**

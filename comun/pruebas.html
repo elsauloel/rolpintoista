@@ -56,7 +56,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="combatiente.js?v=vig1223"></script>
 <script src="creep-calculo.js?v=suelta1223"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
-<script src="creep-acciones.js?v=vig1223b"></script>
+<script src="creep-acciones.js?v=vig1223c"></script>
 <script src="creep-duelo.js?v=vig1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
@@ -133,7 +133,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=chispa1223b"></script>
 <script src="explota-morir.js?v=elem1222"></script>
-<script src="skills-clase.js?v=vig1223b"></script>
+<script src="skills-clase.js?v=vig1223c"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -4038,7 +4038,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=vig1223b'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=vig1223c'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';
@@ -12743,7 +12743,7 @@ prueba('⚡ La Botonera se cierra sola después de usarla (N17, js/185, 2026-12-
   const elegir = src.slice(src.indexOf('function usoElegirEnMapa'), src.indexOf('function usoTexto'));
   cierto(/function elegirDestino\([^]{0,900}usoElegirEnMapa\(\)/.test(t02) && /function iniciarColocacion\([^]{0,300}usoElegirEnMapa\(\)/.test(t09) && /cerrarBotoneraNueva/.test(elegir) && /cerrarAccionesNuevas/.test(elegir) && !/usoFija/.test(elegir), 'elegir en el mapa la cierra también con el 📌');
 });
-prueba('👁 Vigilancia (N21, 2026-12-23): al disparar se termina; con el nivel 2, dos disparos a dos rivales distintos; una vez por turno y lo dice la descripción', async () => {
+prueba('👁 Vigilancia (N21, 2026-12-23): al disparar se termina; con el nivel 2, dos disparos a dos rivales distintos; sin preguntas y lo dice la descripción', async () => {
   const src = await fetch('../vtt-hexgrid/js/58-vigilancia.js', {cache: 'no-store'}).then(r => r.text());
   const arma = S => { const r = {tipo: 'pj', fichaId: 'f'}, mesa = [];
     const F = new Function('S', 'r', 'mesa', `const num = Number, SEP_INVOCACION = '~', editarPersonajeMapa = async (f, c) => c(S), oporMesa = t => mesa.push(t), nombreDe = () => 'Ana', toast = () => {}, fichasPub = new Map();
@@ -12758,14 +12758,9 @@ prueba('👁 Vigilancia (N21, 2026-12-23): al disparar se termina; con el nivel 
   igual([V({}, 'w').length, V({}, 'z').length, V({}).length], [0, 1, 1]);
   V.recien('r'); igual(V({}, 'z').length, 0);   // recién disparó y el estado todavía no se fue: a otro tampoco
   const h = CLASES_SKILLS.find(c => c.id === 'shooter').habilidades.find(x => x.id === 'shooter-vigilancia'), n2 = FichaGuardado.habEnNivel({...structuredClone(h), id: 'x', habClaseId: h.id}, 2, 1);
-  igual([h, n2].map(x => [!!x.unaVezPorTurno, /se termina la vigilancia/.test(x.detalle), /Una vez por turno/.test(x.detalle), /dos rivales distintos/.test(x.detalle)]), [[true, true, true, false], [true, true, true, true]]);
+  igual([h, n2].map(x => [!!x.unaVezPorTurno, /se termina la vigilancia/.test(x.detalle), /una vez por turno/i.test(x.detalle), /dos rivales distintos/.test(x.detalle)]), [[false, true, false, false], [false, true, false, true]]);
   const S = {...structuredClone(FichaGuardado.DEFAULT), efectos: [{id: 'v', nombre: 'Vigilancia', activo: true, vigilancia: true, vigBlancos: ['w'], mods: []}]};
   igual(FichaResumen.resumen(S).estados.find(e => e.nombre === 'Vigilancia').vigBlancos, ['w']);
-  // Un creep que ya vigila: avisa antes de cobrar y deja seguir.
-  const viejo = Confirmar.preguntar; let n = 0; Confirmar.preguntar = async () => { n++; return false; };
-  try{ const hc = {efectoNombre: 'Vigilancia'};
-    igual([await CreepAcciones.confirmarVigilancia({nombre: 'A', estados: []}, hc), await CreepAcciones.confirmarVigilancia({nombre: 'A', estados: [{vigilancia: true}]}, hc), await CreepAcciones.confirmarVigilancia({nombre: 'A', estados: [{vigilancia: true}]}, {}), n], [true, false, true, 1]);
-  }finally{ Confirmar.preguntar = viejo; }
 });
 prueba('👁 Vigilancia (N20, 2026-12-23): con 0 No2 o más dispara y queda debiendo, el costo bien contado, y con la niebla solo a quien se ve', async () => {
   const [src, t17] = await Promise.all(['58-vigilancia', '17-oportunidad'].map(u => fetch(`../vtt-hexgrid/js/${u}.js`, {cache: 'no-store'}).then(r => r.text())));
@@ -13992,7 +13987,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=vig1223b', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=vig1223c', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {

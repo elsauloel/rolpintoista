@@ -203,6 +203,7 @@ document.addEventListener('click', async e => {
   }
   if(b.dataset.tirarstatcreep){
     const [scId, statId] = b.dataset.tirarstatcreep.split(':');
+    if(ModTirada.SUELTAS.includes(statId)){ const sc = S.creeps.find(s=>s.id===scId); if(sc) CreepAcciones.tiradaSuelta(sc, statId).then(publicarTiradaCreep); return; }   // 🎲 neto o con bonos (N14)
     publicarTiradaCreep(CreepAcciones.tiradaStat(S.creeps.find(s=>s.id===scId), statId));   // comun/creep-acciones.js (paso 4 etapa 4c)
     return;
   }

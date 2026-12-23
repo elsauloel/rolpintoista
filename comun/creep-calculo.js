@@ -375,7 +375,7 @@ const CreepCalculo = (() => {
   // Mismo criterio que STATS_CON_TIRADA_IDS/STATS_REDUNDANTES_COMBATE en la
   // Botonera de la ficha: los 5 atributos base + los secundarios que no
   // tienen ya su propio botón en la caja de Combate.
-  const STATS_TIRADA_IDS = ['con', 'fue', 'agl', 'des', 'esp', 'resmg', 'rescc', 'ini', 'pdgmg', 'dmgesp', 'resm', 'percepcion', 'sigilo'];
+  const STATS_TIRADA_IDS = ['con', 'fue', 'agl', 'des', 'esp', 'resmg', 'rescc', 'ini', 'pdgmg', 'dmgesp', 'resm', 'percepcion', 'sigilo', 'pdg', 'eva', 'parry', 'bloqueo'];   // (los cuatro últimos, sueltos: N14)
   const STAT_LOOKUP = Object.fromEntries(DERIVED_STATS.map(d => [d.id, d]));
   function statValor(sc, statId, pieza){   // pieza: con qué ataja (Parry/Bloqueo), su id, nombre o el ítem
     const d = STAT_LOOKUP[statId];

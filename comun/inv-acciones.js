@@ -22,6 +22,11 @@ const InvAcciones = (() => {
     if(statId === 'ini') r = Combatiente.conIniFijo(r, I().iniFijo(inv));   // 💨 la Prisa: +5 fijo al resultado (2026-11-22)
     return {origen: `${inv.nombre} · ${nombre}`, r};
   }
+  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. → la tirada, o null si canceló.
+  async function tiradaSuelta(inv, stat, elegir){
+    const x = await ModTirada.elegirSuelta({stat, ...ModTirada.opcionesCriatura(inv, stat, I()), elegir});
+    return x && tirada(x.neta ? {...inv, estados: []} : inv, x.nombre, x.valor, stat);
+  }
   // Una tirada de stat de la Botonera (también Esquivar, Parry y Bloqueo). o: {parryPendiente (¿tiene un Parry esperando su
   // Bloqueo?), trasParry (el duelo ya sabe que el Parry se ganó)}. Devuelve {error} o {tirada, parry: 'poner'|'sacar'|'',
   // aviso, cambio (true si le cobró algo)}: el Parry cobra 1 No2 y deja el Bloqueo pendiente; el Bloqueo lo cierra.
@@ -188,5 +193,5 @@ const InvAcciones = (() => {
     const hundio = Combatiente.hundirSiFalla((inv.estados || []).find(e => e === t.est || (t.est.id && e.id === t.est.id)), t);
     return {aviso: `${inv.nombre} ${t.ok ? 'se soltó' : 'no se soltó'} (${t.r ? t.r.total : '—'} contra ${t.s.dif}) · −${fmt(t.s.no2)} No2${hundio ? ` · se hundió más: +${t.s.hunde} turno${t.s.hunde === 1 ? '' : 's'}` : ''}`};
   }
-  return {ponerArma, devolverAtaque, devolverHab, devolverAtaqueDeHab, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
+  return {tiradaSuelta, ponerArma, devolverAtaque, devolverHab, devolverAtaqueDeHab, levantarse, tiradaSoltarse, aplicarSoltarse, tirada, tirarStat, dano, ataqueDuelo, pagarAtaque, tiradaAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros, bonoEspecial, costoAtaqueDe, menuTipoAtaque};
 })();

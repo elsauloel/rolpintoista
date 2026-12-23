@@ -332,10 +332,10 @@ const FichaBotonera = (() => {
   </div>`;
     if(modoMapa === 'narrativo') html += socialesHtml;
 
-    // Los que ya tienen su propio botón en la caja de Combate (PdG, Dmg, Eva, Parry, Bloqueo) no hace falta repetirlos acá; la
+    // PdG, Eva, Parry y Bloqueo van también acá, sueltos (N14, dueño, 2026-12-23): sin costo ni duelo (ModTirada.elegirSuelta pregunta neto o con bonos). La
     // Defensa especial (no se tira) va con la Defensa, en los valores de Combate (2026-10-02).
     // Los 5 principales (Con, Fue, Agi, Des, Esp) van siempre, igual que en el contenedor de Atributos.
-    const STATS_REDUNDANTES_COMBATE = ['pdg', 'eva', 'parry', 'bloqueo', 'armadmg'];
+    const STATS_REDUNDANTES_COMBATE = ['armadmg'];
     const statsRollables = [
       ...FichaCalculo.ATTR_LIST,
       ...statsConTirada().filter(s => !STATS_REDUNDANTES_COMBATE.includes(s.id)),

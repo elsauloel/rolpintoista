@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=nitros1223', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=nitros1223'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=nitros1223', '../comun/creep-acciones.js?v=suelta1223', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=nitros1223'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -229,6 +229,7 @@ function acAccionAca(b){
       if(x && (x.apagados || []).length){ const txt = Combatiente.armaFueraTxt(sc.nombre, x.apagados); setTimeout(() => toast(txt), 1500); mesaLinea(txt, 'recordatorio', sc.nombre); } });   // 🔥 se apagó el Arma elemental del arma que guardó (P374)
     return true;
   }
+  if(d.tirarstatcreep && ModTirada.SUELTAS.includes(d.tirarstatcreep.split(':')[1])){ CreepAcciones.tiradaSuelta(sc, d.tirarstatcreep.split(':')[1]).then(t => acPublicar(sc, t)); return true; }   // 🎲 neto o con bonos (N14)
   if(d.tirarstatcreep){ acPublicar(sc, CreepAcciones.tiradaStat(sc, d.tirarstatcreep.split(':')[1])); return true; }
   if(d.esquivarcreep){ acPublicar(sc, CreepAcciones.esquivar(sc)); return true; }
   if(d.fuerzacreep){ acPublicar(sc, CreepAcciones.fuerzaGolpe(sc)); return true; }

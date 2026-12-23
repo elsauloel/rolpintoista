@@ -259,6 +259,7 @@ document.addEventListener('click', async e => {
   if(b.dataset.tirarstat){
     const c = compute();
     const id = b.dataset.tirarstat;
+    if(ModTirada.SUELTAS.includes(id)){ FichaAcciones.tirarSuelta(S, id, combateUi); return; }   // 🎲 neto o con bonos (N14)
     tirarValorStat(STAT_LABEL[id] || id, c.final[id], id);
     return;
   }
@@ -621,6 +622,11 @@ document.addEventListener('click', async e => {
   if(b.dataset.invdanio){ invDanio(b.dataset.invdanio); return; }
   if(b.dataset.invlevantarse){ invLevantarse(b.dataset.invlevantarse); return; }
   if(b.dataset.invsoltarse){ invSoltarse(b.dataset.invsoltarse); return; }
+  if(b.dataset.invsuelta){   // 🎲 neto o con bonos (N14)
+    const [invId, statId] = b.dataset.invsuelta.split(':'), inv = S.invocaciones.find(x => x.id === invId);
+    if(inv) InvAcciones.tiradaSuelta(inv, statId).then(publicarTiradaInv);
+    return;
+  }
   if(b.dataset.invtirarstat){
     const [invId, statId] = b.dataset.invtirarstat.split(':');
     invTirarStat(invId, statId);

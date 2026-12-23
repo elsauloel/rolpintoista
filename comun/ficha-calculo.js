@@ -352,6 +352,15 @@ const FichaCalculo = (() => {
     ranurasDeMas = ranurasDeMasDe(S, final.capmochila, final.morral);
     return {base, mods, modTotal, final, pesoEquipado, ranurasDeMas, pesoTotal: pesoEquipado + ranurasDeMas, sobrecarga: Math.max(0, pesoEquipado + ranurasDeMas - (Number.isNaN(final.crgmax) ? 0 : num(final.crgmax)))};
   }
+  // El stat NETO (N14, 2026-12-23): su fórmula con los atributos pelados, sin equipo, pasivas ni estados (la tirada suelta de PdG, Evasión, Parry y Bloqueo).
+  function neto(S, statId){
+    const ctx = {nivel: num(S.meta.nivel), job: jobTotal(S.meta.nivel), sobrecarga: 0, floor: Math.floor, ceil: Math.ceil, round: Math.round, min: Math.min, max: Math.max, abs: Math.abs};
+    ATTR_LIST.forEach(a => ctx[a.id] = num(S.attrs[a.id]));
+    if(ATTR_LIST.some(a => a.id === statId)) return ctx[statId];
+    STAT_LIST.forEach(s => ctx[s.id] = 0);
+    for(let i = 0; i < 4; i++) STAT_LIST.forEach(s => { const v = evalFormula(S.formulas[s.id], ctx); ctx[s.id] = Number.isNaN(v) ? 0 : v; });
+    return ctx[statId];
+  }
   /* 🎒 Las ranuras de la mochila (las mismas cuentas que FichaEquipo, que las usa): lo que ocupa un ítem (al menos 1, salvo `sinRanura`; P158), lo
      que ocupa la mochila (lo no equipado; con el Morral de cazador, los trofeos no) y su capacidad (S.caps.mochila + lo que da la mochila equipada).
      Una capacidad de 0 o menos es «sin límite» (nunca queda pasada). */
@@ -436,7 +445,7 @@ const FichaCalculo = (() => {
     }catch(err){ console.error('El tope de la Vida extra:', err); }
     return cambio;
   }
-  return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
+  return {neto, vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
     SLOT_MAP, SLOT_LABEL, slotDe, SLOTS_DURABLES, SLOTS_ARMADURA, durableItem, esArmaduraItem, esEscudoItem, pierdeDefPorRotura, durMax, durActual, itemRoto, armRotaDe,
     pasivaCompras, jobTotal, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
 })();

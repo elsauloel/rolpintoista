@@ -117,8 +117,8 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=sup1221', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
-  '../comun/catalogo.js?v=revive1222b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=nitros1223', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=20261214su4', '../comun/inv-botonera.js?v=nitros1223', '../comun/inv-acciones.js?v=nitros1223', '../comun/inv-duelo.js?v=nitros1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=nitros1223', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=20261212tq2', '../comun/ficha-calculo.js?v=suelta1223', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=tope1222', '../comun/ficha-habilidades.js?v=cinto1217',
+  '../comun/catalogo.js?v=revive1222b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=abeja1222', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=suelta1223', '../comun/ficha-resumen.js?v=elem1222', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=suelta1223', '../comun/inv-acciones.js?v=suelta1223', '../comun/inv-duelo.js?v=nitros1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=suelta1223', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=nitros1223', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=nitros1223'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -296,13 +296,14 @@ function bnInvAca(b){
     bn.raiz.querySelector('#bn-verinv').classList.add('open');
     return true;
   }
-  const d = b.dataset, ref = d.invtirarstat || d.invatacar || d.invotroataque || d.invdanio || d.ejecutarhabinv || d.danohabinv || d.invlevantarse || d.invsoltarse || d.invsacarpieza;
+  const d = b.dataset, ref = d.invtirarstat || d.invsuelta || d.invatacar || d.invotroataque || d.invdanio || d.ejecutarhabinv || d.danohabinv || d.invlevantarse || d.invsoltarse || d.invsacarpieza;
   if(!ref || !bnPuedeGuardar()) return false;
   const inv = (bn.S.invocaciones || []).find(x => x && x.id === ref.split(':')[0]);
   if(!inv){ toast('Esa invocación ya no está'); return true; }
   InvCalculo.migrar(inv);   // como la ficha al dibujarla (una vieja puede no tener todos los campos)
   if((d.invatacar && d.atacararma) || (d.invdanio && d.danioarma)) InvAcciones.ponerArma(inv, d.atacararma || d.danioarma);   // ⚔⚔ con cuál de sus dos armas (2026-11-07)
   if(!bn.invParry) bn.invParry = new Set();
+  if(d.invsuelta){ InvAcciones.tiradaSuelta(inv, d.invsuelta.split(':')[1]).then(t => bnPublicarInv(inv, t)); return true; }   // 🎲 neto o con bonos (N14)
   if(d.invtirarstat){
     const ui = bnUi(FichaGuardado.partes(bn.S));
     const p = InvAcciones.tirarStat(inv, d.invtirarstat.split(':')[1], {parryPendiente: bn.invParry.has(inv.id)});
@@ -482,6 +483,11 @@ function bnAlMarco(msg){
 // comun/ficha-botonera.js, la misma cuenta que la ficha). Se publican a nombre del personaje y con su `ficha`, así la Moneda
 // Re-Roll y la Polilla las ven (P138). Devuelve true si la hizo.
 function bnTirarAca(b){
+  if(ModTirada.SUELTAS.includes(b.dataset.tirarstat)){   // 🎲 PdG, Evasión, Parry y Bloqueo sueltos: neto o con bonos (N14)
+    const S = bn.S, ui = bnCombateUi();
+    FichaAcciones.tirarSuelta(S, b.dataset.tirarstat, bnPuedeGuardar() ? ui : {...ui, cambio: () => {}}).catch(err => { console.error('No se pudo tirar:', err); toast('No se pudo tirar — revisá la consola'); });
+    return true;
+  }
   const t = b.dataset.tirarstat ? FichaBotonera.tiradaStat(bn.S, b.dataset.tirarstat)
     : b.dataset.botoneraaccion === 'percepcion' ? FichaBotonera.tiradaPercepcion(bn.S) : null;
   if(!t) return false;

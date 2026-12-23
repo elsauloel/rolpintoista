@@ -43,6 +43,11 @@ const CreepAcciones = (() => {
     if(!sc || !d) return null;
     return tirada(`${sc.nombre} · ${d.label}`, C().statValor(sc, statId), sc, statId);
   }
+  // 🎲 PdG, Evasión, Parry o Bloqueo sueltos (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. → la tirada, o null si canceló.
+  async function tiradaSuelta(sc, stat, elegir){
+    const x = await ModTirada.elegirSuelta({stat, ...ModTirada.opcionesCriatura(sc, stat, C()), elegir});
+    return x && tirada(`${sc.nombre} · ${x.nombre}`, x.valor, x.neta ? {...sc, estados: []} : sc, stat);
+  }
   const esquivar = sc => tirada(`${sc.nombre} · Esquivar`, C().statValor(sc, 'eva'), sc, 'eva');
   /* 🛡 Con qué para (2026-11-03, dueño: Parry con un arma o un escudo, como un personaje): con más de una, se elige (la pieza común Confirmar);
      queda anotado para el Bloqueo que sigue. → el nombre, '' (no hay nada) o null (canceló). */
@@ -893,7 +898,7 @@ const CreepAcciones = (() => {
     c.ataquesTurno = Math.max(0, num(c.ataquesTurno) - 1);
     return true;
   }
-  return {elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
+  return {tiradaSuelta, elegirVariante, conVariante, varianteTxt, devolverHab, devolverAtaqueDeHab, confirmarSP,fenixCreep, bloqueoFirmeCreep, ESPERA_POR_SP, especialesCreep, costoEspecialCreep, habDeEspecialCreep, usarEspecialCreep, habEspecialParaTerminar, mantenimiento, inicioTurno, finTurno, reclamarMantenimiento, elegirParryCon, alCinturon, quitarDelCinturon, consumir, spDeConsumible, preguntarPocionSp, faltanNitrosConsumir, costoConsumir, colocarTrampaDeItem, consumiblesDe,
     tirada, usaUnaTirada, gastarUnaTirada, tiradaStat, esquivar, parry, fuerzaGolpe, bloqueo, dano, levantarse, tiradaSoltarse, aplicarSoltarse, pagarParry, pagarAtaque, tiradaAtaque, NOMBRE_ESPECIAL,
     costoAtaqueDe, devolverAtaque, faltanNitros, preguntaSinNitros, alertaSinNitros,
     FLAGS_ESTADO, habEtq, habEjecucion, ataqueDeHab, habTira, efectoDeHab, sobreSi, confirmarSilencio, preguntaVida, cierraTurno, ejecutarHab, terminarHab, anuncioTrasDelatar, tiradaPrimeraHab, tiradaSegundaHab,

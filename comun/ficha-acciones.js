@@ -604,6 +604,15 @@ const FichaAcciones = (() => {
     else if(sobrepeso === 'pagado') r.estados.push({n: 'Sobrepeso (pagó 1 No2)', p: 'otro'});
     ui.registrarTirada(nombre, r);
   }
+  /* 🎲 PdG, Evasión, Parry o Bloqueo sueltos, desde «Tiradas de stats» (N14, 2026-12-23): sin costo; si algo lo modifica, pregunta neto o con eso. El
+     neto no usa ni gasta ningún estado. `ui`: la de tirarValorStat. */
+  async function tirarSuelta(S, stat, ui){
+    const o = ModTirada.opcionesPj(S, stat), x = await ModTirada.elegirSuelta({stat, ...o, elegir: ui.elegir});
+    if(!x) return false;
+    if(x.neta){ ui.registrarTirada(x.nombre, Combatiente.tirarStat(x.valor, [], stat)); return true; }
+    tirarValorStat(S, x.nombre, x.valor, stat, undefined, x.sobre ? 'penal' : 'sin', x.sobre, ui);
+    return true;
+  }
   // 💪 Lo que dura una sola tirada (Empower, `unaTirada`): esa tirada lo gasta. `marcar`: la Mesa lo pinta entre los estados de la tirada (si el
   // stat no estaba en sus mods, estadosQueAfectan no lo vio).
   function gastarUnaTirada(S, r, ui, marcar){
@@ -2086,7 +2095,7 @@ const FichaAcciones = (() => {
     }catch(err){ console.error('No se pudo colocar la trampa:', err); ui.toast('No se pudo colocar la trampa — revisá la consola'); return false; }
   }
 
-  return {_cargaElemental: cargaElemental, esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
+  return {tirarSuelta, _cargaElemental: cargaElemental, esPocion, saquePocionListo, tomarAvisoTope, gastarSp, confirmarMaldito, gastoNitrosForzado, tormentaPj, alternarSigilo, levantarse, soltarse, hpRevivir, revivir,
     tirarSocial, colocarTrampaDeItem, itemDeTrampa,
     TRAMPA_DANO_RE, avisarZonaAlMapa, colocarTrampaDeHab, colocarZonaDeHab, invocacionDeHab, invocarConHab, aplicarOpcionInv, tarjetaDeForma, cargarCreepsBase, elegirCreepBolsa, plantillaDeCreep, tarjetaDeCreep, tarjetaDeVariante,
     durAviso, desgastarItem, rompeArmaduraAlAzar, estadoDeSpec, aplicarEstadoRecibido, noEntroTxt, dueloAplicarEfectoPropio, xDeHab, habDueloDatos,

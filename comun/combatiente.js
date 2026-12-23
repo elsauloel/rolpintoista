@@ -2886,7 +2886,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   const sumaEspecialTxt = v => v === true ? 'tu Ef.Esp' : nf(v) === 0.5 ? '½ de tu Ef.Esp' : nf(v) === 0.25 ? '¼ de tu Ef.Esp' : nf(v) ? `${nf(v)} × tu Ef.Esp` : '';
   /* Las Tiradas de stats en columnas, cada atributo con lo que sale de él debajo (2026-10-18, dueño: «la botonera de los jugadores muestra los
      botones bien, pero la de los creeps se ve desordenada»): el mismo orden que la del personaje (FichaCalculo.GRUPOS). → 5 listas de ids. */
-  const COLUMNAS_STATS = [['con', 'resmg', 'rescc'], ['fue', 'dmg', 'bloqueo'], ['agl', 'eva', 'ini'], ['des', 'rng', 'pdg', 'percepcion', 'sigilo'], ['esp', 'pdgmg', 'dmgesp', 'resm']];
+  const COLUMNAS_STATS = [['con', 'resmg', 'rescc'], ['fue', 'dmg', 'bloqueo'], ['agl', 'eva', 'ini'], ['des', 'rng', 'pdg', 'parry', 'percepcion', 'sigilo'], ['esp', 'pdgmg', 'dmgesp', 'resm']];
   const columnasStats = ids => COLUMNAS_STATS.map(col => col.filter(id => (ids || []).includes(id)));
   function porDanoNorm(p){
     if(!p || !String(p.estado || '').trim()) return null;

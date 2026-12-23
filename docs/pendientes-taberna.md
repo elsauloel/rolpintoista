@@ -17,3 +17,4 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [ ] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
 - [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
 - [ ] **T8** · que los jugadores dispongan de todo el dinero de su ficha en todo momento
+- [ ] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo

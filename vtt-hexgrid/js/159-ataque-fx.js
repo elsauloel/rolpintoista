@@ -44,7 +44,7 @@ function ataqueLanzar(d, paso){
 
 function ataqueVigilar(){
   try{
-    if(typeof Duelo === 'undefined' || !Duelo.lista || typeof FxAtaque === 'undefined') return;
+    if(typeof Duelo === 'undefined' || !Duelo.lista || !Duelo.cargada() || typeof FxAtaque === 'undefined') return;   // (sin la lista del servidor, lo viejo parecería nuevo)
     const primera = ataquePrimera; ataquePrimera = false;
     for(const d of Duelo.lista()){
       const pasos = FxAtaque.pasos(d, ataqueVistos, ataqueEsDisparo);
@@ -62,21 +62,23 @@ setInterval(ataqueVigilar, 250);
 // 💀 La ✕ de «caído» espera al tajo (2026-12-09, dueño): la vida en 0 suele llegar antes que el «daño aplicado» del duelo; mientras tanto
 // (y la primera mitad del tajo) el token se dibuja todavía en pie. Solo el dibujo, y como mucho 2 s.
 // 💤 El cartel «¡INCONSCIENTE!» (2026-12-09, dueño): cuando un token que esta pantalla ve pasa a caído (por lo que sea), debajo del token; si el
-// tajo de un ataque común todavía no salió, espera a que la ✕ aparezca (ataqueCaidaEspera). Los que ya estaban caídos al abrir el mapa no lo muestran.
+// tajo de un ataque común todavía no salió, espera a que la ✕ aparezca (ataqueCaidaEspera). Los que ya estaban caídos al abrir el mapa (o al pasar a otro)
+// no lo muestran: hace falta haberlo visto en pie, con su vida ya cargada (los tokens llegan antes que las fichas; dueño, 2026-12-24: «apenas carga
+// saltan… los carteles flotantes de INCONSCIENTE»).
 const ATAQUE_INCONSCIENTE_TXT = '¡INCONSCIENTE!';
-let ataqueCaidosPrev = null;
+const ataqueEnPie = new Set();   // los que esta pantalla vio en pie
+const ataqueVidaCargada = t => t.tipo === 'creep' && soyGM ? !!creepPrivadoDe(t.fichaId) : !!(vinculo(t) || {}).resumen;
 function ataqueVigilarCaidas(){
   try{
     if(typeof tokenFueraDeCombate !== 'function' || typeof tokens === 'undefined') return;
-    const ahora = new Set();
-    tokens.forEach((t, id) => { if(tokenFueraDeCombate(t)) ahora.add(id); });
-    if(ataqueCaidosPrev === null){ ataqueCaidosPrev = ahora; return; }
-    for(const id of ahora){
-      if(ataqueCaidosPrev.has(id)) continue;
-      if(ataqueCaidaEspera(id)){ ahora.delete(id); continue; }   // todavía en pie en el dibujo: se mira en la vuelta siguiente
+    ataqueEnPie.forEach(id => { if(!tokens.has(id)) ataqueEnPie.delete(id); });
+    for(const [id, t] of tokens){
+      if(!t || !t.fichaId || !ataqueVidaCargada(t)) continue;
+      if(!tokenFueraDeCombate(t)){ ataqueEnPie.add(id); continue; }
+      if(!ataqueEnPie.has(id) || ataqueCaidaEspera(id)) continue;   // ya estaba caído, o todavía en pie en el dibujo: se mira en la vuelta siguiente
+      ataqueEnPie.delete(id);
       if(ataqueVeo(id) && typeof resAgregar === 'function') resAgregar(id, ATAQUE_INCONSCIENTE_TXT, '#C9B8FF', {tam: 0.72, dy: -1.65, demora: 150});
     }
-    ataqueCaidosPrev = ahora;
   }catch(err){ console.error('Cartel de inconsciente:', err); }
 }
 setInterval(ataqueVigilarCaidas, 250);

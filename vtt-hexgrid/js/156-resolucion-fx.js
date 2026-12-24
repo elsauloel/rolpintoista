@@ -51,7 +51,7 @@ function resCura(d, ef){
 const resEsCura = ef => ef && ((ef.spec && ef.spec.cura) || ef.cura) && !ef.omitido && !ef.sinEfecto;
 function resVigilar(){
   try{
-    if(typeof Duelo === 'undefined' || !Duelo.lista) return;
+    if(typeof Duelo === 'undefined' || !Duelo.lista || !Duelo.cargada()) return;   // (sin la lista del servidor, lo viejo parecería nuevo)
     const primera = resPrimera; resPrimera = false;
     for(const d of Duelo.lista()){
       if(!d || !d.id || d.estado === 'cancelado') continue;

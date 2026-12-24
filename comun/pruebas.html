@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=golpe1223"></script>
-<script src="duelo.js?v=sang1224b"></script>
+<script src="duelo.js?v=abrir1224"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -4267,7 +4267,8 @@ prueba('⚔ Las animaciones del ataque común: la geometría (swing, bamboleo, c
   cierto(/ATAQUE_FX_DEMORA_NUM/.test(t156), 'el número sale después del tajo');
   cierto(/ataqueTrasDados/.test(t159) && /dcVisible/.test(t159), 'espera los dados y respeta lo que no se ve');
   cierto(/ataqueCaidaEspera\(d\.id\)/.test(t05) && /est\.muerto && !caidaEspera/.test(t05) && /< 2000/.test(t159), 'la ✕ de caído espera al tajo, como mucho 2 s');
-  cierto(/ATAQUE_INCONSCIENTE_TXT/.test(t159) && /ataqueVigilarCaidas/.test(t159) && /ataqueCaidaEspera\(id\)\)\{ ahora\.delete/.test(t159), 'el cartel ¡INCONSCIENTE! al caer, después del tajo');
+  cierto(/ATAQUE_INCONSCIENTE_TXT/.test(t159) && /ataqueVigilarCaidas/.test(t159) && /ataqueCaidaEspera\(id\)\) continue/.test(t159), 'el cartel ¡INCONSCIENTE! al caer, después del tajo');
+  cierto(/!ataqueEnPie\.has\(id\)/.test(t159) && /ataqueVidaCargada\(t\)\) continue/.test(t159) && /!Duelo\.cargada\(\)/.test(t159), 'al abrir el mapa no se repite lo que ya pasó');
   cierto(/comun\/fx-ataque\.js\?v=/.test(html) && /js\/159-ataque-fx\.js\?v=/.test(html), 'la carga');
 });
 prueba('🚩 Ni el tótem ni el estandarte entran a un área, onda, cono, línea o zona (2026-11-27, dueño: «el estandarte de guerra no debe tirar resistencia a shockwave»; P372)', async () => {

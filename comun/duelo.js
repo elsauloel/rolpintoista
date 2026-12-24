@@ -78,6 +78,7 @@ const Duelo = (() => {
   let descartados = new Set();
   let autoAbiertos = new Set();
   let chips = new Map();
+  let listaCargada = false;
   let listaDuelos = [];
   let todosDuelos = [];   // 🙈 (2026-11-22, P263) también los que esta pantalla no tiene que ver: los lleva por detrás (la pantalla del GM)
   const ocultosInfo = new Map();   // id de un duelo oculto → {desde, ficha} para marcar sus líneas de la Mesa
@@ -5636,10 +5637,10 @@ const Duelo = (() => {
        aparecían todos los duelos del día en botones y en la Crónica, y los avisos de «la primera vez no» (el Empujón, termina el turno, la flecha
        que erra, el desarme…) podían repetirse con duelos viejos (2026-10-23). Hasta que contesta el servidor, no se toma nada. (Con los cambios
        de origen: si el servidor confirma lo mismo que la memoria, igual hay que enterarse.) */
-    let servidorVisto = false;
+    let servidorVisto = false; listaCargada = false;
     escuchando = col().where('estado', 'in', ['esperando', 'empate', 'resuelto']).onSnapshot({includeMetadataChanges: true}, snap => {
       if(snap.metadata.fromCache && !servidorVisto) return;
-      servidorVisto = true;
+      servidorVisto = true; listaCargada = true;
       todosDuelos = snap.docs.map(doc => ({id: doc.id, ...doc.data()}));
       todosDuelos.forEach(d => { if(esOculto(d)) ocultosInfo.set(d.id, {tipo: d.defensor && d.defensor.tipo === 'creep' ? 'creep' : 'pj', ficha: String((d.defensor && (d.defensor.ref || d.defensor.fichaId)) || ''), delatado: delatadoEn(d)}); });
       listaDuelos = todosDuelos.filter(veoOculto);   // 🙈 lo que esta pantalla no tiene que ver, ni se abre ni se cuenta (P263)
@@ -6192,7 +6193,9 @@ const Duelo = (() => {
   }
 
   const abiertoId = () => actual && !actual.min ? actual.id : null;
+  // ¿Ya llegó la primera lista del servidor? Hasta entonces `lista()` está vacía: quien anima «lo nuevo» no puede tomarla como «lo que ya había».
+  const cargada = () => listaCargada;
   const lista = () => listaDuelos.slice();   // 🌱 los duelos que esta pantalla ve (el mapa dibuja la Raíz Tentacular: vtt js/153, 2026-12-06)
   const abiertoDato = () => actual && !actual.min ? actual.dato || null : null;   // 🎬 su documento (el mapa encuadra a los dos tokens: vtt js/155, 2026-12-06)   // ⏬ el duelo abierto (no minimizado) en esta pantalla (la Demora animada, 2026-11-04)
-  return {refiltrarOcultos, magicoDeEfectos, partesMag, magLinea, cuentaConMag, danoSinEquipo, evaFija, pdgDeSigilo, sigiloCritFalta, sigiloCritCompletar, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
+  return {refiltrarOcultos, cargada, magicoDeEfectos, partesMag, magLinea, cuentaConMag, danoSinEquipo, evaFija, pdgDeSigilo, sigiloCritFalta, sigiloCritCompletar, ocultoOcupado, abiertoDato, lista, ocultoPlazo, ocultoQueda, OCULTO_MS, OCULTO_SIGUE_MS, OCULTO_TOPE_MS, motivoEspera, esperaQueda, esperaTxt, ESPERA_TOPE_MS, cerrarPar, contraPorHab, contraPrePendiente, contraPreHtml, criticoVizHtml, tablaCriticoHtml, abiertoId, textoEfecto: EstadosAplicarTexto, quienDeLado, pagoHab, pagoHabTomar, fraseResumen, danoSinRes, danoSinEquipo, cuentaTxt, cuentaHtml, olvidarOpciones, desarmeListo, marcarDesarme, marcarDodgeArco, tiradaSumable, enyetarTirada, enYeta, yetaFrena, yetaPausar, yetaSeguir, yetaMarcar, yetaTipo, parListo, yetaAvisoTxt, esHijoDeYeta, filaOpciones, yetaQueHacer, dueloDeLaYeta, tiradasEnyetables, etqCampo, tiroDe, tiradasDeLado, puedeCambiar, repetirTotal, danoBase, efectosReset, reabrirDeshecho, yetaReclamar, monedaDeshacer, monedaDeshace, ultimoTerminado, ultimoTerminadoAhora, deshacible, deshacerPlan, deshacerVida, deshacerAtacante, deshacerEstados, estadosDelDuelo, vidaPerdida, generacion, estilos: inyectarCss, nombreEfGlo, esperarDados, limpiarEspalda, guardarDano, guardarMagico, entrarCritico, efectosDeHabilidad, reabrir, puedeReabrir, recibirRerollInfo, recibirFlash, recibirVista, conVistas, sumarATirada, opcionesHab, disponible, elegirObjetivo, crear, abrir, cerrar, minimizar, apartar, bajarALaTira, volverApartado, escuchar, recibirOpciones, specDeEfecto, resolverDodge, limpiarHab, pasosDe, tipoTxt};
 })();

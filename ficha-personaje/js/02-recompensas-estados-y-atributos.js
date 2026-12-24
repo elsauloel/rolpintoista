@@ -29,8 +29,8 @@ async function recompensasRevisar(){
       // 🤝 Lo que el GM dio a mano (comun/dar-jugador.js, 2026-11-21): ya entró; el cartel al centro con «Aceptar» es el «enterado».
       if(r.regalo){
         const nombre = ((S.meta && S.meta.nombre) || '').trim();
-        DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada});
-        if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre);
+        DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada, rodillos: r.regalo.rodillos})   // (con algo al azar, primero gira el rodillo)
+          .then(() => { if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre); });
         continue;
       }
       if(r.partes.length) toast(`🎁 ${r.partes.join(' · ')}`);

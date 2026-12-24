@@ -64,7 +64,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=elem1222"></script>
 <script src="estado-corto.js?v=vidamax1224"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
-<script src="dar-jugador.js?v=azar1217"></script>
+<script src="escala-calidad.js?v=azar1224"></script>   <!-- 🎲 las chances por nivel, para todo lo que se sortea (N41) -->
+<script src="dar-jugador.js?v=azar1224"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=cobr1222b"></script>
 <script src="paso-a-paso.js"></script>
@@ -73,7 +74,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
 <script src="catalogo.js?v=luz1224c"></script>
-<script src="generador-tiendas.js?v=20261204robo"></script>
+<script src="generador-tiendas.js?v=azar1224"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
 <script src="ficha-guardado.js?v=job1223"></script>
@@ -3992,7 +3993,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=zafar1224');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=azar1224');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -6510,7 +6511,7 @@ prueba('🎁 arquetipos del botín (2026-10-20): choque pesado, choque liviano, 
     'universal', 'caster', 'caster', 'liviano+rango', 'caster', 'universal', 'pesado', 'liviano', 'pesado+liviano+rango', 'rango', 'pesado',
     false, true, true, true, true]);
 });
-prueba('drop de consumibles (comun/combate-fin.js, P181; 2026-10-19): humano 60 %, humanoide 45 %, las bestias nada; un jefe, uno seguro + chance de otro y +1 nivel; mejores tiers con el nivel; se tira una vez', () => {
+prueba('drop de consumibles (comun/combate-fin.js, P181; 2026-10-19): humano 60 %, humanoide 45 %, las bestias nada; un jefe, uno seguro + chance de otro; la calidad, con la escala común; se tira una vez', () => {
   const ch = t => CombateFin.dropChance({tipoCriatura: t});
   const t1 = CombateFin.dropTabla(1), t5 = CombateFin.dropTabla(5), t9 = CombateFin.dropTabla(9);
   const suma = t => Math.round(t.reduce((a, x) => a + x, 0));
@@ -6525,7 +6526,7 @@ prueba('drop de consumibles (comun/combate-fin.js, P181; 2026-10-19): humano 60 
   igual([ch('humano'), ch('humanoide'), ch('bestia'), CombateFin.dropChance({tipoCriatura: 'humano', jefe: true}), suma(t1), suma(t9), t5[0] < t1[0], t5[2] > t1[2], t9[0] >= 9.9,
     CombateFin.dropTier(1, 0), CombateFin.dropTier(1, 0.999), items1.length, items2.length && items2[0].nombre === items1[0].nombre, bestia.length, bestia2.length, CombateFin.dropSegundo(humano),
     !!(tpl && tpl.consumible && tpl.tipoItem === 'consumibles' && !tpl.id), !!(full && JSON.stringify(full.trampaDatos || full.efectoNombre || full.curahp || '') === JSON.stringify(tpl.trampaDatos || tpl.efectoNombre || tpl.curahp || ''))],
-    [0.6, 0.45, 0, 1, 100, 100, true, true, true, 'Común', 'Raro', 2, true, 0, 0, 0.6, true, true]);
+    [0.6, 0.45, 0, 1, 100, 100, true, true, true, 'Común', 'Buena Calidad', 2, true, 0, 0, 0.6, true, true]);
 });
 prueba('⭐ XP de un creep repartida (P237, 2026-10-31): el estándar de su nivel da lo de siempre; una pasiva, una habilidad o puntos de atributo de más suman, lo que falta resta; el jefe, × 1,25', () => {
   const pieza = (tier, tipoItem) => ({id: 'x' + Math.random(), nombre: 'P', tipoItem, tier, equipado: true, mods: []});
@@ -9418,6 +9419,40 @@ prueba('🤝 dar a un jugador: el texto de la Mesa (a uno y a varios) y «nada p
   igual([DarJugador.mesaTexto(['Tita'], que), DarJugador.mesaTexto(['Tita', 'Beto'], {dde: 10}), DarJugador.vacio({items: [{item: {nombre: 'x'}, n: 0}], dde: 0}), DarJugador.vacio({dde: 1})],
     ['🤝 El GM le dio a Tita: Hacha ×3, Yelmo, 50 DDE, 1 despojo, 2 despojos mágicos', '🤝 El GM les dio a Tita y Beto (a cada uno): 10 DDE', true, false]);
 });
+prueba('🎲 la escala de calidad por el nivel del grupo (N41, 2026-12-24): suma 100, los topes, y ni las tiendas ni los creeps ni la góndola pasan del nivel', () => {
+  const E = EscalaCalidad, G = GeneradorTiendas, F = CombateFin, niveles = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], por = new Map(CATALOGO_BASE.map(i => [i.id, i])), T = E.TIERS;
+  const cat = CATALOGO_BASE.filter(i => i.tipoItem && !i.archivo).map(CreepCalculo.itemParaCreep);
+  let pasados = 0, gondolaPasada = 0, creepPasado = 0, repuesto = 0;
+  [1, 3, 7].forEach(n => { for(let k = 0; k < 12; k++) ['pueblito', 'capital'].forEach(tamano => {
+    const r = G.generar({tamano, nivel: n, catalogo: CATALOGO_BASE}), fijos = new Set(r.garantizados), g = new Set(r.gondola), alto = id => T.indexOf(por.get(id).tier) > E.tope(n);
+    const equipo = r.items.filter(id => !fijos.has(id) && !g.has(id));
+    pasados += equipo.filter(alto).length;
+    gondolaPasada += r.gondola.filter(id => !por.get(id).gondolaFija && alto(id)).length;
+    const o = G.otro({tienda: {tamano, nivel: n, items: r.items}, id: equipo[0], catalogo: CATALOGO_BASE}); if(o && T.indexOf(o.tier) > E.tope(n)) repuesto++;
+  }); });
+  const nivelAntes = E.grupo();
+  let avisos;
+  try{
+    E.poner(2);
+    for(let k = 0; k < 60; k++){ const sc = A({id: 'c' + k, tipoCriatura: 'humano', nivel: 9, jefe: true, esp: 12, armaDeRango: true, armaNombre: 'Arco corto', cinturon: []});
+      F.darConsumiblesAlAzar(sc, cat); creepPasado += sc.cinturon.filter(i => T.indexOf(i.tier) > 1).length; }
+    const it = (tier, x) => ({template: {tier}, ...x});
+    avisos = [F.muyAlto(it('Raro')), F.muyAlto(it('Buena Calidad')), F.muyAlto(it('Raro', {trofeo: true})), F.ayudaBotin().includes('grupo de nivel 2')];
+    E.poner(null); avisos.push(F.muyAlto(it('Legendario')));
+  }finally{ E.poner(nivelAntes); }
+  igual([niveles.every(n => E.tabla(n).reduce((a, b) => a + b, 0) === 100), niveles.map(E.tope), E.nivelDe(14), E.nivelDe(0), E.texto(3), [0, 0.6, 0.98].map(x => E.tirar(() => x, 3)), E.orden(2, 2), E.orden(3), E.promedio([2, 3, 3, 0, undefined]), E.promedio([])],
+    [true, [1, 1, 2, 2, 2, 2, 3, 3, 3, 4], 10, 1, 'Común 50 % · Buena 47 % · Rara 3 %', [0, 1, 2], [2, 1, 0], [3, 2, 4, 1, 0], 3, null]);
+  igual([pasados, gondolaPasada, repuesto, creepPasado, avisos], [0, 0, 0, 0, [true, false, false, true, false]]);
+});
+prueba('🎰 el ítem al azar aprobado viaja con su rodillo (N43, 2026-12-24): solo en el aviso de quien lo recibe; la Mesa no dice qué salió', async () => {
+  const azar = {opciones: [{nombre: '⚪ Hacha'}, {nombre: '🔵 Yelmo'}], elegido: 1};
+  const que = {items: [{item: {nombre: 'Yelmo', tipoItem: 'cabeza'}, n: 1, azar}, {item: {nombre: 'Soga', tipoItem: 'otros'}, n: 1}]};
+  const a = DarJugador.aviso({id: 'F', duenoUid: 'u', nombre: 'Tita'}, que, 'El GM');
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S, r = DarJugador.recibir(S, a);
+  const t = await (await fetch('dar-jugador.js', {cache: 'no-store'})).text();
+  igual([a.rodillos.length, a.rodillos[0].subtitulo, a.items.length, r.rodillos[0].elegido, DarJugador.mesaTexto(['Tita'], que), 'rodillos' in DarJugador.aviso({id: 'F'}, {dde: 5}), /momentos/.test(t)],
+    [1, 'Para Tita', 2, 1, '🤝 El GM le dio a Tita: 🎲 un ítem al azar, Soga', false, false]);
+});
 prueba('🎲 dar al azar (2026-12-17): qué puede salir según el tipo, la calidad con sus chances y, si no hay de esa calidad, la más cercana para abajo', () => {
   const cat = [{nombre: 'Hacha', tipoItem: 'arma_1m', tier: 'Común'}, {nombre: 'Yelmo', tipoItem: 'cabeza', tier: 'Raro'}, {nombre: 'Anillo', tipoItem: 'anillos', tier: 'Legendario'},
     {nombre: 'Poción', tipoItem: 'consumibles', consumible: true, tier: 'Común'}, {nombre: 'Cepo', tipoItem: 'consumibles', consumible: true, trampaDatos: {}, tier: 'Común'},
@@ -9428,14 +9463,14 @@ prueba('🎲 dar al azar (2026-12-17): qué puede salir según el tipo, la calid
   igual([nom(DarJugador.azarPool(cat, {tipo: 'equipable'})), nom(DarJugador.azarPool(cat, {tipo: 'equipable', parte: 'cabeza'})), nom(DarJugador.azarPool(cat, {tipo: 'consumible'})),
       nom(DarJugador.azarPool(cat, {tipo: 'trampa'})), nom(DarJugador.azarPool(cat, {tipo: 'todo'})),
       DarJugador.azarTier([50, 50, 0, 0, 0], {rnd: seq([0.2])}).tier, DarJugador.azarTier([50, 50, 0, 0, 0], {rnd: seq([0.7])}).tier,
-      DarJugador.azarTier([100, 0, 0, 0, 0], {suerte: true, rnd: seq([0.1, 0.001])}).tier,
+      DarJugador.azarChances(DarJugador.azarPool(cat, {tipo: 'equipable'}), [50, 47, 3, 0, 0]).map(Math.round),
       // pide Buena Calidad (no hay): baja a Común
       (r => [r.item.nombre, r.tier, r.buscado])(DarJugador.azarElegir(DarJugador.azarPool(cat, {tipo: 'equipable'}), [0, 100, 0, 0, 0], {rnd: seq([0.5, 0])}))],
-    [['Hacha', 'Yelmo', 'Anillo'], ['Yelmo'], ['Poción'], ['Cepo'], ['Hacha', 'Yelmo', 'Anillo', 'Poción', 'Cepo'], 'Común', 'Buena Calidad', 'Raro',
+    [['Hacha', 'Yelmo', 'Anillo'], ['Yelmo'], ['Poción'], ['Cepo'], ['Hacha', 'Yelmo', 'Anillo', 'Poción', 'Cepo'], 'Común', 'Buena Calidad', [97, 0, 3, 0, 0],
       ['Hacha', 'Común', 'Buena Calidad']]);
-  const pool = DarJugador.azarPool(cat, {tipo: 'todo'}), res = {item: pool[1], tier: 'Raro', buscado: 'Buena Calidad', subio: 1};
+  const pool = DarJugador.azarPool(cat, {tipo: 'todo'}), res = {item: pool[1], tier: 'Raro', buscado: 'Buena Calidad'};
   const r = DarJugador.azarRodillo(pool, res);
-  igual([r.opciones.length, r.opciones[r.elegido].nombre, /Golpe de suerte/.test(r.opciones[r.elegido].extra)], [5, '🔵 Yelmo', true]);
+  igual([r.opciones.length, r.opciones[r.elegido].nombre, /no había de Buena/.test(r.opciones[r.elegido].extra)], [5, '🔵 Yelmo', true]);
 });
 prueba('💥 explota al morir para creeps e invocaciones (2026-12-17): de Cualquiera (sin rol propio: se quitó Misceláneas, 2026-12-17); la invocación la publica en su resumen y el mapa la hace estallar al morir', async () => {
   const F = FiltroPasivas, p = PASIVAS_BASE.find(x => x.poolId === 'explota-al-morir');
@@ -14158,7 +14193,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=zafar1224', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=zafar1224', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=azar1224', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=zafar1224', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -14358,7 +14393,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=zafar1224', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=azar1224', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

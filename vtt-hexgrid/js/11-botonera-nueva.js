@@ -117,7 +117,7 @@ function abrirBotoneraPrincipal(){
    FichaDuelo, FichaLupa); solo el Editar del Ver le pide el editor a la ficha, que se carga escondida recién ahí (bnAlMarco).
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
-const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=sang1224', '../comun/ficha-calculo.js?v=luz1224c', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=bolsa1224', '../comun/ficha-habilidades.js?v=golpe1223',
+const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=azar1224', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=sang1224', '../comun/ficha-calculo.js?v=luz1224c', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=bolsa1224', '../comun/ficha-habilidades.js?v=golpe1223',
   '../comun/catalogo.js?v=luz1224c', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=job1223', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=zafar1224', '../comun/ficha-resumen.js?v=luz1224c', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=zafar1224', '../comun/inv-acciones.js?v=zafar1224', '../comun/inv-duelo.js?v=golpe1223', '../comun/transformacion.js?v=bolsa1224', '../comun/ficha-acciones.js?v=luz1224c', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=golpe1223', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=nitros1223'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
@@ -1738,8 +1738,8 @@ async function recibidosAplicar(fichaId, solo){
         const r = Recibidos.recompensa(S, d);
         // 🤝 Lo que el GM dio a mano (comun/dar-jugador.js, 2026-11-21): ya entró; el cartel al centro con «Aceptar» es el «enterado».
         if(r.regalo){
-          DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada});
-          if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre);
+          DarJugador.cartel({nombre, de: r.regalo.de, lineas: r.regalo.lineas, pasada: r.regalo.pasada, rodillos: r.regalo.rodillos})   // (con algo al azar, primero gira el rodillo)
+            .then(() => { if(r.regalo.pasada) mesaLinea(`⚠ ${nombre || 'Un personaje'} recibió ${r.partes.join(', ')} y su mochila quedó pasada (${r.regalo.pasada.usada} de ${r.regalo.pasada.cap} ranuras)`, 'recordatorio', nombre); });
           hubo = true;
           continue;
         }

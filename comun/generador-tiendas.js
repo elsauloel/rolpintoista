@@ -6,16 +6,15 @@
    Rara ↔ 5). Una tienda tiene hasta tres SECCIONES (P179, dueño 2026-10-08: «una tienda, tres habitaciones»): ⚒ Herrería, 🧵 Talabartería
    y ✨ Bazar arcano; cada una es una RECETA de partes del cuerpo con su peso, y cada ítem sabe solo a qué sección va (`seccionDe`). Se garantiza una
    VARIEDAD de partes defensivas (al azar cuáles) y, en el Herrero, de familias de armas. Cada lugar tira su calidad con la tabla del nivel y
-   tiene un GOLPE DE SUERTE (subir uno o dos escalones, la única vía de Excepcional y Legendario). La ESCASEZ limita, por tamaño, cuántos ítems
+   nunca sale una calidad más alta que la que permite el nivel. La ESCASEZ limita, por tamaño, cuántos ítems
    con cada efecto sensible (Iniciativa, Evasión, Sigilo, rebajas de No2…) puede tener una tienda. Lo archivado y lo «solo botín» no sale. */
 const GeneradorTiendas = (() => {
   const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
   const TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
 
-  // Calidad por nivel de la zona: % de Común, Buena y Rara (dueño, 2026-10-06 ✅).
-  const CALIDAD_POR_NIVEL = {1: [85, 15, 0], 2: [65, 33, 2], 3: [40, 55, 5], 4: [25, 60, 15], 5: [15, 45, 40]};
-  // Golpe de suerte («toca toca, la suerte es loca», dueño): después de tirar la calidad, subir un escalón o dos. En cualquier tamaño.
-  const SUERTE = {uno: 0.04, dos: 0.005};
+  // La calidad sale de la escala común a todo lo que se sortea, por el nivel del grupo (1 a 10): comun/escala-calidad.js (N41, 2026-12-24).
+  // Reemplaza a la tabla de «nivel de la zona» (1 a 5) y al golpe de suerte, que se sacó. Lo que el nivel no permite no sale ni en la góndola.
+  const E = EscalaCalidad;
 
   /* Tamaños (P181, dueño 2026-10-08: «cada pestaña tiene que mostrar más cantidad de ítems, para ofrecer una variedad más consolidada»; P232, dueño
      2026-10-28: «un paralelismo con el resto de tamaños», el criterio del ambulante). Cada sección trae primero su BASE FIJA (FIJO_POR_TAMANO: lo esencial,
@@ -219,15 +218,9 @@ const GeneradorTiendas = (() => {
     for(const [k, p] of e){ r -= p; if(r <= 0) return k; }
     return e.length ? e[e.length - 1][0] : null;
   }
-  // La calidad de un lugar: la tabla del nivel y el golpe de suerte. → índice en TIERS.
-  function tirarCalidad(R, nivel){
-    const base = (CALIDAD_POR_NIVEL[nivel] || CALIDAD_POR_NIVEL[1]).slice();
-    let i = num(ponderado(R, Object.fromEntries(base.map((p, k) => [k, p]))));
-    const s = R();
-    if(s < SUERTE.dos) i += 2; else if(s < SUERTE.dos + SUERTE.uno) i += 1;
-    return Math.min(TIERS.length - 1, i);
-  }
-  const nivelDe = nivel => Math.max(1, Math.min(5, Math.round(num(nivel) || 1)));
+  // La calidad de un lugar, con la escala del nivel. → índice en TIERS.
+  const tirarCalidad = (R, nivel) => E.tirar(R, nivel);
+  const nivelDe = E.nivelDe;
 
   // Los candidatos de una parte en esta sección (publicables y de esa sección).
   // (memo: el mismo catálogo, la misma sección y la misma parte dan la misma lista; se arma una vez por catálogo)
@@ -239,12 +232,11 @@ const GeneradorTiendas = (() => {
     if(!m.has(k)) m.set(k, catalogo.filter(it => publicable(it) && !it.legacy && parteDe(it) === parte && seccionDe(it) === secK));   // (los clásicos van aparte, siempre)
     return m.get(k);
   }
-  // Elige un ítem de la parte con la calidad pedida (o la más cercana: a igual distancia, la de abajo), sin repetir y respetando la escasez.
-  function elegir(R, candidatos, tierIdx, usados, cabe, familia){
+  // Elige un ítem de la parte con la calidad pedida (o la más cercana: a igual distancia, la de abajo; nunca más alta que `tope`), sin repetir y respetando la escasez.
+  function elegir(R, candidatos, tierIdx, usados, cabe, familia, tope){
     const libres = candidatos.filter(it => !usados.has(it.id) && cabe(it) && (!familia || familiaDe(it) === familia));
-    if(!libres.length) return familia ? elegir(R, candidatos, tierIdx, usados, cabe, 0) : null;
-    const orden = TIERS.map((t, j) => ({t, d: Math.abs(j - tierIdx) * 2 + (j > tierIdx ? 1 : 0)})).sort((a, b) => a.d - b.d).map(x => x.t);
-    for(const t of orden){
+    if(!libres.length) return familia ? elegir(R, candidatos, tierIdx, usados, cabe, 0, tope) : null;
+    for(const t of E.orden(tierIdx, tope).map(k => TIERS[k])){
       const c = libres.filter(it => it.tier === t);
       if(c.length) return c[Math.floor(R() * c.length)];
     }
@@ -268,7 +260,7 @@ const GeneradorTiendas = (() => {
     const R = azarDe(o), cat = (o && o.catalogo) || [];
     const secs = seccionesDe(o);
     const tamK = TAMANOS[o.tamano] ? o.tamano : 'pueblito', tam = TAMANOS[tamK];
-    const nivel = nivelDe(o.nivel);
+    const nivel = nivelDe(o.nivel), tope = E.tope(nivel);
     const usados = new Set();
     const garantizados = clasicos(cat);   // los clásicos, siempre
     garantizados.forEach(it => usados.add(it.id));
@@ -281,25 +273,23 @@ const GeneradorTiendas = (() => {
       while(planS.length < cuota) planS.push({seccion: k, parte: ponderado(R, receta)});
       planS.forEach(lugar => {
         const base = candidatosDe(cat, k, lugar.parte), deClase = lugar.clase && CLASE[lugar.clase] ? base.filter(CLASE[lugar.clase]) : null;
-        let item = elegir(R, deClase || base, tirarCalidad(R, nivel), usados, esc.cabe, lugar.familia);
-        if(!item && deClase) item = elegir(R, base, tirarCalidad(R, nivel), usados, esc.cabe, lugar.familia);   // (sin uno de esa clase: otro de la misma parte)
+        let item = elegir(R, deClase || base, tirarCalidad(R, nivel), usados, esc.cabe, lugar.familia, tope);
+        if(!item && deClase) item = elegir(R, base, tirarCalidad(R, nivel), usados, esc.cabe, lugar.familia, tope);   // (sin uno de esa clase: otro de la misma parte)
         // Sin ítem para el lugar: el ambulante lo deja vacío; los demás, otro de la receta (la parte se agotó o no tiene nada de esta sección).
-        for(let intento = 1; intento < 4 && !item && !tam.fijo; intento++) item = elegir(R, candidatosDe(cat, k, ponderado(R, receta)), tirarCalidad(R, nivel), usados, esc.cabe, 0);
+        for(let intento = 1; intento < 4 && !item && !tam.fijo; intento++) item = elegir(R, candidatosDe(cat, k, ponderado(R, receta)), tirarCalidad(R, nivel), usados, esc.cabe, 0, tope);
         lugar.id = item ? item.id : null;
         plan.push(lugar);
         if(!item) return;
         usados.add(item.id); esc.sumar(item); elegidos.push(item);
       });
     });
-    // La góndola de cada sección: N gastables distintos, al azar pesando la calidad con el nivel (sin excluir ninguna hasta Raro).
+    // La góndola de cada sección: N gastables distintos, cada uno tira su calidad con la escala del nivel (N41: antes el nivel pesaba poco).
     const gondola = [];
-    const tabla = CALIDAD_POR_NIVEL[nivel] || CALIDAD_POR_NIVEL[1];
     const sortear = (pool, n) => {
       while(n-- > 0 && pool.length){
-        const pesos = pool.map(it => num(tabla[TIERS.indexOf(it.tier)]) + 10);
-        let r = R() * pesos.reduce((a, b) => a + b, 0), i = 0;
-        while(i < pool.length - 1 && (r -= pesos[i]) > 0) i++;
-        const it = pool.splice(i, 1)[0];
+        const it = elegir(R, pool, tirarCalidad(R, nivel), usados, () => true, 0, tope);
+        if(!it) break;   // (no queda nada de una calidad que el nivel permita)
+        pool.splice(pool.indexOf(it), 1);
         usados.add(it.id); gondola.push(it);
       }
     };
@@ -334,7 +324,7 @@ const GeneradorTiendas = (() => {
       return elegir(R, cands, TIERS.indexOf(viejo.tier), usados, esc.cabe, 0);
     }
     const tierIdx = t.tamano === 'personalizada' ? Math.max(0, TIERS.indexOf(viejo.tier)) : tirarCalidad(R, nivelDe(t.nivel || 2));
-    return elegir(R, cands, tierIdx, usados, esc.cabe, 0);
+    return elegir(R, cands, tierIdx, usados, esc.cabe, 0, t.tamano === 'personalizada' ? undefined : E.tope(t.nivel || 2));
   }
 
   /* simular({tipo, tamano, nivel, catalogo, veces}) → promedios y peores casos de `veces` tiendas: por parte, por calidad, por etiqueta,
@@ -440,6 +430,6 @@ const GeneradorTiendas = (() => {
   // Cuántas veces repone una tienda publicada lo que le compran (una personalizada, como una aldea).
   const reservaDe = tamano => (TAMANOS[tamano] || TAMANOS.aldea).reserva;
 
-  return {SECCIONES_EQUIPO, FIJO_AMBULANTE, FIJO_POR_TAMANO, resumenTamano, reservaDe, clasicos, gastable, gondolaDe, UNIDADES_GONDOLA, TIERS, CALIDAD_POR_NIVEL, SUERTE, TAMANOS, SECCIONES, SECCIONES_ORDEN, seccionDe, seccionesDe, PARTE_LABEL, DEFENSIVAS, ETIQUETAS, parteDe, etiquetasDe, esDeCaster, publicable,
+  return {SECCIONES_EQUIPO, FIJO_AMBULANTE, FIJO_POR_TAMANO, resumenTamano, reservaDe, clasicos, gastable, gondolaDe, UNIDADES_GONDOLA, TIERS, TAMANOS, SECCIONES, SECCIONES_ORDEN, seccionDe, seccionesDe, PARTE_LABEL, DEFENSIVAS, ETIQUETAS, parteDe, etiquetasDe, esDeCaster, publicable,
     tirarCalidad, nivelDe, generar, otro, simular, CONSUMIBLES_ESENCIALES, ESENCIALES_CURAS, categoriasInicio, inicio, otroInicio};
 })();

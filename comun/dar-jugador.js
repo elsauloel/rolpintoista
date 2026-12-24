@@ -21,7 +21,7 @@
    `item` llega ya en la lista (`itemN` unidades, 1 si no se dice).
    DarJugador.aviso(ficha, que, de) → el documento · .texto(que) → «Hacha ×2 · 50 DDE · 3 despojos» · .mesaTexto(nombres, que)
    DarJugador.recibir(S, r) → {partes, lineas, items, pasada} (lo llama Recibidos.recompensa cuando el aviso es un regalo)
-   DarJugador.cartel({nombre, de, lineas, pasada}) — el cartel de quien recibe (si ya hay uno abierto, se suma abajo).
+   DarJugador.cartel({nombre, de, lineas, pasada, rodillos}) — el cartel de quien recibe (antes giran sus `rodillos`) (si ya hay uno abierto, se suma abajo).
    DarJugador.puerta({gm, propios: [{id, nombre}], abrirGM(), abrirPasar(fichaId), toast}) — 🤝 Dar, el botón del menú de la izquierda (mapa, ficha
    y GM Tools; 2026-11-22, opción A del dueño): el GM va a esta ventana; un jugador, a la de pasar algo de su mochila (comun/intercambio.js). Si hay
    más de un camino (el GM con 🎮 el control de un personaje, o un jugador con varios), un cartelito para elegir. `puertaOpciones(o)` es la lista.
@@ -54,7 +54,7 @@ const DarJugador = (() => {
   function limpiar(que){
     que = que || {};
     return {
-      items: (que.items || []).filter(x => x && x.item && entero(x.n) > 0).map(x => ({item: x.item, n: Math.min(MAX_UNIDADES, entero(x.n))})),
+      items: (que.items || []).filter(x => x && x.item && entero(x.n) > 0).map(x => ({item: x.item, n: Math.min(MAX_UNIDADES, entero(x.n)), ...(x.azar ? {azar: x.azar} : {})})),
       dde: Math.max(0, Math.round(num(que.dde) * 100) / 100),
       despojos: entero(que.despojos), magico: entero(que.magico),
       especiales: (que.especiales || []).map(e => ({nombre: String((e && e.nombre) || '').trim().slice(0, 60), cantidad: entero(e && e.cantidad)})).filter(e => e.nombre && e.cantidad > 0),
@@ -62,9 +62,10 @@ const DarJugador = (() => {
   }
   const vacio = que => { const q = limpiar(que); return !q.items.length && !q.dde && !q.despojos && !q.magico && !q.especiales.length; };
   // Las partes en palabras: ['Hacha ×2', '50 DDE', '3 despojos', '1 despojo mágico', '2 × Escama de dragón (despojo especial)'].
-  function partesDe(que){
+  // `secreto`: lo que salió al azar no se nombra (la Mesa lo cuenta recién cuando a quien le tocó le giró el rodillo).
+  function partesDe(que, secreto){
     const q = limpiar(que), p = [];
-    q.items.forEach(x => p.push(`${sinMarca(x.item.nombre) || 'un ítem'}${x.n > 1 ? ` ×${x.n}` : ''}`));
+    q.items.forEach(x => p.push(secreto && x.azar ? '🎲 un ítem al azar' : `${sinMarca(x.item.nombre) || 'un ítem'}${x.n > 1 ? ` ×${x.n}` : ''}`));
     if(q.dde) p.push(`${fmt(q.dde)} DDE`);
     if(q.despojos) p.push(`${q.despojos} despojo${q.despojos === 1 ? '' : 's'}`);
     if(q.magico) p.push(`${q.magico} despojo${q.magico === 1 ? ' mágico' : 's mágicos'}`);
@@ -76,27 +77,27 @@ const DarJugador = (() => {
   // La línea de la Mesa (la escribe el GM al dar).
   function mesaTexto(nombres, que){
     const varios = nombres.length > 1;
-    return `🤝 El GM le${varios ? 's' : ''} dio a ${lista(nombres)}${varios ? ' (a cada uno)' : ''}: ${partesDe(que).join(', ')}`;
+    return `🤝 El GM le${varios ? 's' : ''} dio a ${lista(nombres)}${varios ? ' (a cada uno)' : ''}: ${partesDe(que, true).join(', ')}`;
   }
   // El aviso que se deja en `recompensas` para un personaje (sin la hora, que la pone quien escribe).
   function aviso(ficha, que, de){
     const q = limpiar(que), items = [];
+    // 🎰 Lo que salió al azar viaja con su rodillo: lo ve girar solo quien lo recibe, cuando el GM ya lo aprobó (N43, dueño, 2026-12-24).
+    const rodillos = q.items.filter(x => x.azar).slice(0, 10).map(x => ({titulo: '🎰 Un ítem al azar', subtitulo: `Para ${String(ficha.nombre || 'vos').slice(0, 60)}`, opciones: x.azar.opciones, elegido: x.azar.elegido}));
     q.items.forEach(x => { const js = JSON.stringify(copia(x.item)); for(let i = 0; i < x.n; i++) items.push(js); });
     return {fichaId: String(ficha.id), duenoUid: String(ficha.duenoUid || ''), nombre: String(ficha.nombre || '').slice(0, 60), xp: 0, dde: q.dde, despojos: q.despojos,
-      ...(q.magico ? {despojosMagicos: q.magico} : {}), ...(q.especiales.length ? {despojosEsp: q.especiales} : {}), ...(items.length ? {items} : {}),
+      ...(q.magico ? {despojosMagicos: q.magico} : {}), ...(q.especiales.length ? {despojosEsp: q.especiales} : {}), ...(items.length ? {items} : {}), ...(rodillos.length ? {rodillos} : {}),
       regalo: true, de: String(de || 'El GM').slice(0, 60), aplicada: false};
   }
 
   /* ---------- 🎲 Al azar (2026-12-17, dueño: «un botón para dar un item al azar, que uno pueda configurar si es un item equipable del catálogo, un
      consumible, o qué. Y que al activarlo aparezca el rodillo con nombres y muestre el resultado. También que tenga chances de acuerdo a la rareza»;
      «lo ven los jugadores»; «antes de girar uno elige: reciben todos o alguno en particular. Puede que cada uno reciba un item al azar distinto»).
-     Primero se tira la calidad (las chances, cargadas por el nivel de la zona y retocables; con el golpe de suerte de las tiendas, que sube un escalón
-     o dos) y después un ítem de esa calidad y ese tipo. Si no hay ninguno de esa calidad, la más cercana (primero para abajo). Quedan afuera los
+     Primero se tira la calidad (las chances, cargadas por el nivel del grupo con la escala común, comun/escala-calidad.js, y retocables) y después un ítem de esa calidad y ese tipo. Si no hay ninguno de esa calidad, la más cercana (primero para abajo; una más alta que las que tienen chance, solo si no hay otra cosa). Quedan afuera los
      trofeos, los consumibles a mano y lo que no va en tiendas (archivo, solo botín). ---------- */
   const TIER_COLOR = {'Común': '#9A867E', 'Buena Calidad': '#A8C256', 'Raro': '#5B8DBE', 'Excepcional': '#E0A458', 'Legendario': '#9B7BD4', 'A definir': '#D4574E'};
   const AZAR_TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
-  const AZAR_NIVEL = {1: [80, 18, 2, 0, 0], 2: [60, 33, 6, 1, 0], 3: [40, 45, 12, 2.5, 0.5], 4: [25, 45, 23, 6, 1], 5: [15, 35, 35, 12, 3]};
-  const AZAR_SUERTE = {uno: 0.04, dos: 0.005};
+  const azarNivel = n => EscalaCalidad.tabla(n);
   const AZAR_TIPOS = {equipable: '⚔ Equipable', consumible: '🧪 Consumible', trampa: '🪤 Trampa', todo: '🎲 Cualquiera'};
   const AZAR_PARTES = {arma: 'Armas', distancia: 'A distancia', especial: 'Varitas y báculos', escudo: 'Escudos', orbe: 'Talismanes', torso: 'Torso',
     cabeza: 'Cabeza', manos: 'Manos', piernas: 'Piernas', pies: 'Pies', cinturon: 'Cinturón', mochila: 'Mochila', carcaj: 'Carcajes', anillo: 'Anillos'};
@@ -130,29 +131,36 @@ const DarJugador = (() => {
   // Las chances limpias (5 números ≥ 0); sin ninguna, las del nivel 1.
   function azarPesos(p){
     const L = AZAR_TIERS.map((_, i) => Math.max(0, num(p && p[i])));
-    return L.some(x => x > 0) ? L : AZAR_NIVEL[1].slice();
+    return L.some(x => x > 0) ? L : azarNivel(1);
   }
-  // La calidad: tira con las chances y, con `suerte`, el golpe de suerte. → {tier, i, subio}
+  // La calidad: tira con las chances. → {tier, i}
   function azarTier(pesos, o){
     o = o || {};
     const R = o.rnd || Math.random, P = azarPesos(pesos), tot = P.reduce((a, b) => a + b, 0);
     let x = R() * tot, i = 0;
     for(; i < P.length - 1; i++){ if(x < P[i]) break; x -= P[i]; }
-    let subio = 0;
-    if(o.suerte){ const s = R(); subio = s < AZAR_SUERTE.dos ? 2 : s < AZAR_SUERTE.dos + AZAR_SUERTE.uno ? 1 : 0; }
-    const j = Math.min(AZAR_TIERS.length - 1, i + subio);
-    return {tier: AZAR_TIERS[j], i: j, subio: j - i};
+    i = Math.min(i, EscalaCalidad.topeDe(P));
+    return {tier: AZAR_TIERS[i], i};
   }
-  // El ítem: la calidad y uno de esa calidad (si no hay, la más cercana: primero para abajo). → {item, tier, buscado, subio} | null
+  // Por dónde se busca si no hay de la calidad `i`: la más cercana entre las que tienen chance (primero para abajo) y, si no, las más altas.
+  function azarOrden(pesos, i){
+    const max = EscalaCalidad.topeDe(azarPesos(pesos));
+    return [...EscalaCalidad.orden(i, max), ...AZAR_TIERS.map((_, k) => k).filter(k => k > max)];
+  }
+  // Las chances de verdad, con lo que hay para sortear: lo de una calidad sin ítems pasa a la que la reemplaza. → 5 números que suman 100
+  function azarChances(pool, pesos){
+    const P = azarPesos(pesos), tot = P.reduce((a, b) => a + b, 0), hay = AZAR_TIERS.map(t => (pool || []).some(it => it.tier === t)), r = [0, 0, 0, 0, 0];
+    P.forEach((p, i) => { const k = p > 0 ? azarOrden(P, i).find(k => hay[k]) : undefined; if(k !== undefined) r[k] += p / tot * 100; });
+    return r;
+  }
+  // El ítem: la calidad y uno de esa calidad (si no hay, por azarOrden). → {item, tier, buscado} | null
   function azarElegir(pool, pesos, o){
     o = o || {};
     if(!pool || !pool.length) return null;
     const R = o.rnd || Math.random, t = azarTier(pesos, {...o, rnd: R});
-    const orden = [t.i]; for(let d = 1; d < AZAR_TIERS.length; d++){ orden.push(t.i - d, t.i + d); }
-    for(const k of orden){
-      if(k < 0 || k >= AZAR_TIERS.length) continue;
+    for(const k of azarOrden(pesos, t.i)){
       const de = pool.filter(it => it.tier === AZAR_TIERS[k]);
-      if(de.length) return {item: de[Math.floor(R() * de.length)], tier: AZAR_TIERS[k], buscado: t.tier, subio: t.subio};
+      if(de.length) return {item: de[Math.floor(R() * de.length)], tier: AZAR_TIERS[k], buscado: t.tier};
     }
     return null;
   }
@@ -167,8 +175,7 @@ const DarJugador = (() => {
       detalle: String(it.detalle || '').split('\n')[0].split('⚙')[0].trim().slice(0, 180),
       extra: `${it.tier}${AZAR_PARTES[azarParte(it)] ? ` · ${AZAR_PARTES[azarParte(it)]}` : ''}`});
     const opciones = lista.map(op);
-    if(res.subio) opciones[elegido].extra += ` · 🍀 ¡Golpe de suerte! (subió de ${res.buscado})`;
-    else if(res.tier !== res.buscado) opciones[elegido].extra += ` · (no había de ${res.buscado})`;
+    if(res.tier !== res.buscado) opciones[elegido].extra += ` · (no había de ${res.buscado})`;
     return {opciones, elegido};
   }
 
@@ -217,7 +224,8 @@ const DarJugador = (() => {
     if(que.despojos > 0) lineas.push({icono: '🦴', texto: `+${entero(que.despojos)} despojo${entero(que.despojos) === 1 ? '' : 's'}`});
     if(que.magico > 0) lineas.push({icono: '✨', texto: `+${entero(que.magico)} despojo${entero(que.magico) === 1 ? ' mágico' : 's mágicos'}`});
     especiales.forEach(e => lineas.push({icono: '💎', texto: `+${e.cantidad} × ${e.nombre}`, nota: 'despojo especial'}));
-    return {partes: partesDe(que), lineas, items: items.map(x => sinMarca(x.item.nombre) || '?'), pasada, de: String(r.de || 'El GM')};
+    return {partes: partesDe(que), lineas, items: items.map(x => sinMarca(x.item.nombre) || '?'), pasada, de: String(r.de || 'El GM'),
+      rodillos: (Array.isArray(r.rodillos) ? r.rodillos : []).filter(x => x && Array.isArray(x.opciones) && x.opciones.length)};
   }
   /* 🎒 ¿Cómo le queda la mochila a ese personaje si recibe `que`? Se prueba en una copia (no toca S). → {usada, cap, antes, pasada} o null (sin ítems). */
   function mochilaTrasDar(S, que){
@@ -351,9 +359,27 @@ const DarJugador = (() => {
     return `<div class="dj-tanda"><div class="dj-para">${esc(o.de || 'El GM')} le dio a <b>${esc(o.nombre || 'tu personaje')}</b>:</div>${lineas}
       ${o.pasada ? `<div class="dj-aviso">⚠ ${esc(pasadaTexto(o.pasada))}</div>` : ''}</div>`;
   }
-  let cartelAbierto = null;
+  let cartelAbierto = null, colaRodillos = Promise.resolve();
+  // Con `rodillos` (lo que salió al azar), primero giran, uno por uno, y recién después sale el cartel. → promesa: cuando ya se vio el cartel.
   function cartel(o){
-    if(typeof document === 'undefined') return;
+    if(typeof document === 'undefined') return Promise.resolve();
+    const rods = (o && o.rodillos) || [];
+    if(!rods.length){ cartelMostrar(o); return Promise.resolve(); }
+    colaRodillos = colaRodillos.then(async () => {
+      try{
+        if(typeof Rodillo === 'undefined') await cargarScript('rodillo.js?v=azar1217');
+        for(const rod of rods){
+          for(let i = 0; i < 120 && document.getElementById('rodillo-fondo'); i++) await new Promise(r => setTimeout(r, 500));   // (hay otro abierto: espera)
+          await Rodillo.girar({...rod, auto: true, aplicar: '✔ Aceptar'});
+          const op = rod.opciones[rod.elegido];
+          if(op && typeof mesaLinea === 'function') Promise.resolve(mesaLinea(`🎲 A ${o.nombre || 'un personaje'} le tocó al azar: ${op.nombre}`, 'recordatorio', o.nombre)).catch(() => {});
+        }
+      }catch(err){ console.error('No se pudo mostrar el rodillo de lo recibido:', err); }
+      cartelMostrar(o);
+    });
+    return colaRodillos;
+  }
+  function cartelMostrar(o){
     estilos();
     if(cartelAbierto && cartelAbierto.isConnected){   // llegó otro mientras este seguía abierto: se suma abajo
       cartelAbierto.querySelector('.dj-tandas').insertAdjacentHTML('beforeend', tandaHtml(o));
@@ -446,12 +472,13 @@ const DarJugador = (() => {
   // 🎲 Lo último que se eligió en «Al azar» (por navegador).
   function azarCfgLeer(){
     let c = {};
-    try{ c = JSON.parse(localStorage.getItem('dar-azar') || '{}') || {}; }catch(e){}
-    const nivel = [1, 2, 3, 4, 5].includes(c.nivel) ? c.nivel : c.nivel === 0 ? 0 : 1;
+    try{ c = JSON.parse(localStorage.getItem('dar-azar-2') || '{}') || {}; }catch(e){}
+    // El nivel arranca en el del grupo (N41); las chances escritas a mano (nivel 0) se conservan.
+    const nivel = c.nivel === 0 ? 0 : EscalaCalidad.nivelDe(EscalaCalidad.grupo() || 1);
     return {tipo: AZAR_TIPOS[c.tipo] ? c.tipo : 'equipable', parte: AZAR_PARTES[c.parte] ? c.parte : '', nivel,
-      pesos: Array.isArray(c.pesos) && c.pesos.length === 5 ? azarPesos(c.pesos) : AZAR_NIVEL[nivel || 1].slice(), suerte: c.suerte !== false, modo: c.modo === 'cada' ? 'cada' : 'todos'};
+      pesos: nivel === 0 && Array.isArray(c.pesos) && c.pesos.length === 5 ? azarPesos(c.pesos) : azarNivel(nivel || EscalaCalidad.grupo() || 1), modo: c.modo === 'cada' ? 'cada' : 'todos'};
   }
-  function azarCfgGuardar(a){ try{ localStorage.setItem('dar-azar', JSON.stringify(a)); }catch(e){} }
+  function azarCfgGuardar(a){ try{ localStorage.setItem('dar-azar-2', JSON.stringify(a)); }catch(e){} }
   let v = null;   // la ventana abierta
   function cerrar(){ if(v){ v.fondo.remove(); v = null; } }
 
@@ -563,7 +590,7 @@ const DarJugador = (() => {
     }
     function dibujarCanasta(){
       const q = yo.que, filas = [];
-      q.items.forEach((x, i) => filas.push(`<div class="dj-can-fila"><span>🎒</span><span class="n">${esc(sinMarca(x.item.nombre))}</span>
+      q.items.forEach((x, i) => filas.push(`<div class="dj-can-fila"><span>${x.azar ? '🎲' : '🎒'}</span><span class="n">${esc(sinMarca(x.item.nombre))}</span>
         <button type="button" data-dj-menos="${i}" title="Uno menos">−</button><input type="number" min="1" max="${MAX_UNIDADES}" value="${x.n}" data-dj-cant="${i}" title="Cuántos"><button type="button" data-dj-mas="${i}" title="Uno más">+</button>
         <button type="button" data-dj-quitar="${i}" title="Sacarlo de la lista">✕</button></div>`));
       if(num(q.dde) > 0) filas.push(`<div class="dj-can-fila"><span>💰</span><span class="n">${fmt(num(q.dde))} DDE</span><button type="button" data-dj-cero="dde">✕</button></div>`);
@@ -609,6 +636,12 @@ const DarJugador = (() => {
       });
     }
     /* 🎲 Al azar: la configuración, el sorteo y el rodillo (que ven todos en el mapa: un momento «rodillo», vtt-hexgrid/js/16). */
+    // Lo que dice el «?» de al lado de Girar (N41): las chances de esta tirada, ya con lo que hay de cada calidad.
+    function azarAyuda(pool, a){
+      const P = azarPesos(a.pesos), falta = AZAR_TIERS.filter((t, i) => P[i] > 0 && !pool.some(it => it.tier === t));
+      return `${EscalaCalidad.texto(azarChances(pool, a.pesos))}\n${a.nivel ? `Es lo de un grupo de nivel ${a.nivel}.` : 'Son las chances que escribiste a mano.'} Primero se sortea la calidad y después un ítem de esa calidad.`
+        + (falta.length ? `\nNo hay ítems de este tipo en: ${falta.join(', ')}. Esa chance ya está sumada a la calidad que la reemplaza.` : '');
+    }
     function dibujarAzar(){
       const a = yo.azar, caja = $('[data-dj-azar]');
       if(!caja) return;
@@ -617,23 +650,13 @@ const DarJugador = (() => {
       caja.innerHTML = `
         <div class="dj-az-fila"><b>¿Qué tipo?</b>${Object.entries(AZAR_TIPOS).map(([k, t]) => chip('tipo', esc(t), a.tipo === k, ` data-v="${k}"`)).join('')}</div>
         ${a.tipo === 'equipable' ? `<div class="dj-az-fila"><b>¿De qué parte?</b><select data-dj-az-parte><option value="">Cualquiera</option>${Object.entries(AZAR_PARTES).map(([k, t]) => `<option value="${k}"${a.parte === k ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></div>` : ''}
-        <div class="dj-az-fila"><b>Nivel de la zona</b>${[1, 2, 3, 4, 5].map(n => chip('nivel', String(n), a.nivel === n, ` data-v="${n}"`)).join('')}
-          <span class="dj-nota">carga las chances de abajo (las podés retocar)</span></div>
+        <div class="dj-az-fila"><b>Nivel del grupo</b>${Array.from({length: EscalaCalidad.MAX}, (_, i) => i + 1).map(n => chip('nivel', String(n), a.nivel === n, ` data-v="${n}"`)).join('')}
+          <span class="dj-nota">${EscalaCalidad.grupo() ? `el grupo está en nivel ${EscalaCalidad.grupo()} en promedio · ` : ''}carga las chances de abajo (las podés retocar)</span></div>
         <div class="dj-az-fila"><b>Chances (%)</b>${AZAR_TIERS.map((t, i) => `<span class="dj-az-pct"><span style="color:${TIER_COLOR[t]}">${AZAR_PUNTO[t]} ${esc(t === 'Buena Calidad' ? 'Buena' : t)}</span><input type="number" min="0" step="0.5" data-dj-az-pct="${i}" value="${fmt(num(a.pesos[i]))}"></span>`).join('')}</div>
-        <div class="dj-az-fila"><b>Golpe de suerte</b><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" data-dj-az-suerte${a.suerte ? ' checked' : ''}> 🍀 a veces sube uno o dos escalones de calidad (como en las tiendas)</label></div>
         ${varios ? `<div class="dj-az-fila"><b>¿Para quién?</b>${chip('modo', '🎁 Uno solo, el mismo para todos', a.modo !== 'cada', ' data-v="todos"')}${chip('modo', '🎲 Uno distinto para cada uno', a.modo === 'cada', ' data-v="cada"')}</div>` : ''}
-        <div class="dj-az-fila"><button type="button" class="dj-pri dj-az-girar" data-dj="az-girar"${yo.girando || !pool.length ? ' disabled' : ''}>🎰 Girar</button>
+        <div class="dj-az-fila"><button type="button" class="dj-pri dj-az-girar" data-dj="az-girar"${yo.girando || !pool.length ? ' disabled' : ''}>🎰 Girar</button>${pool.length ? EscalaCalidad.ayuda(azarAyuda(pool, a)) : ''}
           <span class="dj-az-pool">${pool.length ? `${pool.length} ítems pueden salir` : 'No hay ítems de ese tipo en el catálogo'}${marcadosPjs().length ? '' : ' · elegí arriba a quién'}</span></div>
-        <p class="dj-nota">Los jugadores ven el rodillo girar en el mapa. Lo que sale queda en «Lo que vas a dar»; se entrega con 🤝 Dar.</p>`;
-    }
-    // Publica el giro para las demás pantallas (el mapa lo muestra una vez). → id del momento o null.
-    async function azarMomento(rod, para){
-      try{
-        if(typeof fbDb === 'undefined' || !fbDb || typeof fbUsuario === 'undefined' || !fbUsuario) return null;
-        const ref = await fbDb.collection(fbRutaCampana('momentos')).add({tipo: 'rodillo', icono: '🎰', titulo: `El GM sortea un ítem${para ? ` para ${para}` : ''}`.slice(0, 200),
-          resultado: '🎰 girando…', estado: 'listo', resuelve: '', datos: {rodillo: rod}, creadoPor: fbUsuario.uid, creado: firebase.firestore.FieldValue.serverTimestamp()});
-        return ref.id;
-      }catch(err){ console.error('Dar al azar: no se pudo mostrar el rodillo a los demás', err); return null; }
+        <p class="dj-nota">🙈 El sorteo lo ves solo vos: girá las veces que quieras hasta aprobar. Lo aprobado queda en «Lo que vas a dar» y, cuando tocás 🤝 Dar, a cada jugador le gira el rodillo con lo suyo.</p>`;
     }
     async function azarGirar(){
       if(yo.girando) return;
@@ -649,27 +672,25 @@ const DarJugador = (() => {
           if(v !== yo) return;
           let listo = false;
           while(!listo){
-            const res = azarElegir(pool, a.pesos, {suerte: a.suerte});
+            const res = azarElegir(pool, a.pesos);
             if(!res) { toast('No salió nada: revisá las chances'); return; }
             const {opciones, elegido} = azarRodillo(pool, res);
             const para = p ? p.nombre : lista(pjs.map(x => x.nombre));
-            const rod = {titulo: '🎰 Un ítem al azar', subtitulo: `Para ${para}${p ? '' : pjs.length > 1 ? ' (a cada uno, el mismo)' : ''}`, opciones, elegido};
-            const mId = azarMomento(rod, para);
+            const rod = {titulo: '🎰 Un ítem al azar', subtitulo: `Para ${para}${p ? '' : pjs.length > 1 ? ' (a cada uno, el mismo)' : ''} · lo ves solo vos`, opciones, elegido};
             const r = typeof Rodillo !== 'undefined'
-              ? await Rodillo.girar({...rod, auto: true, aplicar: '✔ Agregar a la lista', otra: '🎲 Girar otra vez'})
+              ? await Rodillo.girar({...rod, auto: true, aplicar: '✔ Aprobar', otra: '🎲 Girar otra vez'})
               : {indice: elegido};
             const nomRes = `${sinMarca(res.item.nombre)} (${res.tier})`;
-            mId.then(id => { if(id) fbDb.collection(fbRutaCampana('momentos')).doc(id).update({resultado: `Salió ${nomRes}${r && r.otra ? ' · el GM giró otra vez' : ''}`.slice(0, 400)}).catch(() => {}); });
             if(v !== yo) return;
             if(r && r.otra) continue;
             listo = true;
             if(!r) break;
             if(p){
               const L = yo.porPj.get(p.id) || [];
-              L.push({clave: uid(), item: copia(res.item), n: 1});
+              L.push({clave: uid(), item: copia(res.item), n: 1, azar: {opciones, elegido}});
               yo.porPj.set(p.id, L);
-            } else sumarItem(res.item, 1);
-            toast(`🎲 ${nomRes}${p ? ` para ${p.nombre}` : ''}: quedó en la lista`);
+            } else yo.que.items.push({clave: uid(), item: copia(res.item), n: 1, azar: {opciones, elegido}});
+            toast(`🎲 ${nomRes}${p ? ` para ${p.nombre}` : ''}: aprobado. Le llega cuando toques 🤝 Dar`);
           }
         }
       } finally {
@@ -729,8 +750,9 @@ const DarJugador = (() => {
       if(d.djAz){
         const a = yo.azar;
         if(d.djAz === 'tipo'){ a.tipo = d.v; if(a.tipo !== 'equipable') a.parte = ''; }
-        if(d.djAz === 'nivel'){ a.nivel = num(d.v); a.pesos = AZAR_NIVEL[a.nivel].slice(); }
+        if(d.djAz === 'nivel'){ a.nivel = num(d.v); a.pesos = azarNivel(a.nivel); }
         if(d.djAz === 'modo') a.modo = d.v === 'cada' ? 'cada' : 'todos';
+        if(d.djAz === 'nivel') yo.azarTocado = true;
         azarCfgGuardar(a); dibujarAzar(); return;
       }
       if(d.djPjQuitar){ const [id, i] = d.djPjQuitar.split(':'); const L = yo.porPj.get(id) || []; L.splice(num(i), 1); yo.porPj.set(id, L); dibujarCanasta(); return; }
@@ -740,7 +762,6 @@ const DarJugador = (() => {
       const t = e.target;
       if(t.dataset.djPj){ if(t.checked) yo.marcados.add(t.dataset.djPj); else yo.marcados.delete(t.dataset.djPj); dibujarQuien(); dibujarCanasta(); if(yo.tab === 'azar') dibujarAzar(); return; }
       if(t.dataset.djAzParte !== undefined){ yo.azar.parte = t.value; azarCfgGuardar(yo.azar); dibujarAzar(); return; }
-      if(t.dataset.djAzSuerte !== undefined){ yo.azar.suerte = t.checked; azarCfgGuardar(yo.azar); return; }
       if(t.dataset.djAzPct !== undefined){ yo.azar.pesos[num(t.dataset.djAzPct)] = Math.max(0, num(t.value)); yo.azar.nivel = 0; azarCfgGuardar(yo.azar); dibujarAzar(); return; }
       if(t.dataset.djCant !== undefined){ const x = yo.que.items[num(t.dataset.djCant)]; if(x){ x.n = Math.max(1, Math.min(MAX_UNIDADES, entero(t.value) || 1)); dibujarCanasta(); } }
     });
@@ -757,8 +778,10 @@ const DarJugador = (() => {
     dibujarLista();
     dibujarCanasta();
     try{
-      const pjs = await personajes();
+      const [pjs, grupo] = await Promise.all([personajes(), EscalaCalidad.leer()]);
       if(v !== yo) return;
+      if(grupo && yo.azar.nivel && !yo.azarTocado && !yo.girando && yo.azar.nivel !== EscalaCalidad.nivelDe(grupo)){ yo.azar.nivel = EscalaCalidad.nivelDe(grupo); yo.azar.pesos = azarNivel(yo.azar.nivel); }
+      if(yo.tab === 'azar') dibujarAzar();
       yo.pjs = pjs;
       yo.marcados = new Set([...yo.marcados].filter(id => pjs.some(p => p.id === id)));
       if(pjs.length === 1) yo.marcados.add(pjs[0].id);
@@ -767,5 +790,5 @@ const DarJugador = (() => {
     dibujarCanasta();
   }
 
-  return {azarPool, azarTier, azarElegir, azarRodillo, azarParte, AZAR_NIVEL, AZAR_TIERS, abrir, cerrar, puerta, puertaOpciones, puertaCerrar, enviar, aviso, limpiar, vacio, partesDe, texto, mesaTexto, recibir, itemsDe, pasadaTexto, cartel, copia, mochilaTrasDar, mochilaAvisoTxt, MAX_UNIDADES};
+  return {azarPool, azarTier, azarElegir, azarRodillo, azarParte, azarChances, azarNivel, AZAR_TIERS, abrir, cerrar, puerta, puertaOpciones, puertaCerrar, enviar, aviso, limpiar, vacio, partesDe, texto, mesaTexto, recibir, itemsDe, pasadaTexto, cartel, copia, mochilaTrasDar, mochilaAvisoTxt, MAX_UNIDADES};
 })();

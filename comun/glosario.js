@@ -260,7 +260,7 @@ padding:9px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px rgba(
       // Un término con su propio texto (2026-10-22, el nombre de un ítem del botín: `data-glo-txt`): el globo muestra ese texto tal cual.
       if(el.dataset.gloTxt){
         actual = el;
-        const titulo = (el.textContent || '').trim();
+        const titulo = (el.dataset.gloTit || el.textContent || '').trim();   // (`data-glo-tit`: el «?» de las chances, N41)
         globo.innerHTML = `<b>${esc(titulo)}</b>${esc(el.dataset.gloTxt)}`;
         globo.style.display = 'block';
         const r = el.getBoundingClientRect(), g = globo.getBoundingClientRect();

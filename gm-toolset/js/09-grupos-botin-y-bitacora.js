@@ -92,7 +92,7 @@ let jugadoresListaGM = null, jugadoresFueraGM = new Set(), jugadoresCantPedido =
 function pedirJugadoresCant(){
   if(!fbDb || Date.now() - jugadoresCantPedido < 60000) return;
   jugadoresCantPedido = Date.now();
-  Promise.all([fbDb.collection(fbRutaCampana('fichas')).get(), CombateFin.fuera()]).then(([snap, afuera]) => {
+  Promise.all([fbDb.collection(fbRutaCampana('fichas')).get(), CombateFin.fuera(), EscalaCalidad.leer()]).then(([snap, afuera]) => {   // (+ el nivel del grupo, para la calidad del botín, N41)
     const lista = snap.docs.map(d => ({id: d.id, nombre: String(d.data().nombre || 'Sin nombre')})).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     const cambio = JSON.stringify(lista) !== JSON.stringify(jugadoresListaGM) || [...afuera].join() !== [...jugadoresFueraGM].join();
     jugadoresListaGM = lista; jugadoresFueraGM = new Set(afuera);

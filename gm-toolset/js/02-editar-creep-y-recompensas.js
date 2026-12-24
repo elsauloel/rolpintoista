@@ -205,7 +205,7 @@ function consumibleAzarHtml(sc){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px">
         <b>${[...(sc.consumibleAzar || []), ...(sc.municionAzar ? [sc.municionAzar] : [])].length ? [...(sc.consumibleAzar || []), ...(sc.municionAzar ? [sc.municionAzar] : [])].map(n => { const c = CATALOGO_BASE.find(i => i.nombre === n && i.tipoItem === 'consumibles');   // qué hace, al pasar el mouse
           return c && c.detalle ? `<span title="${esc(c.detalle)}" style="text-decoration:underline dotted;cursor:help">${esc(n)}</span>` : esc(n); }).join(', ') : 'ninguno'}</b>
-        ${CombateFin.cuantosAlAzar(sc) > 0 || CombateFin.municionDeCreep(sc) ? `<button type="button" class="addhab" data-azar-otro="${sc.id}" style="margin:0">🎲 ${(sc.consumibleAzar || []).length || sc.municionAzar ? 'Otro' : 'Darle uno'}</button>` : ''}
+        ${CombateFin.cuantosAlAzar(sc) > 0 || CombateFin.municionDeCreep(sc) ? `<button type="button" class="addhab" data-azar-otro="${sc.id}" style="margin:0">🎲 ${(sc.consumibleAzar || []).length || sc.municionAzar ? 'Otro' : 'Darle uno'}</button>${CombateFin.ayudaBotin(sc)}` : ''}
         ${(sc.consumibleAzar || []).length || sc.municionAzar ? `<button type="button" class="addhab" data-azar-quitar="${sc.id}" style="margin:0">✕ Sacar</button>` : ''}
       </div></div>` : '';
 }

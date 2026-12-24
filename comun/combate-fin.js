@@ -93,6 +93,7 @@ const CombateFin = (() => {
   /* Solo cuentan para la recompensa los creeps que tienen un token vinculado en el MAPA PUBLICADO (el que ven los jugadores):
      puede haber muchos creeps armados de antemano que no están en la pelea. Devuelve el Set de sus ids. */
   async function creepsEnMapa(){
+    await EscalaCalidad.leer();   // el nivel del grupo, para la calidad de lo que se sortea y el aviso (N41)
     const act = await fbDb.doc(fbRutaCampana('mapa/activo')).get();
     const mapaId = act.exists && act.data().mapaId ? act.data().mapaId : '_principal';
     const ruta = mapaId === '_principal' ? 'tokens' : `mapas/${mapaId}/tokens`;
@@ -234,32 +235,24 @@ const CombateFin = (() => {
      Más seguido desde el 2026-10-08 (P181, dueño: «frecuentes en los drops, para que la gente las use a la ligera y se divierta con la
      variedad»). Desde el 2026-10-19 (dueño):
      · lo sueltan los humanos (60 %) y los humanoides (45 %); las bestias y los demás dejan su trofeo y nada más (también un jefe);
-     · un jefe suelta uno seguro y tiene la chance de su tipo de soltar un segundo, con la tabla de calidad como si tuviera un nivel más;
-     · la calidad sale de DROP_TABLA (más baja en los niveles bajos que la del 2026-10-08);
+     · un jefe suelta uno seguro y tiene la chance de su tipo de soltar un segundo;
+     · la calidad sale de la escala común por el nivel del grupo (comun/escala-calidad.js, N41, 2026-12-24);
      · dentro de esa calidad se sortea primero la FAMILIA (curación, SP, magia…) con los pesos del arquetipo del creep (CreepCalculo.arquetipos:
        guerrero, mago, tirador, trampero; si tiene más de uno, los pesos se promedian) y después un consumible de esa familia;
      · la munición va aparte, por el arma (abajo); la Cuerda y lo que lleve `sinBotin` no salen nunca.
      Se tira UNA sola vez por creep, como el oro (`rep.drops`): reabrir el reporte no lo cambia. Los números, acá abajo, en un solo lugar. */
   const DROP_CHANCE = {humano: 0.60, humanoide: 0.45, 'feérico': 0.45}, DROP_OTROS = 0;
-  const DROP_TIERS = ['Común', 'Buena Calidad', 'Raro', 'Excepcional', 'Legendario'];
-  const DROP_TABLA = [   // % por calidad (Común, Buena, Rara, Excepcional, Legendaria) en los niveles 1 a 10; de ahí para arriba, la última
-    [70, 25, 5, 0, 0], [62, 30, 7, 1, 0], [54, 33, 10, 3, 0], [46, 36, 13, 5, 0], [38, 38, 16, 7, 1],
-    [30, 40, 19, 9, 2], [24, 41, 22, 10, 3], [18, 42, 25, 11, 4], [14, 42, 27, 12, 5], [10, 42, 29, 14, 5]];
+  const DROP_TIERS = EscalaCalidad.TIERS;
   const dropBase = sc => DROP_CHANCE[K.tipoDe(sc)] ?? DROP_OTROS;
   // La chance del primero (un jefe que suelta: seguro) y la del segundo (solo un jefe: la de su tipo).
   const dropChance = sc => sc.jefe && dropBase(sc) > 0 ? 1 : dropBase(sc);
   const dropSegundo = sc => sc.jefe ? dropBase(sc) : 0;
-  // La tabla de calidad de un nivel: % por tier (suma 100).
-  function dropTabla(nivel){
-    const i = Math.min(DROP_TABLA.length, Math.max(1, Math.round(num(nivel) || 1))) - 1;
-    return DROP_TABLA[i].slice();
-  }
-  function dropTier(nivel, azar){
-    const t = dropTabla(nivel);
-    let r = (azar === undefined ? Math.random() : azar) * 100;
-    for(let i = 0; i < t.length; i++){ if(r < t[i]) return DROP_TIERS[i]; r -= t[i]; }
-    return DROP_TIERS[0];
-  }
+  /* La calidad: la escala común por el nivel del GRUPO, no el del creep (N41, dueño, 2026-12-24), así un creep alto no le suelta cosas altas a un
+     grupo bajo; un jefe usa la misma (ya suelta dos). Si todavía no se leyó el nivel del grupo, el del creep. */
+  const nivelBotin = sc => EscalaCalidad.grupo() || num(sc && sc.nivel) || 1;
+  const dropTabla = nivel => EscalaCalidad.tabla(nivel);
+  const dropTier = (nivel, azar) => DROP_TIERS[EscalaCalidad.tirar(() => azar === undefined ? Math.random() : azar, nivel)];
+
   /* 🎁 Los arquetipos del botín (dueño, 2026-10-20; reemplaza a las familias con pesos del 2026-10-19). Cada consumible va al arquetipo al que
      más le sirve: choque pesado (Fuerza, Constitución, Daño, Bloqueo, Parry, vida máxima, Res.CC), choque liviano (Destreza, Agilidad, Evasión,
      crítico), caster (SP, magia, defensa especial, pergaminos de hechizo), rango (Puntería, Rango, arrojadizos); las trampas mecánicas a choque
@@ -307,11 +300,10 @@ const CombateFin = (() => {
   const sirveA = (c, arqs) => { const a = arquetiposBotin(c); return a.includes('universal') || a.some(x => arqs.includes(x)); };
   // El consumible de ese tier, al azar, entre los de los arquetipos del creep (`arqs`) y los universales. Si en ese tier no hay ninguno, el tier
   // más cercano (primero para abajo). Sin `arqs` (la munición), uno cualquiera.
-  function dropElegir(cat, tier, arqs){
+  function dropElegir(cat, tier, arqs, tope){   // (`tope`: la calidad más alta que permite el nivel)
     const cons = cat.filter(i => i.tipoItem === 'consumibles' && (!arqs || sirveA(i, arqs)));
     const k = DROP_TIERS.indexOf(tier);
-    const orden = [k, ...DROP_TIERS.map((_, i) => i).filter(i => i !== k).sort((a, b) => (Math.abs(a - k) - Math.abs(b - k)) || (a - b))];
-    for(const i of orden){
+    for(const i of EscalaCalidad.orden(k, tope)){
       const pool = cons.filter(c => (c.tier || 'Común') === DROP_TIERS[i]);
       if(pool.length) return pool[Math.floor(Math.random() * pool.length)];
     }
@@ -346,7 +338,7 @@ const CombateFin = (() => {
      jefe, el primero seguro y el segundo con la chance de su tipo). Reemplaza al sorteo al morir. Las bestias y demás, ninguno. */
   const cuantosAlAzar = sc => !(dropChance(sc) > 0) ? 0 : sc.jefe ? 2 : 1;
   function consumibleAlAzar(sc, cat){
-    const c = dropElegir(poolGeneral(cat), dropTier(num(sc.nivel) + (sc.jefe ? 1 : 0)), arqsDe(sc));
+    const c = dropElegir(poolGeneral(cat), dropTier(nivelBotin(sc)), arqsDe(sc), EscalaCalidad.tope(nivelBotin(sc)));
     return c ? plantillaConsumible(c) : null;
   }
   // Le da (o le cambia) sus consumibles al azar: saca los anteriores del cinturón y pone los nuevos. → {nombres, avisos}
@@ -357,7 +349,7 @@ const CombateFin = (() => {
     const m = municionDeCreep(sc);
     delete sc.municionAzar;
     if(m){
-      const f = dropElegir(poolMunicion(cat, m), dropTier(num(sc.nivel) + (sc.jefe ? 1 : 0)));
+      const f = dropElegir(poolMunicion(cat, m), dropTier(nivelBotin(sc)), null, EscalaCalidad.tope(nivelBotin(sc)));
       if(f){
         const t = plantillaConsumible(f);
         sc.municionAzar = t.nombre;
@@ -386,16 +378,16 @@ const CombateFin = (() => {
   function dropDeCreep(rep, cat, sc){
     rep.drops = rep.drops || {};
     if(rep.drops[sc.id] === undefined){
-      const lista = [], nivel = num(sc.nivel) + (sc.jefe ? 1 : 0);
+      const lista = [], nivel = nivelBotin(sc);
       const quedan = (sc.cinturon || []).filter(x => x && x.azar && num(x.unidades) > 0).map(x => x.nombre);
       const lleva = n => { const k = quedan.indexOf(n); if(k < 0) return false; quedan.splice(k, 1); return true; };
       if(Array.isArray(sc.consumibleAzar)) sc.consumibleAzar.filter(Boolean).forEach(n => lista.push({nombre: n, usado: !lleva(n)}));
       else [dropChance(sc), dropSegundo(sc)].forEach(p => {
-        if(p > 0 && Math.random() < p){ const c = dropElegir(poolGeneral(cat), dropTier(nivel), arqsDe(sc)); if(c) lista.push({nombre: c.nombre, usado: true, azar: true}); }
+        if(p > 0 && Math.random() < p){ const c = dropElegir(poolGeneral(cat), dropTier(nivel), arqsDe(sc), EscalaCalidad.tope(nivel)); if(c) lista.push({nombre: c.nombre, usado: true, azar: true}); }
       });
       const m = municionDeCreep(sc);
       if(sc.municionAzar) lista.push({nombre: sc.municionAzar, usado: !lleva(sc.municionAzar)});   // 🏹 la que lleva desde que lo crearon
-      else if(m){ const f = dropElegir(poolMunicion(cat, m), dropTier(nivel)); if(f) lista.push({nombre: f.nombre, usado: true, azar: true}); }   // (un creep viejo)
+      else if(m){ const f = dropElegir(poolMunicion(cat, m), dropTier(nivel), null, EscalaCalidad.tope(nivel)); if(f) lista.push({nombre: f.nombre, usado: true, azar: true}); }   // (un creep viejo)
       // Lo demás que tenga en el cinturón (lo que le puso el GM), sin usar.
       (sc.cinturon || []).filter(x => x && !x.azar && num(x.unidades) > 0 && (x.consumible || x.tipoItem === 'consumibles'))
         .forEach(x => { for(let u = 0; u < Math.min(5, num(x.unidades)); u++) lista.push({nombre: x.nombre, usado: false, cinturon: true}); });
@@ -417,8 +409,8 @@ const CombateFin = (() => {
     const lista = [].concat((rep.drops || {})[sc.id] || []).map(e => typeof e === 'string' ? {nombre: e, usado: true} : {...e});
     if(!(idx >= 0 && idx < lista.length)) return false;
     const actual = cat.find(x => x.nombre === lista[idx].nombre && x.tipoItem === 'consumibles');
-    const nivel = num(sc.nivel) + (sc.jefe ? 1 : 0);
-    const c = esMunicion(actual) ? dropElegir(poolMunicion(cat, actual.flecha.virote ? 'virote' : 'flecha'), dropTier(nivel)) : dropElegir(poolGeneral(cat), dropTier(nivel), arqsDe(sc));
+    const nivel = nivelBotin(sc);
+    const c = esMunicion(actual) ? dropElegir(poolMunicion(cat, actual.flecha.virote ? 'virote' : 'flecha'), dropTier(nivel), null, EscalaCalidad.tope(nivel)) : dropElegir(poolGeneral(cat), dropTier(nivel), arqsDe(sc), EscalaCalidad.tope(nivel));
     if(!c) return false;
     lista[idx] = {...lista[idx], nombre: c.nombre};
     rep.drops[sc.id] = lista;
@@ -507,6 +499,7 @@ const CombateFin = (() => {
     fueraCache = s;
     try{ await refFuera().set({fuera: [...s], actualizado: firebase.firestore.FieldValue.serverTimestamp()}); }
     catch(err){ console.error('No se pudo guardar quién cuenta:', err); }
+    EscalaCalidad.leer();   // cambia el promedio del grupo (N41)
     return s;
   }
   /* ⭐ La XP que tiene cada personaje (2026-11-20, dueño: «que en la gestión del loot, previo a publicar, que el gm pueda ver cuánta exp tiene
@@ -647,6 +640,12 @@ const CombateFin = (() => {
       ${algunoSimulado ? '<div class="hint" style="font-size:12px">El oro (±20 %) y los consumibles al azar de un creep que marcás como caído salen de una tirada de muestra: son un <b>estimado</b> (no cambian si lo destildás y lo volvés a tildar; 🎲 cambia un consumible).</div>' : ''}
     </div>`;
   }
+  // La calidad de una pieza y si le queda alta al grupo (sin el nivel del grupo, o un trofeo: no se avisa).
+  const CALIDAD_DE = i => EscalaCalidad.CORTO[DROP_TIERS.indexOf(i && i.template && i.template.tier)] || '';
+  const muyAlto = i => { const g = EscalaCalidad.grupo(); return !!g && !i.trofeo && DROP_TIERS.indexOf(i && i.template && i.template.tier) > EscalaCalidad.tope(g); };
+  const avisoAltoTxt = i => `Es de calidad ${CALIDAD_DE(i)}: muy alta para un grupo de nivel ${EscalaCalidad.grupo()}`;
+  // El «?» de al lado de un 🎲 de consumible (N41). `sc`: en la tarjeta del creep, por si todavía no se sabe el nivel del grupo.
+  const ayudaBotin = sc => { const g = EscalaCalidad.grupo(); return g || sc ? EscalaCalidad.ayuda(`${EscalaCalidad.texto(nivelBotin(sc))}\n${g ? `Es lo de un grupo de nivel ${g} (el promedio de los personajes).` : `Con el nivel del creep (${nivelBotin(sc)}): todavía no se leyó el del grupo.`}`) : ''; };
   function vistaReporte(rep, creeps, cat){
     if(rep.enMapa === null) return {html: `<div class="hint">Buscando los creeps que están en el mapa publicado…</div>`, publicar: 'oculto', faltanJugadores: false};
     const r = generar(rep, creeps, cat);
@@ -661,8 +660,11 @@ const CombateFin = (() => {
     // mostrar su detalle con hover»; y después: «que aparezca al instante con el estilo ese»): el globo del glosario
     // (comun/glosario.js, `data-glo-txt`), con lo que hace y, si tiene, su descripción.
     const detalleItem = i => { const t = i.template || {}; return [t.detalle, t.descripcionNarrativa].map(x => String(x || '').trim()).filter(Boolean).join(' — '); };
+    // ⚠ (N41, dueño, 2026-12-24) Lo que el creep lleva no se sortea: si su calidad es más alta que la que le toca a un grupo de este nivel, se avisa.
+    const altos = filas.flatMap(f => f.items).filter(muyAlto), avisoAlto = i => muyAlto(i) ? `<span class="rep-alto" title="${esc(avisoAltoTxt(i))}" style="font-size:11px;font-weight:700;color:#ffcf70;border:1px solid #c9a227;border-radius:999px;padding:1px 7px">⚠ ${esc(CALIDAD_DE(i))}</span>` : '';
+    const altosHtml = filtro => (l => l.length ? `<div class="rep-altos" style="padding:8px 12px;border:1px solid #c9a227;border-radius:10px;background:rgba(201,162,39,.12);color:#f0d68a;margin-bottom:8px"><b>⚠ ${l.length === 1 ? 'Una pieza es muy alta' : `${l.length} piezas son muy altas`} para un grupo de nivel ${EscalaCalidad.grupo()}</b> <span class="hint">Lo más alto que le toca es ${esc(EscalaCalidad.CORTO[EscalaCalidad.tope(EscalaCalidad.grupo())])}. Podés dejarla o destildarla.</span></div>` : '')(altos.filter(filtro).filter(i => !rep.quitados.has(i.clave)));
     const itemHtml = i => `<label class="reporte-loot-item" style="cursor:pointer;display:inline-flex;gap:5px;align-items:center${rep.quitados.has(i.clave) ? ';opacity:.45' : ''}" title="${i.template.estimado ? 'Precio estimado por comparación con el catálogo' : ''}">
-      <input type="checkbox" data-rep-item="${esc(i.clave)}"${rep.quitados.has(i.clave) ? '' : ' checked'}>${detalleItem(i) ? `<span class="glo" tabindex="0" data-glo-txt="${esc(detalleItem(i))}" style="color:#8FD3F0;text-decoration:underline dotted rgba(143,211,240,.7);text-underline-offset:2px;cursor:help">${esc(i.nombre)}</span>` : esc(i.nombre)}${i.trofeo ? ' 🏆' : ''}${rep.quitados.has(i.clave) && esEquipoDeCreep(i) && rep.ocultosDespojos !== false ? ` <span class="hint" style="font-size:11px">→ ${fmt(despojosDe(i))} despojos</span>` : ''}${i.drop ? ` <span class="hint" style="font-size:11px">(${i.usado ? 'lo usó' : 'no lo usó'})</span> <button type="button" class="iconbtn" data-rep-reroll="${esc(i.clave)}" title="Cambiarlo por otro al azar (de su calidad y su arquetipo)" style="padding:0 4px;margin:0">🎲</button>` : ''} <span class="reporte-loot-precio">${fmt(i.precioCompra)} DDE${i.template.estimado ? ' (est.)' : ''}</span><button type="button" class="iconbtn" data-rep-ver="${esc(i.clave)}" style="padding:2px 8px;font-size:11px">Ver</button></label>`;
+      <input type="checkbox" data-rep-item="${esc(i.clave)}"${rep.quitados.has(i.clave) ? '' : ' checked'}>${detalleItem(i) ? `<span class="glo" tabindex="0" data-glo-txt="${esc(detalleItem(i))}" style="color:#8FD3F0;text-decoration:underline dotted rgba(143,211,240,.7);text-underline-offset:2px;cursor:help">${esc(i.nombre)}</span>` : esc(i.nombre)}${i.trofeo ? ' 🏆' : ''}${avisoAlto(i)}${rep.quitados.has(i.clave) && esEquipoDeCreep(i) && rep.ocultosDespojos !== false ? ` <span class="hint" style="font-size:11px">→ ${fmt(despojosDe(i))} despojos</span>` : ''}${i.drop ? ` <span class="hint" style="font-size:11px">(${i.usado ? 'lo usó' : 'no lo usó'})</span> <button type="button" class="iconbtn" data-rep-reroll="${esc(i.clave)}" title="Cambiarlo por otro al azar (de su arquetipo, con las chances del nivel del grupo)" style="padding:0 4px;margin:0">🎲</button>` : ''} <span class="reporte-loot-precio">${fmt(i.precioCompra)} DDE${i.template.estimado ? ' (est.)' : ''}</span><button type="button" class="iconbtn" data-rep-ver="${esc(i.clave)}" style="padding:2px 8px;font-size:11px">Ver</button></label>`;
     const porCreep = (filtro, extrasTambien) => {
       const bloques = filas.filter(f => f.items.some(filtro)).map(f => `<div class="reporte-loot-creep"><div class="reporte-loot-nombre">${esc(f.sc.nombre)}</div><div class="reporte-loot-items">${f.items.filter(filtro).map(itemHtml).join('')}</div></div>`).join('');
       const ex = extrasTambien && extras.length ? `<div class="reporte-loot-creep"><div class="reporte-loot-nombre">Botín extra</div><div class="reporte-loot-items">${extras.map(itemHtml).join('')}</div></div>` : '';
@@ -691,12 +693,12 @@ const CombateFin = (() => {
     const botonGrupo = `<div style="margin-bottom:8px"><button type="button" class="btn" data-rep-grupo title="Slots vacíos, stats, resistencias y debilidades de los que cobran, y a quién le sirve cada pieza del botín">📋 Ver el grupo</button></div>`;
     if(paso === 'equipo'){
       const eq = porCreep(i => !esConsumible(i), true);
-      cuerpo = `${botonGrupo}<label class="reporte-contar-escapados" style="margin-bottom:8px"><input type="checkbox" data-rep-ocultos${rep.ocultosDespojos !== false ? ' checked' : ''}> Lo que destildes del equipo de un creep se convierte en despojos: un cuarto de su precio de compra (como lo que nadie toma del botín), repartidos entre los que cobran${rp.despojosEquipo ? ` · ahora <b>${fmt(rp.despojosEquipo)} despojos</b>${rp.n ? ` (${fmt(rp.despojosCada)} c/u)` : ''}` : ''}</label>
+      cuerpo = `${botonGrupo}${altosHtml(i => !esConsumible(i))}<label class="reporte-contar-escapados" style="margin-bottom:8px"><input type="checkbox" data-rep-ocultos${rep.ocultosDespojos !== false ? ' checked' : ''}> Lo que destildes del equipo de un creep se convierte en despojos: un cuarto de su precio de compra (como lo que nadie toma del botín), repartidos entre los que cobran${rp.despojosEquipo ? ` · ahora <b>${fmt(rp.despojosEquipo)} despojos</b>${rp.n ? ` (${fmt(rp.despojosCada)} c/u)` : ''}` : ''}</label>
         <div class="reporte-loot-lista">${eq || '<div class="hint">Ningún creep derrotado suelta equipo.</div>'}</div>
         <div style="display:flex;gap:6px;margin-top:8px"><input type="text" data-rep-extra-nombre placeholder="Ítem extra (nombre)" style="flex:1"><input type="number" min="0" data-rep-extra-precio placeholder="Precio" style="width:90px"><button type="button" class="btn" data-rep-extra-add>+ Sumar</button></div>`;
     }else if(paso === 'consumibles'){
       const co = porCreep(esConsumible, false);
-      cuerpo = `<div class="reporte-loot-lista">${co || '<div class="hint">Ningún creep derrotado lleva consumibles.</div>'}</div>`;
+      cuerpo = `${altosHtml(esConsumible)}${co ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="hint">🎲 cambia un consumible por otro al azar</span>${ayudaBotin()}</div>` : ''}<div class="reporte-loot-lista">${co || '<div class="hint">Ningún creep derrotado lleva consumibles.</div>'}</div>`;
     }else if(paso === 'doblones'){
       const oroHtml = filas.filter(f => f.derrotado && f.oro).map(f => `<div class="reporte-fila"><span class="reporte-nombre">${esc(f.sc.nombre)}</span><span class="reporte-xp">${fmt(f.oro)} DDE</span></div>`).join('');
       cuerpo = `<div class="reporte-lista">${oroHtml || '<div class="hint">Ningún creep derrotado llevaba oro.</div>'}</div>
@@ -983,7 +985,7 @@ const CombateFin = (() => {
     const chance = dropChance(sc) + dropSegundo(sc);   // cuántos suelta en promedio
     const m = municionDeCreep(sc);   // + la flecha o el virote seguro del que la usa
     if(!chance && !m && !Array.isArray(sc.consumibleAzar)) return {chance: 0, venta: 0};
-    const tabla = dropTabla(num(sc.nivel) + (sc.jefe ? 1 : 0));
+    const tabla = dropTabla(nivelBotin(sc));
     const cons = cat.filter(i => i.tipoItem === 'consumibles' && num(i.precioCompra) > 0);
     const prom = pool => pool.reduce((a, c) => a + num(c.precioCompra), 0) / pool.length;
     // Lo que vale en promedio un consumible de esa lista para este creep: por tier (como `dropElegir`; sin el tier más cercano).
@@ -1068,7 +1070,7 @@ const CombateFin = (() => {
     return {total, cada, n: inc.length};
   }
 
-  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, marcarCobrados, cobradosEnMapa, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, DROP_TABLA, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
+  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, ayudaBotin, muyAlto, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, marcarCobrados, cobradosEnMapa, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
     plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, progresoXp, progresoXpTexto, calcularReparto,
     itemsPublicables, ocultos, vista, cambio, clic, lineaVerde, publicar, nuevoBotin, jugadoresBotin, botinVista, botinCambio, botinItem, despojar};
 })();

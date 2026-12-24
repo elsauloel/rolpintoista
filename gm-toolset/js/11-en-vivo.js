@@ -476,6 +476,7 @@ function gmAlEntrar(){
   if(typeof Pausa !== 'undefined'){ Pausa.iniciar({donde: 'gm'}); if(fbMiembro.gm === true) Pausa.boton($('#btn-pausa')); else $('#btn-pausa').hidden = true; }   // ⏸ (2026-10-10)
   if(typeof PPT !== 'undefined') PPT.iniciar();   // ✊ piedra, papel o tijera (adentro del mapa no: lo muestra el mapa)
   gmVivo.activo = fbMiembro.gm === true;
+  if(gmVivo.activo) EscalaCalidad.leer();   // 🎲 el nivel del grupo, para la calidad de los consumibles al azar de los creeps (N41)
   gmEstadoAlDia();
   if(gmVivo.activo) cargarCreepsSubidos();   // avisos 🔔 de versión nueva en las tarjetas
   cargarItemsSubidosGM();   // ítems que subió el grupo (catálogo compartido, paso 5)

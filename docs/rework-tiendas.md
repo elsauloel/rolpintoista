@@ -120,6 +120,7 @@ Observaciones:
 ### Cómo se incorpora (v2, etapa 1 en construcción)
 - **Variedad garantizada**: partes defensivas distintas (de torso, escudo, cabeza, manos, piernas, pies, cinturón, mochila) por tamaño: ambulante 2 ·
   pueblito 3 · aldea 5 · ciudad 7 · capital 8; en el Herrero, familias de armas distintas (T4/T6/T8/T10): 2 · 3 · 4 · 4 · 4. Al azar cuáles.
+- **(Reemplazado, 2026-12-24, N41)**: sin golpe de suerte; la calidad sale de `comun/escala-calidad.js`, por el nivel del grupo, y nunca pasa de su techo (tampoco la góndola, salvo los clásicos). Lo que sigue es historia.
 - **Golpe de suerte**: cada lugar, después de tirar su calidad, tiene 4 % de subir un escalón y 0,5 % de subir dos, sin importar el techo del
   tamaño (si en esa parte no hay nada publicado de esa calidad, cae a la más cercana). Es la única vía de Excepcional y Legendario en tienda.
 - **Reposición (etapa 2, propuesta)**: el comprado se reemplaza por otro de la misma calidad **y la misma parte** (la tienda conserva su forma),

@@ -277,12 +277,13 @@ input[type=checkbox]{width:auto}
         </div>
       </div>
       <div class="campo" style="flex:0 1 200px">
-        <label for="f-nivel">Nivel de la zona</label>
-        <select id="f-nivel" title="Qué calidades salen: Común en niveles 1–2, Buena en 3–4, Rara en 5 (y siempre una chance chica de un golpe de suerte)">
-          <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+        <label for="f-nivel">Nivel del grupo <span class="hint" id="nivel-grupo"></span></label>
+        <select id="f-nivel" title="Decide qué calidades salen. Arranca en el promedio de los personajes; lo podés cambiar">
+          <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10+</option>
         </select>
       </div>
       <button class="btn primary" id="btn-generar" title="Arma una tienda nueva, sin nombre propio">Generar tienda</button>
+      <span id="chances-tienda" style="display:inline-flex;align-items:center;margin-left:-4px"></span>
       <button class="btn" id="btn-regenerar" disabled title="Vuelve a sortear todo el stock de la tienda abierta, sin cambiarle el nombre ni sacarla de la lista de guardadas">Regenerar</button>
       <button class="btn publicar" id="btn-publicar" disabled title="La publica y la abre: los jugadores ya pueden entrar (el interruptor la cierra un rato)">Publicar y abrir tienda</button>
       <button class="btn ghost" id="btn-personalizada">+ Tienda personalizada</button>
@@ -403,12 +404,13 @@ input[type=checkbox]{width:auto}
 <script src="../comun/capas.js?v=20261124cola77"></script>   <!-- la última ventana que se abre queda arriba -->
 <script src="../comun/efectos-golpe.js?v=20261112sind2"></script>
 <script src="../comun/catalogo.js?v=luz1224c"></script>
-<script src="../comun/generador-tiendas.js?v=20261204robo"></script>   <!-- la regla de cómo se arma una tienda (2026-10-06) -->
+<script src="../comun/escala-calidad.js?v=azar1224"></script>   <!-- 🎲 las chances por nivel, para todo lo que se sortea (N41) -->
+<script src="../comun/generador-tiendas.js?v=azar1224"></script>   <!-- la regla de cómo se arma una tienda (2026-10-06) -->
 <script src="../comun/filtro-catalogo.js?v=muro1214"></script>   <!-- el filtro del catálogo, uno para todos lados (2026-10-08) -->
 <script src="../comun/director.js?v=20261203director"></script>   <!-- 👑 el director del proyecto, sin su email en el código (2026-12-03) -->
 <script src="../comun/items-subidos.js?v=20261203director"></script>
 <script src="../comun/plantillas.js?v=excj1215"></script>
-<script src="../comun/glosario.js?v=luz1224c"></script>
+<script src="../comun/glosario.js?v=azar1224"></script>
 <script src="../comun/item-corto.js?v=sinsp1216"></script>
 <script src="../comun/biblioteca.js?v=elem1222"></script>
 <script src="../comun/combatiente.js?v=luz1224c"></script>
@@ -1211,6 +1213,7 @@ function actualizarHint(){
   const esInicio = $('#f-tamano').value === 'inicio';
   document.querySelectorAll('#f-secciones input, #f-nivel').forEach(el => { el.disabled = esInicio; });
   if(esInicio){
+    $('#chances-tienda').innerHTML = '';
     const n = G.categoriasInicio(CATALOGO).length;
     $('#hint-tamano').textContent = `🎒 Tienda de inicio de partida: 2 ítems Comunes de cada una de ${n} categorías (armas de una mano de Tipo 4, 6, 8 y 10, las de dos manos de cada Tipo, ` +
       `arcos, ballestas, hondas, varitas, báculos, talismanes, escudos y cada lugar del cuerpo: cabeza, torso blando y rígido, manos, piernas, pies, cinturón, mochila, carcaj y anillos) ` +
@@ -1219,12 +1222,11 @@ function actualizarHint(){
     return;
   }
   const secs = seccionesElegidas(), cfg = TAMANOS[$('#f-tamano').value], nivel = Number($('#f-nivel').value) || 1;
-  const cal = G.CALIDAD_POR_NIVEL[G.nivelDe(nivel)];
+  $('#chances-tienda').innerHTML = EscalaCalidad.ayuda(`${EscalaCalidad.texto(nivel)}\nCada pieza de equipo y cada consumible de la góndola sortea su calidad con estas chances (grupo de nivel ${nivel}). Los clásicos van siempre, aparte.`);
   const fijos = ` más los ${G.clasicos(CATALOGO).length} clásicos, que van siempre (pociones, Antídoto, Vendas, Revive, Moneda Re-Roll, Polilla, Ankh…: lo marcado «legacy» hasta Raro)`;
   $('#hint-tamano').textContent = (secs.length ? `${seccionesLabel(secs)}. ` : '⚠ Tildá al menos una sección. ') +
     (r => `${cfg.label}: ${r.equipo}. 🛒 Góndola: los esenciales${fijos.replace(/^ más/, ',')}${cfg.fijo ? '' : ', las flechas elementales y las luces de siempre'}, ${r.gondola} (${G.UNIDADES_GONDOLA} de cada uno). Nivel ${nivel}: `)(G.resumenTamano($('#f-tamano').value)) +
-    `Común ${cal[0]} % · Buena ${cal[1]} % · Rara ${cal[2]} %, más un golpe de suerte ` +
-    `(${Math.round(G.SUERTE.uno * 100)} % un escalón, ${G.SUERTE.dos * 100} % dos). Efectos escasos: hasta ${cfg.tope === 0.5 ? '0 o 1' : cfg.tope} de cada uno.`;
+    `${EscalaCalidad.texto(nivel)}. Efectos escasos: hasta ${cfg.tope === 0.5 ? '0 o 1' : cfg.tope} de cada uno.`;
 }
 
 /* ---------- Tienda en vivo (Firebase) ----------
@@ -1601,7 +1603,7 @@ function sincronizarControles(){
   if(!tiendaActual) return;
   if(TAMANOS[tiendaActual.tamano] || tiendaActual.tamano === 'inicio') $('#f-tamano').value = tiendaActual.tamano;
   if(tiendaActual.tamano !== 'personalizada' && tiendaActual.tamano !== 'inicio'){ const secs = G.seccionesDe(tiendaActual); document.querySelectorAll('#f-secciones [data-seccion]').forEach(c => { c.checked = secs.includes(c.dataset.seccion); }); }
-  if(tiendaActual.nivel) $('#f-nivel').value = String(tiendaActual.nivel);
+  if(tiendaActual.nivel && tiendaActual.guardadaId) $('#f-nivel').value = String(tiendaActual.nivel);   // (una guardada, con el suyo; el borrador, con el del grupo)
   marcarAjuste();
   actualizarHint();
 }
@@ -1636,6 +1638,7 @@ async function iniciarTiendaEnVivo(){
     return;
   }
   tiendaFb.listo = true;
+  cargarNivelGrupo();
   $('#tienda-identidad').textContent = '🏪 Generador de tiendas · ' + barraTexto();
   sincronizarControles();
   renderPreview();
@@ -1659,7 +1662,16 @@ async function iniciarTiendaEnVivo(){
 
 $('#f-tamano').addEventListener('change', actualizarHint);
 $('#f-secciones').addEventListener('change', actualizarHint);
-$('#f-nivel').addEventListener('change', actualizarHint);
+let nivelTocado = false;   // el GM eligió el nivel a mano: no se lo pisa con el del grupo
+$('#f-nivel').addEventListener('change', () => { nivelTocado = true; actualizarHint(); });
+// El nivel arranca en el promedio de los personajes que cuentan (N41, 2026-12-24).
+async function cargarNivelGrupo(){
+  const n = await EscalaCalidad.leer();
+  if(!n) return;
+  $('#nivel-grupo').textContent = `(hoy: ${n})`;
+  if(!nivelTocado) $('#f-nivel').value = String(EscalaCalidad.nivelDe(n));
+  actualizarHint();
+}
 $('#btn-simular').addEventListener('click', simularTiendas);
 $('#btn-generar').addEventListener('click', () => generar(true));
 $('#btn-regenerar').addEventListener('click', () => generar(false));

@@ -4995,6 +4995,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   alguien, no solo a quien la lleva. (2) La luz que sale de uno SUMA a su rango de visión (visión 6 + antorcha 3 = 9), no se superpone; a los enemigos
   les muestra solo su token y ese mismo número de casillas alrededor (3). (3) 🔥 en el token que lleva luz: tocarla apaga o prende, si el objeto lo
   permite; los turnos del objeto siguen corriendo apagado, y al apagarla se avisa. (4) Con una luz encendida no se entra en sigilo: hay que apagarla.
+  **Un solo número (dueño, el mismo día, «me gusta tu propuesta en general»):** Visión +N (suma siempre, no delata) y la característica «🔥 Alumbra» (ese
+  mismo N suma solo con poca luz —hasta «Normal», 6—, cubre la espalda y delata; de Día claro, 8, para arriba no suma ni delata). Se está repasando la lista
+  de luces del mapa. Después, aparte: repasar los ~18 ítems de visión sola (idea: 1 en Común, 2 en Buena; las luces, más).
   (5) Las zonas de fuego iluminan su área y 1 casilla más alrededor. (6) Las bengalas que se tiran iluminan su zona; las que salen del personaje,
   alrededor del personaje. (7) Los ítems avisan en su descripción que delatan; se repasan de a 10 con el dueño (primeros 10: los consumibles).
 - [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la

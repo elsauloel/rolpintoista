@@ -19,7 +19,8 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Hecha (2026-12-24): al que tiene que tirar le sale el cartel en el centro («🥃 PRIMER CUBILETE: ¡TIRÁ TU DADO DE 20!», quién abre, invita la casa, la
   avivada), primero grande y después chico abajo del pozo hasta que tira; se toca y tira. Los demás leen quién falta; «¡TE TOCA!» avisa el turno de apostar;
   el GM, los dados de los parroquianos que no juegan solos.
-- [ ] **T4** · que «Volver a tirar» permita elegir el dado
+- [x] **T4** · que «Volver a tirar» permita elegir el dado
+  → Descartada (dueño, 2026-12-24): elegir el dado «es darle demasiada ventaja»; sigue volviéndose a tirar el de la copa en juego.
 - [ ] **T5** · el borracho tarda mucho: que las esperas de los parroquianos vengan siempre con gestos y/o frases (si tardan mucho, más de una)
 - [ ] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
 - [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?

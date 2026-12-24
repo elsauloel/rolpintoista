@@ -4979,7 +4979,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   pasa se ve en el momento, al lado del cuadro del duelo. Los números quedan como estaban (1d6; 1d8 en nivel 2)
 - [x] **N26** · modificar Regen → **se deja como está** (dueño, 2026-12-24): la idea era que la pasiva Regeneración curara 1 + 1 por nivel, pero
   «sería muy fuerte»; sigue en 3 por turno
-- [ ] **N27** · Inmovilizado 1 turno
+- [x] **N27** · Inmovilizado 1 turno → (2026-12-24) lo que inmoviliza sin tirada al empezar el turno dura 1 (cepos, resina, tumba de hielo, Red tendida, Cepo del
+  cazador, raíces, Clavar al suelo; a mano arranca en 1); lo que se suelta con Fuerza al empezar cada turno queda en 2 o 3 como máximo. La trampa pisada en el
+  turno propio cuenta ese turno; puesta por otro, el siguiente. En el turno en que te atrapa no se tira para soltarse (`Combatiente.soltarEspera`)
 - [ ] **N28** · estado 6 «± HP máx»
 - [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
   había dicho que sí pensando que era otra cosa)

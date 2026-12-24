@@ -202,6 +202,16 @@ const CreepCalculo = (() => {
       if(!h) return;
       // 🧹 Las descripciones cortas (2026-12-01, rol por rol: comun/skills-creep-base.js SINTESIS): si la copia guardada sigue con la descripción vieja (sin
       // tocar a mano), se vuelve a armar desde la receta nueva, con su nivel: la descripción corta y el «📋 Detalle». Una vez por habilidad (`sintesis`).
+      // ⛓ (N27, dueño, 2026-12-24) Lo que inmoviliza sin tirada al empezar cada turno dura 1 turno: las copias ya guardadas, una sola vez.
+      if(!h.inmo1 && ['Red tendida', 'Cepo del cazador', 'Trampa de raíces', 'Trampa de raíces (El origen)', 'Clavar al suelo'].includes(h.nombre)){
+        h.inmo1 = true; cambio = true;
+        const tc = h.trampaColocar;
+        if(tc && tc.estado === 'Inmovilizado' && num(tc.estadoTurnos) > 1) tc.estadoTurnos = 1;
+        if(tc && tc.estado && tc.estado.nombre === 'Inmovilizado' && num(tc.estado.turnos) > 1) tc.estado.turnos = 1;
+        if(h.efectoNombre === 'Inmovilizado' && num(h.efectoTurnos) > 1) h.efectoTurnos = 1;
+        const corto = t => typeof t === 'string' ? t.replace(/Inmovilizado (\(?)[23] turnos/g, 'Inmovilizado $11 turno').replace('su movimiento queda en 0 3 turnos', 'no se puede mover 1 turno') : t;
+        h.detalle = corto(h.detalle); if(h.reglas !== undefined) h.reglas = corto(h.reglas); if(tc && tc.detalle) tc.detalle = corto(tc.detalle);
+      }
       const SIN = typeof window !== 'undefined' && window.HABS_CREEP_SINTESIS, s0 = SIN && SIN[h.nombre];
       // `v`: la versión del texto (una síntesis corregida después sube la versión y vuelve a poner al día las copias); `antes`: uno o varios comienzos
       // (el texto original y los cortos de versiones anteriores).

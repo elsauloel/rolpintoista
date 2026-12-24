@@ -27,14 +27,14 @@
   // el mapa sola por quien la pisa ({stat, etq, dif, que: "todo" la evita entera, "efecto" evita el estado, "mitad" la mitad del daño}).
   // detectar: 6, una trampa común (P145). Lo usan el mapa (comun/tokens-auto.js, js/08) y la ficha corta del catálogo (comun/item-corto.js).
   const FICHA_TRAMPAS = {
-    "Trampa de oso": {"estado": "Inmovilizado", "estadoTurnos": 3, "efectoManual": "para liberarse: 2 No2 y Fuerza contra 8", "detectar": 6},
+    "Trampa de oso": {"estado": "Inmovilizado", "estadoTurnos": 1, "efectoManual": "para liberarse: 2 No2 y Fuerza contra 8", "detectar": 6},
     "Foso con estacas": {"estado": "Sentado", "estadoTurnos": 0, "efectoManual": "pararse cuesta 1 No2", "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 12, "que": "efecto"}, "detectar": 6},
-    "Red de caza": {"estado": "Inmovilizado", "estadoTurnos": 3, "efectoManual": "para liberarse: 2 No2 y Fuerza contra 8", "detectar": 6},
+    "Red de caza": {"estado": "Inmovilizado", "estadoTurnos": 1, "efectoManual": "para liberarse: 2 No2 y Fuerza contra 8", "detectar": 6},
     "Brea pegajosa": {"estado": "Rengo", "estadoTurnos": 3, "detectar": 6},
     "Aceite resbaladizo": {"estado": "Sentado", "estadoTurnos": 0, "efectoManual": "−2 Evasión hasta su próximo turno", "salvacion": {"stat": "agl", "etq": "Agilidad", "dif": 8, "que": "efecto"}, "detectar": 6},
     "Cuchillas de guadaña": {"estado": "Sangrado", "estadoTurnos": 0, "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 16, "que": "todo"}, "detectar": 6},
     "Cable de alarma": {"efectoManual": "suena: alerta a los enemigos a 8 casillas y saca del sigilo a quien la toca", "detectar": 6},
-    "Arena movediza": {"estado": "Inmovilizado", "estadoTurnos": 3, "efectoManual": "salir cuesta 3 No2 (2 si gana Fuerza contra 8)", "detectar": 6},
+    "Arena movediza": {"estado": "Inmovilizado", "estadoTurnos": 1, "efectoManual": "salir cuesta 3 No2 (2 si gana Fuerza contra 8)", "detectar": 6},
     "Derrumbe": {"estado": "Sentado", "estadoTurnos": 0, "salvacion": {"stat": "eva", "etq": "Evasión", "dif": 14, "que": "mitad"}, "detectar": 6},
     "Nube de veneno": {"estado": "Veneno", "estadoTurnos": 0, "estadoStacks": 2, "salvacion": {"stat": "rescc", "etq": "Res.CC", "dif": 12, "que": "efecto"}, "detectar": 6},
     "Gas somnífero": {"estado": "Exhausto", "estadoTurnos": 3, "salvacion": {"stat": "rescc", "etq": "Res.CC", "dif": 10, "que": "efecto"}, "detectar": 6},
@@ -93,7 +93,7 @@
   tr('Foso con estacas', 3, ['daño', 'mecánica'], 'flor', 1, '#5C4033', '3d6',
     '3d6 de daño (automático) y queda Sentado (a mano; pararse cuesta 1 No2). Evasión contra 12 evita la caída.');
   tr('Red de caza', 1, ['inmoviliza', 'mecánica'], 'flor', 1, '#B5A642', '',
-    'Cae una red: Inmovilizado 2 turnos (a mano). Se libera con 2 No2 y Fuerza contra 8.');
+    'Cae una red: Inmovilizado 1 turno (a mano). Se libera con 2 No2 y Fuerza contra 8.');
   tr('Brea pegajosa', 1, ['debuff', 'mecánica'], 'flor', 2, '#3A2A20', '',
     'Suelo de brea: Rengo (moverse cuesta 2 No2) 3 turnos a quien lo pise (a mano). No hay tirada.');
   tr('Aceite resbaladizo', 1, ['debuff', 'mecánica'], 'flor', 2, '#C9B037', '',

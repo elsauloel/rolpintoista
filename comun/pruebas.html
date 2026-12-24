@@ -53,14 +53,14 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=sang1224"></script>
-<script src="creep-calculo.js?v=corona1224"></script>
-<script src="creep-botonera.js?v=nitros1223"></script>
+<script src="combatiente.js?v=inmo1224"></script>
+<script src="creep-calculo.js?v=inmo1224"></script>
+<script src="creep-botonera.js?v=inmo1224"></script>
 <script src="creep-acciones.js?v=sang1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=golpe1223"></script>
+<script src="estados-presets.js?v=inmo1224"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
 <script src="estado-corto.js?v=20261201h"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
@@ -72,7 +72,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=chispa1223b"></script>
+<script src="catalogo.js?v=inmo1224"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
@@ -81,13 +81,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-resumen.js?v=vig1223b"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=suelta1223"></script>
-<script src="inv-botonera.js?v=suelta1223"></script>
+<script src="inv-botonera.js?v=inmo1224"></script>
 <script src="inv-acciones.js"></script>
 <script src="inv-duelo.js?v=golpe1223"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=vig1223"></script>
+<script src="ficha-acciones.js?v=inmo1224"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=sang1224"></script>
 <script src="estado-preguntas.js"></script>
@@ -137,8 +137,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
-<script src="creeps-base.js?v=cabra1215"></script>
-<script src="skills-creep-base.js?v=golpe1223"></script>
+<script src="creeps-base.js?v=inmo1224"></script>
+<script src="skills-creep-base.js?v=inmo1224"></script>
 <script src="creeps-esenciales.js?v=apuntar1222"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=elem1222"></script>
@@ -3992,7 +3992,7 @@ prueba('💀 Un creep que cae por cualquier camino (P270, 2026-11-23): Combatien
 prueba('💀 GM Tools, el mapa, la ficha suelta y la Botonera nueva usan el mismo corte al caer (P270, 2026-11-23)', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js'), m09 = await leer('vtt-hexgrid/js/09-colocar-y-panel.js');
-  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223');
+  const f02 = await leer('ficha-personaje/js/02-recompensas-estados-y-atributos.js'), m11 = await leer('vtt-hexgrid/js/11-botonera-nueva.js?v=inmo1224');
   cierto(/function renderAll\(\)\{\s*if\(typeof gmCaidasRevisar === 'function'\) gmCaidasRevisar\(\);/.test(g01), 'renderAll de GM Tools mira las caídas');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', antes\)/.test(g11) && /gmCaidasRevisar\(\);   \/\/ 💀 por si/.test(g11) && /mesaLinea\(txt, 'recordatorio'\)/.test(g11), 'GM Tools: el corte común, en el guardado y con la línea de la Mesa');
   cierto(/Combatiente\.caerSiCayo\(sc, 'estados', hpAntes\)/.test(m09), 'modificarCreep del mapa');
@@ -8856,6 +8856,27 @@ prueba('💰 botín estimado de un mapa: el oro de cada creep + lo que suelta a 
   igual([e.filas.length, b.oro, b.items.length, b.items[0].venta === b.items[0].compra / 2, b.drop.chance, b.drop.venta > 0, l.items.map(i => i.trofeo), l.items[0].venta === CombateFin.precioNatural(cat, Combatiente.armaPrincipal(lobo), lobo) / 2, l.drop.chance,
     Math.round(e.total) === Math.round(b.total + l.total), Math.round(b.total) === Math.round(b.oro + b.venta + b.drop.venta), /~\d+ DDE/.test(CombateFin.estimadoHtml(e, 'Mapa'))],
     [2, 20, 1, true, 0.6, true, [true], true, 0, true, true, true]);
+});
+prueba('Inmovilizado dura 1 turno (N27): lo que no trae tirada al empezar el turno, a mano arranca en 1, las copias se ponen al día y en el turno en que te atrapa no se tira', () => {
+  const largos = CATALOGO_BASE.filter(i => i.trampaDatos && i.trampaDatos.estado === 'Inmovilizado' && i.trampaDatos.estadoTurnos > 1).map(i => i.nombre);
+  const skills = HABILIDADES_CREEP_BASE.filter(h => /Inmovilizado (hasta )?[23] turnos/.test(h.detalle || '') && !/al empezar/i.test(JSON.stringify(h.datos.sp || h.datos))).map(h => h.nombre)
+    .filter(n => !['Prisión de hielo', 'Tela de araña', 'Red', 'Clavar a la pared'].includes(n));
+  const cepo = structuredClone(CATALOGO_BASE.find(i => i.id === 'trampa-cepo-de-dientes-de-sierra'));
+  cepo.trampaDatos.estadoTurnos = 3; cepo.detalle = 'viejo'; Combatiente.ponerAlDiaItemsFabrica([cepo]);
+  // El propio turno cuenta como el primero; puesto por otro, el siguiente entero.
+  const nuevo = () => { const l = []; Combatiente.agregarEstado(l, EstadosAplicar.componer({nombre: 'Inmovilizado', soltar: {stat: 'fue', dif: 9, no2: 1}})); return l; };
+  const enElSuyo = Combatiente.empezarTurnoEstados(Combatiente.terminarTurnoEstados(nuevo()).quedan).quedan.length, deOtro = Combatiente.empezarTurnoEstados(nuevo()).quedan;
+  const antes = window.soltarHayTurnos, S = {efectos: nuevo(), nitros: 5}, dichos = [];
+  let r;
+  try{
+    window.soltarHayTurnos = () => true;
+    FichaAcciones.soltarse(S, false, {toast: x => dichos.push(x), cambio(){}});
+    r = [S.nitros, /desde su próximo turno/.test(dichos[0]), !!Combatiente.soltarEspera(deOtro[0]), /Soltarse/.test(Combatiente.textoSoltarse(deOtro[0]))];
+    window.soltarHayTurnos = () => false;
+    r.push(Combatiente.soltarEspera(S.efectos[0]));
+  }finally{ if(antes) window.soltarHayTurnos = antes; else delete window.soltarHayTurnos; }
+  igual([ESTADOS_PRESET.find(e => e.nombre === "Inmovilizado").turnos, largos, skills, cepo.trampaDatos.estadoTurnos, /1 turno/.test(cepo.detalle), enElSuyo, deOtro.length, deOtro[0].turnos, r],
+    [1, [], [], 1, true, 0, 1, 1, [5, true, false, true, '']]);
 });
 prueba('arena movediza: si falla al soltarse, se hunde más (+1 turno), en personajes y creeps; el botón lo dice', () => {
   const soltar = {stat: 'fue', dif: 99, no2: 1, hunde: 1};
@@ -14062,7 +14083,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     const narr = await mundo({ini: {...ini, movidos: {}}, tokens, modo: 'narrativo'});
     igual([await narr.quietoAvisoHab('biz', {nombre: 'Dash', dashMapa: {}}), narr.preguntas.length], [true, 0]);
     // Los tres lugares que lo llaman, antes de cobrar: la Botonera (habilidad y Varita del blink), la invocación y las Acciones del creep.
-    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=vig1223c', {cache: 'no-store'})).text();
+    const t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=inmo1224', {cache: 'no-store'})).text(), t12 = await (await fetch('../vtt-hexgrid/js/12-acciones-nuevas.js?v=inmo1224', {cache: 'no-store'})).text();
     cierto((t11.match(/quietoAvisoHab\(/g) || []).length === 3 && /quietoAvisoHab\(e\[0\], h\)/.test(t12));
   });
   prueba('en el mapa (js/126): deshacer el primer movimiento de la ronda lo desanota; si ya se había movido antes, no', async () => {
@@ -14262,7 +14283,7 @@ grupo('Anillos de «no te moviste»: Puntería certera y Foco');
     ini.movidos.j1 = [2];
     igual(m.quietoNoSumaTxt('j1', tokens.get('j1'), m.quietoFiltroAtaque(ballesta)), '🎯 Puntería certera +2: no suma — se movió en esta ronda · 🎯 Apuntada +2: no suma — se movió en esta ronda');
     // Lo usan js/13 (el cuadro) y js/11 (la 🔍); el cuadro del duelo lo muestra (comun/duelo.js).
-    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=cerrar1223', {cache: 'no-store'})).text();
+    const t13 = await (await fetch('../vtt-hexgrid/js/13-tokens-portal-duelo.js', {cache: 'no-store'})).text(), t11 = await (await fetch('../vtt-hexgrid/js/11-botonera-nueva.js?v=inmo1224', {cache: 'no-store'})).text();
     cierto(/quietoNoSumaTxt\(mio\.id, mio, quietoFiltroAtaque\(ataque\)\)/.test(t13) && /quietoLupaHtml\(id/.test(t11));
   });
 })();

@@ -4,6 +4,8 @@
    tiene, la pantalla que lo maneja (su dueño, o el GM con 🎮 el control; un creep, el GM) muestra un cartel con la tirada, gratis. Si llega, se
    saca el estado. Es la única tirada por turno (dueño, 2026-10-20: sin el botón de reintentar). La tirada va a la Mesa. Lo llama
    escucharIniciativa (js/04) cada vez que cambia el turno. */
+// ⛓ ¿Hay orden de turnos en marcha? Con turnos, en el que te atrapa no se tira para soltarse (N27; Combatiente.soltarEspera).
+function soltarHayTurnos(){ return modoMapa === 'combate' && !!(iniciativa && iniciativa.orden && iniciativa.orden.length); }
 const soltarAlEmpezarHechos = new Set();   // token@paso: una sola vez por turno
 // (Sin el que se termina en este mismo inicio de turno —le quedaba 1—: no hay de qué soltarse. 2026-10-26, visto en el mapa: con Inmovilizado
 // a 1 y una Sanguijuela, el cartel nombraba el Inmovilizado y la tirada era para la Sanguijuela.)

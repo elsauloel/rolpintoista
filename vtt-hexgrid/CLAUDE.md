@@ -3852,3 +3852,6 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
 - **⏭ Una habilidad de creep que termina el turno** (dueño, 2026-12-22, el Tiro a la cabeza): el estado que pone lleva `cierraTurno`
   (comun/estados-presets.js) y `CreepAcciones.cierraTurno(h, presets)` lo reconoce, también en las copias ya guardadas. `acEjecutarHab` (js/12) avisa
   antes de cobrar (Confirmar / Cancelar) y, después de usarla, llama a `iniciativaSiguiente()`. Solo en combate y si es su turno (`acEsElTurnoDe`).
+
+- **⛓ Inmovilizado, 1 turno (N27, 2026-12-24)**: `Combatiente.soltarEspera(estado)` da el aviso si se lo pusieron en este mismo turno (`recien`) y hay orden de
+  turnos (`soltarHayTurnos`, js/54): «🔓 Soltarse» queda gris y dice «desde tu próximo turno» (Botonera, Acciones e invocaciones). No toca los `alEmpezar`.

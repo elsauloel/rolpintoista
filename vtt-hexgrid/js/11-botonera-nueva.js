@@ -118,7 +118,7 @@ function abrirBotoneraPrincipal(){
    Las piezas se cargan recién al usarla: con el interruptor apagado no cambia nada. */
 const BN_CLAVE = 'botonera-nueva-prueba';
 const BN_PIEZAS = ['../comun/tiradas-propias.js?v=20261009a', '../comun/ficha-stats.js?v=20261020b', '../comun/ficha-equipo.js?v=nitros1223', '../comun/ficha-botin.js?v=20261120min1', '../comun/generador-tiendas.js?v=20261204robo', '../comun/filtro-catalogo.js?v=20261111r33', '../comun/ficha-tienda.js?v=20261208anillos', '../comun/ficha-mantenimiento.js?v=sang1224', '../comun/ficha-calculo.js?v=job1223', '../comun/ficha-combate.js?v=20261213sh1', '../comun/skills-clase.js?v=golpe1223', '../comun/ficha-habilidades.js?v=golpe1223',
-  '../comun/catalogo.js?v=chispa1223b', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=job1223', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=suelta1223b', '../comun/ficha-resumen.js?v=vig1223b', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=suelta1223', '../comun/inv-acciones.js?v=suelta1223b', '../comun/inv-duelo.js?v=golpe1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=vig1223', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
+  '../comun/catalogo.js?v=inmo1224', '../comun/items-subidos.js?v=20261203director', '../comun/ficha-guardado.js?v=job1223', '../comun/ficha-sesion.js?v=20261201q', '../comun/ficha-botonera.js?v=inmo1224', '../comun/ficha-resumen.js?v=vig1223b', '../comun/inv-calculo.js?v=suelta1223', '../comun/inv-botonera.js?v=inmo1224', '../comun/inv-acciones.js?v=suelta1223b', '../comun/inv-duelo.js?v=golpe1223', '../comun/transformacion.js?v=tope1222', '../comun/ficha-acciones.js?v=inmo1224', '../comun/inv-habilidades.js?v=nitros1223', '../comun/inv-lupa.js?v=nitros1223',
   '../comun/confirmar-turno.js?v=20261011a', '../comun/ficha-duelo.js?v=golpe1223', '../comun/lupa.js?v=20261122prisa5', '../comun/ficha-lupa.js?v=nitros1223'];
 const BN_FUENTES = 'https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&display=swap';
 /* El panel del costado es angosto (2026-10-02, pedido del dueño: "la botonera nueva se ve muy mal… cada bloque debe estar ubicado debajo del
@@ -332,6 +332,8 @@ function bnInvAca(b){
       if(x.error){ toast(x.error); return true; }
       ui.cambio(); toast(x.aviso); return true;
     }
+    const espera = Combatiente.soltarEspera(Combatiente.estadoSoltable(inv.estados));
+    if(espera){ toast(`${inv.nombre} · ${espera}`); return true; }   // ⛓ (N27)
     const t = InvAcciones.tiradaSoltarse(inv);
     if(!t) return true;
     if(Combatiente.faltaNo2(inv.nitros, t.s.no2)){ toast(`${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }

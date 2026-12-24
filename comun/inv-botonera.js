@@ -58,14 +58,14 @@ const InvBotonera = (() => {
     ];
     // Levantarse y Soltarse (2026-10-03): las mismas que un personaje y un creep, con lo que tira y cuesta escrito en el botón.
     const sentadaInv = !!Combatiente.levantable(inv.estados), soltableInv = Combatiente.estadoSoltable(inv.estados);
-    const costoLev = Math.max(0, num(FichaCalculo.IT2.nitrosLevantarse) - num(I.modTotal(inv, 'levantarse'))), sSol0 = soltableInv && Combatiente.soltarNorm(soltableInv.soltar), sSol = sSol0 && !sSol0.alEmpezar ? sSol0 : null;   // (una sola tirada, al empezar el turno)
+    const costoLev = Math.max(0, num(FichaCalculo.IT2.nitrosLevantarse) - num(I.modTotal(inv, 'levantarse'))), sSol0 = soltableInv && Combatiente.soltarNorm(soltableInv.soltar), sSol = sSol0 && !sSol0.alEmpezar ? sSol0 : null, esperaSol = Combatiente.soltarEspera(soltableInv);   // (una sola tirada, al empezar el turno)
     // Las armas en el piso al lado (el mapa las pasa, 2026-10-07): las levanta cualquiera, 1 No2 cada una.
     const tilesArmas = (o.armasCerca || []).map(a => `
       <button type="button" class="botonera-tile${num(inv.nitros) < Combatiente.COSTO_LEVANTAR_ARMA ? ' bt-sin-nitros' : ''}" data-invlevantararma="${inv.id}:${a.id}" title="Cuesta 1 No2. Si es la suya, vuelve a tenerla; si no, se la queda"><span class="bt-label">🗡️ Levantar ${esc(a.nombre)}${a.propia ? ' (la suya)' : ''} · ${fmt(Combatiente.COSTO_LEVANTAR_ARMA)} No2</span></button>`).join('');
     const tilesExtra = (sentadaInv ? `
       <button type="button" class="botonera-tile${Combatiente.faltaNo2(inv.nitros, costoLev) ? ' bt-sin-nitros' : ''}" data-invlevantarse="${inv.id}" title="Cuesta ${fmt(costoLev)} No2 y saca el estado Sentado"><span class="bt-label">🧍 Levantarse · ${fmt(costoLev)} No2</span></button>` : '')
       + (sSol ? `
-      <button type="button" class="botonera-tile${Combatiente.faltaNo2(inv.nitros, sSol.no2) ? ' bt-sin-nitros' : ''}" data-invsoltarse="${inv.id}" title="${esc(`${soltableInv.nombre}: tira ${sSol.etq} contra ${sSol.dif}; si llega, se suelta. Cuesta ${sSol.no2} No2 aunque no lo logre`)}"><span class="bt-label">${esc(Combatiente.textoSoltarse(soltableInv))}</span></button>` : '');
+      <button type="button" class="botonera-tile${esperaSol || Combatiente.faltaNo2(inv.nitros, sSol.no2) ? ' bt-sin-nitros' : ''}" data-invsoltarse="${inv.id}" title="${esc(esperaSol || `${soltableInv.nombre}: tira ${sSol.etq} contra ${sSol.dif}; si llega, se suelta. Cuesta ${sSol.no2} No2 aunque no lo logre`)}"><span class="bt-label">${esc(esperaSol ? '🔓 Soltarse · desde su próximo turno' : Combatiente.textoSoltarse(soltableInv))}</span></button>` : '');
     // Atacar es siempre un ataque normal (dueño, 2026-10-06): la oportunidad y el contraataque los ofrece el mapa solo; esto, a mano.
     const tileOtro = `
       <button type="button" class="botonera-tile" data-invotroataque="${inv.id}" title="A mano, por si el mapa no lo detectó: el ataque de oportunidad se ofrece solo cuando un rival se aleja, y el contraataque después de ganar el Parry y el Bloqueo. Atacar es siempre un ataque normal." style="opacity:.75;min-height:0"><span class="bt-label">↪ Oportunidad o contraataque, a mano</span></button>`;

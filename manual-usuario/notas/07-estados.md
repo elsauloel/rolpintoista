@@ -410,6 +410,8 @@ estado: pendiente
 
 **Inmovilizado** es un debuff de control: **no te podés mover** mientras dure. Los Nitros siguen sirviendo para todo lo demás (atacar, habilidades…).
 
+Dura **1 turno**. Si pisás una trampa en tu propio turno, ese turno cuenta: no te movés en lo que queda de él y al siguiente estás libre. Si te lo pone otro fuera de tu turno, perdés el movimiento de tu próximo turno. Lo que te deja tirar [[Fuerza]] al empezar cada turno (redes, telarañas, enredaderas, hielo, quedar clavado a la pared) puede durar 2 o 3, hasta que te sueltes. En el turno en que te atrapan no se tira para soltarse: recién desde el siguiente.
+
 
 
 > [!warning] Regla provisoria

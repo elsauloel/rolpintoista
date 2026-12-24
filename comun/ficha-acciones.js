@@ -83,6 +83,8 @@ const FichaAcciones = (() => {
   function soltarse(S, forzar, ui){
     const est = Combatiente.estadoSoltable(S.efectos);
     if(!est) return;
+    const espera = Combatiente.soltarEspera(est);
+    if(espera){ ui.toast(espera); return; }   // ⛓ en el turno en que lo atrapó, no (N27)
     const s0 = Combatiente.soltarNorm(est.soltar), s = {...s0, no2: Combatiente.conExtenuado(S.efectos, s0.no2)};   // + Extenuado
     if(Combatiente.faltaNo2(S.nitros, s.no2) && !forzar){
       ui.avisarSinNitros(s.no2, 'intentar soltarte', () => soltarse(S, true, ui));
@@ -1923,7 +1925,7 @@ const FichaAcciones = (() => {
      la bolsa (comun/creeps-base.js, se carga recién la primera vez) con sus stats, su equipo y sus habilidades, pero con el Especial del summoner;
      jugar su turno cuesta 1 No2 del summoner y mantenerlo 1 SP al empezar su turno (`no2Invocador`, `mantenerSp`, como la Wallnut). Una tarjeta
      por creep elegido (`deCreep` = su poolId): si ya está en juego, la próxima sale como copia («Goblin lancero 2»), igual que las otras. */
-  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=yeti1215';
+  const CREEPS_BASE_SRC = '../comun/creeps-base.js?v=inmo1224';
   let creepsBaseCargando = null;
   function cargarCreepsBase(){
     if(typeof window === 'undefined') return Promise.resolve([]);

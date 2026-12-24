@@ -1079,7 +1079,11 @@ async function trampaPasoEstado(id, dt){
   }
   let texto = `${spec ? EstadosAplicar.texto(spec) : 'un estado'}${que}${cayo}`;
   const suelta = spec && !inmune ? Combatiente.textoSoltarse(spec) : '';
-  if(suelta) texto += ` · Para salir, ${dt.creep ? 'en sus Acciones' : 'en la Botonera'}: ${suelta}`;
+  // ⛓ Si la pisó en su propio turno, este cuenta como el primero y no se tira para soltarse hasta el siguiente (N27, dueño, 2026-12-24).
+  const enElSuyo = !!suelta && /^inmovilizado$/i.test(spec.nombre || '') && typeof soltarHayTurnos === 'function' && soltarHayTurnos() && esSuTurno(dt.tokenId) === true;
+  const alEmp = suelta && (Combatiente.soltarNorm(spec.soltar) || {}).alEmpezar;
+  if(enElSuyo && !alEmp && num(spec.turnos) === 1) texto += ' · No se mueve en lo que queda de este turno';
+  else if(suelta) texto += ` · Para salir, ${enElSuyo && !alEmp ? 'desde su próximo turno, ' : ''}${dt.creep ? 'en sus Acciones' : 'en la Botonera'}: ${suelta}`;
   const sig = {...dt, pasos: [...(dt.pasos || []), {titulo: 'Lo que le deja', texto}]};
   sig.fase = trampaFaseSiguiente(sig, 'estado');
   await trampaGuardar(id, sig);

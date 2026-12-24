@@ -75,7 +75,7 @@
     'Maldición': A('Maldito', 3, {resmg: -2, def: -1}),
     'Ralentizar': A('Ralentizado', 1, {nitros: -2}), 'Intimidar': A('Intimidado', 2, {dmg: -1}), 'Romper armadura': A('Armadura dañada', 3, {def: -2}),
     'Veneno': A('Veneno'), 'Pudrición': A('Podrido', 3, {def: -2, dmg: -1}), 'Susurros': A('Susurros', 3, {resm: -2}),
-    'Drenar energía': A('Drenado', 1, {nitros: -2}), 'Trampa de raíces': A('Inmovilizado', 2),
+    'Drenar energía': A('Drenado', 1, {nitros: -2}), 'Trampa de raíces': A('Inmovilizado', 1),
     'Hechizo de lentitud': A('Lentitud', 2, {nitros: -1}), 'Quemadura': A('Quemado', 2, {}, -2), 'Escarcha': A('Escarcha', 1, {nitros: -2}),
     'Oxidar': A('Oxidado', 3, {dmg: -2}), 'Desmoralizar': A('Desmoralizado', 2, {resm: -2, dmg: -1}), 'Polvo revelador': A('Ceguera', 1),
     'Lanza de hielo': A('Escarcha', 1, {nitros: -1}), 'Descarga eléctrica': A('Descarga', 1, {nitros: -1}),
@@ -643,7 +643,7 @@
     [zo('Niebla venenosa', 'Nube en flor de diámetro 5 (19 casillas): daño y 3 stacks de Veneno a quien esté adentro en el Mantenimiento (a mano).', 3, 'M'), 5],
     'Vive en un caldero más grande que su casa.');
   cr('bosque', 4, 'Enredadera parasitaria', 'debuffer', 'planta', 'Zarcillos',
-    ta('Zarcillos', 'Atrapa a un objetivo a hasta 3 casillas: Inmovilizado 2 turnos si falla Fuerza (a mano).', 2),
+    ta('Zarcillos', 'Atrapa a un objetivo a hasta 3 casillas: Inmovilizado 1 turno si falla Fuerza (a mano).', 2),
     [dc('Savia drenante', 'Drena la vida del atrapado: daño, y ella se cura una cantidad fija.', 2, 'L', 4), 5],
     'Lo que parece un arbusto ya te está mirando.');
   cr('bosque', 5, 'Espíritu del bosque podrido', 'debuffer', 'no-muerto', 'Raíces muertas',

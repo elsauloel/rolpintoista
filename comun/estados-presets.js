@@ -54,7 +54,7 @@ const ESTADOS_PRESET = [
     detalle:'Confundido: antes de su primera acción de cada turno (moverse incluido) tira 1d4 — 1 el GM decide qué hace, 2 pierde el turno, 3 objetivo al azar entre los que ve (toda acción hostil del turno va contra él), 4 actúa normal. El resultado vale para todo el turno. Las defensas no se tocan. ⚙ Automatizado en el mapa: la tirada aparece sola.'},
   {nombre:'Lisiado', polaridad:'debuff', turnos:3, lisiado:true, esCC:true,
     detalle:'PdG y Parry a la mitad (redondeado hacia abajo) mientras dure.'},
-  {nombre:'Inmovilizado', polaridad:'debuff', turnos:3, inmovilizado:true, esCC:true,
+  {nombre:'Inmovilizado', polaridad:'debuff', turnos:1, inmovilizado:true, esCC:true,
     detalle:'No se puede mover mientras dure (los Nitros siguen sirviendo para lo demás). ⚠ Regla provisoria.'},
   // 🦷 Mordisco feroz (2026-10-21, dueño): el mordido no se mueve; al empezar su turno tira para soltarse (gratis) y, si no se suelta, el mordisco le
   // vuelve a hacer daño. Lo suelta la bestia al empezar su siguiente turno. La bestia queda «Mordiendo» (tampoco se mueve). ⚙ El mapa: js/54.

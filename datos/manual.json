@@ -1,6 +1,6 @@
 {
  "titulo": "Manual — Rol Pintoísta",
- "actualizado": "2026-12-24T01:12:32Z",
+ "actualizado": "2026-12-24T09:54:50Z",
  "capitulos": [
   {
    "id": "empezar",
@@ -1255,7 +1255,7 @@
    ],
    "estado": "pendiente",
    "capitulo": "estados",
-   "cuerpo": "**Inmovilizado** es un debuff de control: **no te podés mover** mientras dure. Los Nitros siguen sirviendo para todo lo demás (atacar, habilidades…).\n\n\n\n> [!warning] Regla provisoria\n\n> Está marcada como provisoria en la ficha. En el mapa, un personaje inmovilizado no gasta Nitros al arrastrar porque no debería poder moverse."
+   "cuerpo": "**Inmovilizado** es un debuff de control: **no te podés mover** mientras dure. Los Nitros siguen sirviendo para todo lo demás (atacar, habilidades…).\n\nDura **1 turno**. Si pisás una trampa en tu propio turno, ese turno cuenta: no te movés en lo que queda de él y al siguiente estás libre. Si te lo pone otro fuera de tu turno, perdés el movimiento de tu próximo turno. Lo que te deja tirar [[Fuerza]] al empezar cada turno (redes, telarañas, enredaderas, hielo, quedar clavado a la pared) puede durar 2 o 3, hasta que te sueltes. En el turno en que te atrapan no se tira para soltarse: recién desde el siguiente.\n\n\n\n> [!warning] Regla provisoria\n\n> Está marcada como provisoria en la ficha. En el mapa, un personaje inmovilizado no gasta Nitros al arrastrar porque no debería poder moverse."
   },
   {
    "id": "armadura-rota",

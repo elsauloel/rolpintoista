@@ -127,8 +127,8 @@ const CreepBotonera = (() => {
     });
     const soltableCreep = Combatiente.estadoSoltable(sc.estados);
     if(soltableCreep && !Combatiente.soltarNorm(soltableCreep.soltar).alEmpezar){   // (una sola tirada, al empezar el turno)
-      const s = Combatiente.soltarNorm(soltableCreep.soltar), sinNitrosSol = Combatiente.faltaNo2(sc.nitros, s.no2);
-      combate.push({nombre: Combatiente.textoSoltarse(soltableCreep), dado:'', soloTexto:true, sinNitros: sinNitrosSol, motivo: `${sinNitrosSol ? 'Sin No2 · ' : ''}${soltableCreep.nombre}: tira ${s.etq} contra ${s.dif}; si llega, se suelta. Cuesta ${s.no2} No2 aunque no lo logre`, attr:`data-soltarcreep="${sc.id}"`});
+      const s = Combatiente.soltarNorm(soltableCreep.soltar), espera = Combatiente.soltarEspera(soltableCreep), sinNitrosSol = !!espera || Combatiente.faltaNo2(sc.nitros, s.no2);
+      combate.push({nombre: espera ? '🔓 Soltarse · desde su próximo turno' : Combatiente.textoSoltarse(soltableCreep), dado:'', soloTexto:true, sinNitros: sinNitrosSol, motivo: espera || `${sinNitrosSol ? 'Sin No2 · ' : ''}${soltableCreep.nombre}: tira ${s.etq} contra ${s.dif}; si llega, se suelta. Cuesta ${s.no2} No2 aunque no lo logre`, attr:`data-soltarcreep="${sc.id}"`});
     }
     // Estados alterados que modifican cada tirada (2026-09-25): el botón se pinta de verde/rojo y dice cuáles (comun/modificadores-tirada.js).
     combate.forEach(f => { f.mt = f.stat ? ModTirada.tile(sc.estados, f.stat) : {clase: '', html: '', titulo: ''}; });

@@ -5012,6 +5012,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cada turno); 🔓 «ATRAPADO» y 🧍 «SENTADO» brillan alrededor del token y los demás botones quedan grises, pero andan. La sanguijuela sigue con una por turno.
 - [x] **N40** · que el cartel de soltarse diga que podés pedirle ayuda a un aliado adyacente (dueño, 2026-12-24) → lo dice siempre, con el botón 🤝 si hay alguien al lado;
   vale para todo lo que atrapa (antes, solo algunas redes) y también al volver a intentar pagando. La sanguijuela, no.
+- [ ] **N41** · ajustar las chances de que salgan ítems raros según el nivel de los personajes (dueño, 2026-12-24; una nota, se revisa después): en nivel 1 y 2,
+  solo Comunes y Buenas; a partir del 3, un poco más de chance de Buenas y muy baja de Raras; «4 y 5» (quedó sin terminar: preguntar cómo siguen); recién a
+  partir del 7 puede aparecer una Excepcional, y a partir del 10, una Legendaria.
 
 ## En cola
 

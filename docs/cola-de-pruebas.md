@@ -4985,7 +4985,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   Después (dueño, el mismo día): las trampas Raras (Cepo de dientes de sierra, Resina de árbol negro, Tumba de hielo) suben a 2 turnos.
 - [x] **N28** · estado «± HP máx» → (2026-12-24) dos estados en la lista: **Vida máxima +** (bueno) y **Vida máxima −** (malo). Preguntan cuánto (arranca en 5) y
   cuántos turnos (3, o permanente); la vida se mueve con el máximo y nunca queda en menos de 1. Un ítem o un skill los puede usar. La Varita de la timba no los sortea.
-- [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
+- [x] **N29** · (dueño, 2026-12-24: queda como está, el Headshot NO usa ni gasta Apuntar; se aclaró en el texto de Apuntar, de su estado y del glosario) revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
   había dicho que sí pensando que era otra cosa)
 - [ ] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
   objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier

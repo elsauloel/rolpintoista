@@ -17,17 +17,17 @@ function jefeTokenDe(info){
     || l.find(([, t]) => nombreDe(t) === info.creepNombre);
   return p ? p[0] : '';
 }
-/* 💥 La protección se rompe (N24, 2026-12-24; las cuentas, en Combatiente.jefeGastar / jefeVuelve). Cada vez que frena o acorta algo gasta una carga: el
-   cartel dice cuántas quedan (en el token no se muestra: dueño, «me arrepentí»). En 0, «💥 PROTECCIÓN ROTA»: por una ronda entera todo le entra. Vuelve
+/* 💥 La protección se rompe (N24, 2026-12-24; las cuentas, en Combatiente.jefeGastar / jefeVuelve). Cada vez que frena o acorta algo gasta una carga:
+   cuántas quedan lo muestra la corona del token, una punta por carga (js/174; dueño, 2026-12-24). En 0, «💥 PROTECCIÓN ROTA»: por una ronda entera todo le entra. Vuelve
    sola, llena, cuando en la ronda siguiente llega el turno en que se rompió; y al empezar un combate. El GM la maneja con el 👑 de la ficha lite. */
 const jefeIni = () => ({ronda: num(iniciativa.ronda), turno: num(iniciativa.turno), orden: iniciativa.orden.map(o => o.id)});
 const jefeAhora = () => iniciativa.iniciado === true && iniciativa.orden.length ? {ronda: num(iniciativa.ronda), turno: num(iniciativa.turno), id: (iniciativa.orden[iniciativa.turno] || {}).id || ''} : {};
 const jefeCargasTxt = q => q === 1 ? 'queda 1 carga' : `quedan ${q} cargas`;
 async function jefeFreno(tokId, sub){
+  jefeCartel(tokId, sub);   // ya, sin esperar a que se guarde: sale junto con la punta que se rompe (cuántas quedan lo cuenta la corona, js/174)
   const t = tokens.get(tokId);
   let r = null;
   if(soyGM && t){ try{ await modificarCreep(t.fichaId, sc => { r = Combatiente.jefeGastar(sc, jefeAhora()); return {}; }); }catch(err){ console.error('Protección de jefe: no se pudo gastar la carga', err); } }
-  jefeCartel(tokId, sub + (r && !r.rota ? ` · ${jefeCargasTxt(r.quedan)}` : ''));
   if(r && r.rota) jefeRotaAviso(tokId, 3300);   // (cuando se va el primer cartel: antes se pisaban)
 }
 function jefeRotaAviso(tokId, espera){
@@ -48,7 +48,7 @@ async function jefeRondaRevisar(nuevo){
       await modificarCreep(id, x => { if(sinFecha){ if(x.jefeRota) x.jefeRota = {...x.jefeRota, ...jefeAhora()}; } else Combatiente.jefeLlenar(x); return {}; });
       if(nuevo || sinFecha) continue;
       const tk = [...tokens.entries()].find(([, t]) => t && t.tipo === 'creep' && t.fichaId === id);
-      if(tk) jefeCartel(tk[0], `Volvió: ${jefeCargasTxt(Combatiente.jefeMax(sc)).replace(/^quedan? /, '')}`);
+      if(tk) jefeCartel(tk[0], 'Volvió entera');
       mesaLinea(`🛡 ${sc.nombre || 'El jefe'}: volvió la Protección de jefe`);
     }catch(err){ console.error('Protección de jefe: no se pudo devolver', err); }
   }

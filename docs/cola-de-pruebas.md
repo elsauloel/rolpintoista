@@ -4968,8 +4968,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N23** · que la Boss protection aparezca como mensaje flotante → **hecho 2026-12-23**: cartel dorado sobre el jefe, que ven todos («👑 PROTECCIÓN DE JEFE» y
   «Inmune a Stun» / «Silencio: 1 turno» / «No muere»), sin la ventana del medio. El GM tiene 15 segundos «Aplicar igual», unido al token (dueño: «vinculado al
   token de alguna manera cerca»). En el mapa: los tres carteles, los clics y que sigue al mapa. Sin ver en el mapa: desde un duelo o una nube de verdad.
-- [x] **N24** · definir la Boss protection: mostrarla en el token, y programar que se rompa durante una ronda → **hecho 2026-12-24** (el dueño se
-  arrepintió de mostrarla en el token): 3 cargas; gasta una cada vez que frena o acorta algo (el cartel dorado dice cuántas quedan); en 0, «💥 PROTECCIÓN
+- [x] **N24** · definir la Boss protection: mostrarla en el token, y programar que se rompa durante una ronda → **hecho 2026-12-24** (la
+  corona del token es el contador: una punta por carga, con animación al romperse cada una y al recargarse): 3 cargas; gasta una cada vez que frena o
+  acorta algo; en 0, «💥 PROTECCIÓN
   ROTA» y por una ronda todo le entra normal, también el 20 de la nube de Larry; después vuelve llena. El GM la rompe, la devuelve o le saca una carga
   con el 👑 de la ficha lite; cuántas cargas trae, en GM Tools (Recompensas, «¿Es jefe?»)
 - [ ] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida

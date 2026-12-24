@@ -329,6 +329,7 @@ function escucharVinculables(){
         o.armaNombre = String(d.armaNombre || '').trim();
         o.armaNatural = d.armaNatural === true;
         o.sinArma = d.sinArma === true;   // ✋ nada en la mano (paso 5)
+        o.jefePuntas = Array.isArray(d.jefePuntas) ? d.jefePuntas.map(num) : null;   // 👑 las puntas de la corona: [quedan, máximo] (N24)
         o.jefe = d.jefe === true;   // 👑 la corona y el resplandor (js/174, 2026-12-16)
         o.equipoNombres = Array.isArray(d.equipoNombres) ? d.equipoNombres.map(n => String(n || '').trim()).filter(Boolean) : [];
         o.manosNombres = Array.isArray(d.manosNombres) ? d.manosNombres.map(n => String(n || '').trim()).filter(Boolean) : [];   // lo de las manos (2026-10-17)

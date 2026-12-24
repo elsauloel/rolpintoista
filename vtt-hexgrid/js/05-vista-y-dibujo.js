@@ -1235,7 +1235,7 @@ function dibujarLienzo(){
       const [fx1, fy1] = puntos[frenteI], [fx2, fy2] = puntos[(frenteI + 1) % 6];
       trazarFrente(fx1, fy1, fx2, fy2, rad, z, x, y);
     }
-    if(typeof jefeCoronaDibujar === 'function') jefeCoronaDibujar(t, est, x, y, rad, z);   // 👑 la coronita del jefe (js/174)
+    if(typeof jefeCoronaDibujar === 'function' && jefeCoronaDibujar(t, est, x, y, rad, z)) animando = true;   // 👑 la coronita del jefe (js/174)
     { const at = typeof atrapaDeToken === 'function' ? atrapaDeToken(est) : ''; if(at === 'raiz'){ if(typeof raizAtrapa === 'function') raizAtrapa(d.id); } else if(at === 'enredadera'){ if(typeof enredaderaAtrapaDibujar === 'function'){ enredaderaAtrapaDibujar(d.id, x, y, rad, z); animando = true; } } else if(at){ dibujarAtrapa(at, x, y, rad, z, semillaDe(d.id)); animando = true; } }   // 🌱 la Raíz lo dibuja js/153   // 🕸 atrapado en una telaraña o una red (js/68)
     if(typeof curaDibujarDestello === 'function' && curaDibujarDestello(d.id, x, y, rad, z)) animando = true;   // ✨ la cura de un pulso (js/70)
     if(polillaDibujarToken(d.id, est, x, y, rad, z)) animando = true;   // 🦋 la Polilla, revoloteando (y cuando se va volando)

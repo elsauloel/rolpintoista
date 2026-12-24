@@ -132,7 +132,7 @@ function ganchoEvaDibujar(z){
     ctx.save();
     ctx.globalAlpha = alfa;
     ctx.font = `900 ${px}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const y = c.y - HEX * 1.05 - sube - num(fx.fila) * px * (fx.sub ? 2.2 : 1.15) - (fx.sub ? px * 0.95 : 0);
+    const y = c.y - HEX * (fx.color === 'jefe' ? 2.1 : 1.05) - sube - num(fx.fila) * px * (fx.sub ? 2.2 : 1.15) - (fx.sub ? px * 0.95 : 0);   // (el del jefe, más arriba: abajo se le rompe la corona, js/174)
     ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3 / z, px * 0.2); ctx.strokeStyle = col ? col.borde : 'rgba(20,6,8,.95)';
     ctx.strokeText(fx.texto, c.x, y);
     ctx.shadowColor = col ? col.brillo : 'rgba(255,60,60,.8)'; ctx.shadowBlur = px * 0.5;

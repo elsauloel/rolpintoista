@@ -3093,6 +3093,8 @@ adentro — usar `e.composedPath()[0]` (así se arregló el "clic en el fondo ci
   escudo o la Vida extra no cuenta). La pantalla que aplica el daño necesita poder tocar sus estados (el dueño o el GM); si no, avisa para hacerlo a mano.
 
 
+- **👑 La corona es el contador** (2026-12-24, `js/174`): una punta por carga, de `jefePuntas` = [quedan, máximo] en lo público del creep
+  (`CreepCalculo.tarjetaPublica`). `jefeCoronaEstado` compara con lo último dibujado y arma la animación (romper / recargar).
 - **💥 La Protección de jefe se rompe** (N24, 2026-12-24; cuentas en `Combatiente.jefeGastar/jefeVuelve/jefeProtege`, mapa en `js/90`): `jefeFreno` gasta una
   carga y muestra el cartel; en 0, `sc.jefeRota` = {ronda, turno, id}. `jefeRondaRevisar` (js/04, al cambiar el turno, pantalla del GM) la devuelve cuando
   en la ronda siguiente llega ese turno, y llena todas al iniciar un combate. A mano: `jefeAMano` (👑 de la ficha lite). Las rotas a mano sin combate

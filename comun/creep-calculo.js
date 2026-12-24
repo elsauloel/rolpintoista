@@ -767,6 +767,7 @@ const CreepCalculo = (() => {
     return {
       armaNombre: a.natural ? nom(a.nombre) : ver(a.nombre),
       armaNatural: a.natural,
+      ...(sc.jefe === true ? {jefePuntas: [Combatiente.jefeQuedan(sc), Combatiente.jefeMax(sc)]} : {}),   // 👑 las cargas de la protección = las puntas de la corona (N24)
       jefe: sc.jefe === true,   // 👑 el mapa le pone la corona (vtt-hexgrid/js/174, 2026-12-16)
       sinArma: !!a.sinArma && !especialesEnMano(sc).length,   // ✋ nada en la mano (paso 5): el mapa lo marca en el token (con una varita, no)
       // Lo de las manos (además del arma) va aparte del equipo (2026-10-17): una varita, un escudo, un orbe.

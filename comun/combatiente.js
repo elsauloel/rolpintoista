@@ -2594,7 +2594,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
   const JEFE_UN_TURNO = ['pajaritos', 'miedo', 'provocado', 'silencio', 'ceguera', 'cegado', 'cegada', 'inmovilizado', 'agarrado', 'sentado', 'exhausto'];
   /* 💥 La protección se rompe (N24, dueño, 2026-12-24: «lo que se pueda romper me parece impecable como lo interpretaste»). El jefe tiene cargas (3, o
      `jefeCargasMax`); cada vez que la protección frena o acorta algo gasta una (js/90 del mapa y GM Tools). En 0 se rompe (`jefeRota` = {ronda, id, turno}:
-     cuándo): por una ronda entera todo le entra normal, también la muerte de una tabla; después vuelve llena. No se muestra en el token («me arrepentí»). */
+     cuándo): por una ronda entera todo le entra normal, también la muerte de una tabla; después vuelve llena. La cuenta es la corona del token, una punta por carga. */
   const JEFE_CARGAS = 3;
   const jefeMax = sc => Math.max(1, Math.min(9, Math.round(n(sc && sc.jefeCargasMax)) || JEFE_CARGAS));
   const jefeProtege = o => !!(o && o.jefe && !o.sinJefe && !o.jefeRota);

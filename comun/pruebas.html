@@ -53,8 +53,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=rota1224"></script>
-<script src="creep-calculo.js?v=rota1224"></script>
+<script src="combatiente.js?v=corona1224"></script>
+<script src="creep-calculo.js?v=corona1224"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
 <script src="creep-acciones.js?v=golpe1223"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
@@ -298,9 +298,18 @@ prueba('👑 Protección de jefe (N23, 2026-12-23): sin ventana — cartel flota
     await new Promise(r => setTimeout(r, 30));
     return [carteles, bs, sc.estados.map(e => e.nombre + e.turnos), muerto, M.jefeBotones.length, sc.jefeRota ? [sc.jefeRota.ronda, sc.jefeRota.id] : null];
   };
-  const C = ['Inmune a Stun', 'Silencio: 1 turno', 'No muere'].map(x => 't1|👑 PROTECCIÓN DE JEFE|jefe|' + x), Q = [' · quedan 2 cargas', ' · queda 1 carga', ''];
+  const C = ['Inmune a Stun', 'Silencio: 1 turno', 'No muere'].map(x => 't1|👑 PROTECCIÓN DE JEFE|jefe|' + x), Q = ['', '', ''];
   igual(await correr(true), [C.map((x, i) => x + Q[i]), ['Aplicar igual', 'Aplicar completo', 'Que muera igual'], ['Stun2', 'Silencio3'], 1, 0, [2, 't9']]);
   igual(await correr(false), [C, [], [], 0, 0, null]);
+});
+prueba('👑 La corona cuenta la Protección de jefe (2026-12-24): una punta por carga; al bajar se rompe la que toca y al recargarse vuelven', async () => {
+  const pub = sc => CreepCalculo.tarjetaPublica(CreepCalculo.normalizar({id: 'j', nombre: 'J', hp: 5, hpMax: 5, ...sc})).jefePuntas;
+  igual([pub({jefe: true}), pub({jefe: true, jefeCargas: 1}), pub({jefe: true, jefeRota: {si: true}, jefeCargasMax: 5}), pub({})], [[3, 3], [1, 3], [0, 5], undefined]);
+  const src = await fetch('../vtt-hexgrid/js/174-jefe-corona.js', {cache: 'no-store'}).then(r => r.text());
+  const M = new Function(src + '\n;return {jefeCoronaEstado, jefeOrdenPuntas};')();
+  const paso = (q, t) => { const a = M.jefeCoronaEstado('x', {q, max: 3}, t).anim; return a && [a.rompe, a.puntas]; };
+  igual([M.jefeOrdenPuntas(3), M.jefeOrdenPuntas(4), paso(3, 0), paso(2, 10), paso(2, 9000), paso(1, 9010), paso(0, 9999), paso(3, 20000), paso(0, 30000)],
+    [[2, 0, 1], [3, 0, 2, 1], null, [true, [2]], null, [true, [0]], [true, [1]], [false, [1, 0, 2]], [true, [2, 0, 1]]]);
 });
 prueba('💥 La Protección de jefe se rompe (N24, 2026-12-24): tres cargas, en 0 todo le entra, y vuelve llena al completar la ronda', () => {
   const C = Combatiente, sc = {jefe: true, estados: []};

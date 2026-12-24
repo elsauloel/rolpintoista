@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=zafar1224"></script>
+<script src="combatiente.js?v=ayuda1224"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=zafar1224"></script>
+<script src="ficha-acciones.js?v=ayuda1224"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=sang1224"></script>
 <script src="estado-preguntas.js"></script>
@@ -8895,6 +8895,14 @@ prueba('soltarse pagando (N39): cada intento más del turno va con −1 y cuesta
   igual([r, /Fuerza −1 contra 99/.test(tiradas[0]), /Fuerza −2 contra 99/.test(tiradas[1]), libre.s.menos || 0, [pago.s.no2, pago.s.menos], sc.nitros, [pago2.s.no2, pago2.s.menos], [cepo.no2, cepo.menos], sang, ver(),
     /async function soltarIntentar/.test(m54), /hud-urgente/.test(hud)],
     [[[1, 1], [2, 2], 8, [3, 3], 6], true, true, 0, [1, 1], 4, [2, 2], [1, 0], null, [1, 1], true, true]);
+});
+prueba('soltarse: a todo lo que atrapa lo puede ayudar un aliado de al lado (N40); la Sanguijuela no; la ayuda se suma también en un intento pago', async () => {
+  const e = (nombre, soltar, mas) => ({id: 'x', nombre, activo: true, soltar: {stat: 'fue', dif: 20, no2: 1, ...soltar}, ...(mas || {})});
+  const S = fichaBotonera({efectos: [e('Inmovilizado', {}, {turnos: 2, inmovilizado: true})], nitros: 9});
+  const r = FichaAcciones.soltarse(S, true, {toast(){}, cambio(){}, sumar: t => ({...t, ok: true})});
+  const m54 = await fetch('../vtt-hexgrid/js/54-soltarse-al-empezar.js?t=' + Date.now()).then(x => x.text());
+  igual([Combatiente.soltarConAliado(e('Inmovilizado', {})), Combatiente.soltarConAliado(e('Agarrado', {alEmpezar: true})), Combatiente.soltarConAliado(e('Sanguijuela', {alEmpezar: true})), Combatiente.soltarConAliado({nombre: 'Stun'}),
+    r.ok, S.efectos.length, S.nitros, /Podés pedirle ayuda a un aliado adyacente/.test(m54), /soltarIntentar\(id, \{pedir: true\}\)/.test(m54)], [true, true, false, false, true, 0, 8, true, true]);
 });
 prueba('arena movediza: si falla al soltarse, se hunde más (+1 turno), en personajes y creeps; el botón lo dice', () => {
   const soltar = {stat: 'fue', dif: 99, no2: 1, hunde: 1};

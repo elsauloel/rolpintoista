@@ -414,6 +414,8 @@ Dura **1 turno**. Si pisás una trampa en tu propio turno, ese turno cuenta: no 
 
 **Volver a intentar soltarte.** La tirada del empezar del turno es gratis. Si no te alcanza, podés insistir gastando No2: el primer intento va con **−1** a la Fuerza y cuesta **1 No2**; el segundo, con −2 y 2 No2; y así. Al empezar tu próximo turno, la cuenta vuelve a cero. Lo que no trae tirada gratis (un cepo) arranca sin el −1 y con su costo de siempre. Mientras estés atrapado, el 🔓 brilla alrededor de tu token y los demás botones se ven apagados, aunque funcionan igual; estando [[Sentado]] pasa lo mismo con el 🧍. La sanguijuela no entra en esto: tiene una sola tirada por turno.
 
+**Pedir ayuda.** A cualquiera que esté atrapado lo puede ayudar un aliado adyacente: el cartel te lo recuerda y, si hay alguien al lado, trae el botón 🤝 *Pedir ayuda*. A ese aliado le aparece la pregunta; si acepta, tira su Fuerza y se suma a la tuya. Le cuesta 1 No2; a vos, 1 No2 en la tirada del empezar del turno, o lo que cueste ese intento si ya estás insistiendo.
+
 
 
 > [!warning] Regla provisoria

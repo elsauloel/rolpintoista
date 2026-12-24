@@ -93,7 +93,7 @@ const FichaAcciones = (() => {
     S.nitros = num(S.nitros) - (forzar && s.no2 > num(S.nitros) ? gastoNitrosForzado(S, s.no2, 'intentó soltarse') : s.no2);
     tormentaPj(S, s.no2, 'intentar soltarse', ui);
     const f = FichaCalculo.calcular(S).final;
-    const t = {...Combatiente.tiradaSoltarse(est, num(f[s.stat]) + Math.max(0, num(f.soltarse)) - num(s.menos), S.efectos), s};   // + Guantes de escapista (2026-10-05)
+    const t0 = {...Combatiente.tiradaSoltarse(est, num(f[s.stat]) + Math.max(0, num(f.soltarse)) - num(s.menos), S.efectos), s}, t = ui.sumar ? ui.sumar(t0) : t0;   // `ui.sumar`: la ayuda de un aliado (js/54)   // + Guantes de escapista (2026-10-05)
     if(t.r && ui.registrarTirada) ui.registrarTirada(`Soltarse (${est.nombre}) · ${Combatiente.soltarTira(s)} contra ${s.dif}`, t.r);
     if(t.ok) S.efectos = S.efectos.filter(e => e !== est);
     else est.soltarPagos = num(est.soltarPagos) + 1;

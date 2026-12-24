@@ -3859,3 +3859,6 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
   en `contarEstados` al empezar el turno); `estadoZafable` dice de qué se puede (la Sanguijuela no). En el mapa hay un solo camino, `soltarIntentar(tokenId)`
   (js/54): lo usan el 🔓 del token, la Botonera, las Acciones y el «Volver a intentar» del cartel. En `tiradaSoltarse(x, gratis)`, `gratis` es la de js/54.
   El anillo del token (js/10) lleva la clase `hud-urgente` si está atrapado o Sentado: su botón brilla y los demás van grises, sin dejar de andar.
+- **🤝 Pedir ayuda para soltarse (N40, 2026-12-24)**: el cartel lo dice siempre (`soltarAyudaInfo`, js/54) y trae el botón si hay un aliado pegado; tirar ya no les
+  pregunta solo. `Combatiente.soltarConAliado(estado)`: todo lo que atrapa, lleve o no la marca `ayuda` (la Sanguijuela, no). En un intento pago,
+  `soltarIntentar(id, {pedir: true})`, y la suma entra por `ui.sumar` en la ficha.

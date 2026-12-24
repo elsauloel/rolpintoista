@@ -5009,6 +5009,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   que estar **junto al menú del duelo** y destacarse «con algún brillo alrededor o algo así para que sea súper claro visualmente qué es lo que está sucediendo».
 - [x] **N39** · soltarse pagando y botón resaltado (dueño, 2026-12-24) → además de la tirada gratis, se vuelve a intentar con −1 y 1 No2 (después −2 y 2…; de cero
   cada turno); 🔓 «ATRAPADO» y 🧍 «SENTADO» brillan alrededor del token y los demás botones quedan grises, pero andan. La sanguijuela sigue con una por turno.
+- [x] **N40** · que el cartel de soltarse diga que podés pedirle ayuda a un aliado adyacente (dueño, 2026-12-24) → lo dice siempre, con el botón 🤝 si hay alguien al lado;
+  vale para todo lo que atrapa (antes, solo algunas redes) y también al volver a intentar pagando. La sanguijuela, no.
 
 ## En cola
 

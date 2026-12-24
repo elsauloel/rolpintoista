@@ -56,17 +56,22 @@ function soltarTextos(estNombre, nombre){
     ? {icono: '🪱', titulo: `${nombre}: ¿se la arranca?`, si: '¡SE LA ARRANCÓ!', no: 'SIGUE PEGADA', ok: `${nombre} se arrancó la sanguijuela`, mal: `${nombre} no pudo arrancarse la sanguijuela`, sigue: 'sigue pegada'}
     : {icono: '🔓', titulo: `${nombre}: ¿se suelta?`, si: '¡SE SOLTÓ!', no: 'SIGUE ATRAPADO', ok: `${nombre} se soltó de ${estNombre}`, mal: `${nombre} no se soltó de ${estNombre}`, sigue: 'sigue atrapado este turno'};
 }
+/* 🤝 «Podés pedirle a un aliado adyacente que te ayude» (N40, dueño, 2026-12-24): el cartel lo dice siempre, haya o no alguien al lado; si hay, trae el
+   botón para pedírselo. Antes solo se mencionaba con un aliado ya pegado, y tirar le preguntaba solo. → {aliados, txt} */
+function soltarAyudaInfo(t, est, etq){
+  if(!t || !Combatiente.soltarConAliado(est)) return {aliados: [], txt: ''};
+  const aliados = aliadosParaZafar(t), regla = `tira su ${etq} y se suma a la tuya. Cuesta 1 No2 a cada uno`;
+  return {aliados, txt: aliados.length ? `🤝 Podés pedirle a ${aliados.map(a => a.nombre).join(' o a ')} (al lado) que te ayude: ${regla}.` : `🤝 Podés pedirle ayuda a un aliado adyacente: si se pone al lado, ${regla}.`};
+}
+const soltarPedirTxt = aliados => `🤝 Pedir ayuda a ${aliados.length === 1 ? aliados[0].nombre : 'los de al lado'}`;
 function soltarAlEmpezarCartel(clave, nombre, est, tirar, t, nitros){
   const s = Combatiente.soltarNorm(est.soltar);
-  // 🤝 Con ayuda (2026-10-23, dueño): si los aliados pegados pueden sumar su tirada, se les pregunta antes de tirar (soltarConAyuda, abajo).
-  const aliados = s.ayuda && t ? aliadosParaZafar(t) : [];
-  const conAyuda = aliados.length > 0 && num(nitros) >= 1;
-  const ayudaTxt = !aliados.length ? '' : conAyuda ? ` Pueden ayudarlo ${aliados.map(a => a.nombre).join(' y ')}: al tirar se les pregunta; los que se suman tiran su ${s.etq} y se suma a la suya (con ayuda, 1 No2 cada uno, también ${nombre}).`
-    : ` (${aliados.map(a => a.nombre).join(' y ')} podría ayudarlo, pero ${nombre} no tiene No2 para tirar en conjunto: tira solo.)`;
+  const ayuda = soltarAyudaInfo(t, est, s.etq), pedir = ayuda.aliados.length > 0 && num(nitros) >= 1;   // 🤝 (soltarConAyuda, abajo)
+  const ayudaTxt = !ayuda.txt ? '' : ' ' + ayuda.txt + (ayuda.aliados.length && !pedir ? ` (A ${nombre} no le queda No2 para tirar en conjunto.)` : '');
   const tx = soltarTextos(est.nombre, nombre), sang = soltarEsSang(est.nombre);
   AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo,
     texto: sang ? `Tiene una sanguijuela pegada. Tira ${s.etq} contra ${s.dif}: si llega, se la arranca. Esta tirada no cuesta No2.${ayudaTxt}` : `Empieza su turno atrapado (${est.nombre}). Tira ${s.etq} contra ${s.dif}: si llega, se suelta. Sola, esta tirada no cuesta No2.${s.danoFalla ? ` Si no se suelta, ${est.nombre === 'Agarrado' ? 'el apretón' : 'el mordisco'}${s.deNombre ? ' de ' + s.deNombre : ''} le vuelve a hacer daño (${s.danoFalla}).` : ''}${ayudaTxt}`,
-    botones: [{texto: sang ? `🎲 Arrancársela (${s.etq})` : `🎲 Tirar ${s.etq}`, alClic: () => conAyuda ? soltarConAyuda(clave, nombre, est, s, t, aliados, tirar) : tirar(null)}, {texto: 'Ahora no', sec: true, alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
+    botones: [{texto: sang ? `🎲 Arrancársela (${s.etq})` : `🎲 Tirar ${s.etq}`, alClic: () => tirar(null)}, ...(pedir ? [{texto: soltarPedirTxt(ayuda.aliados), sec: true, alClic: () => soltarConAyuda(clave, nombre, est, s, t, ayuda.aliados, tirar)}] : []), {texto: 'Ahora no', sec: true, alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
 }
 /* 🤝 Zafarse con ayuda, en simultáneo (2026-10-23, dueño: «que tanto la persona que está en la red como algún aliado adyacente puedan tirar fuerza
    los dos juntos, siempre y cuando cada uno gaste un nitro… a sus aliados adyacentes les puede aparecer un cartel: Fulanito está intentando zafarse
@@ -182,8 +187,9 @@ function soltarAlEmpezarResultado(clave, nombre, estNombre, tt, extra, t){
   const id = t && !tt.ok && !soltarEsSang(estNombre) ? soltarIdDe(t) : '';
   const pagos = tt.s.pago ? num(tt.pagosAntes) + 1 : 0;
   const s2 = id ? Combatiente.soltarPago({soltar: {...tt.s, no2: tt.s.no2Base ?? tt.s.no2}, soltarPagos: pagos}) : null;
-  AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo, veredicto: {tono: tt.ok ? 'bueno' : 'malo', grande: tt.ok ? tx.si : tx.no, chico: txt},
-    botones: [...(s2 ? [{texto: `🔁 Volver a intentar (${Combatiente.soltarTira(s2)}, ${s2.no2} No2)`, alClic: () => { AvisoCombate.cartel('soltar-' + clave, null); soltarIntentar(id); }}] : []), {texto: 'Entendido', ...(s2 ? {sec: true} : {}), alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
+  const ayuda = s2 ? soltarAyudaInfo(t, {nombre: estNombre, activo: true, inmovilizado: true, soltar: tt.s}, s2.etq) : {aliados: [], txt: ''};
+  AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo, ...(ayuda.txt ? {texto: ayuda.txt.replace('Cuesta 1 No2 a cada uno', `Le cuesta 1 No2; a vos, ${s2.no2}`)} : {}), veredicto: {tono: tt.ok ? 'bueno' : 'malo', grande: tt.ok ? tx.si : tx.no, chico: txt},
+    botones: [...(s2 ? [{texto: `🔁 Volver a intentar (${Combatiente.soltarTira(s2)}, ${s2.no2} No2)`, alClic: () => { AvisoCombate.cartel('soltar-' + clave, null); soltarIntentar(id); }}] : []), ...(ayuda.aliados.length ? [{texto: soltarPedirTxt(ayuda.aliados), sec: true, alClic: () => { AvisoCombate.cartel('soltar-' + clave, null); soltarIntentar(id, {pedir: true}); }}] : []), {texto: 'Entendido', ...(s2 ? {sec: true} : {}), alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
 }
 async function soltarAlEmpezarCreep(clave, creepId, t, ayuda){
   const p = creepsPriv.get(creepId), sc = p && p.sc;
@@ -234,7 +240,8 @@ async function soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda){
    lastima (el mordisco, el apretón), vuelve a lastimar como en la tirada gratis. */
 const soltarIdDe = t => ([...tokens.entries()].find(([, x]) => x === t) || [...tokens.entries()].find(([, x]) => x && t && x.fichaId === t.fichaId && x.tipo === t.tipo) || [''])[0];
 let soltarPagando = false;
-async function soltarIntentar(tokenId){
+// `ayuda`: {pedir: true} = primero les pregunta a los aliados de al lado; {total, nombres} = lo que sacaron, ya para sumar (N40).
+async function soltarIntentar(tokenId, ayuda){
   if(soltarPagando) return;
   const t = tokens.get(tokenId);
   if(!t || !t.fichaId) return;
@@ -248,12 +255,21 @@ async function soltarIntentar(tokenId){
     if(!dato || !dato.est){ toast(`${nombreDe(t)} ya no está atrapado`); return; }
     if(dato.espera){ toast(`${dato.nombre} · ${dato.espera}`); return; }
     if(Combatiente.faltaNo2(dato.nitros, dato.costo) && !(await AvisoCombate.preguntar(`Volver a intentarlo cuesta ${fmt(dato.costo)} No2 y ${dato.nombre} tiene ${fmt(dato.nitros)}. ¿Intentar igual?`, {icono: '🔓', titulo: 'No alcanzan los No2', si: 'Intentar igual', no: 'No'}))) return;
+    if(ayuda && ayuda.pedir){
+      const aliados = aliadosParaZafar(t);
+      if(!aliados.length){ toast('No hay ningún aliado al lado que pueda ayudar'); return; }
+      soltarConAyuda('pago-' + tokenId, dato.nombre, dato.est, dato.s, t, aliados, async a => {
+        AvisoCombate.cartel('soltar-pago-' + tokenId, null);
+        if(a || await AvisoCombate.preguntar(`Nadie se sumó. ¿${dato.nombre} lo intenta igual, sin ayuda? (${dato.s.no2} No2)`, {icono: '🔓', titulo: 'Sin ayuda', si: 'Intentar igual', no: 'No'})) soltarIntentar(tokenId, a);
+      });
+      return;
+    }
     const clave = 'pago-' + tokenId, estNombre = dato.est.nombre, pagosAntes = num(dato.est.soltarPagos);
     let tt = null;
     soltarTirando(clave, dato.nombre, estNombre);
     if(esCreep){
       const sc = (creepsPriv.get(fichaId) || {}).sc;
-      tt = sc && CreepAcciones.tiradaSoltarse(sc);
+      tt = conAyudaSumada(sc && CreepAcciones.tiradaSoltarse(sc), ayuda);
       if(tt && tt.r){
         mesaPublicar(tt.origen, {...tt.r, quien: sc.nombre, desde: 'gm'});
         await esperarDadosMapa();
@@ -266,13 +282,13 @@ async function soltarIntentar(tokenId){
       await editarPersonajeMapa(fichaId, S => {
         if(invId){
           const inv = (S.invocaciones || []).find(i => i && i.id === invId);
-          tt = inv && InvAcciones.tiradaSoltarse(inv);
+          tt = conAyudaSumada(inv && InvAcciones.tiradaSoltarse(inv), ayuda);
           if(!tt || !tt.r) return false;
           InvAcciones.aplicarSoltarse(inv, tt, true);
           r = tt.r;
           return true;
         }
-        tt = FichaAcciones.soltarse(S, true, {toast: () => {}, cambio: () => {}, registrarTirada: (o, x) => { if(!r) r = x; }}) || null;
+        tt = FichaAcciones.soltarse(S, true, {toast: () => {}, cambio: () => {}, sumar: x => conAyudaSumada(x, ayuda), registrarTirada: (o, x) => { if(!r) r = x; }}) || null;
         if(tt) tt.lastima = tt.herida;
         return !!tt;
       });
@@ -290,7 +306,7 @@ function soltarHud(t){
   const est = Combatiente.estadoZafable(confusionEstadosDe(t));
   if(!est) return null;
   const espera = Combatiente.soltarEspera(est), s = Combatiente.soltarPago(est);
-  return {listo: !espera, titulo: espera || `Soltarse de ${est.nombre}: tira ${Combatiente.soltarTira(s)} contra ${s.dif} · ${s.no2} No2. Cada intento más en el turno, −1 y 1 No2 más`};
+  return {listo: !espera, titulo: espera || `Soltarse de ${est.nombre}: tira ${Combatiente.soltarTira(s)} contra ${s.dif} · ${s.no2} No2. Cada intento más en el turno, −1 y 1 No2 más. Un aliado al lado te puede ayudar`};
 }
 
 /* ---------- 🦷 Mordisco feroz (2026-10-21, dueño: «mientras la bestia me está mordiendo, debería repetir el daño… y si tira para soltarse y no se
@@ -385,7 +401,7 @@ setInterval(() => {
 function estadoParaAyudar(t){
   if(!t) return null;
   const est = t.tipo === 'creep' ? ((creepsPriv.get(String(t.fichaId)) || {}).sc || {}).estados : confusionEstadosDe(t);
-  return (est || []).find(e => e && e.activo !== false && e.soltar && e.soltar.ayuda && Combatiente.soltarNorm(e.soltar)) || null;
+  return (est || []).find(e => e && e.activo !== false && Combatiente.soltarConAliado(e)) || null;
 }
 function atrapadosCercaDe(t){
   if(!t || modoMapa !== 'combate') return [];

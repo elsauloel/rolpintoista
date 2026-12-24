@@ -53,16 +53,16 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=raras1224"></script>
+<script src="combatiente.js?v=vidamax1224"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
-<script src="estados-presets.js?v=inmo1224"></script>
+<script src="estados-presets.js?v=vidamax1224"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
-<script src="estado-corto.js?v=20261201h"></script>
+<script src="estado-corto.js?v=vidamax1224"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
 <script src="dar-jugador.js?v=azar1217"></script>
 <script src="tokens-auto.js"></script>
@@ -17018,9 +17018,29 @@ grupo('⭐ Core de estados y duración estándar: «+ Estado» viene con ese nú
     v.marcar('[data-ep-casilla="racial"]', true); const pie2 = v.q('#ep-pie').textContent; v.clic('[data-pap="crear"]');
     igual([pie, pie2, await p], ['Cuesta 3 de Job por elemento: 6 en total.', 'No gasta Job.', {els: ['fuego', 'luz'], racial: true}]);
   });
+  prueba('❤ Vida máxima + / − (N28): preguntan cuánto (5) y turnos (3, o permanente); mueven el máximo y la vida, nunca en menos de 1; la timba no los sortea', () => {
+    const pre = n => estadosPresetFicha().find(p => p.nombre === n), mas = pre('Vida máxima +'), menos = pre('Vida máxima −');
+    const qs = EstadoPreguntas.preguntas(menos, {}).map(q => [q.clave, q.inicial, !!q.sinLimiteInicial]);
+    const a8 = EstadoPreguntas.aplicar(mas, {mod0: 8, turnos: null}, {}), m4 = EstadoPreguntas.aplicar(menos, {mod0: 4, turnos: 3}, {});
+    const d0 = structuredClone(FichaGuardado.DEFAULT); d0.attrs.con = 10; d0.efectos = []; d0.catalogo = []; d0.hp = 50;
+    const S = FichaGuardado.normalizar(d0).S;
+    const max = () => FichaCalculo.calcular(S).final.hpmax, dia = () => { FichaCalculo.vidaEstadosAlDia(S); return [S.hp, max()]; }, r = [dia()];
+    Combatiente.agregarEstado(S.efectos, {id: 'a', activo: true, ...structuredClone(a8)}, {hpMax: max()}); r.push(dia());
+    S.efectos = []; r.push(dia()); S.hp = 30;
+    Combatiente.agregarEstado(S.efectos, {id: 'b', activo: true, ...structuredClone(m4)}, {hpMax: max()}); r.push(dia());
+    S.efectos = []; r.push(dia());
+    // Un bicho con menos vida que lo que le restan: queda en 1 y al irse vuelve a lo suyo; renovarlo no lo achica.
+    const sc = CreepCalculo.normalizar({id: 'v', nombre: 'Rata', nivel: 1, con: 2, hp: 10, hpMax: 10, estados: []}); CreepCalculo.vidaAlDia(sc);
+    const poner = () => { Combatiente.agregarEstado(sc.estados, {id: 'c', activo: true, ...structuredClone(menos), mods: [{stat: 'hpmax', val: -15}]}, sc); CreepCalculo.vidaAlDia(sc); return [sc.hp, sc.hpMax]; };
+    const c1 = poner(), c2 = poner(); sc.estados = []; CreepCalculo.vidaAlDia(sc);
+    igual([qs, a8.mods[0].val, a8.permanente, a8.preguntaCuanto, m4.mods[0].val, m4.turnos, r, c1, c2, [sc.hp, sc.hpMax], EstadoCorto.globo({nombre: 'Vida máxima +', mods: a8.mods, permanente: true}).efecto,
+      EstadoCorto.globo({nombre: 'Vida máxima −', mods: menos.mods, turnos: 3}).efecto, [...Combatiente.CAOS_ESTADOS.buff, ...Combatiente.CAOS_ESTADOS.debuff].some(e => /^Vida máxima/.test(e.nombre)), EstadoPreguntas.tarjeta(mas, {})],
+      [[['mod0', 5, false], ['turnos', 3, false]], 8, true, undefined, -4, 3, [[50, 50], [58, 58], [50, 50], [26, 46], [30, 50]], [1, 1], [1, 1], [10, 10], '+8 de vida máxima (y de vida)',
+        '−5 de vida máxima (y de vida)', false, ['Vida máxima +5 (se elige)', '3 turnos']]);
+  });
   prueba('cada estado del core existe y tiene su duración estándar', () => {
     const nombres = new Set(ESTADOS_PRESET.map(p => p.nombre)), core = Object.values(ESTADOS_CORE).flat();
-    igual([core.length, core.filter(n => !nombres.has(n)), core.filter(n => !ESTADOS_DURACION[n])], [46, [], []]);
+    igual([core.length, core.filter(n => !nombres.has(n)), core.filter(n => !ESTADOS_DURACION[n])], [48, [], []]);
   });
   prueba('(2026-12-01 bis) sin Acelerado, Aguante ni Armadura rota en el core; la Escarcha pregunta sus stacks y se cambian con − / + en la ficha, GM Tools y el mapa', async () => {
     const traer = u => fetch(u + '?t=' + Date.now()).then(r => r.text());

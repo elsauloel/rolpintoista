@@ -2274,6 +2274,12 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
         if(ya) return {ok: true, que: 'acumulado', sumado: true, estado: ya, tope};
       }else if(tope.recortado){ nuevo.escudoMagico = tope.suma; if(nuevo.escudoMagicoActual !== undefined) nuevo.escudoMagicoActual = tope.suma; }
     }
+    // ❤ Lo que resta vida máxima nunca la deja en menos de 1 (Vida máxima −, N28, dueño, 2026-12-24): resta hasta ahí, y al irse devuelve lo mismo.
+    if(nuevo && nuevo.activo !== false && o && n(o.hpMax) > 0 && Array.isArray(estados) && (nuevo.mods || []).some(m => m && m.stat === 'hpmax' && n(m.val) < 0)){
+      const ya = estados.find(e => e && e.nombre === nuevo.nombre && e.activo !== false && !e.origenItem && !e.derivado);   // (el mismo se renueva: lo que restaba ya no cuenta)
+      const max = n(o.hpMax) - ((ya && ya.mods) || []).reduce((a, m) => a + (m && m.stat === 'hpmax' ? n(m.val) : 0), 0);
+      nuevo.mods = nuevo.mods.map(m => m && m.stat === 'hpmax' && n(m.val) < 0 && max + n(m.val) < 1 ? {...m, val: Math.min(0, 1 - max)} : m);
+    }
     const r = agregarEstado0(estados, nuevo, o);
     if(r && r.ok && r.estado && r.que !== 'yaLoTiene' && !r.estado.origenItem && !r.estado.derivado) r.estado.recien = true;
     if(r && tope && !tope.sinTope) r.tope = tope;
@@ -4160,7 +4166,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
      para lo que se quiere a favor; debilidades, controles y daño por turno para lo de en contra— y les pone su DURACIÓN ESTÁNDAR (ESTADOS_DURACION), sin
      preguntar. La Mala sombra y la Sanguijuela también (2026-12-01): quien las puso es quien usó la varita (js/13 caosAplicar). Sin esas listas
      cargadas, la de antes. */
-  const CAOS_SIN = new Set(['Débil a un elemento', 'Resistente a un elemento', 'Inmune a un elemento']);   // (hay que elegir el elemento: 2026-12-22)
+  const CAOS_SIN = new Set(['Vida máxima +', 'Vida máxima −', 'Débil a un elemento', 'Resistente a un elemento', 'Inmune a un elemento']);   // (hay que elegir el elemento: 2026-12-22)
   const CAOS_CANTIDAD = {'Regeneración': {hp: 2}};   // (la cura por turno de la de antes)
   function caosListas(){
     if(typeof ESTADOS_CORE === 'undefined' || typeof ESTADOS_DURACION === 'undefined') return CAOS_VIEJO;

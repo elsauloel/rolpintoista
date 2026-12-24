@@ -67,7 +67,7 @@ const ICONOS_ESTADO = {
   // ✚ Curas y vida
   'regeneracion': {ic: '✚', color: '#5FDC8C'},
   'coagulacion': {ic: '🩹'}, 'sangre pura': {ic: '🩹'},
-  'vida extra': {ic: '💗'},
+  'vida extra': {ic: '💗'}, 'vida maxima +': {ic: '❤️', pol: 'buff'}, 'vida maxima −': {ic: '💔', pol: 'debuff'},   // (N28)
   'llama de fenix': {ic: '🌅'},
   // 🫧 Escudos y defensas
   'shield': {ic: '🫧', fondo: '#1C4A66'}, 'escudo especial': {ic: '🫧', fondo: '#1C4A66'},

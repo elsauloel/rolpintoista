@@ -329,6 +329,13 @@ const ESTADOS_PRESET = [
   // 🪨 Cuerpo de piedra (2026-12-15, la Roca viva): lo deja la pasiva racial del mismo nombre (comun/pasivas.js). `multElem` y `debilTipo`: Combatiente.identidadElemento / debilTipoArma.
   {nombre:'Cuerpo de piedra', polaridad:'otro', permanente:true, sangrePura:true, coagulacionExtrema:true, multElem:'fuego:0.5,acido:1.5', debilTipo:10,
     detalle:'Es de piedra: no se le pueden aplicar Sangrado ni Veneno. El fuego le hace la mitad; el ácido y las armas contundentes (Tipo 10), 50 % más.'},
+  // ❤ Vida máxima + / − (N28, dueño, 2026-12-24): suben o bajan la vida máxima, y la vida con ella (P404, Combatiente.vidaPorEstados: al irse vuelve lo
+  // mismo, sin bajar de 1). `preguntaCuanto`: al ponerlo a mano se pregunta la cantidad del primer mod (comun/estado-preguntas.js). Una habilidad o un
+  // ítem lo pone con su nombre y sus propios `mods` ([{stat: 'hpmax', val: N}]).
+  {nombre:'Vida máxima +', polaridad:'buff', turnos:3, preguntaCuanto:'¿Cuánta vida máxima suma?', mods:[{stat:'hpmax', val:5}],
+    detalle:'Mientras dura, sube su vida máxima y, con ella, su vida de ahora: con 50/50 y +5, queda en 55/55. Al irse, bajan las dos lo mismo (nunca queda en menos de 1). ⚙ Automatizado.'},
+  {nombre:'Vida máxima −', polaridad:'debuff', turnos:3, preguntaCuanto:'¿Cuánta vida máxima resta?', mods:[{stat:'hpmax', val:-5}],
+    detalle:'Mientras dura, baja su vida máxima y, con ella, su vida de ahora: con 30/50 y −5, queda en 25/45 (nunca en menos de 1). Al irse, vuelven las dos lo mismo. ⚙ Automatizado.'},
   // 🧪 Débil / Resistente / Inmune a un elemento (N10 + N11, dueño, 2026-12-22). `eligeElem`: al elegirlo se pregunta a qué elementos
   // (comun/estado-preguntas.js) y queda «Débil al fuego y al ácido» (Combatiente.estadoElemental, que lo lee del nombre).
   {nombre:'Débil a un elemento', polaridad:'debuff', turnos:3, eligeElem:'debil',
@@ -468,8 +475,8 @@ const ESTADOS_CORE = {
   'Daño o cura por turno': ['Veneno', 'Sangrado', 'Quemadura', 'Regeneración'],
   'No deja actuar o controla': ['Stun', 'Sueño', 'Pajaritos', 'Parálisis', 'Confusión', 'Miedo', 'Provocado', 'Silencio', 'Ceguera', 'Inmovilizado', 'Sentado'],
   'Debilidades': ['Lento', 'Rengo', 'Lisiado', 'Escarcha', 'Debilitado', 'Cansado', 'Exhausto', 'Marcado', 'Maldito', 'Mala sombra', 'Sanguijuela',
-    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita', 'Débil a un elemento'],
-  'Buffs': ['Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Escudo especial', 'Invulnerable',
+    'Malviaje de floripondio', 'Herida sombría', 'Coraza maldita', 'Vida máxima −', 'Débil a un elemento'],
+  'Buffs': ['Endurecido', 'Hypeado', 'Bendecido', 'Afortunado', 'Espinas', 'Espejo', 'Vida extra', 'Vida máxima +', 'Escudo especial', 'Invulnerable',
     'Inmunidad a CC', 'Vaquita de San Antonio', 'Arma bendecida', 'Piel de hierro', 'Pila pila', 'Resistente a un elemento', 'Inmune a un elemento'],
 };
 const ESTADOS_DURACION = {
@@ -483,6 +490,7 @@ const ESTADOS_DURACION = {
   'Afortunado': {turnos: 2}, 'Espinas': {turnos: 3}, 'Espejo': {turnos: 3}, 'Vida extra': {turnos: 3, escudo: 10}, 'Escudo especial': {turnos: 3, escudo: 10},
   'Invulnerable': {turnos: 1}, 'Inmunidad a CC': {turnos: 2}, 'Vaquita de San Antonio': {sinTurnos: 'hasta que frene un estado'}, 'Arma bendecida': {turnos: 2},
   'Piel de hierro': {turnos: 2}, 'Pila pila': {turnos: 1},
+  'Vida máxima +': {turnos: 3}, 'Vida máxima −': {turnos: 3},
   'Débil a un elemento': {turnos: 3}, 'Resistente a un elemento': {turnos: 3}, 'Inmune a un elemento': {turnos: 3},
 };
 

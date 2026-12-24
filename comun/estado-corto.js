@@ -31,6 +31,7 @@ const EstadoCorto = (() => {
 
   /* Lo que hace cada estado de la lista común, en una línea (comun/estados-presets.js tiene la regla entera; esto es solo el «qué te hace»). Un estado
      que no está acá usa la primera frase de su descripción. Al sumar un estado nuevo a la lista, conviene sumarlo también acá si su descripción es larga. */
+  const vidaMax = (e, signo) => { const m = ((e && e.mods) || []).find(x => x && x.stat === 'hpmax'); return `${signo}${m ? f(Math.abs(n(m.val))) : ''} de vida máxima (y de vida)`.replace(/^([+−]) /, '$1 '); };   // (N28)
   const CORTO = {
     // (2026-11-23, dueño: «que diga cuánto cura cada turno»): los de vida por turno y los que se apilan, con su número si llegó (`vt` = la vida por
     // turno ya multiplicada por los stacks, `st` = los stacks); si no llegó, la regla por stack.
@@ -54,6 +55,7 @@ const EstadoCorto = (() => {
     'expuesto': 'Evasión a la mitad · sin Parry, oportunidad ni dodge roll', 'desarmado': 'Se le cayó el arma: levantarla cuesta 1 No2',
     'desequilibrado': 'Evasión −2', 'escalofrio': 'PdG −2', 'mente abierta': 'Res.Mt −2', 'deslumbrado': 'Res.Esp −2', 'herida sombria': 'No se cura con nada',
     'presa': 'Evasión −1 · le pegan +2 de daño', 'presa senalada': 'Evasión −2 · le pegan +4 de daño', 'coraza maldita': 'Defensa −2 y Defensa especial −2',
+    'vida maxima +': (vt, st, e) => vidaMax(e, '+'), 'vida maxima −': (vt, st, e) => vidaMax(e, '−'),
     'sanguijuela': 'Las curas que recibe se las lleva quien se la pegó', 'sequia': 'No recupera vida ni SP por sí mismo',
     'espinas': 'Devuelve 1/4 del daño cuerpo a cuerpo', 'espejo': 'Devuelve 1/4 del daño especial', 'etereo': 'No puede ser objetivo ni atacar',
     'llama de fenix': 'Si cae, revive con toda la vida', 'piel de hierro': '+(3 + nivel) Defensa y Defensa especial · +1 Res. a crítico',
@@ -154,7 +156,7 @@ const EstadoCorto = (() => {
     // (2026-12-01: al mapa le llegan solo los 8 primeros —resumen, `.slice(0, 8)`—: el Debilitado de fábrica tiene más y se comparan esos 8)
     const listaP = l => (Array.isArray(l) ? l : []).filter(m => m && m.stat && n(m.val));
     const propios = Array.isArray(e.mods) && e.mods.length && modsDe(e.mods) !== modsDe(listaP(e.mods).length === 8 ? listaP(p && p.mods).slice(0, 8) : p && p.mods);
-    if(c && !propios) return [escudo, typeof c === 'function' ? c(vt, st, e) : c].filter(Boolean).join(' · ');
+    if(c && (!propios || p.preguntaCuanto)) return [escudo, typeof c === 'function' ? c(vt, st, e) : c].filter(Boolean).join(' · ');
     const partes = escudo ? [escudo] : [];
     (Array.isArray(e.mods) ? e.mods : []).filter(m => m && m.stat && n(m.val)).forEach(m => partes.push(`${etiqueta(m.stat)} ${n(m.val) > 0 ? '+' : '−'}${f(Math.abs(n(m.val)))}`));
     if(vt) partes.push(vt > 0 ? `Cura ${f(vt)} de vida cada turno` : `${menos(vt)} de vida cada turno`);

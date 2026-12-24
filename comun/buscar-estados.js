@@ -24,6 +24,7 @@ const BuscarEstados = (() => {
     'Desarmado': 'control arma suelta', 'Ceguera': 'control ciego vista', 'Cansado': 'no2 nitros fatiga', 'Exhausto': 'no2 nitros fatiga',
     'Hypeado': 'no2 nitros buff', 'Invulnerable': 'inmune inmunidad sin daño titilando titila revivido', 'Inmunidad a CC': 'inmune inmunidad control cc',
     'Espinas': 'devuelve refleja daño', 'Espejo': 'devuelve refleja daño especial',
+    'Vida máxima +': 'hp max salud constitucion tope buff', 'Vida máxima −': 'hp max salud constitucion tope debuff',
     'Vida extra': 'escudo shield absorbe excedente hp', 'Barrera': 'escudo shield absorbe', 'Blindado': 'defensa escudo armadura',
     'Afortunado': 'suerte ventaja dos veces', 'Sigilo': 'oculto invisible stealth esconderse', 'Marcado': 'visible brillo revelado',
     'Crítico frecuente': 'crit critico', 'Crítico potente': 'crit critico', 'Sangre pura': 'inmune veneno', 'Coagulación': 'inmune sangrado coagulacion extrema',

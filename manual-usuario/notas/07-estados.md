@@ -632,6 +632,12 @@ Hay tres resistencias que se tiran **contra** hechizos, maldiciones y efectos:
 
 
 
+## Vida máxima + y Vida máxima −
+
+**Vida máxima +** (bueno) sube tu vida máxima y **Vida máxima −** (malo) la baja. Tu vida de ahora se mueve lo mismo: con 50/50 y +5, quedás en 55/55; con 30/50 y −5, en 25/45. Al irse el estado, vuelven las dos lo mismo. Ninguna baja de 1 por esto.
+
+Desde «+ Estado» se pregunta cuánto (arranca en 5) y cuántos turnos (arranca en 3), o **permanente**. No se acumula: si te lo ponen otra vez, vale el último. No es lo mismo que la Vida extra, que va por encima de tu máximo.
+
 ## Excedente de vida
 
 

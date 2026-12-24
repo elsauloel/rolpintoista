@@ -7,7 +7,7 @@
    - tabla(n) → [% Común, Buena, Rara, Excepcional, Legendaria]; tope(n) → índice de la calidad más alta que puede salir;
      tirar(R, n) → índice en TIERS; orden(i, tope) → de la calidad pedida a la más cercana (primero para abajo), sin pasar del tope.
    - texto(n | pesos) → «Común 50 % · Buena 47 % · Rara 3 %»; ayuda(txt) → el botoncito «?» con ese globo (comun/glosario.js).
-   - grupo() → el nivel del grupo (promedio redondeado de los personajes que cuentan) o null si todavía no se leyó; leer() lo lee de Firebase.
+   - grupo() → el nivel del grupo (promedio redondeado para arriba —dueño, 2026-12-24— de los personajes que cuentan) o null si todavía no se leyó; leer() lo lee de Firebase.
      Quién cuenta: gm/personajes.fuera (los inactivos no). `poner(n)` lo fija (pruebas).
    ========================================================= */
 const EscalaCalidad = (() => {
@@ -40,7 +40,7 @@ const EscalaCalidad = (() => {
   const ayuda = (txt, titulo) => `<span class="glo ec-ayuda" tabindex="0" role="button" aria-label="Chances de la tirada" data-glo-tit="${esc(titulo || 'Chances de la tirada')}" data-glo-txt="${esc(txt)}" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;border:1.5px solid #8FD3F0;border-radius:50%;color:#8FD3F0;font-weight:800;font-size:13px;line-height:1;cursor:help;text-decoration:none">?</span>`;
 
   let nivel = null, leido = 0, enCurso = null;
-  const promedio = niveles => { const l = niveles.map(Number).filter(n => n > 0); return l.length ? Math.max(1, Math.round(l.reduce((a, b) => a + b, 0) / l.length)) : null; };
+  const promedio = niveles => { const l = niveles.map(Number).filter(n => n > 0); return l.length ? Math.max(1, Math.ceil(l.reduce((a, b) => a + b, 0) / l.length)) : null; };
   function leer(){
     if(enCurso) return enCurso;
     if(typeof fbDb === 'undefined' || !fbDb || typeof fbMiembro === 'undefined' || !fbMiembro || !fbMiembro.gm) return Promise.resolve(nivel);

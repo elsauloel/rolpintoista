@@ -5035,7 +5035,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   solo Comunes y Buenas; a partir del 3, un poco más de chance de Buenas y muy baja de Raras; «4 y 5» (quedó sin terminar: preguntar cómo siguen); recién a
   partir del 7 puede aparecer una Excepcional, y a partir del 10, una Legendaria.
   → Una sola escala (`comun/escala-calidad.js`) para las tiendas, la góndola, el consumible de los creeps y «🎲 Al azar», por el nivel promedio del
-  grupo: N1 85/15 · N2 70/30 · N3 50/47/3 · N4 40/52/8 · N5 30/55/15 · N6 22/53/25 · N7 17/48/32/3 · N8 13/42/38/7 · N9 10/35/43/12 · N10+ 8/30/42/18/2.
+  grupo (redondeado para arriba): N1 85/15 · N2 70/30 · N3 50/47/3 · N4 40/52/8 · N5 30/55/15 · N6 22/53/25 · N7 17/48/32/3 · N8 13/42/38/7 · N9 10/35/43/12 · N10+ 8/30/42/18/2.
   Se sacó el «golpe de suerte» del sorteo (no la habilidad del Support) y el nivel de más del jefe; «?» con las chances en cada sorteo; al finalizar el
   combate, ⚠ en lo que es muy alto para el grupo. Los clásicos de la góndola siguen yendo siempre (4 son Raros: Ankh de Reencarnación, Poción de HP
   mayor, Poción de Regeneración mayor grande y Polilla mística).

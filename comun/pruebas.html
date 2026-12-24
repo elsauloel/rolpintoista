@@ -64,7 +64,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="estados-aplicar.js?v=elem1222"></script>
 <script src="estado-corto.js?v=vidamax1224"></script>
 <script src="recibidos.js?v=20261218taberna"></script>
-<script src="escala-calidad.js?v=azar1224"></script>   <!-- 🎲 las chances por nivel, para todo lo que se sortea (N41) -->
+<script src="escala-calidad.js?v=arriba1224"></script>   <!-- 🎲 las chances por nivel, para todo lo que se sortea (N41) -->
 <script src="dar-jugador.js?v=azar1224"></script>
 <script src="tokens-auto.js"></script>
 <script src="creeps-mapas.js?v=cobr1222b"></script>
@@ -9440,8 +9440,8 @@ prueba('🎲 la escala de calidad por el nivel del grupo (N41, 2026-12-24): suma
     avisos = [F.muyAlto(it('Raro')), F.muyAlto(it('Buena Calidad')), F.muyAlto(it('Raro', {trofeo: true})), F.ayudaBotin().includes('grupo de nivel 2')];
     E.poner(null); avisos.push(F.muyAlto(it('Legendario')));
   }finally{ E.poner(nivelAntes); }
-  igual([niveles.every(n => E.tabla(n).reduce((a, b) => a + b, 0) === 100), niveles.map(E.tope), E.nivelDe(14), E.nivelDe(0), E.texto(3), [0, 0.6, 0.98].map(x => E.tirar(() => x, 3)), E.orden(2, 2), E.orden(3), E.promedio([2, 3, 3, 0, undefined]), E.promedio([])],
-    [true, [1, 1, 2, 2, 2, 2, 3, 3, 3, 4], 10, 1, 'Común 50 % · Buena 47 % · Rara 3 %', [0, 1, 2], [2, 1, 0], [3, 2, 4, 1, 0], 3, null]);
+  igual([niveles.every(n => E.tabla(n).reduce((a, b) => a + b, 0) === 100), niveles.map(E.tope), E.nivelDe(14), E.nivelDe(0), E.texto(3), [0, 0.6, 0.98].map(x => E.tirar(() => x, 3)), E.orden(2, 2), E.orden(3), E.promedio([2, 3, 3, 0, undefined]), E.promedio([2, 2, 2, 3]), E.promedio([2, 2]), E.promedio([])],
+    [true, [1, 1, 2, 2, 2, 2, 3, 3, 3, 4], 10, 1, 'Común 50 % · Buena 47 % · Rara 3 %', [0, 1, 2], [2, 1, 0], [3, 2, 4, 1, 0], 3, 3, 2, null]);
   igual([pasados, gondolaPasada, repuesto, creepPasado, avisos], [0, 0, 0, 0, [true, false, false, true, false]]);
 });
 prueba('🎰 el ítem al azar aprobado viaja con su rodillo (N43, 2026-12-24): solo en el aviso de quien lo recibe; la Mesa no dice qué salió', async () => {

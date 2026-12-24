@@ -13,7 +13,8 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Hecha (2026-12-24): mientras piensa, el panel del tabernero dice qué va a hacer (jugada, avivada o entrada), por qué según su personalidad y qué va a
   decir, y eso es lo que juega; «✋ Decido yo» frena ese solo turno; «📜 Lo que fueron decidiendo en esta mano» guarda cada decisión y cómo le salió cada
   avivada. Todo solo en la pantalla del GM. Piensan 2 segundos como mínimo.
-- [ ] **T2** · pensar otro minijuego de apuestas colaborativo: el equipo contra el GM
+- [x] **T2** · pensar otro minijuego de apuestas colaborativo: el equipo contra el GM
+  → Pensado (2026-12-24): salieron tres, T10, T11 y T12, que van al final de la lista (dueño: «dejemos la programación… para el final»).
 - [ ] **T3** · mensajes en el centro de la mesa: «CUBILETE: ¡TIRÁ TU DADO DE 20!», «¡TIRÁ TU DADO DE 12!», etc.
 - [ ] **T4** · que «Volver a tirar» permita elegir el dado
 - [ ] **T5** · el borracho tarda mucho: que las esperas de los parroquianos vengan siempre con gestos y/o frases (si tardan mucho, más de una)
@@ -21,3 +22,11 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
 - [ ] **T8** · que los jugadores dispongan de todo el dinero de su ficha en todo momento
 - [ ] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo
+- [ ] **T10** · 🤥 **Chamullo** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). El grupo arma un pozo y la casa pone lo mismo. El GM tira 3d6
+  tapados y anuncia un número («Tengo 12»). Si le creen, tiran 3d6 entre todos, pueden volver a tirar uno, y con igualar ganan. Si gritan «¡Chamullo!», se levanta: si
+  mintió, ganan; si tenía eso o más, pierden el doble. Jugando perfecto, la casa se queda con ~7 de cada 100 (sin volver a tirar y con el empate para la casa, 53).
+- [ ] **T11** · 🛢️ **El barril** (ídem). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
+  quieren y si se pasan pierden. Después juega el GM con los seis y tiene que superarlos (el empate es del grupo). Jugando perfecto, el grupo gana 51 de cada 100.
+  En los dos: cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
+- [ ] **T12** · 🖼️ **El identikit** (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
+  parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.

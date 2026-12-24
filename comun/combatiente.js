@@ -3935,8 +3935,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     ...[2, 3].map(n => ({id: `tal-anillo-de-chispa${n === 3 ? '-buena' : ''}`, nombre: 'Anillo de chispa', porNombre: true, claves: ['detalle'],
       vieja: it => typeof it.detalle === 'string' && it.detalle.startsWith(`+${n} al daño de rayo`) && !/una sola vez/.test(it.detalle), sirve: it => num(it.masDanoElem && it.masDanoElem.n) === n})),
     // ⛓ (N27, dueño, 2026-12-24): lo que inmoviliza sin una tirada para soltarse al empezar cada turno dura 1 turno.
-    ...[['cepo-reforzado', 'Cepo reforzado'], ['cepo-de-dientes-de-sierra', 'Cepo de dientes de sierra'], ['resina-de-arbol-negro', 'Resina de árbol negro'], ['tumba-de-hielo', 'Tumba de hielo']]
-      .map(([id, nombre]) => ({id: 'trampa-' + id, nombre, claves: ['trampaDatos', 'detalle'], vieja: it => !!it.trampaDatos && it.trampaDatos.estado === 'Inmovilizado' && num(it.trampaDatos.estadoTurnos) > 1})),
+    // Las Raras, 2 (dueño, el mismo día: «los cepos más caros suben a 2 turnos; las cosas de nivel más alto»).
+    ...[['cepo-reforzado', 'Cepo reforzado', 1], ['cepo-de-dientes-de-sierra', 'Cepo de dientes de sierra', 2], ['resina-de-arbol-negro', 'Resina de árbol negro', 2], ['tumba-de-hielo', 'Tumba de hielo', 2]]
+      .map(([id, nombre, turnos]) => ({id: 'trampa-' + id, nombre, claves: ['trampaDatos', 'detalle'], vieja: it => !!it.trampaDatos && it.trampaDatos.estado === 'Inmovilizado' && num(it.trampaDatos.estadoTurnos) !== turnos})),
   ];
   function ponerAlDiaItemsFabrica(lista){
     if(!Array.isArray(lista) || typeof CATALOGO_BASE === 'undefined') return false;

@@ -4982,6 +4982,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [x] **N27** · Inmovilizado 1 turno → (2026-12-24) lo que inmoviliza sin tirada al empezar el turno dura 1 (cepos, resina, tumba de hielo, Red tendida, Cepo del
   cazador, raíces, Clavar al suelo; a mano arranca en 1); lo que se suelta con Fuerza al empezar cada turno queda en 2 o 3 como máximo. La trampa pisada en el
   turno propio cuenta ese turno; puesta por otro, el siguiente. En el turno en que te atrapa no se tira para soltarse (`Combatiente.soltarEspera`)
+  Después (dueño, el mismo día): las trampas Raras (Cepo de dientes de sierra, Resina de árbol negro, Tumba de hielo) suben a 2 turnos.
 - [ ] **N28** · estado 6 «± HP máx»
 - [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
   había dicho que sí pensando que era otra cosa)

@@ -84,7 +84,7 @@ lienzo.addEventListener('pointerdown', e => {
   // duración (selecciona el elemento y abre el ⚙ con los turnos listos). Va antes que el token: el reloj está en un vértice, encima de todo.
   const relojId = !herramientaActiva && !rutaPendiente && typeof relojEn === 'function' ? relojEn(m.x, m.y) : null;
   if(relojId){ e.preventDefault(); elementoSeleccionar(relojId); setTimeout(() => elementoDuracionAbrir(relojId), 0); return; }   // (después del mousedown: si no, el lienzo se queda con el foco)
-  // 🔥 La llamita de un token que manejás: la apaga o la prende (N31, js/187).
+  // 💡 La llamita de un token que manejás: la apaga o la prende (N31, js/187).
   if(!herramientaActiva && !rutaPendiente && typeof luzClic === 'function' && luzClic(m)){ e.preventDefault(); return; }
   // ⚙📌🔁 Los botones de la forma seleccionada van antes que lo de abajo (2026-12-03, cola «El engranaje de una forma no se puede apretar»: el dueño
   // tocaba el ⚙ y se seleccionaban los hexágonos pintados del suelo, porque el dibujo de abajo se revisaba primero). Están dibujados encima de todo.

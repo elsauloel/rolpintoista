@@ -3846,9 +3846,9 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
   cartel del Registro («Seguir con el mismo»). El cartel del Registro, al lado, ya no tapa la ventana (`pointer-events`). Si se cancela antes de que
   salgan el Registro y el Estado del grupo, `modoPasarA` no los abre. Probado con clics (canc1).
 
-- **🔥 Lo que alumbra** (N31, dueño, 2026-12-24; `js/187-luz.js`, `js/03`, `FichaCalculo.lucesDe`): el bono `luz` SUMA al radio de visión (`radioVisionDe`)
+- **💡 Lo que alumbra** (N31, dueño, 2026-12-24; `js/187-luz.js`, `js/03`, `FichaCalculo.lucesDe`): el bono `luz` SUMA al radio de visión (`radioVisionDe`)
   y deja ver ese disco también a la espalda; los creeps ven de lejos ese disco con quien esté adentro (`lucesDe('pj')` en `celdasVisionDe`; el sigilo
-  lo pide sin luces, js/72). Se apaga desde la llamita del token (`S.luzApagada` = claves apagadas; `resumen.luzTotal/luzFija/luzOff`), salvo los
+  lo pide sin luces, js/72). Quemadura y Arma ígnea alumbran 1 (sin apagarse). Se apaga desde la 💡 del token (`S.luzApagada` = claves apagadas; `resumen.luzTotal/luzFija/luzOff`), salvo los
   destellos y lo fluorescente. Con luz prendida no hay sigilo. El fuego del piso (`esFuego`) alumbra su área + 1. De día (`LUZ_DE_DIA` = 8) nada de esto.
 - **La luz propia se ve desde cualquier distancia** (dueño, 2026-12-22, por Bizzante con su antorcha bajo «Tu niebla» del GM): un personaje con luz
   (antorcha, Iluminado) lo ve un creep con la línea libre, esté donde esté (`creepsVen`, js/03). Decidido así: no lleva límite.

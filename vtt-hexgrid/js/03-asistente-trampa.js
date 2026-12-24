@@ -559,8 +559,10 @@ function statPjDe(t, campo){
 function luzCreepDe(t){
   if(!t || t.tipo !== 'creep' || t.oculto || t.bajoTierra || enSigilo(t)) return 0;
   const v = vinculo(t), r = v && v.resumen;
-  if(!r || r.muerto || !Number.isFinite(r.luz) || r.luz <= 0) return 0;
-  return Math.min(30, Math.round(r.luz));
+  if(!r || r.muerto) return 0;
+  // Uno con Quemadura o con un Arma ígnea alumbra 1, como un personaje (N31, 2026-12-24).
+  const arde = [...new Set((r.estados || []).filter(e => e && e.activo !== false && (e.nombre === 'Quemadura' || e.nombre === 'Arma ígnea')).map(e => e.nombre))].length;
+  return Math.min(30, (Number.isFinite(r.luz) && r.luz > 0 ? Math.round(r.luz) : 0) + arde);
 }
 // 🔥 (N31, dueño, 2026-12-24) De día (Día claro o más) lo que alumbra no hace nada: ni suma visión ni delata.
 const luzPortadaDe = t => !lucesSirven() ? 0 : t && t.tipo === 'creep' ? luzCreepDe(t) : statPjDe(t, 'luz'), veOcultoDe = t => statPjDe(t, 'veoculto');

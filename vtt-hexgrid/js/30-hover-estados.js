@@ -67,7 +67,7 @@ function estadoCortoFilaHtml(e, o, arriba){
 }
 // 🔘 El globo de UN iconito alrededor del token: solo ese estado, los de su grupo (de cerca) o los que no se ven (la pastilla de lejos).
 function hoverIconoHtml(t, ic){
-  if(ic.luz) return luzGlobo(t, ic.luz);   // 🔥 (js/187)
+  if(ic.luz) return luzGlobo(t, ic.luz);   // 💡 (js/187)
   const o = estadoCortoOpc(t), veEscudo = soyGM || t.tipo !== 'creep';
   const limpio = e => veEscudo ? e : {...e, escudo: undefined, escudoMax: undefined};
   if(ic.resto) return `<div style="font-weight:700;color:#F0D27A">${ic.resto.length} estado${ic.resto.length === 1 ? '' : 's'} más</div>` + ic.resto.map(e => estadoCortoFilaHtml(limpio(e), o, 4)).join('') + hoverDetallePie();

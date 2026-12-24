@@ -53,12 +53,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=luz1224"></script>
+<script src="combatiente.js?v=luz1224b"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
-<script src="ficha-calculo.js?v=luz1224"></script>
+<script src="ficha-calculo.js?v=luz1224b"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=vidamax1224"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
@@ -72,13 +72,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=luz1224"></script>
+<script src="catalogo.js?v=luz1224b"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
 <script src="ficha-guardado.js?v=job1223"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=luz1224"></script>
+<script src="ficha-resumen.js?v=luz1224b"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=suelta1223"></script>
 <script src="inv-botonera.js?v=zafar1224"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=luz1224"></script>
+<script src="ficha-acciones.js?v=luz1224b"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=sang1224"></script>
 <script src="estado-preguntas.js"></script>
@@ -11506,7 +11506,7 @@ prueba('👹 Ver como los creeps y la casilla delatada (2026-12-18, vtt-hexgrid/
   cierto(/delatadasPjCeldas\(\)\.has\(k\)\) return true;/.test(m03) && /const vistas = new Set\(delat\)/.test(m03) && /const vistas = new Set\(delat\);/.test(m177), 'la usan creepsVen, la vista del GM y la de los jugadores');
   cierto(/id="btn-vista-enemiga"/.test(mh) && /js\/177-vista-enemiga\.js\?v=/.test(mh) && /vistaEnemigaDibujar\(z\)/.test(m05), 'el botón y el dibujo');
 });
-prueba('🔥 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (también el Ve lo oculto) sin frenar los turnos, un destello o un escudo fluorescente no se apaga, y con luz prendida no se entra en sigilo', async () => {
+prueba('💡 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (también el Ve lo oculto) sin frenar los turnos, un destello o un escudo fluorescente no se apaga, y con luz prendida no se entra en sigilo', async () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
   S.nitros = 5; S.luzApagada = undefined;
   S.inventario = [{id: 'f1', nombre: 'Farol', equipado: true, mods: [{stat: 'luz', val: 2}]}];
@@ -11533,7 +11533,10 @@ prueba('🔥 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (tambi
   cierto(/bonus \+= luzPortadaDe\(t\)/.test(m03) && /lucesDe\(t\.tipo === 'creep' \? 'pj' : 'creep'\)/.test(m03), 'suma a la visión y los creeps ven lo alumbrado');
   // Las consumibles, con el texto nuevo, también en una mochila con la copia vieja.
   const ant = CATALOGO_BASE.find(i => i.nombre === 'Antorcha de brea'), vieja = {...structuredClone(ant), detalle: 'Luz sostenida: mantiene iluminado un área de diámetro 7 (37 casillas) alrededor…'};
-  cierto(/^Visión \+3 · 🔥 Alumbra, 3 turnos\./.test(ant.detalle) && Combatiente.ponerAlDiaItemsFabrica([vieja]) && vieja.detalle === ant.detalle, 'el texto');
+  cierto(/^Visión \+3 · 💡 Alumbra, 3 turnos\./.test(ant.detalle) && Combatiente.ponerAlDiaItemsFabrica([vieja]) && vieja.detalle === ant.detalle, 'el texto');
+  // Alguien con Quemadura y un Arma ígnea alumbran 1 y no se apagan.
+  S.inventario = []; S.luzApagada = []; S.efectos = [{id: 'q', nombre: 'Quemadura', esQuemadura: true, activo: true, turnos: 3, stacks: 2, mods: []}]; igual([v(), FichaCalculo.lucesDe(S)[0].fija], ['1,0,6', true]);
+  S.efectos = [{id: 'w', nombre: 'Arma ígnea', armaElemental: 'fuego', activo: true, permanente: true, mods: []}, {id: 'x', nombre: 'Arma helada', armaElemental: 'hielo', activo: true, mods: []}]; igual([v(), FichaCalculo.luzCambiar(S, false).ok], ['1,0,6', false]);
 });
 prueba('✨ La luz de los creeps (2026-12-18): el Gusano de luz publica luz 1 y visión +1 (CreepCalculo.vistaPub); el mapa la dibuja y la suma (js/03)', async () => {
   const g = CREEPS_BASE.find(c => c.nombre === 'Gusano de luz');

@@ -153,7 +153,7 @@ function iconosLista(id, t, est){
   (est.estados || []).forEach(e => {
     if(!e || !e.nombre || (e.derivado && !e.area && !e.quieto && e.nombre !== 'Sobrepeso' && e.nombre !== 'Armadura rota') || e.activo === false) return;   // (los de un área sí: js/103; ⚖ el Sobrepeso también; 🛡 la Armadura rota de las piezas de un personaje, P352: tiene la Defensa baja)
     const k = iconosNorm(e.nombre);
-    if(conLuz && /^(iluminado|destello) \(/.test(k)) return;   // 🔥 lo dice la llamita del token (js/187)
+    if(conLuz && /^(iluminado|destello) \(/.test(k)) return;   // 💡 lo dice la llamita del token (js/187)
     if(k === 'sigilo' && !(typeof enSigilo === 'function' && enSigilo(t))) return;
     if(!vistos.has(k)) vistos.set(k, e);
   });
@@ -272,7 +272,7 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
   const deArea = typeof estadosDeArea === 'function' ? estadosDeArea(t) : [];
   if(deArea.length) est = {...(est || {}), estados: [...((est && est.estados) || []), ...deArea]};
   iconosHit.delete(id);
-  const luz = typeof luzDeToken === 'function' ? luzDeToken(t) : null;   // 🔥 la llamita de lo que alumbra (js/187, N31)
+  const luz = typeof luzDeToken === 'function' ? luzDeToken(t) : null;   // 💡 la llamita de lo que alumbra (js/187, N31)
   if((!est || !est.estados || !est.estados.length) && !mano && !luz) return res;
   const lista = iconosLista(id, t, est || {estados: []});
   if(mano) lista.push({clave: '__mano', e: {nombre: 'Nada en la mano', mano: true}});
@@ -295,7 +295,7 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
     if(def && def.anim) res.animando = true;
     return {px, py, def};
   });
-  // 🔥 La llamita: en el vértice que sigue; con los seis ocupados, en el medio de arriba. No entra en los grupos: es un botón.
+  // 💡 La llamita: en el vértice que sigue; con los seis ocupados, en el medio de arriba. No entra en los grupos: es un botón.
   let llama = null;
   if(luz){
     const {px, py} = lugar(circulos.length < 6 ? circulos.length : 6);

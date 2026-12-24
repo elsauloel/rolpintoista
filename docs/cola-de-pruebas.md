@@ -4999,8 +4999,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   mismo N suma solo con poca luz —hasta «Normal», 6—, cubre la espalda y delata; de Día claro, 8, para arriba no suma ni delata). Se está repasando la lista
   de luces del mapa. Después, aparte: repasar los ~18 ítems de visión sola (idea: 1 en Común, 2 en Buena; las luces, más).
   **Programado y publicado el 2026-12-24** (vtt-hexgrid/js/187-luz.js, js/03, comun/ficha-calculo.js): los puntos 1 a 6, el corte de día, el menú y «Luz
-  tenue», y el texto de las 13 luces que se consumen. **Falta (con el dueño)**: los otros 17 ítems (número, texto y sacarles la visión aparte), y si
-  alguien En llamas alumbra.
+  tenue», y el texto de las 13 luces que se consumen. **Falta (con el dueño)**: los otros 17 ítems (número, texto y sacarles la visión aparte). El ícono pasó a ser 💡 (el fuego se confundía con la Quemadura). Quien tiene Quemadura y quien lleva
+  un Arma ígnea alumbran 1, y no se apagan.
   (5) Las zonas de fuego iluminan su área y 1 casilla más alrededor. (6) Las bengalas que se tiran iluminan su zona; las que salen del personaje,
   alrededor del personaje. (7) Los ítems avisan en su descripción que delatan; se repasan de a 10 con el dueño (primeros 10: los consumibles).
 - [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la

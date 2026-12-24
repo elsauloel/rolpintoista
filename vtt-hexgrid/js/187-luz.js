@@ -1,5 +1,5 @@
-// js/187-luz.js — 🔥 Lo que alumbra (N31, dueño, 2026-12-24): la llamita alrededor del token de quien lleva una luz. Tocarla la apaga o la prende (si se puede);
-// los turnos del objeto corren igual. Con una luz prendida no se está en sigilo. De día (Día claro o más) la luz no suma ni delata: la llamita, gris.
+// js/187-luz.js — 💡 Lo que alumbra (N31, dueño, 2026-12-24): la lamparita alrededor del token de quien lleva una luz. Tocarla la apaga o la prende (si se puede);
+// los turnos del objeto corren igual. Con una luz prendida no se está en sigilo. De día (Día claro o más) la luz no suma ni delata: la lamparita, gris.
 // La cuenta de cada personaje: FichaCalculo.lucesDe (comun/ficha-calculo.js); publica resumen.luz / luzTotal / luzFija / luzOff. Lo que se ve: js/03.
 
 // → {n: cuánto alumbra, prendida, seApaga} o null. De un creep, su luz propia (no se apaga).
@@ -22,16 +22,16 @@ function luzLlamaDibujar(px, py, r, luz, z, circulo, ahora){
   const s = luz.prendida ? 1 + 0.08 * Math.sin(ahora / 160) : 1;
   ctx.font = iconosFuente(r * 1.15 * s);
   ctx.fillStyle = '#fff';
-  ctx.fillText('🔥', px, py + r * 0.06);
+  ctx.fillText('💡', px, py + r * 0.06);
   ctx.restore();
 }
 function luzGlobo(t, luz){
   const cas = `${luz.n} casilla${luz.n === 1 ? '' : 's'}`;
-  const pie = luz.seApaga && luzEsMio(t) ? `<div style="margin-top:4px;color:#F0D27A">Tocá la 🔥 para ${luz.off ? 'prenderla' : 'apagarla'}. Los turnos corren igual.</div>` : '';
+  const pie = luz.seApaga && luzEsMio(t) ? `<div style="margin-top:4px;color:#F0D27A">Tocá la 💡 para ${luz.off ? 'prenderla' : 'apagarla'}. Los turnos corren igual.</div>` : '';
   const [tit, txt] = !lucesSirven() ? ['Lleva una luz', 'Es de día: no hace falta. Ni suma visión ni delata.']
     : luz.off && !luz.prendida ? ['Luz apagada', 'Apagada no suma visión ni delata.']
     : ['Lleva luz', `Ve ${cas} más lejos, y también a su espalda. Sus enemigos ven de lejos a quien la lleva y a quien esté a ${cas} o menos.`];
-  return `<div style="font-weight:700;color:#F2A03D">🔥 ${tit}</div><div>${txt}</div>${pie}`;
+  return `<div style="font-weight:700;color:#F2A03D">💡 ${tit}</div><div>${txt}</div>${pie}`;
 }
 const luzCambiando = new Set();
 function luzClic(m){
@@ -39,7 +39,7 @@ function luzClic(m){
   if(!ic || !ic.luz) return false;
   const t = tokens.get(ic.id);
   if(!luzEsMio(t)) return false;   // (el clic sigue: elige el token)
-  if(!ic.luz.seApaga){ toast('🔥 Esa luz no se puede apagar'); return true; }
+  if(!ic.luz.seApaga){ toast('💡 Esa luz no se puede apagar'); return true; }
   luzAlternar(t, !!ic.luz.off);
   return true;
 }
@@ -51,7 +51,7 @@ async function luzAlternar(t, prender){
     const ok = await editarPersonajeMapa(t.fichaId, S => {
       const r = FichaCalculo.luzCambiar(S, prender);
       if(!r.ok) return false;
-      txt = prender ? '🔥 Prendiste la luz' : FichaCalculo.luzApagadaTxt(r);
+      txt = prender ? '💡 Prendiste la luz' : FichaCalculo.luzApagadaTxt(r);
       if(!prender && r.fijas.length) txt += ` Sigue alumbrando: ${r.fijas.map(x => x.nombre).join(', ')}.`;
       if(prender && lucesSirven() && luzSacarSigilo(S)) txt += ': saliste del sigilo';
       return true;
@@ -81,7 +81,7 @@ function luzVigilar(){
     const luz = luzDeToken(t);
     if(!antes.sigilo && luz && luz.seApaga && !num(r.luzFija)){ luzAlternar(t, false); return; }
     luzCambiando.add(t.fichaId);
-    editarPersonajeMapa(t.fichaId, S => luzSacarSigilo(S)).then(ok => { if(ok) toast('🔥 Con la luz prendida te ven: saliste del sigilo'); })
+    editarPersonajeMapa(t.fichaId, S => luzSacarSigilo(S)).then(ok => { if(ok) toast('💡 Con la luz prendida te ven: saliste del sigilo'); })
       .catch(err => console.error('Luz y sigilo:', err)).finally(() => luzCambiando.delete(t.fichaId));
   });
 }

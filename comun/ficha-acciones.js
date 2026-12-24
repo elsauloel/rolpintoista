@@ -46,7 +46,7 @@ const FichaAcciones = (() => {
     }
     // Marcado (2026-10-05): mientras dure la marca no se puede entrar en sigilo (se le saca a mano si la mesa decide otra cosa).
     if(Combatiente.marcadoEn(S.efectos)){ ui.toast('Estás Marcado: no podés entrar en sigilo hasta que se te vaya la marca'); return; }
-    // 🔥 Con una luz prendida no se entra (N31, dueño, 2026-12-24): se apaga primero; una que no se apaga (una bengala, un escudo fluorescente), no deja.
+    // 💡 Con una luz prendida no se entra (N31, dueño, 2026-12-24): se apaga primero; una que no se apaga (una bengala, un escudo fluorescente), no deja.
     // De día no cuenta: la luz no se nota.
     const luces = FichaCalculo.luzSirve() ? FichaCalculo.luzPrendida(S) : [];
     const fija = luces.find(x => x.fija);
@@ -467,7 +467,7 @@ const FichaAcciones = (() => {
       // Un consumible que deja una zona en el mapa (2026-10-08, las bengalas: `zonaUso`, la misma Ejecución de una zona): se usa desde el mapa;
       // sin el mapa, no se gasta.
       if((it.zonaUso && !ui.colocarZona) || (it.aceleradorMapa && !ui.acelerador) || (it.townPortal && !ui.townPortal) || (it.duelo && !ui.terminar) || (it.invocaTemporal && !ui.invocar)){ ui.toast(`${it.nombre} se usa desde el mapa (tu Botonera en el mapa): ahí elegís dónde`); return; }
-      // 🔥 Una antorcha de día no hace nada (N31, 2026-12-24): avisa antes de gastarla y deja seguir.
+      // 💡 Una antorcha de día no hace nada (N31, 2026-12-24): avisa antes de gastarla y deja seguir.
       if((it.efectoMods || []).some(m => m && m.stat === 'luz' && num(m.val) > 0) && !FichaCalculo.luzSirve()){
         if(consumiendoTrampa.has(id)) return;
         consumiendoTrampa.add(id);

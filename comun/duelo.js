@@ -192,6 +192,17 @@ const Duelo = (() => {
 .duelo-texto{position:fixed;left:14px;top:90px;width:min(270px,22vw);max-height:70vh;overflow:auto;background:rgba(21,26,38,.97);border:1px solid #39435c;border-left:3px solid #c98545;border-radius:10px;padding:10px 12px;color:#e9ecf4;font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:2}
 .duelo-texto b.t{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#c98545;margin-bottom:6px}
 #duelo-fondo.min .duelo-texto{display:none}
+/* 📜 En el duelo, el texto va adentro del menú, arriba de los pasos, y queda fijo al bajar (N38, dueño, 2026-12-24). Brilla fuerte 3 s y queda el borde. */
+.duelo-que{position:sticky;top:0;z-index:4;padding:14px 18px 0;background:#151a26}
+.duelo-que-caja{border:2px solid #e3a85a;border-radius:12px;background:#2a2627;padding:10px 14px;font-size:15.5px;line-height:1.45;box-shadow:0 0 8px rgba(227,168,90,.25)}
+.duelo-que b.t{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#e3a85a;margin-bottom:4px}
+.duelo-que-txt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.duelo-que.abierto .duelo-que-txt{display:block;max-height:34vh;overflow:auto}
+.duelo-que-mas{display:block;margin:4px 0 0 auto;background:none;border:0;color:#e3a85a;font:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:0}
+.duelo-que-mas[hidden]{display:none}
+.duelo-que-caja.brilla{animation:duelo-que-brillo 3s ease-in-out both}
+@keyframes duelo-que-brillo{0%,33%,66%{box-shadow:0 0 6px rgba(227,168,90,.35)}16%,50%,83%{box-shadow:0 0 28px 3px rgba(255,205,120,.95)}100%{box-shadow:0 0 8px rgba(227,168,90,.25)}}
+@media (prefers-reduced-motion: reduce){.duelo-que-caja.brilla{animation:none}}
 .duelo-texto details.tec{margin-top:8px;font-size:12px;color:#9aa3b8}
 .duelo-texto details.tec summary{cursor:pointer;color:#c98545}
 .duelo-manual .tg{display:inline-flex;gap:5px;align-items:center;cursor:pointer;float:right}
@@ -4789,6 +4800,41 @@ const Duelo = (() => {
     if(!vistos.length) return '';
     return 'podés usar ' + (vistos.length === 1 ? vistos[0] : vistos.slice(0, -1).join(', ') + ' o ' + vistos[vistos.length - 1]);
   }
+  const queVisto = new Map();   // id del duelo → {t0: cuándo se vio por primera vez, abierto: «ver más»} (se redibuja con cada cambio: el brillo sigue donde iba)
+  function queHaceDibujar(f, d){
+    const cuerpo = f.querySelector('.duelo-cuerpo'), caja = f.querySelector('.duelo-caja');
+    if(!cuerpo || !caja) return;
+    // Con el menú minimizado el brillo todavía no empezó a contar: arranca cuando se lo ve.
+    const min = f.classList.contains('min'), v = queVisto.get(d.id) || {t0: 0, abierto: false};
+    if(!v.t0 && !min) v.t0 = Date.now() + 700;   // (el menú tarda eso en desplegarse desde el token)
+    queVisto.set(d.id, v);
+    // Solo la descripción, con sus globos (P361: las notas ⚙ / ✋ que hayan quedado pegadas son del detalle).
+    const pt = typeof ItemCorto !== 'undefined' && ItemCorto.partes ? ItemCorto.partes(d.ataque.texto) : {hace: d.ataque.texto};
+    const x = document.createElement('div'), pasaron = v.t0 ? Date.now() - v.t0 : 0;
+    x.className = 'duelo-que' + (v.abierto ? ' abierto' : '');
+    x.innerHTML = `<div class="duelo-que-caja${!min && pasaron < 3000 ? ' brilla' : ''}" style="animation-delay:${-pasaron}ms"><b class="t">📜 ${_esc(nombreAtq(d))}</b><div class="duelo-que-txt">${typeof Glosario !== 'undefined' && Glosario.marcar ? Glosario.marcar(pt.hace) : _esc(pt.hace)}</div>
+      <button type="button" class="duelo-que-mas" hidden></button></div>`;
+    cuerpo.before(x);
+    const txt = x.querySelector('.duelo-que-txt'), mas = x.querySelector('.duelo-que-mas');
+    const medir = () => {
+      x.classList.remove('abierto');
+      const largo = txt.scrollHeight > txt.clientHeight + 2;
+      x.classList.toggle('abierto', largo && v.abierto);
+      mas.hidden = !largo; mas.textContent = v.abierto ? 'ver menos ▴' : 'ver más ▾';
+      caja.style.scrollPaddingTop = (x.offsetHeight + 8) + 'px';
+    };
+    mas.onclick = () => { v.abierto = !v.abierto; medir(); };
+    medir();
+    // Se dibujó minimizado: al verse (o al cambiar de ancho) se mide y, la primera vez, brilla.
+    if(typeof ResizeObserver !== 'undefined'){
+      let ancho = x.offsetWidth;
+      new ResizeObserver(() => {
+        if(x.offsetWidth === ancho || !x.offsetWidth) return;
+        ancho = x.offsetWidth; medir();
+        if(!v.t0){ v.t0 = Date.now(); const c = x.querySelector('.duelo-que-caja'); c.style.animationDelay = '0ms'; c.classList.add('brilla'); }
+      }).observe(x);
+    }
+  }
   function dibujar(){
     const d = actual && actual.dato;
     const f = document.getElementById('duelo-fondo');
@@ -4876,18 +4922,9 @@ const Duelo = (() => {
         </div>
       </div></div>`;
     if(min) f.classList.add('min');
-    // 📜 El texto de la habilidad o del arma, a la izquierda (2026-10-15, dueño: «durante un duelo tener a la izquierda el recuadro del texto de la
-    // habilidad, para saber qué está sucediendo y qué debería suceder»). Viaja en `ataque.texto` (lo arma crear()).
-    if(d.ataque && d.ataque.texto){
-      const tx = document.createElement('div');
-      tx.className = 'duelo-texto';
-      // Solo la descripción, con sus globos (P361: un solo cuadro de detalle, que acá no va; las notas ⚙ / ✋ que hayan quedado pegadas a la
-      // descripción, tampoco: son del detalle).
-      const pt = typeof ItemCorto !== 'undefined' && ItemCorto.partes ? ItemCorto.partes(d.ataque.texto) : {hace: d.ataque.texto, tecnico: ''};
-      const marcar = x => typeof Glosario !== 'undefined' && Glosario.marcar ? Glosario.marcar(x) : _esc(x);
-      tx.innerHTML = `<b class="t">📜 ${_esc(nombreAtq(d))}</b>${marcar(pt.hace)}`;
-      f.appendChild(tx);
-    }
+    // 📜 El texto de la habilidad o del arma (2026-10-15, dueño: «para saber qué está sucediendo y qué debería suceder»). Desde el 2026-12-24 (N38) va
+    // adentro del menú, arriba de los pasos y fijo al bajar, con tres renglones y «ver más». Viaja en `ataque.texto` (lo arma crear()).
+    if(d.ataque && d.ataque.texto) queHaceDibujar(f, d);
     // El paso en curso (el último que aparece, mientras el duelo siga abierto) late para llamar la atención.
     if(d.estado !== 'resuelto' && d.estado !== 'cancelado'){
       const pasos = f.querySelectorAll('.duelo-paso');
@@ -4902,7 +4939,7 @@ const Duelo = (() => {
       if(!cambio) caja.scrollTop = scrollAntes;
       else{
         const objetivo = f.querySelector('.duelo-paso.activo') || f.querySelector('.duelo-fin');
-        if(objetivo) caja.scrollTop += objetivo.getBoundingClientRect().top - caja.getBoundingClientRect().top - 70;
+        if(objetivo) caja.scrollTop += objetivo.getBoundingClientRect().top - caja.getBoundingClientRect().top - Math.max(70, ((f.querySelector('.duelo-que') || {}).offsetHeight || 0) + 12);
       }
     }
     f.querySelector('[data-min]').onclick = minimizar;

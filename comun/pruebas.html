@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=golpe1223"></script>
-<script src="duelo.js?v=abrir1224"></script>
+<script src="duelo.js?v=que1224b"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -4237,6 +4237,12 @@ prueba('🥷 el mapa: js/145 se engancha al dibujo (quién se dibuja, el alfa de
   cierto(/ganchoEvaEmpezar\(\{a: id, texto: FxRevelado\.CARTEL_TXT, color: 'revelado'/.test(t145) && !/ganchoEvaPublicar/.test(t145), 'el cartel no se publica');
   cierto(/reveladoPorOjo\(t\)\)+ return;/.test(t145), 'lo que el GM ve por el ojo no cuenta');
   cierto(/revelado: \{arriba:/.test(t96) && /comun\/fx-revelado\.js\?v=/.test(html) && /js\/145-revelado-fx\.js\?v=/.test(html), 'el color y la carga');
+});
+prueba('📜 El texto del skill va adentro del menú del duelo, fijo arriba y con «ver más» (N38, 2026-12-24)', async () => {
+  const t = await (await fetch('duelo.js', {cache: 'no-store'})).text();
+  cierto(/if\(d\.ataque && d\.ataque\.texto\) queHaceDibujar\(f, d\)/.test(t) && /cuerpo\.before\(x\)/.test(t), 'adentro del menú, antes de los pasos');
+  cierto(/\.duelo-que\{position:sticky;top:0/.test(t) && /-webkit-line-clamp:3/.test(t) && /ver más ▾/.test(t), 'fijo y recortado');
+  cierto(/animation:duelo-que-brillo 3s/.test(t) && /prefers-reduced-motion: reduce\)\{\.duelo-que-caja\.brilla\{animation:none/.test(t), 'el brillo dura 3 s y respeta «menos animaciones»');
 });
 prueba('⚔ Las animaciones del ataque común: qué paso se anima (FxAtaque.pasos)', () => {
   const base = {id: 'd1', ataque: {tipo: 'arma'}, atacante: {tokenId: 'a'}, defensor: {tokenId: 'b'}};

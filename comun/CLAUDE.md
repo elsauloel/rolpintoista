@@ -2606,7 +2606,7 @@ versión parecida en más de una, es candidato a juntar.
   `creep-lupa.js`, la ventana «Ver» de la biblioteca de GM Tools, js/05), las tarjetas de las listas plegado (ficha js/04 y js/10, GM Tools js/05), el globo
   de «Ejecutar» (`TipEjecutar.attrs(nombre, detalle, hab)`: con la habilidad entera), las bibliotecas (`biblioteca.js cuerpoDe`, tipos skills / habs_creep /
   pasivas) y los editores (`ficha-editor.js`, `creep-editor.js`, ficha js/04 `#hi-reglas`: un solo campo de detalle; el resumen muestra el cuadro).
-  **Al lado del duelo, solo la descripción** (`duelo.js`, y lo mismo en `asistente-duelo-hab.js`). **Las habilidades de creep de fábrica**
+  **En el duelo, solo la descripción** (`duelo.js` `queHaceDibujar`: desde el 2026-12-24, N38, adentro del menú, fija arriba, con «ver más» y un brillo de 3 s, y lo mismo en `asistente-duelo-hab.js`). **Las habilidades de creep de fábrica**
   (`creeps-base.js armarHab`): `detalle` = la descripción y `reglas` = las reglas de la receta (`sp.reglas`) + «⚙ Automatizado: …» + «✋ A mano: …»
   (`armarDetalle` devuelve `{descripcion, tecnico}`); las ya guardadas con la línea pegada no se reescriben (se separan al mostrarlas). Quien lea esa línea
   mira las dos: `CreepCalculo.habPartes` (la Mesa: descripción + lo de «a mano»), `migrarHabPdg` y las migraciones de cooldown de `creep-calculo.js`.

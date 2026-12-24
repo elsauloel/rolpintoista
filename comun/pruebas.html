@@ -151,7 +151,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=chamullo1224"></script>
+<script src="tres-copas.js?v=espera1224"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17420,6 +17420,20 @@ grupo('Tres copas');
     const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text());
     cierto(/const CUBILETE = \['PRIMER CUBILETE', 'SEGUNDO CUBILETE', 'TERCER CUBILETE'\]/.test(js) && /INVITA LA CASA: ¡TIRÁ OTRA VEZ/.test(js), 'los textos');
     cierto(/const pide = tirarCentro\(true\); if\(pide && pide\.txt\) return;/.test(js) && /pintarTirarCentro\(centro\);/.test(js), 'lo pinta la sala y cartelDeFase se calla');
+  });
+  prueba('🤔 T5 (dueño, 2026-12-24): mientras piensa, siempre hace algo al empezar y después cada 3 a 8 segundos, sin repetir y a veces de los comunes', () => {
+    const D = enMano([30], [[30, 'borracho']]), s = D.sillas[1]; let comunes = 0, suyos = 0;
+    for(const p of Object.keys(TresCopas.PERSONAS)) for(let k = 0; k < 12; k++){
+      s.pers = p; D.paso = k; const l = TresCopas.gestosPensando(D, 1, 6);
+      igual([l.length, new Set(l.map(g => g.txt)).size, l[0].ms >= 700 && l[0].ms <= 1500, l.every((g, n) => !n || (g.ms - l[n - 1].ms >= 2999 && g.ms - l[n - 1].ms <= 8001)), l.some(g => /[{}]|undefined/.test(g.txt))], [6, 6, true, true, false]);
+      l.forEach(g => { if(g.ico) TresCopas.GESTOS_LIBRES.neutro.some(x => x[0].replace('{n}', s.n) === g.txt) ? comunes++ : suyos++; });
+      igual(TresCopas.gestosPensando(D, 1, 6), l);   // todas las pantallas, lo mismo
+    }
+    cierto(comunes > 60 && suyos > 60, comunes + ' ' + suyos);
+  });
+  prueba('🤔 T5 (dueño, 2026-12-24): ningún parroquiano queda trabado: el reloj no depende de la pestaña y, si otra tirada está en curso, se reintenta', async () => {
+    const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('function anfitrion(){'), js.indexOf('async function juegaParro('));
+    igual([(a.match(/siLibre\(/g) || []).length, /setTimeout\(/.test(a), /new Worker\(/.test(js), /pasoVisto\.t > 12000/.test(a) && /const aLaVez = !!solo && tirandoMana;/.test(js)], [3, false, true, true]);
   });
   prueba('👁 T1 (dueño, 2026-12-24): cada decisión de un parroquiano dice por qué; el chamullo del Astuto se confiesa, el Loco no tiene motivo, y nunca queda vacío', () => {
     const D = enMano([30], [[30, 'prudente']]), s = D.sillas[1], dados = (a, b) => { D.sillas[0].d[0] = a; D.sillas[0].x[0] = 0; s.d[0] = b; s.x[0] = 0; }, dec = (p, ...r) => { s.pers = p; return TresCopas.decidir(D, 1, seq(...r)); };

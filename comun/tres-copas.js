@@ -216,6 +216,31 @@ const TresCopas = (() => {
     const vecino = vec.length ? vec[Math.floor(r() * vec.length)] : '';
     return {txt: g[0].replace('{n}', s.n).replace('{otro}', otro).replace('{vecino}', vecino), ico: g[1], mov: g[2], clase};
   }
+  // 🤔 Lo que hace un parroquiano mientras piensa (T5, dueño, 2026-12-24): siempre algo al empezar, suyo o de cualquiera, y después otra cosa cada
+  // 3 a 8 segundos al azar, sin repetir, hasta que juegue. Sale de la mesa (mano, paso y silla): todas las pantallas ven lo mismo sin guardar nada.
+  // No depende de si está haciendo una avivada: la espera no lo delata. → [{ms (desde que le toca), txt, ico, mov}]
+  function gestosPensando(D, i, cuantos = 14){
+    const s = D.sillas[i], G = s && GESTOS_LIBRES[s.pers];
+    if(!G) return [];
+    let h = 2166136261;
+    for(const c of `${s.id}|${D.mano}|${D.paso}|piensa`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    const r = () => { h = (h + 0x6D2B79F5) | 0; let x = Math.imul(h ^ (h >>> 15), 1 | h); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };   // (sumando: la de gestoLibre, en series largas, se repite)
+    const P = PERSONAS[s.pers], sirve = g => !/\{(otro|vecino)\}/.test(g[0]), suyos = [...(GESTOS_DE[s.n] || []), ...G.claro, ...G.indicio].filter(sirve), comunes = GESTOS_LIBRES.neutro.filter(sirve);
+    const bien = fuerza(D, i) + (P.veDoble ? (r() - 0.5) * 2 * errorBorracho(D) : 0) >= 0;   // con sus reglas de siempre (el Astuto miente; el Loco y el Rico, al azar)
+    const vistos = new Set(), l = [], conNombre = g => g[0].replace('{n}', s.n);   // (el mismo gesto puede estar en dos listas: se compara ya con el nombre)
+    let ms = 700 + r() * 800;
+    for(let n = 0; n < cuantos; n++){
+      let g = null;
+      for(let k = 0; k < 40 && (!g || vistos.has(conNombre(g))); k++){
+        const t = r();
+        g = t < 0.4 ? [ticSegun(D, i, bien, r), null, null] : azar(t < 0.7 ? suyos : comunes, r);
+      }
+      vistos.add(conNombre(g));
+      l.push({ms: Math.round(ms), txt: conNombre(g), ico: g[1], mov: g[2]});
+      ms += 3000 + r() * 5000;
+    }
+    return l;
+  }
   // Los nombres de los que tiene al lado en la mesa (uno de cada lado; con dos sentados, el otro).
   function vecinosDe(D, id){
     const L = D.sillas.filter(x => !x.sale), i = L.findIndex(x => x.id === id);
@@ -1226,6 +1251,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
+    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

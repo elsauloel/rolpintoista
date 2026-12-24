@@ -21,7 +21,10 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   el GM, los dados de los parroquianos que no juegan solos.
 - [x] **T4** · que «Volver a tirar» permita elegir el dado
   → Descartada (dueño, 2026-12-24): elegir el dado «es darle demasiada ventaja»; sigue volviéndose a tirar el de la copa en juego.
-- [ ] **T5** · el borracho tarda mucho: que las esperas de los parroquianos vengan siempre con gestos y/o frases (si tardan mucho, más de una)
+- [x] **T5** · el borracho tarda mucho: que las esperas de los parroquianos vengan siempre con gestos y/o frases (si tardan mucho, más de una)
+  → Hecha (2026-12-24): mientras piensa siempre hace algo al empezar (suyo o de cualquiera) y después cada 3 a 8 segundos al azar, sin repetir, también con una
+  avivada en curso o si lo maneja el GM. Borracho y Loco piensan de 3 a 8 s; con avivada, menos. Se arregló la espera de más: la tirada de su avivada se perdía si
+  justo rodaba el d20 del tabernero (quedaba trabado) y la pestaña del GM, sin mirarla, iba en cámara lenta.
 - [ ] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
 - [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
 - [ ] **T8** · que los jugadores dispongan de todo el dinero de su ficha en todo momento

@@ -40,7 +40,7 @@ const TresCopas = (() => {
         mal: ['{n}: «Bah, la suerte es para los giles».', '{n} putea bajito a sus dados.', '{n}: «¿Quién mezcló estos dados, el tabernero?»', '{n}: «Esto no es justo, che.»', '{n} se queja en voz alta de su suerte.', '{n}: «¡Estos dados están meados por los gauchos!»']}},
     // 🦊 El Astuto (antes «El Ventajero»; auditoría del dueño, 2026-12-20). La clave interna sigue siendo `ventajera`.
     // `mienteTic`: la chance de que lo que deja ver sea al revés de lo que tiene («la mayoría invertidas, pero cada tanto las correctas»).
-    ventajera: {nombre: 'El Astuto', icono: '🦊', actitud: 'Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.', desc: 'Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.', mienteTic: 0.7,
+    ventajera: {nombre: 'El Astuto', icono: '🦊', actitud: 'Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.', desc: 'Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (chamulla). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.', mienteTic: 0.7,
       tic: {bien: ['{n} sonríe de costado.', '{n} juega con una moneda entre los dedos.', '{n} se acomoda el sombrero sin mirar a nadie.', '{n} mira a cada uno a los ojos, tranquilo.', '{n}: «Linda noche para ganar.»', '{n}: «Yo no me apuro, che.»'],
         mal: ['{n} frunce el ceño y mira sus copas.', '{n} tamborilea con los dedos, sin parar.', '{n} se rasca la nuca.', '{n} pide una copa y no la toca.', '{n} suspira, apenas.', '{n}: «Hoy no es mi noche…»', '{n}: «Estos dados me quedan grandes.»']}},
     timbero: {nombre: 'El Timbero', icono: '🎰', actitud: 'Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.', desc: 'No se sabe retirar: casi siempre iguala, y nunca se va de la mesa por su cuenta. Sube si viene aunque sea un poco mejor, y cuantas más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad. De lo que espía, solo usa las buenas noticias. Hace bastantes avivadas (25 de cada 100 turnos) y le gusta robar del pozo.',
@@ -247,7 +247,7 @@ const TresCopas = (() => {
       bien: ['{n}: «Bienaventurados los que pierden, porque ellos ganarán… la próxima.»'], mal: ['{n}: «Perdónalos, que no saben lo que tiran.»']},
     'Patricio, un linyera con un pato en la cabeza': {siempre: ['{n}: «¿Qué pato?»', '{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»', '{n}: «No sé de qué pato me habla.»', 'El pato de {n}: «Cuac.»'],
       bien: ['{n}: «Siento la cabeza calentita, como protegida.»'], mal: ['{n}: «Alguien en esta mesa está graznando, y me desconcentra.»']},
-    'Señora con collar de perlas': {siempre: ['{n}, a una moneda: «Saludá a la gente, Alberto.»', '{n}: «Las perlas me dicen que vas de farol.»', '{n}: «Silencio, que el té está escuchando.»',
+    'Señora con collar de perlas': {siempre: ['{n}, a una moneda: «Saludá a la gente, Alberto.»', '{n}: «Las perlas me dicen que es puro chamullo.»', '{n}: «Silencio, que el té está escuchando.»',
       '{n}: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»'], bien: ['{n}: «Las monedas vuelven a casa con mamá.»'], mal: ['{n}: «¡Alberto, volvé al bolsillo!»']},
     // (dueño: «que diga al aire unos y ceros»: «Hola», «WIN» y «SOS»)
     'Un robot oxidado': {siempre: ['{n}: «01001000 01101111 01101100 01100001»'], bien: ['{n}: «Probabilidad de victoria: alta. Bip.»', '{n}: «01010111 01001001 01001110»'],
@@ -773,7 +773,7 @@ const TresCopas = (() => {
   }
   // La entrada que elige un parroquiano que abre: la de la mano anterior (dueño, 2026-12-20: «se va a usar como referencia de alto, bajo,
   // mediano la entrada de la mesa anterior»; la primera mano la abren los jugadores y la referencia es 5; una mesa solo de parroquianos no se puede repartir), según su personalidad: el Prudente la mitad, el Bocón y el Ventajero eso (el Ventajero, una de cada cinco, una vez y media:
-  // farolea), el Timbero una vez y media y un cuarto más por cada mano seguida que viene ganando, el Borracho al azar entre la mitad y el
+  // chamulla), el Timbero una vez y media y un cuarto más por cada mano seguida que viene ganando, el Borracho al azar entre la mitad y el
   // doble, y el Rico aburrido el doble. Mínimo 1, sin pasar la entrada más alta (`anteMax`).
   const ANTE_PERS = {prudente: 0.5, bocon: 1, ventajera: 1, timbero: 1.5, borracho: 1, rico: 2, loco: 1};
   const anteBase = D => D.mano ? Math.max(1, Number(D.ante) || 5) : 5;
@@ -862,7 +862,7 @@ const TresCopas = (() => {
     // El Timbero solo usa lo que espió si es una buena noticia (dueño, 2026-12-19); el Borracho mira sus dados pero ve doble; el Loco, ni los mira.
     let q = s.pers === 'timbero' ? Math.max(fuerza(D, i), fuerza(D, i, false)) : fuerza(D, i);
     if(P.veDoble) q += (rnd() - 0.5) * 2 * errorBorracho(D);   // lo que cree, no lo que tiene
-    const q0 = q;   // antes del farol del Astuto (para `porqueDe`)
+    const q0 = q;   // antes del chamullo del Astuto (para `porqueDe`)
     let tipo = 'igu', m = 0;
     const k = escala(D);
     const sube = n => { const v = Math.min(libre, Math.max(1, Math.round(n * k))); if(v > 0){ tipo = 'sub'; m = v; } };
@@ -887,10 +887,10 @@ const TresCopas = (() => {
     if(gratis) tipo = 'igu';   // nadie se retira si puede pasar gratis (salvo el Loco)
     let tic = '';
     if(rnd() < FREC_GESTOS * 2 / 3) tic = ticSegun(D, i, q >= 0, rnd);   // uno de cada tres turnos dice o hace algo (dueño, 2026-12-20: la mitad de los dos de cada tres de antes)
-    return {tipo, m, tic, porque: porqueDe(D, i, {tipo, q: q0, farol: q > q0, gratis})};
+    return {tipo, m, tic, porque: porqueDe(D, i, {tipo, q: q0, chamullo: q > q0, gratis})};
   }
   // Por qué hace lo que hace (T1, dueño, 2026-12-24): solo para la pantalla del GM, en una frase, según su personalidad y lo que cree de su mano.
-  function porqueDe(D, i, {tipo, q, farol, gratis}){
+  function porqueDe(D, i, {tipo, q, chamullo, gratis}){
     const s = D.sillas[i], dif = D.apuesta - s.puesto, sin = efectivo(D, i) - dif <= 0;
     const mano = q > 6 ? 'cree que viene muy por encima de los demás' : q > 2 ? 'cree que viene mejor que los demás' : q >= -2 ? 've la mano pareja' : q >= -6 ? 'cree que viene por debajo' : 'cree que viene muy por debajo';
     if(s.pers === 'loco') return 'ni mira sus dados: hace lo primero que se le ocurre';
@@ -899,7 +899,7 @@ const TresCopas = (() => {
     if(s.pers === 'borracho'){ const real = fuerza(D, i); if(Math.abs(q - real) > 3) doble = ` (ve doble: en realidad viene ${real > q ? 'mejor' : 'peor'} de lo que cree)`; }
     if(tipo === 'sub') switch(s.pers){
       case 'bocon': return `${mano}, y cuando sube, sube una entrada entera`;
-      case 'ventajera': return farol && q <= 3 ? `es un farol: en realidad ${mano}` : mano;
+      case 'ventajera': return chamullo && q <= 3 ? `es un chamullo: en realidad ${mano}` : mano;
       case 'timbero': return q > 0 ? mano + (s.racha ? `, y viene de racha (${s.racha})` : '') : `viene de racha (${s.racha || 0}) y se tienta, aunque ${mano}`;
       case 'borracho': return (q > 2 ? mano : `${mano}, pero se entusiasma`) + doble;
       case 'rico': return s.aburre ? `se aburre: lleva ${s.aburre} ${s.aburre === 1 ? 'turno' : 'turnos'} sin subir` : 'le sobra la plata y le divierte subir';

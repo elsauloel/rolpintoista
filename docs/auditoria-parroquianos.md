@@ -289,9 +289,9 @@ Auditado con el dueño el 2026-12-20 y programado:
 
 **Lo que ven los jugadores (en el «?»):** Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
 
-**Lo que ve el GM (cómo juega):** Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (farolea). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.
+**Lo que ve el GM (cómo juega):** Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (chamulla). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.
 
-**Entrada, cuando abre la mano:** La misma que la de la mano anterior; una de cada cinco, una vez y media (farolea).
+**Entrada, cuando abre la mano:** La misma que la de la mano anterior; una de cada cinco, una vez y media (chamulla).
 
 **Avivadas:** en su turno, 40 de cada 100 veces (una por copa como mucho). Si puede robar 2 o más del pozo, roba 4 de cada 10 veces, y fuerte: entre media y una entrada. Si no, con el dado de esta copa por debajo de la mitad suele volver a tirarlo (6 de cada 10); si no, espía a un vecino.
 
@@ -785,7 +785,7 @@ Auditado con el dueño el 2026-12-21 y programado:
   - 🍸 Señora con collar de perlas le pide al tabernero «lo de siempre para mi marido». _(lento)_
   - 😘 Señora con collar de perlas le manda un beso con la mano a Mengano… y otro a su moneda preferida, para que no se ponga celosa. _(salta)_
   - 💬 Frase: Señora con collar de perlas, a una moneda: «Saludá a la gente, Alberto.»
-  - 💬 Frase: Señora con collar de perlas: «Las perlas me dicen que vas de farol.»
+  - 💬 Frase: Señora con collar de perlas: «Las perlas me dicen que es puro chamullo.»
   - 💬 Frase: Señora con collar de perlas: «Silencio, que el té está escuchando.»
   - 💬 Frase: Señora con collar de perlas: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»
   - 💬 Frase cuando viene bien: Señora con collar de perlas: «Las monedas vuelven a casa con mamá.»

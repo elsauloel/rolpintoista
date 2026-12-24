@@ -151,7 +151,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=piensan1224"></script>
+<script src="tres-copas.js?v=chamullo1224"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17416,11 +17416,11 @@ grupo('Tres copas');
     E.turno = 1;
     igual(TresCopas.decidir(E, 1, seq(0.99)).tipo, 'sub');
   });
-  prueba('👁 T1 (dueño, 2026-12-24): cada decisión de un parroquiano dice por qué; el farol del Astuto se confiesa, el Loco no tiene motivo, y nunca queda vacío', () => {
+  prueba('👁 T1 (dueño, 2026-12-24): cada decisión de un parroquiano dice por qué; el chamullo del Astuto se confiesa, el Loco no tiene motivo, y nunca queda vacío', () => {
     const D = enMano([30], [[30, 'prudente']]), s = D.sillas[1], dados = (a, b) => { D.sillas[0].d[0] = a; D.sillas[0].x[0] = 0; s.d[0] = b; s.x[0] = 0; }, dec = (p, ...r) => { s.pers = p; return TresCopas.decidir(D, 1, seq(...r)); };
     dados(5, 20); let d = dec('prudente', 0.99); igual([d.tipo, d.porque], ['sub', 'cree que viene muy por encima de los demás, y siempre sube media entrada']);
     igual(dec('loco', 0.99, 0.99).porque, 'ni mira sus dados: hace lo primero que se le ocurre');
-    dados(5, 10); d = dec('ventajera', 0.1, 0.5, 0.99); igual([d.tipo, /^es un farol: en realidad /.test(d.porque)], ['sub', true]);
+    dados(5, 10); d = dec('ventajera', 0.1, 0.5, 0.99); igual([d.tipo, /^es un chamullo: en realidad /.test(d.porque)], ['sub', true]);
     for(const p of Object.keys(TresCopas.PERSONAS)) for(const v of [1, 8, 13, 20]) for(const r of [0.05, 0.3, 0.6, 0.95]){ dados(10, v); d = dec(p, r); cierto(d.porque && !/undefined|NaN/.test(d.porque), p + ' ' + d.porque); }
   });
   prueba('dados a mano: cada uno tira su dado; la ronda arranca cuando tiraron todos (y si se va el que falta)', () => {

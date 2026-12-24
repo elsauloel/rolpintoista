@@ -28,7 +28,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   menos la del mejor rival (de los rivales solo cuenta el d6 que está a la vista). Nadie se retira si puede pasar gratis.
   - 🧐 El Prudente: se retira si viene apenas peor (más de 2) y le toca poner; sube 2 a 4 solo si viene más de 6 arriba. Sus gestos dicen la verdad.
   - 🗣 El Bocón: sube 3 a 6 si viene más de 2 arriba; se retira solo si viene más de 6 abajo y le piden más de 3. Dice la verdad.
-  - 🃏 El Ventajero: una de cada cinco veces juega como si tuviera 8 más (farolea); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
+  - 🃏 El Ventajero: una de cada cinco veces juega como si tuviera 8 más (chamulla); sube 2 + la mitad de su ventaja + 0 a 3 si viene más de 3
     arriba; se retira si viene más de 4 abajo y le piden más de 2. Sus gestos mienten (dicen lo contrario).
   - 🎰 El Timbero: sube si viene aunque sea un poco arriba, o al azar (15 % por cada mano seguida que ganó), 2 + 2 por mano ganada + 0 a 3;
     se retira solo si viene más de 8 abajo y le piden más del 60 % de lo que tiene. Dice la verdad.
@@ -49,7 +49,7 @@ Primer boceto jugable (una sola pantalla que se pasan, sin Firebase): un artefac
   parroquianos se miden con la entrada (×entrada/5): la mesa barata y la cara se sienten iguales.
   **Los parroquianos también tiran** (dueño, 2026-12-20): su d20 lo tira el GM («🎲 Tirar el d20 de los parroquianos») o solos; en un empate
   eligen piedra, papel o tijera al azar, solos. Si abre uno, la entrada es el **20 % del promedio** de lo que tiene cada sentado
-  (`anteBase`), según su personalidad (`anteParro`): Prudente ×½, Bocón ×1, Ventajero ×1 (una de cada cinco ×1½: farolea), Timbero ×1½ y
+  (`anteBase`), según su personalidad (`anteParro`): Prudente ×½, Bocón ×1, Ventajero ×1 (una de cada cinco ×1½: chamulla), Timbero ×1½ y
   +¼ por cada mano seguida que viene ganando, Borracho al azar entre ×½ y ×2, Rico aburrido ×2; mínimo 1 y sin pasar el tope. El GM ve la
   sugerida y la puede cambiar antes de «🎲 Abrir la mano»; si juegan solos, abre él después de pensarlo. El GM tiene «⏩ Apurar el sorteo»
   (tira, elige o pone la entrada por el que no contesta).

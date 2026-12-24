@@ -17,8 +17,59 @@ function jefeTokenDe(info){
     || l.find(([, t]) => nombreDe(t) === info.creepNombre);
   return p ? p[0] : '';
 }
-function jefeCartel(tokId, sub){
-  if(tokId && typeof ganchoEvaPublicar === 'function') Promise.resolve(ganchoEvaPublicar(tokId, JEFE_TITULO, {color: 'jefe', sub, dur: 3200})).catch(err => console.error('El cartel de la Protección de jefe:', err));
+/* 💥 La protección se rompe (N24, 2026-12-24; las cuentas, en Combatiente.jefeGastar / jefeVuelve). Cada vez que frena o acorta algo gasta una carga: el
+   cartel dice cuántas quedan (en el token no se muestra: dueño, «me arrepentí»). En 0, «💥 PROTECCIÓN ROTA»: por una ronda entera todo le entra. Vuelve
+   sola, llena, cuando en la ronda siguiente llega el turno en que se rompió; y al empezar un combate. El GM la maneja con el 👑 de la ficha lite. */
+const jefeIni = () => ({ronda: num(iniciativa.ronda), turno: num(iniciativa.turno), orden: iniciativa.orden.map(o => o.id)});
+const jefeAhora = () => iniciativa.iniciado === true && iniciativa.orden.length ? {ronda: num(iniciativa.ronda), turno: num(iniciativa.turno), id: (iniciativa.orden[iniciativa.turno] || {}).id || ''} : {};
+const jefeCargasTxt = q => q === 1 ? 'queda 1 carga' : `quedan ${q} cargas`;
+async function jefeFreno(tokId, sub){
+  const t = tokens.get(tokId);
+  let r = null;
+  if(soyGM && t){ try{ await modificarCreep(t.fichaId, sc => { r = Combatiente.jefeGastar(sc, jefeAhora()); return {}; }); }catch(err){ console.error('Protección de jefe: no se pudo gastar la carga', err); } }
+  jefeCartel(tokId, sub + (r && !r.rota ? ` · ${jefeCargasTxt(r.quedan)}` : ''));
+  if(r && r.rota) jefeRotaAviso(tokId, 3300);   // (cuando se va el primer cartel: antes se pisaban)
+}
+function jefeRotaAviso(tokId, espera){
+  const t = tokens.get(tokId);
+  setTimeout(() => jefeCartel(tokId, 'Por una ronda, todo le entra', '💥 PROTECCIÓN ROTA'), espera || 0);
+  try{ mesaLinea(`💥 ${t ? nombreDe(t) : 'El jefe'}: se rompió la Protección de jefe. Por una ronda, todo le entra normal`); }catch(e){}
+}
+// Al cambiar el turno (js/04): la que cumplió su ronda vuelve. `nuevo`: recién empieza el combate, todas llenas.
+async function jefeRondaRevisar(nuevo){
+  if(!soyGM || !iniciativa.orden.length) return;
+  const ini = jefeIni();
+  for(const [id, e] of creepsPriv){
+    const sc = e && e.sc;
+    if(!sc || !sc.jefe || (!sc.jefeRota && !(nuevo && sc.jefeCargas !== undefined))) continue;
+    const sinFecha = !nuevo && !(num(sc.jefeRota.ronda) > 0);   // rota sin orden de turnos (o desde GM Tools): la ronda se cuenta desde ahora
+    if(!nuevo && !sinFecha && !Combatiente.jefeVuelve(sc.jefeRota, ini)) continue;
+    try{
+      await modificarCreep(id, x => { if(sinFecha){ if(x.jefeRota) x.jefeRota = {...x.jefeRota, ...jefeAhora()}; } else Combatiente.jefeLlenar(x); return {}; });
+      if(nuevo || sinFecha) continue;
+      const tk = [...tokens.entries()].find(([, t]) => t && t.tipo === 'creep' && t.fichaId === id);
+      if(tk) jefeCartel(tk[0], `Volvió: ${jefeCargasTxt(Combatiente.jefeMax(sc)).replace(/^quedan? /, '')}`);
+      mesaLinea(`🛡 ${sc.nombre || 'El jefe'}: volvió la Protección de jefe`);
+    }catch(err){ console.error('Protección de jefe: no se pudo devolver', err); }
+  }
+}
+// El 👑 de la ficha lite de un jefe (js/15): romperla, devolverla o tocar las cargas a mano.
+async function jefeAMano(creepId){
+  const e = creepsPriv.get(creepId), sc = e && e.sc; if(!soyGM || !sc) return;
+  const q = Combatiente.jefeQuedan(sc), max = Combatiente.jefeMax(sc);
+  const r = await Confirmar.elegir(sc.jefeRota ? 'Está rota: todo le entra normal hasta que pase la ronda.' : `Le ${jefeCargasTxt(q)} de ${max}. Gasta una cada vez que frena o acorta algo; en 0 se rompe por una ronda.`,
+    {titulo: 'Protección de jefe', icono: '👑', no: 'Dejarla así', opciones: [
+      ...(sc.jefeRota || q < max ? [{texto: 'Devolverla llena', detalle: `Con sus ${max} cargas`, valor: 'llenar'}] : []),
+      ...(sc.jefeRota ? [] : [...(q > 1 ? [{texto: 'Sacarle una carga', detalle: `Le ${jefeCargasTxt(q - 1)}`, valor: 'menos'}] : []),
+        {texto: 'Romperla ahora', detalle: 'Por una ronda, todo le entra normal', valor: 'romper'}])]});
+  if(!['llenar', 'menos', 'romper'].includes(r)) return;
+  await modificarCreep(creepId, x => { if(r === 'llenar') Combatiente.jefeLlenar(x); else if(r === 'romper') Combatiente.jefeRomper(x, jefeAhora()); else Combatiente.jefeGastar(x, jefeAhora()); return {}; });
+  const tk = [...tokens.entries()].find(([, t]) => t && t.tipo === 'creep' && t.fichaId === creepId);
+  if(r === 'romper' && tk) jefeRotaAviso(tk[0]);
+  else toast(r === 'llenar' ? '👑 Protección de jefe, llena' : `👑 Le ${jefeCargasTxt(q - 1)}`);
+}
+function jefeCartel(tokId, sub, titulo){
+  if(tokId && typeof ganchoEvaPublicar === 'function') Promise.resolve(ganchoEvaPublicar(tokId, titulo || JEFE_TITULO, {color: 'jefe', sub, dur: 3200})).catch(err => console.error('El cartel de la Protección de jefe:', err));
 }
 // El botón junto al token, solo en la pantalla del GM. `alClic` puede devolver una promesa.
 function jefeBoton(tokId, texto, que, alClic){
@@ -71,7 +122,7 @@ async function jefeAplicarIgual(tokId, estado, completo){
 }
 // La muerte o el desmayo de una tabla que la protección frenó: el cartel y el botón. `matar`: lo que la aplica igual.
 function jefeSalvado(tokId, muere, matar){
-  jefeCartel(tokId, muere ? 'No muere' : 'No se desmaya');
+  jefeFreno(tokId, muere ? 'No muere' : 'No se desmaya');
   jefeBoton(tokId, muere ? 'Que muera igual' : 'Que se desmaye igual', muere ? 'Muerte' : 'Desmayo', async () => {
     const t = tokens.get(tokId), nom = t ? nombreDe(t) : 'El jefe';
     await matar();
@@ -83,7 +134,7 @@ window.avisoJefe = function(info){
   try{ mesaLinea(info.txt); }catch(e){}
   const tokId = jefeTokenDe(info);
   if(!tokId) return;
-  jefeCartel(tokId, jefeSubTxt(info));
+  jefeFreno(tokId, jefeSubTxt(info));
   if(!info.estado) return;
   const unTurno = info.tipo === 'unTurno';
   jefeBoton(tokId, unTurno ? 'Aplicar completo' : 'Aplicar igual', info.estado.nombre, () => jefeAplicarIgual(tokId, info.estado, unTurno));

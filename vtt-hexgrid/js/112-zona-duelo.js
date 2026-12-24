@@ -353,9 +353,11 @@ async function zonaDueloCaer(t, d, spec){
 async function zonaDueloEsJefe(t){
   if(!t || t.tipo !== 'creep' || !t.fichaId) return false;
   const e = typeof creepsPriv !== 'undefined' ? creepsPriv.get(t.fichaId) : null;
-  if(e && e.sc) return !!e.sc.jefe;
-  try{ const doc = await fbDb.doc(fbRutaCampana(`creeps/${t.fichaId}/privado/ficha`)).get(); return !!(doc.exists && (JSON.parse(doc.data().json || '{}') || {}).jefe); }
-  catch(err){ return false; }
+  if(e && e.sc && !e.sc.jefe) return false;
+  // Lo guardado, no la copia de esta pantalla: recién rota (o recién vuelta), la copia puede tardar un momento en enterarse (N24).
+  // En una transacción: un `get` común, aun con source 'server', responde con lo que ya tiene el escucha de esa ficha.
+  try{ const ref = fbDb.doc(fbRutaCampana(`creeps/${t.fichaId}/privado/ficha`)), doc = await fbDb.runTransaction(tx => tx.get(ref)); return !!(doc.exists && Combatiente.jefeProtege(JSON.parse(doc.data().json || '{}'))); }
+  catch(err){ return !!(e && e.sc && Combatiente.jefeProtege(e.sc)); }
 }
 const zonaDueloJefeFrena = f => !f || f.caer || (f.estado && Combatiente.JEFE_INMUNE.includes(String(f.estado.nombre || '').trim().toLowerCase()));
 async function zonaDueloJefe(t, ef, spec){

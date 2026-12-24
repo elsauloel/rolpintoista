@@ -567,8 +567,10 @@ window.avisoJefe = async function(info){
     opciones: [
       {texto: unTurno ? 'Aplicar la regla (1 turno)' : 'Aplicar la regla (no entra)', detalle: 'Lo que dice la Protección de jefe', valor: 'regla'},
       {texto: unTurno ? `Aplicar completo (${info.antes || info.turnos + ' turnos'})` : 'Aplicar igual', detalle: 'Sin la protección: lo decide el GM', valor: 'igual'}]});
-  if(r !== 'igual') return;
   const sc = (S.creeps || []).find(s => s.id === info.creepId) || (S.creeps || []).find(s => s.nombre === info.creepNombre);
+  const g = sc && Combatiente.jefeGastar(sc);   // 💥 frenó algo: gasta una carga (N24)
+  if(g){ renderAll(); toast(g.rota ? `💥 ${sc.nombre}: se rompió la Protección de jefe por una ronda` : `🛡 ${sc.nombre}: le ${g.quedan === 1 ? 'queda 1 carga' : `quedan ${g.quedan} cargas`} de protección`); }
+  if(r !== 'igual') return;
   if(!sc){ toast(`No encontré a ${info.creepNombre}: ponele ${info.estado.nombre} a mano`); return; }
   sc.estados = sc.estados || [];
   Combatiente.agregarEstado(sc.estados, {...JSON.parse(JSON.stringify(info.estado)), id: uid()}, {...sc, sinJefe: true});

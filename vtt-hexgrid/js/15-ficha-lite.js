@@ -94,6 +94,7 @@ function flDibujar(){
       botones = [
         {id: 'acciones', txt: '⚡ Acciones', tip: 'Las Acciones del creep (también con B)'},
         {id: 'ver', txt: '🔍 Ver todo', tip: 'La ficha completa del creep, de solo lectura, encima del mapa'},
+        ...(sc.jefe && soyGM ? [{id: 'jefe', txt: sc.jefeRota ? '👑 Protección rota' : `👑 Protección ${Combatiente.jefeQuedan(sc)}/${Combatiente.jefeMax(sc)}`, tip: 'La Protección de jefe: romperla, devolverla o sacarle una carga'}] : []),
         {id: 'gmtools', txt: '⚔ Editar en GM Tools', tip: 'Abre GM Tools en otra pestaña, con este creep para editarlo'},
       ];
     }else{
@@ -147,6 +148,7 @@ function flBoton(id){
   else if(id === 'botin') abrirBotinMapa(fichaId);   // el mapa (js/11, A5)
   else if(id === 'botonera') abrirBotonera(fichaId, undefined, invId);
   else if(id === 'acciones') abrirAcciones(creepId);
+  else if(id === 'jefe') jefeAMano(creepId);   // 👑 (js/90, N24)
   else if(id === 'ver') abrirVerCreepMapa(creepId);   // el mapa (js/12, A6a)
 }
 // El creep cambió (su parte privada): si su ficha lite está abierta, se redibuja (lo llama actualizarEscuchasCreeps).

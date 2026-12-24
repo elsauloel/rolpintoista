@@ -227,7 +227,7 @@ function recompensasHtml(sc, o){
         ${CreepCalculo.tipoAyuda(t) ? `<div class="hint" style="margin-top:4px;font-size:11.5px">${esc(CreepCalculo.tipoAyuda(t))}</div>` : ''}
       </div>
       <div class="mini-f"><label>¿Es jefe?</label>
-        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;text-transform:none;letter-spacing:0"><input type="checkbox" data-rec="jefe" data-id="${sc.id}"${sc.jefe ? ' checked' : ''}> Jefe (doble oro y trofeo; protección: inmune a Stun, Sueño, Parálisis, Confusión y Pánico; los controles más leves le duran 1 turno; +1 Res.Esp)</label>
+        <label style="display:flex;gap:6px;align-items:center;font-size:12.5px;text-transform:none;letter-spacing:0"><input type="checkbox" data-rec="jefe" data-id="${sc.id}"${sc.jefe ? ' checked' : ''}> Jefe (doble oro y trofeo; protección: inmune a Stun, Sueño, Parálisis, Confusión y Pánico; los controles más leves le duran 1 turno; +1 Res.Esp)</label>${sc.jefe ? `<label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;text-transform:none;letter-spacing:0">Cargas de la protección <input type="number" min="1" max="9" data-rec="jefeCargasMax" data-id="${sc.id}" value="${Combatiente.jefeMax(sc)}" style="width:56px"> <span class="hint">gasta una cada vez que frena algo; en 0 se rompe por una ronda</span></label>` : ''}
       </div>
     </div>
     <div class="mini-f" style="margin-top:8px"><label>Oro que carga (DDE) ${ayudaQ(AYUDA_ORO)}</label>
@@ -275,6 +275,7 @@ document.addEventListener('change', e => {
     seguirSugerido();
   }else if(campo === 'tipoCriaturaOtro'){ sc.tipoCriaturaOtro = t.value; }
   else if(campo === 'jefe'){ sc.jefe = t.checked; seguirSugerido(); }
+  else if(campo === 'jefeCargasMax'){ sc.jefeCargasMax = Combatiente.jefeMax({jefeCargasMax: t.value}); if(sc.jefeCargasMax === Combatiente.JEFE_CARGAS) delete sc.jefeCargasMax; }   // 👑 (N24)
   else if(campo === 'dejaOro'){ sc.dejaOro = t.checked; if(!sc.dejaOro) delete sc.dejaOro; seguirSugerido(); }   // 💰 solo en «otros…» (2026-12-04)
   else if(campo === 'oroBase'){ sc.oroBase = Math.max(0, num(t.value)); }
   else if(campo === 'armaNatural'){ marcarArmaNatural(sc, t.checked); if(t.checked) setTimeout(() => renombrarArmaNatural(sc.id), 0); }   // 🐾 y le ofrece cambiarle el nombre (js/05)
@@ -466,7 +467,7 @@ function htmlPasoAsistCreep(p){
           <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" data-rec="dejaOro" data-id="${sc.id}"${sc.dejaOro ? ' checked' : ''} style="width:auto;flex:none;margin:0"> <span>Deja oro</span></label>` : ''}
           ${CreepCalculo.tipoAyuda(t) ? `<div class="hint" style="margin-top:6px">${esc(CreepCalculo.tipoAyuda(t))}</div>` : ''}`,
           'Define cuánto oro se sugiere y si el arma es natural por defecto (podés cambiar ambas cosas después).')
-      + campo('¿Es un jefe?', `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-rec="jefe" data-id="${sc.id}"${sc.jefe ? ' checked' : ''}> Sí: deja el doble de oro y de trofeo, es inmune a Stun, Sueño, Parálisis, Confusión y Pánico, los controles más leves (Pajaritos, Miedo, Provocado, Silencio, Ceguera, Inmovilizado, Agarrado, Sentado, Exhausto) le duran como máximo 1 turno, y tiene +1 Res.Esp (protección de jefe)</label>`)
+      + campo('¿Es un jefe?', `<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-rec="jefe" data-id="${sc.id}"${sc.jefe ? ' checked' : ''}> Sí: deja el doble de oro y de trofeo, es inmune a Stun, Sueño, Parálisis, Confusión y Pánico, los controles más leves (Pajaritos, Miedo, Provocado, Silencio, Ceguera, Inmovilizado, Agarrado, Sentado, Exhausto) le duran como máximo 1 turno, y tiene +1 Res.Esp (protección de jefe)</label>${sc.jefe ? `<label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;text-transform:none;letter-spacing:0">Cargas de la protección <input type="number" min="1" max="9" data-rec="jefeCargasMax" data-id="${sc.id}" value="${Combatiente.jefeMax(sc)}" style="width:56px"> <span class="hint">gasta una cada vez que frena algo; en 0 se rompe por una ronda</span></label>` : ''}`)
       + campo('Imagen (opcional)', `<button type="button" class="pap-boton" data-ac-img="1">${sc.imagen ? 'Cambiar imagen' : '+ Elegir imagen'}</button>
           <input type="file" data-imginput="${sc.id}" accept="image/*" hidden>`)
       + campo('Nota (opcional)', `<textarea rows="3" data-ac-campo="notas" maxlength="600">${esc(sc.notas || '')}</textarea>`, 'La ven los jugadores en la 🪪 tarjeta del creep en el mapa (junto con los nombres de su arma y su equipo).');

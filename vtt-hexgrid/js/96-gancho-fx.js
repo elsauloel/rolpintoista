@@ -75,7 +75,7 @@ async function ganchoEvaPublicar(aId, texto, o){   // o (2026-11-09, el Escudo e
   o = o || {};
   const datos = {a: aId, texto: String(texto || '−2 EVA').slice(0, 40), ...(num(o.retraso) > 0 ? {retraso: Math.round(num(o.retraso))} : {}),
     ...(num(o.dur) > 0 ? {dur: Math.round(num(o.dur))} : {}), ...(num(o.fila) > 0 ? {fila: Math.round(num(o.fila))} : {}),
-    ...(o.sub ? {sub: String(o.sub).slice(0, 40)} : {}),   // un segundo renglón, más chico (la Protección de jefe, N23)
+    ...(o.sub ? {sub: String(o.sub).slice(0, 60)} : {}),   // un segundo renglón, más chico (la Protección de jefe, N23)
     ...(GANCHO_EVA_COLOR[o.color] ? {color: o.color} : {})};   // 🛡 `color: 'inmune'` (2026-11-20): el azul-plateado de «INVULNERABLE» / «INMUNE A …» (js/121)
   const id = typeof momentoAbrir === 'function' ? await momentoAbrir({tipo: 'gancho-eva', icono: '', titulo: '', estado: 'listo', datos}) : null;
   if(!id) ganchoEvaEmpezar(datos);

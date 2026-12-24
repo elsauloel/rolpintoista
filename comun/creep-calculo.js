@@ -1140,7 +1140,7 @@ const CreepCalculo = (() => {
      lentas, activas); y se borra lo que anota un combate (ataques del turno, usos y cargas, el oro robado o perdido, la bronca, el golpe o el aguante
      anunciado, el meteoro, ya cobrado). No toca su nombre, nivel, atributos, equipo, habilidades, imagen ni mapa. → cuántos estados le sacó. */
   const RESET_BORRAR = ['ataquesArma', 'armaActiva', 'usosEspecial', 'cargasEsp', 'saqueUsado', 'descargada', 'oroRobado', 'oroPerdido', 'golpeListo',
-    'aguanteListo', 'finTurnoEn', 'inicioTurnoClave', 'finTurnoClave', 'emergenciaUsada', 'ultimoPego', 'resguardoTurno', 'meteoro', 'recompensado'];
+    'aguanteListo', 'finTurnoEn', 'inicioTurnoClave', 'finTurnoClave', 'emergenciaUsada', 'ultimoPego', 'resguardoTurno', 'meteoro', 'recompensado', 'jefeRota', 'jefeCargas'];
   function resetear(sc){
     if(!sc) return 0;
     const antes = (sc.estados || []).length;

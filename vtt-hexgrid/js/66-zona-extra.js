@@ -153,7 +153,7 @@ async function zonaExtraAplicar(id, d, porGM){
   try{
     if(o.tipo === 'creep'){
       await modificarCreep(o.ref, sc => {
-        salvado = !!(fila.caer && sc.jefe);
+        salvado = !!fila.caer && Combatiente.jefeProtege(sc);
         if(salvado) return false;
         if(fila.caer){ sc.hp = 0; return; }
         const r = EstadosAplicar.aplicarACreep(sc, {...fila.estado});

@@ -53,8 +53,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=golpe1223"></script>
-<script src="creep-calculo.js?v=suelta1223"></script>
+<script src="combatiente.js?v=rota1224"></script>
+<script src="creep-calculo.js?v=rota1224"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
 <script src="creep-acciones.js?v=golpe1223"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
@@ -286,22 +286,34 @@ prueba('👑 Protección de jefe (N23, 2026-12-23): sin ventana — cartel flota
   const correr = async gm => {
     const w = {}, carteles = [], mesa = [], sc = {id: 'c1', nombre: 'J', jefe: true, estados: []};
     const doc = document.implementation.createHTMLDocument('');
-    const f = new Function('window', 'document', 'tokens', 'soyGM', 'nombreDe', 'ganchoEvaPublicar', 'mesaLinea', 'modificarCreep', 'idEstadoNuevo', 'esc', 'toast', 'requestAnimationFrame', 'creepPrivadoDe',
+    const f = new Function('window', 'document', 'tokens', 'soyGM', 'nombreDe', 'ganchoEvaPublicar', 'mesaLinea', 'modificarCreep', 'idEstadoNuevo', 'esc', 'toast', 'requestAnimationFrame', 'creepPrivadoDe', 'iniciativa', 'creepsPriv',
       src + '\n;return {jefeSubTxt, jefeSalvado, jefeBotones};');
     const M = f(w, doc, new Map([['t1', {tipo: 'creep', fichaId: 'c1', nombre: 'J'}]]), gm, t => t.nombre, (id, tx, o) => { carteles.push([id, tx, o.color, o.sub].join('|')); }, t => mesa.push(t),
-      async (id, fn) => fn(sc), () => 'nuevo', x => String(x), () => {}, () => 1, () => null);
+      async (id, fn) => fn(sc), () => 'nuevo', x => String(x), () => {}, () => 1, () => null, {iniciado: true, ronda: 2, turno: 0, orden: [{id: 't9'}]}, new Map());
     w.avisoJefe({tipo: 'inmune', creepId: 'c1', creepNombre: 'J', estado: {nombre: 'Stun', polaridad: 'debuff', turnos: 2}, txt: 'x'});
     w.avisoJefe({tipo: 'unTurno', creepId: 'c1', creepNombre: 'J', estado: {nombre: 'Silencio', polaridad: 'debuff', turnos: 3}, txt: 'y'});
     let muerto = 0; M.jefeSalvado('t1', true, async () => { muerto++; });
     const bs = [...doc.querySelectorAll('.jefe-boton button b')].map(b => b.textContent);
     for(const b of [...doc.querySelectorAll('.jefe-boton button')]) b.onclick({stopPropagation(){}});
     await new Promise(r => setTimeout(r, 30));
-    return [carteles, bs, sc.estados.map(e => e.nombre + e.turnos), muerto, M.jefeBotones.length];
+    return [carteles, bs, sc.estados.map(e => e.nombre + e.turnos), muerto, M.jefeBotones.length, sc.jefeRota ? [sc.jefeRota.ronda, sc.jefeRota.id] : null];
   };
-  const C = ['Inmune a Stun', 'Silencio: 1 turno', 'No muere'].map(x => 't1|👑 PROTECCIÓN DE JEFE|jefe|' + x);
-  igual(await correr(true), [C, ['Aplicar igual', 'Aplicar completo', 'Que muera igual'], ['Stun2', 'Silencio3'], 1, 0]);
-  igual(await correr(false), [C, [], [], 0, 0]);
-  cierto(!/Confirmar/.test(src), 'ya no abre la ventana del medio');
+  const C = ['Inmune a Stun', 'Silencio: 1 turno', 'No muere'].map(x => 't1|👑 PROTECCIÓN DE JEFE|jefe|' + x), Q = [' · quedan 2 cargas', ' · queda 1 carga', ''];
+  igual(await correr(true), [C.map((x, i) => x + Q[i]), ['Aplicar igual', 'Aplicar completo', 'Que muera igual'], ['Stun2', 'Silencio3'], 1, 0, [2, 't9']]);
+  igual(await correr(false), [C, [], [], 0, 0, null]);
+});
+prueba('💥 La Protección de jefe se rompe (N24, 2026-12-24): tres cargas, en 0 todo le entra, y vuelve llena al completar la ronda', () => {
+  const C = Combatiente, sc = {jefe: true, estados: []};
+  const g = [1, 2, 3].map(() => C.jefeGastar(sc, {ronda: 2, turno: 1, id: 'b'}));
+  const rota = sc.jefeRota, conRota = [C.jefeProtege(sc), C.jefeQuedan(sc), C.jefeGastar(sc), C.inmunidad([], {nombre: 'Stun', polaridad: 'debuff'}, sc)];
+  const mi = C.agregarEstado([], {nombre: 'Miedo', polaridad: 'debuff', turnos: 3}, sc).estado.turnos;
+  const v = (ronda, turno, orden) => C.jefeVuelve(rota, {ronda, turno, orden: orden || ['a', 'b', 'c']});
+  igual([g.map(x => x.quedan), g[2].rota, conRota, mi], [[2, 1, 0], true, [false, 0, null, false], 3]);
+  igual([v(2, 2), v(3, 0), v(3, 1), v(3, 2), v(4, 0), v(1, 0), v(3, 0, ['b', 'a']), v(3, 1, ['a', 'c']), C.jefeVuelve({si: true}, {ronda: 3, turno: 0, orden: []})],
+    [false, false, true, true, true, true, true, true, false]);
+  C.jefeLlenar(sc);
+  igual([C.jefeQuedan(sc), C.jefeProtege(sc), C.jefeQuedan({jefe: true, jefeCargasMax: 5}), C.jefeProtege({jefe: false})], [3, true, 5, false]);
+  const r = {jefe: true, hpMax: 10, jefeRota: {si: true}, estados: []}; CreepCalculo.resetear(r); igual(!!r.jefeRota, false);
 });
 prueba('el «+ Estado» de un creep copia todo el preset (Sueño trae sueno y stun; Pánico, panico)', () => {
   const pre = n => estadosPresetCreep().find(p => p.nombre === n);

@@ -3712,7 +3712,7 @@ async function dueloAplicarEfectoBase(d, ef){
       if(typeof jefeCartel === 'function'){   // 👑 el cartel y el botón del GM junto al token (N23, js/90)
         const jt = d.defensor.tokenId;
         if(spec.caer) jefeSalvado(jt, !!spec.muere, () => zonaDueloCaer(t, d, spec));
-        else{ jefeCartel(jt, `Inmune a ${spec.nombre}`); jefeBoton(jt, 'Aplicar igual', spec.nombre, () => jefeAplicarIgual(jt, EstadosAplicar.componer(spec))); }
+        else{ jefeFreno(jt, `Inmune a ${spec.nombre}`); jefeBoton(jt, 'Aplicar igual', spec.nombre, () => jefeAplicarIgual(jt, EstadosAplicar.componer(spec))); }
       }
       if(!j.spec) return {nota: j.nota, sinEfecto: true};
       const r = await dueloAplicarEfectoBase(d, {...ef, spec: j.spec, porTirada: null});

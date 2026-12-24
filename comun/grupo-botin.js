@@ -198,7 +198,7 @@ const GrupoBotin = (() => {
         const l = [...grupos.entries()].map(([k, quienes]) => quienes.length ? `${k} de: ${quienes.join(', ')}` : k).map(t => t.replace(/^(↑ .*) de: /, '$1 para: '));
         return {i, n, l};
       }).filter(x => x.l.length);
-      cuerpo.innerHTML = `${items.length ? `<div class="gb-pistas"><b>A quién le sirve lo del botín</b><br>${pist.length ? pist.map(x => `<b>${esc(x.i.nombre)}${x.n > 1 ? ` ×${x.n}` : ''}</b>: ${esc(x.l.join(' · '))}`).join('<br>') : 'Ninguna pieza llena un lugar vacío ni mejora la Defensa de lo que tienen puesto.'}</div>` : ''}
+      cuerpo.innerHTML = `${items.length ? `<div class="gb-pistas"><b>A quién le sirve lo del botín</b><br>${pist.length ? pist.map(x => `<b>${typeof ElegirItem !== 'undefined' ? ElegirItem.nombreHtml({...x.i.template, nombre: x.i.nombre}) : esc(x.i.nombre)}${x.n > 1 ? ` ×${x.n}` : ''}</b>: ${esc(x.l.join(' · '))}`).join('<br>') : 'Ninguna pieza llena un lugar vacío ni mejora la Defensa de lo que tienen puesto.'}</div>` : ''}
         <div class="gb-cards">${ps.map(p => tarjeta(p, ps)).join('')}</div>
         <div class="gb-mini" style="margin-top:8px">En rojo, lo más bajo del grupo; en verde, lo más alto. 🔲 = lugar vacío. Los números son los de la ficha ahora (equipo, pasivas y estados).</div>`;
     }catch(err){

@@ -416,9 +416,19 @@ const CombateFin = (() => {
     rep.drops[sc.id] = lista;
     return true;
   }
+  // 📦 (N44, dueño, 2026-12-24) Un extra del catálogo: el ítem de verdad, con lo que hace. El escrito a mano queda para lo especial.
+  function sumarExtra(rep, c){
+    const template = c.tipoItem === 'consumibles' ? plantillaConsumible(c) : {...plantillaDeCatalogo(c), estimado: false};
+    template.nombre = String(template.nombre || '').replace(/^⚠️\s*/, '');   // (la marca de «en revisión» no va al botín)
+    rep.extras.push({nombre: template.nombre, precioCompra: num(template.precioCompra), template});
+  }
+  function elegirExtra(rep, cat, redibujar){
+    ElegirItem.abrir({titulo: '📦 Sumar al botín desde el catálogo', nota: 'Pasá el mouse por el nombre para ver qué hace. Podés sumar varios, y el mismo más de una vez.', clave: 'botin-extra', boton: '+ Sumar', catalogo: () => cat,
+      alElegir: c => { sumarExtra(rep, c); redibujar(); }});
+  }
   function itemsExtra(rep){
     return rep.extras.map((e, i) => ({clave: `extra:${i}`, nombre: e.nombre, precioCompra: e.precioCompra, origen: 'Botín extra',
-      template: {nombre: e.nombre, tipoItem: 'otros', tier: 'Común', peso: 0, ranuras: 1, precioCompra: e.precioCompra, tipoDado: 0, danoFijo: 0, danoAmplificado: 0, armaDeRango: false,
+      template: e.template || {nombre: e.nombre, tipoItem: 'otros', tier: 'Común', peso: 0, ranuras: 1, precioCompra: e.precioCompra, tipoDado: 0, danoFijo: 0, danoAmplificado: 0, armaDeRango: false,
         mods: [], efectosGolpe: [], detalle: '', descripcionNarrativa: '', consumible: false, estimado: false}}));
   }
 
@@ -665,9 +675,9 @@ const CombateFin = (() => {
     const altosHtml = filtro => (l => l.length ? `<div class="rep-altos" style="padding:8px 12px;border:1px solid #c9a227;border-radius:10px;background:rgba(201,162,39,.12);color:#f0d68a;margin-bottom:8px"><b>⚠ ${l.length === 1 ? 'Una pieza es muy alta' : `${l.length} piezas son muy altas`} para un grupo de nivel ${EscalaCalidad.grupo()}</b> <span class="hint">Lo más alto que le toca es ${esc(EscalaCalidad.CORTO[EscalaCalidad.tope(EscalaCalidad.grupo())])}. Podés dejarla o destildarla.</span></div>` : '')(altos.filter(filtro).filter(i => !rep.quitados.has(i.clave)));
     const itemHtml = i => `<label class="reporte-loot-item" style="cursor:pointer;display:inline-flex;gap:5px;align-items:center${rep.quitados.has(i.clave) ? ';opacity:.45' : ''}" title="${i.template.estimado ? 'Precio estimado por comparación con el catálogo' : ''}">
       <input type="checkbox" data-rep-item="${esc(i.clave)}"${rep.quitados.has(i.clave) ? '' : ' checked'}>${detalleItem(i) ? `<span class="glo" tabindex="0" data-glo-txt="${esc(detalleItem(i))}" style="color:#8FD3F0;text-decoration:underline dotted rgba(143,211,240,.7);text-underline-offset:2px;cursor:help">${esc(i.nombre)}</span>` : esc(i.nombre)}${i.trofeo ? ' 🏆' : ''}${avisoAlto(i)}${rep.quitados.has(i.clave) && esEquipoDeCreep(i) && rep.ocultosDespojos !== false ? ` <span class="hint" style="font-size:11px">→ ${fmt(despojosDe(i))} despojos</span>` : ''}${i.drop ? ` <span class="hint" style="font-size:11px">(${i.usado ? 'lo usó' : 'no lo usó'})</span> <button type="button" class="iconbtn" data-rep-reroll="${esc(i.clave)}" title="Cambiarlo por otro al azar (de su arquetipo, con las chances del nivel del grupo)" style="padding:0 4px;margin:0">🎲</button>` : ''} <span class="reporte-loot-precio">${fmt(i.precioCompra)} DDE${i.template.estimado ? ' (est.)' : ''}</span><button type="button" class="iconbtn" data-rep-ver="${esc(i.clave)}" style="padding:2px 8px;font-size:11px">Ver</button></label>`;
-    const porCreep = (filtro, extrasTambien) => {
+    const porCreep = filtro => {
       const bloques = filas.filter(f => f.items.some(filtro)).map(f => `<div class="reporte-loot-creep"><div class="reporte-loot-nombre">${esc(f.sc.nombre)}</div><div class="reporte-loot-items">${f.items.filter(filtro).map(itemHtml).join('')}</div></div>`).join('');
-      const ex = extrasTambien && extras.length ? `<div class="reporte-loot-creep"><div class="reporte-loot-nombre">Botín extra</div><div class="reporte-loot-items">${extras.map(itemHtml).join('')}</div></div>` : '';
+      const exs = extras.filter(filtro), ex = exs.length ? `<div class="reporte-loot-creep"><div class="reporte-loot-nombre">Botín extra</div><div class="reporte-loot-items">${exs.map(itemHtml).join('')}</div></div>` : '';
       return bloques + ex;
     };
     const jug = rep.jugadores;
@@ -691,14 +701,16 @@ const CombateFin = (() => {
     let cuerpo = '';
     // 📋 Ver el grupo (2026-11-03, dueño: «que a simple vista ayude a elegir qué poner y qué no»): en Equipo y en Publicar.
     const botonGrupo = `<div style="margin-bottom:8px"><button type="button" class="btn" data-rep-grupo title="Slots vacíos, stats, resistencias y debilidades de los que cobran, y a quién le sirve cada pieza del botín">📋 Ver el grupo</button></div>`;
+    const botonCatalogo = `<div style="margin-top:10px"><button type="button" class="btn" data-rep-extra-catalogo title="Elegir uno o varios ítems del catálogo y sumarlos al botín">📦 Sumar del catálogo</button></div>`;
     if(paso === 'equipo'){
-      const eq = porCreep(i => !esConsumible(i), true);
+      const eq = porCreep(i => !esConsumible(i));
       cuerpo = `${botonGrupo}${altosHtml(i => !esConsumible(i))}<label class="reporte-contar-escapados" style="margin-bottom:8px"><input type="checkbox" data-rep-ocultos${rep.ocultosDespojos !== false ? ' checked' : ''}> Lo que destildes del equipo de un creep se convierte en despojos: un cuarto de su precio de compra (como lo que nadie toma del botín), repartidos entre los que cobran${rp.despojosEquipo ? ` · ahora <b>${fmt(rp.despojosEquipo)} despojos</b>${rp.n ? ` (${fmt(rp.despojosCada)} c/u)` : ''}` : ''}</label>
         <div class="reporte-loot-lista">${eq || '<div class="hint">Ningún creep derrotado suelta equipo.</div>'}</div>
-        <div style="display:flex;gap:6px;margin-top:8px"><input type="text" data-rep-extra-nombre placeholder="Ítem extra (nombre)" style="flex:1"><input type="number" min="0" data-rep-extra-precio placeholder="Precio" style="width:90px"><button type="button" class="btn" data-rep-extra-add>+ Sumar</button></div>`;
+        ${botonCatalogo}
+        <div style="display:flex;gap:6px;margin-top:8px"><input type="text" data-rep-extra-nombre placeholder="…o escribí uno especial (nombre)" style="flex:1"><input type="number" min="0" data-rep-extra-precio placeholder="Precio" style="width:90px"><button type="button" class="btn" data-rep-extra-add>+ Sumar</button></div>`;
     }else if(paso === 'consumibles'){
-      const co = porCreep(esConsumible, false);
-      cuerpo = `${altosHtml(esConsumible)}${co ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="hint">🎲 cambia un consumible por otro al azar</span>${ayudaBotin()}</div>` : ''}<div class="reporte-loot-lista">${co || '<div class="hint">Ningún creep derrotado lleva consumibles.</div>'}</div>`;
+      const co = porCreep(esConsumible);
+      cuerpo = `${altosHtml(esConsumible)}${co ? `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span class="hint">🎲 cambia un consumible por otro al azar</span>${ayudaBotin()}</div>` : ''}<div class="reporte-loot-lista">${co || '<div class="hint">Ningún creep derrotado lleva consumibles.</div>'}</div>${botonCatalogo}`;
     }else if(paso === 'doblones'){
       const oroHtml = filas.filter(f => f.derrotado && f.oro).map(f => `<div class="reporte-fila"><span class="reporte-nombre">${esc(f.sc.nombre)}</span><span class="reporte-xp">${fmt(f.oro)} DDE</span></div>`).join('');
       cuerpo = `<div class="reporte-lista">${oroHtml || '<div class="hint">Ningún creep derrotado llevaba oro.</div>'}</div>
@@ -785,7 +797,7 @@ const CombateFin = (() => {
       const ir = () => GrupoBotin.abrir({jugadores, items});
       if(typeof GrupoBotin !== 'undefined') ir();
       else{
-        const s = document.createElement('script'); s.src = '../comun/grupo-botin.js?v=20261202piedra';
+        const s = document.createElement('script'); s.src = '../comun/grupo-botin.js?v=hover1224';
         s.onload = ir; s.onerror = () => console.error('📋 No se pudo cargar grupo-botin.js');
         document.head.appendChild(s);
       }
@@ -800,6 +812,7 @@ const CombateFin = (() => {
       rep.quitados.delete(d.repReroll);
       return true;
     }
+    if(d.repExtraCatalogo !== undefined) return {catalogo: true};   // la ventana la abre quien dibuja (elegirExtra)
     if(d.repExtraAdd !== undefined){
       const nombre = raiz.querySelector('[data-rep-extra-nombre]').value.trim();
       if(!nombre) return {toast: 'Escribí el nombre del ítem extra'};
@@ -1070,7 +1083,7 @@ const CombateFin = (() => {
     return {total, cada, n: inc.length};
   }
 
-  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, ayudaBotin, muyAlto, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, marcarCobrados, cobradosEnMapa, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
+  return {AVISO_NARRATIVO, AVISO_NARRATIVO_FIN, elegirModo, venderBaul, itemsDeCreep, dropReroll, sumarExtra, elegirExtra, ayudaBotin, muyAlto, fuera, fueraCambiar, estimar, estimadoHtml, dropEsperado, xpBasePorNivel, xpDeCreep, cae, marcarCobrados, cobradosEnMapa, xpDesgloseTxt, XP_JEFE, XP_ESCAPO_PCT, FACTOR_XP_ESTADO, nuevo, creepsEnMapa, unirEscapados, yaCobrado, escapadosLimpiar, oroDeCreep, DROP_CHANCE, DROP_OTROS, DROP_TIERS, dropChance, dropSegundo, dropTabla, dropTier, dropDeCreep, municionDeCreep, cuantosAlAzar, consumibleAlAzar, darConsumiblesAlAzar, quitarConsumiblesAlAzar, arquetiposBotin, arqsDe, tierPorPrecio, precioEstimadoArma, precioEstimadoEquipo,
     plantillaArmaCreep, plantillaEquipoCreep, plantillaTrofeo, precioNatural, itemsDeCreep, itemsExtra, generar, estadoDeFicha, jugadores, progresoXp, progresoXpTexto, calcularReparto,
     itemsPublicables, ocultos, vista, cambio, clic, lineaVerde, publicar, nuevoBotin, jugadoresBotin, botinVista, botinCambio, botinItem, despojar};
 })();

@@ -5043,6 +5043,9 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   (idea: 1 en Común, 2 en Buena). Salió de la N31 (2026-12-24).
 - [x] **N43** · 🎲 Al azar: el rodillo lo ve solo el GM hasta que aprueba; después le gira a cada jugador, con el ítem ya aprobado (dueño, 2026-12-24)
   → al tocar 🤝 Dar, a cada uno le gira el suyo y después le sale el cartel; la Mesa dice qué le tocó recién cuando giró. Probado con el GM y dos jugadores.
+- [x] **N44** · el botín: sumar un ítem extra desde el catálogo, además del escrito a mano (dueño, 2026-12-24) → «📦 Sumar del catálogo» en los pasos Equipo y
+  Consumibles, con el filtro de siempre; entra con lo que hace y se publica como los demás. Mapa y GM Tools.
+- [x] **N45** · en «📋 Ver el grupo», el detalle de cada ítem de la lista al pasar el mouse (dueño, 2026-12-24).
 
 ## En cola
 

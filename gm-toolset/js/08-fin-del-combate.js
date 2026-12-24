@@ -57,6 +57,7 @@ $('#finalizar-combate-body').addEventListener('click', e => {
   if(!r) return;
   e.preventDefault(); e.stopPropagation();   // el Ver de un ítem está adentro de su etiqueta: que no le cambie la casilla
   if(r === true) renderReporteCombate();
+  else if(r.catalogo) CombateFin.elegirExtra(combateRep, CATALOGO_EQUIPO, renderReporteCombate);   // 📦 un extra del catálogo (N44)
   else if(r.ver) verItemDatos(r.ver);
   else if(r.toast) toast(r.toast);
 });

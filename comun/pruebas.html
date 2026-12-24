@@ -127,6 +127,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="capas.js"></script>
 <script src="creep-lupa.js?v=nitros1223"></script>
 <script src="escapados.js"></script>
+<script src="elegir-item.js?v=extra1224"></script>   <!-- 📦 elegir ítems del catálogo (N44) -->
 <script src="combate-fin.js"></script>
 <script src="grupo-botin.js?v=20261209buenos"></script>
 <script src="aviso-propuestas.js"></script>
@@ -6560,6 +6561,18 @@ prueba('fin del combate (comun/combate-fin.js): XP por creep (escapado 20%), qui
     CombateFin.itemsPublicables(rep, r2).length, [arma.precioCompra, arma.tier, arma.estimado], v.publicar, v.html.includes('Garras de Orco'), CombateFin.vista(CombateFin.nuevo(), creeps, []).publicar,
     (CombateFin.clic(rep, {dataset: {repIr: 'publicar'}}), CombateFin.vista(rep, creeps, []).publicar), CombateFin.vista(rep, creeps, []).html.includes('Publicar')],
     [150, 2, 28, [14, 3], ['Garras de Orco 60'], 25, [18, 3], 0, [60, 'Común', true], 'oculto', true, 'oculto', 'activo', true]);   // (2026-10-31, P237: sin habilidades, pasivas ni equipo, y con 18 puntos de atributo, dan menos)   // (2026-10-26) el trofeo vale lo estimado de las Garras, ya no lo del nivel
+});
+prueba('📦 botín extra del catálogo (N44, 2026-12-24): entra con lo que hace, cada uno en su paso, y se publica; el escrito a mano sigue', () => {
+  const rep = CombateFin.nuevo(); rep.enMapa = new Set(['a']); rep.jugadores = [{id: 'p1', nombre: 'Ana', estado: 'en pie', incluido: true}];
+  const creeps = [creepPrueba({id: 'a', nivel: 1, hp: 0})], cat = CATALOGO_BASE.filter(i => i.tipoItem && !i.archivo).map(CreepCalculo.itemParaCreep);
+  const anillo = cat.find(i => i.nombre === 'Anillo de luz' && i.tier === 'Común'), pocion = cat.find(i => i.nombre === 'Antorcha de brea');
+  const pide = CombateFin.clic(rep, {dataset: {repExtraCatalogo: ''}}, null, creeps, cat);
+  CombateFin.sumarExtra(rep, anillo); CombateFin.sumarExtra(rep, pocion); rep.extras.push({nombre: 'Llave rara', precioCompra: 0});
+  const h = p => { CombateFin.clic(rep, {dataset: {repIr: p}}); return CombateFin.vista(rep, creeps, cat).html; }, e = h('equipo'), c = h('consumibles');
+  const pub = CombateFin.itemsPublicables(rep, CombateFin.generar(rep, creeps, cat)).filter(i => i.clave.startsWith('extra:'));
+  igual([pide, ['Anillo de luz', 'Antorcha de brea', 'Llave rara'].map(n => [e.includes(n), c.includes(n)]), pub.map(i => [i.nombre, i.precioCompra, i.template.tipoItem, i.template.mods.some(m => m.stat === 'luz')]),
+    /data-glo-txt="[^"]*Alumbra[^"]*"[^>]*>Anillo de luz/.test(e), ElegirItem.nombreHtml({nombre: 'X'}), /data-glo-txt="hace algo — cuento"/.test(ElegirItem.nombreHtml({nombre: 'X', detalle: 'hace algo', descripcionNarrativa: 'cuento'}))],
+    [{catalogo: true}, [[true, false], [false, true], [true, false]], [['Anillo de luz', 80, 'anillos', true], ['Antorcha de brea', 20, 'consumibles', false], ['Llave rara', 0, 'otros', false]], true, 'X', true]);
 });
 prueba('🌀 fin del combate: «Escapó» se tilda o destilda por creep (P418 3, 2026-12-03); arranca tildado, salvo los 🙈 ocultos; destildado no cuenta', () => {
   const rep = CombateFin.nuevo(); rep.enMapa = new Set(['a', 'b', 'c']); rep.enMapa.ocultos = new Set(['c']); rep.paso = 'experiencia';

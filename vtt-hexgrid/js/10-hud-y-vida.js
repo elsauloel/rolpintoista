@@ -176,7 +176,9 @@ function hudHtml(t){
   // Un creep visto por un jugador (dueño, 2026-10-16): tiene pocos botones, así que la tarjeta 🪪 va en este primer menú y no hace falta el ⋯
   // (los dos niveles eran para la ficha propia, que tenía demasiados).
   const creepJugador = (t.tipo === 'creep' && (!soyGM || inerteHud)) || sueltoHud;   // (un inerte, también para el GM: carnet arriba; un token suelto, para todos)
-  let html = '<div class="hud-anillo">' +
+  // ✨ Lo primero que tiene que hacer (N39, dueño, 2026-12-24): atrapado o Sentado, su botón muy resaltado y los demás apagados, pero funcionando.
+  const zafarHud = conRayo && !pausaSoloMirar() && typeof soltarHud === 'function' ? soltarHud(t) : null, sentadoHud = conRayo && !pausaSoloMirar() && hudSentado(t);
+  let html = `<div class="hud-anillo${(zafarHud && zafarHud.listo) || sentadoHud ? ' hud-urgente' : ''}">` +
     circulo('hp', d.hp, HP_COLOR) + circulo('sp', d.sp, SP_COLOR) + circulo('no2', d.no2, NO2_COLOR) +
     icono('estados', '🌀', 'Estados alterados (atajo: E)', hudGlobo === 'estados') +
     (typeof revelarHudIcono === 'function' ? revelarHudIcono(t, icono) : '') +
@@ -193,7 +195,8 @@ function hudHtml(t){
     // 💨 Desinvocar (dueño, 2026-12-14: «que las invocaciones, en el menú inicial de botones redondos alrededor del token, tengan un botón para
     // desinvocar»): su dueño (o quien tiene el control) o el GM. La invocación se duerme y el token se va (js/54), como al no mantenerla.
     (!pausaSoloMirar() && esTokenInv(t) && (propio || soyGM) && !(typeof tokenCaido === 'function' && tokenCaido(t)) ? icono('desinvocar', '💨', desinvocarTip(t)) : '') +
-    (conRayo && !pausaSoloMirar() && hudSentado(t) ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // ✨ con brillo, para que se vea primero (dueño, 2026-12-15)
+    (zafarHud ? icono('soltarse', '🔓', zafarHud.titulo).replace('hud-circulo icono', `hud-circulo icono ${zafarHud.listo ? 'hud-brilla' : 'hud-espera'}`) : '') +   // 🔓 (js/54)
+    (sentadoHud ? icono('levantarse', '🧍', 'Levantarse: está Sentado; cuesta 1 No2 (lo mismo que en la Botonera)').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // ✨ con brillo, para que se vea primero (dueño, 2026-12-15)
     (conRayo && typeof ceboLevantable === 'function' && ceboLevantable(t) ? icono('cebo', '🪨', 'Levantar el cebo: está pegado al brillo; al levantarlo, pasa lo que pasa').replace('hud-circulo icono', 'hud-circulo icono hud-brilla') : '') +   // 💎 (js/80, 2026-12-18)
     (conRayo ? icono('rayo', '⚡', propio ? 'Abrir la Botonera (atajo: B, la de tu personaje principal)' : 'Abrir las Acciones del creep') : '') +
     // 🛡 Equipo y mochila (dueño, 2026-12-01: «que los jugadores puedan abrir su equipo+mochila de manera más directa… al menú inicial»): antes, en el ⋯.
@@ -1435,16 +1438,19 @@ function hudAcomodarAnillo(radioToken){
   if(lineas.innerHTML !== trazos) lineas.innerHTML = trazos;
   // 🧍 «SENTADO» sobre la línea del Levantarse (dueño, 2026-12-15: «sobre esa línea aparezca la palabra sentado en rojo, con la misma tipografía de
   // los carteles flotantes»), a mitad de camino entre el token y el botón.
-  const bLev = botones.find(b => b.dataset && b.dataset.hudBoton === 'levantarse');
-  let cartel = hud.querySelector('.hud-sentado-cartel');
+  // 🔓 «ATRAPADO», igual, sobre la del Soltarse (N39).
+  for(const [cual, palabra] of [['levantarse', 'SENTADO'], ['soltarse', 'ATRAPADO']]){
+  const bLev = botones.find(b => b.dataset && b.dataset.hudBoton === cual);
+  let cartel = hud.querySelector(`.hud-sentado-cartel[data-de="${cual}"]`);
   if(bLev){
-    if(!cartel){ cartel = document.createElement('div'); cartel.className = 'hud-sentado-cartel'; cartel.textContent = 'SENTADO'; hud.appendChild(cartel); }
+    if(!cartel){ cartel = document.createElement('div'); cartel.className = 'hud-sentado-cartel'; cartel.dataset.de = cual; cartel.textContent = palabra; hud.appendChild(cartel); }
     const i = botones.indexOf(bLev), ang = (-90 - ARCO / 2 + paso * i) * Math.PI / 180, rm = (radioToken + 2 + r - 20) / 2;
     // (dueño, 2026-12-15: «como si estuviera escrito sobre la línea»): girado como la línea, apoyado arriba de ella y siempre al derecho.
     let gr = ang * 180 / Math.PI; if(gr > 90) gr -= 180; if(gr < -90) gr += 180;
     cartel.style.left = Math.round(Math.cos(ang) * rm) + 'px'; cartel.style.top = Math.round(Math.sin(ang) * rm) + 'px';
     cartel.style.transform = `translate(-50%, -50%) rotate(${gr.toFixed(1)}deg) translateY(-9px)`;
   }else if(cartel) cartel.remove();
+  }
   const globos = hud.querySelector('.hud-globos');
   if(globos) hudAcomodarGlobo(globos, r);
 }
@@ -1561,6 +1567,7 @@ function hudConectar(t){
     if(clave === 'orden-sumar'){ if(typeof ordenSumarAMano === 'function') ordenSumarAMano(seleccion); return; }   // ➕ (js/136)
     if(clave === 'despertar'){ if(typeof suenoSacudir === 'function') suenoSacudir(t); return; }   // 💤 (js/87)   // 🤝 de mano a mano (js/11)
     if(clave === 'levantarse'){ hudLevantarse(t); return; }   // 🧍
+    if(clave === 'soltarse'){ soltarIntentar(soltarIdDe(t)); return; }   // 🔓 (js/54)
     if(clave === 'cebo'){ if(typeof ceboLevantar === 'function') ceboLevantar(t).catch(err => console.error('El cebo:', err)); return; }   // 🪨 (js/80)
     if(clave === 'desinvocar'){ hudDesinvocar(t); return; }   // 💨
     if(clave === 'rayo'){

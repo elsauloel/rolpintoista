@@ -5,7 +5,7 @@
    salen de la parte privada del creep que el mapa ya escucha (creepsPriv). Por ahora solo dibuja: cada botón se lo pide a GM
    Tools en el marco (mensaje 'acciones-delegar'), que lo toca como siempre; lo que abra (el menú de ataque, Ver, un cartel) sale
    encima, en la capa de siempre. Sin 🔍 todavía (la de los creeps vive en GM Tools: 4c). */
-const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=inmo1224', '../comun/creep-acciones.js?v=sang1224', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=golpe1223'];
+const AC_PIEZAS = ['../comun/lupa.js?v=20261122prisa5', '../comun/presets-gm.js?v=20261002a', '../comun/creep-lupa.js?v=nitros1223', '../comun/creep-botonera.js?v=zafar1224', '../comun/creep-acciones.js?v=zafar1224', '../comun/confirmar-turno.js?v=20261011a', '../comun/creep-duelo.js?v=golpe1223'];
 var ac = null;          // {creepId, host, raiz}
 var acCss = '';
 var acCargando = null;
@@ -251,6 +251,7 @@ function acAccionAca(b){
   if(d.soltarcreep){   // trampas de Atrapar (2026-10-03): la tirada una vez (afuera de la transacción), después cobra y, si salió, saca el estado
     const sc = acCreep(), espera = sc && Combatiente.soltarEspera(Combatiente.estadoSoltable(sc.estados));
     if(espera){ toast(`${sc.nombre} · ${espera}`); return true; }   // ⛓ (N27)
+    const tk = sc && tokenDeCreep(ac.creepId); if(tk){ soltarIntentar(soltarIdDe(tk)); return true; }   // 🔁 (N39, js/54)
     const t = sc && CreepAcciones.tiradaSoltarse(sc);
     if(!t) return true;
     if(Combatiente.faltaNo2(sc.nitros, t.s.no2)){ toast(`${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`); return true; }

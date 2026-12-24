@@ -412,6 +412,8 @@ estado: pendiente
 
 Dura **1 turno**. Si pisás una trampa en tu propio turno, ese turno cuenta: no te movés en lo que queda de él y al siguiente estás libre. Si te lo pone otro fuera de tu turno, perdés el movimiento de tu próximo turno. Lo que te deja tirar [[Fuerza]] al empezar cada turno (redes, telarañas, enredaderas, hielo, quedar clavado a la pared) puede durar 2 o 3, hasta que te sueltes. En el turno en que te atrapan no se tira para soltarse: recién desde el siguiente.
 
+**Volver a intentar soltarte.** La tirada del empezar del turno es gratis. Si no te alcanza, podés insistir gastando No2: el primer intento va con **−1** a la Fuerza y cuesta **1 No2**; el segundo, con −2 y 2 No2; y así. Al empezar tu próximo turno, la cuenta vuelve a cero. Lo que no trae tirada gratis (un cepo) arranca sin el −1 y con su costo de siempre. Mientras estés atrapado, el 🔓 brilla alrededor de tu token y los demás botones se ven apagados, aunque funcionan igual; estando [[Sentado]] pasa lo mismo con el 🧍. La sanguijuela no entra en esto: tiene una sola tirada por turno.
+
 
 
 > [!warning] Regla provisoria

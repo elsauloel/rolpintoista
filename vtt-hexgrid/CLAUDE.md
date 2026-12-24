@@ -3854,4 +3854,8 @@ con 3 o más (creep: `acCambiarCreep`, tope `spMax`; personaje: `editarPersonaje
   antes de cobrar (Confirmar / Cancelar) y, después de usarla, llama a `iniciativaSiguiente()`. Solo en combate y si es su turno (`acEsElTurnoDe`).
 
 - **⛓ Inmovilizado, 1 turno (N27, 2026-12-24)**: `Combatiente.soltarEspera(estado)` da el aviso si se lo pusieron en este mismo turno (`recien`) y hay orden de
-  turnos (`soltarHayTurnos`, js/54): «🔓 Soltarse» queda gris y dice «desde tu próximo turno» (Botonera, Acciones e invocaciones). No toca los `alEmpezar`.
+  turnos (`soltarHayTurnos`, js/54): «🔓 Soltarse» queda gris y dice «desde tu próximo turno» (Botonera, Acciones e invocaciones). Desde la N39, también los `alEmpezar`.
+- **🔁 Soltarse pagando (N39, 2026-12-24)**: `Combatiente.soltarPago(estado)` da el No2 y el `menos` del próximo intento según `estado.soltarPagos` (vuelve a cero
+  en `contarEstados` al empezar el turno); `estadoZafable` dice de qué se puede (la Sanguijuela no). En el mapa hay un solo camino, `soltarIntentar(tokenId)`
+  (js/54): lo usan el 🔓 del token, la Botonera, las Acciones y el «Volver a intentar» del cartel. En `tiradaSoltarse(x, gratis)`, `gratis` es la de js/54.
+  El anillo del token (js/10) lleva la clase `hud-urgente` si está atrapado o Sentado: su botón brilla y los demás van grises, sin dejar de andar.

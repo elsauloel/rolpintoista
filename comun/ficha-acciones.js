@@ -81,11 +81,11 @@ const FichaAcciones = (() => {
   /* ---------- Soltarse (2026-10-03): el estado que dejó una trampa de Atrapar dice qué tirar y cuánto cuesta (Combatiente.soltarNorm) ----------
      Se paga se suelte o no; si la tirada llega a la dificultad, se saca el estado. ui = el de Levantarse + registrarTirada(origen, r). */
   function soltarse(S, forzar, ui){
-    const est = Combatiente.estadoSoltable(S.efectos);
+    const est = Combatiente.estadoZafable(S.efectos);
     if(!est) return;
     const espera = Combatiente.soltarEspera(est);
     if(espera){ ui.toast(espera); return; }   // ⛓ en el turno en que lo atrapó, no (N27)
-    const s0 = Combatiente.soltarNorm(est.soltar), s = {...s0, no2: Combatiente.conExtenuado(S.efectos, s0.no2)};   // + Extenuado
+    const s0 = Combatiente.soltarPago(est), s = {...s0, no2: Combatiente.conExtenuado(S.efectos, s0.no2)};   // 🔁 cada intento más: −1 y 1 No2 más (N39)   // + Extenuado
     if(Combatiente.faltaNo2(S.nitros, s.no2) && !forzar){
       ui.avisarSinNitros(s.no2, 'intentar soltarte', () => soltarse(S, true, ui));
       return;
@@ -93,9 +93,10 @@ const FichaAcciones = (() => {
     S.nitros = num(S.nitros) - (forzar && s.no2 > num(S.nitros) ? gastoNitrosForzado(S, s.no2, 'intentó soltarse') : s.no2);
     tormentaPj(S, s.no2, 'intentar soltarse', ui);
     const f = FichaCalculo.calcular(S).final;
-    const t = Combatiente.tiradaSoltarse(est, num(f[s.stat]) + Math.max(0, num(f.soltarse)), S.efectos);   // + Guantes de escapista (2026-10-05)
-    if(t.r && ui.registrarTirada) ui.registrarTirada(`Soltarse (${est.nombre}) · ${s.etq} contra ${s.dif}`, t.r);
+    const t = {...Combatiente.tiradaSoltarse(est, num(f[s.stat]) + Math.max(0, num(f.soltarse)) - num(s.menos), S.efectos), s};   // + Guantes de escapista (2026-10-05)
+    if(t.r && ui.registrarTirada) ui.registrarTirada(`Soltarse (${est.nombre}) · ${Combatiente.soltarTira(s)} contra ${s.dif}`, t.r);
     if(t.ok) S.efectos = S.efectos.filter(e => e !== est);
+    else est.soltarPagos = num(est.soltarPagos) + 1;
     const hundio = Combatiente.hundirSiFalla(est, t);
     // 🪤 Si falla y lo que lo agarra lastima (el Cepo del cazador, 2026-10-27): ese daño, directo a la vida.
     let herida = 0;
@@ -105,6 +106,7 @@ const FichaAcciones = (() => {
     }
     ui.cambio(['efectos', 'nitros', ...(herida ? ['vitals'] : [])]);
     ui.toast(`${t.ok ? 'Te soltaste' : 'No te soltaste'} (${t.r ? t.r.total : '—'} contra ${s.dif})${s.no2 ? ` · −${fmt(s.no2)} No2` : ''}${hundio ? ` · te hundiste más: +${s.hunde} turno${s.hunde === 1 ? '' : 's'}` : ''}${herida ? ` · te lastimás: −${fmt(herida)} HP` : ''}`);
+    return {...t, est, herida};
   }
 
   /* ---------- La vida: Ankh y estado de muerte (js/02) ----------

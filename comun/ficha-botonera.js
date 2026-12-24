@@ -379,10 +379,10 @@ const FichaBotonera = (() => {
       html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-ayudarsoltar="${esc(a.tokenId)}" style="width:100%" title="${esc(`${a.nombre} está atrapado (${a.est}): tirás tu ${a.etq} contra ${a.dif}; si llegás, se suelta. Cuesta ${a.no2} No2 aunque no lo logres.`)}">🤝 Ayudar a soltar a ${esc(a.nombre)} · ${esc(a.etq)} contra ${fmt(a.dif)} · ${fmt(a.no2)} No2</button></div>`;
     });
     // Soltarse (2026-10-03): un estado que dejó una trampa de Atrapar; el botón dice qué tira y cuánto cuesta.
-    const soltable = Combatiente.estadoSoltable(S.efectos);
-    if(soltable && !Combatiente.soltarNorm(soltable.soltar).alEmpezar){   // (la Red Nerubian: una sola tirada, al empezar el turno; dueño 2026-10-20)
-      const s = Combatiente.soltarNorm(soltable.soltar), espera = Combatiente.soltarEspera(soltable), falta = !!espera || Combatiente.faltaNo2(S.nitros, s.no2);
-      html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-soltarse="1" style="width:100%" title="${esc(espera || `${soltable.nombre}: tirás ${s.etq} contra ${s.dif}; si llegás, te soltás. Cuesta ${s.no2} No2 aunque no lo logres.`)}"${falta ? ' aria-disabled="true"' : ''}>${esc(espera ? '🔓 Soltarse · desde tu próximo turno' : Combatiente.textoSoltarse(soltable))}</button></div>`;
+    const soltable = Combatiente.estadoZafable(S.efectos);
+    if(soltable){   // (N39: también lo que trae su tirada gratis al empezar el turno, para volver a intentar)
+      const s = Combatiente.soltarPago(soltable), espera = Combatiente.soltarEspera(soltable), falta = !!espera || Combatiente.faltaNo2(S.nitros, s.no2);
+      html += `<div class="botonera-caja" style="margin-bottom:8px"><button class="ejecutar-btn${falta ? ' sin-recursos' : ''}" data-soltarse="1" style="width:100%" title="${esc(espera || `${soltable.nombre}: tirás ${Combatiente.soltarTira(s)} contra ${s.dif}; si llegás, te soltás. Cuesta ${s.no2} No2 aunque no lo logres; cada intento más en el turno, −1 y 1 No2 más.`)}"${falta ? ' aria-disabled="true"' : ''}>${esc(espera ? '🔓 Soltarse · desde tu próximo turno' : Combatiente.textoSoltarse(soltable))}</button></div>`;
     }
 
     // Sigilo: botón directo para quien tiene la habilidad.

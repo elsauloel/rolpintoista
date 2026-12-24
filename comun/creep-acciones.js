@@ -92,18 +92,20 @@ const CreepAcciones = (() => {
   }
   // Soltarse (2026-10-03): primero la tirada (afuera de cualquier transacción: se tira una sola vez) y después aplicarla (cobra y, si salió,
   // saca el estado). tiradaSoltarse → {s, r, ok, estId, origen} o null; aplicarSoltarse → {error} o {aviso}.
-  function tiradaSoltarse(sc){
-    const est = Combatiente.estadoSoltable(sc.estados);
+  // `gratis`: la tirada de al empezar el turno (js/54). Si no, un intento pago (N39: cada uno más, −1 y 1 No2 más; Combatiente.soltarPago).
+  function tiradaSoltarse(sc, gratis){
+    const est = gratis ? Combatiente.estadoSoltable(sc.estados) : Combatiente.estadoZafable(sc.estados);
     if(!est) return null;
-    const s0 = Combatiente.soltarNorm(est.soltar), s = {...s0, no2: Combatiente.conExtenuado(sc.estados, s0.no2)};   // + Extenuado
-    const t = Combatiente.tiradaSoltarse(est, C().statValor(sc, s.stat) + Math.max(0, num(C().modTotal(sc, 'soltarse'))), sc.estados);
-    return {...t, s, estId: est.id, origen: `${sc.nombre} · Soltarse (${est.nombre}) · ${s.etq} contra ${s.dif}`};
+    const s0 = gratis ? Combatiente.soltarNorm(est.soltar) : Combatiente.soltarPago(est), s = {...s0, no2: Combatiente.conExtenuado(sc.estados, s0.no2)};   // + Extenuado
+    const t = Combatiente.tiradaSoltarse(est, C().statValor(sc, s.stat) + Math.max(0, num(C().modTotal(sc, 'soltarse'))) - num(s.menos), sc.estados);
+    return {...t, s, estId: est.id, origen: `${sc.nombre} · Soltarse (${est.nombre}) · ${Combatiente.soltarTira(s)} contra ${s.dif}`};
   }
-  function aplicarSoltarse(sc, t){
-    if(Combatiente.faltaNo2(sc.nitros, t.s.no2)) return {error: `${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
+  function aplicarSoltarse(sc, t, forzar){
+    if(!forzar && Combatiente.faltaNo2(sc.nitros, t.s.no2)) return {error: `${sc.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
     sc.nitros = num(sc.nitros) - t.s.no2;
     Combatiente.aplicarTormenta(sc, sc.estados, t.s.no2, {motivo: 'intentar soltarse'});
     if(t.ok) sc.estados = (sc.estados || []).filter(e => e.id !== t.estId);
+    else if(t.s.pago) (sc.estados || []).forEach(e => { if(e.id === t.estId) e.soltarPagos = num(e.soltarPagos) + 1; });
     const hundio = Combatiente.hundirSiFalla((sc.estados || []).find(e => e.id === t.estId), t);
     // 🪤 Si falla y lo que lo agarra lastima (el Cepo del cazador, 2026-10-27): ese daño, directo a la vida.
     let herida = null;

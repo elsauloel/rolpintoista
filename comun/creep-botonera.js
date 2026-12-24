@@ -125,10 +125,10 @@ const CreepBotonera = (() => {
       const sinNo2 = Combatiente.faltaNo2(sc.nitros, a.no2);
       combate.push({nombre: `🤝 Ayudar a soltar a ${a.nombre} · ${a.etq} contra ${a.dif} · ${a.no2} No2`, dado: '', soloTexto: true, sinNitros: sinNo2, motivo: `${sinNo2 ? 'Sin No2 · ' : ''}${a.nombre} está atrapado (${a.est}): tira su ${a.etq} contra ${a.dif}; si llega, lo suelta. Cuesta ${a.no2} No2 aunque no lo logre`, attr: `data-ayudarsoltarcreep="${a.tokenId}"`});
     });
-    const soltableCreep = Combatiente.estadoSoltable(sc.estados);
-    if(soltableCreep && !Combatiente.soltarNorm(soltableCreep.soltar).alEmpezar){   // (una sola tirada, al empezar el turno)
-      const s = Combatiente.soltarNorm(soltableCreep.soltar), espera = Combatiente.soltarEspera(soltableCreep), sinNitrosSol = !!espera || Combatiente.faltaNo2(sc.nitros, s.no2);
-      combate.push({nombre: espera ? '🔓 Soltarse · desde su próximo turno' : Combatiente.textoSoltarse(soltableCreep), dado:'', soloTexto:true, sinNitros: sinNitrosSol, motivo: espera || `${sinNitrosSol ? 'Sin No2 · ' : ''}${soltableCreep.nombre}: tira ${s.etq} contra ${s.dif}; si llega, se suelta. Cuesta ${s.no2} No2 aunque no lo logre`, attr:`data-soltarcreep="${sc.id}"`});
+    const soltableCreep = Combatiente.estadoZafable(sc.estados);
+    if(soltableCreep){
+      const s = Combatiente.soltarPago(soltableCreep), espera = Combatiente.soltarEspera(soltableCreep), sinNitrosSol = !!espera || Combatiente.faltaNo2(sc.nitros, s.no2);
+      combate.push({nombre: espera ? '🔓 Soltarse · desde su próximo turno' : Combatiente.textoSoltarse(soltableCreep), dado:'', soloTexto:true, sinNitros: sinNitrosSol, motivo: espera || `${sinNitrosSol ? 'Sin No2 · ' : ''}${soltableCreep.nombre}: tira ${Combatiente.soltarTira(s)} contra ${s.dif}; si llega, se suelta. Cuesta ${s.no2} No2 aunque no lo logre; cada intento más en el turno, −1 y 1 No2 más`, attr:`data-soltarcreep="${sc.id}"`});
     }
     // Estados alterados que modifican cada tirada (2026-09-25): el botón se pinta de verde/rojo y dice cuáles (comun/modificadores-tirada.js).
     combate.forEach(f => { f.mt = f.stat ? ModTirada.tile(sc.estados, f.stat) : {clase: '', html: '', titulo: ''}; });

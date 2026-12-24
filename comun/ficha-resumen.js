@@ -274,7 +274,7 @@ const FichaResumen = (() => {
           ...(e.armaElemental ? {armaElemental: String(e.armaElemental).slice(0, 20),
             ...(e.armaDe && (e.armaDe.id || e.armaDe.nombre) ? {armaDe: {id: String(e.armaDe.id || '').slice(0, 60), nombre: String(e.armaDe.nombre || '').slice(0, 60)}} : {}),
             ...(e.golpe && Array.isArray(e.golpe.efectos) ? {golpe: {efectos: e.golpe.efectos.slice(0, 2).map(f => ({nombre: String((f && f.nombre) || '').slice(0, 30), ...(f && f.dado ? {dado: String(f.dado).slice(0, 10)} : {}), ...(f && num(f.mult) ? {mult: num(f.mult)} : {})}))}} : {})} : {}),
-          ...(e.soltar && (e.soltar.ayuda || e.soltar.de) && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar)} : {}), ...Combatiente.atrapaPub(e),   // 🤝 un aliado pegado lo puede ayudar a soltarse (el mapa, js/54)
+          ...(e.soltar && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar), ...(e.recien ? {recien: true} : {}), ...(num(e.soltarPagos) ? {soltarPagos: num(e.soltarPagos)} : {})} : {}), ...Combatiente.atrapaPub(e),   // 🤝 un aliado pegado lo puede ayudar a soltarse (el mapa, js/54)
           ...(num(e.sprint) > 0 ? {sprint: num(e.sprint)} : {}),   // Sprint (Asalto, 2026-10-13): los casilleros pagos que le quedan
           ...(e.vigilancia ? {vigilancia: alcanceVigilancia(S), ...(Array.isArray(e.vigBlancos) && e.vigBlancos.length ? {vigBlancos: e.vigBlancos.slice(0, 4).map(x => String(x).slice(0, 80))} : {})} : {}),   // 👁 Vigilancia (Shooter, 2026-10-21): el alcance de su arma a distancia (el mapa, js/58)
           ...(e.repetir ? {repetir: {quedan: Math.max(0, num(e.stacks)), hechos: num(e.repHechos), arma: String(e.repArma || ''), blanco: String(e.repBlanco || '')}} : {}),   // Repetición (Shooter, 2026-10-13)
@@ -353,7 +353,7 @@ const FichaResumen = (() => {
               ...((e.escudoMagicoActual !== undefined || num(e.escudoMagico) > 0) ? {escudo: num(e.escudoMagicoActual ?? e.escudoMagico), ...(e.excedenteVida ? {excedente: true, ...(e.excedenteTope ? {tope: num(e.excedenteTope)} : {})} : {escudoMax: num(e.escudoMagico)}), ...(e.soloFisico ? {soloFisico: true} : {}), ...(e.soloEspecial ? {soloEspecial: true} : {})} : {}), ...(e.armaduraRota ? {armaduraRota: true, stacks: Math.max(1, num(e.stacks) || 1)} : {}), ...Combatiente.stacksAManoPub(e),
               ...EstadoPub(e, e.hpturno !== undefined ? 'hpturno' : 'hpTurno'),   // 🔘 (2026-11-23)
               polaridad: e.polaridad === 'buff' || e.polaridad === 'debuff' ? e.polaridad : '', ...(e.magico ? {magico: true} : {}), ...(e.confusion ? {confusion: true} : {}), ...(e.lento ? {lento: true} : {}),
-              ...(e.soltar && (e.soltar.ayuda || e.soltar.de) && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar)} : {}), ...Combatiente.atrapaPub(e),   // 🤝 (js/54)
+              ...(e.soltar && Combatiente.soltarNorm(e.soltar) ? {soltar: Combatiente.soltarNorm(e.soltar), ...(e.recien ? {recien: true} : {}), ...(num(e.soltarPagos) ? {soltarPagos: num(e.soltarPagos)} : {})} : {}), ...Combatiente.atrapaPub(e),   // 🤝 (js/54)
               detalle: String(e.detalle || '').slice(0, 300),
             })),
         })),

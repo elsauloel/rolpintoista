@@ -1083,6 +1083,7 @@ async function trampaPasoEstado(id, dt){
   const enElSuyo = !!suelta && /^inmovilizado$/i.test(spec.nombre || '') && typeof soltarHayTurnos === 'function' && soltarHayTurnos() && esSuTurno(dt.tokenId) === true;
   const alEmp = suelta && (Combatiente.soltarNorm(spec.soltar) || {}).alEmpezar;
   if(enElSuyo && !alEmp && num(spec.turnos) === 1) texto += ' · No se mueve en lo que queda de este turno';
+  else if(alEmp) texto += ` · Al empezar cada turno tira ${Combatiente.soltarNorm(spec.soltar).etq} contra ${Combatiente.soltarNorm(spec.soltar).dif} para soltarse, gratis; después puede volver a intentar pagando No2`;
   else if(suelta) texto += ` · Para salir, ${enElSuyo && !alEmp ? 'desde su próximo turno, ' : ''}${dt.creep ? 'en sus Acciones' : 'en la Botonera'}: ${suelta}`;
   const sig = {...dt, pasos: [...(dt.pasos || []), {titulo: 'Lo que le deja', texto}]};
   sig.fase = trampaFaseSiguiente(sig, 'estado');

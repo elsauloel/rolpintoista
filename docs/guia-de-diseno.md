@@ -87,7 +87,7 @@ Para cada efecto de arma, cada familia lo tiene en uno de tres niveles:
 
 ## 2. Inventario de mecánicas disponibles (para jugar "acá o allá")
 
-**Inmovilizado (dueño, 2026-12-24, N27)**: 1 turno; 2 o 3 solo si trae tirada de Fuerza al empezar cada turno. En el turno en que atrapa no se tira para soltarse.
+**Inmovilizado (dueño, 2026-12-24, N27)**: 1 turno; 2 o 3 solo si trae tirada de Fuerza al empezar cada turno. En el turno en que atrapa no se tira para soltarse. Después de la tirada gratis se puede insistir pagando: −1 y 1 No2, −2 y 2… (N39).
 
 **Estados sobre el golpeado o el objetivo** (existen; ver Estados en el manual): Veneno, Veneno severo, Sangrado, Armadura rota, Lisiado, Inmovilizado, Rengo, Pajaritos,
 Stun, Cansado, Exhausto, Escarcha, Sentado.

@@ -178,18 +178,19 @@ const InvAcciones = (() => {
     inv.estados = inv.estados.filter(e => e !== est);
     return {aviso: `${inv.nombre} se levantó${costo ? ` · −${fmt(costo)} No2` : ''}`};
   }
-  function tiradaSoltarse(inv){
-    const est = Combatiente.estadoSoltable(inv.estados);
+  function tiradaSoltarse(inv, gratis){   // gratis / pago: como en comun/creep-acciones.js (N39)
+    const est = gratis ? Combatiente.estadoSoltable(inv.estados) : Combatiente.estadoZafable(inv.estados);
     if(!est) return null;
-    const s0 = Combatiente.soltarNorm(est.soltar), s = {...s0, no2: Combatiente.conExtenuado(inv.estados, s0.no2)};   // + Extenuado
-    const t = Combatiente.tiradaSoltarse(est, I().statValor(inv, s.stat) + Math.max(0, num(I().modTotal(inv, 'soltarse'))), inv.estados);
-    return {...t, s, est, origen: `${inv.nombre} · Soltarse (${est.nombre}) · ${s.etq} contra ${s.dif}`};
+    const s0 = gratis ? Combatiente.soltarNorm(est.soltar) : Combatiente.soltarPago(est), s = {...s0, no2: Combatiente.conExtenuado(inv.estados, s0.no2)};   // + Extenuado
+    const t = Combatiente.tiradaSoltarse(est, I().statValor(inv, s.stat) + Math.max(0, num(I().modTotal(inv, 'soltarse'))) - num(s.menos), inv.estados);
+    return {...t, s, est, origen: `${inv.nombre} · Soltarse (${est.nombre}) · ${Combatiente.soltarTira(s)} contra ${s.dif}`};
   }
-  function aplicarSoltarse(inv, t){
-    if(Combatiente.faltaNo2(inv.nitros, t.s.no2)) return {error: `${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
+  function aplicarSoltarse(inv, t, forzar){
+    if(!forzar && Combatiente.faltaNo2(inv.nitros, t.s.no2)) return {error: `${inv.nombre}: no le alcanzan los No2 — soltarse cuesta ${t.s.no2}`};
     inv.nitros = num(inv.nitros) - t.s.no2;
     Combatiente.aplicarTormenta(inv, inv.estados, t.s.no2, {motivo: 'intentar soltarse'});
     if(t.ok) inv.estados = (inv.estados || []).filter(e => e !== t.est && !(t.est.id && e.id === t.est.id));
+    else if(t.s.pago) (inv.estados || []).forEach(e => { if(e === t.est || (t.est.id && e.id === t.est.id)) e.soltarPagos = num(e.soltarPagos) + 1; });
     const hundio = Combatiente.hundirSiFalla((inv.estados || []).find(e => e === t.est || (t.est.id && e.id === t.est.id)), t);
     return {aviso: `${inv.nombre} ${t.ok ? 'se soltó' : 'no se soltó'} (${t.r ? t.r.total : '—'} contra ${t.s.dif}) · −${fmt(t.s.no2)} No2${hundio ? ` · se hundió más: +${t.s.hunde} turno${t.s.hunde === 1 ? '' : 's'}` : ''}`};
   }

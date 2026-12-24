@@ -5007,6 +5007,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N38** · revisar dónde se ubica la descripción del skill que está pasando durante un duelo (dueño, 2026-12-23): hoy, según recuerda, el cuadro de texto queda
   arriba a la izquierda, con un espacio en el medio, y después está el menú del duelo; «me parece un poco contraproducente o contraintuitivo». El texto tiene
   que estar **junto al menú del duelo** y destacarse «con algún brillo alrededor o algo así para que sea súper claro visualmente qué es lo que está sucediendo».
+- [x] **N39** · soltarse pagando y botón resaltado (dueño, 2026-12-24) → además de la tirada gratis, se vuelve a intentar con −1 y 1 No2 (después −2 y 2…; de cero
+  cada turno); 🔓 «ATRAPADO» y 🧍 «SENTADO» brillan alrededor del token y los demás botones quedan grises, pero andan. La sanguijuela sigue con una por turno.
 
 ## En cola
 

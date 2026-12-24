@@ -2,14 +2,14 @@
    «Una vez que esté colocado el estado, al principio del turno de la persona que está inmovilizada, ahí tiene la tirada de Fuerza contra Efecto
    especial para ver si se zafa o no». Un estado con `soltar.alEmpezar` (Combatiente.soltarNorm lo conserva): cuando empieza el turno de quien lo
    tiene, la pantalla que lo maneja (su dueño, o el GM con 🎮 el control; un creep, el GM) muestra un cartel con la tirada, gratis. Si llega, se
-   saca el estado. Es la única tirada por turno (dueño, 2026-10-20: sin el botón de reintentar). La tirada va a la Mesa. Lo llama
+   saca el estado. Es la única gratis: desde la N39 (2026-12-24) se puede volver a intentar pagando (soltarIntentar). La tirada va a la Mesa. Lo llama
    escucharIniciativa (js/04) cada vez que cambia el turno. */
 // ⛓ ¿Hay orden de turnos en marcha? Con turnos, en el que te atrapa no se tira para soltarse (N27; Combatiente.soltarEspera).
 function soltarHayTurnos(){ return modoMapa === 'combate' && !!(iniciativa && iniciativa.orden && iniciativa.orden.length); }
 const soltarAlEmpezarHechos = new Set();   // token@paso: una sola vez por turno
 // (Sin el que se termina en este mismo inicio de turno —le quedaba 1—: no hay de qué soltarse. 2026-10-26, visto en el mapa: con Inmovilizado
 // a 1 y una Sanguijuela, el cartel nombraba el Inmovilizado y la tirada era para la Sanguijuela.)
-const soltarSeVaAhora = e => !e.permanente && Math.round(num(e.turnos)) === 1;
+const soltarSeVaAhora = e => !e.permanente && !e.recien && Math.round(num(e.turnos)) === 1;
 const soltarAlEmpezarDe = estados => (estados || []).find(e => e && e.activo !== false && e.soltar && e.soltar.alEmpezar && Combatiente.soltarNorm(e.soltar) && !soltarSeVaAhora(e)) || null;
 async function soltarAlEmpezarRevisar(){
   const o = iniciativa.orden[iniciativa.turno];
@@ -173,17 +173,21 @@ function conAyudaSumada(tt, ayuda){
   const total = num(tt.r.total) + num(ayuda.total);
   return {...tt, ok: total >= tt.s.dif, cuenta: `${tt.r.total} + ${ayuda.nombres.join(' + ')} = ${total}`, totalAyuda: total};
 }
-function soltarAlEmpezarResultado(clave, nombre, estNombre, tt, extra){
+function soltarAlEmpezarResultado(clave, nombre, estNombre, tt, extra, t){
   const vs = tt.cuenta ? `${tt.cuenta} contra ${tt.s.dif}, con ayuda` : `${tt.r ? tt.r.total : '—'} contra ${tt.s.dif}`;
   const tx = soltarTextos(estNombre, nombre);
   const txt = (tt.ok ? `${tx.ok} (${vs}).` : `${tx.mal} (${vs}): ${tx.sigue}.`) + (extra ? ' ' + extra : '');
   mesaLinea(`${tx.icono} ${txt}`, 'recordatorio');
+  // 🔁 No se soltó: puede volver a intentar pagando (N39), si lo que lo tiene es de lo que se puede zafar.
+  const id = t && !tt.ok && !soltarEsSang(estNombre) ? soltarIdDe(t) : '';
+  const pagos = tt.s.pago ? num(tt.pagosAntes) + 1 : 0;
+  const s2 = id ? Combatiente.soltarPago({soltar: {...tt.s, no2: tt.s.no2Base ?? tt.s.no2}, soltarPagos: pagos}) : null;
   AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo, veredicto: {tono: tt.ok ? 'bueno' : 'malo', grande: tt.ok ? tx.si : tx.no, chico: txt},
-    botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
+    botones: [...(s2 ? [{texto: `🔁 Volver a intentar (${Combatiente.soltarTira(s2)}, ${s2.no2} No2)`, alClic: () => { AvisoCombate.cartel('soltar-' + clave, null); soltarIntentar(id); }}] : []), {texto: 'Entendido', ...(s2 ? {sec: true} : {}), alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
 }
 async function soltarAlEmpezarCreep(clave, creepId, t, ayuda){
   const p = creepsPriv.get(creepId), sc = p && p.sc;
-  const tt0 = sc && CreepAcciones.tiradaSoltarse(sc);
+  const tt0 = sc && CreepAcciones.tiradaSoltarse(sc, true);
   if(!tt0 || !tt0.r){ AvisoCombate.cartel('soltar-' + clave, null); return; }
   const tt = conAyudaSumada(tt0, ayuda);
   const gratis = {...tt, s: {...tt.s, no2: ayuda ? Math.min(1, Math.max(0, num(sc.nitros))) : 0}};   // con ayuda, 1 No2 (2026-10-23)
@@ -193,14 +197,14 @@ async function soltarAlEmpezarCreep(clave, creepId, t, ayuda){
   await esperarDadosMapa();
   try{ await modificarCreep(creepId, c => { CreepAcciones.aplicarSoltarse(c, gratis); return {}; }); }catch(err){ console.error(err); toast('No se pudo anotar el resultado: sacá el estado a mano'); }
   const extra = !tt.ok && tt.s.danoFalla ? await mordidaDano(t, sc.nombre, tt.s, estNombre) : '';
-  soltarAlEmpezarResultado(clave, sc.nombre, estNombre, tt, extra);
+  soltarAlEmpezarResultado(clave, sc.nombre, estNombre, tt, extra, t);
 }
 async function soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda){
   let res = null;
   await editarPersonajeMapa(fichaId, S => {
     if(invId){
       const inv = (S.invocaciones || []).find(i => i && i.id === invId);
-      const tt0 = inv && InvAcciones.tiradaSoltarse(inv);
+      const tt0 = inv && InvAcciones.tiradaSoltarse(inv, true);
       if(!tt0 || !tt0.r) return false;
       const tt = conAyudaSumada(tt0, ayuda);
       InvAcciones.aplicarSoltarse(inv, {...tt, s: {...tt.s, no2: ayuda ? Math.min(1, Math.max(0, num(inv.nitros))) : 0}});   // con ayuda, 1 No2
@@ -223,7 +227,70 @@ async function soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda){
   mesaPublicar(`${res.nombre} · Soltarse (${res.est}) · ${res.tt.s.etq} contra ${res.tt.s.dif}`, {...res.tt.r, quien: res.nombre, ficha: fichaId});
   await esperarDadosMapa();
   const extra = !res.tt.ok && res.tt.s.danoFalla ? await mordidaDano(t, res.nombre, res.tt.s, res.est) : '';
-  soltarAlEmpezarResultado(clave, res.nombre, res.est, res.tt, extra);
+  soltarAlEmpezarResultado(clave, res.nombre, res.est, res.tt, extra, t);
+}
+/* 🔁 Un intento pago (N39, dueño, 2026-12-24), desde el 🔓 de alrededor del token, la Botonera, las Acciones o el cartel de la tirada anterior: el mismo
+   para un creep, un personaje y una invocación. Cobra, tira con el −1 por cada intento ya hecho en el turno y, si no se suelta y lo que lo tiene
+   lastima (el mordisco, el apretón), vuelve a lastimar como en la tirada gratis. */
+const soltarIdDe = t => ([...tokens.entries()].find(([, x]) => x === t) || [...tokens.entries()].find(([, x]) => x && t && x.fichaId === t.fichaId && x.tipo === t.tipo) || [''])[0];
+let soltarPagando = false;
+async function soltarIntentar(tokenId){
+  if(soltarPagando) return;
+  const t = tokens.get(tokenId);
+  if(!t || !t.fichaId) return;
+  soltarPagando = true;
+  try{
+    const esCreep = t.tipo === 'creep', [fichaId, invId] = String(t.fichaId).split(SEP_INVOCACION);
+    let dato = null;
+    const mirar = (estados, nitros, nombre) => { const est = Combatiente.estadoZafable(estados); dato = {nombre, nitros: num(nitros), est, s: est ? Combatiente.soltarPago(est) : null, espera: Combatiente.soltarEspera(est), costo: est ? Combatiente.conExtenuado(estados, Combatiente.soltarPago(est).no2) : 0}; };
+    if(esCreep){ const sc = (creepsPriv.get(fichaId) || {}).sc; if(!sc) return; mirar(sc.estados, sc.nitros, sc.nombre); }
+    else await editarPersonajeMapa(fichaId, S => { const inv = invId ? (S.invocaciones || []).find(i => i && i.id === invId) : null; if(!invId || inv) mirar(inv ? inv.estados : S.efectos, (inv || S).nitros, inv ? inv.nombre : ((S.meta && S.meta.nombre) || 'Personaje')); return false; });
+    if(!dato || !dato.est){ toast(`${nombreDe(t)} ya no está atrapado`); return; }
+    if(dato.espera){ toast(`${dato.nombre} · ${dato.espera}`); return; }
+    if(Combatiente.faltaNo2(dato.nitros, dato.costo) && !(await AvisoCombate.preguntar(`Volver a intentarlo cuesta ${fmt(dato.costo)} No2 y ${dato.nombre} tiene ${fmt(dato.nitros)}. ¿Intentar igual?`, {icono: '🔓', titulo: 'No alcanzan los No2', si: 'Intentar igual', no: 'No'}))) return;
+    const clave = 'pago-' + tokenId, estNombre = dato.est.nombre, pagosAntes = num(dato.est.soltarPagos);
+    let tt = null;
+    soltarTirando(clave, dato.nombre, estNombre);
+    if(esCreep){
+      const sc = (creepsPriv.get(fichaId) || {}).sc;
+      tt = sc && CreepAcciones.tiradaSoltarse(sc);
+      if(tt && tt.r){
+        mesaPublicar(tt.origen, {...tt.r, quien: sc.nombre, desde: 'gm'});
+        await esperarDadosMapa();
+        let x = null;
+        await modificarCreep(fichaId, c => { x = CreepAcciones.aplicarSoltarse(c, tt, true); return {}; });
+        if(x && x.herida) tt.lastima = x.herida.total;
+      }
+    }else{
+      let r = null;
+      await editarPersonajeMapa(fichaId, S => {
+        if(invId){
+          const inv = (S.invocaciones || []).find(i => i && i.id === invId);
+          tt = inv && InvAcciones.tiradaSoltarse(inv);
+          if(!tt || !tt.r) return false;
+          InvAcciones.aplicarSoltarse(inv, tt, true);
+          r = tt.r;
+          return true;
+        }
+        tt = FichaAcciones.soltarse(S, true, {toast: () => {}, cambio: () => {}, registrarTirada: (o, x) => { if(!r) r = x; }}) || null;
+        if(tt) tt.lastima = tt.herida;
+        return !!tt;
+      });
+      if(tt && r) mesaPublicar(`${dato.nombre} · Soltarse (${estNombre}) · ${Combatiente.soltarTira(tt.s)} contra ${tt.s.dif}`, {...r, quien: dato.nombre, ficha: t.fichaId});
+      await esperarDadosMapa();
+    }
+    if(!tt || !tt.r){ AvisoCombate.cartel('soltar-' + clave, null); return; }
+    const extra = [`−${fmt(tt.s.no2)} No2.`, tt.lastima ? `Al forcejear se lastima: −${fmt(tt.lastima)} de vida.` : '', !tt.ok && tt.s.danoFalla ? await mordidaDano(t, dato.nombre, tt.s, estNombre) : ''].filter(Boolean).join(' ');
+    soltarAlEmpezarResultado(clave, dato.nombre, estNombre, {...tt, pagosAntes, s: {...tt.s, no2Base: num((dato.est.soltar || {}).no2)}}, extra, t);
+  }catch(err){ console.error('Soltarse pagando:', err); toast('No se pudo hacer la tirada para soltarse'); AvisoCombate.cartel('soltar-pago-' + tokenId, null); }
+  finally{ soltarPagando = false; }
+}
+// 🔓 Lo que necesita el botón de alrededor del token (js/10): {listo, titulo} o null si nada lo atrapa.
+function soltarHud(t){
+  const est = Combatiente.estadoZafable(confusionEstadosDe(t));
+  if(!est) return null;
+  const espera = Combatiente.soltarEspera(est), s = Combatiente.soltarPago(est);
+  return {listo: !espera, titulo: espera || `Soltarse de ${est.nombre}: tira ${Combatiente.soltarTira(s)} contra ${s.dif} · ${s.no2} No2. Cada intento más en el turno, −1 y 1 No2 más`};
 }
 
 /* ---------- 🦷 Mordisco feroz (2026-10-21, dueño: «mientras la bestia me está mordiendo, debería repetir el daño… y si tira para soltarse y no se

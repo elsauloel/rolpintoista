@@ -53,7 +53,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=vision1224"></script>
+<script src="combatiente.js?v=mitones1224"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
@@ -73,7 +73,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=vision1224"></script>
+<script src="catalogo.js?v=mitones1224"></script>
 <script src="generador-tiendas.js?v=azar1224"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
@@ -11576,6 +11576,12 @@ prueba('👁 Los ítems de visión (N42, dueño, 2026-12-24): 1 en Común y 2 en
     {id: 'x2', nombre: 'Casco de fundición', detalle: 'Defensa +3 · Res. crítico Tipo 10 +1 · Res. fuego +1 · Campo de visión −1 · Resistente ×2 (durabilidad 14).', mods: [{stat: 'vision', val: -1}]}];
   igual([Combatiente.ponerAlDiaItemsFabrica(L), L.map(i => i.mods.map(m => m.stat + m.val).join()), L[5].detalle.includes('· Visión −1'), L[0].equipado, L[1].nombre, Combatiente.ponerAlDiaItemsFabrica(L)],
     [true, ['vision2,percepcion2', 'vision2,percepcion2', 'vision1,percepcion1', 'vision1,percepcion1,restoxico1', 'vision6', 'vision-1'], true, true, 'Ojo de Tita', false]);
+});
+prueba('🧤 Mitones del primer conjuro (N46, dueño, 2026-12-24): Iniciativa +1 en lugar de PdG en oportunidad, también en las copias de antes', () => {
+  const nuevo = CATALOGO_BASE.find(i => i.id === 'manos-mitones-del-primer-conjuro'), viejos = [{stat: 'ahorroespsp', val: 1}, {stat: 'pdgopor', val: 1}];
+  const L = [{id: 'z', nombre: nuevo.nombre, detalle: 'viejo', mods: structuredClone(viejos)}, {nombre: nuevo.nombre, tipoItem: 'manos', mods: structuredClone(viejos)}];
+  igual([Combatiente.ponerAlDiaItemsFabrica(L), L.map(i => i.mods.map(m => m.stat + m.val).join()), nuevo.detalle.includes('Iniciativa +1'), /oportunidad/.test(nuevo.detalle), Combatiente.ponerAlDiaItemsFabrica(L)],
+    [true, ['ahorroespsp1,ini1', 'ahorroespsp1,ini1'], true, false, false]);
 });
 prueba('💡 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (también el Ve lo oculto) sin frenar los turnos, un destello o un escudo fluorescente no se apaga, y con luz prendida no se entra en sigilo', async () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;

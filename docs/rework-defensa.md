@@ -828,8 +828,8 @@ primer uso de un arma especial −1 SP 0,75 · venenos +1 turno y +1 daño 1,5 �
 | 🧙 Guantes para canalizar · 75 | PdG.Esp +1 · Res.Mt +1. Pesa 0. |
 | 🧙🔧 Guantes del envenenador · 75 | Tus venenos duran 1 turno más y hacen +1 de daño tóxico · Defensa +1. Pesa 0. |
 
-**Común, se suma 1:** 🧙🔧 **Mitones del primer conjuro · 50** — el primer uso de un arma especial en el turno cuesta 1 SP menos · PdG en oportunidad
-+1. Pesa 0.
+**Común, se suma 1:** 🧙🔧 **Mitones del primer conjuro · 50** — el primer uso de un arma especial en el turno cuesta 1 SP menos · Iniciativa
++1 (N46, 2026-12-24; antes PdG en oportunidad +1). Pesa 0.
 
 Se van de los 9 viejos: Defensa +3 a +5 (pasan el tope de 2), el Tipo 8 en las manos (es de torso rígido y escudo) y el PdG mezclado con mucha
 Defensa. Quedan para Raro: Parry gratis una vez por turno, Crítico frecuente, Espinas (a las armaduras).

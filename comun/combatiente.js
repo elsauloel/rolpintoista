@@ -3887,6 +3887,9 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     ['t10-comun-yelmo-de-herrero-con-nasal', 'Yelmo de herrero con nasal', 'Común', 'Defensa +2 · Res. crítico Tipo 10 +1 · Campo de visión −1.'],
     ['t10-buena-casco-de-fundicion', 'Casco de fundición', 'Buena Calidad', 'Defensa +3 · Res. crítico Tipo 10 +1 · Res. fuego +1 · Campo de visión −1 · Resistente ×2 (durabilidad 14).']];
   const ITEMS_AL_DIA = [
+    // 🧤 (N46, dueño, 2026-12-24) Los Mitones del primer conjuro: Iniciativa +1 en lugar de PdG en oportunidad +1 (un caster casi no lo usa).
+    {id: 'manos-mitones-del-primer-conjuro', nombre: 'Mitones del primer conjuro', porNombre: true, claves: ['mods', 'detalle'],
+      vieja: it => (it.mods || []).length === 2 && it.mods.some(m => m && m.stat === 'ahorroespsp') && it.mods.some(m => m && m.stat === 'pdgopor' && Number(m.val) === 1)},
     ...VISION_VIEJA.map(([id, nombre, tier, texto, v]) => { const era = it => it.detalle ? it.detalle === texto : v !== undefined && it.tier === tier && (it.mods || []).some(m => m && m.stat === 'vision' && Number(m.val) === v);
       return {id, nombre, porNombre: true, claves: v === undefined ? ['detalle'] : ['mods', 'detalle'], sirve: era, vieja: era}; }),
     // 💡 (N31, dueño, 2026-12-24) Lo que se lleva puesto y alumbra: los números nuevos, sin la visión aparte (la luz ya suma a la visión).

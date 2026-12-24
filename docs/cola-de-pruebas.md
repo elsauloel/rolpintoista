@@ -4991,6 +4991,12 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier
   distancia con la línea libre. Y (dueño, 2026-12-22) que se note por qué se ve: un ícono de antorcha o fuego; las cosas que dan luz cuentan ese efecto en su
   descripción.
+  **Definido el 2026-12-24 (falta terminar de repasar los 30 ítems y programar):** (1) los creeps ven de lejos a cualquiera que esté dentro de la luz de
+  alguien, no solo a quien la lleva. (2) La luz que sale de uno SUMA a su rango de visión (visión 6 + antorcha 3 = 9), no se superpone; a los enemigos
+  les muestra solo su token y ese mismo número de casillas alrededor (3). (3) 🔥 en el token que lleva luz: tocarla apaga o prende, si el objeto lo
+  permite; los turnos del objeto siguen corriendo apagado, y al apagarla se avisa. (4) Con una luz encendida no se entra en sigilo: hay que apagarla.
+  (5) Las zonas de fuego iluminan su área y 1 casilla más alrededor. (6) Las bengalas que se tiran iluminan su zona; las que salen del personaje,
+  alrededor del personaje. (7) Los ítems avisan en su descripción que delatan; se repasan de a 10 con el dueño (primeros 10: los consumibles).
 - [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la
   marca de «ya cobrado». Ahora la marca es solo para los que cayeron, y los caídos con la marca vieja se listan arriba del reporte para sumarlos.
 - [x] **N33** · «Traer tokens» no reingresaba a quien se sacó con la ✕ (dueño, 2026-12-22, hecho): ahora pregunta si sumarlo, y con el combate empezado y sin

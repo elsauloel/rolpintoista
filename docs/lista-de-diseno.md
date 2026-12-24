@@ -336,7 +336,7 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
   revisar», «7. Skills de clase» y «8. Crítico y rework del catálogo» (se van pasando acá cuando se retomen).
 
 ## Puntuales
-- 🎒 **Revisar una por una las invocaciones ya armadas** (dueño, 2026-12-22: «habría que revisarlas una por una y rediseñarlas»), con el tope nuevo: ningún
+- ✅ (2026-12-24, N6: quedan como están; el tope lo resuelve el cartel al elegirla) 🎒 **Revisar una por una las invocaciones ya armadas** (dueño, 2026-12-22: «habría que revisarlas una por una y rediseñarlas»), con el tope nuevo: ningún
   atributo repartido más alto que el Especial del summoner. Las 7 de la bolsa de Invocación, con su atributo más alto: Lobo de guerra (Fuerza 10), Tortuga de
   piedra (Constitución 11), Comadreja sombría (8), Avispa arquera (Destreza 10), Fuego fatuo (Agilidad 10), Hada de la suerte (Destreza 9), Murciélago de
   la peste (9). Mientras tanto se pueden elegir: la ventanita marca lo que se pasa y hace repartirlo antes de guardar.

@@ -5013,13 +5013,14 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   aparece chiquito al costado del 👹 y el 👀, al costado del 👁; el del jugador pasa a ser 👀 «Dónde te ven los creeps» y su explicación, ❔.
 - [x] **N36** · al pasar a Combate, si hay en el mapa creeps ya cobrados, avisa y deja resetear los que se elijan (dueño, 2026-12-22, hecho): los que
   están en pie vienen marcados; los caídos, no.
-- [ ] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
+- [x] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
   final de la lista, «ahora no tengo tiempo de verlos uno por uno»). Propuesta para arrancar: ningún atributo más alto que 8; el detalle está en
   `lista-de-diseno.md`, «Puntuales».
   **Hecho (2026-12-24)**: si un atributo pasa el Especial del Summoner, al elegir la criatura sale un cartel que lo explica y, con «Repartir», la ventanita se
   abre con los puntos sueltos (`Transformacion.avisarTope`); si el Especial baja después por un estado malo, no pasa nada. El texto de la skill: «una
   habilidad, o dos si no tiene arma» (por eso el Fuego fatuo y el Hada llevan dos). **Quedan como están**: la skill, el Lobo (con Rompe armadura), la
-  Tortuga, el Fuego fatuo y el Hada. **Faltan ver**: Comadreja, Avispa y Murciélago.
+  Tortuga, el Fuego fatuo y el Hada. También la Comadreja, la Avispa y el
+  Murciélago (dueño: «lo único que había que chequear… era si alguna tenía un stat más alto que el Especial»). Cerrada.
 - [x] **N37** · (hecho con N25, 2026-12-24: el 1d6 y el 1d8 quedan como están) revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
   Sanguijuela).
 - [ ] **N38** · revisar dónde se ubica la descripción del skill que está pasando durante un duelo (dueño, 2026-12-23): hoy, según recuerda, el cuadro de texto queda

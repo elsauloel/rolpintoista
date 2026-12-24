@@ -15,7 +15,10 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   avivada. Todo solo en la pantalla del GM. Piensan 2 segundos como mínimo.
 - [x] **T2** · pensar otro minijuego de apuestas colaborativo: el equipo contra el GM
   → Pensado (2026-12-24): salieron tres, T10, T11 y T12, que van al final de la lista (dueño: «dejemos la programación… para el final»).
-- [ ] **T3** · mensajes en el centro de la mesa: «CUBILETE: ¡TIRÁ TU DADO DE 20!», «¡TIRÁ TU DADO DE 12!», etc.
+- [x] **T3** · mensajes en el centro de la mesa: «CUBILETE: ¡TIRÁ TU DADO DE 20!», «¡TIRÁ TU DADO DE 12!», etc.
+  → Hecha (2026-12-24): al que tiene que tirar le sale el cartel en el centro («🥃 PRIMER CUBILETE: ¡TIRÁ TU DADO DE 20!», quién abre, invita la casa, la
+  avivada), primero grande y después chico abajo del pozo hasta que tira; se toca y tira. Los demás leen quién falta; «¡TE TOCA!» avisa el turno de apostar;
+  el GM, los dados de los parroquianos que no juegan solos.
 - [ ] **T4** · que «Volver a tirar» permita elegir el dado
 - [ ] **T5** · el borracho tarda mucho: que las esperas de los parroquianos vengan siempre con gestos y/o frases (si tardan mucho, más de una)
 - [ ] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa

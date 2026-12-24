@@ -17416,6 +17416,11 @@ grupo('Tres copas');
     E.turno = 1;
     igual(TresCopas.decidir(E, 1, seq(0.99)).tipo, 'sub');
   });
+  prueba('🥃 T3 (dueño, 2026-12-24): el cartel de tirar se queda en el centro y se toca; los carteles de siempre se callan para el que tiene el suyo', async () => {
+    const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text());
+    cierto(/const CUBILETE = \['PRIMER CUBILETE', 'SEGUNDO CUBILETE', 'TERCER CUBILETE'\]/.test(js) && /INVITA LA CASA: ¡TIRÁ OTRA VEZ/.test(js), 'los textos');
+    cierto(/const pide = tirarCentro\(true\); if\(pide && pide\.txt\) return;/.test(js) && /pintarTirarCentro\(centro\);/.test(js), 'lo pinta la sala y cartelDeFase se calla');
+  });
   prueba('👁 T1 (dueño, 2026-12-24): cada decisión de un parroquiano dice por qué; el chamullo del Astuto se confiesa, el Loco no tiene motivo, y nunca queda vacío', () => {
     const D = enMano([30], [[30, 'prudente']]), s = D.sillas[1], dados = (a, b) => { D.sillas[0].d[0] = a; D.sillas[0].x[0] = 0; s.d[0] = b; s.x[0] = 0; }, dec = (p, ...r) => { s.pers = p; return TresCopas.decidir(D, 1, seq(...r)); };
     dados(5, 20); let d = dec('prudente', 0.99); igual([d.tipo, d.porque], ['sub', 'cree que viene muy por encima de los demás, y siempre sube media entrada']);

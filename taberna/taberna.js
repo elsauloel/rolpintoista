@@ -102,15 +102,18 @@ function pintarPPT(){
   f.innerHTML = `<div class="ppt-caja">${cab}${cuerpo}</div>`;
 }
 // 📣 Cada fase se anuncia en el centro de la mesa (dueño, 2026-12-20): «TIREN SUS DADOS DE 20», «RONDA DE APUESTAS», «A IGUALAR (o arrugar)»…
-function cartelFase(t, ms){
+// `alTocar`: el cartel es también el botón (T3, 2026-12-24).
+function cartelFase(t, ms, alTocar){
   const el = $('#cartel-fase'); if(!el) return;
+  el.onclick = alTocar ? () => { el.hidden = true; alTocar(); } : null; el.classList.toggle('toca', !!alTocar);
   el.hidden = true; void el.offsetWidth; el.textContent = t; el.style.animationDuration = (ms || 2200) + 'ms'; el.hidden = false;
   clearTimeout(cartelFase.t); cartelFase.t = setTimeout(() => { el.hidden = true; }, (ms || 2200) + 100);
 }
 // Quién ya tuvo turno en esta ronda de apuestas: si la vuelta vuelve a uno de ellos porque alguien subió, es «a igualar».
 let rondaClave = '', rondaHablaron = new Set(), igualarVisto = '';
 function cartelDeFase(antes, D){
-  const tiroN = x => (x.tiro || {}).n || 0;
+  const tiroN = x => (x.tiro || {}).n || 0, meToca = D.fase === 'apuesta' && D.sillas[D.turno] && esMia(D.sillas[D.turno].id);
+  const pide = tirarCentro(true); if(pide && pide.txt) return;   // al que tiene que tirar se lo dice el suyo (`pintarTirarCentro`)
   if(D.fase === 'sorteo' && antes.fase !== 'sorteo') return cartelFase('¿QUIÉN ABRE? TIREN EL D20');
   if(D.fase === 'apuesta' && D.esperaTiro && (!antes.esperaTiro || tiroN(D) !== tiroN(antes))) return cartelFase(`TIREN SUS DADOS DE ${TC.CARAS[(D.tiro || {}).copa || 0]}`);
   if(D.fase === 'fin' && antes.fase !== 'fin'){ if(D.mostrar) cartelFase('¡A MOSTRAR LOS DADOS!', 1300); return; }
@@ -118,13 +121,13 @@ function cartelDeFase(antes, D){
   const clave = D.mano + '|' + D.copa;
   if(clave !== rondaClave || antes.esperaTiro || antes.fase !== 'apuesta'){
     rondaClave = clave; rondaHablaron = new Set([D.turno]); igualarVisto = '';
-    return cartelFase('RONDA DE APUESTAS');
+    return cartelFase('RONDA DE APUESTAS' + (meToca ? ' · ¡TE TOCA!' : ''));
   }
   if(D.turno === antes.turno) return;
   if(rondaHablaron.has(D.turno) && D.apuesta > 0 && igualarVisto !== clave + '|' + D.apuesta){
     igualarVisto = clave + '|' + D.apuesta;
-    cartelFase('A IGUALAR (o arrugar)');
-  }
+    cartelFase((meToca ? '¡TE TOCA! ' : '') + 'A IGUALAR (o arrugar)');
+  } else if(meToca) cartelFase('¡TE TOCA!', 1700);
   rondaHablaron.add(D.turno);
 }
 const col = () => fbDb.collection(fbRutaCampana('momentos'));
@@ -715,6 +718,49 @@ function conservando(caja, fn){
 }
 // Qué copas se ven ya (la que rueda, todavía no).
 const copaVista = () => anim ? anim.copa - 1 : (D ? D.copa : -1);
+// 🥃 Al que tiene que tirar se lo dice un cartel en el centro que se queda hasta que tira (T3, dueño, 2026-12-24: «CUBILETE: ¡TIRÁ TU DADO DE 20!»):
+// primero grande (`cartelFase`) y después chico, abajo del pozo, sin taparlo. Se toca y tira. A los demás, quién falta. En la pantalla del GM, los
+// dados de los parroquianos que no juegan solos. → {clave, txt, attr, k} o {falta} o null.
+const CUBILETE = ['PRIMER CUBILETE', 'SEGUNDO CUBILETE', 'TERCER CUBILETE'];
+function tirarCentro(igual){
+  if(!D || (anim && !igual)) return null;
+  const varios = ids => ids.length > 1 ? 'LOS PARROQUIANOS' : nombreSilla(ids[0]).toUpperCase();
+  const falta = ids => ids.length ? {falta: `⏳ Falta que ${ids.length > 1 ? 'tiren' : 'tire'} ${yJunto(ids.map(nombreSilla))}`} : null;
+  if(D.fase === 'sorteo' && D.sorteo && !D.sorteo.ppt){
+    if(tirandoSorteo || tirandoSorteoParros) return null;
+    const f = D.sorteo.quienes.filter(id => D.sorteo.tiros[id] == null), mia = f.find(esMia), ps = soyGM && !parroAuto ? parrosSinTirar() : [];
+    if(mia) return {clave: `s:${D.mano}:${mia}`, txt: '👑 ¿QUIÉN ABRE? ¡TIRÁ TU DADO DE 20!', attr: `data-sorteo-tarjeta="${esc(mia)}"`, k: 0};
+    if(ps.length) return {clave: `sp:${D.mano}`, txt: `👑 ¿QUIÉN ABRE? ¡TIRÁ EL DADO DE 20 DE ${varios(ps)}!`, attr: 'data-centro-parros="sorteo"', k: 0};
+    return falta(f);
+  }
+  if(D.fase !== 'apuesta') return null;
+  const m = D.maniobra;
+  if(m){
+    const def = defensor(m), a = D.sillas.find(x => x.id === m.a), mio = esMia(m.a), gm = soyGM && a && a.tipo === 'parro' && !parroAuto;
+    if(tirandoMana) return null;
+    const quien = mio ? 'TU AVIVADA' : `LA AVIVADA DE ${nombreSilla(m.a).toUpperCase()}`;
+    if((mio || gm) && m.paso === 'duelo' && m.ta == null) return {clave: `m:${m.n}`, txt: `🫣 ${quien}: ¡TIRÁ ${mio ? 'TU' : 'SU'} DADO DE 20!`, attr: 'data-dado-mana="a"', k: 0};
+    if((mio || gm) && m.paso === 'retiro') return {clave: `r:${m.n}`, txt: `🫣 ${quien}: ¡VOLVÉ A TIRAR ${mio ? 'TU' : 'SU'} DADO DE ${TC.CARAS[m.k]}!`, attr: 'data-dado-retiro="1"', k: m.k};
+    if(def && esMia(def.id) && m.paso === 'duelo' && m.tb == null) return {clave: `d:${m.n}`, txt: '👀 ¡TE QUIEREN ESPIAR! TIRÁ TU DADO DE 20', attr: 'data-dado-mana="b"', k: 0};
+    return null;
+  }
+  if(tirandoDados) return null;
+  const f = TC.porTirar(D), mia = f.find(esMia), k = D.copa, c = TC.CARAS[k], ps = soyGM && !parroAuto ? f.filter(esParro) : [];
+  if(mia) return TC.faltaExtra(D, mia) ? {clave: `x:${D.mano}:${k}:${mia}`, txt: `🎉 INVITA LA CASA: ¡TIRÁ OTRA VEZ TU DADO DE ${c}!`, attr: `data-tirar-dado="${esc(mia)}"`, k}
+    : {clave: `t:${D.mano}:${k}:${mia}`, txt: `🥃 ${CUBILETE[k]}: ¡TIRÁ TU DADO DE ${c}!`, attr: `data-tirar-dado="${esc(mia)}"`, k};
+  if(ps.length) return {clave: `tp:${D.mano}:${k}:${ps.every(id => TC.faltaExtra(D, id))}`, txt: `🥃 ${CUBILETE[k]}: ¡TIRÁ EL DADO DE ${c} DE ${varios(ps)}!`, attr: 'data-centro-parros="dado"', k};
+  return falta(f);
+}
+let tirarCentroVisto = '';
+function pintarTirarCentro(centro){
+  const p = tirarCentro();
+  if(!p || !p.txt){ if(tirarCentroVisto){ tirarCentroVisto = ''; const g = $('#cartel-fase'); if(g && g.classList.contains('toca')) g.hidden = true; } }
+  if(!p) return;
+  const b = document.createElement('div'); b.className = p.txt ? 'centro-tirar' : 'centro-falta';
+  if(p.txt) b.innerHTML = botonDado(p.attr, p.k, esc(p.txt), 'Tocá para tirar', 'tirar-centro'); else b.textContent = p.falta;
+  centro.appendChild(b);
+  if(p.txt && tirarCentroVisto !== p.clave){ tirarCentroVisto = p.clave; cartelFase(p.txt, 2200, () => { const x = document.querySelector('.centro-tirar button'); if(x) x.click(); }); }
+}
 function pintarSala(){
   medirSala();
   pintarEstadoMesa();   // (lo de arriba de la mesa: también cambia con las animaciones)
@@ -731,6 +777,8 @@ function pintarSala(){
       if(ts){ ev.stopPropagation(); tirarParaAbrir(ts.dataset.sorteoTarjeta, ts); return; }
       const tp = ev.target.closest('.tirar-tarjeta[data-sorteo-parro]');
       if(tp){ ev.stopPropagation(); tirarSorteoParros([tp.dataset.sorteoParro]); return; }
+      const tc = ev.target.closest('.tirar-tarjeta[data-centro-parros]');
+      if(tc){ ev.stopPropagation(); if(tc.dataset.centroParros === 'sorteo') tirarSorteoParros(parrosSinTirar()); else tirarDados(TC.porTirar(D).filter(esParro)); return; }
       const tm = ev.target.closest('.tirar-tarjeta[data-dado-mana]');
       if(tm){ ev.stopPropagation(); tirarD20Mana(tm.dataset.dadoMana); return; }
       if(ev.target.closest('.tirar-tarjeta[data-dado-retiro]')){ ev.stopPropagation(); retirarDado(); return; }
@@ -766,6 +814,7 @@ function pintarSala(){
     b.firstElementChild.onclick = soyGM ? otraMano : pedirMano;
     centro.appendChild(b);
   }
+  pintarTirarCentro(centro);
   // (dueño, 2026-12-21: «el dado de la avivada en el GM sobre la mesa tiene demasiadas chances de tapar información relevante») va afuera
   // de la mesa, a la izquierda; si no hay lugar, sobre el borde izquierdo de la madera.
   const dt = dadoTaberneroHtml(), sala0 = $('#sala');

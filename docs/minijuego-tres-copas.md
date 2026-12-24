@@ -210,6 +210,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
+- **🥃 El cartel de tirar** (T3, dueño, 2026-12-24): `tirarCentro()` dice qué le toca tirar a esta pantalla (o quién falta) y `pintarTirarCentro` lo pone en el centro,
+  grande 2 s (`cartelFase`, tocable) y chico hasta que tira. `cartelDeFase` se calla para el que tiene el suyo.
 - **👁 Lo que piensan cuando juegan solos** (T1, dueño, 2026-12-24): `sugerenciaParro()` decide al empezar a pensar y eso mismo se juega (`juegaParro`); el porqué sale de
   `porqueDe` (tres-copas.js). «✋ Decido yo» (`parroMano`) frena un solo turno. El historial es local de la pantalla del GM: nada de esto va al documento de la mesa,
   que lo leen todos. Mínimo 2 s para pensar (`pensar`), también el Loco, el Timbero, el Bocón y el Borracho.

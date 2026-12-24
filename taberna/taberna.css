@@ -717,3 +717,14 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .gm-hist li{padding:4px 0;border-top:1px solid rgba(220,171,79,.2);line-height:1.3}
 .gm-hist li i{color:#d8c49c}
 .gm-hist-copa{display:inline-block;min-width:26px;font-size:12px;opacity:.75}
+
+/* 🥃 El cartel que se queda hasta que tirás, abajo del pozo (T3, dueño, 2026-12-24) */
+.cartel-fase.toca{pointer-events:auto;cursor:pointer;white-space:normal;width:max-content;max-width:94%}
+.centro:has(.centro-tirar){z-index:3}
+.centro-tirar{margin-top:8px;display:flex;justify-content:center}
+.centro-tirar .tirar-centro{white-space:normal;max-width:330px;text-align:left;animation:otra-late 2.2s ease-in-out infinite}
+.centro-tirar .tt-sombra,.centro-tirar .tt-forma{flex:none}
+.centro-falta{margin-top:6px;font-size:14px;color:#d8c49c;text-shadow:0 0 6px #000,0 0 3px #000}
+@media (prefers-reduced-motion:reduce){.centro-tirar .tirar-centro{animation:none}}
+.centro:has(.centro-tirar) .monedas{bottom:74px}   /* la pila queda donde siempre, no sobre los cubiletes */
+.centro:has(.centro-falta) .monedas{bottom:24px}

@@ -53,12 +53,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=luz1224c"></script>
+<script src="combatiente.js?v=vision1224"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
-<script src="ficha-calculo.js?v=luz1224c"></script>
+<script src="ficha-calculo.js?v=vision1224"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=vidamax1224"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
@@ -73,7 +73,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=luz1224c"></script>
+<script src="catalogo.js?v=vision1224"></script>
 <script src="generador-tiendas.js?v=azar1224"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
@@ -141,7 +141,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="armas-naturales-base.js?v=20261104ig"></script>
 <script src="creeps-base.js?v=inmo1224"></script>
 <script src="skills-creep-base.js?v=inmo1224"></script>
-<script src="creeps-esenciales.js?v=apuntar1222"></script>
+<script src="creeps-esenciales.js?v=vision1224"></script>
 <script src="director.js?v=20261203director"></script>
 <script src="biblioteca.js?v=elem1222"></script>
 <script src="editar-item.js"></script>
@@ -11565,6 +11565,17 @@ prueba('👹 Ver como los creeps y la casilla delatada (2026-12-18, vtt-hexgrid/
   cierto(/function delatadasPjCeldas\(\)/.test(m82) && /t\.tipo !== 'creep' && num\(x\.mant\) === num\(mantenimientoNumero\)/.test(m82), 'la casilla delatada, hasta que pase la ronda');
   cierto(/delatadasPjCeldas\(\)\.has\(k\)\) return true;/.test(m03) && /const vistas = new Set\(delat\)/.test(m03) && /const vistas = new Set\(delat\);/.test(m177), 'la usan creepsVen, la vista del GM y la de los jugadores');
   cierto(/id="btn-vista-enemiga"/.test(mh) && /js\/177-vista-enemiga\.js\?v=/.test(mh) && /vistaEnemigaDibujar\(z\)/.test(m05), 'el botón y el dibujo');
+});
+prueba('👁 Los ítems de visión (N42, dueño, 2026-12-24): 1 en Común y 2 en Buena, dicen «Visión», y las copias viejas (compradas, dadas, de un creep) se ponen al día; las cambiadas a mano, no', () => {
+  const V = CATALOGO_BASE.filter(i => !i.archivo && (i.mods || []).some(m => m.stat === 'vision' && m.val > 0)), vis = i => i.mods.find(m => m.stat === 'vision').val;
+  igual([V.length, V.filter(i => vis(i) !== {'Común': 1, 'Buena Calidad': 2}[i.tier]).map(i => i.nombre), CATALOGO_BASE.filter(i => /Campo de visión [+−-]/.test(i.detalle || '')).length,
+    V.filter(i => !i.detalle.includes(`Visión +${vis(i)}`)).map(i => i.nombre)], [14, [], 0, []]);
+  const viejo = x => ({id: 'x1', nombre: 'Anillo de vista aguda', tier: 'Buena Calidad', equipado: true, detalle: 'Visión +4 · Percepción +1.', mods: [{stat: 'vision', val: 4}, {stat: 'percepcion', val: 1}], ...x});
+  const L = [viejo(), viejo({nombre: 'Ojo de Tita', catId: 'nuevo-anillo-de-vista-aguda-buena'}), viejo({tier: 'Común', detalle: 'Visión +2.', mods: [{stat: 'vision', val: 2}]}),
+    {nombre: 'Gafas de aviador', tier: 'Común', tipoItem: 'cabeza', mods: [{stat: 'vision', val: 3}, {stat: 'restoxico', val: 1}]}, viejo({detalle: 'Lo cambié yo', mods: [{stat: 'vision', val: 6}]}),
+    {id: 'x2', nombre: 'Casco de fundición', detalle: 'Defensa +3 · Res. crítico Tipo 10 +1 · Res. fuego +1 · Campo de visión −1 · Resistente ×2 (durabilidad 14).', mods: [{stat: 'vision', val: -1}]}];
+  igual([Combatiente.ponerAlDiaItemsFabrica(L), L.map(i => i.mods.map(m => m.stat + m.val).join()), L[5].detalle.includes('· Visión −1'), L[0].equipado, L[1].nombre, Combatiente.ponerAlDiaItemsFabrica(L)],
+    [true, ['vision2,percepcion2', 'vision2,percepcion2', 'vision1,percepcion1', 'vision1,percepcion1,restoxico1', 'vision6', 'vision-1'], true, true, 'Ojo de Tita', false]);
 });
 prueba('💡 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (también el Ve lo oculto) sin frenar los turnos, un destello o un escudo fluorescente no se apaga, y con luz prendida no se entra en sigilo', async () => {
   const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;

@@ -13,6 +13,10 @@ lo que salga para programar pasa a la cola de desarrollo. Las preguntas puntuale
 
 ## La lista (de lo más corto / simple a lo más largo)
 
+> **👁 Escala de visión para los ítems (dueño, 2026-12-24, N42), para cuando se cree o audite todo lo Raro o superior** (todavía falta hacerlo): lo que da visión
+> sola, sin luz: Común 1 · Buena 2 · **Raro 3 · Excepcional 4 · Legendario 5**. Archivados que ya dan visión y habrá que ajustar: Antifaz del ave nocturna y Casco del
+> centinela (Raros, 2), Casco de ojos de águila (Excepcional, 3) y Yelmo del Ojo Que Todo Lo Ve (Legendario, 3).
+
 > **Orden (dueño, 2026-11-24):** de menos complejo / largo a más, para ir trabajando de menos a más. Lo nuevo se ubica según eso.
 
 - [x] (✅ decidido 2026-11-25: queda una sola pasiva de +1 Rango, que pasa a llamarse «Rango amplificado» (antes Vista de halcón), para todo lo de rango; Largo alcance arcano se saca → cola) **🔭 Diseñar «Largo alcance arcano»** (dueño, 2026-11-24): hoy da lo mismo que Vista de halcón (+1 Rango); Vista de

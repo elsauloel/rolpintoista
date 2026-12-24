@@ -73,7 +73,7 @@ const FichaCalculo = (() => {
     // Radio del campo de visión en hexágonos (base 6, decidido con la niebla de
     // guerra: P47). Se ve en un cuadro junto a Defensa; lo modifican pasivas,
     // ítems y estados. La niebla del mapa todavía no lo lee.
-    {id:'vision', label:'Campo de visión', full:'Campo de visión (radio en hexágonos)'},
+    {id:'vision', label:'Visión', full:'Visión: cuántas casillas más lejos ves'},
     // Pasos gratis (2026-10-04, dueño: un bono al movimiento que no sea dar No2): los primeros N casilleros de cada turno (de Mantenimiento a
     // Mantenimiento) no cuestan No2. Lo dan sobre todo las piernas; sube con la calidad (1, 2, 3).
     {id:'pasosgratis', label:'Pasos gratis', full:'Casilleros que te movés gratis al comienzo de cada turno (sin gastar No2)'},

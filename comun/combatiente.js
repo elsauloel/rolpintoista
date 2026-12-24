@@ -3868,7 +3868,27 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
      (comun/catalogo.js), pero solo si sigue siendo la de antes (`vieja`): si alguien la editó a mano, no se toca. → true si cambió algo.
      · Varita del destello (dueño, 2026-10-31): daño de luz (no arcano), Marcado, Luz sanadora 25 % y Ceguera en lugar de Pajaritos. */
   const LUZ_VIEJA = {'esp-orbe-de-luz': 1, 'escudo-escudo-con-farol': 4, 'escudo-buena-escudo-espejado': 2, 'escudo-buena-escudo-con-farol-de-bronce': 4, 'escudo-buena-rodela-del-sereno': 2, 'orbe-buena-orbe-de-resguardo-mayor': 1, 'orbe-buena-orbe-de-luz-mayor': 3, 'tal-farol': 2, 'tal-calavera-con-vela': 2, 'mochila-buena-mochila-de-minero-con-farol-de-bronce': 2, 'anillo-comun-anillo-de-luz': 4, 'anillo-comun-anillo-de-luz-buena': 6, 'ia-casco-de-obra-abollado': 1, 'cabeza-casco-de-minero': 3, 'cabeza-buena-morrion-de-explorador': 2, 'cabeza-buena-casco-de-minero-reforzado': 4, 'mochila-mochila-de-minero-con-farol': 1};   // el número que tenían (N31, 2026-12-24)
+  // 👁 (N42, dueño, 2026-12-24) Los que dan visión: [id, nombre, calidad, el texto de antes, la visión de antes si cambió]. Los que no llevan número, solo el texto.
+  const VISION_VIEJA = [
+    ['nuevo-anillo-de-vista-aguda', 'Anillo de vista aguda', 'Común', 'Visión +2.', 2],
+    ['nuevo-anillo-de-vista-aguda-buena', 'Anillo de vista aguda', 'Buena Calidad', 'Visión +4 · Percepción +1.', 4],
+    ['torso-chaleco-de-cazador', 'Chaleco de piel de oso lechuza', 'Común', 'Defensa especial +2 · Ranuras de cinturón +1 · Percepción +2 · Campo de visión +1.'],
+    ['torso-ropa-de-explorador', 'Ropa de explorador', 'Común', 'Defensa especial +1 · Campo de visión +3 · Percepción +2 · Res.Esp +1.', 3],
+    ['nuevo-capucha-de-vigia', 'Capucha de vigía', 'Común', 'Campo de visión +2 · Percepción +2.', 2],
+    ['nuevo-gafas-de-aviador', 'Gafas de aviador', 'Común', 'Campo de visión +3 · Res. tóxico +1.', 3],
+    ['cabeza-sombrero-de-ala-ancha', 'Sombrero de ala ancha', 'Común', 'Defensa especial +1 · Campo de visión +2.', 2],
+    ['cabeza-turbante-del-desierto', 'Turbante del desierto', 'Común', 'Defensa especial +1 · Res. fuego +1 · Campo de visión +1.'],
+    ['cabeza-buena-yelmo-cerrado-de-torneo', 'Yelmo cerrado de torneo', 'Buena Calidad', 'Defensa +3 · Res. crítico Tipo 10 +1 · Res. hielo +1 · Campo de visión −1.'],
+    ['nuevo-yelmo-de-vigia', 'Yelmo de vigía', 'Buena Calidad', 'Defensa +2 · Res. crítico Tipo 4 +1 · Campo de visión +2 · Percepción +1.'],
+    ['new-turbante-de-tela-reforzada', 'Turbante de tela reforzada', 'Buena Calidad', 'Defensa +1 · Defensa especial +1 · Campo de visión +2 · Res. fuego +1.'],
+    ['nuevo-monoculo-del-cartografo', 'Monóculo del cartógrafo', 'Buena Calidad', 'Campo de visión +2 · Percepción +3 · Res.Mt +2.'],
+    ['cabeza-buena-antiparras-del-buscador', 'Antiparras del buscador', 'Buena Calidad', 'Pisada atenta · Percepción +2 · Campo de visión +2 · Resistente ×2 (durabilidad 8).'],
+    ['def-comun-antifaz-de-plumas-de-lechuza', 'Antifaz de plumas de lechuza', 'Común', 'Defensa especial +1 · Campo de visión +2.', 2],
+    ['t10-comun-yelmo-de-herrero-con-nasal', 'Yelmo de herrero con nasal', 'Común', 'Defensa +2 · Res. crítico Tipo 10 +1 · Campo de visión −1.'],
+    ['t10-buena-casco-de-fundicion', 'Casco de fundición', 'Buena Calidad', 'Defensa +3 · Res. crítico Tipo 10 +1 · Res. fuego +1 · Campo de visión −1 · Resistente ×2 (durabilidad 14).']];
   const ITEMS_AL_DIA = [
+    ...VISION_VIEJA.map(([id, nombre, tier, texto, v]) => { const era = it => it.detalle ? it.detalle === texto : v !== undefined && it.tier === tier && (it.mods || []).some(m => m && m.stat === 'vision' && Number(m.val) === v);
+      return {id, nombre, porNombre: true, claves: v === undefined ? ['detalle'] : ['mods', 'detalle'], sirve: era, vieja: era}; }),
     // 💡 (N31, dueño, 2026-12-24) Lo que se lleva puesto y alumbra: los números nuevos, sin la visión aparte (la luz ya suma a la visión).
     ...Object.keys(LUZ_VIEJA).map(id => ({id, nombre: '', claves: ['mods', 'detalle', 'luzFija'], vieja: it => /(Luz|Luz portada) \+\d/.test(it.detalle || '')
       && (it.mods || []).some(m => m && m.stat === 'luz' && n(m.val) === LUZ_VIEJA[id])})),
@@ -3955,7 +3975,7 @@ Sigue: Evasión −${s} al tirarla (o 1 No2), Iniciativa −${s} (tu lugar se re
     if(!Array.isArray(lista) || typeof CATALOGO_BASE === 'undefined') return false;
     let cambio = false;
     lista.forEach(it => {
-      const r = it && ITEMS_AL_DIA.find(x => it.id === x.id || (it.nombre === x.nombre && (it.especial || x.porNombre) && (!x.sirve || x.sirve(it))));
+      const r = it && ITEMS_AL_DIA.find(x => it.id === x.id || (it.catId && it.catId === x.id) || (it.nombre === x.nombre && (it.especial || x.porNombre) && (!x.sirve || x.sirve(it))));
       if(!r || !r.vieja(it)) return;
       const base = CATALOGO_BASE.find(c => c && c.id === r.id);
       if(!base) return;

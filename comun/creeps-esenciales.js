@@ -1189,7 +1189,7 @@
     arma: {nombre: 'Hilo de luz', especialDe: 'Varita arcana', peso: 1,
       detalle: 'La Varita arcana, natural: deja caer un hilo brillante que hace 1d6 de daño arcano a un rival dentro del alcance. Con SP.'},
     armadura: {nombre: 'Cuerpo luminoso', mods: [{stat: 'def', val: 1}, {stat: 'armadmg', val: 2}, {stat: 'luz', val: 1}, {stat: 'vision', val: 1}],
-      detalle: 'Defensa +1 · Defensa especial +2 · Luz portada +1 (ilumina 1 casilla a su alrededor) · Campo de visión +1. ⚙ Automatizado: en el mapa, con niebla, ilumina a su alrededor (se lo ve en la oscuridad) y suma a lo que ve el bando del GM.'},
+      detalle: 'Defensa +1 · Defensa especial +2 · Luz portada +1 (ilumina 1 casilla a su alrededor) · Visión +1. ⚙ Automatizado: en el mapa, con niebla, ilumina a su alrededor (se lo ve en la oscuridad) y suma a lo que ve el bando del GM.'},
     estados: [{nombre: 'Débil al fuego', polaridad: 'otro', permanente: true, turnos: 0, activo: true, stacks: 1, natural: true, debilElem: 'fuego',
       detalle: 'Es la larva de un bicho: el fuego le hace el doble de daño. ⚙ Automatizado.'}],
     habilidades: [['Resplandor', 'Destello revelador'], ['Brillo que anima', 'Arenga']],

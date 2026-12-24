@@ -210,6 +210,9 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
+- **👁 Lo que piensan cuando juegan solos** (T1, dueño, 2026-12-24): `sugerenciaParro()` decide al empezar a pensar y eso mismo se juega (`juegaParro`); el porqué sale de
+  `porqueDe` (tres-copas.js). «✋ Decido yo» (`parroMano`) frena un solo turno. El historial es local de la pantalla del GM: nada de esto va al documento de la mesa,
+  que lo leen todos. Mínimo 2 s para pensar (`pensar`), también el Loco, el Timbero, el Bocón y el Borracho.
 - **El GM juega a mano a un parroquiano** (dueño, 2026-12-21): la sugerencia sale de las mismas reglas que cuando juega solo (`decidir`).
   Además: **🫣 la avivada** que haría si jugara solo viene sugerida y elegida (`avivadaSugerida`), y el GM puede hacerle hacer cualquiera
   (espiar, robar o volver a tirar) con «🫣 Hacer la avivada»; **💬 lo que dice con la jugada**: si el GM cambia la jugada, cambia por uno

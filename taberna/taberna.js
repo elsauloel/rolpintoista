@@ -1886,6 +1886,7 @@ function pintarGM0(){
     ${abrirGMHtml()}
     ${maniobraGMHtml()}
     ${D.maniobra ? '' : turnoParroHtml()}
+    ${histHtml()}
     ${(D.fase === 'sorteo' || D.fase === 'apertura') && D.sillas.length > 1 && !anim ? '<div class="botones"><button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button></div>' : ''}
     ${sentarHtml}
     ${D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${lista}</ul>` : ''}
@@ -1935,7 +1936,10 @@ function pintarGM0(){
   }
   p.querySelectorAll('[data-gm-levantar]').forEach(b => { b.onclick = () => conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar); });
   if($('#btn-mezclar')) $('#btn-mezclar').onclick = () => conMesa(M => TC.mezclarSillas(M)).then(avisar);
-  $('#gm-parro-auto').onchange = e => { parroAuto = e.target.checked; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} parroPaso = -1; anfitrion(); };
+  $('#gm-parro-auto').onchange = e => { parroAuto = e.target.checked; pintarGM(); try{ localStorage.setItem('tabernaParroAuto', parroAuto ? '1' : ''); }catch(_){} clearTimeout(parroReloj); parroMano = ''; parroPaso = -1; anfitrion(); };
+  if($('#gm-parro-freno')) $('#gm-parro-freno').onclick = () => parroSoltar(true);
+  if($('#gm-parro-suelto')) $('#gm-parro-suelto').onclick = () => parroSoltar(false);
+  const hist = p.querySelector('.gm-hist'); if(hist) hist.addEventListener('toggle', () => { histAbierto = hist.open; });
   const okp = $('#gm-par-ok');
   if(okp){
     const tipoSel = $('#gm-par-tipo'), mIn = $('#gm-par-m');
@@ -2038,9 +2042,41 @@ let persDeAzar = false;          // la marcó «Al azar» entre todos: el próxi
 // ---------- El turno de un parroquiano lo maneja el GM (dueño, 2026-12-18) ----------
 // La automatización sugiere la jugada; el GM la acepta o la cambia, y recién al confirmar se juega (y se ve en la mesa).
 let parroAuto = (() => { try{ return localStorage.getItem('tabernaParroAuto') === '1'; }catch(_){ return false; } })();
+// 👁 Lo que piensan cuando juegan solos (T1, dueño, 2026-12-24): lo que ve el GM en su panel es lo que después juegan (`sugerenciaParro`, decidido al
+// empezar a pensar). «✋ Decido yo» frena ese solo turno (`parroMano`: la clave del turno que lleva a mano). Nada de esto va a la mesa: es de esta pantalla.
+let parroMano = '', parroReloj = 0, histAbierto = false, histMana = null;
+const claveTurno = () => D ? (D.fase === 'apertura' ? `abre:${D.mano}:${D.abre}` : `${D.mano}:${D.paso}:${D.turno}`) : '';
+const parroSolo = () => parroAuto && parroMano !== claveTurno();
+function pensarParro(clave, fn, ms){ clearTimeout(parroReloj); parroPaso = clave; parroReloj = setTimeout(fn, ms); }
+function parroSoltar(aMano){   // cambia quién decide este turno: el GM o el parroquiano
+  clearTimeout(parroReloj); parroPaso = -1; parroMano = aMano ? claveTurno() : ''; pintarGM(); anfitrion();
+}
+// El historial de la mano: un renglón por decisión, el último arriba. Se vacía solo con la mano nueva.
+const histClave = () => mesaDoc && D ? `${mesaDoc.id}:${D.mano}` : '';
+let histParro = (() => { try{ return JSON.parse(sessionStorage.getItem('tabernaHistParro')) || {}; }catch(_){ return {}; } })();
+const histLista = () => histParro.clave === histClave() && Array.isArray(histParro.l) ? histParro.l : [];
+function histAnotar(s, txt, porque, copa = D.copa){
+  histParro = {clave: histClave(), l: [{i: (TC.PERSONAS[s.pers] || {}).icono || '🎭', n: s.n, c: copa, txt, porque: porque || ''}, ...histLista()].slice(0, 60)};
+  try{ sessionStorage.setItem('tabernaHistParro', JSON.stringify(histParro)); }catch(_){}
+}
+function histAvivadas(){   // cómo le salió la avivada a un parroquiano (`D.manaEv`, una vez cada una)
+  const e = D.manaEv, cl = `${histClave()}:${e ? e.n : 0}`;
+  if(histMana === cl) return;
+  const primera = histMana === null; histMana = cl;
+  if(primera || !e) return;
+  const s = D.sillas.find(x => x.id === e.a);
+  if(!s || s.tipo !== 'parro') return;
+  histAnotar(s, e.tipo === 'tirar' ? `🎲 volvió a tirar el ${TC.DADO[e.k]}: tenía ${e.antes}, sacó ${e.nuevo}, queda ${e.queda}` : e.ok ? '✅ la avivada le salió' : '🚨 lo pescaste', '');
+}
+function histHtml(){
+  const l = histLista();
+  if(!l.length) return '';
+  return `<details class="gm-hist"${histAbierto ? ' open' : ''}><summary>📜 Lo que fueron decidiendo en esta mano (${l.length})</summary><ul>${l.map(h =>
+    `<li><span class="gm-hist-copa">${TC.DADO[h.c] || ''}</span> ${h.i} <b>${esc(h.n)}</b> ${esc(h.txt)}${h.porque ? ` <i>· ${esc(h.porque)}</i>` : ''}</li>`).join('')}</ul></details>`;
+}
 let sugParro = null, gestosAbiertos = false;   // {clave, dec}: la sugerencia de este turno (una sola vez, para que no cambie al redibujar)
 function sugerenciaParro(){
-  const i = D.turno, clave = `${D.mano}:${D.paso}:${i}`;
+  const i = D.turno, clave = `${D.mano}:${D.paso}:${i}:${D.maniobraN || 0}:${(D.sillas[i] || {}).pers}`;   // después de una avivada, lo vuelve a pensar
   if(!sugParro || sugParro.clave !== clave){
     const dec = TC.decidir(JSON.parse(JSON.stringify(D)), i), t = TC.ticsDe(D, i);
     // (dueño, 2026-12-21) También la avivada que haría si jugara solo, todo lo que puede decir o hacer y lo que va a decir con la jugada.
@@ -2080,11 +2116,12 @@ function abrirGMHtml(){
     ${parroAuto ? '<p class="chico">Los parroquianos tiran solos.</p>' : `<div class="botones"><button class="prin" id="gm-sorteo-parros">🎲 Tirar el d20 de ${fp.length > 1 ? 'los parroquianos' : esc(nombreSilla(fp[0]))}</button></div>`}</div>`;
   if(D.fase !== 'apertura' || !esParro(D.abre)) return '';
   const s = D.sillas.find(x => x.id === D.abre), P = TC.PERSONAS[s.pers], max = TC.anteMax(D);
-  if(parroAuto) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa la entrada…</div>`;
+  if(parroSolo()) return `<div class="turno-parro"><b>👑 ${esc(s.n)} abre la mano</b> · piensa…<p>Va a poner una entrada de <b>${anteSugerido()}</b></p>
+    <div class="botones"><button type="button" id="gm-parro-freno" title="Frena solo esta decisión: después sigue jugando solo">✋ Decido yo</button></div></div>`;
   return `<div class="turno-parro"><h3>👑 ${esc(s.n)} abre la mano</h3>
     <p class="chico">${P.icono} ${esc(P.nombre)} · la ${glos('entrada')} de la mano anterior fue ${TC.anteBase(D)} · ${glos('entrada')} de hasta ${max}</p>
     <div class="fila"><label style="margin:0">Entrada <input type="number" id="gm-ante-parro" min="1" max="${max}" value="${anteSugerido()}"> doblones</label>
-      <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button></div></div>`;
+      <button class="prin" id="gm-abrir-parro">🎲 Abrir la mano</button>${parroAuto ? '<button type="button" class="mini" id="gm-parro-suelto">⚡ Que juegue solo</button>' : ''}</div></div>`;
 }
 let tirandoSorteoParros = false;
 async function tirarSorteoParros(ids, solo){
@@ -2117,12 +2154,12 @@ async function abrirParro(ante){
   const a = ante || anteSugerido();
   avisar(await conMesa(M => (M.fase === 'apertura' && M.abre === id) ? TC.abrirMano(M, id, a) : {error: ''}));
 }
+const TEXTO_VA = {ret: () => 'Va a <b>retirarse</b>', sub: d => `Va a <b>subir ${d.m}</b>`, igu: (d, dif, ef) => dif > 0 ? (ef < dif ? `Va a <b>ir con todo (${ef})</b>` : `Va a <b>igualar (${dif})</b>`) : 'Va a <b>pasar</b>'};
 function turnoParroHtml(){
   if(D.fase !== 'apuesta' || anim) return '';
   const i = D.turno, s = D.sillas[i];
   if(!s || s.tipo !== 'parro') return '';
   const P = TC.PERSONAS[s.pers], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, i), libre = Math.max(0, ef - dif);
-  if(parroAuto) return `<div class="turno-parro"><b>🎭 Le toca a ${esc(s.n)}</b> · juega solo…</div>`;
   const dec = sugerenciaParro();
   // 🫣 La avivada, a mano (dueño, 2026-12-21): la que haría si jugara solo viene elegida; las demás, a un toque.
   const pm = TC.puedeMana(D, i), maxR = pm.error ? 0 : TC.maxRobo(D, i);
@@ -2134,12 +2171,18 @@ function turnoParroHtml(){
       ${maxR >= 1 ? `<label style="margin:0" id="gm-par-robo-l">cuánto <input type="number" id="gm-par-robo" min="1" max="${maxR}" value="${aviSug && aviSug.tipo === 'robar' ? aviSug.cuanto : Math.max(1, Math.floor(maxR / 2))}"></label>` : ''}
       <button id="gm-par-avi-ok">🫣 Hacer la avivada</button></div>` : '';
   const dados = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista()).map(k => s.d[k] + (s.x[k] || 0));
+  if(parroSolo()) return `<div class="turno-parro parro-piensa"><h3>🎭 ${esc(s.n)} está pensando…</h3>
+    <p class="chico">${P.icono} ${esc(P.nombre)} · sus dados: <b>${dados.join(' · ') || '—'}</b> · le quedan ${s.f}</p>
+    ${aviSug ? `<p>🫣 Va a hacer una avivada: <b>${esc(NOMBRE_MANA(aviSug))}</b></p><p class="chico">Después vuelve a pensar su jugada.</p>`
+      : `<p>${TEXTO_VA[dec.tipo](dec, dif, ef)}</p><p class="chico">Por qué: ${esc(dec.porque)}.</p>${sugParro.tic ? `<p class="chico">💬 ${esc(sugParro.tic)}</p>` : ''}`}
+    <div class="botones"><button type="button" id="gm-parro-freno" title="Frena solo esta decisión: en el turno siguiente vuelve a jugar solo">✋ Decido yo</button></div></div>`;
   const igu = Math.min(dif, ef);
   const ops = [['igu', dif > 0 ? (igu < dif ? `Ir con todo (${igu})` : `Igualar (${dif})`) : 'Pasar']];
   if(libre > 0) ops.push(['sub', 'Subir']);
   if(dif > 0) ops.push(['ret', 'Retirarse']);
   return `<div class="turno-parro">
     <h3>🎭 Le toca a ${esc(s.n)}</h3>
+    ${parroAuto ? '<p class="chico">✋ Este turno lo decidís vos; el que viene juega solo. <button type="button" class="mini" id="gm-parro-suelto">⚡ Que juegue solo</button></p>' : ''}
     <p class="chico">${P.icono} ${esc(P.nombre)} · sus dados: <b>${dados.join(' · ') || '—'}</b> · le quedan ${s.f}</p>
     <p>Sugerencia: <b>${jugadaTxt(dec, dif)}</b>${aviSug ? `<br>🫣 Antes, una avivada: <b>${esc(NOMBRE_MANA(aviSug))}</b>` : ''}</p>
     ${aviHtml}
@@ -2156,7 +2199,7 @@ function turnoParroHtml(){
 }
 async function confirmarParro(tipo, m){
   if(!D) return;
-  const i = D.turno, paso = D.paso, tic = sugParro ? sugParro.tic : '';
+  const i = D.turno, paso = D.paso, tic = sugParro ? sugParro.tic : '', antes = D.sillas[i], difAntes = antes ? D.apuesta - antes.puesto : 0, copaAntes = D.copa;
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta') return {error: 'La mesa cambió: mirá de nuevo.'};
     if(tic){   // lo que eligió el GM (o el sugerido, que sigue a la jugada)
@@ -2167,6 +2210,7 @@ async function confirmarParro(tipo, m){
     return TC.accion(M, i, tipo, tipo === 'sub' ? Math.max(1, Math.round(m) || 1) : 0);
   });
   avisar(r);
+  if(r && !r.error && antes) histAnotar(antes, `${jugadaTxt({tipo, m: Math.max(1, Math.round(m) || 1)}, difAntes)} (lo decidiste vos)`, '', copaAntes);
   if(r && !r.error) ['#gm-par-tipo', '#gm-par-m'].forEach(q => { const e = $(q); if(e) delete e.dataset.tocado; });
 }
 
@@ -2177,10 +2221,11 @@ function pensar(s){
   let t = min + Math.random() * (max - min);
   if(s.pers === 'prudente' && D.apuesta > s.puesto) t += 1.5;            // si le subieron, lo piensa más
   if(s.pers === 'timbero') t = Math.max(0.6, t - 0.3 * (s.racha || 0));   // de racha, más rápido
-  return t;
+  return Math.max(2, t);   // nunca menos de 2 s, para que el GM llegue a leer lo que va a hacer (T1, dueño, 2026-12-24)
 }
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
+  histAvivadas();
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
   if(D.fase === 'sorteo' && D.sorteo && !anim){
     const P = D.sorteo.ppt;
@@ -2192,9 +2237,9 @@ function anfitrion(){
       if(fp.length && parroPaso !== cl){ parroPaso = cl; setTimeout(() => tirarSorteoParros(fp, true), 1200); }
     }
   }
-  if(D.fase === 'apertura' && parroAuto && esParro(D.abre) && !anim){
+  if(D.fase === 'apertura' && parroSolo() && esParro(D.abre) && !anim){
     const cl = `abre:${D.mano}:${D.abre}`, s = D.sillas.find(x => x.id === D.abre);
-    if(parroPaso !== cl){ parroPaso = cl; setTimeout(() => abrirParro(), pensar(s) * 1000); }
+    if(parroPaso !== cl) pensarParro(cl, () => { if(parroSolo() && claveTurno() === cl) abrirParro(); }, pensar(s) * 1000);
   }
   if(D.fase === 'apuesta' && !anim){
     const s = D.sillas[D.turno];
@@ -2217,27 +2262,33 @@ function anfitrion(){
         setTimeout(() => tirarD20Mana('b', true), 1500);
       }
     }
-    else if(parroAuto && s && s.tipo === 'parro' && parroPaso !== clave){
+    else if(parroSolo() && s && s.tipo === 'parro' && parroPaso !== clave){
       const paso = D.paso, i = D.turno, ref = mesaDoc.ref;
-      parroPaso = clave;
       // Aunque jueguen solos, se toman su tiempo (dueño, 2026-12-18): cada personalidad piensa a su ritmo.
-      setTimeout(() => juegaParro(ref, paso, i), pensar(s) * 1000);
+      pensarParro(clave, () => juegaParro(ref, paso, i), pensar(s) * 1000);
     }
   }
 }
 async function juegaParro(ref, paso, i){
+  if(!parroSolo() || !D || D.fase !== 'apuesta' || D.paso !== paso || D.turno !== i || D.maniobra) return;
+  const dec = sugerenciaParro(), {avi, tic} = sugParro, nMana = D.maniobraN || 0, s = D.sillas[i], dif = D.apuesta - s.puesto, copa = D.copa;   // lo mismo que está mostrando el panel
+  const txt = avi ? '🫣 quiere ' + NOMBRE_MANA({...avi, k: avi.tipo === 'espiar' ? TC.puedeMana(D, i).kDe(avi.b) : copa}) : jugadaTxt(dec, dif);
   const r = await conMesa(M => {
-    if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta' || M.maniobra) return {error: ''};
-    if(TC.manaParro(M, i)) return {ok: true, mana: true};   // primero la avivada (paso a paso); después vuelve a pensar su jugada
-    const dec = TC.decidir(M, i);
-    if(dec.tic){
-      TC.log(M, '💬 ' + dec.tic);
+    if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta' || M.maniobra || (M.maniobraN || 0) !== nMana) return {error: ''};
+    if(avi) return TC.iniciarMana(M, i, avi.tipo, avi);   // primero la avivada (paso a paso); después vuelve a pensar su jugada
+    if(tic){
+      TC.log(M, '💬 ' + tic);
       M.ticN = (M.ticN || 0) + 1;
-      M.tics = [...(M.tics || []), {n: M.ticN, id: M.sillas[i].id, txt: dec.tic}].slice(-4);
+      M.tics = [...(M.tics || []), {n: M.ticN, id: M.sillas[i].id, txt: tic}].slice(-4);
     }
     return TC.accion(M, i, dec.tipo, dec.m);
   }, {ref});
-  if(r && r.error === '') parroPaso = -1;
+  if(r && !r.error){
+    if(avi) histAnotar(s, txt, '', copa);
+    else histAnotar(s, txt, dec.porque, copa);
+    pintarGM();
+  }
+  if(r && r.error !== undefined) parroPaso = -1;
 }
 async function pagar(){
   pagando = true;

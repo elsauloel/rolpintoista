@@ -862,6 +862,7 @@ const TresCopas = (() => {
     // El Timbero solo usa lo que espió si es una buena noticia (dueño, 2026-12-19); el Borracho mira sus dados pero ve doble; el Loco, ni los mira.
     let q = s.pers === 'timbero' ? Math.max(fuerza(D, i), fuerza(D, i, false)) : fuerza(D, i);
     if(P.veDoble) q += (rnd() - 0.5) * 2 * errorBorracho(D);   // lo que cree, no lo que tiene
+    const q0 = q;   // antes del farol del Astuto (para `porqueDe`)
     let tipo = 'igu', m = 0;
     const k = escala(D);
     const sube = n => { const v = Math.min(libre, Math.max(1, Math.round(n * k))); if(v > 0){ tipo = 'sub'; m = v; } };
@@ -882,10 +883,31 @@ const TresCopas = (() => {
     }
     // El Rico aburrido, si lo quisieron espiar, sube por orgullo.
     if(s.orgullo && libre > 0){ tipo = 'igu'; m = 0; sube(5 + rnd() * 8); }
-    if(tipo === 'ret' && dif === 0 && s.pers !== 'loco') tipo = 'igu';   // nadie se retira si puede pasar gratis (salvo el Loco)
+    const gratis = tipo === 'ret' && dif === 0 && s.pers !== 'loco';
+    if(gratis) tipo = 'igu';   // nadie se retira si puede pasar gratis (salvo el Loco)
     let tic = '';
     if(rnd() < FREC_GESTOS * 2 / 3) tic = ticSegun(D, i, q >= 0, rnd);   // uno de cada tres turnos dice o hace algo (dueño, 2026-12-20: la mitad de los dos de cada tres de antes)
-    return {tipo, m, tic};
+    return {tipo, m, tic, porque: porqueDe(D, i, {tipo, q: q0, farol: q > q0, gratis})};
+  }
+  // Por qué hace lo que hace (T1, dueño, 2026-12-24): solo para la pantalla del GM, en una frase, según su personalidad y lo que cree de su mano.
+  function porqueDe(D, i, {tipo, q, farol, gratis}){
+    const s = D.sillas[i], dif = D.apuesta - s.puesto, sin = efectivo(D, i) - dif <= 0;
+    const mano = q > 6 ? 'cree que viene muy por encima de los demás' : q > 2 ? 'cree que viene mejor que los demás' : q >= -2 ? 've la mano pareja' : q >= -6 ? 'cree que viene por debajo' : 'cree que viene muy por debajo';
+    if(s.pers === 'loco') return 'ni mira sus dados: hace lo primero que se le ocurre';
+    if(s.orgullo && tipo === 'sub') return 'por orgullo: lo quisieron espiar';
+    let doble = '';
+    if(s.pers === 'borracho'){ const real = fuerza(D, i); if(Math.abs(q - real) > 3) doble = ` (ve doble: en realidad viene ${real > q ? 'mejor' : 'peor'} de lo que cree)`; }
+    if(tipo === 'sub') switch(s.pers){
+      case 'bocon': return `${mano}, y cuando sube, sube una entrada entera`;
+      case 'ventajera': return farol && q <= 3 ? `es un farol: en realidad ${mano}` : mano;
+      case 'timbero': return q > 0 ? mano + (s.racha ? `, y viene de racha (${s.racha})` : '') : `viene de racha (${s.racha || 0}) y se tienta, aunque ${mano}`;
+      case 'borracho': return (q > 2 ? mano : `${mano}, pero se entusiasma`) + doble;
+      case 'rico': return s.aburre ? `se aburre: lleva ${s.aburre} ${s.aburre === 1 ? 'turno' : 'turnos'} sin subir` : 'le sobra la plata y le divierte subir';
+      default: return `${mano}, y siempre sube media entrada`;
+    }
+    if(tipo === 'ret') return `${mano}, y seguir cuesta ${dif}${doble}`;
+    if(gratis) return `${mano}, pero pasar es gratis${doble}`;
+    return mano + (sin ? ', y no le queda con qué subir' : dif > 0 ? ': sigue, sin subir' : ': no sube') + doble;
   }
 
   // ---------- 🫣 Las avivadas (dueño, 2026-12-19) ----------

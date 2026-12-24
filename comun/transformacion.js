@@ -117,12 +117,25 @@ const Transformacion = (() => {
      de 7), se reparten los que entran. Transformación: sin tope. → el Especial de quien invoca (con su equipo), o Infinity si no se sabe. */
   function topeAtrib(S){
     let v = NaN;
-    try{ v = Math.floor(Number(FichaCalculo.calcular(S).final.esp)); }catch(e){}
+    // Un estado malo que te baja el Especial un rato no cuenta (dueño, 2026-12-24: «por algún debuff… ahí no importa, ahí no pasa nada»).
+    const sinMalos = S && Array.isArray(S.efectos) ? {...S, efectos: S.efectos.filter(e => !(e && e.polaridad === 'debuff'))} : S;
+    try{ v = Math.floor(Number(FichaCalculo.calcular(sinMalos).final.esp)); }catch(e){}
     return Number.isFinite(v) ? Math.max(1, v) : Infinity;
   }
   const atribQueEntran = (total, tope) => Math.min(total, tope * ATRIB_IDS.length);
   const pasadosDe = (at, tope) => ATRIB_IDS.filter(k => n(at && at[k]) > tope);
   const pasadosTxt = (at, tope) => { const l = pasadosDe(at, tope); return l.length ? `${l.map(k => `${ATRIB_TXT[k]} ${at[k]}`).join(', ')} pasa${l.length > 1 ? 'n' : ''} el tope: ${tope}, tu Especial` : ''; };
+  /* 🎚 Una de la bolsa con algún atributo más alto que tu Especial (dueño, 2026-12-24: «al jugador le aparece una notificación explicando, y decide cómo
+     distribuir los puntos excedentes»): el cartel y, con «Repartir», la misma con lo que se pasaba ya bajado (los puntos quedan sueltos en la ventanita).
+     → la forma, o null si canceló. */
+  async function avisarTope(S, base, elegir){
+    const tope = topeAtrib(S), at = normAtrib(base && base.atrib), l = pasadosDe(at, tope);
+    if(!base || !base.atrib || !l.length) return base;
+    const sobran = l.reduce((a, k) => a + at[k] - tope, 0), lista = l.map(k => `${ATRIB_TXT[k]} ${at[k]}`).join(' y ');
+    const op = await elegir(`Tu Especial es ${tope} y ${base.nombre || 'esta criatura'} tiene ${lista}. Ningún atributo puede pasar tu Especial, así que ${sobran === 1 ? 'te sobra 1 punto. Elegí a dónde va.' : `te sobran ${sobran} puntos. Elegí a dónde van.`}`,
+      {titulo: base.nombre || 'Tu invocación', icono: '🎚', no: 'Cancelar', opciones: [{valor: 'si', texto: '🎚 Repartir', detalle: `${l.map(k => ATRIB_TXT[k]).join(' y ')} ${l.length > 1 ? 'quedan' : 'queda'} en ${tope}`}]});
+    return op === 'si' ? {...base, atrib: Object.fromEntries(ATRIB_IDS.map(k => [k, Math.min(at[k], tope)]))} : null;
+  }
   const puntosDe = f => { f = normForma(f); return (f.peso - 1) * COSTO.peso + f.def * COSTO.def + f.defEsp * COSTO.defEsp + f.resEsp * COSTO.resEsp + f.crit.reduce((a, v) => a + v, 0) * COSTO.crit + bonosUsados(f); };
   /* 🐾 La misma ventanita sirve para el creep de Invocar Creep (dueño, 2026-12-08): `o.cual` = 'forma' (la Transformación, 11 puntos) o 'creep'
      (7 puntos, guardado en `S.meta.creepInvocado`). */
@@ -132,7 +145,7 @@ const Transformacion = (() => {
       nota: (p, at) => `Transformado repartís ${at} puntos entre Fuerza, Constitución, Destreza y Agilidad (${at / 4} cada uno, si no los movés) y conservás tu Especial; tu vida máxima pasa a ser la que da esa Constitución. Peleás con tu arma y tu armadura naturales (lo de tu equipo que no es arma ni armadura sigue valiendo). Primero elegí el tipo de arma; después repartí ${p} puntos.`},
     creep: {clave: 'creepInvocado', puntos: 7, atribClave: 'atrib', atribTotal: ATRIB_TOTAL, vidaPor: 5, icono: '🐾', titulo: 'Tu invocación', nombreEtq: 'Nombre de la invocación', ph: 'Ej.: Sapo guardián',
       armaEtq: 'Su arma natural', de: 'de la invocación', pasSub: 'cualquiera', si: 'Guardar la invocación',
-      atrib: true, nota: (p, at) => `Tu invocación reparte ${at || ATRIB_TOTAL} puntos entre Fuerza, Constitución, Destreza y Agilidad (${(at || ATRIB_TOTAL) / 4} cada uno, si no los movés) y usa tu Especial. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos.`}};
+      atrib: true, nota: (p, at) => `Tu invocación reparte ${at || ATRIB_TOTAL} puntos entre Fuerza, Constitución, Destreza y Agilidad (${(at || ATRIB_TOTAL) / 4} cada uno, si no los movés) y usa tu Especial. Pelea con su arma y su armadura naturales. Primero elegí el tipo de arma; después repartí ${p} puntos. Si no tiene arma, lleva dos habilidades en vez de una.`}};
   const cualDe = o => CUAL[(o && o.cual) || 'forma'] || CUAL.forma;
   const guardada = (S, c) => S && S.meta && S.meta[(c || CUAL.forma).clave];
   const guardar = (S, f, c) => { S.meta = S.meta && typeof S.meta === 'object' ? S.meta : {}; S.meta[(c || CUAL.forma).clave] = f; return f; };
@@ -320,7 +333,7 @@ const Transformacion = (() => {
         const item = (k, x, i, det) => `<div class="trf-item"><span><b>${esc(x.nombre)}</b><small>${esc(det)}</small></span><button type="button" data-quitar="${k}:${i}" title="Sacarla">✕</button></div>`;
         const descP = x => [String(x.detalle || '').slice(0, 140), (x.mods || []).map(m => `${(typeof FichaCalculo !== 'undefined' && FichaCalculo.STAT_LABEL[m.stat]) || m.stat} ${m.val > 0 ? '+' : ''}${m.val}`).join(', ')].filter(Boolean).join(' · ');
         const descH = x => [x.habClase || '', x.costo ? `${x.costo} SP` : '', x.nitrosCosto ? `${x.nitrosCosto} No2` : '', String(x.detalle || '').slice(0, 120)].filter(Boolean).join(' · ');
-        const una = (l, que) => l.length ? `<small style="opacity:.7">${l.length > 1 ? `Tiene ${l.length}. ` : ''}En principio, una; si la mesa quiere, se puede sumar ${que}.</small>` : '';
+        const una = (l, que) => l === f.habilidades && f.sinArma ? `<small style="opacity:.7">Sin arma, le corresponden dos habilidades${l.length ? ` (tiene ${l.length})` : ''}.</small>` : l.length ? `<small style="opacity:.7">${l.length > 1 ? `Tiene ${l.length}. ` : ''}En principio, una; si la mesa quiere, se puede sumar ${que}.</small>` : '';
         q('[data-extras]').innerHTML = `<div class="trf-sec"><h4>🧬 Pasiva ${C.de} <small style="font-weight:400;opacity:.75">(${C.pasSub})</small></h4>
             ${f.pasivas.map((x, i) => item('pasivas', x, i, descP(x))).join('') || '<small style="opacity:.7">Todavía ninguna.</small>'}
             <div class="trf-adds"><button type="button" class="trf-add" data-pas-cat>＋ Del catálogo</button><button type="button" class="trf-add" data-pas-mano>✍ Armarla a mano</button></div>${una(f.pasivas, 'otra')}</div>
@@ -518,7 +531,7 @@ const Transformacion = (() => {
   async function antesDeInvocar(S, it, ui){
     const elegir = ui.elegir || ((t, op) => Confirmar.elegir(t, op));
     if(!creep(S)){
-      const base = await elegirBolsa(elegir, it.nombre);
+      const base = await avisarTope(S, await elegirBolsa(elegir, it.nombre), elegir);
       if(!base) return null;
       const f = await (ui.editarForma || editar)(S, {cual: 'creep', si: 'Guardar e invocarla', ui, ...nivelDe(it), ...(base.nombre !== undefined ? {base} : {})});
       if(!f) return null;
@@ -530,7 +543,7 @@ const Transformacion = (() => {
       {valor: 'editar', texto: '✏ Editar mi invocación', detalle: `El arma natural, los ${n(it.formaPuntos) || 7} puntos, la pasiva y la habilidad (no cuesta nada)`},
       {valor: 'bolsa', texto: '🎒 Cambiarla por una de la bolsa', detalle: 'Elegís otra (o la armás de cero) y la retocás antes de guardarla'}]});
     if(op === 'editar' || op === 'bolsa'){
-      const base = op === 'bolsa' ? await elegirBolsa(elegir, it.nombre) : null;
+      const base = op === 'bolsa' ? await avisarTope(S, await elegirBolsa(elegir, it.nombre), elegir) : null;
       if(op === 'bolsa' && !base) return null;
       const f = await (ui.editarForma || editar)(S, {cual: 'creep', ui, ...nivelDe(it), ...(base ? {base} : {})}); if(f){ ui.cambio(['meta']); ui.toast('🐾 Tu invocación quedó guardada'); } return null;
     }
@@ -542,12 +555,11 @@ const Transformacion = (() => {
       if(!f) return null;
       ui.cambio(['meta']);
     }
-    // 🎚 Te bajó el Especial desde que la armaste: solo se avisa (la mesa decide).
-    else if(op === 'invocar'){ const x = pasadosTxt(normForma(creep(S)).atrib, topeAtrib(S)); if(x) ui.toast(`🎚 ${x}. Podés reacomodarla con «Editar mi invocación»`); }
+    // (Si te bajó el Especial después de armarla, no pasa nada: dueño, 2026-12-24.)
     return op === 'invocar' ? 'invocar' : null;
   }
 
-  return {topeAtrib, atribQueEntran, pasadosTxt, BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, esDeForma, resumen, editar, transformar, volver, alDia, antesDeUsar,
+  return {avisarTope, topeAtrib, atribQueEntran, pasadosTxt, BOLSA, atribUsados, deLaBolsa, HAB_BLINK, PASIVA_VUELA, ESTADO_DEBIL_FUEGO, RANGO_ARCO, BONOS_ARMA, BONO_MAX, bonosDeTipo, deLaFamilia, armaBonos, ATRIB_TOTAL, normAtrib, CUAL, creep, plantillaCreep, antesDeInvocar, PUNTOS, COSTO, ATRIB, TIPOS, ARMA_ID, normForma, puntosDe, forma, activo, esDeForma, resumen, editar, transformar, volver, alDia, antesDeUsar,
     elegirHabilidad, elegirPasivaCatalogo, pasivaAMano, pasivaLimpia, habDeClaseParaForma};
 })();
 if(typeof window !== 'undefined') window.Transformacion = Transformacion;

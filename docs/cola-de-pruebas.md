@@ -5016,10 +5016,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
   final de la lista, «ahora no tengo tiempo de verlos uno por uno»). Propuesta para arrancar: ningún atributo más alto que 8; el detalle está en
   `lista-de-diseno.md`, «Puntuales».
-  **Lo definido hasta ahora (2026-12-24)**: la skill queda como está. Sin tope de 8: vale la regla de siempre (ningún atributo más alto que el Especial
-  del Summoner). Si alguno se pasa, al elegir la criatura sale un aviso que lo explica y el jugador decide a dónde van los puntos que sobran. El Fuego
-  fatuo y el Hada conservan sus dos habilidades: van en lugar del arma (dueño). Abierto: el Lobo, ¿Derribar 25 % en vez de Rompe armadura 33 %?
-  Faltan ver: Tortuga, Comadreja, Avispa, Murciélago (y el resto del Fatuo y el Hada).
+  **Hecho (2026-12-24)**: si un atributo pasa el Especial del Summoner, al elegir la criatura sale un cartel que lo explica y, con «Repartir», la ventanita se
+  abre con los puntos sueltos (`Transformacion.avisarTope`); si el Especial baja después por un estado malo, no pasa nada. El texto de la skill: «una
+  habilidad, o dos si no tiene arma» (por eso el Fuego fatuo y el Hada llevan dos). **Quedan como están**: la skill, el Lobo (con Rompe armadura), la
+  Tortuga, el Fuego fatuo y el Hada. **Faltan ver**: Comadreja, Avispa y Murciélago.
 - [x] **N37** · (hecho con N25, 2026-12-24: el 1d6 y el 1d8 quedan como están) revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
   Sanguijuela).
 - [ ] **N38** · revisar dónde se ubica la descripción del skill que está pasando durante un duelo (dueño, 2026-12-23): hoy, según recuerda, el cuadro de texto queda

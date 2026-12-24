@@ -86,7 +86,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-duelo.js?v=golpe1223"></script>
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
-<script src="transformacion.js?v=tope1222"></script>
+<script src="transformacion.js?v=bolsa1224"></script>
 <script src="ficha-acciones.js?v=luz1224c"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=sang1224"></script>
@@ -133,7 +133,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="ficha-lite.js?v=debil1218"></script>
 <script src="pasivas.js?v=chispa1223b"></script>
 <script src="explota-morir.js?v=elem1222"></script>
-<script src="skills-clase.js?v=apuntar1224"></script>
+<script src="skills-clase.js?v=bolsa1224"></script>
 <script src="nombre-repetido.js?v=20261130nombres"></script>
 <script src="clases-personaje.js?v=excj1215"></script>
 <script src="armas-naturales-base.js?v=20261104ig"></script>
@@ -5435,6 +5435,11 @@ prueba('🎚 Invocación: ningún atributo repartido pasa el Especial de quien i
   igual([v.q('[data-val="a-con"]').textContent, v.q('[data-ok]').disabled], ['8', true]);
   v.clic('[data-mas="a-des"]'); igual(v.q('[data-ok]').disabled, false); v.clic('[data-ok]');
   igual((await v.pr).atrib, {fue: 8, con: 8, des: 7, agl: 5});
+  // 🎚 El cartel antes de la ventanita: con «Repartir» llega bajada al tope; con una que entra, no pregunta. Un estado malo no baja el tope.
+  const lobo = {nombre: 'Lobo', atrib: {fue: 10, con: 7, des: 6, agl: 5}}, dicho = [], si = async t => { dicho.push(t); return 'si'; };
+  igual([(await T.avisarTope(S, lobo, si)).atrib, await T.avisarTope(S, lobo, async () => null), (await T.avisarTope(S, {nombre: 'Otro', atrib: {fue: 8, con: 8, des: 6, agl: 6}}, si)).atrib.fue, dicho.length], [{fue: 8, con: 7, des: 6, agl: 5}, null, 8, 1]);
+  cierto(/Tu Especial es 8 y Lobo tiene Fuerza 10\..*te sobran 2 puntos/.test(dicho[0]), dicho[0]);
+  S.efectos.push({id: 'm', nombre: 'Malo', polaridad: 'debuff', turnos: 2, mods: [{stat: 'esp', val: -3}]}); igual([FichaCalculo.calcular(S).final.esp, T.topeAtrib(S)], [5, 8]);
   poner(5); v = await abrir({nombre: 'Chico', atrib: {fue: 5, con: 5, des: 5, agl: 5}}); igual(v.q('[data-ok]').disabled, false); v.clic('[data-x]'); await v.pr;
   v = await abrir({nombre: 'Forma'}, 'forma'); igual([v.q('[data-ok]').disabled, v.q('[data-mas="a-fue"]').disabled], [false, false]); v.clic('[data-x]'); await v.pr;   // la Transformación, sin tope
 });

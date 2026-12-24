@@ -67,6 +67,7 @@ function estadoCortoFilaHtml(e, o, arriba){
 }
 // 🔘 El globo de UN iconito alrededor del token: solo ese estado, los de su grupo (de cerca) o los que no se ven (la pastilla de lejos).
 function hoverIconoHtml(t, ic){
+  if(ic.luz) return luzGlobo(t, ic.luz);   // 🔥 (js/187)
   const o = estadoCortoOpc(t), veEscudo = soyGM || t.tipo !== 'creep';
   const limpio = e => veEscudo ? e : {...e, escudo: undefined, escudoMax: undefined};
   if(ic.resto) return `<div style="font-weight:700;color:#F0D27A">${ic.resto.length} estado${ic.resto.length === 1 ? '' : 's'} más</div>` + ic.resto.map(e => estadoCortoFilaHtml(limpio(e), o, 4)).join('') + hoverDetallePie();
@@ -124,7 +125,7 @@ lienzo.addEventListener('pointermove', e => {
   const tok = ic ? ic.id : tokenEn(m.x, m.y);
   // 🏷 Sin token ni iconito: una forma con nombre (2026-12-04).
   const forma = !ic && !tok ? formaConNombreEn(mundoAHex(m.x, m.y)) : null;
-  const id = ic ? `ic:${ic.id}:${ic.resto ? '+' + ic.resto.length : ic.grupo ? 'g' + ic.grupo.fam + ':' + ic.grupo.items.length : (ic.e && ic.e.nombre)}` : tok || (forma ? 'forma:' + forma : null);
+  const id = ic ? `ic:${ic.id}:${ic.resto ? '+' + ic.resto.length : ic.luz ? 'luz' + JSON.stringify(ic.luz) : ic.grupo ? 'g' + ic.grupo.fam + ':' + ic.grupo.items.length : (ic.e && ic.e.nombre)}` : tok || (forma ? 'forma:' + forma : null);
   hoverEstados.x = e.clientX; hoverEstados.y = e.clientY;
   if(id !== hoverEstados.id){
     hoverEstadosOcultar();

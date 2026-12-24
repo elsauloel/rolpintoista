@@ -632,6 +632,20 @@ Hay tres resistencias que se tiran **contra** hechizos, maldiciones y efectos:
 
 
 
+## Luces: 🔥 Alumbra
+
+Una antorcha, un farol o un casco de minero **alumbran**. Con poca luz (de Ceguera casi total a Luz tenue):
+
+- **Ves más lejos**: si ves a 6 y la antorcha da +3, ves a 9; y ves también lo que tenés a la espalda.
+- **Te delata**: los enemigos te ven de lejos, a vos y a quien esté dentro de tu luz (con la antorcha, a 3 casillas o menos).
+- **No podés entrar en sigilo** con la luz prendida: primero hay que apagarla. Si la prendés estando en sigilo, salís.
+
+Quien lleva una luz tiene una **🔥 en su token**: tocala para apagarla o prenderla. Los turnos del objeto siguen corriendo aunque esté apagado. Los destellos (bengalas) y los escudos fluorescentes no se apagan.
+
+El **fuego del piso** también alumbra: su área y una casilla más alrededor.
+
+**De día** (Día claro, Pleno día, Cielo despejado) las luces no hacen nada: ni suman ni delatan. La luz de cada mapa la elige el GM en el menú 👁.
+
 ## Vida máxima + y Vida máxima −
 
 **Vida máxima +** (bueno) sube tu vida máxima y **Vida máxima −** (malo) la baja. Tu vida de ahora se mueve lo mismo: con 50/50 y +5, quedás en 55/55; con 30/50 y −5, en 25/45. Al irse el estado, vuelven las dos lo mismo. Ninguna baja de 1 por esto.

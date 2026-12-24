@@ -6,7 +6,7 @@
    tiene sentido porque el GM ya sabe la forma del mapa»).
    - Cuentan solo los creeps que esta pantalla ve (`tokenVisiblePorNiebla`), vivos: uno escondido o en la oscuridad no aporta nada (no se delata).
    - Fuera de lo que el grupo ve no se pinta nada.
-   - Llevar luz delata de lejos (`creepsVen`): eso no se pinta, lo dice el cartel.
+   - 🔥 Lo que alumbra un personaje también se pinta: lo ven de lejos (N31, 2026-12-24).
    Se prende y se apaga con el 👹 de arriba a la derecha (`#btn-vista-enemiga`); se recuerda por navegador (`vista-enemiga`). */
 let vistaEnemigaActiva = false;
 try{ vistaEnemigaActiva = localStorage.getItem('vista-enemiga') === '1'; }catch(e){}
@@ -26,7 +26,7 @@ function vistaEnemigaCreeps(){
 function vistaEnemigaCalcular(){
   const creeps = vistaEnemigaCreeps();
   const delat = typeof delatadasPjCeldas === 'function' ? delatadasPjCeldas() : new Set();   // 🔦 desde donde atacó alguien del grupo: la ven hasta que pase la ronda (js/82)
-  const firma = creeps.map(c => `${c.col},${c.fila},${c.rotacion || 0},${radioVisionDe(c)},${luzPortadaDe(c)}`).join('|') + '#' + solidosFirma() + '#' + luzEscena + '#' + [...delat].join(',');
+  const firma = creeps.map(c => `${c.col},${c.fila},${c.rotacion || 0},${radioVisionDe(c)},${luzPortadaDe(c)}`).join('|') + '#' + solidosFirma() + '#' + lucesFirma() + '#' + [...delat].join(',');
   if(firma === vistaEnemigaCache.firma) return vistaEnemigaCache;
   const vistas = new Set(delat);
   creeps.forEach(c => celdasVisionDe(c).forEach(k => vistas.add(k)));

@@ -17,7 +17,7 @@ function sigiloALaVista(t){
   if(t.oculto) return false;
   if(t.tipo === 'creep' && !nieblaActiva) return true;
   const k = nbPack(t.col, t.fila);
-  return rivalesDe(t).some(r => !r.bajoTierra && !(typeof etereoDe === 'function' && etereoDe(r)) && celdasVisionDe(r).includes(k));
+  return rivalesDe(t).some(r => !r.bajoTierra && !(typeof etereoDe === 'function' && etereoDe(r)) && celdasVisionDe(r, false, true).includes(k));
 }
 function sigiloEnConoRival(t){
   const k = nbPack(t.col, t.fila);

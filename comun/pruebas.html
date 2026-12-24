@@ -53,12 +53,12 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=vidamax1224"></script>
+<script src="combatiente.js?v=luz1224"></script>
 <script src="creep-calculo.js?v=inmo1224"></script>
 <script src="creep-botonera.js?v=zafar1224"></script>
 <script src="creep-acciones.js?v=zafar1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
-<script src="ficha-calculo.js?v=job1223"></script>
+<script src="ficha-calculo.js?v=luz1224"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
 <script src="estados-presets.js?v=vidamax1224"></script>
 <script src="estados-aplicar.js?v=elem1222"></script>
@@ -72,13 +72,13 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="asistente-duelo-hab.js"></script>
 <script src="modificadores-tirada.js"></script>
 <script src="plantillas.js?v=excj1215"></script>
-<script src="catalogo.js?v=raras1224"></script>
+<script src="catalogo.js?v=luz1224"></script>
 <script src="generador-tiendas.js?v=20261204robo"></script>
 <script src="items-subidos.js"></script>
 <script src="ficha-habilidades.js?v=golpe1223"></script>
 <script src="ficha-guardado.js?v=job1223"></script>
 <script src="ficha-botonera.js"></script>
-<script src="ficha-resumen.js?v=zafar1224"></script>
+<script src="ficha-resumen.js?v=luz1224"></script>
 <script src="ficha-sesion.js"></script>
 <script src="inv-calculo.js?v=suelta1223"></script>
 <script src="inv-botonera.js?v=zafar1224"></script>
@@ -87,7 +87,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="inv-habilidades.js"></script>
 <script src="inv-lupa.js?v=nitros1223"></script>
 <script src="transformacion.js?v=tope1222"></script>
-<script src="ficha-acciones.js?v=ayuda1224"></script>
+<script src="ficha-acciones.js?v=luz1224"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
 <script src="ficha-mantenimiento.js?v=sang1224"></script>
 <script src="estado-preguntas.js"></script>
@@ -11457,7 +11457,7 @@ prueba('🙈 Tiradas del GM sin desglose para los jugadores (2026-12-18, comun/m
 prueba('👁 Los creeps atacan solo lo que ve su bando (2026-12-18, vtt-hexgrid/js/03 creepsVen y js/13): avisa y deja seguir; la luz delata', async () => {
   const [m03, m13] = await Promise.all(['../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/13-tokens-portal-duelo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   cierto(/function creepsVen\(t, propia\)\{[\s\S]{0,200}if\(!nieblaActiva && !propia\) return true;/.test(m03) && /creeps\.some\(c => celdasVisionDe\(c\)\.includes\(k\)\)/.test(m03), 'la vista de todo el bando');
-  cierto(/const conLuz = \(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)/.test(m03), 'la luz delata');
+  cierto(/if\(!\(t\.tipo === 'pj' && luzPortadaDe\(t\) > 0\)\) return false;/.test(m03), 'la luz delata');
   cierto(/typeof creepsVen === 'function' && !creepsVen\(t\)[\s\S]{0,120}AvisoCombate\.preguntar\(`Ningún creep ve a/.test(m13) && /titulo: 'No lo ven', si: 'Atacar igual', no: 'Elegir otro'/.test(m13), 'el cartel');
   cierto(/!sueltoNoAtacable\(t\) && !noLoVen\(t\);/.test(m13), 'no brilla');
   cierto(/!creepsVen\(\{col: h\.col, fila: h\.fila\}\)[\s\S]{0,300}titulo: 'No la ven', si: 'Tirarlo igual', no: 'Elegir otra casilla'/.test(m13), 'el área: la casilla central');
@@ -11506,12 +11506,41 @@ prueba('👹 Ver como los creeps y la casilla delatada (2026-12-18, vtt-hexgrid/
   cierto(/delatadasPjCeldas\(\)\.has\(k\)\) return true;/.test(m03) && /const vistas = new Set\(delat\)/.test(m03) && /const vistas = new Set\(delat\);/.test(m177), 'la usan creepsVen, la vista del GM y la de los jugadores');
   cierto(/id="btn-vista-enemiga"/.test(mh) && /js\/177-vista-enemiga\.js\?v=/.test(mh) && /vistaEnemigaDibujar\(z\)/.test(m05), 'el botón y el dibujo');
 });
+prueba('🔥 Lo que alumbra (N31, dueño, 2026-12-24): suma luz, se apaga (también el Ve lo oculto) sin frenar los turnos, un destello o un escudo fluorescente no se apaga, y con luz prendida no se entra en sigilo', async () => {
+  const S = FichaGuardado.normalizar(structuredClone(FichaGuardado.DEFAULT)).S;
+  S.nitros = 5; S.luzApagada = undefined;
+  S.inventario = [{id: 'f1', nombre: 'Farol', equipado: true, mods: [{stat: 'luz', val: 2}]}];
+  S.efectos = [{id: 'a1', nombre: 'Iluminado (lámpara del inquisidor)', activo: true, turnos: 4, mods: [{stat: 'luz', val: 3}, {stat: 'veoculto', val: 3}]}];
+  const v = () => { const c = FichaCalculo.calcular(S).final; return [c.luz, c.veoculto, c.vision].join(); };
+  igual(v(), '5,3,6');
+  const r = FichaCalculo.luzCambiar(S, false);
+  igual([r.ok, r.luces.length, v(), S.efectos[0].turnos, FichaCalculo.luzApagadaTxt(r)], [true, 2, '0,0,6', 4, '🌑 Apagaste la luz: ya no te ven por ella. Se sigue gastando igual, aunque esté apagada (Lámpara del inquisidor: le quedan 4 turnos).']);
+  // Una nueva arranca prendida; prender, todas.
+  S.efectos.push({id: 'a2', nombre: 'Iluminado (antorcha de brea)', activo: true, turnos: 3, mods: [{stat: 'luz', val: 3}]});
+  igual(v(), '3,0,6'); FichaCalculo.luzCambiar(S, true); igual(v(), '8,3,6');
+  // Con luz: el sigilo pregunta; aceptar la apaga y entra.
+  const previo = Confirmar.elegir; let dijo = '', avisos = [];
+  const ui = {toast: t => avisos.push(t), cambio: () => {}, presets: [], avisarSinNitros: () => {}, modoCombate: () => false};
+  Confirmar.elegir = async t => { dijo = t; return 'si'; };
+  try{ FichaAcciones.alternarSigilo(S, false, ui); await new Promise(k => setTimeout(k, 20)); }finally{ Confirmar.elegir = previo; }
+  igual([/luz prendida/.test(dijo), !!FichaBotonera.efectoSigilo(S), v()], [true, true, '0,0,6']);
+  // Lo que no se apaga, no deja.
+  S.efectos = [{id: 'd1', nombre: 'Destello (bengala de mano)', activo: true, turnos: 1, mods: [{stat: 'luz', val: 3}]}]; S.inventario = [{id: 'e1', nombre: 'Escudo fluorescente', equipado: true, mods: [{stat: 'luz', val: 4}]}];
+  avisos = []; FichaAcciones.alternarSigilo(S, false, ui);
+  igual([FichaCalculo.luzCambiar(S, false).ok, v(), !!FichaBotonera.efectoSigilo(S), /no se puede apagar/.test(avisos[0])], [false, '7,0,6', false, true]);
+  const [m02, m03, mh] = await Promise.all(['../vtt-hexgrid/js/02-modo-niebla-sigilo.js', '../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/mapa.html'].map(u => fetch(u, {cache: 'no-store'}).then(q => q.text())));
+  cierto(/const LUZ_DE_DIA = 8;/.test(m02) && /\[6, "Luz tenue"\]/.test(m02) && /Con poca luz: las antorchas sirven/.test(mh) && /De día: las antorchas no hacen nada/.test(mh), 'el menú y el corte de día');
+  cierto(/bonus \+= luzPortadaDe\(t\)/.test(m03) && /lucesDe\(t\.tipo === 'creep' \? 'pj' : 'creep'\)/.test(m03), 'suma a la visión y los creeps ven lo alumbrado');
+  // Las consumibles, con el texto nuevo, también en una mochila con la copia vieja.
+  const ant = CATALOGO_BASE.find(i => i.nombre === 'Antorcha de brea'), vieja = {...structuredClone(ant), detalle: 'Luz sostenida: mantiene iluminado un área de diámetro 7 (37 casillas) alrededor…'};
+  cierto(/^Visión \+3 · 🔥 Alumbra, 3 turnos\./.test(ant.detalle) && Combatiente.ponerAlDiaItemsFabrica([vieja]) && vieja.detalle === ant.detalle, 'el texto');
+});
 prueba('✨ La luz de los creeps (2026-12-18): el Gusano de luz publica luz 1 y visión +1 (CreepCalculo.vistaPub); el mapa la dibuja y la suma (js/03)', async () => {
   const g = CREEPS_BASE.find(c => c.nombre === 'Gusano de luz');
   igual(CreepCalculo.vistaPub(g.datos), {luz: 1, visionMas: 1});
   const [m03, m09, gm11] = await Promise.all(['../vtt-hexgrid/js/03-asistente-trampa.js', '../vtt-hexgrid/js/09-colocar-y-panel.js', '../gm-toolset/js/11-en-vivo.js'].map(u => fetch(u, {cache: 'no-store'}).then(r => r.text())));
   cierto(/'resumen\.luz': CreepCalculo\.vistaPub\(sc\)\.luz/.test(m09) && /\.\.\.CreepCalculo\.vistaPub\(sc\),/.test(gm11), 'lo publican el mapa y GM Tools');
-  cierto(/const luzPortadaDe = t => t && t\.tipo === 'creep' \? luzCreepDe\(t\)/.test(m03) && /function lucesDeCreeps\(\)/.test(m03) && /r\.visionMas > 0\) bonus = Math\.round\(r\.visionMas\)/.test(m03), 'el mapa');
+  cierto(/const luzPortadaDe = t => !lucesSirven\(\) \? 0 : t && t\.tipo === 'creep' \? luzCreepDe\(t\)/.test(m03) && /function lucesCalcular\(tipo\)/.test(m03) && /r\.visionMas > 0\) bonus = Math\.round\(r\.visionMas\)/.test(m03), 'el mapa');
 });
 prueba('🪶 Bestiario esencial (2026-12-15): la Arpía arquera — R2, el Arco de tiro ligero, Plumaje de arpía, Vuela y Puntería, Tiro certero y Chillido de arpía (flor de distancia 2, Constitución contra Res.Mt, Miedo)', () => {
   const todos = CREEPS_BASE.filter(c => c.nombre === 'Arpía arquera'), c = todos[0], d = c.datos, a = d.equipo[0];

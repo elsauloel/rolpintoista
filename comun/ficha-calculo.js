@@ -68,7 +68,7 @@ const FichaCalculo = (() => {
     {id:'capcinturon', label:'Ranuras cinturón', full:'Ranuras extra para consumibles que da el cinturón equipado'},
     {id:'emergencia', label:'Bolsillo de emergencia', full:'Al bajar del 25 % de la vida, se toma sola la mejor poción de curación del cinturón, sin No2; una vez por combate'},
     {id:'capmochila', label:'Ranuras mochila', full:'Ranuras extra de la mochila que da la mochila equipada'},
-    {id:'luz', label:'Luz portada', full:'Radio de luz que llevás encima (farol, bengala): iluminás y ves ese radio a tu alrededor, sin punto ciego'},
+    {id:'luz', label:'Visión (🔥 alumbra)', full:'Visión que da algo que alumbra (antorcha, farol): con poca luz ves esos casilleros más lejos y también a tu espalda, pero los enemigos te ven de lejos, a vos y a quien esté a esa distancia o menos. Se apaga tocando la 🔥 de tu token. De día no hace nada'},
     {id:'veoculto', label:'Ve lo oculto', full:'Radio (dentro de tu campo de visión) en el que ves lo oculto: creeps en sigilo y trampas escondidas'},
     // Radio del campo de visión en hexágonos (base 6, decidido con la niebla de
     // guerra: P47). Se ve en un cuadro junto a Defensa; lo modifican pasivas,
@@ -271,9 +271,45 @@ const FichaCalculo = (() => {
     return r;
   }
 
+  /* ---------- 🔥 Lo que alumbra (N31, dueño, 2026-12-24) ----------
+     Un ítem equipado o un estado con el bono `luz` alumbra. Se puede apagar, salvo un destello (bengala) o lo pintado con pintura fluorescente
+     (`luzFija`, o por el nombre: así vale también para las copias viejas). S.luzApagada = las claves de lo que está apagado: algo nuevo que alumbra
+     arranca prendido. Apagado no da ni su `luz` ni su `veoculto`; los turnos le siguen corriendo. */
+  const RE_LUZ_FIJA = /^Destello \(|fluorescente/i;
+  const nombreLuz = n => { const m = /^(?:Iluminado|Destello) \((.*)\)$/.exec(n); return m ? m[1][0].toUpperCase() + m[1].slice(1) : n; };   // «Iluminado (antorcha de brea)» → «Antorcha de brea»
+  const claveLuz = (x, tipo) => tipo + ':' + String(x.id || x.nombre || '');
+  function lucesDe(S){
+    const L = [], off = new Set(Array.isArray(S && S.luzApagada) ? S.luzApagada : []);
+    const mira = (x, tipo, mods, stacks) => {
+      const luz = (mods || []).reduce((a, m) => a + (m && m.stat === 'luz' ? num(m.val) : 0), 0) * stacks;
+      if(!(luz > 0)) return;
+      const fija = !!x.luzFija || RE_LUZ_FIJA.test(String(x.nombre || '')), clave = claveLuz(x, tipo);
+      L.push({clave, nombre: nombreLuz(String(x.nombre || '')), luz, fija, apagada: !fija && off.has(clave), turnos: tipo === 'e' && !x.permanente ? num(x.turnos) : 0});
+    };
+    ((S && S.inventario) || []).filter(i => i && i.equipado && !itemRoto(i)).forEach(i => mira(i, 'i', i.mods, 1));
+    ((S && S.efectos) || []).filter(e => e && e.activo !== false).forEach(e => mira(e, 'e', e.mods, Math.max(1, num(e.stacks) || 1)));
+    return L;
+  }
+  // Apaga (o prende) todo lo que se puede. → {ok, prendida, luces (las que cambiaron), fijas (las que siguen prendidas igual)}
+  function luzCambiar(S, prender){
+    const L = lucesDe(S), sePuede = L.filter(x => !x.fija), fijas = L.filter(x => x.fija);
+    const luces = sePuede.filter(x => x.apagada === !!prender);
+    S.luzApagada = prender ? [] : sePuede.map(x => x.clave);
+    return {ok: luces.length > 0, prendida: !!prender, luces, fijas};
+  }
+  const luzPrendida = S => lucesDe(S).filter(x => !x.apagada);
+  const luzSirve = () => typeof lucesSirven === 'function' ? !!lucesSirven() : true;   // la luz del mapa (vtt-hexgrid/js/02): de día no alumbran
+  // El aviso al apagar: los turnos siguen corriendo.
+  function luzApagadaTxt(r){
+    const t = (r.luces || []).filter(x => x.turnos > 0).map(x => `${x.nombre}: ${x.turnos === 1 ? 'le queda 1 turno' : `le quedan ${x.turnos} turnos`}`);
+    return '🌑 Apagaste la luz: ya no te ven por ella.' + (t.length ? ` Se sigue gastando igual, aunque esté apagada (${t.join(' · ')}).` : '');
+  }
+
   /* ---------- Cálculo ---------- */
   function modsDe(S){
     const out = {};
+    const apagadas = new Set(S && Array.isArray(S.luzApagada) && S.luzApagada.length ? lucesDe(S).filter(x => x.apagada).map(x => x.clave) : []);   // 🔥
+    const daIgual = (x, tipo, m) => !(apagadas.size && m && (m.stat === 'luz' || m.stat === 'veoculto') && apagadas.has(claveLuz(x, tipo)));
     // tipo: de dónde viene (lo muestra la 🔍); itemId: para el PdG propio de cada arma.
     const push = (m, origen, tipo, itemId) => {
       if(!m || !m.stat) return;
@@ -283,7 +319,7 @@ const FichaCalculo = (() => {
     (S.inventario || []).filter(i=>i.equipado).forEach(i => {
       if(itemRoto(i)) return;   // roto: ocupa el lugar pero no da ningún efecto
       if(typeof Combatiente !== 'undefined' && Combatiente.equipoFueraPorForma && Combatiente.equipoFueraPorForma(S, i)) return;   // 🐺 transformado: pelea con lo natural
-      (i.mods||[]).forEach(m => push(m, i.nombre, 'equipado', i.id));
+      (i.mods||[]).filter(m => daIgual(i, 'i', m)).forEach(m => push(m, i.nombre, 'equipado', i.id));
       // Armadura rota de la pieza (o un escudo abollado, 2026-10-12): cada punto baja 1 su Defensa (sin pasar de lo que la pieza da).
       const ar = pierdeDefPorRotura(i) ? armRotaDe(i) : 0;
       if(ar > 0){
@@ -296,7 +332,7 @@ const FichaCalculo = (() => {
       const compras = pasivaCompras(p);
       (typeof Combatiente !== 'undefined' && Combatiente.modsPasiva ? Combatiente.modsPasiva(p) : (p.mods||[])).forEach(m => push({stat:m.stat, val:num(m.val)*compras}, p.nombre + (compras>1 ? ' ×'+compras : ''), 'pasiva'));   // (la Prisa vieja ya cuenta como +5 a Iniciativa)
     });
-    (typeof Combatiente !== 'undefined' && Combatiente.sinPresasDebiles ? Combatiente.sinPresasDebiles(S.efectos || []) : (S.efectos || [])).filter(e=>e.activo !== false).forEach(e => (e.mods||[]).forEach(m => {   // (dos Presas: solo la más fuerte, 2026-10-25)
+    (typeof Combatiente !== 'undefined' && Combatiente.sinPresasDebiles ? Combatiente.sinPresasDebiles(S.efectos || []) : (S.efectos || [])).filter(e=>e.activo !== false).forEach(e => (e.mods||[]).filter(m => daIgual(e, 'e', m)).forEach(m => {   // (dos Presas: solo la más fuerte, 2026-10-25)
       const stacks = Math.max(1, num(e.stacks) || 1);
       push({stat:m.stat, val:num(m.val)*stacks}, e.nombre + (stacks>1 ? ' ×'+stacks : ''), 'estado alterado');
     }));
@@ -451,5 +487,5 @@ const FichaCalculo = (() => {
   }
   return {vidaDeEstados, vidaEstadosAlDia, iniFijo, IT2, GRUPOS, EXTRA, STAT_LIST, ATTR_LIST, MOD_TARGETS, STAT_LABEL, STAT_FULL, ES_ATTR,
     SLOT_MAP, SLOT_LABEL, slotDe, SLOTS_DURABLES, SLOTS_ARMADURA, durableItem, esArmaduraItem, esEscudoItem, pierdeDefPorRotura, durMax, durActual, itemRoto, armRotaDe,
-    pasivaCompras, jobTotal, jobAMano, jobTotalDe, jobAjustar, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
+    pasivaCompras, jobTotal, jobAMano, jobTotalDe, jobAjustar, lucesDe, luzCambiar, luzPrendida, luzSirve, luzApagadaTxt, modsDe, evalFormula, calcular, ranurasItem, mochilaUsadaDe, capMochilaDe, ranurasDeMasDe};
 })();

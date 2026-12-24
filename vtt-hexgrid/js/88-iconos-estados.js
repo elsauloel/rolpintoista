@@ -149,10 +149,11 @@ function iconoDeEstado(clave){
 
 // Los estados a mostrar de un token, en su orden estable. → [{clave, e}]
 function iconosLista(id, t, est){
-  const vistos = new Map();
+  const vistos = new Map(), conLuz = typeof luzDeToken === 'function' && !!luzDeToken(t);
   (est.estados || []).forEach(e => {
     if(!e || !e.nombre || (e.derivado && !e.area && !e.quieto && e.nombre !== 'Sobrepeso' && e.nombre !== 'Armadura rota') || e.activo === false) return;   // (los de un área sí: js/103; ⚖ el Sobrepeso también; 🛡 la Armadura rota de las piezas de un personaje, P352: tiene la Defensa baja)
     const k = iconosNorm(e.nombre);
+    if(conLuz && /^(iluminado|destello) \(/.test(k)) return;   // 🔥 lo dice la llamita del token (js/187)
     if(k === 'sigilo' && !(typeof enSigilo === 'function' && enSigilo(t))) return;
     if(!vistos.has(k)) vistos.set(k, e);
   });
@@ -271,10 +272,11 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
   const deArea = typeof estadosDeArea === 'function' ? estadosDeArea(t) : [];
   if(deArea.length) est = {...(est || {}), estados: [...((est && est.estados) || []), ...deArea]};
   iconosHit.delete(id);
-  if((!est || !est.estados || !est.estados.length) && !mano) return res;
+  const luz = typeof luzDeToken === 'function' ? luzDeToken(t) : null;   // 🔥 la llamita de lo que alumbra (js/187, N31)
+  if((!est || !est.estados || !est.estados.length) && !mano && !luz) return res;
   const lista = iconosLista(id, t, est || {estados: []});
   if(mano) lista.push({clave: '__mano', e: {nombre: 'Nada en la mano', mano: true}});
-  if(!lista.length) return res;
+  if(!lista.length && !luz) return res;
   const lejos = z < ICONOS_LEJOS;
   const {circulos, pastilla} = iconosArmar(lista, lejos);
   const hit = [];
@@ -293,6 +295,15 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
     if(def && def.anim) res.animando = true;
     return {px, py, def};
   });
+  // 🔥 La llamita: en el vértice que sigue; con los seis ocupados, en el medio de arriba. No entra en los grupos: es un botón.
+  let llama = null;
+  if(luz){
+    const {px, py} = lugar(circulos.length < 6 ? circulos.length : 6);
+    if(py + r > y + rad * 0.8) res.abajo = Math.max(res.abajo, py + r - (y + bordeV));
+    llama = {px, py};
+    hit.push({px, py, r, luz});
+    if(luz.prendida) res.animando = true;
+  }
   // La pastilla de lejos: abajo del token, antes de las barras.
   let pst = null;
   if(pastilla){
@@ -354,6 +365,7 @@ function iconosEstadosDibujar(id, t, est, x, y, rad, z){
         ctx.fillText(String(c.items.length), bx, by + br * 0.08);
       }
     });
+    if(llama) luzLlamaDibujar(llama.px, llama.py, r, luz, z, circulo, ahora);
     if(pst){
       const x0 = x - pst.w / 2, y0 = pst.py - pst.h / 2, rr = pst.h / 2;
       ctx.beginPath();
@@ -437,7 +449,7 @@ function iconoEn(x, y){
     lista.forEach(h => {
       const dist = Math.hypot(h.px - x, h.py - y);
       const dentro = h.w ? Math.abs(h.px - x) <= h.w / 2 + 1 && Math.abs(h.py - y) <= h.h / 2 + 1 : dist <= h.r * 1.1;   // (la pastilla es un rectángulo)
-      if(dentro && (!mejor || dist < mejor.dist)) mejor = {dist, id, e: h.e, resto: h.resto, grupo: h.grupo};
+      if(dentro && (!mejor || dist < mejor.dist)) mejor = {dist, id, e: h.e, resto: h.resto, grupo: h.grupo, luz: h.luz};
     });
   });
   return mejor;

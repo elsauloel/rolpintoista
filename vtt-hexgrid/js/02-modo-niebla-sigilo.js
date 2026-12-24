@@ -55,7 +55,9 @@ const NB_OFF = 100000, NB_K = 200001;
 const VISION_RADIO = 6;        // radio de visión normal (luz «Normal» de la escena)
 const LUZ_MIN = 1, LUZ_MAX = 20;
 let luzEscena = VISION_RADIO;   // radio de visión base de ESTE mapa (lo fija el GM en 👁 → 💡 Luz de la escena): a más luz, más se ve
-const LUZ_PRESETS = [[1, "Ceguera casi total"], [2, "Oscuridad"], [3, "Penumbra"], [4, "Noche de luna"], [5, "Anochecer"], [6, "Normal"], [8, "Día claro"], [10, "Pleno día"], [12, "Cielo despejado"]];
+const LUZ_PRESETS = [[1, "Ceguera casi total"], [2, "Oscuridad"], [3, "Penumbra"], [4, "Noche de luna"], [5, "Anochecer"], [6, "Luz tenue"], [8, "Día claro"], [10, "Pleno día"], [12, "Cielo despejado"]];
+const LUZ_DE_DIA = 8;   // 🔥 desde acá es de día (N31, dueño, 2026-12-24): lo que alumbra ni suma visión ni delata
+const lucesSirven = () => luzEscena < LUZ_DE_DIA;
 const VISION_CUNA_CIEGA = 60;   // grados a cada lado de "atrás" que no se ven (120° en total)
 let nieblaActiva = false;
 let nieblaDescubierta = new Set();   // claves empaquetadas (col, fila)

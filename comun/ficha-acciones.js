@@ -46,6 +46,22 @@ const FichaAcciones = (() => {
     }
     // Marcado (2026-10-05): mientras dure la marca no se puede entrar en sigilo (se le saca a mano si la mesa decide otra cosa).
     if(Combatiente.marcadoEn(S.efectos)){ ui.toast('Estás Marcado: no podés entrar en sigilo hasta que se te vaya la marca'); return; }
+    // 🔥 Con una luz prendida no se entra (N31, dueño, 2026-12-24): se apaga primero; una que no se apaga (una bengala, un escudo fluorescente), no deja.
+    // De día no cuenta: la luz no se nota.
+    const luces = FichaCalculo.luzSirve() ? FichaCalculo.luzPrendida(S) : [];
+    const fija = luces.find(x => x.fija);
+    if(fija){ ui.toast(`🔥 ${fija.nombre} alumbra y no se puede apagar: así no podés entrar en sigilo`); return; }
+    if(luces.length){
+      Confirmar.elegir(`Tenés luz prendida (${luces.map(x => x.nombre).join(', ')}) y los enemigos te ven por ella.`
+        + (luces.some(x => x.turnos > 0) ? ' Los turnos que le quedan siguen corriendo aunque la apagues.' : ''),
+        {titulo: 'Sigilo', icono: '🔥', opciones: [{valor: 'si', texto: 'Apagarla y entrar en sigilo'}], no: 'Cancelar'}).then(v => {
+        if(v !== 'si') return;
+        FichaCalculo.luzCambiar(S, false);
+        ui.cambio(['luzApagada']);
+        alternarSigilo(S, forzar, ui);
+      });
+      return;
+    }
     const costo = Combatiente.conExtenuado(S.efectos, num(IT2().nitrosSigilo));   // + Extenuado
     if(Combatiente.faltaNo2(S.nitros, costo) && !forzar){
       ui.avisarSinNitros(costo, 'entrar en sigilo', () => alternarSigilo(S, true, ui));
@@ -451,6 +467,15 @@ const FichaAcciones = (() => {
       // Un consumible que deja una zona en el mapa (2026-10-08, las bengalas: `zonaUso`, la misma Ejecución de una zona): se usa desde el mapa;
       // sin el mapa, no se gasta.
       if((it.zonaUso && !ui.colocarZona) || (it.aceleradorMapa && !ui.acelerador) || (it.townPortal && !ui.townPortal) || (it.duelo && !ui.terminar) || (it.invocaTemporal && !ui.invocar)){ ui.toast(`${it.nombre} se usa desde el mapa (tu Botonera en el mapa): ahí elegís dónde`); return; }
+      // 🔥 Una antorcha de día no hace nada (N31, 2026-12-24): avisa antes de gastarla y deja seguir.
+      if((it.efectoMods || []).some(m => m && m.stat === 'luz' && num(m.val) > 0) && !FichaCalculo.luzSirve()){
+        if(consumiendoTrampa.has(id)) return;
+        consumiendoTrampa.add(id);
+        let v = null;
+        try{ v = await Confirmar.elegir('Es de día: ahora no te hace ver más lejos. Los turnos corren igual.', {titulo: it.nombre, icono: '☀', opciones: [{valor: 'si', texto: 'Usarla igual'}], no: 'Cancelar'}); }
+        finally{ consumiendoTrampa.delete(id); }
+        if(v !== 'si') return;
+      }
       // Trampa consumible (2026-09-25): al usarla se coloca sola junto a tu token; si no se puede, no se gasta.
       if(it.trampaDatos){
         if(consumiendoTrampa.has(id)) return;

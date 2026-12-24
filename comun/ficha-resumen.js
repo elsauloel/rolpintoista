@@ -161,6 +161,7 @@ const FichaResumen = (() => {
       // Resistencias elementales (2026-10-04): el mapa las resta al daño de su elemento.
       resfuego: n(c.final.resfuego), reshielo: n(c.final.reshielo), resrayo: n(c.final.resrayo), restoxico: n(c.final.restoxico), resacido: n(c.final.resacido), resluz: n(c.final.resluz), ressiniestro: n(c.final.ressiniestro),
       rng: n(c.final.rng),               // Rango (de Destreza): el visualizador de rango (📏) y el alcance de todo, también de la magia (2026-10-07)
+      ...(l => l.length ? {luzTotal: l.reduce((a, x) => a + x.luz, 0), luzFija: l.filter(x => x.fija).reduce((a, x) => a + x.luz, 0), luzOff: l.some(x => x.apagada)} : {})(FichaCalculo.lucesDe(S)),   // 🔥 la llamita del token (js/187, 2026-12-24)
       luz: n(c.final.luz), veoculto: n(c.final.veoculto),   // luz que lleva encima y radio en el que ve lo oculto: el mapa los lee (farol, bengala, yelmo del ojo que todo lo ve)
       vision: n(c.final.vision),
       venenista: n(c.final.venenista),

@@ -1,0 +1,710 @@
+/* 🍺 La taberna (2026-12-18). Paño verde, madera y velas (el boceto que aprobó el dueño). Solo compu. */
+:root{color-scheme:dark;--bg:#12201a;--ink:#f1e7d0;--muted:#b8ad92;--wood:#6b4225;--wood2:#3b2313;--felt:#21614a;--felt2:#123a2c;--brass:#dcab4f;--wine:#b8283e;--ivory:#efe5cd;--shadow:rgba(0,0,0,.45)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:radial-gradient(120% 70% at 50% -10%,#3a2a17 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.band{padding:18px 4vw 18px 106px}  /* a la izquierda, lugar para el ☰ y la ⌂ (comun/menu-sitio.js) */
+.cabecera{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cabecera .sub{flex:1}
+h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
+.sub{color:var(--muted);margin:0}
+.juego{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(320px,400px);max-width:1480px;margin:0 auto;align-items:start}
+
+/* La mesa */
+/* Mesa ovalada, apaisada (dueño, 2026-12-19: que entre sin bajar y las tarjetas tengan lugar) */
+.sala{position:relative;width:100%;max-width:920px;margin:40px auto 0;aspect-ratio:16/10;max-height:calc(100vh - 170px)}
+.mesa{position:absolute;inset:17% 19%;border-radius:50%;background:radial-gradient(circle at 42% 35%,var(--felt) 0,var(--felt2) 72%);box-shadow:0 0 0 14px var(--wood),0 0 0 18px var(--wood2),0 30px 50px var(--shadow),inset 0 0 50px rgba(0,0,0,.55)}
+.centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:40%}
+/* El montículo, detrás del cartel del centro (el cartel va encima) */
+.monedas{position:absolute;left:0;top:50%;width:100%;height:0;z-index:-1;pointer-events:none}
+.monedas .img-mon{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);max-width:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45));transition:width .4s}
+.centro{isolation:isolate}
+.centro .pozo,.centro .copa-txt{text-shadow:0 0 6px #000,0 0 3px #000,0 2px 4px #000}
+.pozo{font:700 24px/1 Grenze,serif;color:var(--brass);margin-top:4px}
+.apuesta-ronda{display:inline-block;margin-top:8px;padding:4px 14px;border-radius:999px;background:rgba(20,12,6,.75);border:1px solid var(--brass);font-size:15px;color:var(--ivory);white-space:nowrap}
+.apuesta-ronda b{color:#ffe08a;font:700 20px/1 Grenze,serif;margin-left:2px}
+.copa-txt{font-size:14px;color:var(--muted);margin-top:4px}
+.copa-txt b{color:var(--ivory)}
+
+.asiento{position:absolute;transform:translate(-50%,-50%);width:176px;zoom:var(--esc,1);background:rgba(25,16,10,.88);border:1px solid #5b4127;border-radius:14px;padding:14px 10px 10px;text-align:center;transition:box-shadow .3s}
+.asiento.mio{border:2px solid #4fb3a0;background:linear-gradient(180deg,rgba(30,70,62,.95),rgba(20,40,34,.95));box-shadow:0 0 0 3px rgba(79,179,160,.25),0 0 22px rgba(79,179,160,.3)}
+.asiento.mio .quien{color:#8fe0cf;font-weight:700}
+.quien-soy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.quien-soy span{background:rgba(25,16,10,.8);border:1px solid #5b4127;border-radius:999px;padding:4px 12px;font-size:15px;color:var(--ivory)}
+.quien-soy a.pj{background:rgba(25,16,10,.8);border:1px solid #4fb3a0;border-radius:999px;padding:4px 12px;font-size:15px;color:#8fe0cf;text-decoration:none;cursor:pointer}
+.quien-soy a.pj:hover{background:#1d4a40;color:#fff}
+.quien-soy span.chico{color:var(--muted);font-size:13px}
+.asiento.turno{animation:en-vilo 2.6s ease-in-out infinite;border-color:var(--brass);box-shadow:0 0 0 2px var(--brass),0 0 34px rgba(220,171,79,.55)}
+.asiento.fuera{opacity:.55}
+.asiento.espera{opacity:.7;border-style:dashed}
+.asiento.gana{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a,0 0 40px rgba(255,224,138,.7)}
+.silla-vacia{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px dashed rgba(241,231,208,.18)}
+.nombre{font:700 17px/1.1 Grenze,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.quien{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fichas{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.2}
+.fichas b{color:var(--brass)}
+.vela{display:inline-block;width:6px;height:12px;border-radius:3px 3px 1px 1px;background:var(--ivory);position:relative;margin-right:4px;vertical-align:-1px}
+.vela::before{content:"";position:absolute;left:-1px;top:-9px;width:8px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#f3a83a 60%,transparent 70%);animation:llama 1.2s ease-in-out infinite alternate}
+@keyframes llama{to{transform:scaleY(1.2) translateX(.5px)}}
+.copas{display:flex;justify-content:center;gap:10px;margin-top:20px;height:44px;align-items:flex-end}
+.slot{width:34px;height:40px;position:relative}
+.vacio{border:1px dashed rgba(241,231,208,.25);border-radius:6px;height:22px;margin-top:18px;display:flex;align-items:center;justify-content:center;font:400 11px/1 "Alegreya Sans",sans-serif;letter-spacing:.06em;color:rgba(241,231,208,.32)}
+.cubilete{position:absolute;inset:0;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#4a2a16,#8a5631 45%,#5a331b);border-radius:3px}
+.cubilete::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:#c99a4a;opacity:.8}
+.tiembla .cubilete{animation:tiembla .12s linear infinite}
+@keyframes tiembla{0%{transform:translateX(-2px) rotate(-4deg)}50%{transform:translateX(2px) rotate(4deg)}100%{transform:translateX(-2px) rotate(-4deg)}}
+.alzado .cubilete{transform:translateY(-16px) rotate(-8deg);opacity:.35}
+.dado{position:absolute;left:3px;right:3px;bottom:0;height:28px;display:grid;place-items:center;font:700 14px/1 "Alegreya Sans",sans-serif;color:#2a1a0e;background:linear-gradient(160deg,#fffaf0,var(--ivory) 60%,#cdbf9e)}
+.d20{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.d12{clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%)}
+.d6{border-radius:5px;left:5px;right:5px}
+.brindis{background:linear-gradient(160deg,#fff4c4,#f0c860 70%,#c4962f)}
+.extra{position:absolute;right:-8px;top:-6px;z-index:2;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#f0c860;color:#2a1a0e;font:700 12px/20px "Alegreya Sans",sans-serif;box-shadow:0 0 10px rgba(240,200,96,.8)}
+.espiado::before{content:"visto";position:absolute;top:-15px;left:-6px;right:-6px;font-size:10px;color:var(--brass)}
+.rueda{animation:rueda .55s ease-out}
+@keyframes rueda{0%{transform:translateY(-14px) rotate(-200deg) scale(.6)}70%{transform:translateY(2px) rotate(15deg)}100%{transform:none}}
+.puesto{font-size:12px;color:var(--ivory);margin-top:6px;min-height:16px}
+.suma{font:700 16px/1 Grenze,serif;color:#ffe08a;margin-top:4px}
+.globo{position:absolute;left:50%;bottom:calc(100% + 26px);transform:translateX(-50%);width:max-content;max-width:230px;background:#f6ecd2;color:#2a1a0e;border:2px solid #c9a35a;border-radius:14px;padding:8px 12px;font-size:14.5px;font-style:italic;line-height:1.3;text-align:center;box-shadow:0 8px 22px var(--shadow);animation:globo 5s ease forwards;pointer-events:none;z-index:30}
+.asiento:has(.globo){z-index:25}
+.globo::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:10px solid transparent;border-top-color:#c9a35a}
+.globo::before{content:'';position:absolute;left:50%;top:calc(100% - 3px);transform:translateX(-50%);border:8px solid transparent;border-top-color:#f6ecd2;z-index:1}
+@keyframes globo{0%{opacity:0;transform:translate(-50%,8px) scale(.85)}7%{opacity:1;transform:translate(-50%,0) scale(1.06)}12%{transform:translate(-50%,0) scale(1)}88%{opacity:1}100%{opacity:0}}
+
+/* El panel */
+.panel{background:rgba(25,16,10,.82);border:1px solid #4a3520;border-radius:16px;padding:18px;margin-bottom:16px}
+.panel h2{font:700 26px/1.1 Grenze,serif;margin:0 0 6px;color:var(--brass)}
+.panel h3{font:700 19px/1.1 Grenze,serif;margin:14px 0 4px;color:var(--brass)}
+.panel p{margin:.3em 0}
+.botones{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{font:600 16px/1 "Alegreya Sans",sans-serif;min-height:42px;padding:0 16px;border-radius:10px;border:1px solid #7d5a2a;background:linear-gradient(#5a3a1f,#3e2614);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--brass)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.prin{background:linear-gradient(#e7b85a,#b98634);color:#2a1a0b;border-color:#f3cf7e}
+button.peligro{background:linear-gradient(#a3283a,#6d1726);border-color:#d04a5c}
+button.mini{min-height:32px;padding:0 10px;font-size:14px}
+button.ayuda{min-width:42px;padding:0;border-radius:50%;font:700 20px/1 Grenze,serif;color:var(--brass)}
+.chico{font-size:14px;color:var(--muted)}
+.tope-mesa{border:1px solid var(--borde,#a77b3c);border-radius:8px;padding:6px 10px;background:rgba(200,150,60,.12);font-size:17px}
+.priv{margin-top:12px;background:rgba(220,171,79,.12);border:1px solid rgba(220,171,79,.45);border-radius:10px;padding:10px 12px}
+.priv .fondo{margin-top:8px;gap:6px;align-items:center}
+.priv .fondo input{width:70px}
+.fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=number],input[type=text],select{font:16px "Alegreya Sans",sans-serif;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid #6a4a28;background:#1b120b;color:var(--ink)}
+input[type=number]{width:90px}
+label{display:block;margin-top:8px}
+.lista-gm{list-style:none;margin:6px 0 0;padding:0}
+.lista-gm .acciones{display:flex;gap:4px;flex-shrink:0}
+.lista-gm li.editar-parro{justify-content:flex-start;flex-wrap:wrap;background:rgba(200,150,60,.08);padding:6px}
+.lista-gm li{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(241,231,208,.08)}
+.cronica h3{font:700 19px/1.1 Grenze,serif;margin:0 0 6px;color:var(--muted)}
+.cronica ol{list-style:none;margin:0;padding:0;max-height:300px;overflow:auto}
+.cronica li{padding:6px 0;border-bottom:1px solid rgba(241,231,208,.08);font-size:15px;color:var(--muted)}
+.cronica li:first-child{color:var(--ivory);background:rgba(60,160,95,.22);border-left:4px solid #4caf72;border-radius:6px;padding:7px 10px;font-weight:600}
+.cronica li.mano{color:var(--brass);font-weight:700}
+
+/* Ventanas y avisos */
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:50}
+.velo[hidden]{display:none}
+.caja-reglas{width:min(640px,92vw);max-height:88vh;overflow:auto;background:#1f150d;border:1px solid #7d5a2a;border-radius:16px;padding:20px 24px}
+.caja-reglas h2{font:700 28px/1.1 Grenze,serif;color:var(--brass);margin:0 0 8px}
+.reglas{margin:8px 0 0;padding-left:1.2em;color:var(--ink);font-size:16px}
+.reglas li{margin:5px 0}
+.cartel{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:60;background:linear-gradient(#e7b85a,#b98634);color:#2a1a0b;border:2px solid #f3cf7e;border-radius:14px;padding:12px 26px;font:700 28px/1.1 Grenze,serif;box-shadow:0 10px 40px rgba(0,0,0,.6);pointer-events:none;animation:cartel 2.2s ease forwards}
+.cartel[hidden]{display:none}
+@keyframes cartel{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;background:#2a1c10;border:1px solid var(--brass);border-radius:10px;padding:10px 18px;box-shadow:0 8px 24px var(--shadow)}
+.toast[hidden]{display:none}
+.vuelan{position:absolute;z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:2px}
+.vuelan b{font:700 20px/1 Grenze,serif;color:#ffe08a;text-shadow:0 2px 6px #000}
+.punado{display:flex;justify-content:center}
+.punado .img-mon,.pila-viaja .img-mon{display:block;max-width:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.rodillo{display:inline-flex;vertical-align:bottom}
+.rueda-num{display:inline-block;height:1em;overflow:hidden;line-height:1em}
+.rueda-num .tira{display:flex;flex-direction:column;transform:translateY(calc(var(--a) * -1em));animation-name:rodar-num;animation-timing-function:cubic-bezier(.2,.7,.25,1);animation-fill-mode:both}
+.rueda-num .tira span{height:1em;line-height:1em}
+@keyframes rodar-num{from{transform:translateY(calc(var(--de) * -1em))}to{transform:translateY(calc(var(--a) * -1em))}}
+.ef-txt{position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);white-space:nowrap;font:700 15px/1 Grenze,serif;padding:4px 9px;border-radius:10px;pointer-events:none;animation:ef-sube 1.3s ease forwards}
+.ef-txt.ef-toc{background:#efe5cd;color:#2a1a0e}
+.ef-txt.ef-retira{background:#3a2a22;color:#e9c9b0;border:1px solid #6b4a3a}
+@keyframes ef-sube{0%{opacity:0;transform:translate(-50%,8px)}15%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.asiento.ef-toc{animation:toc .55s ease 2}
+@keyframes en-vilo{0%,100%{transform:translate(-50%,-50%) rotate(0) scale(1)}25%{transform:translate(-50%,calc(-50% - 3px)) rotate(-1.2deg) scale(1.03)}50%{transform:translate(-50%,-50%) rotate(0) scale(1.01)}75%{transform:translate(-50%,calc(-50% - 3px)) rotate(1.2deg) scale(1.03)}}
+.turno-parro{border:1px solid var(--brass);border-radius:10px;padding:8px 12px;margin:8px 0;background:rgba(220,171,79,.1)}
+.turno-parro h3{margin:0 0 4px}
+.op-auto{display:block;width:100%;text-align:left;font-size:15px;margin:6px 0 10px;padding:9px 12px;border-radius:10px;border:2px solid #8a6a3a;background:#2a1d12;color:#f3e3c2;cursor:pointer}
+.op-auto.prendido{border-color:#d9a63a;background:#3a2a10}
+.op-auto u{color:#e8c070;font-size:13px}
+
+.gesto-ico{position:absolute;right:-14px;top:-16px;font-size:34px;line-height:1;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6));animation:gesto-ico 1.8s ease forwards}
+@keyframes gesto-ico{0%{opacity:0;transform:scale(.3) rotate(-20deg)}15%{opacity:1;transform:scale(1.25) rotate(8deg)}30%{transform:scale(1) rotate(-6deg)}45%{transform:scale(1.1) rotate(4deg)}80%{opacity:1;transform:scale(1) rotate(0)}100%{opacity:0;transform:translateY(-14px) scale(.9)}}
+.asiento.gesto-salta{animation:g-salta .9s ease 2}
+@keyframes g-salta{0%,100%{transform:translate(-50%,-50%)}40%{transform:translate(-50%,calc(-50% - 8px))}60%{transform:translate(-50%,calc(-50% - 2px))}}
+.asiento.gesto-tiembla{animation:g-tiembla .12s linear 10}
+@keyframes g-tiembla{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(calc(-50% + 2px),calc(-50% + 1px))}}
+.asiento.gesto-tambalea{animation:g-tambalea 1.8s ease}
+@keyframes g-tambalea{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(calc(-50% - 5px),-50%) rotate(-5deg)}55%{transform:translate(calc(-50% + 5px),-50%) rotate(4deg)}80%{transform:translate(-50%,-50%) rotate(-2deg)}}
+.asiento.gesto-lento{animation:g-lento 1.8s ease}
+@keyframes g-lento{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.05)}}
+@keyframes toc{0%,100%{transform:translate(-50%,-50%)}30%{transform:translate(-50%,calc(-50% + 4px))}55%{transform:translate(-50%,-50%)}75%{transform:translate(-50%,calc(-50% + 2px))}}
+.asiento.ef-retira{animation:sacude .5s ease}
+@keyframes sacude{0%,100%{transform:translate(-50%,-50%) rotate(0)}20%{transform:translate(calc(-50% - 6px),-50%) rotate(-3deg)}40%{transform:translate(calc(-50% + 6px),-50%) rotate(3deg)}60%{transform:translate(calc(-50% - 4px),-50%) rotate(-2deg)}80%{transform:translate(calc(-50% + 3px),-50%) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.gesto-ico,.asiento[class*=gesto-],.asiento.turno,.rueda-num .tira,.ef-txt,.asiento.ef-toc,.asiento.ef-retira,.rueda,.vela::before,.tiembla .cubilete,.globo,.cartel{animation:none}}
+
+/* El GM elige la personalidad viendo todas con su descripción */
+.lista-sorteo{list-style:none;padding:0;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:6px 16px}
+.lista-sorteo li{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.05)}
+
+/* 🏆 El final de la mano (2026-12-18): el cartel, el montículo que viaja, el +N dorado y la lluvia de monedas */
+#cartel-gana{display:none}
+#cartel-gana.cartel-gana{display:block;position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:70;pointer-events:none;text-align:center;padding:18px 46px 16px;border-radius:20px;
+  background:linear-gradient(160deg,#fff1b8 0%,#f0c35a 38%,#b98634 100%);color:#2a1a0b;border:3px solid #fff3c4;box-shadow:0 0 0 6px rgba(120,80,20,.55),0 0 70px rgba(255,214,110,.75),0 18px 50px rgba(0,0,0,.6);
+  overflow:hidden;animation:cg-entra 3.6s cubic-bezier(.2,1.4,.4,1) forwards}
+.cg-copa{font-size:46px;line-height:1;animation:cg-salta .9s ease-in-out 2}
+.cg-tit{font:700 46px/1.05 Grenze,Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 0 #fff6d6,0 4px 10px rgba(120,70,10,.4)}
+.cg-sub{font:600 18px/1.3 "Alegreya Sans",sans-serif;margin-top:4px}
+.cg-brillo{position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:cg-brillo 1.6s ease-in-out .3s 2;transform:translateX(-80%)}
+@keyframes cg-entra{0%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-6deg)}14%{opacity:1;transform:translateX(-50%) scale(1.08) rotate(1deg)}22%{transform:translateX(-50%) scale(1) rotate(0)}85%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(.92) translateY(-14px)}}
+@keyframes cg-salta{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px) rotate(-8deg)}}
+@keyframes cg-brillo{to{transform:translateX(80%)}}
+.pila-viaja{position:absolute;z-index:8;pointer-events:none;filter:drop-shadow(0 0 12px rgba(255,214,110,.8))}
+.mas-oro{position:absolute;z-index:9;pointer-events:none;transform:translate(-50%,-50%);font:700 34px/1 Grenze,serif;color:#ffe08a;
+  text-shadow:0 0 14px rgba(255,200,80,.9),0 2px 0 #7d5a1b,0 4px 10px #000;animation:mas-oro 2.9s ease-out forwards}
+.mas-oro.grande{font-size:52px}
+@keyframes mas-oro{0%{opacity:0;transform:translate(-50%,-30%) scale(.3)}15%{opacity:1;transform:translate(-50%,-60%) scale(1.25)}28%{transform:translate(-50%,-62%) scale(1)}80%{opacity:1;transform:translate(-50%,-110%)}100%{opacity:0;transform:translate(-50%,-140%)}}
+.lluvia-oro{position:fixed;inset:0;z-index:65;pointer-events:none;overflow:hidden}
+.lluvia-oro i{position:absolute;top:-40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4 0 18%,#f4cf72 30%,#b8862c 75%,#7d5a1b 100%);
+  box-shadow:0 0 6px rgba(255,214,110,.7);animation-name:llueve-oro;animation-timing-function:cubic-bezier(.4,.1,.7,1);animation-fill-mode:both}
+@keyframes llueve-oro{0%{transform:translateY(0) rotateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotateY(900deg) rotate(var(--giro));opacity:0}}
+@media(prefers-reduced-motion:reduce){#cartel-gana.cartel-gana,.mas-oro{animation-duration:3s;animation-timing-function:linear}.cg-copa,.cg-brillo{animation:none}}
+.puso-borde{position:absolute;left:50%;top:0;transform:translate(-50%,-55%);z-index:2;white-space:nowrap;padding:2px 10px;border-radius:999px;
+  background:linear-gradient(#f4cf72,#b8862c);color:#2a1a0b;font:700 13px/1.3 "Alegreya Sans",sans-serif;border:1px solid #fff0b8;box-shadow:0 2px 6px var(--shadow)}
+
+/* 🫣 Las avivadas */
+.manas{margin-top:12px;padding:10px 12px;border:1px dashed #7a5a35;border-radius:10px;background:rgba(0,0,0,.18)}
+.manas h3{margin:0 0 6px}
+.slot.sabido .dado{box-shadow:0 0 0 2px #7fd1ff,0 0 12px #7fd1ff}
+.slot .ojo{position:absolute;top:-10px;right:-8px;font-size:15px;z-index:3;filter:drop-shadow(0 1px 2px #000)}
+.slot{position:relative}
+.aviso-mana{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:80;min-width:320px;max-width:460px;background:#1d140c;border:2px solid #c9a35a;border-radius:16px;padding:16px 20px;box-shadow:0 18px 50px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:6px;text-align:center;cursor:pointer;animation:avisoMana .35s ease}
+.aviso-mana[hidden]{display:none}
+.aviso-mana b{font:700 24px/1.1 Grenze,serif;color:var(--brass)}
+.aviso-mana span{font-size:16px;color:var(--ivory)}
+.aviso-mana span b{font-size:22px;color:#7fd1ff;font-family:inherit}
+.aviso-mana small{color:var(--muted);font-size:12px}
+.aviso-mana.pescado{border-color:#d9534f}
+.aviso-mana.pescado .veredicto > b{color:#ff8a80}
+@keyframes avisoMana{0%{opacity:0;transform:translate(-50%,-14px) scale(.9)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.aviso-mana{animation:none}}
+/* 🦊 El pillómetro: siete focos de feria al costado de la pantalla */
+#pillometro{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:14px;width:50px}
+#pillometro .pm-caja,#pillometro .pm-barra{display:flex;flex-direction:column;align-items:center;background:rgba(20,13,8,.92);border:2px solid #7a5a35;border-radius:999px;box-shadow:0 10px 26px rgba(0,0,0,.5);width:46px;box-sizing:border-box}
+#pillometro .pm-caja{gap:8px;padding:14px 0 12px}
+#pillometro .pm-barra{gap:9px;padding:12px 0}
+#pillometro[hidden]{display:none}
+/* ❓ Las reglas, en el globo del circulito (2026-12-21) */
+#pillometro .pm-ayuda{position:relative;width:26px;height:26px;border-radius:50%;background:rgba(20,13,8,.92);border:2px solid #7a5a35;color:var(--brass);font:700 15px/22px Grenze,serif;text-align:center;cursor:help;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+#pillometro .pm-ayuda:hover,#pillometro .pm-ayuda:focus{border-color:var(--brass);color:var(--ivory);outline:none}
+#pillometro .pm-globo{display:none;position:absolute;left:38px;bottom:-8px;width:330px;padding:12px 14px;background:rgba(20,13,8,.97);border:2px solid #7a5a35;border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.65);color:var(--ivory);font:400 13px/1.4 system-ui,sans-serif;text-align:left;cursor:default;z-index:60}
+#pillometro .pm-ayuda:hover .pm-globo,#pillometro .pm-ayuda:focus .pm-globo{display:block}
+#pillometro .pm-globo b{color:var(--brass)}
+#pillometro .pm-globo p{margin:6px 0 0}
+#pillometro .pm-globo .pm-rangos{margin-top:9px;padding-top:7px;border-top:1px solid #4a3622;font-size:12px;color:#d9c7a3}
+#pillometro .pm-tit{font-size:20px}
+#pillometro .pm-num{font:700 17px/1 Grenze,serif;color:var(--ivory)}
+#pillometro .pm-txt{font-size:9px;line-height:1.15;color:var(--brass);text-align:center;width:40px;margin-top:-3px}
+#pillometro .foco{--c:#f2d03b;width:22px;height:22px;border-radius:50%;background:#1a1410;border:1px solid #3a2c1e;box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+#pillometro .foco.f3{--c:#2ecc55}#pillometro .foco.f2{--c:#7bd44a}#pillometro .foco.f1{--c:#c2dc3e}#pillometro .foco.f0{--c:#f2d03b}
+#pillometro .foco.fm1{--c:#f5a030}#pillometro .foco.fm2{--c:#ef6a2a}#pillometro .foco.fm3{--c:#e0281e}
+#pillometro .foco.on{background:radial-gradient(circle at 35% 30%,#fff 0 12%,var(--c) 40%,color-mix(in srgb,var(--c) 60%,#000) 85%);border-color:var(--c);box-shadow:0 0 10px 3px color-mix(in srgb,var(--c) 70%,transparent),0 0 22px 6px color-mix(in srgb,var(--c) 30%,transparent)}
+#pillometro .foco.aca{animation:feria 1.1s ease-in-out infinite}
+@keyframes feria{0%,100%{filter:brightness(1.15)}50%{filter:brightness(.65)}}
+@media(prefers-reduced-motion:reduce){#pillometro .foco.aca{animation:none}}
+.asiento .pillo-gm{margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;display:inline-block}
+.asiento .pillo-gm.mas{color:#7bd44a;border:1px solid #7bd44a}
+.asiento .pillo-gm.menos{color:#ff8a80;border:1px solid #d9534f}
+/* 🪑 Los controles del GM sobre la tarjeta */
+.asiento .ctl{width:28px;height:28px;min-width:28px;min-height:0;max-height:28px;flex:0 0 28px;box-sizing:border-box;padding:0;margin:0;border-radius:50%;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;background:#3a2716;border:1px solid #c9a35a;color:var(--ivory);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5);z-index:6}
+.asiento .ctl:hover{background:#5a3d22}
+.asiento .ctl-editar{position:absolute;top:-11px;left:-11px}
+.asiento .ctl-quitar{position:absolute;top:-11px;right:-11px;border-color:#d9534f;color:#ff8a80;font-weight:700}
+.asiento .ctl-quitar:hover{background:#6a1f1c}
+.asiento .ctl-mover{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;gap:6px;z-index:6}
+/* 🫣 La avivada paso a paso: las dos tiradas a la vista y el veredicto con suspenso */
+.duelo{display:flex;align-items:center;justify-content:center;gap:16px;margin:10px 0}
+.duelo-lado{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.dado-duelo{width:54px;height:54px;border-radius:12px;background:#f1e7d0;color:#2a1a0e;display:flex;align-items:center;justify-content:center;font:700 26px/1 Grenze,serif;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.duelo-vs{font-style:italic;color:var(--muted)}
+.dado-duelo.gira{animation:giraDado .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes giraDado{0%{transform:rotate(-540deg) scale(.4);opacity:0}70%{transform:rotate(15deg) scale(1.12);opacity:1}100%{transform:rotate(0) scale(1)}}
+.aviso-mana.con-duelo .veredicto{opacity:0;animation:veredicto .5s ease 1.2s forwards}
+.aviso-mana .veredicto{display:flex;flex-direction:column;gap:6px}
+@keyframes veredicto{0%{opacity:0;transform:scale(.85)}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.dado-duelo.gira,.aviso-mana.con-duelo .veredicto{animation:none;opacity:1}}
+.aviso-mana .dado-duelo{color:#2a1a0e;font:700 26px/1 Grenze,serif}
+#pillometro .pm-cara{font-size:22px;line-height:1}
+.slot .ojo.rojo{top:4px;right:-14px;width:22px;height:22px;display:grid;place-items:center;font-size:13px;line-height:1;border-radius:50%;background:radial-gradient(circle,#ff5a4a,#b3140c);box-shadow:0 0 0 2px #2a0a06,0 0 10px #ff2a1a;filter:none;animation:ojoRojo 1.6s ease-in-out infinite;cursor:help}
+.slot.visto-por .dado{filter:drop-shadow(0 0 2px #ff4a3a) drop-shadow(0 0 5px #ff4a3a)}
+@keyframes ojoRojo{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.slot .ojo.rojo{animation:none}}
+
+/* 🎲 El dado que falta tirar (dados a mano, 2026-12-19) */
+.slot.por-tirar .vacio{border-color:var(--brass);color:var(--brass);animation:latePorTirar 1.4s ease-in-out infinite}
+.slot.por-tirar .falta{position:absolute;right:-6px;top:-8px;font-size:13px}
+@keyframes latePorTirar{50%{box-shadow:0 0 10px rgba(212,170,90,.6)}}
+
+/* 🔄 Pestaña con una versión vieja (2026-12-19) */
+#aviso-version{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#5a1d1d;border:2px solid #e0a040;border-radius:12px;color:var(--ivory);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+
+/* 📣 El anuncio de cada fase, grande en el centro de la mesa (2026-12-20) */
+.cartel-fase{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;pointer-events:none;white-space:nowrap;text-align:center;
+  font:700 clamp(22px,3.6vw,44px)/1.05 Grenze,serif;letter-spacing:.04em;color:#f6d98c;padding:14px 30px;border-radius:16px;
+  background:rgba(20,12,6,.96);border:2px solid #e3b04b;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px rgba(227,176,75,.25);
+  text-shadow:0 2px 0 #3a230c,0 0 18px rgba(243,207,126,.45);animation:cartelFase 2.2s ease forwards}
+.cartel-fase[hidden]{display:none}
+@keyframes cartelFase{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}24%{transform:translate(-50%,-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.cartel-fase{animation:none}}
+
+/* El panel de la derecha, más compacto (dueño, 2026-12-20: «con el zoom de Chrome en 100 el menú de la derecha es un poco grande»): la mesa gana lugar */
+.panel{font-size:15px;padding:16px}
+.panel h2{font-size:23px}
+.panel h3{font-size:17px}
+.panel button{font-size:15px;min-height:36px;padding:0 12px}
+.panel button.mini{min-height:30px;font-size:13.5px;padding:0 9px}
+.panel input[type=number],.panel input[type=text],.panel select{font-size:15px;min-height:36px}
+#tab-ppt-chip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99650;border-color:var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.45)}
+/* La tarjeta del GM, igual de alta que la del jugador (2026-12-20): el pillómetro en la esquina de abajo, sobre el borde */
+.asiento .pillo-gm{position:absolute;right:8px;bottom:0;transform:translateY(55%);margin:0;background:#1d130b;z-index:5}
+.quien b{color:var(--brass)}
+/* El ojo rojo (alguien vio este dado), arriba del cubilete y sin tapar el dado de al lado */
+.slot .ojo.rojo{top:-14px;right:-6px;width:18px;height:18px;font-size:11px}
+.pide-mano{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:rgba(214,170,90,.14);color:var(--brass);font-weight:600}
+.reglas-sub{font:700 20px/1.2 Grenze,serif;color:var(--brass);margin:16px 0 4px}
+.pers-lista{list-style:none;padding-left:0}
+.pers-lista li{margin:7px 0}
+.caja-reglas.solo-pers > h2,.caja-reglas.solo-pers > ol{display:none}
+.caja-reglas.solo-pers .reglas-sub{margin-top:0}
+.pers-ayuda{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin:0 0 0 5px;padding:0;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass);font:700 11px/1 sans-serif;cursor:pointer;vertical-align:1px}
+.pers-ayuda:hover{background:var(--brass);color:#1d130b}
+/* ✋ Lo que hace: una acotación, sin colita (dueño, 2026-12-20). 💬 lo que dice sigue siendo el globo claro con colita. */
+.globo.hace{background:#2a1c11;color:#ecdcbc;border:1px dashed #a8834a;border-radius:10px;font-size:14px}
+.globo.hace::before,.globo.hace::after{display:none}
+.globo.dice{font-style:normal;font-weight:600}
+/* 🪙 Lo que juega */
+.ef-txt.ef-juega{background:linear-gradient(#f3d27a,#c99a3c);color:#2a1a0e;border:1px solid #8a6424;animation-duration:2.2s}
+.ef-txt.ef-retira{animation-duration:2.2s}
+.pers-ayuda.grande{width:24px;height:24px;font-size:14px;margin-left:8px;vertical-align:middle}
+.pers-gm{margin-top:10px;padding-top:6px;border-top:1px dashed #7d5a2a}
+/* 🔎 Más grande (dueño, 2026-12-20: «se sigue viendo bastante chico todo lo de las tarjetas»): la mesa ocupa más lugar y la letra de las
+   tarjetas sube. Si no entran, `ajustarEscala` las achica igual que antes. */
+.juego{max-width:1760px}
+.sala{max-width:1200px;max-height:calc(100vh - 250px);margin-top:70px}
+.asiento{width:200px;padding:16px 12px 12px}
+.nombre{font-size:21px}
+.quien{font-size:14.5px}
+.fichas{font-size:15px}
+.puesto{font-size:14.5px;min-height:19px}
+.puso-borde{font-size:15px}
+.copas{gap:12px;height:50px}
+.slot{width:40px;height:46px}
+.dado{height:33px;font-size:17px}
+.vacio{height:26px;margin-top:20px;font-size:12.5px}
+.pers-ayuda{width:20px;height:20px;font-size:13px}
+.asiento .pillo-gm{font-size:14px}
+/* 🎲 El botón de tirar sobre la propia tarjeta (dueño, 2026-12-20): ocupa toda la tarjeta y tiene la forma del dado que toca */
+.tirar-tarjeta{position:absolute;inset:0;z-index:4;width:100%;border:0;border-radius:inherit;padding:10px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  background:radial-gradient(circle at 50% 45%,rgba(60,40,18,.55),rgba(12,8,4,.86));color:#ffe7a8;cursor:pointer;font:700 19px/1 Grenze,serif;backdrop-filter:blur(1.5px)}
+.tirar-tarjeta .tt-sombra{filter:drop-shadow(0 0 10px rgba(244,207,114,.75)) drop-shadow(0 5px 6px rgba(0,0,0,.6));animation:tt-late 1.6s ease-in-out infinite}
+.tirar-tarjeta .tt-forma{display:grid;place-items:center;width:108px;height:108px;font:700 38px/1 Grenze,serif;color:#2a1a0e;background:linear-gradient(160deg,#fff6d8,#f0c860 55%,#b8862c)}
+.tirar-tarjeta .tt-forma.d20{clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.tirar-tarjeta .tt-forma.d12{clip-path:polygon(50% 0,100% 38%,81% 100%,19% 100%,0 38%);padding-top:12px;box-sizing:border-box}
+.tirar-tarjeta .tt-forma.d6{width:92px;height:92px;border-radius:16px}
+.tirar-tarjeta .tt-txt{text-shadow:0 2px 4px #000}
+.tirar-tarjeta:hover .tt-forma{background:linear-gradient(160deg,#fffbe8,#f6d579 55%,#c99a3c)}
+.tirar-tarjeta:hover .tt-sombra{transform:scale(1.06)}
+@keyframes tt-late{50%{transform:scale(1.07)}}
+@media(prefers-reduced-motion:reduce){.tirar-tarjeta .tt-sombra{animation:none}}
+/* 👋 Se va de la mesa (dueño, 2026-12-20): el globo de despedida y la tarjeta que se desliza hacia afuera mientras se desvanece */
+.asiento.se-va{pointer-events:none;z-index:20;animation:se-va 1.4s ease-in var(--espera,300ms) forwards}
+.asiento.se-va .globo{animation:none}
+.asiento.se-va.quieto{animation:se-va-quieto .4s ease var(--espera,300ms) forwards}
+@keyframes se-va{0%{transform:translate(-50%,-50%)}25%{transform:translate(-50%,-50%) translate(calc(var(--sx) * -.08),calc(var(--sy) * -.08)) rotate(-2deg)}
+  100%{transform:translate(-50%,-50%) translate(var(--sx),var(--sy)) rotate(6deg) scale(.85);opacity:0}}
+@keyframes se-va-quieto{to{opacity:0}}
+.asiento .puso-borde{z-index:5}
+/* 📣 Qué está pasando, arriba de la mesa (dueño, 2026-12-20) */
+#estado-mesa{position:absolute;left:50%;top:-58px;transform:translateX(-50%);max-width:92%;width:max-content;z-index:8;padding:8px 20px;border-radius:999px;
+  background:rgba(20,12,6,.82);border:1px solid var(--brass);color:var(--ivory);font:600 18px/1.25 "Alegreya Sans",sans-serif;text-align:center;box-shadow:0 6px 18px var(--shadow)}
+#estado-mesa.nuevo{animation:estado-nuevo .6s ease}
+@keyframes estado-nuevo{0%{opacity:0;transform:translateX(-50%) translateY(-8px)}100%{opacity:1;transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){#estado-mesa.nuevo{animation:none}}
+/* 🥤 La mesa nueva (dueño, 2026-12-20, la maqueta): la mesa ocupa todo el ancho; cada uno tiene una placa en el borde de madera (nombre
+   grande) y sus cubiletes y dados sobre el paño, delante de su lugar; el detalle sale al pasar el mouse por la placa o tocar la «i». */
+.juego{max-width:none;grid-template-columns:minmax(0,1fr) 380px;gap:18px}
+body.sin-lado .juego{grid-template-columns:minmax(0,1fr)}
+body.sin-lado .lado{display:none}
+.sala{max-width:none;width:100%;aspect-ratio:auto;height:calc(100vh - 200px);min-height:560px;max-height:none;margin-top:66px}
+.mesa{inset:9% 11%;box-shadow:0 0 0 18px var(--wood),0 0 0 23px var(--wood2),0 30px 60px var(--shadow),inset 0 0 60px rgba(0,0,0,.55)}
+.centro{width:32%}
+.pozo{font-size:32px}
+.cajon-btn{min-height:38px;padding:0 14px;border-radius:12px;border:1px solid var(--brass);background:#2a1d12;color:var(--ivory);font:700 16px/1 "Alegreya Sans",sans-serif;cursor:pointer}
+.cajon-btn:hover{background:#3a2816}
+.cajon-btn.abierto{background:#4a3418;box-shadow:inset 0 0 0 1px #ffe08a}
+.cajon-btn b{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:999px;background:#c0392b;color:#fff;font-size:13px}
+.cajon-btn b[hidden]{display:none}
+#btn-panel.llama{animation:llama-btn 1.2s ease-in-out infinite}
+@keyframes llama-btn{50%{box-shadow:0 0 0 3px #ffe08a,0 0 18px #ffe08a}}
+.cajon{position:fixed;right:18px;top:84px;width:400px;max-height:calc(100vh - 110px);overflow:auto;z-index:60;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.cajon .cajon-cerrar{position:absolute;right:10px;top:10px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:1px solid #6b4a2a;background:#2a1d12;color:var(--ivory);cursor:pointer}
+.cronica.cajon ol{max-height:none}
+/* La placa */
+.asiento{width:auto;min-width:176px;max-width:250px;padding:12px 16px 10px}
+.asiento .nombre{font-size:21px;-webkit-line-clamp:2}
+.asiento.mio{min-width:240px;padding:14px 20px 12px}
+.asiento.mio .nombre{font-size:26px}
+.asiento .fichas{margin-top:3px;font-size:16px}
+.asiento .puesto{margin-top:5px;min-height:0;font-weight:700;color:#ffe08a}
+.asiento.fuera .nombre::after{content:" ✖";color:#ff8a80}
+.asiento:hover,.asiento.ver{z-index:40}
+.asiento .ver-mas{position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:24px;height:24px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid var(--brass);background:#2a1d12;color:var(--brass);font:700 14px/1 Georgia,serif;cursor:pointer;z-index:6}
+.asiento .ver-mas:hover,.asiento.ver .ver-mas{background:var(--brass);color:#1d130b}
+.asiento .tirar-tarjeta .tt-forma{width:74px;height:74px;font-size:28px}
+.asiento .tirar-tarjeta .tt-forma.d6{width:64px;height:64px;border-radius:12px}
+.asiento .tirar-tarjeta .tt-forma.d12{padding-top:8px}
+.asiento.mio:has(.tirar-tarjeta){min-height:128px}
+.asiento:not(.mio):has(.tirar-tarjeta){min-height:112px}
+.asiento:not(.mio) .tirar-tarjeta{font-size:15px;gap:5px;padding:6px;text-align:center;line-height:1.15}
+.asiento:not(.mio) .tirar-tarjeta .tt-forma{width:58px;height:58px;font-size:22px}
+.asiento:not(.mio) .tirar-tarjeta .tt-forma.d6{width:50px;height:50px}
+/* El d20 del tabernero, en el centro de la mesa (dueño, 2026-12-20: «puede ser en el centro de la mesa, donde sea, que no estorbe») */
+.centro-dado{position:absolute;top:50%;right:calc(100% + 18px);transform:translateY(-50%);display:flex;justify-content:center;z-index:45}
+.centro-dado.adentro{right:auto}
+.centro-dado .tirar-centro{flex-direction:column;white-space:normal;text-align:center;width:150px;padding:10px 10px 12px;gap:6px}
+.tirar-centro{position:relative;inset:auto;width:auto;flex-direction:row;gap:10px;white-space:nowrap;border-radius:14px;padding:6px 16px 6px 10px;border:1px solid rgba(244,207,114,.5);font-size:16px}
+.tirar-centro .tt-forma{width:52px;height:52px;font-size:20px}
+/* El detalle */
+.asiento .detalle{display:none;position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);width:300px;padding:12px 16px;border-radius:14px;background:#f6ecd2;color:#2a1a0e;
+  border:2px solid #c9a35a;box-shadow:0 14px 30px rgba(0,0,0,.65);text-align:left;font-size:16.5px;line-height:1.3;z-index:40;cursor:default}
+.asiento:not(.arriba) .detalle{top:auto;bottom:calc(100% + 26px)}
+.asiento:hover .detalle,.asiento.ver .detalle{display:block}
+.asiento.se-va .detalle,.asiento:has(.globo) .detalle{display:none}
+.detalle h3{margin:0;font:700 23px/1.1 Grenze,serif;color:#2a1a0e}
+.detalle .det-quien{color:#6b4a2a;margin:2px 0 6px}
+.detalle .det-quien b{color:#2a1a0e}
+.detalle .fila{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed rgba(201,163,90,.6)}
+.detalle .fila b{text-align:right}
+/* Los cubiletes sobre el paño */
+.vasos{position:absolute;transform:translate(-50%,-50%);zoom:var(--esc,1);z-index:2;text-align:center;transition:opacity .3s}
+.vasos .copas{margin:0;gap:14px;height:auto;align-items:flex-end}
+.vasos .slot{width:46px;height:54px}
+.vasos .cubilete{filter:drop-shadow(0 7px 4px rgba(0,0,0,.55))}
+.vasos .dado{height:38px;font-size:19px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+.vasos .vacio{height:30px;margin-top:24px;font-size:13px;background:rgba(0,0,0,.12)}
+.vasos .slot.levantado .cubilete{transform:translate(14px,-28px) rotate(-18deg)}
+.vasos .slot.levantado .dado{z-index:1}
+.vasos .alzado .cubilete{transform:translate(10px,-22px) rotate(-12deg)}
+.vasos .suma{margin-top:6px;font-size:20px;text-shadow:0 2px 3px #000}
+.vasos.mio .slot{width:62px;height:72px}
+.vasos.mio .dado{height:50px;font-size:25px}
+.vasos.mio .vacio{height:40px;margin-top:32px;font-size:15px}
+.vasos.mio .suma{position:absolute;left:100%;bottom:8px;margin:0 0 0 18px;font-size:24px;white-space:nowrap}
+.vasos.fuera{opacity:.45;filter:grayscale(.6)}
+.sala.mezclando .vasos{opacity:0}
+/* 🖼 El fondo de la mesa (dueño, 2026-12-20: la imagen que generó él, `img/mesa.jpg`, 2000×1125): la sala toma su forma (16:9) y las
+   placas van sobre el borde de madera; la imagen se desvanece en los bordes para fundirse con la página. */
+.sala{aspect-ratio:16/9;height:auto;min-height:0;width:min(100%,calc((100vh - 150px) * 16 / 9));margin:56px auto 0}
+.sala::before{content:"";position:absolute;inset:0;background:url(img/mesa.jpg) center/100% 100% no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 50%,#000 72%,transparent 100%)}
+.sala .mesa{display:none}
+.centro{top:47%}
+#estado-mesa{top:4px}
+/* Lo que todavía no se tiró: el cubilete vacío, apenas marcado sobre el paño (sin el recuadro con letras) */
+.vasos .vacio{border:0;background:none;margin:0;height:100%;font-size:0;position:relative}
+.vasos .vacio::before{content:"";position:absolute;inset:0;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#4a2a16,#8a5631 45%,#5a331b);opacity:.22}
+.vasos .slot.por-tirar .vacio{animation:none}
+.vasos .slot.por-tirar .vacio::before{opacity:.5;animation:vaso-late 1.4s ease-in-out infinite}
+@keyframes vaso-late{50%{opacity:.85}}
+.vasos .slot.por-tirar .falta{left:50%;right:auto;top:-24px;transform:translateX(-50%);font-size:18px}
+.vasos .espiado::before{display:none}
+.vasos .alzado .cubilete{opacity:.6}
+.vasos.mio .vacio{height:100%;margin:0;font-size:0}
+#estado-mesa{top:-50px}
+.centro{top:46%}
+.centro .pozo{font-size:30px}
+.vasos.mio .slot{width:54px;height:62px}
+.vasos.mio .dado{height:42px;font-size:22px}
+.vasos .copas{gap:10px}
+.asiento.mio{min-width:210px;padding:12px 16px 10px}
+.asiento.mio .nombre{font-size:24px}
+.centro .copa-txt{font-size:13px;line-height:1.3}
+.centro .apuesta-ronda{margin-top:4px}
+/* 🦊 El pillómetro chico de la placa: tres focos (verdes si es positivo, rojos si es negativo) */
+.asiento .pillo-gm{display:inline-flex;align-items:center;gap:5px;padding:2px 9px}
+.pm-mini{display:inline-flex;gap:3px}
+.pm-mini i{width:9px;height:9px;border-radius:50%;background:#3a2a1a;border:1px solid #6b4a2a}
+.pillo-gm.menos .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#ff9a8a,#c0392b);border-color:#ff8a80;box-shadow:0 0 5px #ff5a4a}
+.pillo-gm.mas .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#c8f59a,#4caf32);border-color:#7bd44a;box-shadow:0 0 5px #7bd44a}
+/* ⚙ El panel, un cajón que se desliza desde detrás del borde derecho (dueño, 2026-12-20): «›» en su costado lo pliega; plegado, asoma del
+   borde una solapa «⚙ Panel» para volver a abrirlo. Abierto, la mesa le deja lugar (no lo tapa). */
+.juego,body.sin-lado .juego{grid-template-columns:minmax(0,1fr);max-width:none}
+main.band{transition:padding-right .35s ease;padding-right:430px}
+body.sin-lado main.band{padding-right:4vw}
+.lado,body.sin-lado .lado{display:block}
+.lado{position:fixed;top:108px;right:0;bottom:0;width:410px;padding:0 16px 16px 0;overflow-y:auto;z-index:50;transition:transform .35s ease;scrollbar-width:thin}
+body.sin-lado .lado{transform:translateX(calc(100% + 30px))}
+.lado .plegar{position:sticky;top:40%;float:left;margin-left:-2px;width:26px;height:64px;min-height:0;padding:0;border-radius:12px 0 0 12px;border:1px solid var(--brass);border-right:0;
+  background:#2a1d12;color:var(--brass);font:700 24px/1 Georgia,serif;cursor:pointer;z-index:2}
+.lado .plegar:hover{background:#4a3418}
+.lado .panel{margin-left:28px}
+.solapa{position:fixed;right:0;top:40%;z-index:51;writing-mode:vertical-rl;transform:rotate(180deg) translateX(-100%);padding:16px 9px;min-height:0;border-radius:0 12px 12px 0;
+  border:1px solid var(--brass);border-left:0;background:#2a1d12;color:var(--ivory);font:700 17px/1 "Alegreya Sans",sans-serif;letter-spacing:.04em;cursor:pointer;
+  box-shadow:-4px 6px 16px rgba(0,0,0,.5);transition:transform .35s ease}
+body.sin-lado .solapa{transform:rotate(180deg)}
+.solapa:hover{background:#4a3418;padding-right:14px}
+.solapa.llama{animation:llama-btn 1.2s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){main.band,.lado,.solapa{transition:none}}
+/* Las placas, un poco más angostas: con 5 o 6 sillas no se achican tanto */
+.asiento{min-width:150px}
+/* ✖ El que se retiró y 💤 el que no juega esta mano, reconocibles de un vistazo (dueño, 2026-12-20: «solo prestando mucha atención al texto
+   se entiende»): la placa apagada y en gris, con una cinta cruzada; sus cubiletes, casi invisibles. */
+.asiento.fuera,.asiento.espera{opacity:1;filter:grayscale(.85) brightness(.6);border-style:solid}
+.asiento.fuera::after,.asiento.espera::after{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);z-index:7;pointer-events:none;white-space:nowrap;
+  padding:4px 16px;border-radius:4px;font:700 17px/1.1 Grenze,serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 3px 10px rgba(0,0,0,.6)}
+.asiento.fuera::after{content:"✖ Se retiró";background:#8e1f1f;color:#ffe3dc;border:2px solid #ff8a80}
+.asiento.espera::after{content:"💤 No juega esta mano";font-size:14px;background:#2e3a46;color:#dfe8f0;border:2px solid #8aa3b8}
+.asiento.fuera:hover,.asiento.espera:hover,.asiento.fuera.ver,.asiento.espera.ver{filter:none}
+.asiento.fuera .nombre::after{content:none}
+.vasos.fuera{opacity:.18;filter:grayscale(1)}
+/* (la cinta, a todo color: el gris va en el contenido de la placa, no en la placa entera) */
+.asiento.fuera,.asiento.espera{filter:none;background:rgba(14,10,7,.94);border-color:#3a3026}
+.asiento.fuera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
+.asiento.fuera:hover > *,.asiento.espera:hover > *,.asiento.fuera.ver > *,.asiento.espera.ver > *{filter:none}
+/* 🥤 Los cubiletes dibujados (dueño, 2026-12-20: `img/cubilete-01…18.webp`); a cada uno le tocan 3 distintos (`cubiletesDe` en taberna.js) */
+.vasos .cubilete{clip-path:none;border-radius:0;background:var(--c0) center bottom/contain no-repeat}
+.vasos .cubilete::after{display:none}
+.vasos .slot:nth-child(2) .cubilete{background-image:var(--c1)}
+.vasos .slot:nth-child(3) .cubilete{background-image:var(--c2)}
+.vasos .vacio::before{clip-path:none;background:var(--c0) center bottom/contain no-repeat;opacity:.28;filter:grayscale(.5) brightness(.8)}
+.vasos .slot:nth-child(2) .vacio::before{background-image:var(--c1)}
+.vasos .slot:nth-child(3) .vacio::before{background-image:var(--c2)}
+.vasos .slot.por-tirar .vacio::before{opacity:.55}
+.vasos .slot{width:50px;height:58px}
+.vasos.mio .slot{width:58px;height:68px}
+
+/* 📜 Lo nuevo de la crónica, flotando debajo de su botón (dueño, 2026-12-20) */
+#cronica-flota{position:fixed;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:6px;width:min(360px,80vw);pointer-events:none}
+#cronica-flota .cf-msg{pointer-events:auto;cursor:pointer;max-width:100%;padding:8px 12px;border-radius:10px;border:1px solid var(--brass);background:rgba(36,25,15,.94);
+  color:var(--ivory);font:500 15px/1.3 "Alegreya Sans",sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45);animation:cf-entra .35s ease-out both;transition:opacity .6s,transform .6s}
+#cronica-flota .cf-msg.mano{font-weight:700;color:#ffe08a}
+#cronica-flota .cf-msg.se-va{opacity:0;transform:translateY(-6px)}
+@keyframes cf-entra{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#cronica-flota .cf-msg{animation:none}}
+
+/* 🙋 Otra mano, en el centro de la mesa (dueño, 2026-12-20) */
+.centro-otra{margin-top:12px}
+.centro-otra button{font-size:17px;padding:10px 18px;box-shadow:0 0 0 2px rgba(255,224,138,.35),0 8px 22px rgba(0,0,0,.45)}
+.centro-otra button:not(:disabled){animation:otra-late 2.2s ease-in-out infinite}
+@keyframes otra-late{50%{box-shadow:0 0 0 5px rgba(255,224,138,.25),0 8px 22px rgba(0,0,0,.45)}}
+@media (prefers-reduced-motion:reduce){.centro-otra button{animation:none!important}}
+
+/* 💬 Lo que dice, más grande y blanco; ✋ lo que hace, más sutil: se despliega desde el borde de la tarjeta (dueño, 2026-12-20) */
+.globo.dice{background:#fff;color:#1d130a;border:2px solid #3a2816;border-radius:18px;padding:12px 18px;max-width:300px;font-size:18px;line-height:1.3;
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+.globo.dice::after{border-width:12px;border-top-color:#3a2816}
+.globo.dice::before{border-width:10px;border-top-color:#fff}
+.globo.hace{bottom:auto;top:calc(100% - 2px);max-width:240px;padding:6px 12px 7px;border:0;border-radius:0 0 10px 10px;background:rgba(28,19,11,.85);
+  color:#e8d6b0;font-size:15px;box-shadow:0 4px 10px rgba(0,0,0,.3);transform-origin:50% 0;animation:globo-hace 5s ease forwards}
+@keyframes globo-hace{0%{opacity:0;transform:translateX(-50%) scaleY(0)}8%{opacity:1;transform:translateX(-50%) scaleY(1)}88%{opacity:1;transform:translateX(-50%) scaleY(1)}100%{opacity:0;transform:translateX(-50%) scaleY(.6)}}
+@media(prefers-reduced-motion:reduce){.globo.hace{animation:none}}
+/* 🪙 La barra de apuestas junto a la propia tarjeta (dueño, 2026-12-20): sale cuando te toca, del lado que da al centro de la mesa;
+   «Subir» y las avivadas se despliegan deslizándose solo al tocarlas. Los textos van centrados dentro de cada botón. */
+.barra-turno{position:absolute;z-index:40;display:flex;flex-direction:column;gap:7px;width:max-content;max-width:min(560px,46vw);pointer-events:auto}
+.barra-turno[data-crece="arriba"]{flex-direction:column-reverse}
+.barra-turno[data-lado="izq"]{align-items:flex-end}
+.barra-turno[data-lado="der"]{align-items:flex-start}
+.barra-turno[data-lado="abajo"]{align-items:flex-start}
+.barra-turno .bt-fila{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.barra-turno .bt-prin{position:relative;padding:8px 10px;border-radius:14px;background:rgba(24,16,9,.94);border:1px solid #a8834a;box-shadow:0 10px 26px rgba(0,0,0,.5);flex-wrap:nowrap}
+.barra-turno[data-lado="izq"] .bt-prin{flex-direction:row-reverse}
+.bt-b{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;min-height:46px;padding:4px 16px;margin:0;border-radius:11px;border:1px solid #c9a35a;background:#3a2816;color:#f3e6c8;font:700 17px/1.05 "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap;box-sizing:border-box}
+.bt-b:hover{background:#4d3620}
+.bt-b small{display:block;font-size:12px;font-weight:500;opacity:.85;line-height:1}
+.bt-b.prin{background:linear-gradient(#f6d579,#d9a83f);color:#2a1a0e;border-color:#ffe08a;box-shadow:0 0 0 2px rgba(255,224,138,.3)}
+.bt-b.prin:hover{background:linear-gradient(#fbe08f,#e4b44c)}
+.bt-b.abierto{background:#5a3f1c;box-shadow:inset 0 0 0 2px #ffe08a}
+.bt-b.ret{min-height:38px;padding:4px 12px;font-size:14.5px;background:transparent;border-color:#8a3a2e;color:#e8a294}
+.bt-b.ret:hover{background:rgba(138,58,46,.25)}
+.bt-b.chico{min-height:38px;font-size:15px;padding:4px 12px}
+.bt-b .bt-ico{display:inline-block;transition:transform .28s;margin-left:2px}
+.bt-b:not(.prin):not(.ret){flex-direction:row;gap:4px}
+.bt-b.abierto .bt-ico{transform:rotate(90deg)}
+.bt-chip,.bt-avi{display:inline-flex;align-items:center;justify-content:center;text-align:center;min-height:36px;padding:0 11px;margin:0;border-radius:9px;border:1px solid #a8834a;background:#2a1d12;color:#f3e6c8;font:700 15px/1.1 "Alegreya Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.bt-chip:hover,.bt-avi:hover{background:#3d2a17}
+.bt-chip.sel{background:#f0c860;color:#2a1a0e;border-color:#ffe08a}
+.bt-avi{font-weight:600}
+.barra-turno .bt-num,.bolsa-tarjeta .bt-num{width:64px;flex:0 0 64px;padding:0 4px;min-height:36px;margin:0;border-radius:9px;border:1px solid #a8834a;background:#130d07;color:#fff;font:700 16px "Alegreya Sans",sans-serif;text-align:center;box-sizing:border-box}
+.bt-chico{font:500 13px "Alegreya Sans",sans-serif;color:#d8c49c}
+.bt-nota{font:500 13.5px/1.3 "Alegreya Sans",sans-serif;color:#d8c49c;max-width:420px;margin-top:6px}
+.bt-avis{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.bt-avis .bt-avi{justify-content:flex-start}
+.bt-avis .bt-fila{flex-wrap:nowrap}
+/* Lo que se despliega: crece de alto cero a su alto y se corre desde la tarjeta (y vuelve igual al plegarse). */
+.bt-despl{display:grid;grid-template-rows:0fr;opacity:0;transform:translateY(-8px);transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s;visibility:hidden}
+.barra-turno[data-crece="arriba"] .bt-despl{transform:translateY(8px)}
+.bt-despl.abierto{grid-template-rows:1fr;opacity:1;transform:none;visibility:visible;transition:grid-template-rows .3s ease,opacity .25s ease .05s,transform .3s ease}
+.bt-dentro{overflow:hidden;min-height:0}
+.bt-despl > .bt-dentro > :first-child{margin-top:0}
+.bt-despl .bt-dentro{padding:0 10px;border-radius:12px;background:rgba(24,16,9,.95);border:1px solid #ffe08a;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+.bt-despl.abierto .bt-dentro{padding:9px 10px}
+.bt-despl .bt-dentro{transition:padding .3s ease}
+/* La flechita que señala la tarjeta. */
+.bt-flecha{position:absolute;width:12px;height:12px;background:rgba(24,16,9,.94);border-left:1px solid #a8834a;border-top:1px solid #a8834a;z-index:1}
+.barra-turno[data-lado="der"] .bt-flecha{left:-6px;transform:rotate(-45deg)}
+.barra-turno[data-lado="izq"] .bt-flecha{right:-6px;transform:rotate(135deg)}
+.barra-turno[data-lado="abajo"] .bt-flecha{left:var(--flecha-x,50%);top:-6px;transform:rotate(45deg)}
+.barra-turno[data-lado="abajo"][data-crece="arriba"] .bt-flecha{top:auto;bottom:-6px;transform:rotate(225deg)}
+.barra-turno[data-crece="arriba"]:not([data-lado="abajo"]) .bt-flecha{bottom:22px}
+.barra-turno[data-crece="abajo"]:not([data-lado="abajo"]) .bt-flecha{top:22px}
+/* Entra y sale deslizándose desde la tarjeta. */
+.barra-turno.entra{animation:bt-entra-der .32s ease-out both}
+.barra-turno[data-lado="izq"].entra{animation-name:bt-entra-izq}
+.barra-turno[data-lado="abajo"].entra{animation-name:bt-entra-abajo}
+.barra-turno.sale{animation:bt-sale-der .28s ease-in both;pointer-events:none}
+.barra-turno[data-lado="izq"].sale{animation-name:bt-sale-izq}
+.barra-turno[data-lado="abajo"].sale{animation-name:bt-sale-abajo}
+@keyframes bt-entra-der{from{opacity:0;translate:-18px 0}to{opacity:1;translate:0 0}}
+@keyframes bt-entra-izq{from{opacity:0;translate:18px 0}to{opacity:1;translate:0 0}}
+@keyframes bt-entra-abajo{from{opacity:0;translate:0 -14px}to{opacity:1;translate:0 0}}
+@keyframes bt-sale-der{to{opacity:0;translate:-18px 0}}
+@keyframes bt-sale-izq{to{opacity:0;translate:18px 0}}
+@keyframes bt-sale-abajo{to{opacity:0;translate:0 -14px}}
+/* 💰 En la esquina de arriba de la propia tarjeta. */
+.bolsa-tarjeta{position:absolute;z-index:41;width:0;height:0}
+.bolsa-tarjeta .bs-boton{position:absolute;left:-17px;top:-17px;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid #ffe08a;background:#3a2816;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.bolsa-tarjeta .bs-boton:hover,.bolsa-tarjeta.abierto .bs-boton{background:#5a3f1c}
+.bolsa-tarjeta .bs-pop{position:absolute;top:22px;width:270px;display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateY(-8px);transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s}
+.bolsa-tarjeta[data-lado="izq"] .bs-pop{right:0}
+.bolsa-tarjeta[data-lado="der"] .bs-pop{left:0}
+.bolsa-tarjeta[data-alto="abajo"] .bs-pop{top:auto;bottom:22px;transform:translateY(8px)}
+.bolsa-tarjeta.abierto .bs-pop{grid-template-rows:1fr;opacity:1;visibility:visible;transform:none;transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease}
+.bolsa-tarjeta .bt-dentro{padding:0 12px;border-radius:14px;background:rgba(24,16,9,.96);border:1px solid #ffe08a;box-shadow:0 10px 26px rgba(0,0,0,.55);color:#f3e6c8;font:500 15px/1.35 "Alegreya Sans",sans-serif;transition:padding .3s ease}
+.bolsa-tarjeta.abierto .bt-dentro{padding:11px 12px}
+.bolsa-tarjeta .bt-fila{display:flex;gap:6px;align-items:center;margin-top:8px}
+.bolsa-tarjeta .bt-nota{margin-top:5px}
+.bolsa-tarjeta[hidden]{display:none}
+.vasos.mio .suma.al-centro{left:50%;top:50%;bottom:auto;margin:0;transform:translate(-50%,-50%)}
+/* 📏 Encabezado más chico y la mesa ancha (dueño, 2026-12-20): el tamaño de la sala lo pone medirSala() en taberna.js */
+.cabecera{padding-top:8px;padding-bottom:4px;gap:12px}
+.cabecera h1{font-size:30px}
+.cabecera .sub{font-size:14px}
+.sala{aspect-ratio:auto;margin:50px auto 0}
+.sala::before{background:url(img/mesa-ancha.jpg) center/cover no-repeat;
+  -webkit-mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%);mask-image:radial-gradient(ellipse 60% 62% at 50% 50%,#000 78%,transparent 100%)}
+/* 🎲 «Otra mano» / «Listo para otra mano» por encima de los cubiletes (dueño, 2026-12-20) */
+.centro:has(.centro-otra){z-index:3}
+/* 🪑 Sentar un parroquiano, prolijo en el panel angosto (dueño, 2026-12-20: «esto se ve raro») */
+#panel-gm .fila{flex-wrap:nowrap}
+#panel-gm .in-nombre-parro{flex:1;width:auto;min-width:0}
+#panel-gm #btn-nombre-azar{flex:none;white-space:nowrap}
+#panel-gm .fila-pers label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;white-space:nowrap}
+#panel-gm .fila-pers select{flex:1;min-width:0;width:auto}
+#panel-gm .pers-ayuda.grande{flex:none;width:26px;height:26px;min-width:26px;min-height:0;max-height:26px;padding:0;margin:0;border-radius:50%;font-size:14px}
+/* 🦊 Se apaga una luz del pillómetro en negativo (dueño, 2026-12-20) */
+#pillometro .foco.se-apaga{animation:pm-se-apaga 2.4s ease-out}
+@keyframes pm-se-apaga{0%{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ff3b2e 45%,#7a0f0a 90%);border-color:#ff3b2e;box-shadow:0 0 22px 10px rgba(255,59,46,.9);transform:scale(1.6)}
+  15%,35%,55%{background:radial-gradient(circle at 35% 30%,#fff 0 14%,#ff3b2e 45%,#7a0f0a 90%);box-shadow:0 0 18px 8px rgba(255,59,46,.8);transform:scale(1.25)}
+  25%,45%{background:#1a1410;box-shadow:none;transform:scale(1)}100%{background:#1a1410;box-shadow:inset 0 2px 4px rgba(0,0,0,.7);transform:scale(1)}}
+#pillometro .pm-aviso{position:absolute;left:60px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:8px 14px;border-radius:12px;background:#2a1a10;border:2px solid #ef6a2a;color:#ffe0c8;
+  font:700 16px/1.2 Grenze,serif;box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 18px rgba(239,106,42,.45);animation:pm-aviso 3.2s ease forwards;pointer-events:none}
+@keyframes pm-aviso{0%{opacity:0;transform:translate(-14px,-50%) scale(.8)}12%{opacity:1;transform:translate(0,-50%) scale(1.06)}20%{transform:translate(0,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+.asiento .pillo-gm.apaga{animation:pg-apaga .5s ease-in-out 5}
+@keyframes pg-apaga{50%{transform:translateY(55%) scale(1.35);box-shadow:0 0 14px 4px rgba(239,106,42,.8)}}
+.ef-txt.ef-pillo{background:#2a1a10;color:#ffe0c8;border:1px solid #ef6a2a;animation-duration:3.2s}
+@media(prefers-reduced-motion:reduce){#pillometro .foco.se-apaga,#pillometro .pm-aviso,.asiento .pillo-gm.apaga{animation:none}}
+/* 🎲 Los dados pintados (dueño, 2026-12-20: imágenes de Gemini, `img/dado-d20|d12|d6.webp`, sin números): el número lo pone la tirada,
+   con un brillo cálido detrás para que se despeguen del paño; el que salió en su máximo («¡Invita la casa!»), dorado. */
+.dado.d20,.dado.d12,.dado.d6{clip-path:none;border-radius:0;left:-4px;right:-4px;background:url(img/dado-d20.webp) center/contain no-repeat;color:#3a2412;font-family:Grenze,serif;
+  text-shadow:0 0 3px #fff8e6,0 0 6px #fff8e6;filter:drop-shadow(0 0 5px rgba(255,232,170,.6)) drop-shadow(0 3px 2px rgba(0,0,0,.55))}
+.dado.d20{padding-top:5%}
+.dado.d12{background-image:url(img/dado-d12.webp);padding-top:3%}
+.dado.d6{background-image:url(img/dado-d6.webp)}
+.dado.brindis{filter:sepia(.9) saturate(2.6) hue-rotate(-8deg) brightness(1.08) drop-shadow(0 0 7px rgba(255,205,80,.95)) drop-shadow(0 3px 2px rgba(0,0,0,.55))}
+.vasos .slot.sabido .dado{box-shadow:none;filter:drop-shadow(0 0 3px #7fd1ff) drop-shadow(0 0 7px #7fd1ff)}
+/* 🎲 El botón de tirar con el dado pintado (dueño, 2026-12-20) y cubiletes un poco más chicos para aliviar la mesa */
+.tirar-tarjeta .tt-forma,.tirar-tarjeta:hover .tt-forma{clip-path:none;border-radius:0;background:url(img/dado-d20.webp) center/contain no-repeat;color:#3a2412;text-shadow:0 0 3px #fff8e6,0 0 6px #fff8e6;padding-top:6%;box-sizing:border-box}
+.tirar-tarjeta .tt-forma.d12{background-image:url(img/dado-d12.webp);padding-top:4%}
+.tirar-tarjeta .tt-forma.d6{background-image:url(img/dado-d6.webp);border-radius:0;padding-top:0}
+.tirar-tarjeta:hover .tt-forma{filter:brightness(1.08)}
+.asiento .tirar-tarjeta .tt-forma.d6{border-radius:0}
+.vasos .slot{width:42px;height:49px}
+.vasos.mio .slot{width:50px;height:58px}
+/* 🎲 La suma de los dados, dentro de la tarjeta (dueño, 2026-12-20) */
+.asiento .suma-tarjeta{margin-top:4px;font:600 15px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory,#f3e6c8)}
+.asiento .suma-tarjeta b{font:700 19px/1 Grenze,serif;color:#ffe08a}
+/* 🪙 El pozo crece de a poco (dueño, 2026-12-20): la pila se apoya debajo del cartel y crece hacia arriba, así la chica asoma */
+.monedas{top:auto;bottom:0}
+.monedas .img-mon{top:auto;bottom:-30px;transform:translateX(-50%)}
+.asiento:has(> .pillo-gm){padding-bottom:18px}
+.ef-txt.ef-pillo{bottom:-46px;z-index:6}
+/* 🟩 El tapete de cada uno, debajo de sus cubiletes (dueño, 2026-12-20) */
+.vasos .tapete{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse at 50% 45%,rgba(18,60,34,.55),rgba(8,34,18,.5) 70%,rgba(8,30,16,.25));
+  box-shadow:inset 0 0 0 2px rgba(214,174,96,.35),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 14px rgba(0,0,0,.45);
+  outline:1px dashed rgba(230,196,120,.28);outline-offset:-7px}
+.vasos.mio .tapete{box-shadow:inset 0 0 0 2px rgba(240,200,110,.6),inset 0 0 0 5px rgba(0,0,0,.18),inset 0 0 16px rgba(0,0,0,.45),0 0 12px rgba(240,200,110,.25)}
+.vasos .copas{position:relative}
+/* 🫨 La sacudida del cubilete antes de tirar (dueño, 2026-12-20): cinco formas al azar, cada una con su largo (--sac), y después se levanta */
+.vasos .slot.sacude .cubilete{transform-origin:50% 100%;animation-duration:var(--sac,900ms);animation-timing-function:linear;animation-fill-mode:both;animation-delay:var(--d,0ms);opacity:1}
+.vasos .slot.sac-lado .cubilete{animation-name:sac-lado}
+.vasos .slot.sac-ronda .cubilete{animation-name:sac-ronda}
+.vasos .slot.sac-golpe .cubilete{animation-name:sac-golpe;animation-timing-function:ease-in-out}
+.vasos .slot.sac-tambor .cubilete{animation-name:sac-tambor;animation-timing-function:ease-in-out}
+.vasos .slot.sac-pausa .cubilete{animation-name:sac-pausa}
+@keyframes sac-lado{0%,100%{transform:none}10%,30%,50%,70%,90%{transform:translateX(-3px) rotate(-7deg)}20%,40%,60%,80%{transform:translateX(3px) rotate(7deg)}}
+@keyframes sac-ronda{0%,100%{transform:none}8%,58%{transform:translate(3px,-3px) rotate(6deg)}16%,66%{transform:translate(4px,0) rotate(3deg)}25%,75%{transform:translate(2px,3px) rotate(-2deg)}33%,83%{transform:translate(-3px,2px) rotate(-6deg)}41%,91%{transform:translate(-4px,-2px) rotate(-3deg)}50%{transform:translate(0,-4px) rotate(2deg)}}
+@keyframes sac-golpe{0%,100%{transform:none}12%,44%,76%{transform:translateY(-12px) rotate(-5deg)}24%,56%,88%{transform:translateY(0) scale(1.06,.92)}30%,62%,94%{transform:none}}
+@keyframes sac-tambor{0%,100%{transform:none}15%{transform:rotate(-13deg)}35%{transform:rotate(12deg)}55%{transform:rotate(-10deg)}75%{transform:rotate(8deg)}90%{transform:rotate(-3deg)}}
+@keyframes sac-pausa{0%,100%{transform:none}5%,15%,25%{transform:translateX(-3px) rotate(-6deg)}10%,20%,30%{transform:translateX(3px) rotate(6deg)}35%,55%{transform:translateY(-3px)}60%,70%,80%,90%{transform:translateX(-3px) rotate(-7deg)}65%,75%,85%,95%{transform:translateX(3px) rotate(7deg)}}
+.vasos .slot.se-alza .cubilete{transform-origin:50% 100%;animation:sac-alza .38s ease-out forwards;animation-delay:var(--d,0ms)}
+@keyframes sac-alza{0%{transform:none;opacity:1}100%{transform:translate(12px,-30px) rotate(-16deg);opacity:.3}}
+@media(prefers-reduced-motion:reduce){.vasos .slot.sacude .cubilete,.vasos .slot.se-alza .cubilete{animation:none}}
+
+/* Glosario (2026-12-20): palabra con explicación al pasar el mouse */
+.glos{text-decoration:underline dotted;text-underline-offset:3px;cursor:help}
+.barra-turno[data-lado="der"] .bt-avis .bt-avi,.barra-turno[data-lado="izq"] .bt-avis .bt-avi{white-space:normal;text-align:left}
+.barra-turno.angosta .bt-prin{flex-wrap:wrap;justify-content:center}
+.barra-turno.angosta .bt-prin .bt-b{flex:1 1 auto}
+/* (dueño, 2026-12-21) Lo desplegado «de costado»: al lado de los botones, hacia el borde de la pantalla y no hacia el paño. */
+.barra-turno[data-crece="costado"]{flex-direction:row;align-items:flex-end;gap:0}
+.barra-turno[data-crece="costado"][data-ancla="arriba"]{align-items:flex-start}
+.barra-turno[data-crece="costado"][data-lado="izq"]{flex-direction:row-reverse}
+.barra-turno[data-crece="costado"] .bt-despl{display:block;max-width:0;overflow:hidden;transform:translateX(-8px);transition:max-width .3s ease,margin .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s}
+.barra-turno[data-crece="costado"][data-lado="izq"] .bt-despl{transform:translateX(8px)}
+.barra-turno[data-crece="costado"] .bt-despl.abierto{max-width:640px;margin-left:7px;transform:none;transition:max-width .3s ease,margin .3s ease,opacity .25s ease .05s,transform .3s ease}
+.barra-turno[data-crece="costado"][data-lado="izq"] .bt-despl.abierto{margin-left:0;margin-right:7px}
+.barra-turno[data-crece="costado"] .bt-dentro{width:max-content}
+.barra-turno[data-crece="costado"][data-ancla="abajo"] .bt-flecha{bottom:22px}
+.barra-turno[data-crece="costado"][data-ancla="arriba"] .bt-flecha{top:22px}
+/* Minimizar el menú: la rayita en la esquina, y el 🎲 que late en la esquina de la tarjeta para volver a abrirlo. */
+.barra-turno.min{display:none}
+.barra-turno .bt-min{position:absolute;top:-10px;right:-10px;width:22px;height:22px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid #ffe08a;background:#3a2816;color:#ffe08a;font:700 15px/1 "Alegreya Sans",sans-serif;display:grid;place-items:center;cursor:pointer;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.barra-turno[data-lado="izq"] .bt-min{right:auto;left:-10px}
+.barra-turno .bt-min:hover{background:#5a3f1c}
+.barra-abrir{position:absolute;z-index:42;width:38px;height:38px;min-height:0;padding:0;margin:0;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #ffe08a;background:#5a3f1c;font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 14px rgba(255,224,138,.6);animation:barra-late 1.2s ease-in-out infinite}
+@keyframes barra-late{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.13);box-shadow:0 0 22px rgba(255,224,138,.9)}}
+/* Al costado de la tarjeta, lo que se despliega para arriba o abajo se arrima al extremo de afuera (lejos del paño). */
+.barra-turno[data-lado="der"]:not([data-crece="costado"]) .bt-despl{align-self:flex-end}
+.barra-turno[data-lado="izq"]:not([data-crece="costado"]) .bt-despl{align-self:flex-start}
+/* El GM juega a mano a un parroquiano (dueño, 2026-12-21): la avivada, lo que dice con la jugada y la botonera de gestos. */
+.turno-parro .gm-par-avi{margin:4px 0 8px}
+.turno-parro .gm-par-dice{margin:8px 0 4px;font-size:14px}
+.turno-parro .gm-par-dice span{font-style:italic;color:var(--ivory)}
+.turno-parro .gm-par-gestos summary{cursor:pointer;font-size:14px;color:#d8c49c}
+.turno-parro .gm-gestos{display:flex;flex-wrap:wrap;gap:5px;max-height:240px;overflow:auto;margin-top:6px;padding-right:4px}
+.turno-parro .gm-gestos-tit{flex:1 0 100%;font-size:12.5px;font-weight:700;color:#d8c49c;margin-top:4px}
+.turno-parro .gm-gestos .mini{text-align:left;white-space:normal;font-size:13px;line-height:1.2;padding:4px 8px}
+.turno-parro .gm-gestos .mini.sel{background:#5a3f1c;box-shadow:inset 0 0 0 1px #ffe08a}
+/* (dueño, 2026-12-21) Primero, si los parroquianos juegan solos; después, lo de su turno. */
+.op-auto-chk{display:flex;align-items:center;gap:8px;margin:6px 0 10px;padding:8px 12px;border:1px solid var(--brass);border-radius:10px;background:rgba(220,171,79,.08);font-weight:700;cursor:pointer}
+.op-auto-chk input{width:20px;height:20px;margin:0;accent-color:#e0b050;cursor:pointer}

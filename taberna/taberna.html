@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taberna — Rol Pintoísta</title>
+<link rel="icon" type="image/svg+xml" href="../comun/icono.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="taberna.css?v=pillo1221">
+</head>
+<body>
+<!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
+     Reglas: comun/tres-copas.js · esta pantalla: taberna.js · diseño: docs/minijuego-tres-copas.md -->
+<header class="band cabecera">
+  <h1>🍺 La taberna</h1>
+  <p class="sub" id="sub">Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.</p>
+  <div class="quien-soy" id="quien-soy"></div>
+  <button type="button" class="cajon-btn" id="btn-cronica" title="Lo que fue pasando en la mesa">📜 Crónica<b id="cronica-nuevas" hidden></b></button>
+  <button type="button" class="ayuda" id="btn-reglas" title="Cómo se juega">?</button>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="juego">
+    <div class="sala" id="sala"><div class="mesa"></div><div class="centro" id="centro"></div><div class="cartel-fase" id="cartel-fase" hidden></div></div>
+    <div class="lado" id="lado">
+      <button type="button" class="plegar" id="btn-plegar" title="Plegar el panel">›</button>
+      <section class="panel" id="panel"><p class="chico">Entrando a la taberna…</p></section>
+      <section class="panel" id="panel-gm" hidden></section>
+    </div>
+  </div>
+</main>
+<!-- ⚙ La solapa del panel plegado (dueño, 2026-12-20): asoma del borde derecho -->
+<button type="button" class="solapa" id="btn-panel" title="Abrir el panel">⚙ Panel</button>
+<!-- 📜 La crónica, en un cajón (dueño, 2026-12-20: la mesa ocupa todo el ancho) -->
+<section class="panel cronica cajon" id="cronica" hidden></section>
+
+<div class="velo" id="velo-reglas" hidden>
+  <div class="caja-reglas" role="dialog" aria-label="Cómo se juega">
+    <h2>Cómo se juega a Tres copas</h2>
+    <ol class="reglas">
+      <li><b>¿Quién abre?</b> Antes de cada mano, todos los sentados tiran un d20 (también los parroquianos): el que saca más abre la mano y elige la <b>entrada</b>. Empate: piedra, papel o tijera. El que abrió no tira en la mano siguiente.</li>
+      <li>Cada uno pone la <b>entrada</b> en el pozo. El tabernero se guarda 1 moneda de cada pozo.</li>
+      <li><b>Primera copa</b>: un d20 debajo del cubilete. Solo vos ves el tuyo. Ronda de apuestas.</li>
+      <li><b>Segunda copa</b>: un d12, también escondido. Otra ronda.</li>
+      <li><b>Tercera copa</b>: un d6 <b>a la vista</b> de todos. Última ronda.</li>
+      <li>En tu turno: <b>pasar</b> (si nadie subió), <b>igualar</b> lo que subieron, <b>subir</b> lo que quieras o <b>retirarte</b> (perdés lo que pusiste).</li>
+      <li><b>¡Invita la casa!</b> Si un dado sale en su máximo, se vuelve a tirar y se suma (se ve aparte).</li>
+      <li>Al final se levantan las copas: gana la <b>suma más alta</b>. Empate: se reparten.</li>
+      <li>Si alguien va <b>con todo</b> con menos monedas, solo puede ganar, de cada uno, hasta lo que puso él; el resto se lo disputan los demás.</li>
+      <li>Se juega con <b>DDE de verdad</b>: lo que ganás o perdés en cada mano llega a tu ficha.</li>
+      <li><b>Sin tope</b>: cada uno apuesta lo que quiera. El que no llega a igualar va <b>con todo</b> y sigue jugando por lo que puso (pozo aparte, como en el póker). La entrada sí es como mucho lo que tiene el personaje que menos tiene, para que nadie quede afuera.</li>
+      <li>Los <b>parroquianos</b> juegan solos, cada uno con su manera.</li>
+    </ol>
+    <h3 class="reglas-sub">🎭 Los parroquianos</h3>
+    <p class="chico">Cada parroquiano tiene su personalidad, pero nadie te dice cuál. Mirá cómo apuesta y lo que dice o hace, y adiviná con quién estás jugando.</p>
+    <ul class="reglas pers-lista" id="reglas-pers"></ul>
+    <div class="pers-gm" id="reglas-pers-gm" hidden>
+      <h3 class="reglas-sub">🍺 Solo para el tabernero: cómo juega cada una</h3>
+      <p class="chico">Los jugadores ven lo de arriba; esto, no.</p>
+      <ul class="reglas pers-lista"></ul>
+    </div>
+    <div class="botones"><button type="button" class="prin" id="btn-reglas-cerrar">Entendido</button></div>
+  </div>
+</div>
+<div class="cartel" id="cartel" hidden></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore-compat.js"></script>
+<script src="../comun/confirmar.js?v=desinv1222"></script>
+<script src="../comun/sesion.js"></script>
+<script src="../comun/ppt.js?v=tab1220"></script>
+<script src="../comun/menu-sitio.js?v=20261204anim"></script>
+<script src="../comun/dados3d.js?v=20261112sind2"></script>
+<script src="../comun/tres-copas.js?v=casa1222"></script>
+<script src="taberna.js?v=casa1222"></script>
+</body>
+</html>

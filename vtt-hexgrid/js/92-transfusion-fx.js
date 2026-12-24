@@ -10,12 +10,13 @@ const transfusionFxVistos = new Set();
 const transfusionPocoMovimiento = () => { try{ return menosAnimaciones(); }catch(e){ return false; } };
 
 // La publica quien hace la Transfusión (después de aplicarla). Si el momento no se puede publicar, la ve al menos esta pantalla.
+// `o.robo` (N25, 2026-12-24): {que, monto}: es una cura que se llevó la Sanguijuela; a los dos involucrados les sale un cartel que lo dice (js/119).
 // `o.sinTarjetaAca` (2026-11-14): en esta pantalla, solo la animación (sin la tarjeta de la Crónica: ya lo dijo otra ventana); las demás, igual.
 async function transfusionFxPublicar(deId, aId, titulo, resultado, o){
   if(!deId || !aId || deId === aId) return;
   const semilla = Math.floor(Math.random() * 1e9);
   const id = typeof momentoAbrir === 'function'
-    ? await momentoAbrir({tipo: 'transfusion', icono: '🩸', titulo: String(titulo || 'Transfusión sanguínea'), resultado: resultado || '', estado: 'listo', datos: {de: deId, a: aId, semilla, ...(o && o.sinTarjetaAca ? {centro: true} : {})}})
+    ? await momentoAbrir({tipo: 'transfusion', icono: '🩸', titulo: String(titulo || 'Transfusión sanguínea'), resultado: resultado || '', estado: 'listo', datos: {de: deId, a: aId, semilla, ...(o && o.sinTarjetaAca ? {centro: true} : {}), ...(o && o.robo ? {robo: o.robo} : {})}})
     : null;
   if(!id) transfusionFxEmpezar(deId, aId, semilla);
 }
@@ -23,15 +24,32 @@ async function transfusionFxPublicar(deId, aId, titulo, resultado, o){
 function transfusionFxRecibido(id, d){
   if(!d || !d.datos || transfusionFxVistos.has(id)) return;
   transfusionFxVistos.add(id);
-  transfusionFxEmpezar(d.datos.de, d.datos.a, num(d.datos.semilla) || 1);
+  transfusionFxEmpezar(d.datos.de, d.datos.a, num(d.datos.semilla) || 1, 0, d.datos.robo);
 }
-// (2026-11-14, dueño: «una vez que se hacen todas las notificaciones y se minimizan los menús, tiene que estar la animación»): espera a que esta
-// pantalla no tenga el cuadro del duelo ni un aviso al centro abiertos (como mucho 25 s; después sale igual).
-function transfusionFxEmpezar(de, a, semilla, t0){
+// (2026-11-14, dueño: «una vez que se hacen todas las notificaciones y se minimizan los menús, tiene que estar la animación».) Desde el 2026-12-24
+// (N25, «cada vez que se traspasa vida se tiene que mostrar la animación») espera solo mientras el cuadro del duelo o un aviso TAPE a alguno de los dos
+// tokens: el cuadro se corre a un costado y los deja a la vista, así que casi siempre sale en el momento en que la vida pasa (antes salía al cerrar el
+// cuadro, a veces debajo del cartel siguiente). Como mucho 25 s; después sale igual.
+function transfusionFxTapado(de, a){
+  const cajas = [...document.querySelectorAll('.duelo-caja, .aviso-combate-caja')].filter(x => x.getClientRects().length).map(x => x.getBoundingClientRect());
+  if(!cajas.length) return false;
+  const r = lienzo.getBoundingClientRect(), m = HEX * vista.zoom * 0.7;
+  return [de, a].some(id => { const t = tokens.get(id); if(!t) return false;
+    const c = hexCentro(t.col, t.fila), x = r.left + vista.x + c.x * vista.zoom, y = r.top + vista.y + c.y * vista.zoom;
+    return cajas.some(b => x > b.left - m && x < b.right + m && y > b.top - m && y < b.bottom + m); });
+}
+// ¿Hay una vida pasando (o por pasar) en esta pantalla? Lo mira la Sanguijuela (js/119) para que el paso siguiente no la tape. Por reloj, no por el
+// dibujo: con la pestaña de fondo el mapa no se dibuja.
+let transfusionFxEsperan = 0;
+const transfusionFxEnCurso = () => transfusionFxEsperan > 0 || TRANSFUSION_FX.some(f => performance.now() - f.t0 < f.dur + 500);
+function transfusionFxEmpezar(de, a, semilla, t0, robo){
   if(typeof FxTransfusion === 'undefined' || !tokens.get(de) || !tokens.get(a)) return;
   t0 = t0 || Date.now();
-  const tapado = (typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId()) || (typeof AvisoCombate !== 'undefined' && AvisoCombate.abierto && AvisoCombate.abierto());
-  if(tapado && Date.now() - t0 < 25000){ setTimeout(() => transfusionFxEmpezar(de, a, semilla, t0), 400); return; }
+  // 🪱 «Tu Regeneración se la llevó…»: el cartel a la derecha y la cámara a los dos (js/119, js/155); recién ahí, la animación.
+  if(robo && typeof sanguijuelaRoboCartel === 'function' && sanguijuelaRoboCartel(de, a, robo)){
+    transfusionFxEsperan++; setTimeout(() => { transfusionFxEsperan--; transfusionFxEmpezar(de, a, semilla, t0); }, 550); return;
+  }
+  if(Date.now() - t0 < 25000 && transfusionFxTapado(de, a)){ transfusionFxEsperan++; setTimeout(() => { transfusionFxEsperan--; transfusionFxEmpezar(de, a, semilla, t0); }, 300); return; }
   if(typeof sanguijuelaLatido === 'function') sanguijuelaLatido(de);   // 🪱 si sale de un token con una sanguijuela, chupa fuerte (js/119)
   const poco = transfusionPocoMovimiento();
   TRANSFUSION_FX.push({de, a, semilla, t0: performance.now(), dur: poco ? 1100 : FxTransfusion.DURACION, poco, gotas: FxTransfusion.gotitas(semilla, poco ? 0 : 18)});

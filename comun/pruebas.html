@@ -53,10 +53,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="fx-gancho.js?v=20261104arr6"></script>
 <script src="fx-revelado.js?v=20261130rev"></script>
 <script src="fx-ataque.js?v=20261209ataque"></script>
-<script src="combatiente.js?v=corona1224"></script>
+<script src="combatiente.js?v=sang1224"></script>
 <script src="creep-calculo.js?v=corona1224"></script>
 <script src="creep-botonera.js?v=nitros1223"></script>
-<script src="creep-acciones.js?v=golpe1223"></script>
+<script src="creep-acciones.js?v=sang1224"></script>
 <script src="creep-duelo.js?v=golpe1223"></script>
 <script src="ficha-calculo.js?v=job1223"></script>
 <script src="ficha-combate.js?v=20261213sh1"></script>
@@ -89,7 +89,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="transformacion.js?v=tope1222"></script>
 <script src="ficha-acciones.js?v=vig1223"></script>
 <script src="orden-turnos.js?v=20261203reinicio"></script>
-<script src="ficha-mantenimiento.js?v=20261212tq2"></script>
+<script src="ficha-mantenimiento.js?v=sang1224"></script>
 <script src="estado-preguntas.js"></script>
 <script src="asistente-estado.js"></script>
 <script src="asistente-trampa.js"></script>
@@ -118,7 +118,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="efectos-golpe.js?v=20261112sind2"></script>
 <script src="confirmar-turno.js"></script>
 <script src="ficha-duelo.js?v=golpe1223"></script>
-<script src="duelo.js?v=golpe1223"></script>
+<script src="duelo.js?v=sang1224b"></script>
 <script src="aviso-combate.js"></script>
 <script src="lupa.js"></script>
 <script src="ficha-lupa.js?v=nitros1223"></script>
@@ -2347,6 +2347,13 @@ prueba('🪱 Sanguijuela (2026-11-03): la cura del portador se la lleva quien la
     /se la lleva la Sanguijuela de Ladrón/.test(Combatiente.curaRobadaTxt(robo, 'Prueba'))],
     [true, false, 'creep:c9', 'Ladrón', 12, 'creep:c9', 0, 0, null, 0, null, null, [10, 5, 0], [0, 8], 8, 40, 5, 'u1', true]);
 });
+prueba('🪱 N25 (2026-12-24): lo que se lleva la Sanguijuela al empezar el turno sale en un renglón, dice de dónde venía, y cada involucrado lee lo suyo', () => {
+  const rep = ['Sanguijuela: 4 → 3 turnos', 'Regeneración: +3 HP', 'Piel de troll (pasiva): +2 HP', 'SP: 3 → 5'], f = Combatiente.curaRobadaFuentes(rep), robo = {estado: {nombre: 'Sanguijuela', chupaNombre: 'Maldito'}, monto: 5};
+  const T = (v, l) => { const x = Combatiente.sanguijuelaRoboTxt({victima: 'Rocardo', lanzador: 'Maldito', que: 'Regeneración', monto: '+3', soyVictima: v, soyLanzador: l}); return x && x.titulo; };
+  igual([f, rep, Combatiente.curaRobadaInicioTxt(robo, f), T(true, false), T(false, true), T(true, true), T(false, false)],
+    [['Regeneración', 'Piel de troll'], ['Sanguijuela: 4 → 3 turnos', 'SP: 3 → 5'], '🪱 Su Regeneración y su Piel de troll (+5) no le entró: se la llevó Maldito con su Sanguijuela',
+     'Tu Regeneración se la llevó Maldito', 'Te llevaste la Regeneración de Rocardo', 'La Regeneración de Rocardo se la llevó Maldito', null]);
+});
 prueba('🌿 Primer tick de una Regeneración (2026-11-03): pasa por el control de cura — con Herida sombría no entra; con Sanguijuela se la lleva el lanzador', () => {
   const reg = {nombre: 'Regeneración', activo: true, polaridad: 'buff', turnos: 3, hpTurno: 4};
   const sang = EstadosAplicar.componer({nombre: 'Sanguijuela', chupaDe: 'creep:c9', chupaUid: '', chupaNombre: 'Ladrón'});
@@ -4106,7 +4113,7 @@ prueba('🔁 Ningún archivo del mapa, la ficha, GM Tools ni el generador de tie
 prueba('🩸 GM Tools: la vida de un creep no baja de 0 (P292, 2026-11-24): «Daño» 999, el recuadro con −50 y un creep guardado en negativo', async () => {
   const leer = async r => (await fetch('../' + r, {cache: 'no-store'})).text();
   const g01 = await leer('gm-toolset/js/01-dados-reglas-y-nitros.js'), g11 = await leer('gm-toolset/js/11-en-vivo.js');
-  const ca = await leer('comun/creep-acciones.js?v=golpe1223'), cd = await leer('comun/creep-duelo.js');
+  const ca = await leer('comun/creep-acciones.js?v=sang1224'), cd = await leer('comun/creep-duelo.js');
   const trozo = (txt, ini, fin) => txt.slice(txt.indexOf(ini), txt.indexOf(fin, txt.indexOf(ini)));
   // «Daño» (la ficha completa y la tarjeta usan el mismo aplicarDanioCreep)
   const fDano = trozo(g01, 'function aplicarDanioCreep', '\n}\n') + '\n}';

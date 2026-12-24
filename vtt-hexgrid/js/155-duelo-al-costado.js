@@ -64,16 +64,33 @@ function dcIr(dest){
   requestAnimationFrame(paso);
 }
 const dcIgual = (a, b) => a && b && Math.abs(a.zoom - b.zoom) < 1e-3 && Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1;
+/* 🎬 El mismo encuadre sin un duelo (2026-12-24, dueño, por la Sanguijuela que se lleva una cura: «algo parecido como con el duelo: que se ubique el
+   cartel a la derecha, se enfoque, los dos tokens se encuadren para garantizarse de que se vean»). `dcCartelFoco(ids, el, sigue)`: pone el cartel `el`
+   (AvisoCombate.cartel con posicion 'derecha') en el lugar del cuadro del duelo y encuadra a esos tokens mientras `sigue()`; después la cámara vuelve
+   sola, igual que al cerrar un duelo. Si se abre un duelo en el medio, manda el duelo. → true si encuadró. */
+let dcFoco = null, dcFocoN = 0;
+const dcFocoPuede = () => typeof lienzo !== 'undefined' && !!lienzo && lienzo.getBoundingClientRect().width >= DC_ANCHO_MIN && !(typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId());
+function dcCartelFoco(ids, el, sigue, alDuelo){
+  if(!dcFocoPuede()) return false;
+  const r = lienzo.getBoundingClientRect();
+  if(el) el.style.inset = `${Math.round(r.top) + 10}px ${Math.round(innerWidth - r.right) + 10}px ${Math.round(innerHeight - r.bottom) + 10}px ${Math.round(r.right - dcCaja(r)) + 10}px`;
+  if(el) el.style.width = 'auto';
+  dcFoco = {id: `foco-${++dcFocoN}`, ids, sigue, alDuelo};
+  dcRevisar();
+  return true;
+}
 function dcRevisar(){
   if(typeof lienzo === 'undefined' || !lienzo) return;
   const r = lienzo.getBoundingClientRect();
   dcAlCostado(document.getElementById('duelo-fondo'), r);
   dcAlCostado(document.getElementById('duelo-fondo-sale'), r);
   const d = typeof Duelo !== 'undefined' && Duelo.abiertoDato ? Duelo.abiertoDato() : null;
-  const id = d && Duelo.abiertoId ? Duelo.abiertoId() : null;
-  if(id && id !== dcCerro){ dcCerro = id; dcCerrarVentanas(); }
+  const idDuelo = d && Duelo.abiertoId ? Duelo.abiertoId() : null;
+  if(dcFoco && (idDuelo || !dcFoco.sigue())){ const f = dcFoco; dcFoco = null; if(idDuelo && f.alDuelo) f.alDuelo(); }   // (un duelo se abre en ese lugar: el cartel se va)
+  const id = idDuelo || (dcFoco ? dcFoco.id : null);
+  if(idDuelo && id !== dcCerro){ dcCerro = id; dcCerrarVentanas(); }
   if(id && id !== dcDuelo && r.width >= DC_ANCHO_MIN){
-    const dest = dcVistaPara([d.atacante && d.atacante.tokenId, d.defensor && d.defensor.tokenId].filter(Boolean), r);
+    const dest = dcVistaPara(idDuelo ? [d.atacante && d.atacante.tokenId, d.defensor && d.defensor.tokenId].filter(Boolean) : dcFoco.ids, r);
     if(dest){
       dcDuelo = id; clearTimeout(dcVolver); dcVolver = 0;
       if(!dcAntes) dcAntes = {zoom: vista.zoom, x: vista.x, y: vista.y};

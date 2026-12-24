@@ -219,7 +219,7 @@ Y del lado del equipo: **el mundo del crítico es de las armas de Tipo 4 y 6** (
 Ejemplos ya hechos (medidos el 2026-12-23):
 - **Arma elemental** (4 golpes que peguen): nivel 1 suma 14 (fuego 22) → 7 por SP al azar (2 SP), 4,7 eligiendo (3 SP; fuego 7,3). Nivel 2 suma 28 (fuego 43)
   → 7 por SP al azar (4 SP; fuego 10,75), 5,6 eligiendo (5 SP; fuego 8,6).
-- **Shield**: absorbe 14 por 2 SP → 7. **Sanguijuela**: 2d6 + 1d6 por 4 turnos = 21 por 3 SP → 7, y además cura (a revisar, N37).
+- **Shield**: absorbe 14 por 2 SP → 7. **Sanguijuela**: 2d6 + 1d6 por 4 turnos = 21 por 3 SP → 7, y además cura (revisado en N37, 2026-12-24: queda así).
 - **Heal**: 7,5 por 2 SP → 3,75. **Chispazo**: 3,5 por 1 SP. **Smite**: 2,5 por 1 SP, sin tirada, y cura. **Orbe arcano**: 10,5 a cada uno del área por 4 SP
   → 2,6 por rival.
 

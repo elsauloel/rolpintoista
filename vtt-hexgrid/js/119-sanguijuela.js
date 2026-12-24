@@ -35,15 +35,17 @@ async function sanguijuelaMorder(victimaId, nombre, est, paso){
   }
   // Primero el «▶ Empieza tu turno» de quien la tiene (ahí se ve la Regeneración que se lleva) y lo que quede al centro (el aviso de la cura
   // robada): la mordida espera a que se aplique y se cierre (como mucho 2 min; si nadie lo aplica, muerde igual).
-  // (El cartel del inicio tarda unos segundos en aparecer: se espera 6 s y después, mientras esté pendiente o haya algo al centro, sigue esperando;
-  // tiene que quedar libre 1,5 s seguidos.)
-  await new Promise(r => setTimeout(r, 6000));
+  // (El inicio del turno tarda en llegar: se espera a que se vea aplicado —un creep— o pendiente —un personaje—, como mucho 6 s; después, mientras esté
+  // pendiente, haya algo al centro o se esté viendo pasar la vida que se llevó —N25, 2026-12-24—, sigue esperando; libre 1,2 s seguidos.)
   const t0 = Date.now();
-  let libre = 0;
-  while(Date.now() - t0 < 120000 && libre < 1500){
-    const ocupado = sanguijuelaInicioPendiente(victimaId) || (AvisoCombate.abierto && AvisoCombate.abierto());
-    libre = ocupado ? 0 : libre + 500;
-    await new Promise(r => setTimeout(r, 500));
+  while(Date.now() - t0 < 6000 && !sanguijuelaInicioVisto(tv, victimaId, paso)) await new Promise(r => setTimeout(r, 250));
+  // Si el inicio dice que se llevó una cura, la animación tarda en llegar después de «Aplicar»: se la espera (hasta 6 s libres) antes de morder.
+  let libre = 0, roba = false;
+  while(Date.now() - t0 < 120000 && libre < (roba && !((sanguijuelaRoboVisto.get(victimaId) || 0) >= t0) ? 6000 : 1200)){
+    roba = roba || sanguijuelaInicioRoba(victimaId, t0);
+    const ocupado = sanguijuelaInicioPendiente(victimaId) || (AvisoCombate.abierto && AvisoCombate.abierto()) || transfusionFxEnCurso();
+    libre = ocupado ? 0 : libre + 300;
+    await new Promise(r => setTimeout(r, 300));
   }
   // La Crónica para los demás (en esta pantalla no: la mordida se ve directo en el cuadro del duelo — 2026-11-14, dueño: «la mordida va directo al
   // cuadro del duelo, sin aviso chico antes»; antes salían un aviso al centro «tenés una sanguijuela» y la tarjeta).
@@ -60,12 +62,28 @@ async function sanguijuelaMorder(victimaId, nombre, est, paso){
 }
 
 // ¿Su «▶ Empieza tu turno» sigue esperando que lo apliquen? (js/04, el momento `inicio-turno`)
-const sanguijuelaInicioPendiente = id => typeof momentosFeed !== 'undefined' && [...momentosFeed.values()].some(x => x && x.d && x.d.tipo === 'inicio-turno' && x.d.estado === 'esperando' && x.d.datos && x.d.datos.tokenId === id);
+// ¿Ya se ve el inicio de este turno? Un creep: su marca `inicioTurnoClave` (termina con el paso que pasó); un personaje o invocación: su momento.
+function sanguijuelaInicioVisto(t, id, paso){
+  if(t.tipo === 'creep'){ const p = creepsPriv.get(String(t.fichaId || '')); return !!(p && p.sc && String(p.sc.inicioTurnoClave || '').split(':')[1] === String(Math.round(num(paso)) - 1)); }
+  return sanguijuelaInicioPendiente(id);   // (js/16 lo anota al llegar)
+}
+const sanguijuelaRoboVisto = new Map();   // portador → cuándo llegó acá la última cura robada (js/92 → sanguijuelaRoboCartel)
+// El último «▶ Empieza tu turno» de cada token, como llega (js/16, momentoRecibido): en la pantalla de su dueño va directo al centro y no queda en la
+// Crónica, así que se anota acá. {esperando, roba (dice que la Sanguijuela se llevó una cura), cuando}
+const sanguijuelaInicios = new Map();
+function sanguijuelaInicioAnotar(d){
+  const id = d && d.datos && d.datos.tokenId;
+  if(!id) return;
+  const ya = sanguijuelaInicios.get(id), roba = /se la llevó .+ con su Sanguijuela/.test(JSON.stringify(d.datos.pasos || []));
+  sanguijuelaInicios.set(id, {esperando: d.estado === 'esperando' || d.estado === 'aplicando', roba, clave: d.datos.clave, cuando: ya && ya.clave === d.datos.clave ? ya.cuando : Date.now()});
+}
+const sanguijuelaInicioRoba = (id, desde) => { const x = sanguijuelaInicios.get(id); return !!(x && x.roba && x.cuando >= desde - 3000); };
+const sanguijuelaInicioPendiente = id => !!(sanguijuelaInicios.get(id) || {}).esperando;
 // Espera a que no haya un aviso al centro abierto en esta pantalla (AvisoCombate.mostrar reemplaza al que esté: no hay que pisar a otro).
 // `sinDuelo`: además, que no esté abierto el cuadro del duelo (el aviso de la cura robada sale después de la mordida, no encima).
 function sanguijuelaEsperarAviso(max, sinDuelo){
   const t0 = Date.now();
-  const ocupado = () => (AvisoCombate.abierto && AvisoCombate.abierto()) || (sinDuelo && typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId());
+  const ocupado = () => (AvisoCombate.abierto && AvisoCombate.abierto()) || (sinDuelo && ((typeof Duelo !== 'undefined' && Duelo.abiertoId && Duelo.abiertoId()) || transfusionFxEnCurso()));
   return new Promise(fin => { let libre = 0; const mirar = () => { libre = ocupado() ? 0 : libre + 500; if(libre >= 1000 || Date.now() - t0 > max) fin(); else setTimeout(mirar, 500); }; mirar(); });
 }
 
@@ -130,6 +148,29 @@ function sanguijuelaDibujarToken(id, est, x, y, rad, z){
 }
 
 /* ---------- 3. La cura que se lleva ---------- */
+/* 🪱 El cartel para los dos involucrados (N25, 2026-12-24, dueño: «se tiene que ver la animación y se le tiene que comunicar a los participantes: tu
+   regeneración se la llevó tal personaje por la sanguijuela»). Sale en cada pantalla junto con la animación (js/92), a la derecha y con los dos tokens
+   encuadrados, como en un duelo (dcCartelFoco, js/155), y se va solo; con un duelo abierto, abajo. El resto de la mesa lo ve en la Crónica. `robo`: {que: 'Regeneración' | '', monto, inicio}. Si no fue al empezar el turno, a quien
+   la tiene ya se lo dice el aviso al centro. */
+const SANG_CARTEL_MS = 9000;
+const roboQue = fuente => String(fuente || '').replace(/^(tu|su) /i, '').replace(/ y (tu|su) /gi, ' y ').replace(/^la cura que te tocaba$/i, '');
+function sanguijuelaRoboCartel(de, a, robo){
+  sanguijuelaRoboVisto.set(de, Date.now());
+  const tv = tokens.get(de), tl = tokens.get(a);
+  if(!tv || !tl || !transfusionFxVe(tv) || !transfusionFxVe(tl)) return;
+  const mio = manejoEsteToken(tl), suyo = manejoEsteToken(tv), v = nombreDe(tv), l = nombreDe(tl), n = `+${fmt(num(robo.monto))}`;
+  const textos = Combatiente.sanguijuelaRoboTxt({victima: v, lanzador: l, que: robo.que, monto: n, soyLanzador: mio, soyVictima: suyo && (robo.inicio || tv.tipo === 'creep')});
+  if(!textos) return;
+  const clave = `sang-robo-${de}`;
+  const foco = typeof dcFocoPuede === 'function' && dcFocoPuede();
+  let abierto = true;
+  const cerrar = () => { abierto = false; AvisoCombate.cartel(clave, null); };
+  const el = AvisoCombate.cartel(clave, {icono: '🪱', posicion: foco ? 'derecha' : 'abajo', titulo: textos.titulo, texto: textos.texto, botones: [{texto: 'Entendido', sec: true, alClic: cerrar}]});
+  clearTimeout(sanguijuelaRoboCartel[clave]);
+  sanguijuelaRoboCartel[clave] = setTimeout(cerrar, SANG_CARTEL_MS);
+  if(foco) dcCartelFoco([de, a], el, () => abierto || transfusionFxEnCurso(), cerrar);
+  return foco;   // (true: la cámara está yendo; la animación espera a que llegue)
+}
 // El que la tiene: el token con una Sanguijuela de ese lanzador (y, si hay varios, el del nombre).
 function sanguijuelaPortador(est, quien){
   const de = String((est && est.chupaDe) || ''), cand = [];
@@ -156,7 +197,7 @@ if(typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar && !
         const p = sanguijuelaPortador(robo.estado, quien), lz = sanguijuelaLanzador(robo.estado);
         const de = String(robo.estado.chupaNombre || (lz && nombreDe(lz.t)) || 'quien te la puso');
         if(p && lz && typeof transfusionFxPublicar === 'function')
-          transfusionFxPublicar(p.id, lz.id, `La Sanguijuela le lleva la cura de ${nombreDe(p.t)} a ${de}`, `${fuente ? fuente.charAt(0).toUpperCase() + fuente.slice(1) + ': ' : ''}+${fmt(num(robo.monto))} de vida para ${de}`, {sinTarjetaAca: deInicio});
+          transfusionFxPublicar(p.id, lz.id, `La Sanguijuela le lleva la cura de ${nombreDe(p.t)} a ${de}`, `${roboQue(fuente) ? roboQue(fuente) + ' de ' + nombreDe(p.t) + ': ' : ''}+${fmt(num(robo.monto))} de vida para ${de}`, {sinTarjetaAca: deInicio, robo: {que: roboQue(fuente), monto: num(robo.monto), ...(deInicio ? {inicio: true} : {})}});
         if(p && p.t.tipo !== 'creep' && manejoEsteToken(p.t) && !deInicio){
           const que = fuente || 'la cura';
           sanguijuelaEsperarAviso(60000, true).then(() => AvisoCombate.mostrar({clave: 'sang-robada-' + Date.now(), icono: '🪱', titulo: `${nombreDe(p.t)}: la cura no fue para vos`,

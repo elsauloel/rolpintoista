@@ -144,6 +144,7 @@ function momentoRecibido(id, d){
   if((d.tipo === 'cura' || d.tipo === 'invocacion') && dCompleto.datos && typeof duendeMomento === 'function') duendeMomento(id, dCompleto);   // 💧 el Duende aguatero (js/154)
   if(d.tipo === 'provocado-brillo' && typeof provocadoBrilloRecibido === 'function') provocadoBrilloRecibido(d);   // 😤 (js/77)   // 😤 la bronca que estalla (js/51)
   if(d.tipo === 'fin-combate' && typeof finCombateMomento === 'function') finCombateMomento(id);   // 🏁 lo de fin de combate de cada uno (js/25)
+  if(d.tipo === 'inicio-turno' && typeof sanguijuelaInicioAnotar === 'function') sanguijuelaInicioAnotar(d);   // 🪱 la mordida espera a que se aplique (js/119)
   if(d.tipo === 'inicio-turno' && inicioTurnoMomento(id, d)) return;
   // 🙈 Lo que le pasa a alguien escondido (su turno, «▶ Empieza tu turno», Provocado; js/04): solo a los que lo ven (su bando, el GM con 👁, quien lo
   // vea ahora); a sus rivales, nada (2026-11-23, dueño). A quien va dirigido le llega siempre.

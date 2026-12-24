@@ -4973,7 +4973,10 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   acorta algo; en 0, «💥 PROTECCIÓN
   ROTA» y por una ronda todo le entra normal, también el 20 de la nube de Larry; después vuelve llena. El GM la rompe, la devuelve o le saca una carga
   con el 👑 de la ficha lite; cuántas cargas trae, en GM Tools (Recompensas, «¿Es jefe?»)
-- [ ] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida
+- [x] **N25** · auditar bien la Sanguijuela: al inicio del turno, el botón de tirar Fuerza; que tire el daño y que drene la vida → **hecho 2026-12-24**:
+  primero la Regeneración que se lleva (animación, y a los dos involucrados un cartel a la derecha con la cámara en los dos tokens: «Tu Regeneración se la
+  llevó X»), después la mordida («La sanguijuela muerde a X · Tirá el dado de 6», la tira quien la lanzó) y al final «¿Se la arranca?» con Fuerza. La vida que
+  pasa se ve en el momento, al lado del cuadro del duelo. Los números quedan como estaban (1d6; 1d8 en nivel 2)
 - [ ] **N26** · modificar Regen
 - [ ] **N27** · Inmovilizado 1 turno
 - [ ] **N28** · estado 6 «± HP máx»
@@ -4996,7 +4999,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N6** · revisar la skill del summoner «Invocar criatura» (es «Invocación») y rediseñar una por una las 7 que ya vienen armadas (dueño, 2026-12-22: al
   final de la lista, «ahora no tengo tiempo de verlos uno por uno»). Propuesta para arrancar: ningún atributo más alto que 8; el detalle está en
   `lista-de-diseno.md`, «Puntuales».
-- [ ] **N37** · revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
+- [x] **N37** · (hecho con N25, 2026-12-24: el 1d6 y el 1d8 quedan como están) revisar las sanguijuelas, sobre todo corroborar el dado de 6 de daño por turno (dueño, 2026-12-23). Va de la mano de N25 (la auditoría de la
   Sanguijuela).
 - [ ] **N38** · revisar dónde se ubica la descripción del skill que está pasando durante un duelo (dueño, 2026-12-23): hoy, según recuerda, el cuadro de texto queda
   arriba a la izquierda, con un espacio en el medio, y después está el menú del duelo; «me parece un poco contraproducente o contraintuitivo». El texto tiene

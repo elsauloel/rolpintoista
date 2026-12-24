@@ -47,6 +47,13 @@ async function soltarAlEmpezarRevisar(){
     if(info.est) soltarAlEmpezarCartel(clave, info.nombre, info.est, ayuda => soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda), t, info.nitros);
   }catch(err){ console.error('Soltarse al empezar el turno:', err); }
 }
+// 🪱 Una Sanguijuela no «atrapa»: se arranca (N25, 2026-12-24). El resto (una red, un agarre…), los textos de siempre.
+const soltarEsSang = n => /sanguijuela/i.test(String(n || ''));
+function soltarTextos(estNombre, nombre){
+  return soltarEsSang(estNombre)
+    ? {icono: '🪱', titulo: `${nombre}: ¿se la arranca?`, si: '¡SE LA ARRANCÓ!', no: 'SIGUE PEGADA', ok: `${nombre} se arrancó la sanguijuela`, mal: `${nombre} no pudo arrancarse la sanguijuela`, sigue: 'sigue pegada'}
+    : {icono: '🔓', titulo: `${nombre}: ¿se suelta?`, si: '¡SE SOLTÓ!', no: 'SIGUE ATRAPADO', ok: `${nombre} se soltó de ${estNombre}`, mal: `${nombre} no se soltó de ${estNombre}`, sigue: 'sigue atrapado este turno'};
+}
 function soltarAlEmpezarCartel(clave, nombre, est, tirar, t, nitros){
   const s = Combatiente.soltarNorm(est.soltar);
   // 🤝 Con ayuda (2026-10-23, dueño): si los aliados pegados pueden sumar su tirada, se les pregunta antes de tirar (soltarConAyuda, abajo).
@@ -54,9 +61,10 @@ function soltarAlEmpezarCartel(clave, nombre, est, tirar, t, nitros){
   const conAyuda = aliados.length > 0 && num(nitros) >= 1;
   const ayudaTxt = !aliados.length ? '' : conAyuda ? ` Pueden ayudarlo ${aliados.map(a => a.nombre).join(' y ')}: al tirar se les pregunta; los que se suman tiran su ${s.etq} y se suma a la suya (con ayuda, 1 No2 cada uno, también ${nombre}).`
     : ` (${aliados.map(a => a.nombre).join(' y ')} podría ayudarlo, pero ${nombre} no tiene No2 para tirar en conjunto: tira solo.)`;
-  AvisoCombate.cartel('soltar-' + clave, {icono: '🔓', titulo: `${nombre}: ¿se suelta?`,
-    texto: `Empieza su turno atrapado (${est.nombre}). Tira ${s.etq} contra ${s.dif}: si llega, se suelta. Sola, esta tirada no cuesta No2.${s.danoFalla ? ` Si no se suelta, ${est.nombre === 'Agarrado' ? 'el apretón' : 'el mordisco'}${s.deNombre ? ' de ' + s.deNombre : ''} le vuelve a hacer daño (${s.danoFalla}).` : ''}${ayudaTxt}`,
-    botones: [{texto: `🎲 Tirar ${s.etq}`, alClic: () => conAyuda ? soltarConAyuda(clave, nombre, est, s, t, aliados, tirar) : tirar(null)}, {texto: 'Ahora no', sec: true, alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
+  const tx = soltarTextos(est.nombre, nombre), sang = soltarEsSang(est.nombre);
+  AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo,
+    texto: sang ? `Tiene una sanguijuela pegada. Tira ${s.etq} contra ${s.dif}: si llega, se la arranca. Esta tirada no cuesta No2.${ayudaTxt}` : `Empieza su turno atrapado (${est.nombre}). Tira ${s.etq} contra ${s.dif}: si llega, se suelta. Sola, esta tirada no cuesta No2.${s.danoFalla ? ` Si no se suelta, ${est.nombre === 'Agarrado' ? 'el apretón' : 'el mordisco'}${s.deNombre ? ' de ' + s.deNombre : ''} le vuelve a hacer daño (${s.danoFalla}).` : ''}${ayudaTxt}`,
+    botones: [{texto: sang ? `🎲 Arrancársela (${s.etq})` : `🎲 Tirar ${s.etq}`, alClic: () => conAyuda ? soltarConAyuda(clave, nombre, est, s, t, aliados, tirar) : tirar(null)}, {texto: 'Ahora no', sec: true, alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
 }
 /* 🤝 Zafarse con ayuda, en simultáneo (2026-10-23, dueño: «que tanto la persona que está en la red como algún aliado adyacente puedan tirar fuerza
    los dos juntos, siempre y cuando cada uno gaste un nitro… a sus aliados adyacentes les puede aparecer un cartel: Fulanito está intentando zafarse
@@ -156,7 +164,7 @@ async function zafarAyudaTirar(x, dt, permitido){   // permitido: ⚖ en negativ
 }
 // Primero los dados, después el resultado (regla del dueño, 2026-09-26): espera a que los dados 3D queden quietos.
 const esperarDadosMapa = () => new Promise(res => typeof Duelo !== 'undefined' && Duelo.esperarDados && !document.hidden ? Duelo.esperarDados(res) : res());
-const soltarTirando = (clave, nombre) => AvisoCombate.cartel('soltar-' + clave, {icono: '🔓', titulo: `${nombre}: ¿se suelta?`, texto: '🎲 Tirando…'});
+const soltarTirando = (clave, nombre, estNombre) => { const tx = soltarTextos(estNombre, nombre); return AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo, texto: '🎲 Tirando…'}); };
 // 🤝 La tirada del atrapado con la ayuda sumada: el total, si llega y el texto de la cuenta («6 + Clementino 9 = 15»).
 function conAyudaSumada(tt, ayuda){
   if(!ayuda || !tt || !tt.r) return tt;
@@ -165,9 +173,10 @@ function conAyudaSumada(tt, ayuda){
 }
 function soltarAlEmpezarResultado(clave, nombre, estNombre, tt, extra){
   const vs = tt.cuenta ? `${tt.cuenta} contra ${tt.s.dif}, con ayuda` : `${tt.r ? tt.r.total : '—'} contra ${tt.s.dif}`;
-  const txt = (tt.ok ? `${nombre} se soltó de ${estNombre} (${vs}).` : `${nombre} no se soltó de ${estNombre} (${vs}): sigue atrapado este turno.`) + (extra ? ' ' + extra : '');
-  mesaLinea(`🔓 ${txt}`, 'recordatorio');
-  AvisoCombate.cartel('soltar-' + clave, {icono: '🔓', titulo: `${nombre}: ¿se suelta?`, veredicto: {tono: tt.ok ? 'bueno' : 'malo', grande: tt.ok ? '¡SE SOLTÓ!' : 'SIGUE ATRAPADO', chico: txt},
+  const tx = soltarTextos(estNombre, nombre);
+  const txt = (tt.ok ? `${tx.ok} (${vs}).` : `${tx.mal} (${vs}): ${tx.sigue}.`) + (extra ? ' ' + extra : '');
+  mesaLinea(`${tx.icono} ${txt}`, 'recordatorio');
+  AvisoCombate.cartel('soltar-' + clave, {icono: tx.icono, titulo: tx.titulo, veredicto: {tono: tt.ok ? 'bueno' : 'malo', grande: tt.ok ? tx.si : tx.no, chico: txt},
     botones: [{texto: 'Entendido', alClic: () => AvisoCombate.cartel('soltar-' + clave, null)}]});
 }
 async function soltarAlEmpezarCreep(clave, creepId, t, ayuda){
@@ -177,7 +186,7 @@ async function soltarAlEmpezarCreep(clave, creepId, t, ayuda){
   const tt = conAyudaSumada(tt0, ayuda);
   const gratis = {...tt, s: {...tt.s, no2: ayuda ? Math.min(1, Math.max(0, num(sc.nitros))) : 0}};   // con ayuda, 1 No2 (2026-10-23)
   const estNombre = ((sc.estados || []).find(e => e.id === tt.estId) || {}).nombre || 'el estado';
-  soltarTirando(clave, sc.nombre);
+  soltarTirando(clave, sc.nombre, estNombre);
   mesaPublicar(tt.origen, {...tt.r, quien: sc.nombre, desde: 'gm'});
   await esperarDadosMapa();
   try{ await modificarCreep(creepId, c => { CreepAcciones.aplicarSoltarse(c, gratis); return {}; }); }catch(err){ console.error(err); toast('No se pudo anotar el resultado: sacá el estado a mano'); }
@@ -208,7 +217,7 @@ async function soltarAlEmpezarPj(clave, fichaId, invId, t, ayuda){
     return true;
   });
   if(!res){ AvisoCombate.cartel('soltar-' + clave, null); return; }
-  soltarTirando(clave, res.nombre);
+  soltarTirando(clave, res.nombre, res.est);
   mesaPublicar(`${res.nombre} · Soltarse (${res.est}) · ${res.tt.s.etq} contra ${res.tt.s.dif}`, {...res.tt.r, quien: res.nombre, ficha: fichaId});
   await esperarDadosMapa();
   const extra = !res.tt.ok && res.tt.s.danoFalla ? await mordidaDano(t, res.nombre, res.tt.s, res.est) : '';

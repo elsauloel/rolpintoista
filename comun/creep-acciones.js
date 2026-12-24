@@ -783,6 +783,13 @@ const CreepAcciones = (() => {
   // 💀 Derrotado (la vida en 0, P257, dueño, 2026-11-21: «un caído queda como estaba al caer… no hay recarga ni regeneración de nada»): no recarga No2 ni
   // SP, no bajan cooldowns ni estados, no regenera. Solo la Llama de Fénix (que lo revive al empezar su turno) sigue andando.
   const caidoSinFenix = sc => Combatiente.estaCaido(sc.hp, sc.hpMax) && !Combatiente.fenixActivo(sc.estados);
+  // 🪱 La cura del inicio del turno que se lleva la Sanguijuela (N25, 2026-12-24): se manda diciendo de dónde venía; en el reporte, un renglón solo.
+  function roboAlEmpezar(robo, nombre, rep){
+    const f = Combatiente.curaRobadaFuentes(rep), E = typeof EstadosAplicar !== 'undefined' ? EstadosAplicar : null;
+    const perdido = E && E.lanzadorPerdido ? E.lanzadorPerdido(robo.estado) : null;
+    if(E && E.curaRobadaEnviar) E.curaRobadaEnviar(robo, nombre, f.length ? `su ${f.join(' y su ')}` : '', {inicioTurno: true});
+    return perdido ? Combatiente.curaPerdidaTxt(robo, perdido) : Combatiente.curaRobadaInicioTxt(robo, f);
+  }
   function inicioCreep(sc, mant){
     if(caidoSinFenix(sc)) return {rep: [], enCooldown: 0, hpAplicado: 0, caido: true};
     sc.descargada = num(sc.ataquesTurno) > 0;   // llega cargada (2026-10-10): si disparó este turno, el próximo no es gratis
@@ -813,7 +820,7 @@ const CreepAcciones = (() => {
     const dh = Combatiente.curaQueEntra(sc.hp, d.hp, sc.estados);
     if(dh < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dh));
     const robo = Combatiente.curaRobada(sc.hp, d.hp, sc.estados);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
-    if(robo) rep.push((typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(robo, sc.nombre) : Combatiente.curaRobadaTxt(robo, sc.nombre)));
+    if(robo) rep.push(roboAlEmpezar(robo, sc.nombre, rep));
     else if(d.hp > 0 && !dh) rep.push(num(sc.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caído: la cura de este turno no lo levanta');
     if(dh){ const antes = num(sc.hp); sc.hp = Math.max(0, Math.min(num(sc.hpMax), antes + dh)); rep.push(`HP total: ${antes} → ${sc.hp}`); }
     if(fenixCreep(sc)){ rep.push(`🔥 Llama de Fénix: revive con ${sc.hp} HP y queda Titilando`); const vta = Combatiente.vueltaTomar(sc); if(vta && vta.sacados.length) rep.push(Combatiente.vueltaTxt(sc.nombre, vta.sacados)); }

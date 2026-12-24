@@ -4016,6 +4016,7 @@ const Duelo = (() => {
       : `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.rayo ? '⚡' : d.hab.estalla ? (d.hab.estalla.icono || '💥') : d.hab.meteoro ? '☄' : '🌩'} SIGUE ADENTRO</div><div class="chico">${_esc(d.defensor.nombre)} queda en el área de ${_esc(d.hab.nombre)}</div></div>`;
     else if(d.hab && d.hab.soloTirada && !d.dano) caja = '';
     else if(d.hab && d.hab.soloTirada) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">${d.hab.dadosEstilo === 'fire' ? '🔥' : d.hab.rayo ? '⚡' : d.hab.estalla ? (d.hab.estalla.icono || '💥') : d.hab.meteoro ? '☄' : '🌩'} ${_fmt(d.dano.crudo)} ${_esc(String(d.hab.soloTirada.etq || '').toUpperCase())}</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)}</div></div>`;
+    else if(esMordidaSang(d) && d.resultado === 'pego') caja = '';   // 🪱 (N25) ya lo dice su cartel, arriba
     else if(d.hab && d.resultado === 'pego' && d.hab.sinOposicion) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ${_esc(d.hab.nombre.toUpperCase())}</div><div class="chico">${_esc(d.atacante.nombre)} → ${_esc(d.defensor.nombre)} · ${d.hab.dano ? 'no se puede esquivar: el daño entra (si tiene resistencia, ya está restada)' : 'sin tirada de por medio: se aplica'}</div>${efectoLibre}</div>`;   // (cola 2026-11-23: decía «no hay nada que resistir» aunque la cuenta restaba la resistencia al fuego)
     else if(d.hab && d.resultado === 'pego' && d.contacto && d.contacto.resistioEstado) caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">⚡ EL DAÑO ENTRA</div><div class="chico">${_esc(d.defensor.nombre)} resistió los estados de ${_esc(d.hab.nombre)} (${_esc(etqContra(d))}), pero no se esquiva: el daño pasa igual</div>${mot}${efectoLibre}</div>`;
     else if(d.hab && d.resultado === 'pego') caja = `<div class="duelo-veredicto pego${nuevo}"><div class="grande">✨ ¡FUNCIONÓ!</div><div class="chico">${_esc(d.hab.nombre)} de ${_esc(d.atacante.nombre)} venció la ${_esc(etqContra(d))} de ${_esc(d.defensor.nombre)}</div>${mot}${efectoLibre}</div>`;
@@ -4349,7 +4350,7 @@ const Duelo = (() => {
     let cuerpo;
     if(!dn){
       const soyAtq = esMio(d.atacante) && (cfgEscuchar.relay || (hooks() && hooks().soy && hooks().soy(d.atacante)));
-      if(soyAtq) cuerpo = `<div style="text-align:center"><button type="button" data-dano-tirar>🎲 Tirar el daño${arma}${d.hab ? (d.hab.dano && d.hab.dano.formula ? ` · ${_esc(d.hab.dano.formula)}${d.hab.dano.extra && d.hab.dano.extra.formula ? ` + ${_esc(d.hab.dano.extra.formula)} de ${_esc(d.hab.dano.extra.tipo || 'fuego')}` : ''}` : '') : vistaBoton(d, 'dano')}</button>${flashHtml(d, 'dano')}<div class="duelo-nota" style="margin-top:6px">${crit ? `Es crítico: todo el daño se multiplica ×${mult} y va derecho a la vida (no se resta la Defensa).` : d.defensor && d.defensor.objeto ? '📦 Es un objeto: no tiene Defensa, el golpe entra entero a su vida.' : d.resultado === 'mitad' ? 'Pasa la mitad: (daño − Defensa) ÷ 2, redondeado para arriba.' : (d.hab && d.hab.dano && d.hab.dano.ignoraDef ? `Daño ${_esc(d.hab.dano.tipo)}: ignora la Defensa, no critica y va derecho a la vida.` : 'Se le resta la Defensa del defensor.')}</div></div>${manualHtml(d, 'dano')}`;
+      if(soyAtq) cuerpo = `<div style="text-align:center"><button type="button" data-dano-tirar>${esMordidaSang(d) ? `🎲 Tirar ${_esc(d.hab.dano.formula)}` : `🎲 Tirar el daño${arma}`}${esMordidaSang(d) ? '' : d.hab ? (d.hab.dano && d.hab.dano.formula ? ` · ${_esc(d.hab.dano.formula)}${d.hab.dano.extra && d.hab.dano.extra.formula ? ` + ${_esc(d.hab.dano.extra.formula)} de ${_esc(d.hab.dano.extra.tipo || 'fuego')}` : ''}` : '') : vistaBoton(d, 'dano')}</button>${flashHtml(d, 'dano')}<div class="duelo-nota" style="margin-top:6px">${crit ? `Es crítico: todo el daño se multiplica ×${mult} y va derecho a la vida (no se resta la Defensa).` : d.defensor && d.defensor.objeto ? '📦 Es un objeto: no tiene Defensa, el golpe entra entero a su vida.' : d.resultado === 'mitad' ? 'Pasa la mitad: (daño − Defensa) ÷ 2, redondeado para arriba.' : (d.hab && d.hab.dano && d.hab.dano.ignoraDef ? `Daño ${_esc(d.hab.dano.tipo)}: ignora la Defensa, no critica y va derecho a la vida.` : 'Se le resta la Defensa del defensor.')}</div></div>${manualHtml(d, 'dano')}`;
       else if(puedoAMano(d.atacante, d)) cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el daño…</div>
         <div class="duelo-man"><input type="number" min="1" data-manual="dano" placeholder="daño" value="${_esc(manual.dano || '')}"><button type="button" class="sec" data-tirarpor="dano">🎲 Tirar a mano</button></div>${manualHtml(d, 'dano')}`;
       else cuerpo = `<div class="espera duelo-nota" style="text-align:center">esperando que ${_esc(d.atacante.nombre)} tire el daño…</div>`;
@@ -4676,13 +4677,24 @@ const Duelo = (() => {
      ⏸ (2026-11-28, P383) `motivo` = lo que esta pantalla puede usar sobre el duelo (`motivoEspera` de las opciones de la fila): mientras haya, la cuenta
      queda parada y el cuadro dice «Esperando: podés usar…» con «Dejar pasar»; si deja de haber, vuelve a contar 20 s. Después de usar algo de la fila
      (`usoFila`), el duelo vuelto a resolver cuenta sus 20 s aunque haya pasado más tiempo y ya no espera. */
+  /* 🪱 La mordida de la Sanguijuela (js/119; N25, 2026-12-24, dueño: «el D6 lo tira el caster; que aparezca un cartel: la sanguijuela muerde, tirá el
+     dado de 6»): en lugar de la «Declaración», el cartel con lo que pasa y qué hacer. El resto del cuadro es el de siempre. */
+  const esMordidaSang = d => !!(d && d.hab && d.hab.dano && /^🪱 La sanguijuela muerde/.test(String(d.hab.nombre || '')));
+  function mordidaSangHtml(d){
+    const caras = (String(d.hab.dano.formula || '').match(/d(\d+)/i) || [])[1] || '6', soyAtq = esMio(d.atacante), A = _esc(d.atacante.nombre), B = _esc(d.defensor.nombre);
+    const que = d.dano ? '' : soyAtq ? `<div style="font-size:20px;font-weight:800;color:#ffd0d6;margin-top:8px">Tirá el dado de ${caras}</div>` : `<div style="font-size:15px;color:#e8b9c0;margin-top:8px">${A} tira el dado de ${caras}</div>`;
+    return `<div class="duelo-paso" data-mordida-sang style="text-align:center;border-color:#a8324a;background:linear-gradient(180deg,#3a1119,#1d1016)"><div style="font-size:52px;line-height:1.1">🪱</div>
+      <div style="font-size:24px;font-weight:900;color:#ff8c9c">La sanguijuela muerde a ${B}</div>${que}
+      <div class="duelo-nota" style="margin-top:8px">La puso ${A}: se cura la mitad de lo que entre.</div></div>`;
+  }
+  const MIN_SANG_MS = 4500;   // la mordida baja antes que un duelo común: después viene el intento de arrancarla
   function autoCierreContar(a){
     clearTimeout(a.timer); clearInterval(a.tic); clearTimeout(a.minTimer);
     a.hasta = Date.now() + AUTOCIERRE_MS;
     a.timer = setTimeout(() => { if(autoCierre === a && !a.quieto && !a.espera){ autoCierreParar(); if(actual && actual.id === a.id) cerrar(); } }, AUTOCIERRE_MS);
     // 🗕 baja sola a la tira de abajo (2026-12-04): a los 8 s, o enseguida si el golpe lo dejó en 0
     const cayo = !!(actual && actual.id === a.id && actual.dato && cayoEnDano(actual.dato.dano));
-    const espera = a.enTira ? 0 : (cayo ? MIN_CAIDA_MS : MIN_TRAS_MS);
+    const espera = a.enTira ? 0 : (cayo ? MIN_CAIDA_MS : actual && actual.id === a.id && esMordidaSang(actual.dato) ? MIN_SANG_MS : MIN_TRAS_MS);
     a.minHasta = Date.now() + espera;
     if(!a.enTira) a.minTimer = setTimeout(() => {
       if(autoCierre !== a || a.quieto || a.espera) return;
@@ -4834,12 +4846,12 @@ const Duelo = (() => {
         ${ocultoPorOjo(d) ? `<div class="duelo-interpuesto duelo-por-ojo">👁 Lo ves porque estás revelando lo oculto: <b>${_esc(d.defensor.nombre)}</b> está escondido y este duelo lo ve solo su bando. Si hace falta, lo podés resolver a mano (✋).</div>` : ''}
         ${ocultoCartelHtml(d)}
         ${d.defensor && d.defensor.interpuesto ? `<div class="duelo-interpuesto">🛡 Ahora le pega a <b>${_esc(d.defensor.nombre)}</b>: se interpuso${d.defensor.interpuesto.aliado ? ` por ${_esc(d.defensor.interpuesto.aliado)}` : ''}</div>` : ''}
-        <div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
+        ${esMordidaSang(d) ? mordidaSangHtml(d) : `<div class="duelo-paso"><h4><span class="n">1</span>Declaración</h4>
           <div class="duelo-vs">
             <div class="duelo-lado atq"><div class="rol">${d.hab ? 'Usa la habilidad' : 'Ataca'}</div><div class="nom">${_esc(d.atacante.nombre)}</div><div class="sub">${d.hab ? _esc(d.hab.nombre) + (d.hab.tira ? ' · tira ' + _esc(d.hab.tira.etq) : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.carancho) > 0 ? ` · 🦅 +${_fmt(d.ataque.carancho)} Ojo de carancho (el rival tiene un estado malo)` : '') + (!modsPublico(d) && _num(d.ataque && d.ataque.quieto) > 0 ? ` · 💍 Foco: +${_fmt(d.ataque.quieto)} ${_esc((d.hab.tira && d.hab.tira.etq) || 'PdG.Esp')}` : '') + (sigiloTxt(d) ? ' · ' + _esc(sigiloTxt(d)) : '') + (trincheraDueloTxt(d) ? ' · ' + trincheraDueloTxt(d) : '') : (d.ataque.armaNombre ? 'con ' + _esc(d.ataque.armaNombre) : 'sin arma') + ' · Tipo ' + _fmt(_num(d.ataque.tipoDado)) + (modsTxt(d, modsPublico(d)) ? ' · ' + (typeof Glosario !== 'undefined' ? Glosario.marcar(modsTxt(d, modsPublico(d))) : _esc(modsTxt(d, modsPublico(d)))) : '')}</div></div>
             <div class="vs">VS</div>
             <div class="duelo-lado def"><div class="rol">${d.hab ? (d.hab.sinOposicion ? 'Objetivo' : 'Se resiste') : 'Defiende'}</div><div class="nom">${_esc(d.defensor.nombre)}</div><div class="sub">${_esc(tipoTxt(d.defensor))}${d.defensa ? ' · ' + _esc(nombreDefensa(d)) : ''}</div></div>
-          </div></div>
+          </div></div>`}
         ${d.hab && d.hab.sinOposicion ? '' : `<div class="duelo-paso"><h4><span class="n">2</span>${d.hab ? '' : 'Contacto: '}${_esc(etqTira(d))} contra ${d.defensa || (d.hab && d.hab.contra.length === 1) ? _esc(etqContra(d)) : evaFija(d) ? 'Evasión' : 'la defensa que elija'}</h4>
           <div class="duelo-tiros">${cajaHtml(d, 'pdg', 'eva', nuevoContacto)}${cajaHtml(d, 'eva', 'pdg', nuevoContacto)}</div>
           ${miniHtml(d, 'contacto')}

@@ -56,15 +56,12 @@ const FichaMantenimiento = (() => {
     const robo = Combatiente.curaRobada(S.hp, hpDelta, S.efectos);   // 🪱 la Sanguijuela se la lleva (2026-11-03)
     if(robo){
       // De dónde venía la cura, para el aviso (2026-11-14, dueño: «se le tiene que comunicar que su Regeneración no lo curó a él»).
-      const reCura = /^(.+?)(?: \([^)]*\))?: \+[\d.,]+ HP/;
-      const fuentes = [...new Set(rep.map(l => (String(l).match(reCura) || [])[1]).filter(Boolean))];
+      const fuentes = Combatiente.curaRobadaFuentes(rep);   // (y saca del reporte los «+N HP» que no entraron: «la cura robada, una sola vez»)
       const fuente = fuentes.length ? `tu ${fuentes.join(' y tu ')}` : 'la cura que te tocaba';
       const quien = ((S.meta && S.meta.nombre) || '').trim();
       // ▶ La vista previa del inicio del turno (`ui.simular`, js/04) NO la manda: antes se mandaba dos veces (al mirar y al aplicar) — la cura le llegaba
       // dos veces a quien la lanzó y salían dos avisos (2026-11-14). Solo al aplicar de verdad.
       if(!(ui && ui.simular) && typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar) EstadosAplicar.curaRobadaEnviar(robo, quien, fuente, {inicioTurno: true});
-      // Un solo renglón en el reporte (dueño, 2026-11-14: «la cura robada, una sola vez»): sin el «+N HP» que no entró.
-      for(let i = rep.length - 1; i >= 0; i--) if(reCura.test(String(rep[i]))) rep.splice(i, 1);
       const de = String((robo.estado && robo.estado.chupaNombre) || '').trim() || 'quien te la puso';
       const perdido = typeof EstadosAplicar !== 'undefined' && EstadosAplicar.lanzadorPerdido ? EstadosAplicar.lanzadorPerdido(robo.estado) : null;
       rep.push(perdido ? Combatiente.curaPerdidaTxt(robo, perdido)
@@ -121,7 +118,11 @@ const FichaMantenimiento = (() => {
     const dhInv = Combatiente.curaQueEntra(inv.hp, d.hp, inv.estados);
     if(dhInv < 0 && d.hp > 0) rep.push(Combatiente.sequiaTxt(dhInv));
     const roboInv = Combatiente.curaRobada(inv.hp, d.hp, inv.estados);   // 🪱 (2026-11-03)
-    if(roboInv) rep.push((!simulando && typeof EstadosAplicar !== 'undefined' && EstadosAplicar.curaRobadaEnviar ? EstadosAplicar.curaRobadaEnviar(roboInv, inv.nombre) : Combatiente.curaRobadaTxt(roboInv, inv.nombre)));
+    if(roboInv){   // 🪱 (N25) dice de dónde venía, en un renglón
+      const f = Combatiente.curaRobadaFuentes(rep), E = typeof EstadosAplicar !== 'undefined' ? EstadosAplicar : null, perdido = E && E.lanzadorPerdido ? E.lanzadorPerdido(roboInv.estado) : null;
+      if(!simulando && E && E.curaRobadaEnviar) E.curaRobadaEnviar(roboInv, inv.nombre, f.length ? `su ${f.join(' y su ')}` : '', {inicioTurno: true});
+      rep.push(perdido ? Combatiente.curaPerdidaTxt(roboInv, perdido) : Combatiente.curaRobadaInicioTxt(roboInv, f));
+    }
     else if(d.hp > 0 && !dhInv) rep.push(num(inv.hp) > 0 ? `🌑 ${Combatiente.SIN_CURA_TXT}` : 'Caída: la cura de este turno no la levanta');
     if(dhInv){ const antes = num(inv.hp); inv.hp = Math.max(0, Math.min(num(inv.hpMax) || Infinity, antes + dhInv)); rep.push(`HP total: ${fmt(antes)} → ${fmt(inv.hp)}`); }
     // Sus turnos (dueño, 2026-10-30: «que cero turnos no borra un token de manera automática anymore, pero sí avisa»): al llegar a 0 no se duerme

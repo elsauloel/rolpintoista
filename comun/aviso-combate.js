@@ -114,7 +114,8 @@ const AvisoCombate = (() => {
 
   /* Los carteles que piden algo (tirar, decidir, esperar): el mismo marco, pero SIN oscurecer el mapa (hay que poder mirarlo, y en el dodge
      roll mover el token). cartel(clave, o) dibuja o redibuja el de esa clave; cartel(clave, null) lo saca. Varios a la vez se apilan.
-     o: {icono, titulo, pasos, texto, veredicto, aMano, botones: [{texto, alClic, sec, id, titulo, deshabilitado}], posicion: 'centro' | 'abajo'}.
+     o: {icono, titulo, pasos, texto, veredicto, aMano, botones: [{texto, alClic, sec, id, titulo, deshabilitado}], posicion: 'centro' | 'abajo' | 'derecha'}.
+     'derecha' (2026-12-24): suelto, donde va el cuadro del duelo; el lugar justo se lo da quien lo abre (`style.inset`: vtt js/155, dcCartelFoco).
      Lo usan los carteles del mapa: zonas, «Algo está fuera de lugar», la detección del GM, el ataque de oportunidad y el dodge roll. */
   const carteles = new Map();
   function estilosCartel(){
@@ -124,6 +125,8 @@ const AvisoCombate = (() => {
     s.textContent = `.aviso-carteles-col{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:99500;width:min(520px,94vw);display:flex;flex-direction:column;gap:10px;max-height:88vh;overflow:auto}
       .aviso-carteles-col:empty{display:none}
       .aviso-combate-cartel.abajo{position:fixed;left:50%;bottom:calc(16px + var(--duelo-avisos-alto, 0px));transform:translateX(-50%);z-index:99500;width:min(520px,94vw);max-height:calc(100vh - 32px - var(--duelo-avisos-alto, 0px));overflow:auto}
+      .aviso-combate-cartel.derecha{position:fixed;right:10px;top:50%;z-index:99500;width:min(520px,94vw);display:flex;align-items:center;pointer-events:none}
+      .aviso-combate-cartel.derecha .duelo-caja{pointer-events:auto}
       .aviso-combate-cartel .duelo-caja{width:100%;max-height:70vh}
       .aviso-combate-cartel .duelo-cuerpo{gap:12px}
       .aviso-combate-cartel .duelo-paso p,.aviso-combate-cartel .aviso-texto{margin:0;line-height:1.45}
@@ -141,7 +144,7 @@ const AvisoCombate = (() => {
     return c;
   }
   function acomodarCarteles(){
-    carteles.forEach(el => { const destino = el.classList.contains('abajo') ? document.body : columna(); if(el.parentNode !== destino) destino.appendChild(el); });
+    carteles.forEach(el => { const destino = el.classList.contains('abajo') || el.classList.contains('derecha') ? document.body : columna(); if(el.parentNode !== destino) destino.appendChild(el); });
   }
   function cartel(clave, o){
     let el = carteles.get(clave);
@@ -150,6 +153,7 @@ const AvisoCombate = (() => {
     estilosPropios(); estilosCartel();
     if(!el){ el = document.createElement('div'); el.className = 'aviso-combate-cartel'; carteles.set(clave, el); }
     el.classList.toggle('abajo', o.posicion === 'abajo');
+    el.classList.toggle('derecha', o.posicion === 'derecha');
     const pasos = (o.pasos || []).map(p => typeof p === 'string' ? {texto: p} : p).filter(p => p && (p.texto || p.titulo));
     const v = o.veredicto && o.veredicto.grande ? o.veredicto : null;
     const botones = o.botones || [];

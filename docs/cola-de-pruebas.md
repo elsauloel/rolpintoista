@@ -4977,7 +4977,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   primero la Regeneración que se lleva (animación, y a los dos involucrados un cartel a la derecha con la cámara en los dos tokens: «Tu Regeneración se la
   llevó X»), después la mordida («La sanguijuela muerde a X · Tirá el dado de 6», la tira quien la lanzó) y al final «¿Se la arranca?» con Fuerza. La vida que
   pasa se ve en el momento, al lado del cuadro del duelo. Los números quedan como estaban (1d6; 1d8 en nivel 2)
-- [ ] **N26** · modificar Regen
+- [x] **N26** · modificar Regen → **se deja como está** (dueño, 2026-12-24): la idea era que la pasiva Regeneración curara 1 + 1 por nivel, pero
+  «sería muy fuerte»; sigue en 3 por turno
 - [ ] **N27** · Inmovilizado 1 turno
 - [ ] **N28** · estado 6 «± HP máx»
 - [ ] **N29** · revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño

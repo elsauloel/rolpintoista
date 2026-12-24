@@ -4987,7 +4987,7 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   cuántos turnos (3, o permanente); la vida se mueve con el máximo y nunca queda en menos de 1. Un ítem o un skill los puede usar. La Varita de la timba no los sortea.
 - [x] **N29** · (dueño, 2026-12-24: queda como está, el Headshot NO usa ni gasta Apuntar; se aclaró en el texto de Apuntar, de su estado y del glosario) revisar bien si el Headshot del Shooter tiene que usar el bono de Apuntar (se programó el 2026-12-22 y se deshizo el mismo día: el dueño
   había dicho que sí pensando que era otra cosa)
-- [ ] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
+- [x] **N31** · revisar la luz de las antorchas y su interacción con las nieblas de guerra (la del mapa y «Tu niebla» del GM), y repasar los demás
   objetos, skills y situaciones que puedan provocar el efecto de iluminación (dueño, 2026-12-22). Ya decidido: la luz propia se ve desde cualquier
   distancia con la línea libre. Y (dueño, 2026-12-22) que se note por qué se ve: un ícono de antorcha o fuego; las cosas que dan luz cuentan ese efecto en su
   descripción.
@@ -4999,8 +4999,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
   mismo N suma solo con poca luz —hasta «Normal», 6—, cubre la espalda y delata; de Día claro, 8, para arriba no suma ni delata). Se está repasando la lista
   de luces del mapa. Después, aparte: repasar los ~18 ítems de visión sola (idea: 1 en Común, 2 en Buena; las luces, más).
   **Programado y publicado el 2026-12-24** (vtt-hexgrid/js/187-luz.js, js/03, comun/ficha-calculo.js): los puntos 1 a 6, el corte de día, el menú y «Luz
-  tenue», y el texto de las 13 luces que se consumen. **Falta (con el dueño)**: los otros 17 ítems (número, texto y sacarles la visión aparte). El ícono pasó a ser 💡 (el fuego se confundía con la Quemadura). Quien tiene Quemadura y quien lleva
-  un Arma ígnea alumbran 1, y no se apagan.
+  tenue», y el texto de las 13 luces que se consumen. El ícono es 💡 (el fuego se confundía con la Quemadura). Un Arma ígnea alumbra 1 y no se
+  apaga; la Quemadura no alumbra (dueño). Los 17 que se llevan puestos: solo luz, sin visión aparte, con los números nuevos (también en las mochilas).
   (5) Las zonas de fuego iluminan su área y 1 casilla más alrededor. (6) Las bengalas que se tiran iluminan su zona; las que salen del personaje,
   alrededor del personaje. (7) Los ítems avisan en su descripción que delatan; se repasan de a 10 con el dueño (primeros 10: los consumibles).
 - [x] **N32** · «Finalizar combate» contaba dos caídos de muchos (dueño, 2026-12-22, hecho): los que habían terminado vivos un combate anterior quedaban con la
@@ -5028,6 +5028,8 @@ Estado: `[ ]` en cola · `[~]` corriendo · `[x]` hecha (con el resultado en una
 - [ ] **N41** · ajustar las chances de que salgan ítems raros según el nivel de los personajes (dueño, 2026-12-24; una nota, se revisa después): en nivel 1 y 2,
   solo Comunes y Buenas; a partir del 3, un poco más de chance de Buenas y muy baja de Raras; «4 y 5» (quedó sin terminar: preguntar cómo siguen); recién a
   partir del 7 puede aparecer una Excepcional, y a partir del 10, una Legendaria.
+- [ ] **N42** · repasar los ~18 ítems que dan visión sola (gafas, yelmos, capas…): sirve siempre y no delata, así que tendría que dar menos que una luz
+  (idea: 1 en Común, 2 en Buena). Salió de la N31 (2026-12-24).
 
 ## En cola
 

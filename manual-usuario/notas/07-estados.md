@@ -640,9 +640,9 @@ Una antorcha, un farol o un casco de minero **alumbran**. Con poca luz (de Cegue
 - **Te delata**: los enemigos te ven de lejos, a vos y a quien esté dentro de tu luz (con la antorcha, a 3 casillas o menos).
 - **No podés entrar en sigilo** con la luz prendida: primero hay que apagarla. Si la prendés estando en sigilo, salís.
 
-Quien lleva una luz tiene una **💡 en su token**: tocala para apagarla o prenderla. Los turnos del objeto siguen corriendo aunque esté apagado. Los destellos (bengalas) y los escudos fluorescentes no se apagan.
+Quien lleva una luz tiene una **💡 en su token**: tocala para apagarla o prenderla. Los turnos del objeto siguen corriendo aunque esté apagado. Los destellos (bengalas) y lo pintado con pintura que brilla (escudos fluorescentes, Rodela del sereno) no se apagan.
 
-El **fuego del piso** también alumbra: su área y una casilla más alrededor. También alumbran 1 casilla alguien con **Quemadura** y quien lleva un **Arma ígnea**, mientras dure: no se apagan.
+El **fuego del piso** también alumbra: su área y una casilla más alrededor. También alumbra 1 casilla quien lleva un **Arma ígnea**, mientras dure: no se apaga.
 
 **De día** (Día claro, Pleno día, Cielo despejado) las luces no hacen nada: ni suman ni delatan. La luz de cada mapa la elige el GM en el menú 👁.
 

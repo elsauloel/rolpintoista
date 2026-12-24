@@ -275,11 +275,12 @@ const FichaCalculo = (() => {
      Un ítem equipado o un estado con el bono `luz` alumbra. Se puede apagar, salvo un destello (bengala) o lo pintado con pintura fluorescente
      (`luzFija`, o por el nombre: así vale también para las copias viejas). S.luzApagada = las claves de lo que está apagado: algo nuevo que alumbra
      arranca prendido. Apagado no da ni su `luz` ni su `veoculto`; los turnos le siguen corriendo. */
-  const RE_LUZ_FIJA = /^Destello \(|fluorescente/i;
+  const RE_LUZ_FIJA = /^Destello \(|fluorescente|^Rodela del sereno$/i;
   const nombreLuz = n => { const m = /^(?:Iluminado|Destello) \((.*)\)$/.exec(n); return m ? m[1][0].toUpperCase() + m[1].slice(1) : n; };   // «Iluminado (antorcha de brea)» → «Antorcha de brea»
   const claveLuz = (x, tipo) => tipo + ':' + String(x.id || x.nombre || '');
-  // Lo que arde alumbra 1 (dueño, 2026-12-24): alguien con Quemadura y un arma encantada con fuego (Arma ígnea). Mientras arda, no se apaga.
-  const luzDeFuego = e => e && (e.esQuemadura || e.nombre === 'Quemadura' || e.armaElemental === 'fuego') ? 1 : 0;
+  // Un arma encantada con fuego (Arma ígnea) alumbra 1 y no se apaga mientras arda (dueño, 2026-12-24). La Quemadura no: «es un estado sobre el cuerpo,
+  // no es que está encendido fuego».
+  const luzDeFuego = e => e && e.armaElemental === 'fuego' ? 1 : 0;
   function lucesDe(S){
     const L = [], off = new Set(Array.isArray(S && S.luzApagada) ? S.luzApagada : []);
     const mira = (x, tipo, mods, stacks) => {

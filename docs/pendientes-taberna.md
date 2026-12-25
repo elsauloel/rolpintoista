@@ -42,8 +42,11 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [x] **T10** · 🤥 **Sanata** (antes «Chamullo»; el equipo contra el GM).
   → Hecha (2026-12-25): al abrir la mesa el GM elige Tres copas o Sanata. Reglas, números y las avivadas que quedaron anotadas para más adelante (el Vistazo, el Manotazo,
   el Codazo y el Cambiazo): [`minijuego-sanata.md`](minijuego-sanata.md). Falta jugarla con el grupo.
-- [ ] **T11** · 🛢️ **El barril** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
+- [x] **T11** · 🛢️ **El barril** — ❌ **descartada** (dueño, 2026-12-26: «al barril lo vamos a dejar afuera»). (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
   quieren y si se pasan pierden. Después juega el GM con los seis y tiene que superarlos (el empate es del grupo). Jugando perfecto, el grupo gana 51 de cada 100.
   Como en Sanata, cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
 - [ ] **T12** · 🖼️ **El identikit** (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
   parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.
+- [ ] **T13** · ♟️ **Ajedrez de hexágonos** (nombre provisorio; dueño, 2026-12-26): «una especie de ajedrez, pero en el sentido de un tablero, 2 equipos, hexágonos, como una especie
+  de versión mini express de nuestro propio juego. Roles, cada rol tiene un ataque y 2 skills con cooldown, distintos mapas, con obstáculos, pero que sea ágil. Turno, tuki, tuki,
+  tuki, tuki». En discusión: no programar hasta definir las reglas.

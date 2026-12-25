@@ -244,8 +244,7 @@ function gesto(id, txt, ico, mov){
 // 5 s y, si a alguno le toca, muestra el gesto (sin palabras, sin pasar a la crónica). No mientras le toca a él, ni con una animación
 // o un globo suyo todavía a la vista.
 let gestoSlot = -1;
-// 🤔 Mientras piensa, siempre hace algo (T5, dueño, 2026-12-24; `TC.gestosPensando`), también si lo maneja el GM a mano o mientras el tabernero tira contra
-// su avivada: la mesa no se ve muerta.
+// 🤔 Al empezar a pensar, siempre hace algo, una vez (T5, dueño, 2026-12-24/25; `TC.gestosPensando`), también si lo maneja el GM a mano.
 let piensaClave = '', piensaReloj = 0;
 function gestosDeTurno(){
   const i = !D ? -1 : D.fase === 'apertura' ? D.sillas.findIndex(s => s.id === D.abre) : D.fase === 'apuesta' && !D.esperaTiro ? D.turno : -1;
@@ -253,7 +252,7 @@ function gestosDeTurno(){
   if(clave === piensaClave) return;
   piensaClave = clave; reloj.no(piensaReloj);
   if(!clave) return;
-  const l = TC.gestosPensando(D, i), t0 = Date.now();
+  const l = TC.gestosPensando(D, i, 1), t0 = Date.now();
   const seguir = k => { if(k < l.length) piensaReloj = reloj.en(() => {
     if(piensaClave !== clave) return;
     if(!anim && !document.hidden){ globo(s.id, l[k].txt); gesto(s.id, l[k].txt, l[k].ico, l[k].mov); pintarSala(); }
@@ -2132,7 +2131,6 @@ let parroAuto = (() => { try{ return localStorage.getItem('tabernaParroAuto') ==
 let parroMano = '', parroReloj = 0, histAbierto = false, histMana = null;
 const claveTurno = () => D ? (D.fase === 'apertura' ? `abre:${D.mano}:${D.abre}` : `${D.mano}:${D.paso}:${D.turno}`) : '';
 const parroSolo = () => parroAuto && parroMano !== claveTurno();
-let aviEn = '';   // el turno en el que ya hizo la avivada: la segunda pensada es corta (T5)
 function pensarParro(clave, fn, ms){ reloj.no(parroReloj); parroPaso = clave; parroReloj = reloj.en(fn, ms); }
 function parroSoltar(aMano){   // cambia quién decide este turno: el GM o el parroquiano
   reloj.no(parroReloj); parroPaso = -1; parroMano = aMano ? claveTurno() : ''; pintarGM(); anfitrion();
@@ -2301,15 +2299,13 @@ async function confirmarParro(tipo, m){
 }
 
 // Cuánto piensa cada personalidad cuando juegan solos (dueño, 2026-12-19, «probémoslo así»), en segundos (más hasta 2,5 s del reloj).
-const PIENSA = {prudente: [4, 7], ventajera: [2, 6], rico: [4, 6], timbero: [1, 2.5], bocon: [1.5, 3], borracho: [3, 8], loco: [3, 8]};
+const PIENSA = {prudente: [4, 7], ventajera: [2, 6], rico: [4, 6], timbero: [1, 2.5], bocon: [1.5, 3], borracho: [1, 8], loco: [0.5, 9]};
 function pensar(s){
-  if(aviEn === claveTurno()) return 2;   // ya pensó antes de la avivada
-  if(D.fase === 'apuesta'){ sugerenciaParro(); if(sugParro.avi) return 2 + Math.random() * 1.5; }   // va a hacer una: con las tiradas ya se le va el tiempo
   const [min, max] = PIENSA[s.pers] || [3, 6];
   let t = min + Math.random() * (max - min);
   if(s.pers === 'prudente' && D.apuesta > s.puesto) t += 1.5;            // si le subieron, lo piensa más
   if(s.pers === 'timbero') t = Math.max(0.6, t - 0.3 * (s.racha || 0));   // de racha, más rápido
-  return Math.min(8, Math.max(2, t));   // nunca menos de 2 s, para que el GM llegue a leer lo que va a hacer (T1, dueño, 2026-12-24)
+  return Math.max(2, t);   // nunca menos de 2 s, para que el GM llegue a leer lo que va a hacer (T1, dueño, 2026-12-24)
 }
 // Que nadie quede trabado (T5): si en el momento de tirar otra tirada estaba en curso (el tabernero justo tira su d20), se vuelve a intentar enseguida; y
 // si algo falló (la conexión), un paso que lleva más de 12 s sin moverse se rehace.
@@ -2349,11 +2345,11 @@ function anfitrion(){
       const a = D.sillas.find(x => x.id === m.a);
       if(parroAuto && a && a.tipo === 'parro' && parroPaso !== clave && ((m.paso === 'duelo' && m.ta == null) || m.paso === 'retiro')){
         parroPaso = clave;
-        reloj.en(() => m.paso === 'retiro' ? siLibre(() => tirandoMana, () => retirarDado(true)) : tirarD20Mana('a', true), 700);
+        reloj.en(() => m.paso === 'retiro' ? siLibre(() => tirandoMana, () => retirarDado(true)) : tirarD20Mana('a', true), 1800);
       }
       else if(parroAuto && m.paso === 'duelo' && m.tb == null && defensor(m) && defensor(m).tipo === 'parro' && (m.ta != null || !a || a.tipo !== 'parro') && parroPaso !== clave){
         parroPaso = clave;
-        reloj.en(() => tirarD20Mana('b', true), 700);
+        reloj.en(() => tirarD20Mana('b', true), 1500);
       }
     }
     else if(parroSolo() && s && s.tipo === 'parro' && parroPaso !== clave){
@@ -2367,7 +2363,6 @@ async function juegaParro(ref, paso, i){
   if(!parroSolo() || !D || D.fase !== 'apuesta' || D.paso !== paso || D.turno !== i || D.maniobra) return;
   const dec = sugerenciaParro(), {avi, tic} = sugParro, nMana = D.maniobraN || 0, s = D.sillas[i], dif = D.apuesta - s.puesto, copa = D.copa;   // lo mismo que está mostrando el panel
   const txt = avi ? '🫣 quiere ' + NOMBRE_MANA({...avi, k: avi.tipo === 'espiar' ? TC.puedeMana(D, i).kDe(avi.b) : copa}) : jugadaTxt(dec, dif);
-  if(avi) aviEn = claveTurno();
   const r = await conMesa(M => {
     if(M.paso !== paso || M.turno !== i || M.fase !== 'apuesta' || M.maniobra || (M.maniobraN || 0) !== nMana) return {error: ''};
     if(avi) return TC.iniciarMana(M, i, avi.tipo, avi);   // primero la avivada (paso a paso); después vuelve a pensar su jugada

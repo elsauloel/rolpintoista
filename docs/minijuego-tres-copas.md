@@ -210,9 +210,9 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
-- **🤔 Mientras piensan** (T5, dueño, 2026-12-24): `TC.gestosPensando` arma, igual en todas las pantallas, lo que hace desde que le toca; `gestosDeTurno` lo muestra. Las esperas
-  van con `reloj` (un Worker: el navegador no lo frena con la pestaña escondida), `anfitrion` corre con cada cambio y un paso trabado más de 12 s se rehace.
-  Borracho y Loco: 3 a 8 s (antes 1 a 8 y 0,5 a 9); si van a hacer una avivada, 2 a 3,5 s antes y 2 s después.
+- **🤔 Al empezar a pensar** (T5, dueño, 2026-12-24/25): siempre un gesto, igual en todas las pantallas (`TC.gestosPensando(D, i, 1)`, lo muestra `gestosDeTurno`). Los tiempos
+  de espera son los de siempre. Las esperas van con `reloj` (un Worker: el navegador no lo frena con la pestaña escondida), `anfitrion` corre con cada cambio y un paso
+  trabado más de 12 s se rehace.
 - **🥃 El cartel de tirar** (T3, dueño, 2026-12-24): `tirarCentro()` dice qué le toca tirar a esta pantalla (o quién falta) y `pintarTirarCentro` lo pone en el centro,
   grande 2 s (`cartelFase`, tocable) y chico hasta que tira. `cartelDeFase` se calla para el que tiene el suyo.
 - **👁 Lo que piensan cuando juegan solos** (T1, dueño, 2026-12-24): `sugerenciaParro()` decide al empezar a pensar y eso mismo se juega (`juegaParro`); el porqué sale de

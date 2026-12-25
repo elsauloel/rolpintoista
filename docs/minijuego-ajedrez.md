@@ -54,3 +54,7 @@ Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar»
   estrategias». Se suman como fichas nuevas en `ROLES` (+ su figura y sus animaciones); falta que cada lado pueda tener su propia lista.
 - **Elementos del terreno**.
 - **Ilustrar los escenarios** (opcional, lo haría el dueño con una guía). Las fichitas quedan como están.
+- **Ideas guardadas** (dueño, 2026-12-26: «estoy muy tentado de meter muchísimas ideas, pero quiero probarlo que sea simple y ágil… vamos de a poco»). No se programan hasta haber jugado:
+  - **El sapo** (otro bicho del Summoner): arrastra con la lengua a un rival 2 casillas hacia él («me encanta»). Contra el incendio del borde casi no serviría, porque el sapo tendría que pararse
+    del lado del fuego (lo vio el dueño).
+  - **La Bola de fuego deja el terreno encendido**: ahí la lengua sí tiene sentido, para hacer pasar o frenar a un rival en esas casillas.

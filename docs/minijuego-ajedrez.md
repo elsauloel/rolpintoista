@@ -12,7 +12,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
    quieren (dueño, 2026-12-26). El tabernero pone siempre la misma cantidad, **a ciegas**.
 3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en la zona propia.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
-5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. 30 segundos.
+5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo».
 6. **Quién maneja cada ficha del grupo**: cada uno la suya; las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
    alguien se fue). Si un jugador se levanta, la suya pasa a ser del equipo.
 7. 🔥 **El tablero se prende fuego de afuera hacia adentro** (dueño, 2026-12-26; antes «el borde lastima»): con tres fichas por lado, en la ronda 7; **una ronda más tarde por cada ficha que pase de
@@ -28,6 +28,12 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 - **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 3). *Teletransporte*: hasta 4, y todavía ataca (espera 3).
 - **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 4).
 - **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 3).
+
+- **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 7 · 2 · hasta 2. *Avispón*: aparece al lado (espera 3). *Wallnut*: la planta hasta a 3 (espera 3).
+  - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1. Juega **en el mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo.
+  - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
+  - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.
+  - Con 5 de vida, el equipo del Summoner ganaba 36 de cada 100; con 7, 49 (tres por lado) y 46 (cuatro).
 
 **Números**: probados con miles de partidas de la compu contra la compu (`node docs/bocetos/ajedrez-sim.js [fichas] [partidas]`): con tres por lado cada rol gana entre 4 y 6 de cada 10, el que puso
 primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 jugadas; con cuatro, 26; con siete, 44.

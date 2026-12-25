@@ -53,14 +53,20 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   Falta jugarla con el grupo.
   Ajustes del dueño (2026-12-26): un anillo más de casillas (91), zona de cada equipo y zona neutral, objetos variados que cambian en cada partida, y el incendio que avanza de afuera hacia
   adentro (una ronda más tarde por cada ficha que pase de tres). Los obstáculos, al azar en todo el mapa.
-- [ ] **T14** · 🐝 **El Summoner en el Ajedrez Pintoísta** (dueño, 2026-12-26: «que todas las clases tengan su equivalente»). En discusión.
-  Elegido: 5 de vida, 2 pasos, ataque de 2 hasta 2 casillas. *Avispón* (3 de vida, 3 pasos, aguijón 1, vuela por encima de todo; juega en el mismo turno que el Summoner; uno solo a la vez).
-  *Wallnut* (dueño: **1 de vida** alcanza, porque obligar a gastar un ataque ya es el beneficio; tapa el paso y el tiro de los dos equipos; dura hasta que la rompan). Falta confirmar: una sola
-  a la vez. Las invocaciones no cuentan para ganar y se van si cae el Summoner. Números de arranque, sin simular. Boceto de las tres figuras y sus animaciones hecho ([`bocetos/ajedrez-3d-summoner.js`](bocetos/ajedrez-3d-summoner.js)): falta el ok del dueño para programarlo.
+- [x] **T14** · 🐝 **El Summoner en el Ajedrez Pintoísta** (dueño, 2026-12-26: «que todas las clases tengan su equivalente»).
+  → Hecha (2026-12-26): el Summoner, su avispón (vuela y juega en el mismo turno) y la Wallnut (1 de vida, tapa el paso y el tiro), con sus figuras y animaciones. Reglas y números: [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
 - [ ] **T15** · 🎵 **Sonidos y música del ajedrez** (dueño, 2026-12-26). Que no «queme la gorra»: música que cambia según el momento de la partida y que cada uno pueda silenciar. Propuesto: efectos por
   acción, ambiente al azar por escenario, una canción con variantes por momento y descansos en silencio, y un botón de volumen por persona. Se mandó una muestra; falta su opinión.
+  **Decidido (dueño, 2026-12-26)**: la música del tráiler «me parece perfecta para el menú»: estirarla y repetirla mientras eligen las fichas; cuando el GM inicia la partida, el final de ese mismo tema
+  (el golpe y las notas del título); y para las peleas, otra música «que pueda cambiar o intensificarse a medida que avanza».
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.
 - [ ] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. A decidir.
 - [ ] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): «que cada jugador disponga de ciertas acciones de equipo, por ejemplo algún ítem que uno puede usar una vez en el combate y ya está. Una
   pota que cure a todo tu team… consumibles que uno puede usar estratégicamente de manera defensiva u ofensiva». En discusión. Propuesta de Claude: uno por jugador, elegido a ciegas, se usa en el turno
   propio sin gastar la acción; el tabernero tiene los mismos. Para arrancar, seis: Ronda de potas (cura 2 a todo el equipo), Bomba de humo, Frasco de aceite, Cuerno de guerra, Antídoto y Bomba.
+- [x] **T19** · ⏱ **El reloj del ajedrez** (dueño, 2026-12-26): que se pueda prender y apagar, cambiarle la duración, y que al pasarse de tiempo el incendio se adelante una ronda, sin perder el turno.
+  → Hecha (2026-12-26): el reloj ya existía (30 segundos, con interruptor); se sumó la duración (15 a 90) en el panel del tabernero, el adelanto del incendio y la cuenta final de 10 segundos. Vale para los dos equipos.
+- [ ] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre. Falta: figuras y animaciones del sapo y del lobo, y sus números.
+- [ ] **T21** · 👥 **Cuántas fichas lleva cada jugador, contra el GM** (dueño, 2026-12-26, «todavía lo estoy imaginando»): hoy es una por jugador más una del equipo, que se turnan. La idea: elegir cuántas
+  («tantos tokens como quieran») y, si dan parejas, repartirlas fijas: con dos por jugador, cada uno maneja sus dos. A tener en cuenta: no se repiten clases y son ocho, así que dos por cabeza alcanza hasta
+  cuatro jugadores; con ocho por lado son unas 60 jugadas (con tres, 22).

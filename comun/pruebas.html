@@ -151,7 +151,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=espera1224"></script>
+<script src="tres-copas.js?v=ojo1225"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17236,7 +17236,7 @@ grupo('Tres copas');
     const D = enMano([30, 30, 30]), logAntes = D.log.length;
     igual(TresCopas.puedeMana(D, 0).vecinos, ['f-f2', 'f-f1']);
     const r = TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));   // 19 contra 3
-    igual([r.gana, D.sabe, D.log.length, D.manaEv.tipo, D.manaEv.ok], [true, [{q: 'f-f0', de: 'f-f1', k: 0}], logAntes, 'espiar', true]);
+    igual([r.gana, D.sabe, D.log.length, D.manaEv.tipo, D.manaEv.ok], [true, [{q: 'f-f0', de: 'f-f1', k: 0, callado: true}], logAntes, 'espiar', true]);
     cierto(!!TresCopas.volverATirar(D, 0).error);
   });
   prueba('mañas · espiar y perder (o empatar): el espiado ve el tuyo y la mesa se entera', () => {
@@ -17434,6 +17434,18 @@ grupo('Tres copas');
   prueba('🤔 T5 (dueño, 2026-12-24): ningún parroquiano queda trabado: el reloj no depende de la pestaña y, si otra tirada está en curso, se reintenta', async () => {
     const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('function anfitrion(){'), js.indexOf('async function juegaParro('));
     igual([(a.match(/siLibre\(/g) || []).length, /setTimeout\(/.test(a), /new Worker\(/.test(js), /pasoVisto\.t > 12000/.test(a) && /const aLaVez = !!solo && tirandoMana;/.test(js)], [3, false, true, true]);
+  });
+  prueba('👁 T7 (dueño, 2026-12-25): al espiado no se le nota nada en su dado hasta que se muestran; al que lo pescaron, sí', () => {
+    const V = (D, o) => TresCopas.vistoPor(D, 'f-f1', 0, o);
+    const D = enMano([30, 30, 30]); TresCopas.espiar(D, 0, 'f-f1', seq(0.9, 0.1));
+    igual([V(D, {mio: true}), V(D, {}), V(D, {todo: true}), V(D, {revela: true})], [[], [], ['f-f0'], ['f-f0']]);
+    const P = enMano([30, 30, 30]); TresCopas.espiar(P, 0, 'f-f2', seq(0.1, 0.9));   // lo pescan: el suyo queda visto y lo sabe
+    igual([TresCopas.vistoPor(P, 'f-f0', 0, {mio: true}), TresCopas.vistoPor(P, 'f-f0', 0, {})], [['f-f2'], []]);
+    // al final: si se muestran los dados se descubre; si no quedó nadie contra quién mostrar, no
+    const fin = retiran => { const X = enMano([30, 30, 30]); TresCopas.espiar(X, 0, 'f-f1', seq(0.9, 0.1)); let g = 0;
+      while(X.fase === 'apuesta' && g++ < 60){ if(X.esperaTiro){ TresCopas.porTirar(X).forEach(id => TresCopas.tirarDado(X, id, 2)); continue; } TresCopas.accion(X, X.turno, retiran && X.turno !== 1 ? 'ret' : 'igu', 0); }
+      return [X.fase, X.mostrar, X.log.some(l => /le había espiado el d20 a J1/.test(l))]; };
+    igual([fin(false), fin(true)], [['fin', true, true], ['fin', false, false]]);
   });
   prueba('🍺 T6 (dueño, 2026-12-25): el d20 del tabernero no se esconde mientras rueda el del parroquiano, y si se toca ahí queda pedido', async () => {
     const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('const tocaDadoTab'), js.indexOf('function dadoTaberneroHtml'));

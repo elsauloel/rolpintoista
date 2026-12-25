@@ -963,7 +963,7 @@ function pintarBarra(){
   const chips = libre > 0 ? [1, 5, 10].filter(v => v < libre).map(v => `<button type="button" class="bt-chip" data-bt-val="${v}">+${v}</button>`).join('')
     + `<button type="button" class="bt-chip" data-bt-val="${libre}">${ef < s.f ? 'Lo más' : 'Todo'} (${libre})</button>` : '';
   const avis = pm.error ? '' : [
-    ...pm.espiables.map(id => `<button type="button" class="bt-avi" data-bt-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${TC.DADO[pm.kDe(id)]} y nadie se entera; si te pescan, se entera toda la mesa">👁 Espiar el ${TC.DADO[pm.kDe(id)]} de ${esc(nombreSilla(id))}</button>`),
+    ...pm.espiables.map(id => `<button type="button" class="bt-avi" data-bt-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${TC.DADO[pm.kDe(id)]} y nadie se entera hasta que se muestran los dados; si te pescan, se entera toda la mesa">👁 Espiar el ${TC.DADO[pm.kDe(id)]} de ${esc(nombreSilla(id))}</button>`),
     maxR >= 1 ? `<span class="bt-fila"><button type="button" class="bt-avi" data-bt-robar title="d20 contra el tabernero. Si ganás, te las llevás; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" class="bt-num" data-bt-robo min="1" max="${maxR}" value="${Math.max(1, Math.floor(maxR / 2))}"><span class="bt-chico">hasta ${maxR}</span></span>` : '',
     `<button type="button" class="bt-avi" data-bt-retirar title="d20 contra el tabernero. Si ganás, te quedás con la tirada nueva; si te pesca, con la peor de las dos">🎲 Volver a tirar mi ${TC.DADO[pm.k]}</button>`,
   ].join('');
@@ -1197,14 +1197,15 @@ function slotsHtml(s, mio, revela){
     const ve = k === 2 || mio || revela || (soyGM && s.tipo === 'parro') || sabido;   // el GM ve siempre los dados de sus parroquianos
     const casaRodando = anim && anim.casa && k === anim.copa;
     if(!ve){   // el GM no ve el dado de un personaje, pero sí si alguien se lo vio (👁 rojo)
-      const vp = soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
+      const vp = TC.vistoPor(D, s.id, k, {todo: soyGM}).map(nombreSilla);
       return `<div class="slot${vp.length ? ' visto-por' : ''}"${vp.length ? ` title="${esc('Visto por ' + vp.join(', '))}"` : ''}><div class="cubilete"></div>${vp.length ? '<span class="ojo rojo">👁</span>' : ''}</div>`;
     }
     const extra = k === D.copa && TC.faltaExtra(D, s.id) ? '<span class="extra falta-extra" title="¡Invita la casa! Le falta tirar otro">+🎲</span>'
       : s.x[k] && !casaRodando ? `<span class="extra" title="¡Invita la casa! Volvió a tirar">+${s.x[k]}</span>` : '';
     const tapado = k < 2 && !revela;
-    // 👁 rojo (dueño, 2026-12-19): mi dado que alguien vio (me pescaron espiando y se lo mostré). Lo ve el dueño del dado y el GM.
-    const vistoPor = mio || soyGM ? [...new Set((D.sabe || []).filter(x => x.de === s.id && x.k === k).map(x => nombreSilla(x.q)))] : [];
+    // 👁 rojo (dueño, 2026-12-19): mi dado que alguien vio (me pescaron espiando y se lo mostré). Lo ve el dueño del dado y el GM. Si me espiaron sin
+    // que los pescaran, recién cuando se muestran los dados, y ahí lo ve toda la mesa (T7, dueño, 2026-12-25).
+    const vistoPor = TC.vistoPor(D, s.id, k, {todo: soyGM, revela, mio}).map(nombreSilla);
     const tituloSlot = sabido ? 'Lo viste con una avivada: los demás no lo saben' : vistoPor.length ? `Visto por ${vistoPor.join(', ')}` : '';
     return `<div class="slot${tapado ? ' alzado espiado' : ' levantado'}${sabido ? ' sabido' : ''}${vistoPor.length ? ' visto-por' : ''}"${tituloSlot ? ` title="${esc(tituloSlot)}"` : ''}><div class="cubilete"></div>${sabido ? '<span class="ojo">👁</span>' : ''}${vistoPor.length ? '<span class="ojo rojo">👁</span>' : ''}<div class="dado ${TC.DADO[k]}${s.d[k] === TC.CARAS[k] ? ' brindis' : ''}">${s.d[k]}</div>${extra}</div>`;
   }).join('');
@@ -1528,7 +1529,7 @@ function manasHtml(t){
   if(p.error) return D.sillas[t].mana === D.copa + 1 ? `<p class="chico manas-ya">🫣 Ya hiciste tu avivada de esta copa${D.copa < 2 ? `: con el ${D.copa === 0 ? 'd12' : 'd6'} vas a poder otra` : ''}.</p>` : '';
   const dado = TC.DADO[p.k];
   return `<div class="manas"><h3>🫣 Avivadas <span class="chico">(una por copa)</span></h3>
-    <div class="botones">${p.espiables.map(id => { const de = TC.DADO[p.kDe(id)]; return `<button class="mini" data-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${de} y nadie se entera; si te pescan, ${esc(nombreSilla(id))} ve el tuyo y se entera toda la mesa">👁 Espiar el ${de} de ${esc(nombreSilla(id))}</button>`; }).join('')}
+    <div class="botones">${p.espiables.map(id => { const de = TC.DADO[p.kDe(id)]; return `<button class="mini" data-espiar="${esc(id)}" title="d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su ${de} y nadie se entera hasta que se muestran los dados; si te pescan, ${esc(nombreSilla(id))} ve el tuyo y se entera toda la mesa">👁 Espiar el ${de} de ${esc(nombreSilla(id))}</button>`; }).join('')}
       ${TC.maxRobo(D, t) >= 1 ? `<span class="fila"><button class="mini" id="btn-robar" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te las llevás y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa cantidad en el pozo">🪙 Robar del pozo</button><input type="number" id="in-robar" min="1" max="${TC.maxRobo(D, t)}" value="${Math.max(1, Math.floor(TC.maxRobo(D, t) / 2))}"><span class="chico">(hasta ${TC.maxRobo(D, t)})</span></span>` : ''}
       <button class="mini" id="btn-retirar-dado" title="d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos">🎲 Volver a tirar mi ${dado}</button></div></div>`;
 }
@@ -1674,9 +1675,9 @@ function mostrarMana(ev){
   let tit = '', txt = '', sub = '';
   if(ev.tipo === 'espiar'){
     if(soyA){ tit = ev.ok ? `👁 Espiaste a ${b.n}` : `👀 ¡Te pescó el tabernero!`; sub = duelo('Vos', '🍺 Tabernero');
-      txt = ev.ok ? `Su ${dado} es un <b>${dl(b)}</b>. Nadie más lo sabe.` : `Ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
-    else if(soyB && !ev.ok){ sub = duelo(a.n, '🍺 Tabernero'); tit = `👀 ¡${a.n} quiso espiarte!`; txt = `El tabernero lo pescó. Su ${dado} es un <b>${dl(a)}</b>.`; }   // si le salió bien, el espiado no se entera
-    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? `Le vio el ${dado}. ${b.n} no se entera.` : `Lo pescaste: ${b.n} ve su ${dado}.`; }
+      txt = ev.ok ? `Su ${dado} es un <b>${dl(b)}</b>. Nadie lo sabe hasta que se muestren los dados.` : `Ahora ${esc(b.n)} ve tu ${dado}, y la mesa sabe que quisiste espiar.`; }
+    else if(soyB && !ev.ok){ sub = duelo(a.n, '🍺 Tabernero'); tit = `👀 ¡${a.n} quiso espiarte!`; txt = `El tabernero lo pescó. Su ${dado} es un <b>${dl(a)}</b>.`; }   // si le salió bien, el espiado no se entera (hasta que se muestran los dados)
+    else if(soyGM){ tit = `🫣 ${a.n} ${ev.ok ? 'espió' : 'quiso espiar'} a ${b.n}`; sub = duelo(a.n, '🍺 Vos'); txt = ev.ok ? `Le vio el ${dado}. ${b.n} no se entera hasta que se muestren los dados.` : `Lo pescaste: ${b.n} ve su ${dado}.`; }
   } else if(ev.tipo === 'robar'){
     if(soyA){ tit = ev.ok ? '🪙 ¡Nadie te vio!' : '🚨 ¡Te pescó el tabernero!'; sub = duelo('Vos', '🍺 Tabernero');
       txt = ev.ok ? `Te llevás <b>${ev.cuanto}</b> del pozo. Nadie lo nota hasta contarlo al final.` : `En vez de sacar, ponés <b>${ev.cuanto}</b> en el pozo.`; }

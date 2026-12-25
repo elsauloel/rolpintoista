@@ -28,7 +28,9 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [x] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
   → Hecha (2026-12-25): ya estaba, pero no se notaba y se escondía mientras rodaba el dado del parroquiano. Ahora late con borde dorado, dice quién y qué quiere
   hacer, está a la vista hasta que lo tira (si lo toca con otro dado rodando, sale apenas termina) y tocar el aviso de arriba también lo tira.
-- [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
+- [x] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
+  → Hecha (2026-12-25): no se entera durante la mano (había un error: le salía el ojo rojo sobre su dado, con el nombre del que lo espió). Se descubre al final, cuando se
+  muestran los dados: ojo rojo a la vista de toda la mesa y un renglón en la crónica. Si no se muestran, no se sabe nunca. Al que pescan espiando le sigue saliendo el ojo.
 - [ ] **T8** · que los jugadores dispongan de todo el dinero de su ficha en todo momento
 - [ ] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo
 - [ ] **T10** · 🤥 **Chamullo** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). El grupo arma un pozo y la casa pone lo mismo. El GM tira 3d6

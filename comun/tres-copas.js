@@ -631,6 +631,11 @@ const TresCopas = (() => {
     const robado = D.sillas.reduce((a, s) => a + (s.juega ? (s.robo || 0) : 0), 0);
     if(robado > 0) log(D, `🪙 Al contar el pozo faltan ${robado} monedas… nadie vio quién fue.`);
     if(mostrar) log(D, `Se levantan las copas. ${vivos(D).map(i => `${D.sillas[i].n}: ${suma(D.sillas[i])}`).join(' · ')}.`);
+    // Recién ahora se descubre a los que espiaron sin que los pescaran, si el dado se muestra (T7, dueño, 2026-12-25).
+    if(mostrar) (D.sabe || []).filter(x => x.callado).forEach(x => {
+      const q = D.sillas.find(s => s.id === x.q), de = vivos(D).map(i => D.sillas[i]).find(s => s.id === x.de);
+      if(q && de) log(D, `👁 ¡${q.n} le había espiado el ${DADO[x.k]} a ${de.n}!`);
+    });
     const reparto = repartir(D);
     reparto.forEach(({i, gana}) => { D.sillas[i].f += gana; });
     // Para la celebración (taberna.js): lo que se lleva cada uno (por id: las sillas se pueden reacomodar) y el pozo antes de vaciarlo.
@@ -942,7 +947,11 @@ const TresCopas = (() => {
   //    2026-12-20: «me arrepentí»; un día fue contra el espiado). Si sale bien, el espiado no se entera; si te pescan, él ve el tuyo y se
   //    entera toda la mesa (con lo del pillómetro).
   //  - Volver a tirar tu dado de esta copa, contra el tabernero. Si te pesca, lo tirás igual y te quedás con el peor de los dos.
-  // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa}] (se borra en cada mano). `D.manaEv`: la última avivada, para los carteles.
+  // `D.sabe`: [{q: quien sabe, de: de quién, k: qué copa, callado: lo espió sin que lo pescaran, así que el dueño no lo sabe hasta que se
+  // muestran los dados (T7, dueño, 2026-12-25; `vistoPor`)}] (se borra en cada mano). `D.manaEv`: la última avivada, para los carteles.
+  // Quiénes le vieron ese dado, según quién mira: el GM (`todo`) siempre; con los dados a la vista (`revela`), toda la mesa; el dueño, durante
+  // la mano, solo lo que sabe que mostró porque lo pescaron. → [ids]
+  const vistoPor = (D, de, k, {todo, revela, mio} = {}) => [...new Set((D.sabe || []).filter(x => x.de === de && x.k === k && (todo || revela || (mio && !x.callado))).map(x => x.q))];
   const sabe = (D, q, de, k) => (D.sabe || []).some(x => x.q === q && x.de === de && x.k === k);
   function vecinos(D, i){
     const n = D.sillas.length, vs = [];
@@ -1078,7 +1087,7 @@ const TresCopas = (() => {
       const j = D.sillas.findIndex(x => x.id === m.b), o = D.sillas[j];
       if(j >= 0){
         D.sabe = D.sabe || [];
-        if(ok){ D.sabe.push({q: s.id, de: o.id, k}); enterarse(D, i, j, k, rnd); }
+        if(ok){ D.sabe.push({q: s.id, de: o.id, k, callado: true}); enterarse(D, i, j, k, rnd); }
         else{
           D.sabe.push({q: o.id, de: s.id, k});
           log(D, `👀 ¡El tabernero pescó a ${s.n} queriendo espiarle los dados a ${o.n}!`);
@@ -1251,6 +1260,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
+    PPT, sabe, vistoPor, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

@@ -153,7 +153,7 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **👁 Espiar**: el dado de esta copa de un vecino de silla (el más cercano de cada lado que sigue en la mano). Si ganás, lo ves en su
   tarjeta con un 👁 (los demás no). Si perdés, él ve el tuyo de esta copa.
   **Contra el tabernero** (dueño, 2026-12-20, «me arrepentí»; del 19 al 20 fue un duelo contra el espiado): tu d20 contra el del
-  tabernero, como las otras avivadas. Si sale bien, el espiado no se entera. Si te pescan, el espiado ve tu dado, le aparece «👀 ¡X quiso
+  tabernero, como las otras avivadas. Si sale bien, el espiado no se entera hasta que se muestran los dados. Si te pescan, el espiado ve tu dado, le aparece «👀 ¡X quiso
   espiarte!», se entera toda la mesa y corre lo del pillómetro.
 - **🎲 Volver a tirar tu dado** de esta copa (que es siempre el dado más grande que tenés en juego), contra el tabernero. Si ganás, te
   quedás con la tirada nueva. Si te pesca, la tirás igual y te quedás con la peor de las dos.
@@ -207,6 +207,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
   parroquianos y de los jugadores que faltan. El tabernero ve rodar solo los de los parroquianos; de los jugadores le sale «Lo de X no lo ves».
 - **Castigo al volver a tirar** (dueño): si te pescan, volvés a tirar **tu dado más grande (el d20)**, no el que querías (ese ya era bajo), y te quedás con el peor de los dos.
 - **Ojo rojo 👁**: si te pescan espiando, tu dado mostrado queda con un ojo rojo; al pasar el mouse dice «Visto por …» (lo ven vos y el GM; el GM lo ve sobre el cubilete, aunque no vea el dado).
+  Si te espiaron sin que los pescaran, vos no ves nada hasta que se muestran los dados (T7, dueño, 2026-12-25): ahí lo ve toda la mesa y queda en la crónica (`TC.vistoPor`,
+  `callado` en `D.sabe`). El GM lo ve siempre.
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.

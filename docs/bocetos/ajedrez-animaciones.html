@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>Animaciones del ajedrez</title>
+<!-- Banco de pruebas de las animaciones (taberna/ajedrez-3d.js), sin partida: ?rol=mago&que=bola. que: andar, ataque o el skill. Con &manual=1 lo mueve quien graba: await cuadro(ms). -->
+<style>body{margin:0;background:#24170d}#c{position:fixed;inset:0;background:radial-gradient(80% 75% at 50% 45%,#4a3320 0,#24170d 60%,#140c07 100%)}canvas{position:absolute;inset:0;width:100%!important;height:100%!important}.aj-etiquetas{display:none}</style><div id="c"></div>
+<script src="../../comun/tres-copas.js"></script><script src="../../comun/ajedrez.js"></script>
+<script type="module">
+const {crear} = await import('../../taberna/ajedrez-3d.js?x=' + Date.now()), q = new URLSearchParams(location.search), A = Ajedrez, manual = q.get('manual') === '1';
+let ya = 0, esperas = []; const ahora = manual ? () => ya : () => performance.now(), dormir = ms => manual ? new Promise(r => esperas.push({t: ya + ms, r})) : new Promise(r => setTimeout(r, ms));
+const t = crear(document.querySelector('#c'), {dormir, ahora, manual}); if(!q.get('mapa')) Object.keys(A.terreno.taberna).forEach(k => delete A.terreno.taberna[k]); t.mapa(q.get('mapa') || 'taberna');   // (sin nada en el medio) window.t = t;
+const id = A.id, lejos = !['ataque'].includes(q.get('que')) || A.ROLES[q.get('rol')].r > 1;
+async function toma(rol, que){
+  const s = A.ROLES[rol].sk.find(x => x.t === que), cerca = que === 'ataque' ? A.ROLES[rol].r === 1 : ['remolino', 'daga', 'escudo'].includes(que), aliado = ['curar', 'envion', 'escudo'].includes(que), yo = id(3, 5), P = [A.ficha(rol, 0, yo)];
+  if(que === 'andar') P[0].p = id(2, 6);
+  else if(que === 'remolino') P.push(A.ficha('tanque', 1, id(4, 5)), A.ficha('debuffer', 1, id(4, 4)), A.ficha('asalto', 1, id(2, 5)));
+  else if(que === 'provocar') P.push(A.ficha('warrior', 1, id(4, 3)), A.ficha('mago', 1, id(5, 4)));
+  else if(que === 'bola') P.push(A.ficha('tanque', 1, id(4, 3)), A.ficha('support', 1, id(5, 3)));
+  else if(que === 'embestida'){ P[0].p = id(2, 6); P.push(A.ficha('tanque', 1, id(5, 3))); }
+  else if(!s || !s.mueve && que !== 'sigilo') P.push(A.ficha(aliado ? 'warrior' : 'tanque', aliado ? 0 : 1, cerca ? id(3, 5) + 1 : id(4, 3)));
+  plano(que, P[0].p, que === 'andar' ? id(5, 3) : s && s.mueve ? id(4, 3) : P[1] ? P[1].p : P[0].p); t.limpiar(); t.sincronizar(P, {et: () => ''}); t.pintarLuces({});
+  await dormir(350);
+  const alVida = () => {}, ob = P.slice(1).map((_, k) => ({i: k + 1, d: aliado ? (que === 'curar' ? -3 : 0) : ['provocar'].includes(que) ? 0 : 2, m: false}));
+  if(que === 'andar') await t.andar(0, [id(3, 5), id(4, 5), id(5, 4), id(5, 3)]);
+  else if(s && s.mueve) await t.saltar(0, id(4, 3));
+  else await t.reproducir([{t: 'hab', k: que, p: 0, b: ['remolino', 'provocar', 'escudo', 'sigilo'].includes(que) ? -1 : 1, ob: que === 'sigilo' ? [{i: 0, d: 0}] : que === 'escudo' ? [{i: 0, d: 0}, ...ob] : ob, ...(que === 'embestida' ? {fin: id(4, 4)} : {})}], P, {alVida, et: () => '', alRonda(){}});
+  if(que === 'sigilo'){ P[0].sig = 2; t.sincronizar(P, {et: () => ''}); await dormir(700); }
+  await dormir(500);
+}
+// La cámara de cada toma: de costado (el que actúa a la izquierda, un poco de frente) y cerca, en el medio de los dos.
+function plano(que, de, a){ const A0 = A.xy(de), B0 = a === de ? {x: A0.x + 1, z: A0.z} : A.xy(a), dx = B0.x - A0.x, dz = B0.z - A0.z, n = a === de ? 0 : Math.hypot(dx, dz), k = que === 'remolino' ? 0 : n / 2, l = Math.hypot(dx, dz);
+  t.camara({x: (A0.x + dx / l * k) * 1.04, y: (A0.z + dz / l * k) * 1.04, z: +(q.get('z') || (que === 'provocar' ? .42 : que === 'bola' ? .4 : que === 'remolino' ? .36 : .22 + n * .062 + (['salto', 'daga'].includes(que) ? .07 : 0))), inc: +(q.get('inc') || .5), h: ['salto', 'daga', 'bola'].includes(que) ? .75 : .5, a: Math.atan2(-dz, dx) + (n > 0 && n < 1.2 ? .08 : .34)}); }
+window.cuadro = async ms => { ya += ms; const l = esperas.filter(e => e.t <= ya).sort((a, b) => a.t - b.t); esperas = esperas.filter(e => e.t > ya); for(const e of l){ e.r(); await new Promise(r => setTimeout(r, 0)); } t.paso(ya); };
+window.empezar = (rol, que) => { window.lista = false; toma(rol, que).then(() => { window.lista = true; }); };
+if(!manual){ const rol = q.get('rol') || 'warrior', que = q.get('que') || 'ataque'; (async () => { for(;;) await toma(rol, que); })(); }
+window.cargada = true;
+</script>

@@ -11,13 +11,13 @@ function tabernaArrancar(){
   b.onclick = () => window.open('../taberna/taberna.html?partida=' + encodeURIComponent(FB_CAMPANA), 'taberna-' + FB_CAMPANA);
   if(!tabernaEscucha){
     tabernaEscucha = fbDb.collection(fbRutaCampana('momentos')).where('tipo', '==', 'taberna').onSnapshot(snap => {
-      const mesa = snap.docs.map(d => d.data() || {}).find(d => d.estado !== 'cerrada'), abierta = !!mesa;   // (su título es el juego: Tres copas o Sanata)
+      const mesa = snap.docs.map(d => d.data() || {}).find(d => d.estado !== 'cerrada'), abierta = !!mesa;   // (su título es el juego: Tres copas, Sanata o el ajedrez)
       b.classList.toggle('abierta', abierta);
       // Para los jugadores, apagado mientras no haya mesa (dueño, 2026-12-19); el GM la puede abrir siempre.
       const gm = !!(fbMiembro && fbMiembro.gm);
       b.disabled = !abierta && !gm;
       b.title = abierta ? `Taberna: ¡hay una mesa de ${mesa.titulo || 'Tres copas'} abierta! Tocá para sentarte (se abre en otra pestaña)`
-        : gm ? 'Taberna: abrí una mesa de Tres copas o de Sanata (se abre en otra pestaña)' : 'Taberna: todavía no hay ninguna mesa abierta (la abre el GM)';
+        : gm ? 'Taberna: abrí una mesa de Tres copas, de Sanata o de Ajedrez (se abre en otra pestaña)' : 'Taberna: todavía no hay ninguna mesa abierta (la abre el GM)';
     }, () => {});
   }
   return true;

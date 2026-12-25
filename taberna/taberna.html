@@ -8,11 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=sanata1225">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1226">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
-     Reglas: comun/tres-copas.js y comun/sanata.js (🤥 Sanata, 2026-12-25; su pantalla: sanata.js) · esta pantalla: taberna.js · diseño: docs/minijuego-tres-copas.md -->
+     Reglas: comun/tres-copas.js, comun/sanata.js (🤥 Sanata, 2026-12-25; su pantalla: sanata.js) y comun/ajedrez.js (♟️ 2026-12-26; ajedrez.js y ajedrez-3d.js) · esta pantalla: taberna.js · diseño: docs/minijuego-tres-copas.md -->
 <header class="band cabecera">
   <h1>🍺 La taberna</h1>
   <p class="sub" id="sub"></p>
@@ -24,6 +24,9 @@
 <main class="band" style="padding-top:0">
   <div class="juego">
     <div class="sala" id="sala"><div class="mesa"></div><div class="centro" id="centro"></div><div class="cartel-fase" id="cartel-fase" hidden></div></div>
+    <!-- ♟️ El tablero del ajedrez (2026-12-26): ocupa el lugar de la mesa cuando se juega a eso (ajedrez.js) -->
+    <div class="tablero" id="tablero" hidden><div class="aj-3d" id="aj-3d"></div><div class="aj-estado" id="aj-estado"></div><div class="aj-reloj" id="aj-reloj" hidden></div><div class="aj-lados" id="aj-lados"></div>
+      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
     <div class="lado" id="lado">
       <button type="button" class="plegar" id="btn-plegar" title="Plegar el panel">›</button>
       <section class="panel" id="panel"><p class="chico">Entrando a la taberna…</p></section>
@@ -52,6 +55,22 @@
         <li>Se juega con <b>DDE de verdad</b>: lo que ganás o perdés en cada mano llega a tu ficha.</li>
       </ol>
       <p class="chico">Para pensar: con tres dados, sacar 12 o más pasa 4 de cada 10 veces.</p>
+    </div>
+    <div id="reglas-aj" hidden>
+      <h2>Cómo se juega al Ajedrez de hexágonos</h2>
+      <p>El grupo contra el tabernero, en un tablero. Gana el que voltea a todas las fichas del otro.</p>
+      <ol class="reglas">
+        <li>Cada uno <b>pone la plata que quiere</b>; la casa pone otro tanto. Si gana el grupo cobran todos, también los que perdieron su ficha.</li>
+        <li>Cada uno <b>elige una ficha</b>. Son mínimo tres y sin repetir: las que faltan son <b>del equipo</b>, y si quieren pueden sumar una más. El tabernero pone siempre las mismas, a ciegas.</li>
+        <li><b>Piedra, papel o tijera</b>: el que gana pone la primera ficha. Después, una cada uno, en sus dos filas. El que puso primero <b>actúa segundo</b>.</li>
+        <li>Se juega <b>una ficha por turno</b>, un equipo y después el otro. Cada jugador maneja la suya; la del equipo se la turnan, una ronda cada uno. En cada ronda juega una vez cada una.</li>
+        <li>En su turno la ficha <b>se mueve</b> y después <b>hace una sola cosa</b>: atacar o usar un skill. Hay 30 segundos; si se acaban, pasa.</li>
+        <li><b>No hay dados</b>: el daño es fijo y se ve antes de confirmar.</li>
+        <li>Cada skill tiene su <b>espera</b>: cuántas rondas hay que aguantar para volver a usarlo.</li>
+        <li>Lo alto (barriles, árboles, columnas) tapa el paso y el tiro; lo bajo (mesas, troncos, escombros), solo el paso. Las fichas no tapan el tiro.</li>
+        <li><b>Desde la ronda 7 el borde lastima</b>: 2 al empezar cada ronda, y se va cerrando.</li>
+      </ol>
+      <p class="chico">Teclas: 1, 2 y 3 eligen el ataque y los skills; Enter termina el turno de la ficha y Escape vuelve atrás.</p>
     </div>
     <div id="reglas-tc">
     <h2>Cómo se juega a Tres copas</h2>
@@ -93,9 +112,11 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=20261204anim"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=sanata1225"></script>
-<script src="../comun/sanata.js?v=sanata1225"></script>
-<script src="sanata.js?v=sanata1225"></script>
-<script src="taberna.js?v=sanata1225"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1226"></script>
+<script src="../comun/sanata.js?v=ajedrez1226"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1226"></script>
+<script src="sanata.js?v=ajedrez1226"></script>
+<script src="ajedrez.js?v=ajedrez1226"></script>
+<script src="taberna.js?v=ajedrez1226"></script>
 </body>
 </html>

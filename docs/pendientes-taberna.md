@@ -45,11 +45,9 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [x] **T11** · 🛢️ **El barril** — ❌ **descartada** (dueño, 2026-12-26: «al barril lo vamos a dejar afuera»). (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
   quieren y si se pasan pierden. Después juega el GM con los seis y tiene que superarlos (el empate es del grupo). Jugando perfecto, el grupo gana 51 de cada 100.
   Como en Sanata, cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
-- [ ] **T12** · 🖼️ **El identikit** (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
+- [x] **T12** · 🖼️ **El identikit** — ❌ **descartada** (dueño, 2026-12-26: «lo descartamos por completo»). (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
   parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.
-- [ ] **T13** · ♟️ **Ajedrez de hexágonos** (nombre provisorio; dueño, 2026-12-26): «una especie de ajedrez, pero en el sentido de un tablero, 2 equipos, hexágonos, como una especie
-  de versión mini express de nuestro propio juego. Roles, cada rol tiene un ataque y 2 skills con cooldown, distintos mapas, con obstáculos, pero que sea ágil. Turno, tuki, tuki,
-  tuki, tuki». En discusión: no programar hasta definir las reglas. **Todo lo decidido y lo propuesto: [`minijuego-ajedrez.md`](minijuego-ajedrez.md).**
-  Fichitas (dueño, 2026-12-26): «inventarle todas sus propias fichitas como si fueran en 3D, vistas desde arriba, picadas, dinámica». Boceto mostrado (miniaturas de juego de
-  mesa hechas con código, sin imágenes): [`bocetos/ajedrez-escena.html`](bocetos/ajedrez-escena.html). Propuesto y sin responder: 4 por lado, una pieza por turno, sin dados
-  (daño fijo), 30 s por turno, seis roles, tres mapas espejados, apuesta opcional.
+- [x] **T13** · ♟️ **Ajedrez de hexágonos** (nombre provisorio; dueño, 2026-12-26).
+  → Hecha (2026-12-26): tercer juego de la taberna, el grupo contra el GM, con siete roles, tres escenarios, piedra papel o tijera, colocación de a una y la ficha del equipo que se turnan. Cada fichita
+  con sus propias animaciones. Reglas, números y lo que queda para más adelante (razas de enemigos para el GM, elementos del terreno, ilustrar los mapas): [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
+  Falta jugarla con el grupo.

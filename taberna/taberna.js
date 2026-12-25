@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612251;
+const TABERNA_VER = 202612261;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -199,7 +199,9 @@ function llegoMesa(doc){
   const nuevo = doc ? JSON.parse(JSON.stringify(doc.data.datos)) : null;
   const antes = D;
   D = nuevo;
-  if(!D){ visto = null; anim = null; logMostrado = []; pintar(); gestosDeTurno(); return; }
+  if(!D){ visto = null; if(!ajCorre) anim = null; logMostrado = []; ajModo(); pintar(); gestosDeTurno(); return; }
+  if(ajEs()) return ajLlego(antes);   // ♟️ (el ajedrez tiene su tablero y sus animaciones)
+  ajModo();
   // Los tics nuevos de los parroquianos (líneas «💬 …» que no estaban) van como globo sobre su silla.
   if(antes && D.fase === 'apertura' && antes.fase !== 'apertura') cartel(`👑 ${nombreSilla(D.abre)} abre la mano`);
   else if(antes && D.sorteo && D.sorteo.ppt && !(antes.sorteo && antes.sorteo.ppt)) cartel('¡Empate! Piedra, papel o tijera');
@@ -293,8 +295,8 @@ function textoGlobo(id, txt, nombre){
 }
 // El «?» de arriba abre todas las reglas; el de la tarjeta de un parroquiano, solo «🎭 Los parroquianos» (dueño, 2026-12-20: «que esté bien a mano»).
 function abrirReglas(soloPers, juego){
-  const sa = !soloPers && (juego || (D && D.juego)) === 'sanata';
-  $('#reglas-sanata').hidden = !sa; $('#reglas-tc').hidden = sa;
+  const j = soloPers ? '' : (juego || (D && D.juego)), sa = j === 'sanata', aj = j === 'ajedrez';
+  $('#reglas-sanata').hidden = !sa; $('#reglas-aj').hidden = !aj; $('#reglas-tc').hidden = sa || aj;
   $('.caja-reglas').classList.toggle('solo-pers', !!soloPers);
   $('#velo-reglas').hidden = false;
   $('.caja-reglas').scrollTop = 0;
@@ -690,10 +692,10 @@ function pintarQuienSoy(){
 }
 // Qué juego se está jugando, en el encabezado.
 function pintarSub(){
-  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas o Sanata: el GM elige a qué se juega.' : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
+  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? 'Ajedrez de hexágonos: el grupo contra el tabernero.' : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
   if($('#sub').textContent !== t) $('#sub').textContent = t;
 }
-function pintar(){ pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }
+function pintar(){ if(ajEs()){ pintarSub(); pintarQuienSoy(); ajPintar(); pintarPanel(); pintarGM(); pintarCronica(); return; } pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }
 // 📣 Qué está pasando, arriba de la mesa (dueño, 2026-12-20: «el juego no avanzaba pero no se entendía por qué… en los momentos de espera
 // usemos ese espacio para contar lo que está sucediendo»). Una línea, para esta pantalla: a quién se espera y qué falta. Una avivada en curso
 // no se cuenta a los demás (es secreta): para ellos, ese jugador «está pensando».
@@ -812,6 +814,7 @@ function pintarTirarCentro(centro){
   if(p.txt && tirarCentroVisto !== p.clave){ tirarCentroVisto = p.clave; cartelFase(p.txt, 2200, () => { const x = document.querySelector('.centro-tirar button'); if(x) x.click(); }); }
 }
 function pintarSala(){
+  if(ajEs()) return ajPintar();   // ♟️
   medirSala();
   pintarEstadoMesa();   // (lo de arriba de la mesa: también cambia con las animaciones)
   const sala = $('#sala');
@@ -1552,10 +1555,11 @@ function pintarPanel0(){
   if(!D){
     p.innerHTML = soyGM ? `<h2>¿A qué se juega?</h2><p>Los jugadores se sientan desde el 🍺 del mapa.</p>
       <div class="elige-juego"><button type="button" id="btn-abrir"><b>🥃 Tres copas</b><small>Todos contra todos, con parroquianos. Tres dados, tres rondas de apuestas: gana la suma más alta.</small></button>
-        <button type="button" id="btn-abrir-sanata"><b>🤥 Sanata</b><small>El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.</small></button></div>
-      <p class="chico">Reglas: <button type="button" class="mini" data-reglas-de="tres">Tres copas</button> <button type="button" class="mini" data-reglas-de="sanata">Sanata</button></p>`
+        <button type="button" id="btn-abrir-sanata"><b>🤥 Sanata</b><small>El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.</small></button>
+        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez de hexágonos</b><small>El grupo contra vos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button></div>
+      <p class="chico">Reglas: <button type="button" class="mini" data-reglas-de="tres">Tres copas</button> <button type="button" class="mini" data-reglas-de="sanata">Sanata</button> <button type="button" class="mini" data-reglas-de="ajedrez">Ajedrez</button></p>`
       : `<h2>La mesa está cerrada</h2><p>Cuando el tabernero (el GM) abra una mesa, la vas a ver acá.</p>`;
-    const b = $('#btn-abrir'), b2 = $('#btn-abrir-sanata'); if(b) b.onclick = () => abrirMesa(''); if(b2) b2.onclick = () => abrirMesa('sanata');
+    const b = $('#btn-abrir'), b2 = $('#btn-abrir-sanata'); if(b) b.onclick = () => abrirMesa(''); if(b2) b2.onclick = () => abrirMesa('sanata'); if($('#btn-abrir-ajedrez')) $('#btn-abrir-ajedrez').onclick = () => abrirMesa('ajedrez');
     p.querySelectorAll('[data-reglas-de]').forEach(x => { x.onclick = () => abrirReglas(false, x.dataset.reglasDe); });
     return;
   }
@@ -1566,7 +1570,8 @@ function pintarPanel0(){
   const miTurno = t >= 0 && D.sillas[t] && D.sillas[t].tipo === 'pj' && D.sillas[t].uid === yo;
   if(D.fase === 'apuesta' && !anim) yoSillas.forEach(i => { if(faltaTirar(D.sillas[i].id)) h += tirarHtml(D.sillas[i]); });
   if(D.fase === 'apuesta' && !anim && D.maniobra && D.maniobra.paso === 'duelo' && defensor(D.maniobra) && esMia(D.maniobra.b) && D.maniobra.tb == null) h += defensaHtml();
-  if(saEs()) h += saPanelHtml();
+  if(ajEs()) h += ajPanelHtml();
+  else if(saEs()) h += saPanelHtml();
   else if(miTurno && D.maniobra) h += maniobraHtml();
   else if(miTurno){
     const s = D.sillas[t], dif = D.apuesta - s.puesto, ef = TC.efectivo(D, t);
@@ -1608,7 +1613,7 @@ function pintarPanel0(){
       // «Ubicación al azar» junto a «Otra mano» (dueño, 2026-12-20: «que esté dentro de este recuadro»).
       h += `<div class="botones"><button class="prin" id="btn-mano" ${pe.error ? 'disabled' : ''}>🎲 ${D.mano ? 'Otra mano' : 'Arrancar la partida'}</button>${D.sillas.length > 1 ? '<button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button>' : ''}</div>
         ${piden.length ? `<p class="pide-mano">🙋 ${esc(piden.map(quienPide).join(', '))} ${piden.length > 1 ? 'piden' : 'pide'} ${D.mano ? 'otra mano' : 'arrancar'}.</p>` : ''}${faltaPlataHtml(piden)}
-        <p class="chico">${pe.error ? esc(pe.error) : saEs() ? 'Cada uno pone lo suyo y tirás vos.' : (D.mano ? 'Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.' : 'Se tira el d20 para ver quién abre la primera mano.')}</p>`;
+        <p class="chico">${pe.error ? esc(pe.error) : ajEs() ? 'Primero arman los equipos.' : saEs() ? 'Cada uno pone lo suyo y tirás vos.' : (D.mano ? 'Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.' : 'Se tira el d20 para ver quién abre la primera mano.')}</p>`;
     } else {
       const ya = piden.includes(yo);
       if(D.mano) h += `<p class="chico">${ya ? 'Esperando que el tabernero reparta.' : 'Respondé en la mesa: ¿seguís con lo que tenés o traés más plata?'}</p>`;
@@ -1936,7 +1941,7 @@ async function conMesa(fn, {ref} = {}){
     });
   }catch(e){ console.error(e); toast('No se pudo: ' + (e.message || e)); return null; }
 }
-const resumenMesa = M => (M.fase === 'sanata' ? `Mano ${M.mano} · ${M.pozo} en juego` : M.fase === 'espera' ? 'Mesa abierta' : M.fase === 'sorteo' || M.fase === 'apertura' ? `Mano ${M.mano + 1} · ¿quién abre?` : `Mano ${M.mano} · pozo ${M.pozo}`).slice(0, 400);
+const resumenMesa = M => (M.fase === 'ajedrez' ? `Partida ${M.mano} · ${M.pozo} en juego` : M.fase === 'sanata' ? `Mano ${M.mano} · ${M.pozo} en juego` : M.fase === 'espera' ? 'Mesa abierta' : M.fase === 'sorteo' || M.fase === 'apertura' ? `Mano ${M.mano + 1} · ¿quién abre?` : `Mano ${M.mano} · pozo ${M.pozo}`).slice(0, 400);
 function avisar(r){ if(r && r.error) toast(r.error); }
 
 async function jugar(tipo, m){
@@ -2071,8 +2076,9 @@ function plataVigente(){
 async function levantarse(id){
   const s = D && D.sillas.find(x => x.id === id);
   if(s && saJuega() && s.juega && s.total && D.sa.paso !== 'poner' && !(await Confirmar.preguntar('Lo que pusiste sigue en juego, pero ya no votás ni tirás. Te levantás al terminar la mano.', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
+  if(s && AJ.jugando(D) && !AJ.armando(D) && s.juega && !(await Confirmar.preguntar('Lo que pusiste sigue en juego y tus fichas las mueven los demás. Te levantás al terminar la partida.', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
   if(s && D.fase === 'apuesta' && s.juega && !s.fuera && !(await Confirmar.preguntar('Si te levantás ahora, te retirás de la mano y perdés lo que pusiste. ¿Te levantás?', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
-  avisar(await conMesa(M => SA.es(M) ? SA.levantar(M, id) : TC.levantar(M, id)));
+  avisar(await conMesa(M => AJ.es(M) ? AJ.levantar(M, id) : SA.es(M) ? SA.levantar(M, id) : TC.levantar(M, id)));
 }
 async function pedirMano(){
   avisar(await conMesa(M => {
@@ -2093,12 +2099,12 @@ async function otraMano(){
       M.dadosAMano = true;
       M.pideMano = [];
       if(M.fase === 'espera'){
-        const r = SA.es(M) ? SA.nuevaMano(M) : TC.iniciarSorteo(M); if(r.error) return r;
+        const r = AJ.es(M) ? AJ.nuevaMano(M) : SA.es(M) ? SA.nuevaMano(M) : TC.iniciarSorteo(M); if(r.error) return r;
         tx.update(ref, {datos: M, estado: 'jugando', resultado: resumenMesa(M)});
         return {};
       }
       if(M.fase !== 'fin' || !M.liquidada) return {error: 'Todavía no terminó la mano.'};
-      const r = SA.es(M) ? SA.nuevaMano(M) : TC.iniciarSorteo(M); if(r.error) return r;
+      const r = AJ.es(M) ? AJ.nuevaMano(M) : SA.es(M) ? SA.nuevaMano(M) : TC.iniciarSorteo(M); if(r.error) return r;
       const nuevo = col().doc();
       tx.update(ref, {estado: 'cerrada', 'datos.sig': nuevo.id});
       tx.set(nuevo, {tipo: 'taberna', icono: '🍺', titulo: juegoNombre(M.juego), estado: 'jugando', resultado: resumenMesa(M), datos: M, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
@@ -2113,7 +2119,7 @@ async function abrirMesa(juego){
   if(mesaDoc) return toast('Ya hay una mesa abierta.');
   try{
     await col().add({tipo: 'taberna', icono: '🍺', titulo: juegoNombre(juego), estado: 'abierta', resultado: 'Mesa abierta',
-      datos: {...(juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      datos: {...(juego === 'ajedrez' ? AJ.mesaNueva() : juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
 }
 let editandoSilla = '';
@@ -2124,6 +2130,7 @@ function pintarGM0(){
   if(!soyGM || !D){ p.hidden = true; return; }
   D.sillas.forEach(s => { if(s.tipo === 'pj' && !bolsaPedida.has(s.fichaId)){ bolsaPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaCache.set(s.fichaId, b); pintarGM(); }).catch(() => {}); } });
   if(D.fase === 'fin' && D.liquidada && !bolsaPedida.has('mano' + D.mano)){ bolsaPedida.add('mano' + D.mano); setTimeout(() => D.sillas.forEach(s => bolsaPedida.delete(s.fichaId)), 4000); }
+  if(ajEs()) return ajPintarGM(p);
   if(saEs()) return saPintarGM(p);
   p.hidden = false;
   const mover = !TC.enJuego(D) && D.sillas.length > 1;
@@ -2512,6 +2519,7 @@ function anfitrion(){
   if(pasoVisto.p !== parroPaso) pasoVisto = {p: parroPaso, t: Date.now()};
   else if(parroPaso !== -1 && Date.now() - pasoVisto.t > 12000 && !anim && !tirandoMana && !tirandoDados && !tirandoSorteoParros) parroPaso = -1;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();
+  if(ajEs()) return ajAnfitrion();   // (el reloj de los turnos)
   if(saEs()) return;   // (sin parroquianos: no hay nada más que hacer solo)
   histAvivadas();
   if(D.fase === 'sorteo' && D.sorteo && !anim){

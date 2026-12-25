@@ -1,36 +1,48 @@
-# ♟️ Ajedrez de hexágonos (nombre provisorio) — T13
+# ♟️ Ajedrez de hexágonos (el tercer juego de la taberna)
 
-Diseño en curso (2026-12-26). **No está programado.** Lista: [`pendientes-taberna.md`](pendientes-taberna.md).
+Hecho el 2026-12-26 (T13 de [`pendientes-taberna.md`](pendientes-taberna.md)). Reglas puras: `comun/ajedrez.js`. Pantalla: `taberna/ajedrez.js`. Tablero en 3D: `taberna/ajedrez-3d.js`
+(three.js guardado en `taberna/lib/`, se carga solo cuando se juega a esto).
 
-## Decidido por el dueño
-- Tablero de hexágonos, dos equipos, roles con un ataque y dos skills con cooldown, obstáculos y turnos ágiles.
-- **Cada jugador elige una ficha y el GM pone la misma cantidad.**
-- **Se apuesta plata**: es un juego de la taberna, con su propio tablero.
-- El tanque lleva **Provocar** (taunt), no Empujón. Se suma el **Asalto** ligero: rápido, con sigilo, golpe crítico o veneno.
-- Escenarios: **la taberna, el bosque y un templo abandonado**. Los mapas ilustrados los hace el dueño después, con una guía: primero, que funcione.
-- Fichitas propias en 3D, vistas picadas desde arriba, dinámicas ([boceto](bocetos/ajedrez-escena.html)).
+**El pedido (dueño)**: «una especie de versión mini express de nuestro propio juego. Roles, cada rol tiene un ataque y 2 skills con cooldown, distintos mapas, con obstáculos, pero
+que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran en 3D»; «me gusta que sea así simple como si fuera un juego de mesa».
 
-## Propuesto (falta el ok)
-- **Turno**: juegan de a una ficha, alternando equipos (una del grupo, una del GM). En cada ronda juega una vez cada una, en el orden que quiera cada equipo. Mover y después
-  una sola cosa: atacar o un skill. 30 s por turno.
-- **Sin dados**: daño fijo, a la vista antes de confirmar. Se gana volteando a todo el equipo rival.
-- **El borde se cierra**: desde la ronda 7 el anillo de afuera saca 2 por ronda, y avanza uno cada 2 rondas.
-- **Obstáculos**: altos (tapan el paso y el tiro) y bajos (tapan solo el paso).
-- **La plata**, como en Sanata: cada uno pone lo que quiere, la casa pone otro tanto; si gana el grupo, cobran todos, también los caídos.
+## Cómo se juega
+1. **La plata.** Cada uno pone lo que quiere y la casa otro tanto. Si gana el grupo, cada uno recupera lo suyo y se lleva lo mismo (también si perdió su ficha). Si gana la casa, lo pierden.
+2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Cada jugador elige **la suya**; las que faltan para tres son **del equipo**, y pueden sumar **una más del equipo** si
+   quieren (dueño, 2026-12-26). El tabernero pone siempre la misma cantidad, **a ciegas**.
+3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en las dos filas propias.
+4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
+5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. 30 segundos.
+6. **Quién maneja cada ficha del grupo**: cada uno la suya; las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
+   alguien se fue). Si un jugador se levanta, la suya pasa a ser del equipo.
+7. **El borde lastima** 2 desde la ronda 7, y se cierra un anillo más cada dos rondas: ninguna partida se eterniza.
+8. Gana el que voltea a todas.
 
-Vida · pasos · ataque · alcance:
-- **Warrior** 8 · 3 · 2 · 1. *Remolino*: 2 a todos los de al lado (espera 2). *Embestida*: corre hasta 4 en línea y pega 3 (espera 3).
-- **Asalto** 6 · 4 · 2 · 1. *Sigilo*: no lo pueden elegir como blanco y su próximo golpe es crítico, +2 (espera 3). *Daga envenenada*: 1, y 1 más en cada una de las dos rondas siguientes (espera 3).
-- **Tanque** 12 · 2 · 2 · 1. *Provocar*: los rivales a 2 solo pueden pegarle a él en su próximo turno (espera 3). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 3).
-- **Shooter** 4 · 2 · 2 · 4. *Tiro cargado*: 3 a distancia 5, sin moverse (espera 3). *Salto*: hasta 3, por encima de todo, y todavía puede tirar (espera 3).
-- **Mago** 5 · 2 · 2 · 3. *Bola de fuego*: 2 al blanco y a todos los de al lado, también los suyos, a distancia 4 (espera 3). *Teletransporte*: hasta 4, y todavía puede atacar (espera 3).
-- **Support** 6 · 3 · 2 · 2. *Curar*: 3 a distancia 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar (espera 4).
-- **Debuffer** 6 · 3 · 2 · 3. *Raíces*: 1 y no se mueve en su próximo turno (espera 2). *Silencio*: 1 y no usa skills en su próximo turno (espera 3).
+## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
+- **Warrior** 8 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 2). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 3).
+- **Asalto** 6 · 4 · al lado. *Sigilo*: no se lo puede elegir y el próximo golpe es crítico, +2 (espera 3). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 3).
+- **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 3). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 3).
+- **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 3). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 3).
+- **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 3). *Teletransporte*: hasta 4, y todavía ataca (espera 3).
+- **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 4).
+- **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 3).
 
-## Balance
-`node docs/bocetos/ajedrez-sim.js 4 700` juega partidas al azar (cantidad de fichas por lado, partidas) con `ajedrez-motor.js`, un prototipo de las reglas: la compu elige la jugada
-que mejor le parece, sin mirar adelante, así que sirve para detectar roles rotos, no para afinar.
+**Números**: probados con miles de partidas de la compu contra la compu (`node docs/bocetos/ajedrez-sim.js [fichas] [partidas]`): con tres por lado cada rol gana entre 4 y 6 de cada 10, el que puso
+primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 jugadas; con cuatro, 26; con siete, 44.
 
-Corrida del 2026-12-26 (cantidad de victorias por rol, equipos al azar): de 3 a 5 fichas por lado todos los roles quedan entre 45 y 58 %, con 23 a 37 jugadas por partida (de 6 a 10
-rondas) y sin ventaja clara para el que empieza. **De a uno no es parejo** (tanque 81 %, asalto 74 %, shooter y debuffer 35 %) y de a dos tampoco del todo: con pocos jugadores
-conviene que cada uno lleve dos fichas.
+## El tablero y los escenarios
+Un hexágono de 61 casillas, con los obstáculos iguales de los dos lados (se ponen en una mitad de `MAPAS` y se espejan solos). Lo alto tapa el paso y el tiro; lo bajo, solo el paso; las fichas no tapan
+el tiro. Tres: **la taberna** (barriles y mesas), **el bosque** (árboles y troncos) y **el templo abandonado** (columnas, altar y escombros). El GM elige, o al azar.
+
+## Las animaciones (dueño, 2026-12-26: «que cada token tenga animaciones para moverse, para atacar, para sus skills»)
+Cada ficha tiene la suya para caminar (`ANDA`), atacar (`GOLPE`), cada skill (`HABE`) y saltar (`SALTA`), en `ajedrez-3d.js`. Para verlas sueltas:
+[`bocetos/ajedrez-animaciones.html`](bocetos/ajedrez-animaciones.html)`?rol=mago&que=bola` (`que`: andar, ataque o el skill), con el servidor local.
+
+## El tabernero
+Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar» el armado (los que no pusieron no juegan y lo que falta sale al azar) y el interruptor del reloj. Su pantalla lleva el reloj y paga.
+
+## Más adelante (dueño, 2026-12-26)
+- **Razas de enemigos para el GM**: «si juegan contra arpías, tienen un desafío. Si juegan contra goblins, tienen un desafío. Si juegan contra enanos, inventarles características que planteen
+  estrategias». Se suman como fichas nuevas en `ROLES` (+ su figura y sus animaciones); falta que cada lado pueda tener su propia lista.
+- **Elementos del terreno**.
+- **Ilustrar los escenarios** (opcional, lo haría el dueño con una guía). Las fichitas quedan como están.

@@ -1,0 +1,379 @@
+/* ♟️ El tablero del ajedrez en 3D (2026-12-26, dueño: «sus propias fichitas como si fueran en 3D, vistas desde arriba, picadas»; «simple, como si
+   fuera un juego de mesa»). Módulo que carga taberna/ajedrez.js recién cuando se abre el juego. Todo está dibujado con código, sin imágenes.
+   No sabe de reglas: recibe las fichas y los eventos de comun/ajedrez.js y los muestra. Three.js (MIT) va en lib/, de la casa: no depende de otro sitio. */
+import * as T from './lib/three.module.min.js';
+const A = Ajedrez;
+const M = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .65, ...o});
+const add = (p, g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
+const cil = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), esf = a => new T.SphereGeometry(a, 20, 14), caja = (a, b, c) => new T.BoxGeometry(a, b, c),
+  cono = (a, h, n = 24) => new T.ConeGeometry(a, h, n), tor = (a, b) => new T.TorusGeometry(a, b, 8, 28);
+const PI = Math.PI, su = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const EQ = [{b: 0x1f8f7c, t: 0x2fb59c, o: 0x135e52}, {b: 0xb0303c, t: 0xdc4a4f, o: 0x701c26}];
+
+// ---------- Las fichitas ----------
+// Para sumar un rol (las razas del GM): una función más acá. `k` trae las telas del equipo y ayudas; dibuja en `cu` (el cuerpo) y `arma`.
+const FIG = {
+  warrior(k){ const {cu, arma} = k; k.pies(); add(cu, cil(.17, .22, .34), k.tela, 0, .4, 0); add(cu, tor(.2, .03), k.cuero, 0, .33, 0, PI / 2); add(cu, esf(.19), k.piel, 0, .74, 0); k.ojos(.75, .175);
+    add(cu, new T.SphereGeometry(.21, 24, 12, 0, 6.3, 0, 1.45), k.acero, 0, .77, -.01); [-1, 1].forEach(s => add(cu, cono(.055, .24), M(0xf2e6c8), s * .25, .9, 0, 0, 0, -s * .55)); add(cu, cono(.13, .22), M(0xc46a2a), 0, .6, .12, PI - .3);
+    arma.position.set(.29, .45, .1); add(arma, esf(.075), k.piel); add(arma, cil(.028, .028, .85), k.mad, 0, .16, 0); add(arma, cil(.2, .2, .045), k.acero, .08, .45, 0, PI / 2).scale.set(.85, 1, 1); k.mano(-.27, .42, .1); },
+  asalto(k){ const {cu, arma} = k; k.pies(); add(cu, cil(.13, .2, .36), k.osc, 0, .4, 0, .12); add(cu, tor(.17, .025), k.cuero, 0, .32, 0, PI / 2); add(cu, esf(.165), k.piel, 0, .7, .04); k.ojos(.72, .195);
+    add(cu, new T.SphereGeometry(.185, 24, 14, 0, 6.3, 0, 1.75), k.tela, 0, .73, .01); add(cu, cono(.08, .2), k.tela, 0, .87, -.12, -1.1); add(cu, cil(.15, .17, .1), k.tela, 0, .61, .05); add(cu, caja(.09, .03, .36), k.tela, .1, .56, -.24, .5, -.25);
+    arma.position.set(.26, .42, .2); const pu = (g, x) => { add(g, esf(.065), k.piel, x); add(g, cil(.022, .022, .1), k.mad, x, 0, .02, PI / 2); add(g, caja(.12, .02, .025), k.oro, x, 0, .08); add(g, cono(.035, .32, 4), k.acero, x, 0, .25, PI / 2); }; pu(arma, 0);
+    const o = new T.Group(); o.position.set(-.26, .4, .16); o.rotation.set(-.5, .4, 0); cu.add(o); pu(o, 0); },
+  tanque(k){ const {cu, arma} = k; k.pies(); add(cu, cil(.24, .28, .4), k.acero, 0, .42, 0); add(cu, cil(.285, .3, .1), k.tela, 0, .28, 0); [-1, 1].forEach(s => add(cu, esf(.14), k.acero, s * .28, .6, 0)); add(cu, cil(.19, .2, .32), k.acero, 0, .8, 0);
+    add(cu, esf(.19), k.acero, 0, .95, 0).scale.y = .55; add(cu, caja(.27, .045, .05), M(0x15100c), 0, .83, .175); add(cu, cono(.06, .28), k.tela, 0, 1.13, -.05, -.4);
+    arma.position.set(-.16, .48, .34); add(arma, cil(.32, .32, .06, 6), k.tela, 0, 0, 0, PI / 2); add(arma, tor(.3, .032), k.oro); add(arma, esf(.09), k.oro, 0, 0, .04); k.mano(.34, .42, .08); },
+  shooter(k){ const {cu, arma} = k; k.pies(); add(cu, cono(.27, .6), k.tela, 0, .44, 0); add(cu, esf(.17), k.piel, 0, .73, .02); k.ojos(.74, .18); add(cu, cil(.33, .33, .03), k.osc, 0, .83, 0); add(cu, cil(.13, .19, .18), k.osc, 0, .92, 0); add(cu, tor(.175, .02), k.oro, 0, .86, 0, PI / 2);
+    add(cu, cono(.03, .3), M(0xfff0d0), .17, 1, -.05, -.5, 0, -.4); arma.position.set(.02, .5, .28); add(arma, cil(.035, .045, .62), k.acero, 0, .03, .22, PI / 2); add(arma, caja(.07, .1, .28), k.mad, 0, -.02, -.1, .15); add(arma, cil(.065, .05, .1), k.oro, 0, .03, .54, PI / 2);
+    [-.09, .09].forEach((x, i) => add(arma, esf(.07), k.piel, x * .8, -.02, i * .18 - .05)); },
+  mago(k){ const {cu, arma} = k; add(cu, cono(.31, .75), k.tela, 0, .48, 0); add(cu, tor(.27, .025), k.oro, 0, .2, 0, PI / 2); add(cu, esf(.17), k.piel, 0, .77, .02); k.ojos(.79, .18); add(cu, cono(.13, .3), M(0xf4f1ea), 0, .6, .14, PI - .25); add(cu, cil(.32, .32, .025), k.osc, 0, .87, 0);
+    add(cu, cono(.2, .42), k.osc, 0, 1.08, -.03, -.15); add(cu, cono(.08, .2), k.osc, 0, 1.3, -.12, -.9); arma.position.set(.3, .5, .1); add(arma, esf(.07), k.piel); add(arma, cil(.026, .03, .95), k.mad, 0, .08, 0);
+    k.g.orbe = add(arma, new T.IcosahedronGeometry(.11, 0), M(0xffa030, {emissive: 0xff6a10, emissiveIntensity: 1.6}), 0, .64, 0); k.mano(-.24, .5, .14); },
+  support(k){ const {cu, arma} = k; k.pies(); add(cu, cil(.17, .26, .42), M(0xf3ead6), 0, .42, 0); add(cu, caja(.13, .42, .03), k.tela, 0, .42, .235, -.2); add(cu, esf(.18), k.piel, 0, .76, 0); k.ojos(.77, .17); add(cu, new T.SphereGeometry(.205, 24, 14, 0, 6.3, 0, 1.75), k.tela, 0, .79, -.03);
+    k.g.orbe = add(cu, tor(.17, .02), M(0xffe07a, {emissive: 0xffc830, emissiveIntensity: 1.2}), 0, 1.1, 0, PI / 2); arma.position.set(.28, .46, .12); add(arma, esf(.07), k.piel); add(arma, cil(.026, .026, .5), k.oro, 0, .1, 0); add(arma, esf(.09), k.oro, 0, .38, 0);
+    [0, 1, 2].forEach(i => add(arma, tor(.095, .014), k.oro, 0, .38, 0, 0, i * 1.05)); k.mano(-.25, .44, .14); },
+  debuffer(k){ const {cu, arma} = k, luz = M(0xb6ff4a, {emissive: 0x8dff20, emissiveIntensity: 1.2}); add(cu, cono(.33, .8), k.osc, 0, .5, 0); add(cu, esf(.2), k.osc, 0, .8, -.02); add(cu, cono(.17, .34), k.osc, 0, 1, -.12, -.6); add(cu, esf(.145), M(0x120d10), 0, .79, .085); [-.05, .05].forEach(x => add(cu, esf(.026), luz, x, .8, .225));
+    arma.position.set(0, .5, .34); add(arma, esf(.13), M(0x3f7d2a)); add(arma, tor(.1, .03), k.cuero, 0, .1, 0, PI / 2); add(arma, cil(.09, .09, .02), luz, 0, .11, 0); [-1, 1].forEach(s => add(arma, esf(.06), M(0x9db58a), s * .14, 0, .02)); }
+};
+function figura(rol, e){
+  const g = new T.Group(), q = EQ[e], cu = new T.Group(), arma = new T.Group(); g.add(cu); cu.add(arma);
+  const k = {g, cu, arma, tela: M(q.t), osc: M(q.o), oro: M(0xe0a93f, {metalness: .35, roughness: .35}), acero: M(0xb9c4cf, {metalness: .25, roughness: .38}), piel: M(0xe9b48a), mad: M(0x7a4a22), cuero: M(0x5b3a22)};
+  k.ojos = (y, z) => [-.07, .07].forEach(x => add(cu, esf(.026), M(0x1d130d), x, y, z));
+  k.pies = () => [-.1, .1].forEach(x => add(cu, esf(.09), k.cuero, x, .18, .05).scale.set(1, .8, 1.3));
+  k.mano = (x, y, z) => add(cu, esf(.075), k.piel, x, y, z);
+  g.base = add(g, cil(.38, .42, .12, 32), M(q.b, {roughness: .35, metalness: .3}), 0, .06, 0); g.aro = add(g, tor(.385, .022), M(0xe0a93f, {metalness: .35, roughness: .35}), 0, .12, 0, PI / 2);
+  (FIG[rol] || FIG.warrior)(k);
+  g.cu = cu; g.arma = arma; arma.p0 = arma.position.clone(); g.fase = Math.random() * 6; g.gira = e ? 0 : PI; g.rotation.y = g.gira;
+  g.mats = []; g.traverse(o => { if(o.material && !g.mats.includes(o.material)) g.mats.push(o.material); });
+  g.burbuja = add(g, esf(.62), new T.MeshStandardMaterial({color: 0x8fd0ff, transparent: true, opacity: .2, roughness: .1, depthWrite: false}), 0, .6, 0); g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
+  g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
+  return g;
+}
+
+// ---------- Los escenarios ----------
+const PISO = {taberna: [0x3a2416, 0x6b4225, [.36, .225, .12]], bosque: [0x18220f, 0x4a5a2a, [.2, .3, .11]], templo: [0x1c1f26, 0x5a5f69, [.33, .33, .32]]};
+const OBS = {
+  taberna: {
+    alto(g){ const pts = [[.29, 0], [.37, .2], [.39, .37], [.37, .54], [.29, .74]].map(a => new T.Vector2(...a)); add(g, new T.LatheGeometry(pts, 20), M(0x8a5428)); add(g, cil(.29, .29, .03), M(0xa36a38), 0, .73, 0); [.15, .58].forEach(y => add(g, tor(.365, .024), M(0x444444, {metalness: .6, roughness: .4}), 0, y, 0, PI / 2)); },
+    bajo(g){ add(g, cil(.47, .47, .06), M(0x9a6232), 0, .36, 0); add(g, cil(.09, .14, .36), M(0x5c3719), 0, .18, 0); add(g, cil(.09, .08, .16), M(0xb9b4a8), .16, .46, .05); add(g, esf(.09), M(0xfff3d6), .16, .54, .05).scale.y = .5; add(g, cil(.035, .04, .16), M(0xf4ead0), -.16, .46, -.08); const l = add(g, esf(.045), new T.MeshBasicMaterial({color: 0xffc24a}), -.16, .59, -.08); l.scale.y = 1.8; l.castShadow = false; }
+  },
+  bosque: {
+    alto(g, n){ add(g, cil(.09, .14, .5), M(0x6a4526), 0, .25, 0); const v = [0x3f7a36, 0x4c8a3c, 0x2f6a33][n % 3]; [[.5, .62, .6], [.4, .55, .95], [.27, .45, 1.27]].forEach(([r, h, y]) => add(g, cono(r, h, 9), M(v, {flatShading: true}), 0, y, 0, 0, n)); },
+    bajo(g, n){ const o = new T.Group(); o.rotation.y = n; g.add(o); add(o, cil(.17, .19, .85, 12), M(0x74502e), 0, .18, 0, 0, 0, PI / 2); add(o, cil(.15, .15, .86, 12), M(0xd0a870), 0, .18, 0, 0, 0, PI / 2); [[.2, .33], [-.18, .34]].forEach(([x, y]) => { add(o, cil(.02, .025, .09), M(0xf0e6d0), x, y, .03); add(o, new T.SphereGeometry(.06, 14, 8, 0, 6.3, 0, 1.6), M(0xc8402f), x, y + .04, .03); }); }
+  },
+  templo: {
+    alto(g, n){ const p = M(0xb8b3a4, {flatShading: true}), h = [1.15, .8, 1.3][n % 3]; add(g, caja(.72, .12, .72), p, 0, .06, 0); add(g, cil(.24, .27, h, 10), p, 0, .12 + h / 2, 0); if(n % 3 !== 1) add(g, caja(.6, .12, .6), p, 0, .18 + h, 0); else add(g, cono(.22, .16, 6), p, .04, .98, 0, .3); add(g, esf(.12), M(0x5d8a3e), .2, .16, .2).scale.y = .5; },
+    bajo(g, n, i){ const p = M(0xa39e90, {flatShading: true}); if(i === A.id(4, 4)){ add(g, caja(.8, .3, .56), p, 0, .15, 0); add(g, caja(.9, .08, .66), p, 0, .34, 0); const o = add(g, new T.OctahedronGeometry(.13), M(0x62d8e8, {emissive: 0x2ab0d0, emissiveIntensity: 1.3}), 0, .58, 0); g.flota = o; }
+      else [[0, .13, 0, .3], [.24, .09, .16, .19], [-.22, .1, .14, .21], [.02, .08, -.26, .17]].forEach(([x, y, z, s], j) => add(g, caja(s, s * .8, s), p, x, y, z, j * .3, j, j * .2)); }
+  }
+};
+
+// `manual` (para grabar las animaciones: docs/bocetos/ajedrez-animaciones.html): no dibuja solo; se avanza con `paso(t)` y el reloj es `ahora`.
+export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, sirve = () => false, quieto, manual, ahora = () => performance.now()}){
+  const r = new T.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
+  let dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  r.setPixelRatio(dpr); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
+  caja0.appendChild(r.domElement); r.domElement.className = 'aj-lienzo';
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60);
+  const cielo = new T.HemisphereLight(0xffe6c0, 0x30201a, 1.15); S.add(cielo);
+  const sol = new T.DirectionalLight(0xffe2b0, 2.5); sol.position.set(-6, 11, 4); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, {left: -7, right: 7, top: 7, bottom: -7}); sol.shadow.radius = 4; S.add(sol);
+  const chispaLuz = new T.PointLight(0xff7a20, 0, 5); S.add(chispaLuz);
+  const pos = (i, y = 0) => { const p = A.xy(i); return new T.Vector3(p.x * 1.04, y, p.z * 1.04); };
+  const ALTO = .08;
+
+  // El tablero
+  const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = [];
+  function mapa(k){
+    if(k === mapaVisto) return; mapaVisto = k; capa.clear(); casillas = {}; flotan = [];
+    const [, borde, col] = PISO[k];
+    add(capa, cil(5.55, 5.75, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
+    add(capa, new T.TorusGeometry(5.5, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
+    const h = cil(.575, .59, .16, 6);
+    A.CEL.forEach(i => { const v = ((i * 7) % 5) * .014, p = pos(i); const o = add(capa, h, M(new T.Color(col[0] + v * 2.2, col[1] + v * 2, col[2] + v), {roughness: .85}), p.x, 0, p.z); o.userData.i = i; casillas[i] = o; });
+    let n = 0; Object.entries(A.terreno[k]).forEach(([i, q]) => { const g = new T.Group(), p = pos(+i); g.position.set(p.x, ALTO, p.z); OBS[k][q](g, n++, +i); g.traverse(o => { o.userData.i = +i; }); if(g.flota) flotan.push(g.flota); capa.add(g); });
+    cielo.color.set(k === 'bosque' ? 0xe6f2c8 : k === 'templo' ? 0xd5e0f2 : 0xffe6c0);
+  }
+  // Luces sobre las casillas: {casilla: color}
+  const luzG = cil(.5, .5, .02, 6), luces = new Map();
+  function pintarLuces(m){
+    luces.forEach((o, i) => { if(!(i in m)){ S.remove(o); o.material.dispose(); luces.delete(i); } });
+    Object.entries(m).forEach(([i, c]) => { let o = luces.get(i); if(!o){ const p = pos(+i); o = new T.Mesh(luzG, new T.MeshStandardMaterial({transparent: true, opacity: .72, emissiveIntensity: .3})); o.position.set(p.x, .092, p.z); S.add(o); luces.set(i, o); } o.material.color.set(c); o.material.emissive.set(c); });
+  }
+  const elegida = add(S, tor(.5, .035), new T.MeshBasicMaterial({color: 0xffe08a}), 0, 0, 0, PI / 2); elegida.castShadow = false; elegida.visible = false;
+
+  // Las fichas
+  const fichas = []; let sel = -1;
+  const etiquetas = document.createElement('div'); etiquetas.className = 'aj-etiquetas'; caja0.appendChild(etiquetas);
+  // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
+  const velo = (g, f) => g.mats.forEach(m => { if(m.transparent !== f < 1){ m.transparent = f < 1; m.needsUpdate = true; } m.opacity = f; });
+  function vestir(g, p, puede){
+    velo(g, p.sig ? .34 : 1);
+    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
+  }
+  function limpiar(){ fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
+  function ponerFicha(p, i){
+    const g = figura(p.rol, p.e); g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
+    g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
+  }
+  // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
+  function sincronizar(P, {et, puede, at} = {}){
+    if(fichas.length > P.length || fichas.some((g, i) => P[i] && (g.rol !== P[i].rol))) limpiar();
+    P.forEach((p, i) => {
+      const g = fichas[i] || ponerFicha(p, i); g.rol = p.rol;
+      g.visible = p.v > 0; g.et.hidden = !(p.v > 0);
+      const c = at && at.i === i ? at.c : p.p;
+      if(g.casilla !== c){ g.casilla = c; g.position.copy(pos(c, ALTO)); }
+      if(g.et.dataset.h !== et(i)){ g.et.innerHTML = et(i); g.et.dataset.h = et(i); }
+      vestir(g, p, puede && puede(i));
+    });
+  }
+  // ---- Animaciones: avanzan con los cuadros, pero terminan por reloj (una pestaña que no se mira no dibuja cuadros) ----
+  const vivas = new Set(), vel = quieto ? .35 : 1;
+  async function tw(ms, fn){ const a = {t0: ahora(), ms: ms * vel, fn}; vivas.add(a); await dormir(ms * vel); vivas.delete(a); fn(1); }
+  const mirar = (g, c) => { const d = pos(c).sub(g.position); if(Math.hypot(d.x, d.z) > .05) g.gira = Math.atan2(d.x, d.z); };
+  const basic = (c, o) => new T.MeshBasicMaterial({color: c, transparent: true, ...o});
+  async function onda(p, c, tam, ms = 550){ const o = new T.Mesh(tor(.5, .05), basic(c)); o.rotation.x = PI / 2; o.position.set(p.x, .3, p.z); S.add(o); await tw(ms, t => { o.scale.setScalar(.4 + t * tam * 2); o.material.opacity = 1 - t; }); S.remove(o); }
+  async function chispas(p, c, n = 16, ms = 650, sube){ const l = [...Array(n)].map((_, i) => { const o = new T.Mesh(esf(.045), basic(i % 3 ? c : 0xffffff)); o.v = new T.Vector3(Math.sin(i * 2.4) * (.6 + i % 3 * .4), sube ? 1.3 + i % 4 * .3 : 1.2 + i % 4 * .5, Math.cos(i * 2.4) * (.6 + i % 3 * .4)); if(sube) o.v.multiply(new T.Vector3(.45, 1, .45)); S.add(o); return o; });
+    await tw(ms, t => l.forEach(o => { o.position.copy(p).addScaledVector(o.v, t * .75); if(!sube) o.position.y -= t * t * 1.3; o.scale.setScalar(1.4 * (1 - t) + .01); })); l.forEach(o => S.remove(o)); }
+  async function vuela(a, b, c, {tam = .1, arco = .25, ms = 380, luz} = {}){ const o = new T.Mesh(esf(tam), basic(c)); S.add(o); if(luz) chispaLuz.color.set(c);
+    await tw(ms, t => { o.position.lerpVectors(a, b, t); o.position.y += Math.sin(t * PI) * arco; if(luz){ chispaLuz.position.copy(o.position); chispaLuz.intensity = 16; } }); S.remove(o); if(luz) tw(400, t => { chispaLuz.intensity = 40 * (1 - t); }); }
+  const pecho = i => fichas[i].position.clone().setY(.65);
+  function numero(i, txt, clase){ const e = document.createElement('div'); e.className = 'aj-num ' + (clase || ''); e.textContent = txt; e.p = fichas[i].position.clone().setY(1.35); etiquetas.appendChild(e); flota.add(e); dormir(1300).then(() => { e.remove(); flota.delete(e); }); }
+  const flota = new Set();
+  // Le llega el golpe: se sacude, el número, y si cae, se da vuelta y se va.
+  function recibe(x, alVida, color){
+    const g = fichas[x.i]; if(!g) return null;
+    if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
+    alVida(x.i, x.d);
+    if(x.d <= 0) return null;
+    chispas(pecho(x.i), color || 0xffc040, 9, 420);
+    if(x.m) return (async () => { await tw(380, t => { g.cu.rotation.x = -.5 * Math.sin(t * PI / 2); }); g.et.hidden = true; await tw(520, t => { g.rotation.z = su(t) * 1.45; g.position.y = ALTO + .1 - t * t * .2; }); await tw(260, t => { g.scale.setScalar(1 - t + .001); }); g.visible = false; g.scale.setScalar(1); g.rotation.z = 0; })();
+    return tw(420, t => { g.cu.rotation.x = -.42 * Math.sin(t * PI); });
+  }
+
+  // ---------- 🎬 Cada fichita con lo suyo (dueño, 2026-12-26: «que cada token tenga animaciones para moverse, para atacar, para sus skills») ----------
+  // `g.cu` es el cuerpo (gira sobre los pies), `g.arma` lo que lleva en la mano; el frente es +z. Al terminar, `reposo` deja todo en su lugar.
+  // Para una ficha nueva: su paso en ANDA, su golpe en GOLPE y sus skills en HABE. Lo que falte usa lo de siempre.
+  const reposo = g => { g.cu.rotation.set(0, 0, 0); g.cu.position.set(0, 0, 0); g.cu.scale.set(1, 1, 1); g.arma.rotation.set(0, 0, 0); if(g.arma.p0) g.arma.position.copy(g.arma.p0); g.position.y = ALTO; };
+  const seno = t => Math.sin(t * PI), espera = ms => dormir(ms * vel);
+  const vuelta = (g, a, y = .55) => { g.cu.rotation.x = a; g.cu.position.set(0, y - y * Math.cos(a), -y * Math.sin(a)); };   // da vueltas en el aire, sobre su panza
+  const frente = g => new T.Vector3(Math.sin(g.gira), 0, Math.cos(g.gira));
+  const mano = g => { const p = new T.Vector3(); g.arma.getWorldPosition(p); return p; };
+  // Una bolita (o lo que sea) que se infla y se desvanece.
+  async function humo(p, c, n = 6, tam = .3, ms = 600, op = .5){ const l = [...Array(n)].map((_, i) => { const o = new T.Mesh(esf(1), basic(c, {opacity: op, depthWrite: false})), a = i * 2.4; o.d = new T.Vector3(Math.cos(a) * tam, .1 + i % 3 * .12, Math.sin(a) * tam); S.add(o); return o; });
+    await tw(ms, t => l.forEach((o, i) => { o.position.copy(p).addScaledVector(o.d, su(t) * 1.2); o.scale.setScalar(tam * (.25 + su(t) * (.6 + i % 3 * .2))); o.material.opacity = op * (1 - t); })); l.forEach(o => S.remove(o)); }
+  const polvo = p => humo(p.clone().setY(ALTO + .05), 0xcdb892, 5, .2, 420, .45);
+  // Una estela: un arco que barre alrededor.
+  async function barrido(g, c, ms, desde, hasta, alto = .5, radio = .75){ const o = new T.Mesh(new T.TorusGeometry(radio, .045, 6, 40, 1.5), basic(c, {side: T.DoubleSide})); o.rotation.x = PI / 2; const G = new T.Group(); G.add(o); G.position.copy(g.position).setY(alto); S.add(G); await tw(ms, t => { G.rotation.y = g.gira + desde + (hasta - desde) * t; o.material.opacity = .9 * seno(t); }); S.remove(G); }
+  async function rayo(a, b, c, ms = 200, gr = .05){ const d = b.clone().sub(a), o = new T.Mesh(cil(gr, gr, d.length(), 8), basic(c)); o.position.copy(a).addScaledVector(d, .5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize()); S.add(o); await tw(ms, t => { o.scale.set(1 - t * .8, 1, 1 - t * .8); o.material.opacity = 1 - t * t; }); S.remove(o); }
+  async function columna(p, c, ms = 600, rad = .32, alto = 3){ const o = new T.Mesh(new T.CylinderGeometry(rad, rad * 1.15, alto, 20, 1, true), basic(c, {side: T.DoubleSide, depthWrite: false})); o.position.copy(p).setY(alto / 2); S.add(o); await tw(ms, t => { o.scale.set(1 - t * .7, 1, 1 - t * .7); o.material.opacity = .65 * seno(Math.min(1, t * 1.3 + .1)); }); S.remove(o); }
+  // Cruces de curación que suben.
+  async function cruces(p, c, n = 6, ms = 900){ const l = [...Array(n)].map((_, i) => { const o = new T.Group(), m = basic(c); add(o, caja(.13, .045, .045), m); add(o, caja(.045, .13, .045), m); o.children.forEach(x => { x.castShadow = false; }); o.a = i * 1.1; o.m = m; S.add(o); return o; });
+    await tw(ms, t => l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.5 - i * .08)); o.position.set(p.x + Math.cos(o.a + t * 2) * .36, .2 + k * 1.25, p.z + Math.sin(o.a + t * 2) * .36); o.m.opacity = seno(k); })); l.forEach(o => S.remove(o)); }
+  const luzazo = (p, c, i = 30, ms = 300) => { chispaLuz.color.set(c); chispaLuz.position.copy(p); return tw(ms, t => { chispaLuz.intensity = i * (1 - t); }); };
+  // Ir de `a` a `b` con el salto y la inclinación que diga `f(t)`.
+  const lleva = (g, a, b, ms, f) => tw(ms, t => { g.position.set(a.x + (b.x - a.x) * t, ALTO, a.z + (b.z - a.z) * t); f(t); });
+
+  const ANDA = {
+    // Warrior: zancadas pesadas, bamboleándose con el hacha al hombro.
+    warrior: {async paso(g, a, b, n){ await lleva(g, a, b, 250, t => { g.position.y = ALTO + seno(t) * .24; g.cu.rotation.z = (n % 2 ? .2 : -.2) * seno(t); g.cu.rotation.x = .12; g.arma.rotation.x = -.5 - .25 * seno(t); }); polvo(b); }},
+    // Asalto: corre agachado, casi sin saltar, con las dagas para atrás.
+    asalto: {async paso(g, a, b, n){ humo(a.clone().setY(.2), 0x2b2b33, 3, .16, 380, .4); await lleva(g, a, b, 125, t => { g.position.y = ALTO + seno(t) * .06; g.cu.rotation.x = .52; g.cu.rotation.z = (n % 2 ? .22 : -.22) * seno(t); g.arma.rotation.x = 1.1; }); }},
+    // Tanque: pisotones; el piso tiembla.
+    tanque: {async paso(g, a, b, n){ await lleva(g, a, b, 340, t => { g.position.y = ALTO + seno(t) * .15; g.cu.rotation.z = (n % 2 ? .13 : -.13) * seno(t); }); polvo(b); onda(b, 0xcdb892, .55, 300); await tw(90, t => g.cu.scale.set(1 + .08 * seno(t), 1 - .1 * seno(t), 1 + .08 * seno(t))); }},
+    // Shooter: en puntas de pie, mirando para los costados, con el trabuco listo.
+    shooter: {async paso(g, a, b, n){ const y = g.gira; await lleva(g, a, b, 230, t => { g.position.y = ALTO + Math.abs(Math.sin(t * PI * 2)) * .1; g.rotation.y = g.gira = y + (n % 2 ? .3 : -.3) * seno(t); g.cu.rotation.x = .1; }); g.gira = y; }},
+    // Mago: no camina, flota, y va dejando chispitas.
+    mago: {async antes(g){ await tw(130, t => { g.position.y = ALTO + .22 * su(t); }); }, async paso(g, a, b, n){ chispas(a.clone().setY(.25), 0xffb050, 5, 520); await lleva(g, a, b, 230, t => { g.position.y = ALTO + .22 + Math.sin((n + t) * PI) * .05; g.cu.rotation.x = .24; g.arma.rotation.x = -.2; }); }, async fin(g){ await tw(170, t => { g.position.y = ALTO + .22 * (1 - su(t)); g.cu.rotation.x = .24 * (1 - t); }); }},
+    // Support: saltitos contentos, con la aureola rebotando.
+    support: {async paso(g, a, b, n){ await lleva(g, a, b, 230, t => { g.position.y = ALTO + seno(t) * .4; g.cu.rotation.z = (n % 2 ? .1 : -.1) * seno(t); if(g.orbe) g.orbe.position.y = 1.1 + .17 * seno(t); g.cu.scale.y = 1 + .07 * seno(t); }); if(g.orbe) g.orbe.position.y = 1.1; }},
+    // Debuffer: se desliza como un fantasma, y le gotea el caldero.
+    debuffer: {async paso(g, a, b, n){ humo(a.clone().setY(.12), 0x7bd13a, 4, .15, 650, .4); await lleva(g, a, b, 250, t => { g.position.y = ALTO + .05; g.cu.rotation.z = Math.sin((n + t) * PI) * .17; g.cu.rotation.x = .16; g.cu.rotation.y = Math.sin((n + t) * PI) * .25; }); }}
+  };
+  async function andar(i, camino){
+    const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, l = camino.filter((c, k) => k || c !== g.casilla); let n = 0;
+    if(!l.some(c => c !== g.casilla)) return;
+    mirar(g, l[0]); if(A1.antes) await A1.antes(g);
+    for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); g.casilla = c; await A1.paso(g, a, b, n++); }
+    if(A1.fin) await A1.fin(g);
+    g.position.copy(pos(g.casilla, ALTO)); reposo(g);
+  }
+
+  // `b`: la ficha blanco · `dan(color)`: el golpe llega ahora (sacude, baja la vida) · `a0`: de dónde sale.
+  const GOLPE = {
+    // Salta con el hacha en alto y la baja de punta.
+    async warrior(g, b, dan){ const a0 = g.position.clone(), z = a0.clone().lerp(b.position, .42);
+      await tw(230, t => { g.arma.rotation.x = -1.9 * su(t); g.cu.rotation.x = -.25 * su(t); g.cu.scale.y = 1 - .1 * seno(t); });
+      await tw(200, t => { g.position.lerpVectors(a0, z, t).setY(ALTO + seno(t * .8 + .1) * .55); g.arma.rotation.x = -1.9; });
+      await tw(90, t => { g.position.y = (ALTO + .25) * (1 - t) + ALTO * t; g.arma.rotation.x = -1.9 + 3.1 * t; g.cu.rotation.x = -.25 + .75 * t; });
+      polvo(b.position); onda(b.position, 0xffe0a0, .6, 300); const d = dan(0xffd080); await espera(150);
+      await Promise.all([d, tw(260, t => { g.position.lerpVectors(z, a0, su(t)).setY(ALTO + seno(t) * .15); g.arma.rotation.x = 1.2 * (1 - t); g.cu.rotation.x = .5 * (1 - t); })]); },
+    // Dos puñaladas cruzadas, rapidísimas, y se despega con una voltereta para atrás.
+    async asalto(g, b, dan, crit){ const a0 = g.position.clone(), z = a0.clone().lerp(b.position, .5);
+      await tw(110, t => { g.cu.rotation.x = .5 * t; g.cu.scale.y = 1 - .14 * t; }); humo(a0.clone().setY(.2), 0x2b2b33, 3, .16, 300, .4);
+      await tw(80, t => { g.position.lerpVectors(a0, z, t); }); barrido(g, crit ? 0xffe060 : 0xd8e4ee, 150, -1.2, .8, .55, .5);
+      await tw(110, t => { g.cu.rotation.y = -.9 * seno(t); g.arma.rotation.x = -1.3 * seno(t); }); barrido(g, crit ? 0xffe060 : 0xd8e4ee, 150, .8, -1.2, .4, .5); const d = dan(0xffe0a0);
+      await tw(110, t => { g.cu.rotation.y = .9 * seno(t); }); g.cu.scale.y = 1;
+      await Promise.all([d, tw(290, t => { g.position.lerpVectors(z, a0, t).setY(ALTO + seno(t) * .5); vuelta(g, -2 * PI * su(t)); })]); },
+    // Toma envión con el escudo y empuja con todo el cuerpo.
+    async tanque(g, b, dan){ const a0 = g.position.clone(), z = a0.clone().lerp(b.position, .38), q = b.position.clone(), h = q.clone().addScaledVector(frente(g), .2);
+      await tw(260, t => { g.cu.rotation.y = .75 * su(t); g.cu.rotation.x = -.12 * su(t); }); await tw(110, t => { g.position.lerpVectors(a0, z, t); g.cu.rotation.y = .75 - 1.05 * t; g.arma.position.z = .34 + .3 * t; g.cu.rotation.x = .25 * t; });
+      onda(b.position, 0xd8e4ee, .8, 330); luzazo(pecho(fichas.indexOf(b)), 0xfff0d0, 14, 200); const d = dan(0xffffff); tw(320, t => { b.position.x = q.x + (h.x - q.x) * seno(t); b.position.z = q.z + (h.z - q.z) * seno(t); });
+      await espera(130); await Promise.all([d, tw(300, t => { g.position.lerpVectors(z, a0, su(t)); g.cu.rotation.y = -.3 * (1 - t); g.arma.position.z = .64 - .3 * t; g.cu.rotation.x = .25 * (1 - t); })]); },
+    // Apunta, fogonazo, humo y la patada del trabuco.
+    async shooter(g, b, dan){ const a0 = g.position.clone(), f = frente(g), i = fichas.indexOf(b); await tw(260, t => { g.arma.position.y = .5 + .14 * su(t); g.cu.rotation.x = .1 * t; }); await espera(90);
+      const boca = mano(g).addScaledVector(f, .6); luzazo(boca, 0xffc060, 26, 180); humo(boca, 0xe8e0d0, 5, .16, 650, .55); chispas(boca, 0xffd060, 6, 220); rayo(boca, pecho(i), 0xfff0a0, 170, .03);
+      tw(300, t => { const k = seno(Math.sqrt(t)); g.position.copy(a0).addScaledVector(f, -.16 * k); g.cu.rotation.x = -.28 * k; g.arma.rotation.x = -.45 * k; }); await espera(60); await dan(0xfff0a0); await tw(140, t => { g.arma.position.y = .64 - .14 * t; }); },
+    // Revolea el bastón y descarga un rayo quebrado.
+    async mago(g, b, dan){ const i = fichas.indexOf(b); await tw(330, t => { g.arma.rotation.z = -2 * PI * su(t); g.position.y = ALTO + .16 * su(t); }); g.arma.rotation.z = 0;
+      const a = mano(g).setY(1.3), z = pecho(i); let p = a; luzazo(z, 0xff9040, 22, 300); for(let k = 1; k <= 5; k++){ const q = a.clone().lerp(z, k / 5); if(k < 5) q.add(new T.Vector3((k % 2 ? .16 : -.16), (k % 2 ? -.1 : .12), (k % 2 ? -.12 : .1))); rayo(p, q, k % 2 ? 0xffb050 : 0xfff0c0, 280, .035); p = q; }
+      tw(200, t => { g.arma.rotation.x = .5 * seno(t); }); await dan(0xff9040); await tw(200, t => { g.position.y = ALTO + .16 * (1 - t); }); },
+    // Levanta el cetro y al rival le cae un haz de luz del cielo.
+    async support(g, b, dan){ await tw(280, t => { g.arma.position.y = .46 + .3 * su(t); g.cu.scale.y = 1 + .06 * su(t); if(g.orbe) g.orbe.scale.setScalar(1 + .5 * su(t)); });
+      columna(b.position, 0xffe890, 520); luzazo(b.position.clone().setY(1.2), 0xffe890, 24, 420); await espera(130); onda(b.position, 0xffe890, .7, 380); await dan(0xffe890);
+      await tw(180, t => { g.arma.position.y = .76 - .3 * t; g.cu.scale.y = 1.06 - .06 * t; if(g.orbe) g.orbe.scale.setScalar(1.5 - .5 * t); }); },
+    // Saca un frasco del caldero, lo tira girando y revienta en una nube verde.
+    async debuffer(g, b, dan){ const i = fichas.indexOf(b); await tw(220, t => { g.arma.rotation.x = -.4 * seno(t); g.cu.rotation.y = -.5 * su(t); }); tw(140, t => { g.cu.rotation.y = -.5 + .8 * t; }).then(() => tw(160, t => { g.cu.rotation.y = .3 * (1 - t); }));
+      const o = new T.Group(); add(o, esf(.09), M(0x8dff20, {emissive: 0x6fd010, emissiveIntensity: .9})); add(o, cil(.03, .03, .1), M(0xd8c090), 0, .1, 0); S.add(o); const a = mano(g).setY(.75), z = pecho(i); await tw(400, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .8; o.rotation.set(t * 9, 0, t * 6); }); S.remove(o);
+      humo(z.setY(.45), 0x8dff20, 8, .34, 750, .5); await dan(0x8dff20); }
+  };
+  const HABE = {
+    // Dos vueltas y media con el hacha extendida, y las estelas alrededor.
+    async remolino(g, x, dan){ const y0 = g.gira; await tw(200, t => { g.cu.rotation.y = -.8 * su(t); g.arma.rotation.z = -1.35 * su(t); g.cu.scale.y = 1 - .1 * t; });
+      const gira = tw(760, t => { g.rotation.y = g.gira = y0 + su(t) * PI * 6; g.position.y = ALTO + .14 * seno(t); g.arma.rotation.z = -1.35; }); [0, 2.1, 4.2].forEach(d => barrido(g, 0xfff0c0, 740, d, d + PI * 5, .52, .95)); await espera(260); onda(g.position, 0xfff0b0, 1.4, 450); await Promise.all([gira, dan()]); polvo(g.position); await tw(150, t => { g.arma.rotation.z = -1.35 * (1 - t); g.cu.rotation.y = -.8 * (1 - t); }); g.gira = y0; },
+    // Rasca el piso como un toro, baja los cuernos y sale disparado.
+    async embestida(g, x, dan, b){ const a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
+      for(let k = 0; k < 2; k++){ polvo(a.clone().addScaledVector(f, -.25)); await tw(170, t => { g.cu.rotation.x = .3 + .15 * seno(t); g.position.copy(a).addScaledVector(f, -.12 * seno(t)); }); }
+      g.casilla = x.fin; let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t * t); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
+      onda(b.position, 0xffd080, 1.1, 380); luzazo(pecho(x.b), 0xffd080, 24, 220); chispas(pecho(x.b), 0xffd080, 14, 480); const d = dan(); tw(380, t => { b.position.copy(q).addScaledVector(f, .28 * seno(t)).setY(ALTO + .22 * seno(t)); }); await Promise.all([d, tw(260, t => { g.cu.rotation.x = .62 * (1 - su(t)); })]); },
+    // Revienta una bomba de humo a los pies y desaparece adentro.
+    async sigilo(g){ await tw(170, t => { g.cu.scale.set(1 + .1 * t, 1 - .22 * t, 1 + .1 * t); g.arma.rotation.x = -1.2 * t; }); humo(g.position.clone().setY(.25), 0x4a4654, 12, .5, 950, .75); await espera(120); await tw(450, t => { g.cu.rotation.y = 2 * PI * su(t); velo(g, 1 - .66 * t); g.cu.scale.set(1.1 - .1 * t, .78 + .22 * t, 1.1 - .1 * t); g.arma.rotation.x = -1.2 * (1 - t); }); },
+    // Le salta por encima, lo apuñala por la espalda y vuelve.
+    async daga(g, x, dan, b){ const a = g.position.clone(), f = frente(g), z = b.position.clone().addScaledVector(f, .5), y0 = g.gira; await tw(130, t => { g.cu.scale.y = 1 - .18 * t; });
+      await tw(330, t => { g.position.lerpVectors(a, z, t).setY(ALTO + seno(t) * 1.25); vuelta(g, 2 * PI * su(t)); }); g.rotation.y = g.gira = y0 + PI; reposo(g);
+      await tw(110, t => { g.arma.rotation.x = -1.2 * seno(t); g.cu.rotation.x = .5 * seno(t); }); humo(pecho(x.b), 0x8dff20, 7, .26, 800, .5); numero(x.b, '🐍'); const d = dan(0x8dff20); await espera(170);
+      await Promise.all([d, tw(310, t => { g.position.lerpVectors(z, a, t).setY(ALTO + seno(t) * 1.05); vuelta(g, 2 * PI * su(t)); })]); g.gira = y0; },
+    // Golpea el escudo tres veces, se agranda y los llama.
+    async provocar(g, x){ for(let k = 0; k < 3; k++){ await tw(170, t => { g.arma.position.z = .34 + .16 * seno(t); g.cu.rotation.x = -.18 * seno(t); g.cu.scale.setScalar(1 + .05 * k + .05 * seno(t)); g.position.y = ALTO + .06 * seno(t); }); onda(g.position, k % 2 ? 0xff8a4a : 0xff4a3a, 1 + k * .75, 520); }
+      numero(x.p, '¡VENGAN!', 'crit'); luzazo(g.position.clone().setY(1), 0xff4a3a, 26, 500); x.ob.forEach(o => { numero(o.i, '😡'); const f = fichas[o.i]; mirar(f, g.casilla); tw(420, t => { f.position.y = ALTO + Math.abs(Math.sin(t * PI * 2)) * .14; }); }); await tw(420, t => { g.cu.scale.setScalar(1.1 - .1 * t); g.cu.rotation.z = Math.sin(t * PI * 6) * .05 * (1 - t); }); },
+    // Clava el escudo en el piso y se levanta la burbuja sobre los suyos.
+    async escudo(g, x){ await tw(240, t => { g.arma.position.y = .48 + .45 * su(t); g.cu.rotation.x = -.15 * t; }); await tw(90, t => { g.arma.position.y = .93 - .62 * t; g.cu.rotation.x = -.15 + .35 * t; }); polvo(g.position.clone().addScaledVector(frente(g), .35)); onda(g.position, 0x8fd0ff, 1.5, 650); luzazo(g.position.clone().setY(1), 0x8fd0ff, 24, 500);
+      x.ob.forEach(o => { const f = fichas[o.i]; f.burbuja.visible = true; tw(480, t => { f.burbuja.scale.setScalar(.01 + su(t) * (1 + .15 * seno(t))); }); if(o.i !== x.p) chispas(pecho(o.i), 0x8fd0ff, 8, 500, true); }); await espera(380); await tw(260, t => { g.arma.position.y = .31 + .17 * t; g.cu.rotation.x = .2 * (1 - t); }); },
+    // Rodilla en tierra, junta energía en la boca del trabuco y tira.
+    async tiro(g, x, dan, b){ const a0 = g.position.clone(), f = frente(g); await tw(220, t => { g.cu.scale.y = 1 - .15 * su(t); g.arma.position.y = .5 + .12 * t; }); const boca = mano(g).addScaledVector(f, .62), o = new T.Mesh(esf(.12), basic(0xffe060)); o.position.copy(boca); S.add(o);
+      const l = [...Array(12)].map((_, i) => { const q = new T.Mesh(esf(.035), basic(0xfff0a0)), n = i * 2.4; q.v = new T.Vector3(Math.cos(n) * .7, Math.sin(n * 1.7) * .5, Math.sin(n) * .7); S.add(q); return q; }); chispaLuz.color.set(0xffd060); chispaLuz.position.copy(boca);
+      await tw(620, t => { o.scale.setScalar(.2 + t * 1.1 + Math.sin(t * 50) * .08); chispaLuz.intensity = 14 * t; l.forEach((q, i) => { const k = (t * 2 + i / 12) % 1; q.position.copy(boca).addScaledVector(q.v, 1 - k); q.material.opacity = k; }); g.cu.position.x = Math.sin(t * 60) * .008 * t; }); S.remove(o); l.forEach(q => S.remove(q));
+      rayo(boca, pecho(x.b), 0xffe060, 380, .12); rayo(boca, pecho(x.b), 0xffffff, 300, .05); luzazo(boca, 0xffe060, 45, 300); humo(boca, 0xe8e0d0, 8, .26, 850, .6); onda(b.position, 0xffe060, .9, 420); chispas(pecho(x.b), 0xffe060, 18, 560);
+      const d = dan(0xffe060); await Promise.all([d, tw(480, t => { const k = seno(Math.sqrt(t)); g.position.copy(a0).addScaledVector(f, -.34 * k); g.cu.rotation.x = -.45 * k; g.arma.rotation.x = -.6 * k; g.cu.scale.y = .85 + .15 * t; })]); },
+    // El orbe crece sobre el bastón, sale en arco y explota.
+    async bola(g, x, dan, b){ const o = new T.Mesh(esf(.2), basic(0xff9a30)), c = new T.Mesh(esf(.12), basic(0xfff0b0)); o.add(c); S.add(o); chispaLuz.color.set(0xff7a20); const a = g.position.clone().setY(1.75);
+      await tw(560, t => { g.arma.position.y = .5 + .22 * su(t); g.position.y = ALTO + .14 * su(t); o.position.copy(a); o.scale.setScalar(.1 + su(t) + Math.sin(t * 40) * .05); chispaLuz.position.copy(o.position); chispaLuz.intensity = 18 * t; });
+      tw(180, t => { g.arma.rotation.x = .75 * seno(t); }); const z = pecho(x.b).setY(.4); let u = 0; await tw(470, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .9; chispaLuz.position.copy(o.position); if(t - u > .14){ u = t; humo(o.position.clone(), 0xff8a30, 2, .12, 380, .6); } }); S.remove(o);
+      luzazo(z, 0xff7a20, 60, 550); onda(b.position, 0xff7a20, 1.5, 560); onda(b.position, 0xffd060, 1, 420); humo(z, 0xff6a20, 9, .62, 650, .7); humo(z, 0x3a2a22, 7, .6, 1100, .45); chispas(z, 0xffa030, 26, 800); await dan(0xff7a20); await tw(180, t => { g.arma.position.y = .72 - .22 * t; g.position.y = ALTO + .14 * (1 - t); }); },
+    // Levanta el cetro, la aureola se abre y al aliado le suben cruces.
+    async curar(g, x, dan){ await tw(260, t => { g.arma.position.y = .46 + .3 * su(t); g.position.y = ALTO + .16 * su(t); if(g.orbe) g.orbe.scale.setScalar(1 + .9 * su(t)); }); x.ob.forEach(o => { const f = fichas[o.i]; onda(f.position, 0x7dff9a, .9, 800); columna(f.position, 0x7dff9a, 800, .42, 2); cruces(f.position, 0xa8ffb8); luzazo(f.position.clone().setY(1), 0x7dff9a, 20, 800); tw(700, t => { f.cu.scale.setScalar(1 + .08 * seno(t)); }); }); await espera(350); await dan(); await espera(350);
+      await tw(220, t => { g.arma.position.y = .76 - .3 * t; g.position.y = ALTO + .16 * (1 - t); if(g.orbe) g.orbe.scale.setScalar(1.9 - .9 * t); }); },
+    // Le sopla un impulso: flechas doradas que suben y el aliado salta en el lugar.
+    async envion(g, x, dan, b){ await tw(180, t => { g.cu.rotation.x = -.3 * su(t); }); tw(200, t => { g.cu.rotation.x = -.3 + .6 * t; }).then(() => tw(200, t => { g.cu.rotation.x = .3 * (1 - t); })); await vuela(pecho(x.p), pecho(x.b), 0xffe060, {arco: .5, ms: 300, tam: .12, luz: true}); numero(x.b, '¡OTRA VEZ!', 'crit');
+      const l = [0, 1, 2].map(() => { const o = new T.Mesh(new T.TorusGeometry(.42, .05, 4, 3), basic(0xffe060)); o.rotation.x = PI / 2; S.add(o); return o; }); await tw(850, t => { l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.6 - i * .22)); o.position.copy(b.position).setY(.12 + k * 1.3); o.rotation.z = k * 5; o.material.opacity = seno(k); }); b.position.y = ALTO + Math.abs(Math.sin(t * PI * 3)) * .24; b.cu.rotation.y = 2 * PI * su(t); }); l.forEach(o => S.remove(o)); reposo(b); },
+    // Vuelca el caldero: las raíces corren por el piso hasta el rival y lo agarran.
+    async raices(g, x, dan, b){ await tw(260, t => { g.arma.rotation.x = 1.15 * su(t); g.cu.rotation.x = .2 * t; }); const a = g.position.clone(), n = Math.max(4, Math.round(a.distanceTo(b.position) * 4)), l = [];
+      for(let k = 1; k < n; k++){ const p = a.clone().lerp(b.position, k / n), o = add(S, cono(.05, .32), M(k % 2 ? 0x4f8f35 : 0x6fae3a), p.x + (k % 2 ? .07 : -.07), 0, p.z, (k % 2 ? .35 : -.35), 0, (k % 3 - 1) * .4); l.push(o); tw(160, t => { o.scale.setScalar(su(t) + .01); o.position.y = .2 * su(t); }); await espera(42); }
+      b.raices.visible = true; tw(320, t => { b.raices.scale.set(1.3 - .3 * t, su(t) + .01, 1.3 - .3 * t); }); humo(b.position.clone().setY(.2), 0x6fae3a, 6, .28, 600, .45); await dan(0x6fc04a); await tw(280, t => { l.forEach(o => o.scale.setScalar(1.01 - t)); g.arma.rotation.x = 1.15 * (1 - t); g.cu.rotation.x = .2 * (1 - t); }); l.forEach(o => S.remove(o)); },
+    // Manda un aro violeta que se le cierra en la boca.
+    async silencio(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); }); const l = [0, 1, 2].map(() => { const o = new T.Mesh(tor(.3, .035), basic(0xb080ff)); o.rotation.x = PI / 2; S.add(o); return o; }), a = pecho(x.p).setY(.9), z = b.position.clone().setY(.78);
+      await tw(480, t => l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.35 - i * .16)); o.position.lerpVectors(a, z, su(k)); o.rotation.z = k * 6; o.scale.setScalar(.5 + k); o.material.opacity = k ? .95 : 0; })); numero(x.b, '🤐'); luzazo(z, 0xb080ff, 18, 400); const d = dan(0xb080ff); await tw(360, t => l.forEach((o, i) => { o.position.y = z.y + (i - 1) * .13 * (1 - t); o.scale.setScalar(1.5 - .85 * su(t)); o.material.opacity = 1 - t * t; })); l.forEach(o => S.remove(o)); await d; }
+  };
+  const SALTA = {
+    // Se agacha, pega el salto con una vuelta en el aire y cae levantando polvo.
+    async shooter(g, c){ const a = g.position.clone(), b = pos(c, ALTO); await tw(150, t => { g.cu.scale.set(1 + .1 * t, 1 - .25 * t, 1 + .1 * t); }); polvo(a); await tw(560, t => { g.cu.scale.set(1, 1, 1); g.position.lerpVectors(a, b, t); g.position.y = ALTO + seno(t) * 1.6; vuelta(g, 2 * PI * su(t)); }); reposo(g); polvo(b); onda(b, 0xcdb892, .7, 320); await tw(150, t => g.cu.scale.set(1 + .13 * seno(t), 1 - .2 * seno(t), 1 + .13 * seno(t))); },
+    // Gira cada vez más rápido, se hace una columna de luz y aparece en otro lado.
+    async mago(g, c){ const y0 = g.gira; columna(g.position, 0xc090ff, 620, .36); chispas(pecho(fichas.indexOf(g)), 0xc090ff, 18, 700, true); await tw(360, t => { g.rotation.y = g.gira = y0 + t * t * 14; g.scale.set(1.001 - t, 1 + t * .7, 1.001 - t); }); g.position.copy(pos(c, ALTO)); columna(g.position, 0xc090ff, 620, .36); luzazo(g.position.clone().setY(1), 0xc090ff, 26, 500); await tw(360, t => { g.rotation.y = g.gira = y0 - (1 - t) * (1 - t) * 14; g.scale.set(t || .001, 1.7 - t * .7, t || .001); }); chispas(g.position.clone().setY(.4), 0xc090ff, 14, 600); g.scale.set(1, 1, 1); g.gira = y0; }
+  };
+  async function saltar(i, c){ const g = fichas[i]; if(g.casilla === c) return; if(g.rol !== 'mago') mirar(g, c); g.casilla = c; await (SALTA[g.rol] || SALTA.shooter)(g, c); g.position.copy(pos(c, ALTO)); reposo(g); }
+  async function habilidad(x, alVida){
+    const g = fichas[x.p]; if(!g) return;
+    const b = x.b >= 0 ? fichas[x.b] : null, dan = c => Promise.all(x.ob.map(o => recibe(o, alVida, c)));
+    if(b && b !== g){ mirar(g, b.casilla); await espera(170); }
+    if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
+    if(HABE[x.k]) await HABE[x.k](g, x, dan, b); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit);
+    if(g.visible){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
+    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
+  }
+  // Los eventos de una jugada, uno atrás del otro. `alVida(i, d)`: que baje (o suba) la vida del cartelito en el momento justo.
+  async function reproducir(ev, P, {alVida, et, alRonda}){
+    for(const x of ev){
+      if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
+        await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
+      else if(x.t === 'mov') await andar(x.p, x.c);
+      else if(x.t === 'salto') await saltar(x.p, x.c[0]);
+      else if(x.t === 'hab') await habilidad(x, alVida);
+      else if(x.t === 'pasa') { numero(x.p, 'pasa'); await dormir(500 * vel); }
+      else if(x.t === 'ronda'){ alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
+    }
+  }
+
+  // ---------- La cámara: se gira arrastrando y se acerca con la rueda ----------
+  // (x, y, h: hacia dónde mira; solo se corre para grabar)
+  const orb = {a: 0, inc: .86, d: 0, z: 1, x: 0, y: 0, h: 0}; let base = 0, w = 1, h = 1;
+  function medir(){ w = Math.max(50, caja0.clientWidth); h = Math.max(50, caja0.clientHeight); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const m = Math.tan(cam.fov * PI / 360); orb.d = Math.max(4.75 / m, 5.7 / (m * cam.aspect)) * 1.04; }
+  function camara(){ const a = base + orb.a, D = orb.d * orb.z, y = Math.sin(orb.inc) * D, k = Math.cos(orb.inc) * D; cam.position.set(orb.x + Math.sin(a) * k, y + orb.h, orb.y + Math.cos(a) * k); cam.lookAt(orb.x, orb.h, orb.y); }
+  const ray = new T.Raycaster(), punto = new T.Vector2();
+  function donde(ev){ const R = r.domElement.getBoundingClientRect(); punto.set((ev.clientX - R.left) / R.width * 2 - 1, -(ev.clientY - R.top) / R.height * 2 + 1); ray.setFromCamera(punto, cam);
+    const l = ray.intersectObjects([...fichas.filter(g => g.visible), ...capa.children], true).filter(q => q.object.visible && (q.object.userData.f != null || q.object.userData.i != null)); if(!l.length) return null;
+    // Una ficha puede tapar a otra: entre las que están bajo el mouse y sirven (`sirve`), la que tiene el cuerpo más cerca; si no sirve ninguna, la de adelante.
+    const que = q => { const u = q.object.userData; return u.f != null ? u.f : fichas.findIndex(g => g.visible && g.casilla === u.i); }, m = [...new Set(l.map(que))].filter(f => f >= 0 && sirve(f));
+    if(m.length){ const lejos = f => { v3.copy(fichas[f].position); v3.y += .5; v3.project(cam); return Math.hypot((v3.x - punto.x) * R.width, (v3.y - punto.y) * R.height); }, f = m.sort((a, b) => lejos(a) - lejos(b))[0]; return {f, c: fichas[f].casilla}; }
+    const f = que(l[0]), u = l[0].object.userData; return {f, c: u.f != null ? fichas[u.f].casilla : u.i}; }
+  let baja = null, pasa = '';
+  const L = r.domElement;
+  L.addEventListener('pointerdown', ev => { baja = {x: ev.clientX, y: ev.clientY, a: orb.a, i: orb.inc, mueve: false}; try{ L.setPointerCapture(ev.pointerId); }catch(_){} });
+  L.addEventListener('pointermove', ev => {
+    if(baja){ const dx = ev.clientX - baja.x, dy = ev.clientY - baja.y; if(baja.mueve || Math.hypot(dx, dy) > 7){ baja.mueve = true; orb.a = baja.a - dx * .006; orb.inc = Math.max(.55, Math.min(1.5, baja.i + dy * .005)); } return; }
+    const q = donde(ev), k = q ? q.c + '|' + q.f : ''; if(k !== pasa){ pasa = k; alPasar(q); }
+  });
+  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve){ const q = donde(ev); alTocar(q); } });
+  L.addEventListener('pointercancel', () => { baja = null; });
+  L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
+  L.addEventListener('wheel', ev => { ev.preventDefault(); orb.z = Math.max(.5, Math.min(1.25, orb.z * (ev.deltaY > 0 ? 1.07 : .935))); }, {passive: false});
+  L.addEventListener('dblclick', () => { orb.a = 0; orb.inc = .86; orb.z = 1; });
+  const v3 = new T.Vector3();
+  const proyecta = (e, p) => { v3.copy(p).project(cam); e.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`; };
+
+  // ---------- Cada cuadro ----------
+  let sigue = true, lentos = 0, ultimo = 0, visto = 0;
+  let ocio = 30;
+  function cuadro(t){
+    if(!sigue) return; if(!manual) requestAnimationFrame(cuadro);
+    if(!manual && (caja0.hidden || !caja0.clientWidth)) return;
+    if(!manual && !vivas.size && !baja && t - ultimo < ocio) return;   // quieto, con 30 por segundo sobra
+    const dt = t - visto; visto = t;
+    // Si la compu no da abasto, menos nitidez, después sin sombras y, al final, menos cuadros mientras no pasa nada.
+    if(!manual && dt < 400 && dt > 55){ if(++lentos > 40){ lentos = 0; if(dpr > .8){ dpr = Math.max(.75, dpr - .35); r.setPixelRatio(dpr); r.setSize(w, h, false); } else if(sol.castShadow) sol.castShadow = false; else ocio = 110; } } else if(lentos) lentos -= .5;
+    ultimo = t;
+    if(caja0.clientWidth !== w || caja0.clientHeight !== h) medir();
+    vivas.forEach(a => a.fn(Math.min(1, (t - a.t0) / a.ms) || 0));
+    const s = t / 1000;
+    fichas.forEach((g, i) => { if(!g.visible) return; const b = quieto ? 0 : Math.sin(s * 2.4 + g.fase); if(!vivas.size) g.cu.scale.set(1 - b * .012, 1 + b * .02, 1 - b * .012); if(g.orbe) g.orbe.rotation.y = s * 2;
+      let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
+    flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
+    elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
+    luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
+    camara(); r.render(S, cam);
+    fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
+    flota.forEach(e => proyecta(e, e.p));
+  }
+  medir(); if(!manual) requestAnimationFrame(cuadro);
+  // Un retrato de cada rol, para elegirlos.
+  const retratos = {};
+  function retrato(rol, e){
+    const k = rol + e; if(retratos[k]) return retratos[k];
+    const s = new T.Scene(), c = new T.PerspectiveCamera(30, 1, .1, 20); s.add(new T.HemisphereLight(0xffe6c0, 0x50382a, 1.6)); const l = new T.DirectionalLight(0xffe2b0, 2.6); l.position.set(-3, 5, 4); s.add(l);
+    const g = figura(rol, e); g.rotation.y = .45; s.add(g); c.position.set(0, 1.9, 2.9); c.lookAt(0, .58, 0);
+    const tam = new T.Vector2(); r.getSize(tam); const pr = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
+    return retratos[k];
+  }
+  return {mapa, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+    pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
+}

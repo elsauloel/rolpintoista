@@ -1,6 +1,12 @@
-const {partida,ROLES,uso,M}=require('./ajedrez-motor.js');const N=+(process.argv[2]||4),K=+(process.argv[3]||1500);
-const az=()=>ROLES[Math.random()*ROLES.length|0],st={};ROLES.forEach(r=>st[r]=[0,0]);let emp=0,te=0,emp0=0,ro=[],ac=0;const mp={};
-for(let i=0;i<K;i++){const m=Object.keys(M)[i%3],A=[...Array(N)].map(az),B=[...Array(N)].map(az),r=partida(m,A,B);ro.push(r.ronda);ac+=r.act;(mp[m]??=[0,0])[1]++;mp[m][0]+=r.ronda;if(r.g===2){te++;continue}emp+=r.g===r.emp0;emp0++;
- [A,B].forEach((q,e)=>q.forEach(x=>{st[x][1]++;if(r.g===e)st[x][0]++}))}
-ro.sort((a,b)=>a-b);console.log(`N=${N} rondas med ${ro[K>>1]} p90 ${ro[K*.9|0]} jugadas ${(ac/K).toFixed(0)} empates ${te} gana quien empieza ${(100*emp/emp0).toFixed(0)}% |`,ROLES.map(r=>r+' '+(100*st[r][0]/st[r][1]).toFixed(0)).join(' · '));
-const u=Object.values(uso).reduce((a,b)=>a+b);if(process.argv[4])console.log(Object.entries(uso).map(([k,v])=>k+' '+(100*v/u).toFixed(0)).join(' '));
+// Balance del ajedrez: node docs/bocetos/ajedrez-sim.js [fichas por lado] [partidas]. La compu juega contra sí misma con equipos al azar (sin repetir rol).
+const A = require('../../comun/ajedrez.js'), N = +(process.argv[2] || 4), K = +(process.argv[3] || 400), RO = Object.keys(A.ROLES), MA = Object.keys(A.MAPAS);
+const eq = () => RO.slice().sort(() => Math.random() - .5).slice(0, N), st = {}, uso = {}, rondas = [], lado = [0, 0, 0], mp = {}; let jug = 0, emp = 0;
+RO.forEach(r => { st[r] = [0, 0]; });
+for(let i = 0; i < K; i++){
+  const G = A.nueva(MA[i % 3], eq(), eq()), quien = G.abre; let g;
+  while((g = A.gana(G)) < 0){ const m = A.sugerir(G), r = A.jugar(G, m); if(r.error) throw Error(r.error); jug++; uso[m.t || 'nada'] = (uso[m.t || 'nada'] || 0) + 1; if(G.ronda > 40) throw Error('no termina'); }
+  rondas.push(G.ronda); lado[g]++; if(g < 2) emp += g === quien;
+  G.P.forEach(p => { st[p.rol][1]++; if(p.e === g) st[p.rol][0]++; else if(g === 2) st[p.rol][0] += .5; });
+}
+rondas.sort((a, b) => a - b);
+console.log(`${N} por lado · rondas ${rondas[K >> 1]} (hasta ${rondas[K - 1]}) · jugadas ${(jug / K).toFixed(0)} · grupo/tabernero/empate ${lado.join('/')} · gana el que abrió ${(100 * emp / (K - lado[2])).toFixed(0)}%\n  ` + RO.map(r => `${r} ${(100 * st[r][0] / st[r][1]).toFixed(0)}%`).join(' · ') + '\n  uso: ' + Object.entries(uso).map(([k, v]) => `${k} ${(100 * v / jug).toFixed(0)}`).join(' '));

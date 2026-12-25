@@ -437,7 +437,7 @@ const TresCopas = (() => {
   }
 
   // ---------- La mano ----------
-  const enJuego = D => D.fase === 'apuesta' || D.fase === 'sanata';   // hay una mano en curso (de este juego o de Sanata, comun/sanata.js)
+  const enJuego = D => D.fase === 'apuesta' || D.fase === 'sanata' || D.fase === 'ajedrez';   // hay una mano en curso (de este juego, de Sanata o del ajedrez: comun/sanata.js, comun/ajedrez.js)
   const juegan = D => D.sillas.map((s, i) => i).filter(i => D.sillas[i].juega);
   const vivos = D => juegan(D).filter(i => !D.sillas[i].fuera);
   const suma = s => s.d.reduce((a, v, k) => a + (v || 0) + (s.x[k] || 0), 0);

@@ -5,8 +5,8 @@
    ========================================================= */
 const SA = Sanata;
 const saEs = () => SA.es(D), saJuega = () => SA.jugando(D);
-const juegoNombre = j => j === 'sanata' ? 'Sanata' : 'Tres copas';
-const puedeRepartir = () => saEs() ? SA.puedeEmpezar(D) : TC.puedeSortear(D);
+const juegoNombre = j => j === 'ajedrez' ? 'Ajedrez de hexágonos' : j === 'sanata' ? 'Sanata' : 'Tres copas';
+const puedeRepartir = () => Ajedrez.es(D) ? Ajedrez.puedeEmpezar(D) : saEs() ? SA.puedeEmpezar(D) : TC.puedeSortear(D);
 const saMias = () => saJuega() ? SA.activos(D).filter(s => esMia(s.id)) : [];
 const saUI = {monto: {}, dice: 0, gesto: '', clave: ''};   // lo que se está eligiendo en esta pantalla (se conserva al redibujar)
 
@@ -164,7 +164,7 @@ function saClic(ev){
 const saFaltan = () => { const S = D.sa, a = SA.activos(D);
   return S.paso === 'poner' ? a.filter(s => !s.total) : S.paso === 'voto' ? a.filter(s => !S.votos[s.id]) : S.paso === 'dados' ? a.filter(s => S.d.some(x => x.id === s.id && x.v == null)) : S.paso === 'repetir' ? [SA.jefe(D)] : []; };
 // Lo que tiene en la mesa, sin adelantar el resultado mientras se levantan los dados.
-const enMesaVe = s => saEs() && anim && D.fase === 'fin' && s.juega ? s.fIni - s.total : s.f;
+const enMesaVe = s => (saEs() || Ajedrez.es(D)) && anim && D.fase === 'fin' && s.juega ? s.fIni - s.total : s.f;
 function saEstadoTxt(){
   const S = D.sa, f = saFaltan(), mio = f.some(s => esMia(s.id)), l = yJunto(f.map(s => s.n)), van = f.length > 1;
   if(anim) return anim.sanata === 'alza' ? '🤥 Se levantan los dados…' : '🎲 Ruedan los dados…';

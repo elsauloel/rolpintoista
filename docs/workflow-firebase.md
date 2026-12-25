@@ -461,6 +461,7 @@ y la última posición vista se calculan en cada navegador y no se guardan.
 ## 🍺 La taberna (2026-12-18, sin reglas nuevas)
 
 - **Sanata** (2026-12-25) usa el mismo documento con `datos.juego = 'sanata'` (y `titulo: 'Sanata'`); los dados tapados del GM van en `datos.sa.gm` (la pantalla los esconde).
+- **Ajedrez** (2026-12-26): igual, con `datos.juego = 'ajedrez'`; la partida va en `datos.aj` (`paso`: armar → ppt → ubicar → jugar → fin) y la última jugada, para animarla, en `datos.aj.ult`.
 - **La mesa de Tres copas** es un documento de `momentos` con `tipo: 'taberna'`, `datos` = la mesa (`comun/tres-copas.js`) y `estado`
   (`'abierta'` | `'jugando'` | `'cerrada'`). Un documento por mano: «Otra mano» marca el anterior `'cerrada'` y crea el nuevo en la misma
   transacción; la pantalla del GM borra los cerrados a los 20 s. El mapa no los muestra (js/16).

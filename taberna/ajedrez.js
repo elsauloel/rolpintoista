@@ -24,7 +24,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226b').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226c').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -115,7 +115,7 @@ async function ajToca(q){
   const G = D.aj;
   if(AJ.ubicando(D)){
     if(!ajPone) return toast('Elegí abajo qué ficha ponés.');
-    if(q.f >= 0 || !AJ.zona(G.turno).includes(q.c)) return toast('Ponela en una casilla libre de tu zona (las doradas).');
+    if(q.f >= 0 || !AJ.zona(G.turno).includes(q.c) || AJ.obstaculos(G)[q.c]) return toast('Ponela en una casilla libre de tu zona (las doradas).');
     const r = ajPone, e = G.turno; ajPone = ''; return ajHace(M => AJ.poneFicha(M, e, r, q.c));
   }
   if(ajSel){
@@ -161,14 +161,14 @@ function ajSinc(){
 }
 function ajPintarTablero(){
   if(!ajT || !ajEs()) return;
-  const G = D.aj; ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano); ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado());
+  const G = D.aj; ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano, G && AJ.obstaculos(G)); ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado());
   const luz = {};
   if(!G || !G.P){ ajT.pintarLuces(luz); ajT.elegir(-1); return; }
   if(!ajCorre){ ajVida = G.P.map(p => p.v); ajT.sincronizar(G.P, ajSinc()); }
   if(!ajCorre) ajT.fuego(G.paso === 'ubicar' ? 0 : AJ.limite(G, G.ronda));
   if(G.paso === 'jugar'){ const ya = AJ.limite(G, G.ronda), l = AJ.limite(G, G.ronda + 1); if(l > ya) AJ.CEL.forEach(c => { if(AJ.anillo(c) < l && AJ.anillo(c) >= ya) luz[c] = 0xb02408; }); }   // lo que se prende al terminar la ronda
   if(ajMiTurno()){
-    if(G.paso === 'ubicar') AJ.zona(G.turno).forEach(c => { if(!G.P.some(p => p.p === c)) luz[c] = 0xf09000; });
+    if(G.paso === 'ubicar') AJ.zona(G.turno).forEach(c => { if(!AJ.obstaculos(G)[c] && !G.P.some(p => p.p === c)) luz[c] = 0xf09000; });
     else if(ajSel){
       const p = G.P[ajSel.i];
       if(ajSel.salta) AJ.saltos(G, ajSel.i).forEach(c => { luz[c] = 0x7a30e8; });

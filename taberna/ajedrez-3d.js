@@ -69,6 +69,8 @@ const tronco = (g, x, y, z, largo, r) => { const o = new T.Group(); g.add(o); o.
 const copa = (g, r, x, y, z, c, az) => { const o = add(g, new T.IcosahedronGeometry(r, 1), M(c, VARO), x, y, z, az(0, 3), az(0, 3)); o.scale.y = az(.8, .95); };
 const columna = (g, h, p, az, y = .12) => { add(g, caja(.72, .12, .72), p, 0, .06, 0); add(g, cil(.24, .27, h, 10), p, 0, y + h / 2, 0); };
 const musgo = (g, az, y = .13, r = .28) => { const a = az(0, 6.3); add(g, esf(az(.09, .14)), M(uno([0x5d8a3e, 0x6f9a48], az)), Math.cos(a) * r, y, Math.sin(a) * r).scale.y = .5; };
+const HUESO = 0xe6dcc0;
+const calavera = (g, m, e = 1) => { const o = new T.Group(); g.add(o); o.scale.setScalar(e); add(o, esf(.11), m, 0, .03, 0).scale.set(1, .95, 1.08); add(o, caja(.1, .07, .07), m, 0, -.06, .06); [-.042, .042].forEach(x => add(o, esf(.032), M(0x201812), x, .025, .095)); add(o, cono(.014, .03, 4), M(0x201812), 0, -.02, .115); return o; };
 const OBS = {
   taberna: {
     alto: [
@@ -120,14 +122,19 @@ const OBS = {
         const c = uno([0x4f8f35, 0x3f7a36, 0x6c9a3a], z), f = uno([0xc8402f, 0x6a4aa8, 0xf2d6e4, 0xf0c84a], z); [[0, 0, .3], [.24, .08, .22], [-.22, .1, .23], [.03, -.24, .2]].forEach(([x, q, r]) => copa(g, r, x, r * .7, q, c, z)); for(let i = 0; i < 9; i++){ const a = i * .7; add(g, esf(.035), M(f), Math.cos(a) * z(.2, .36), z(.26, .4), Math.sin(a) * z(.2, .34)); } },
       (g, z) => { const c = uno([0x8a8d86, 0x7d8079, 0x969183], z); piedra(g, .27, -.12, .18, 0, c, z); piedra(g, .2, .23, .13, .1, c, z); piedra(g, .13, .06, .08, .3, c, z); musgo(g, z, .32, .12); },
       (g, z) => { // ronda de hongos
-        const c = uno([0xc8402f, 0xd8a24a, 0x8a5aa8], z); hongo(g, 0, 0, 0, 3.6, c); [[0, .055], [1.3, .1], [2.7, .1], [4, .09], [5.2, .1]].slice(1).forEach(([a]) => add(g, esf(.03), M(0xf6efdc), Math.cos(a) * .15, .5, Math.sin(a) * .15)); [[.3, .16, 2], [-.28, .2, 1.6], [.08, -.32, 1.8]].forEach(([x, q, e]) => hongo(g, x, 0, q, e, c)); }
+        const c = uno([0xc8402f, 0xd8a24a, 0x8a5aa8], z); hongo(g, 0, 0, 0, 3.6, c); [[0, .055], [1.3, .1], [2.7, .1], [4, .09], [5.2, .1]].slice(1).forEach(([a]) => add(g, esf(.03), M(0xf6efdc), Math.cos(a) * .15, .5, Math.sin(a) * .15)); [[.3, .16, 2], [-.28, .2, 1.6], [.08, -.32, 1.8]].forEach(([x, q, e]) => hongo(g, x, 0, q, e, c)); },
+      (g, z) => { g.mira = true;   // cabeza de vaca muerta (dueño, 2026-12-26), con unas costillas
+        const m = M(HUESO, VARO), n = M(0x2a211a), o = new T.Group(); g.add(o); o.position.set(-.02, .27, .02); o.rotation.set(.62, 0, z(-.15, .15));
+        add(o, esf(.17), m, 0, .06, -.06).scale.set(1.15, .85, .95); add(o, cil(.085, .15, .36, 8), m, 0, -.02, .19, PI / 2).scale.set(1, 1, .8); add(o, caja(.17, .09, .1), m, 0, -.02, .38); [-1, 1].forEach(s => {
+          add(o, esf(.05), n, s * .125, .08, .06); add(o, esf(.022), n, s * .045, .01, .43); add(o, cil(.032, .05, .2, 7), M(0xcbb48c), s * .24, .12, -.09, 0, 0, s * -1.35); add(o, cono(.034, .26, 7), M(0x8a7350), s * .37, .24, -.09, 0, 0, s * -.35); });
+        [0, 1, 2].forEach(i => { const c = add(g, new T.TorusGeometry(.17 - i * .025, .02, 6, 12, 2.6), m, -.3 + i * .02, .02, -.18 - i * .1, 0, .3, .25); c.scale.y = 1.2; }); add(g, cil(.022, .022, .3, 6), m, .3, .03, -.2, PI / 2, 0, .7); [0, 1, 2].forEach(() => add(g, cono(.016, .15, 4), M(0x5f9a3a), z(-.35, .35), .06, z(.2, .38), z(-.3, .3))); }
     ]
   },
   templo: {
     alto: [
       (g, z) => { const p = M(uno([0xb8b3a4, 0xaaa89c], z), VARO), h = z(1.05, 1.3); columna(g, h, p, z); add(g, caja(.6, .12, .6), p, 0, .18 + h, 0); musgo(g, z); },
       (g, z) => { const p = M(0xb8b3a4, VARO), h = z(.75, .95); columna(g, h, p, z); add(g, cono(.22, .18, 6), p, .04, .19 + h, 0, .3); piedra(g, .12, .36, .1, .24, 0xb8b3a4, z); musgo(g, z); },
-      (g, z) => { // estatua de guardia
+      (g, z) => { g.mira = true;   // estatua de guardia
         const p = M(0x9fa39c, VARO); add(g, caja(.62, .2, .62), M(0x8d8a7e, VARO), 0, .1, 0); add(g, cil(.17, .24, .56, 8), p, 0, .48, 0); add(g, esf(.23), p, 0, .76, 0).scale.set(1.05, .6, .75); add(g, esf(.13), p, 0, 1, .02); add(g, cono(.12, .15, 8), p, 0, 1.13, 0); add(g, cil(.02, .02, 1.05), p, .28, .72, .1); if(z(0, 1) < .6) add(g, cono(.05, .16, 6), p, .28, 1.32, .1); add(g, cil(.17, .17, .04, 16), p, -.24, .55, .14, PI / 2, 0, .3); musgo(g, z, .22, .22); },
       (g, z) => { // obelisco con runas
         const p = M(0x7f848c, VARO), l = uno([0x62d8e8, 0xb08cf0, 0x8be08a], z); add(g, caja(.6, .14, .6), p, 0, .07, 0); add(g, cil(.15, .25, 1.1, 4), p, 0, .69, 0, 0, PI / 4); add(g, cono(.15, .2, 4), p, 0, 1.34, 0, 0, PI / 4); [0, PI / 2, PI, -PI / 2].forEach(a => [.5, .74, .96].forEach((y, i) => { const d = .177 - (y - .14) * .064, o = add(g, caja([.09, .05, .07][i], .035, .012), M(l, {emissive: l, emissiveIntensity: .9}), Math.sin(a) * d, y, Math.cos(a) * d, 0, a); o.castShadow = false; })); },
@@ -140,9 +147,18 @@ const OBS = {
         const p = M(0xb8b3a4, VARO); add(g, cil(.19, .19, .52, 10), p, -.14, .19, 0, 0, 0, PI / 2); add(g, cil(.19, .19, .22, 10), p, .32, .18, .08, 0, .5, PI / 2); musgo(g, z, .36, .1); },
       (g, z) => { // vasijas
         const v = (x, q, e, rota) => { const o = new T.Group(); g.add(o); o.position.set(x, rota ? .15 * e : 0, q); o.scale.setScalar(e); if(rota) o.rotation.z = 1.4; const pts = [[.09, 0], [.19, .14], [.2, .24], [.1, .38], [.13, .44]].map(a => new T.Vector2(...a)); add(o, new T.LatheGeometry(pts, 16), M(uno([0xb0653a, 0xc08050, 0x7d8a92], z), {side: T.DoubleSide})); add(o, tor(.2, .012), M(0xe8d8b0), 0, .22, 0, PI / 2); }; v(-.18, 0, 1, false); v(.2, .14, .8, false); v(.14, -.22, .75, true); },
-      (g, z) => { // la cabeza de una estatua
+      (g, z) => { g.mira = true;   // la cabeza de una estatua
         const p = M(0x9fa39c, VARO), o = new T.Group(); g.add(o); o.position.y = .22; o.rotation.set(-.25, 0, z(.2, .5)); add(o, esf(.25), p).scale.set(.9, 1.05, 1); add(o, caja(.07, .13, .09), p, 0, 0, .25); [-.09, .09].forEach(x => add(o, esf(.035), M(0x5a5f59), x, .06, .215)); add(o, caja(.13, .025, .03), M(0x5a5f59), 0, -.11, .225); add(o, tor(.24, .035), p, 0, .13, 0, PI / 2); piedra(g, .1, .32, .07, .1, 0x9fa39c, z); },
-      (g, z) => { const p = M(0xa8a496, VARO); add(g, caja(.86, .1, .34), p, 0, .32, 0); [-.28, .28].forEach(x => add(g, caja(.16, .28, .28), p, x, .14, 0)); musgo(g, z, .38, .2); if(z(0, 1) < .6) vela(g, z(-.25, .25), .37, 0); }
+      (g, z) => { const p = M(0xa8a496, VARO); add(g, caja(.86, .1, .34), p, 0, .32, 0); [-.28, .28].forEach(x => add(g, caja(.16, .28, .28), p, x, .14, 0)); musgo(g, z, .38, .2); if(z(0, 1) < .6) vela(g, z(-.25, .25), .37, 0); },
+      (g, z) => { g.mira = true;   // un esqueleto sentado contra una piedra (dueño, 2026-12-26), con su espada
+        const h = M(HUESO); add(g, caja(.62, .42, .2), M(0xa39e90, VARO), 0, .21, -.27, -.08, z(-.1, .1)); musgo(g, z, .42, .26);
+        const o = new T.Group(); g.add(o); o.position.set(0, .04, -.08); o.rotation.x = -.22; add(o, cil(.022, .022, .4, 6), h, 0, .24, 0); add(o, esf(.085), h, 0, .06, .02).scale.set(1.2, .55, .8); [.2, .27, .34].forEach((y, i) => add(o, tor(.115 - i * .008, .015), h, 0, y, .035, PI / 2 + .15).scale.set(1, .75, 1)); add(o, cil(.016, .016, .3, 6), h, 0, .41, .02, 0, 0, PI / 2);
+        const c = new T.Group(); o.add(c); c.position.set(0, .53, .05); c.rotation.set(.3, z(-.5, .5), z(-.3, .3)); calavera(c, h, 1.15);
+        [-1, 1].forEach(s => { add(o, cil(.015, .018, .24, 6), h, s * .17, .3, .03, .1, 0, s * .22); add(o, cil(.013, .016, .24, 6), h, s * .2, .12, .13, 1.1); add(g, cil(.02, .024, .26, 6), h, s * .11, .14, .1, 1.05, 0, s * -.2); add(g, cil(.017, .02, .26, 6), h, s * .15, .13, .31, -1, 0, 0); add(g, caja(.05, .06, .1), h, s * .15, .03, .43); });
+        add(g, caja(.045, .012, .5), M(0x8f8a80, {metalness: .4, roughness: .5}), .34, .02, .12, 0, .35); add(g, caja(.16, .025, .03), M(0x7a5a2a), .26, .025, -.1, 0, .35); },
+      (g, z) => { g.mira = true;   // un sarcófago con la tapa corrida, y alguien adentro
+        const p = M(0x9c9789, VARO); add(g, caja(.86, .06, .46), p, 0, .03, 0); [-.2, .2].forEach(y => add(g, caja(.86, .3, .06), p, 0, .19, y)); [-.4, .4].forEach(x => add(g, caja(.06, .3, .4), p, x, .19, 0)); add(g, caja(.72, .02, .34), M(0x2c2a28), 0, .2, 0); add(g, caja(.5, .07, .5), M(0xb0ab9c, VARO), .24, .37, .05, 0, .16, .02);
+        const c = new T.Group(); g.add(c); c.position.set(-.26, .27, 0); c.rotation.set(-1.1, 0, 0); c.rotation.order = 'YXZ'; c.rotation.y = -PI / 2; calavera(c, M(HUESO), 1.05); musgo(g, z, .05, .38); }
     ],
     altar(g){ const p = M(0xa39e90, VARO); add(g, caja(.8, .3, .56), p, 0, .15, 0); add(g, caja(.9, .08, .66), p, 0, .34, 0); const o = add(g, new T.OctahedronGeometry(.13), M(0x62d8e8, {emissive: 0x2ab0d0, emissiveIntensity: 1.3}), 0, .58, 0); g.flota = o; }
   }
@@ -151,7 +167,7 @@ const OBS = {
 const DETALLE = {
   taberna: [(g, z) => [0, 1, 2, 3].forEach(() => add(g, caja(.16, .008, .014), M(0xd9b860), z(-.09, .09), .006, z(-.09, .09), 0, z(0, 3))), (g, z) => add(g, caja(.09, .006, .13), M(0xf6efdc), 0, .005, 0, 0, z(0, 3)), g => add(g, cil(.035, .035, .014), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, .008, 0)],
   bosque: [(g, z) => [0, 1, 2, 3, 4].forEach(i => add(g, cono(.016, z(.09, .16), 4), M(0x5f9a3a), z(-.07, .07), .05, z(-.07, .07), z(-.3, .3), 0, z(-.3, .3))), (g, z) => { const c = uno([0xf6efdc, 0xf0c84a, 0xd88ac0, 0x8fa8f0], z); [0, 1, 2].forEach(() => { const x = z(-.1, .1), q = z(-.1, .1); add(g, cil(.007, .007, .08, 5), M(0x4f8f35), x, .04, q); add(g, esf(.026), M(c), x, .085, q).scale.y = .6; }); }, (g, z) => piedra(g, .05, 0, .025, 0, 0x8a8d86, z)],
-  templo: [(g, z) => [0, 1, 2].forEach(() => piedra(g, z(.025, .05), z(-.1, .1), .02, z(-.1, .1), 0xa39e90, z)), (g, z) => [0, 1, 2].forEach(() => { add(g, esf(z(.04, .07)), M(0x5d8a3e), z(-.08, .08), .004, z(-.08, .08)).scale.y = .3; })]
+  templo: [(g, z) => { calavera(g, M(HUESO), .62).position.y = .05; add(g, cil(.014, .014, .16, 6), M(HUESO), .1, .015, -.05, PI / 2, 0, z(0, 3)); }, (g, z) => [0, 1, 2].forEach(() => piedra(g, z(.025, .05), z(-.1, .1), .02, z(-.1, .1), 0xa39e90, z)), (g, z) => [0, 1, 2].forEach(() => { add(g, esf(z(.04, .07)), M(0x5d8a3e), z(-.08, .08), .004, z(-.08, .08)).scale.y = .3; })]
 };
 // Números al azar que salen siempre iguales de la misma semilla: todas las pantallas dibujan lo mismo.
 const sembrar = s => { let a = 7; for(const c of String(s)) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
@@ -172,20 +188,21 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   // El tablero. Las casillas de salida van teñidas con el color de su equipo (fuerte mientras se ponen las fichas, apenas al jugar); las del medio, la zona neutral, sin teñir.
   const LADO = 1.04 * A.RAD + 1.34, TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
   const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = [];
-  // `semilla`: el número de la partida. Cambia qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso; no cambia dónde están.
-  function mapa(k, semilla = 0){
-    if(k + semilla === mapaVisto) return; mapaVisto = k + semilla; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
+  // `semilla`: el número de la partida: qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso. `ter`: dónde están (los de esta partida; si no, los de muestra).
+  // (`mira`: lo que tiene cara mira para el lado del grupo.)
+  function mapa(k, semilla = 0, ter){
+    const T0 = ter || A.terreno[k], clave = k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
     const [, borde, col] = PISO[k];
     add(capa, cil(LADO + .05, LADO + .25, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
     add(capa, new T.TorusGeometry(LADO, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
     const h = cil(.575, .59, .16, 6);
     A.CEL.forEach(i => { const v = ((i * 7) % 5) * .014, p = pos(i); const k0 = new T.Color(col[0] + v * 2.2, col[1] + v * 2, col[2] + v), o = add(capa, h, M(k0, {roughness: .85}), p.x, 0, p.z); o.userData.k0 = k0.clone(); o.userData.i = i; casillas[i] = o; });
-    const T0 = A.terreno[k], az = sembrar(k + semilla), z = (a, b) => a + az() * (b - a), bolsa = {};
+    const az = sembrar(k + semilla), z = (a, b) => a + az() * (b - a), bolsa = {};
     // Cada variante sale una vez antes de repetirse.
     const saca = q => { if(!(bolsa[q] || []).length) bolsa[q] = OBS[k][q].map(f => [az(), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return bolsa[q].pop(); };
-    const planta = (i, f, x = 0, y = 0) => { const g = new T.Group(), p = pos(i); g.position.set(p.x + x, ALTO, p.z + y); g.rotation.y = z(0, 2 * PI); f(g, z); g.traverse(o => { o.userData.i = i; }); if(g.flota) flotan.push(g.flota); capa.add(g); };
+    const planta = (i, f, x = 0, y = 0) => { const g = new T.Group(), p = pos(i); g.position.set(p.x + x, ALTO, p.z + y); g.rotation.y = z(0, 2 * PI); f(g, z); if(g.mira) g.rotation.y = z(-.8, .8); g.traverse(o => { o.userData.i = i; }); if(g.flota) flotan.push(g.flota); capa.add(g); };
     A.CEL.forEach(i => {
-      if(T0[i]) return planta(i, OBS[k].altar && i === A.id(A.RAD, A.RAD) ? OBS[k].altar : saca(T0[i]));
+      if(T0[i]) return planta(i, OBS[k].altar && i === A.id(A.RAD, A.RAD) && T0[i] === 'bajo' ? OBS[k].altar : saca(T0[i]));
       if(az() < .3){ const a = z(0, 2 * PI); planta(i, uno(DETALLE[k], z), Math.cos(a) * .36, Math.sin(a) * .36); }
     });
     cielo.color.set(k === 'bosque' ? 0xe6f2c8 : k === 'templo' ? 0xd5e0f2 : 0xffe6c0);

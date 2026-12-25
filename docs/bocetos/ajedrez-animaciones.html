@@ -5,7 +5,7 @@
 <script type="module">
 const {crear} = await import('../../taberna/ajedrez-3d.js?x=' + Date.now()), q = new URLSearchParams(location.search), A = Ajedrez, manual = q.get('manual') === '1';
 let ya = 0, esperas = []; const ahora = manual ? () => ya : () => performance.now(), dormir = ms => manual ? new Promise(r => esperas.push({t: ya + ms, r})) : new Promise(r => setTimeout(r, ms));
-const t = crear(document.querySelector('#c'), {dormir, ahora, manual}); if(!q.get('mapa')) Object.keys(A.terreno.taberna).forEach(k => delete A.terreno.taberna[k]); t.mapa(q.get('mapa') || 'taberna');   // (sin nada en el medio) window.t = t;
+const t = crear(document.querySelector('#c'), {dormir, ahora, manual}); if(!q.get('mapa')) Object.keys(A.terreno.taberna).forEach(k => delete A.terreno.taberna[k]); t.mapa(q.get('mapa') || 'taberna', 0);   // (sin nada en el medio) window.t = t;
 const id = (c, f) => A.id(c + 1, f + 1), lejos = !['ataque'].includes(q.get('que')) || A.ROLES[q.get('rol')].r > 1;
 async function toma(rol, que){
   const s = A.ROLES[rol].sk.find(x => x.t === que), cerca = que === 'ataque' ? A.ROLES[rol].r === 1 : ['remolino', 'daga', 'escudo'].includes(que), aliado = ['curar', 'envion', 'escudo'].includes(que), yo = id(3, 5), P = [A.ficha(rol, 0, yo)];

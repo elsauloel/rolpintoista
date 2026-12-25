@@ -52,4 +52,4 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   con sus propias animaciones. Reglas, números y lo que queda para más adelante (razas de enemigos para el GM, elementos del terreno, ilustrar los mapas): [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
   Falta jugarla con el grupo.
   Ajustes del dueño (2026-12-26): un anillo más de casillas (91), zona de cada equipo y zona neutral, objetos variados que cambian en cada partida, y el incendio que avanza de afuera hacia
-  adentro (una ronda más tarde por cada ficha que pase de tres). Pendiente de su respuesta: si los obstáculos también se ubican al azar.
+  adentro (una ronda más tarde por cada ficha que pase de tres). Los obstáculos, al azar en todo el mapa.

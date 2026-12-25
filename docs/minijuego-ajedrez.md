@@ -34,10 +34,12 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 
 ## El tablero y los escenarios
 Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del
-tabernero (teñidas mientras se ponen las fichas) y las cinco del medio, la **zona neutral**, donde están los obstáculos, iguales de los dos lados (se ponen en una mitad de `MAPAS` y se espejan solos).
-**Los objetos varían** (dueño: «son todas las mesas iguales, todos los árboles iguales»): cada escenario tiene cinco o seis dibujos por tipo (`OBS` en `ajedrez-3d.js`), girados para cualquier lado, más
-detalles chiquitos en el piso (`DETALLE`). Se sortean con el número de la partida, así todas las pantallas ven lo mismo; un dibujo no se repite hasta que salieron todos. El **lugar** de los
-obstáculos es fijo en cada escenario. Una partida que haya quedado abierta con el tablero anterior se corta sola y devuelve lo apostado (`alDia`). Lo alto tapa el paso y el tiro; lo bajo, solo el paso; las fichas no tapan
+tabernero (teñidas mientras se ponen las fichas) y las cinco del medio, la **zona neutral**.
+**Los obstáculos salen al azar en cada partida** (dueño, 2026-12-26), en todo el mapa, también en las zonas de salida (`Ajedrez.alAzar`, guardados en `aj.ter`): iguales de los dos lados, nunca más de dos
+pegados, toda casilla libre tiene por lo menos dos salidas y se llega a todas. Los lugares fijos de `MAPAS` quedan de muestra (antes de la primera partida) y para los mapas ilustrados.
+**Los objetos varían** (dueño: «son todas las mesas iguales, todos los árboles iguales»): cada escenario tiene de cinco a siete dibujos por tipo (`OBS` en `ajedrez-3d.js`), girados para cualquier lado, más
+detalles chiquitos en el piso (`DETALLE`). Se sortean con el número de la partida, así todas las pantallas ven lo mismo; un dibujo no se repite hasta que salieron todos. El
+bosque tiene una cabeza de vaca muerta y el templo un esqueleto y un sarcófago (pedidos del dueño). Una partida que haya quedado abierta con el tablero anterior se corta sola y devuelve lo apostado (`alDia`). Lo alto tapa el paso y el tiro; lo bajo, solo el paso; las fichas no tapan
 el tiro. Tres: **la taberna** (barriles y mesas), **el bosque** (árboles y troncos) y **el templo abandonado** (columnas, altar y escombros). El GM elige, o al azar.
 
 ## Las animaciones (dueño, 2026-12-26: «que cada token tenga animaciones para moverse, para atacar, para sus skills»)

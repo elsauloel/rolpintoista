@@ -66,7 +66,9 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   propio sin gastar la acción; el tabernero tiene los mismos. Para arrancar, seis: Ronda de potas (cura 2 a todo el equipo), Bomba de humo, Frasco de aceite, Cuerno de guerra, Antídoto y Bomba.
 - [x] **T19** · ⏱ **El reloj del ajedrez** (dueño, 2026-12-26): que se pueda prender y apagar, cambiarle la duración, y que al pasarse de tiempo el incendio se adelante una ronda, sin perder el turno.
   → Hecha (2026-12-26): el reloj ya existía (30 segundos, con interruptor); se sumó la duración (15 a 90) en el panel del tabernero, el adelanto del incendio y la cuenta final de 10 segundos. Vale para los dos equipos.
-- [ ] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre. Falta: figuras y animaciones del sapo y del lobo, y sus números.
+- [ ] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre. Figuras y animaciones dibujadas (2026-12-26, [`bocetos/ajedrez-3d-sapo-y-lobo.js`](bocetos/ajedrez-3d-sapo-y-lobo.js)); falta su visto bueno para programarlos.
+  Propuesta, medida con 450 partidas cada una (tres por lado; cuánto gana el equipo del Summoner): **avispón** 3 de vida, 3 pasos, pica 1, vuela (51 %) · **lobo** 4 de vida, 3 pasos, muerde 1, o 2 si el rival tiene al lado
+  a otro de los suyos (52 %) · **sapo** 4 de vida, 2 pasos, 1 al lado, o la lengua hasta 3: sin daño, trae al rival 2 casillas (53 %).
 - [ ] **T21** · 👥 **Cuántas fichas lleva cada jugador, contra el GM** (dueño, 2026-12-26, «todavía lo estoy imaginando»): hoy es una por jugador más una del equipo, que se turnan. La idea: elegir cuántas
   («tantos tokens como quieran») y, si dan parejas, repartirlas fijas: con dos por jugador, cada uno maneja sus dos. A tener en cuenta: no se repiten clases y son ocho, así que dos por cabeza alcanza hasta
   cuatro jugadores; con ocho por lado son unas 60 jugadas (con tres, 22).

@@ -40,16 +40,20 @@ const Ajedrez = (() => {
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
       {t: 'silencio', n: 'Silencio', ico: '🤐', esp: 3, alc: 4, d: 1, txt: '1 de daño, y no puede usar skills en su próximo turno.'}]},
     summoner: {n: 'Summoner', ico: '🍯', v: 7, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
-      {t: 'invocar', n: 'Avispón', ico: '🐝', esp: 3, alc: 1, crea: 'avispon', txt: 'Aparece un avispón a su lado (3 de vida, 3 pasos, pica 1). Vuela por encima de todo y, desde el turno siguiente, juega justo después de él. Uno solo a la vez.'},
+      {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 3, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 3, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Una sola a la vez.'}]}
   };
-  // Lo que invoca el Summoner (dueño, 2026-12-26). No se eligen, no cuentan para ganar ni para el incendio, y se van si él cae. En `G.P` llevan `inv`: el índice de su Summoner.
-  // El avispón no suma turnos: juega en el mismo turno, después del Summoner (`G.sigue`: la ficha que todavía tiene que jugar en este turno). La Wallnut no juega nunca (`quieta`).
+  // Lo que invoca el Summoner (dueño, 2026-12-26): la Wallnut siempre, y uno de los tres bichos, que se elige junto con él (`BICHOS`; en la ficha, `bi`). No se eligen como ficha, no cuentan para ganar ni para el incendio, y se van si él cae. En `G.P` llevan `inv`: el índice de su Summoner.
+  // El bicho no suma turnos: juega en el mismo turno, después del Summoner (`G.sigue`: la ficha que todavía tiene que jugar en este turno). La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 3, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo. Juega justo después de su Summoner, y se va si él cae.'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 3, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo.'},
+    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otra ficha de su equipo.'},
+    sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, tira: 2, txt: 'Agarra a un rival y lo trae 2 casillas. No hace daño.'}], txt: 'De lejos, usa la lengua.'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };
-  const TIPOS = {...ROLES, ...INVOCA};
+  const TIPOS = {...ROLES, ...INVOCA}, BICHOS = ['avispon', 'lobo', 'sapo'], bichoDe = p => BICHOS.includes(p.bi) ? p.bi : 'avispon';
+  // Un skill como lo tiene esa ficha: el de invocar lleva el nombre y lo que hace su bicho. `bi`: cuál.
+  const skDe = (bi, s) => { if(s.t !== 'invocar') return s; const b = INVOCA[bichoDe({bi})]; return {...s, n: b.n, ico: b.ico, txt: `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${b.sk.map(x => ' ' + x.txt).join('')} Desde el turno siguiente, juega justo después de él. Uno solo a la vez.`}; };
   const CURA = 3;
   const MAPAS = {
     taberna: {n: 'La taberna', ico: '🍺', alto: [[2, 3], [7, 4], [3, 5]], bajo: [[5, 5], [4, 3], [0, 4]], dice: 'Barriles, estantes y cajones (tapan el paso y el tiro); mesas, bancos y bolsas (se tira por encima)'},
@@ -128,7 +132,7 @@ const Ajedrez = (() => {
     const e = G.turno, m = G.mano[e ? 'gm' : 'el'], k = m.findIndex(x => x.rol === r);
     if(k < 0) return {error: 'Esa ficha no está para poner.'};
     if(!zona(e).includes(i) || ocupa(G, i) || T(G)[i]) return {error: 'Ponela en una casilla libre de tu zona.'};
-    G.P.push(ficha(r, e, i, m[k].id)); m.splice(k, 1);
+    G.P.push({...ficha(r, e, i, m[k].id), ...(r === 'summoner' ? {bi: bichoDe({bi: m[k].bi})} : {})}); m.splice(k, 1);
     G.turno = 1 - e;
     if(!G.mano.el.length && !G.mano.gm.length){ G.ronda = 1; G.emp = G.turno = quienEmpieza(G.abre); }
     const ev = [{t: 'pone', p: G.P.length - 1}]; G.ult = {n: G.ult.n + 1, ev};
@@ -167,14 +171,20 @@ const Ajedrez = (() => {
     const riv = N.filter(j => G.P[j].e !== p.e), ami = N.filter(j => G.P[j].e === p.e), pos = j => j === i ? at : G.P[j].p;
     const prov = p.prov >= 0 && viva(G.P[p.prov]) ? p.prov : -1, puede = j => prov < 0 || j === prov;
     const llega = (j, n) => dist(at, pos(j)) <= n && (n === 1 || ve(G, at, pos(j)));
+    const enManada = j => R.manada && ami.some(q => q !== i && !quieta(G.P[q]) && dist(pos(q), pos(j)) === 1);   // (el lobo)
     const blanco = j => !G.P[j].sig && puede(j), mas = p.sig ? CRITICO : 0;
-    riv.forEach(j => { if(blanco(j) && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: [j], d: R.a + mas}); });
+    riv.forEach(j => { if(blanco(j) && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: [j], d: R.a + mas + (enManada(j) ? R.manada : 0), ...(enManada(j) ? {manada: true} : {})}); });
     if(R.a) ami.forEach(j => { if(quieta(G.P[j]) && prov < 0 && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: [j], d: R.a + mas}); });   // (la Wallnut propia también se puede romper)
     if(p.sil) return out;
     R.sk.forEach((s, k) => {
       if(p.cd[k] || s.mueve) return;
       const uno = (j, d) => out.push({t: s.t, k, b: j, ob: [j], ...(d ? {d} : {})});
-      if(s.crea){ if(s.crea === 'wallnut' || invocada(G, i, s.crea) < 0) CEL.forEach(c => { if(c !== at && dist(at, c) <= s.alc && !T(G)[c] && !N.some(j => pos(j) === c)) out.push({t: s.t, k, b: -1, ob: [], c}); }); }
+      if(s.crea){ if(s.crea === 'wallnut' || invocada(G, i, bichoDe(p)) < 0) CEL.forEach(c => { if(c !== at && dist(at, c) <= s.alc && !T(G)[c] && !N.some(j => pos(j) === c)) out.push({t: s.t, k, b: -1, ob: [], c}); }); }
+      else if(s.t === 'lengua') riv.forEach(j => {   // trae al rival hacia él, hasta quedar al lado o hasta que algo lo frene
+        if(!blanco(j) || quieta(G.P[j]) || dist(at, pos(j)) < 2 || !llega(j, s.alc)) return; let x = pos(j);
+        for(let n = 0; n < s.tira && dist(x, at) > 1; n++){ const y = VEC[x].filter(c => dist(c, at) < dist(x, at) && !T(G)[c] && !N.some(q => pos(q) === c)).sort((a, b) => a - b)[0]; if(y == null) break; x = y; }
+        if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], trae: x});
+      });
       else if(s.t === 'remolino'){ const o = riv.filter(j => dist(at, pos(j)) === 1); if(o.length && (prov < 0 || o.includes(prov))) out.push({t: s.t, k, b: -1, ob: o, d: s.d}); }
       else if(s.t === 'embestida'){
         if(!p.raiz) for(let d = 0; d < 6; d++){ let x = at; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null || T(G)[y]) break;
@@ -201,13 +211,13 @@ const Ajedrez = (() => {
     if(!p || !viva(p) || p.e !== G.turno) return {error: 'No le toca a esa ficha.'};
     if(G.sigue >= 0 && j.i !== G.sigue) return {error: `Primero termina el turno del ${rol(G.P[G.sigue]).n}.`};
     if(quieta(p)) return {error: 'La Wallnut no juega.'};
-    if(p.jugo) return {error: esInv(p) ? 'El avispón juega justo después de su Summoner.' : 'Esa ficha ya jugó esta ronda.'};
+    if(p.jugo) return {error: esInv(p) ? `El ${rol(p).n.toLowerCase()} juega justo después de su Summoner.` : 'Esa ficha ya jugó esta ronda.'};
     const at = j.at == null ? p.p : j.at, ev = [], salta = j.via === 'salto' && at !== p.p;
     if(at !== p.p && !(salta ? saltos(G, j.i).includes(at) : pasos(G, j.i).has(at))) return {error: 'No llega hasta ahí.'};
     let a = null;
     if(j.t){ a = opciones(G, j.i, at).find(o => o.t === j.t && (o.b < 0 || o.b === j.b) && (o.c == null || o.c === j.c)); if(!a) return {error: 'Eso no se puede hacer desde ahí.'}; }
     if(at !== p.p) ev.push(salta ? {t: 'salto', p: j.i, c: [at]} : {t: 'mov', p: j.i, c: camino(G, j.i, at)});
-    const ef = a ? efecto(G, a) : [], bicho = invocada(G, j.i, 'avispon');   // (el recién invocado no juega este turno)
+    const ef = a ? efecto(G, a) : [], bicho = invocada(G, j.i, bichoDe(p));   // (el recién invocado no juega este turno)
     p.p = at; p.esc = 0;
     if(salta){ const k = saltoDe(p); p.cd[k] = rol(p).sk[k].esp + 1; }
     if(a){
@@ -215,6 +225,7 @@ const Ajedrez = (() => {
       if(a.k >= 0) p.cd[a.k] = rol(p).sk[a.k].esp + 1;
       if(a.d) p.sig = 0;
       if(a.fin != null) p.p = a.fin;
+      if(a.trae != null) G.P[a.b].p = a.trae;
       ef.forEach(x => { G.P[x.i].v -= x.d; });
       const o = a.ob.map(x => G.P[x]);
       if(a.t === 'sigilo') p.sig = 2;
@@ -224,10 +235,10 @@ const Ajedrez = (() => {
       else if(a.t === 'provocar') o.forEach(q => { q.prov = j.i; });
       let n = -1;
       if(a.c != null){   // aparece la invocación, en el lugar de la anterior si la había
-        const q = rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i, jugo: true}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
+        const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i, jugo: true}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
         if(n >= 0){ if(viva(G.P[n])) ev.push({t: 'seva', p: n}); G.P[n] = x; } else n = G.P.push(x) - 1;
       }
-      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(n >= 0 ? {n, c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(crit ? {crit} : {})});
+      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(n >= 0 ? {n, c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(crit ? {crit} : {})});
     }
     p.jugo = true; p.raiz = 0; p.sil = 0; p.prov = -1;
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
@@ -238,7 +249,7 @@ const Ajedrez = (() => {
     return {ev};
   }
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
-  // Las que pueden jugar ahora. Si el Summoner acaba de jugar y tiene un avispón, solo el avispón.
+  // Las que pueden jugar ahora. Si el Summoner acaba de jugar y su bicho está en el tablero, solo el bicho.
   const libres = (G, e) => G.sigue >= 0 ? (G.P[G.sigue].e === e ? [G.sigue] : []) : G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
   // Alguien no contesta y el GM hace pasar el turno: pasa una ficha que no jugó (la que menos se pierde).
   function pasar(G){
@@ -276,6 +287,10 @@ const Ajedrez = (() => {
       if(a.d) efecto(G, a).forEach(x => { const q = G.P[x.i], sg = q.e === p.e ? -1.3 : 1; s += sg * (x.d * 3 + (x.m ? 6 + valor(q) : 0) + (rol(q).v - q.v + x.d) * .3); });
       if(a.t === 'invocar') s += 7 - Math.min(...riv.map(q => dist(a.c, q.p))) * .35;
       if(a.t === 'wallnut'){ let n = 0; riv.forEach(q => { if(rol(q).r > 1) G.P.forEach(z => { if(viva(z) && z.e === p.e && !quieta(z)){ const w = z === p ? at : z.p; if(dist(q.p, w) > 1 && dist(q.p, w) <= rol(q).r + 1 && ve(G, q.p, w) && [1, -1].every(m => linea(q.p, w, m).some(k => k === a.c || T(G)[k] === 'alto'))) n += z.v <= 3 ? 1.6 : 1; } }); }); s += n * 1.7; }
+      if(a.t === 'lengua'){   // traerlo adonde le lleguen los suyos, o meterlo en el fuego
+        const c = a.trae, q = o[0], arde = x => anillo(x) < limite(G, G.ronda + 1), mios = G.P.filter(z => viva(z) && z.e === p.e && !quieta(z) && z !== p), nm = x => mios.filter(z => !z.jugo && dist(z.p, x) <= rol(z).m + rol(z).r).length;
+        s += .6 + (nm(c) - nm(q.p)) * 2 + (rol(q).r > 1 ? 1.6 : -1) + (arde(c) - arde(q.p)) * 5;
+      }
       if(a.t === 'sigilo') s += 4 + (Math.min(...riv.map(q => dist(at, q.p))) <= 5 ? 1.5 : 0);
       if(a.t === 'daga') s += o[0].ven ? 0 : Math.min(2, Math.max(0, o[0].v - 1)) * 2.4;
       if(a.t === 'raices') s += o[0].jugo ? 1 : ['warrior', 'tanque', 'asalto'].includes(o[0].rol) ? 4 : 2;
@@ -310,9 +325,12 @@ const Ajedrez = (() => {
   const es = D => !!D && D.juego === 'ajedrez', jugando = D => es(D) && D.fase === 'ajedrez';
   const juegan = D => D.sillas.filter(s => s.juega), activos = D => juegan(D).filter(s => !s.sale);
   const armando = D => jugando(D) && D.aj.paso === 'armar', enTablero = D => jugando(D) && D.aj.paso === 'jugar', ubicando = D => jugando(D) && D.aj.paso === 'ubicar', enPPT = D => jugando(D) && D.aj.paso === 'ppt';
-  // Cada jugador tiene su ficha. Las que falten para tres, y una más si el grupo quiere (`aj.extra`), son del equipo (sin dueño: `id` vacío). El tabernero pone siempre las mismas.
-  const cuantas = D => Math.max(MIN, activos(D).length) + (D.aj && D.aj.extra ? 1 : 0);
-  const delEquipo = D => cuantas(D) - activos(D).length;
+  // Una o dos fichas por jugador (dueño, 2026-12-26: «se puede elegir una ficha o 2 fichas por jugador y listo»; `D.ajPor`, queda para la próxima). Las que falten para tres son del equipo
+  // (sin dueño: `id` vacío) y se las turnan. El tabernero pone siempre las mismas. Las clases no se repiten y son ocho: dos por cabeza, hasta cuatro jugadores.
+  const puedenDos = D => activos(D).length * 2 <= Object.keys(ROLES).length;
+  const por = D => D.ajPor === 2 && puedenDos(D) ? 2 : 1;
+  const cuantas = D => Math.max(MIN, activos(D).length * por(D));
+  const delEquipo = D => cuantas(D) - activos(D).length * por(D);
   const nombre = (D, i) => (D.sillas.find(s => s.id === i) || {}).n || 'Alguien';
   function mesaNueva(){ return {...TC.mesaNueva({aMano: true, ante: 1}), juego: 'ajedrez', aj: null, ajMapa: 'taberna', ajReloj: true, ajSeg: TURNO_S, log: ['El tabernero pone el tablero sobre la mesa.']}; }
   function puedeEmpezar(D){
@@ -350,22 +368,31 @@ const Ajedrez = (() => {
     TC.log(D, `${s.n} pone ${n}; la casa pone otro tanto.`);
     return {ok: true};
   }
-  // Elegir una ficha (tocarla de nuevo la saca). La primera es la propia; las que siguen, del equipo.
+  // Elegir una ficha (tocarla de nuevo la saca). Primero las propias; las que siguen, del equipo.
   function elegir(D, i, r){
     if(!armando(D)) return mal('La partida ya empezó.');
     if(!silla(D, i) || !ROLES[r]) return mal('No podés elegir.');
     const E = D.aj.el, ya = E.find(x => x.rol === r);
     if(ya){ if(ya.id && ya.id !== i && silla(D, ya.id)) return mal(`Esa ya la eligió ${nombre(D, ya.id)}.`); D.aj.el = E.filter(x => x !== ya); D.aj.listo[0] = false; return {ok: true}; }
-    const mia = E.some(x => x.id === i);
-    if(mia && E.filter(x => !x.id).length >= delEquipo(D)) return mal(delEquipo(D) ? 'Ya están las del equipo: sacá una para cambiarla.' : 'Ya tenés la tuya: sacala para cambiarla.');
+    const mia = E.filter(x => x.id === i).length >= por(D);   // (ya tiene las suyas)
+    if(mia && E.filter(x => !x.id).length >= delEquipo(D)) return mal(delEquipo(D) ? 'Ya están las del equipo: sacá una para cambiarla.' : por(D) > 1 ? 'Ya tenés las dos tuyas: sacá una para cambiarla.' : 'Ya tenés la tuya: sacala para cambiarla.');
     E.push({rol: r, id: mia ? '' : i}); D.aj.listo[0] = false;
     return {ok: true};
   }
-  // Una ficha más para el equipo (dueño, 2026-12-26). El tabernero también suma una: vuelve a elegir.
-  function masUna(D, si){
+  // Con qué bicho va el Summoner del grupo.
+  function elegirBicho(D, i, b){
     if(!armando(D)) return mal('La partida ya empezó.');
-    const n = cuantas(D); D.aj.extra = !!si;
-    TC.log(D, si ? 'El grupo suma una ficha del equipo; el tabernero también pone una más.' : 'El grupo saca la ficha de más.');
+    const x = D.aj.el.find(q => q.rol === 'summoner'); if(!x || !silla(D, i) || !BICHOS.includes(b)) return mal('No podés elegir.');
+    if(x.id && x.id !== i && silla(D, x.id)) return mal(`Lo elige ${nombre(D, x.id)}.`);
+    x.bi = b; D.aj.listo[0] = false;
+    return {ok: true};
+  }
+  // Una o dos fichas por jugador. Si cambia cuántas son, el tabernero vuelve a elegir.
+  function porJugador(D, k){
+    if(!armando(D)) return mal('La partida ya empezó.');
+    if(k === 2 && !puedenDos(D)) return mal('Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores.');
+    const n = cuantas(D); D.ajPor = k === 2 ? 2 : 1; D.aj.listo[0] = false;
+    TC.log(D, D.ajPor === 2 ? 'Van dos fichas por jugador.' : 'Va una ficha por jugador.');
     return revisarArmado(D, n);
   }
   // Quién maneja cada ficha del grupo: la suya cada uno, y las del equipo se turnan, una ronda cada jugador. (Es un acuerdo de la mesa: `mover` no lo exige.)
@@ -376,11 +403,11 @@ const Ajedrez = (() => {
     const k = D.aj.P.filter((q, j) => !q.e && !suya(q) && j < i).length;
     return a[(Math.max(1, D.aj.ronda) - 1 + k) % a.length].id;
   }
-  function elegirGM(D, roles){
+  function elegirGM(D, roles, bi){
     if(!armando(D)) return mal('La partida ya empezó.');
     roles = [...new Set(roles)].filter(r => ROLES[r]);
     if(roles.length !== cuantas(D)) return mal(`Elegí ${cuantas(D)} fichas.`);
-    D.aj.gm = roles.map(r => ({rol: r, id: ''})); D.aj.listo[1] = true;
+    D.aj.gm = roles.map(r => ({rol: r, id: '', ...(r === 'summoner' ? {bi: bichoDe({bi})} : {})})); D.aj.listo[1] = true;
     TC.log(D, 'El tabernero ya eligió sus fichas.');
     return arrancar(D);
   }
@@ -433,11 +460,11 @@ const Ajedrez = (() => {
     ev.forEach(x => {
       const cae = o => o.filter(y => y.m).forEach(y => TC.log(D, quieta(D.aj.P[y.i]) ? '🥜 Se rompe la Wallnut.' : `💀 Cae: ${quien(D.aj.P[y.i])}.`));
       if(x.t === 'pasa') TC.log(D, `⏩ Pasa ${quien(D.aj.P[x.p])}.`);
-      if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el avispón'} del Summoner.`);
+      if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.fuego ? ` 🔥 ${x.fuego > limite(D.aj, x.n - 1) ? (x.fuego > 1 ? 'El fuego avanza.' : 'Se prende fuego el borde.') : 'El fuego sigue.'}` : ''}`); cae(x.ven); if(x.borde.length) TC.log(D, `🔥 Se quema: ${x.borde.map(y => `${rol(D.aj.P[y.i]).n} −${y.d}`).join(', ')}.`); cae(x.borde); }
       if(x.t !== 'hab') return;
-      const p = D.aj.P[x.p], s = rol(p).sk.find(y => y.t === x.k), a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`);
-      TC.log(D, `${quien(p)}: ${s ? s.n : rol(p).golpe}${x.crit ? ' (¡crítico!)' : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob);
+      const p = D.aj.P[x.p], s0 = rol(p).sk.find(y => y.t === x.k), s = s0 && skDe(p.bi, s0), a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`);
+      TC.log(D, `${quien(p)}${s && s.t === 'invocar' ? ' invoca al ' + s.n.toLowerCase() : ': ' + (s ? s.n : rol(p).golpe)}${x.crit ? ' (¡crítico!)' : x.manada ? ' (¡en manada!)' : ''}${x.trae != null ? ` · trae al ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob);
     });
   }
   function terminar(D, r){
@@ -481,8 +508,8 @@ const Ajedrez = (() => {
   }
   function revisarArmado(D, antes){
     if(!activos(D).length){ D.fase = 'espera'; D.liquidada = true; D.aj = null; D.pozo = 0; return {ok: true}; }
-    if(cuantas(D) !== antes){ D.aj.gm = []; D.aj.listo = [false, false]; 
-      const T0 = D.aj.el.filter(x => !x.id).slice(0, Math.max(0, delEquipo(D))); D.aj.el = D.aj.el.filter(x => x.id || T0.includes(x)); }
+    if(cuantas(D) !== antes){ D.aj.gm = []; D.aj.listo = [false, false]; }
+    const van = {}; D.aj.el = D.aj.el.filter(x => (van[x.id] = (van[x.id] || 0) + 1) <= (x.id ? por(D) : delEquipo(D)));   // (sobran: se van las últimas de cada uno)
     return {ok: true};
   }
   // El tabernero apura el armado: los que no pusieron no juegan, y las fichas que faltan salen al azar.
@@ -494,8 +521,8 @@ const Ajedrez = (() => {
     const a = activos(D); D.aj.el = D.aj.el.filter(x => !x.id || a.some(s => s.id === x.id));
     revisarArmado(D, n);
     while(D.aj.el.length < cuantas(D)){
-      const l = Object.keys(ROLES).filter(r => !D.aj.el.some(x => x.rol === r)), s = a.find(x => !D.aj.el.some(q => q.id === x.id));
-      D.aj.el.push({rol: l[Math.floor((rnd || Math.random)() * l.length)], id: s ? s.id : ''});
+      const l = Object.keys(ROLES).filter(r => !D.aj.el.some(x => x.rol === r)), s = a.find(x => D.aj.el.filter(q => q.id === x.id).length < por(D)), r = l[Math.floor((rnd || Math.random)() * l.length)];
+      D.aj.el.push({rol: r, id: s ? s.id : '', ...(r === 'summoner' ? {bi: BICHOS[Math.floor((rnd || Math.random)() * 3)]} : {})});
     }
     D.aj.listo[0] = true;
     return arrancar(D);
@@ -508,7 +535,7 @@ const Ajedrez = (() => {
     D.sillas.forEach(s => { s.f += s.total || 0; s.total = s.puesto = 0; }); Object.assign(D, {aj: null, pozo: 0, fase: 'espera', liquidada: true, paso: D.paso + 1});
     return true;
   }
-  return {SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
-    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, masUna, delEquipo, maneja, elegirGM, faltaGrupo, listo, mover, tiempo, saltear, rendirse, levantar, apurar};
+  return {BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

@@ -8,12 +8,12 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 
 ## Cómo se juega
 1. **La plata.** Cada uno pone lo que quiere y la casa otro tanto. Si gana el grupo, cada uno recupera lo suyo y se lleva lo mismo (también si perdió su ficha). Si gana la casa, lo pierden.
-2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Cada jugador elige **la suya**; las que faltan para tres son **del equipo**, y pueden sumar **una más del equipo** si
-   quieren (dueño, 2026-12-26). El tabernero pone siempre la misma cantidad, **a ciegas**.
+2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Se elige **una o dos por jugador** (dueño, 2026-12-26: «una ficha o 2 fichas por jugador y listo»;
+   `D.ajPor`); las que falten para tres son **del equipo**. Dos por cabeza alcanza hasta cuatro jugadores, porque las clases son ocho. El tabernero pone siempre la misma cantidad, **a ciegas**.
 3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en la zona propia.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
 5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo».
-6. **Quién maneja cada ficha del grupo**: cada uno la suya; las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
+6. **Quién maneja cada ficha del grupo**: cada uno la suya (o las dos); las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
    alguien se fue). Si un jugador se levanta, la suya pasa a ser del equipo.
 7. 🔥 **El tablero se prende fuego de afuera hacia adentro** (dueño, 2026-12-26; antes «el borde lastima»): con tres fichas por lado, en la ronda 7; **una ronda más tarde por cada ficha que pase de
    tres** (`Ajedrez.fuego`). Avanza un anillo cada dos rondas (`limite`). Al empezar la ronda, el que está parado en el fuego pierde 2; pasar por encima no lastima. Lo que se prende al terminar la
@@ -30,7 +30,11 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 - **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 3).
 
 - **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 7 · 2 · hasta 2. *Avispón*: aparece al lado (espera 3). *Wallnut*: la planta hasta a 3 (espera 3).
-  - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1. Juega **en el mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo.
+  - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Juega **en el
+    mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo. Entre paréntesis, cuánto gana el equipo del Summoner con cada uno (450 partidas, tres por lado):
+    - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1 (51 %).
+    - 🐺 **Lobo** 4 · 3 · muerde 1, o 2 **en manada**: si el rival tiene al lado a otra ficha de su equipo (53 %).
+    - 🐸 **Sapo** 4 · 2 · 1 al lado, o la **lengua** hasta 3, sin espera: no saca vida, pero trae al rival 2 casillas, hasta quedar al lado o hasta que algo lo frene (48 %).
   - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
   - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.
   - Con 5 de vida, el equipo del Summoner ganaba 36 de cada 100; con 7, 49 (tres por lado) y 46 (cuatro).
@@ -61,6 +65,4 @@ Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar»
 - **Elementos del terreno**.
 - **Ilustrar los escenarios** (opcional, lo haría el dueño con una guía). Las fichitas quedan como están.
 - **Ideas guardadas** (dueño, 2026-12-26: «estoy muy tentado de meter muchísimas ideas, pero quiero probarlo que sea simple y ágil… vamos de a poco»). No se programan hasta haber jugado:
-  - **El sapo** (otro bicho del Summoner): arrastra con la lengua a un rival 2 casillas hacia él («me encanta»). Contra el incendio del borde casi no serviría, porque el sapo tendría que pararse
-    del lado del fuego (lo vio el dueño).
   - **La Bola de fuego deja el terreno encendido**: ahí la lengua sí tiene sentido, para hacer pasar o frenar a un rival en esas casillas.

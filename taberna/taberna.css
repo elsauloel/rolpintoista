@@ -880,7 +880,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-cab{display:flex;gap:4px 14px;align-items:baseline;justify-content:center;flex-wrap:wrap}.aj-cab b{font:700 26px/1.1 Grenze,serif;color:var(--brass)}.aj-cab span{color:var(--muted)}
 .aj-tit{margin:10px 0 8px;font-size:16px}
 .aj-mapas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.aj-mapas .va{border-color:#ffe08a;color:#ffe9b0;background:#6b4420}
-.aj-roles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.aj-roles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .aj-rol{position:relative;min-height:0;padding:4px 9px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal;font:500 13.5px/1.28 "Alegreya Sans",sans-serif;background:linear-gradient(#3a2615,#24170d);border-color:#5b4127}
 .aj-rol img{height:104px;width:auto;pointer-events:none}.aj-ico{font-size:52px;line-height:104px}
 .aj-rol>b{font:700 20px/1 Grenze,serif;color:var(--ivory)}.aj-num4 span{white-space:nowrap}.aj-rol .aj-num4{justify-content:center;font-size:13.5px}
@@ -890,6 +890,15 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-pone{display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap;margin:10px 0 0}.aj-pone .mini{min-height:34px;width:34px;padding:0;font-size:19px}.aj-monto{font:700 28px/1 Grenze,serif;min-width:42px;color:#ffe08a}.aj-pone small{color:var(--muted)}
 .aj-pie{display:flex;gap:8px 16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:12px;color:var(--ivory)}
 .aj-res{font:700 34px/1 Grenze,serif;color:var(--ivory)}.aj-res.bien{color:#ffe08a}.aj-res.mal{color:#ff9490}
+/* Una o dos por jugador, y el bicho del Summoner. */
+.aj-por{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0 0}
+.aj-por .mini.va,.aj-bicho.va{border-color:#ffe08a;box-shadow:0 0 14px rgba(255,224,138,.35);color:#ffe9b0}
+.aj-bichos{margin:10px 0;padding:10px 14px;border:1px solid #6b4a28;border-radius:14px;background:rgba(20,12,6,.6);text-align:center}
+.aj-bichos>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.aj-bicho{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 12px;border:1.5px solid #4a3520;border-radius:12px;background:rgba(45,28,14,.75);color:var(--ivory);cursor:pointer}
+.aj-bicho:disabled{cursor:default}.aj-bicho:disabled:not(.va){opacity:.4}
+.aj-bicho img{width:58px;height:58px;object-fit:contain;flex:none}
+.aj-bicho b{display:block;font:700 18px/1.1 Grenze,serif}.aj-bicho small{display:block;font-size:13px;line-height:1.25}
 .aj-check{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
 body.con-ajedrez #cronica-flota{display:none}
 @media(max-width:1500px){.aj-roles{grid-template-columns:repeat(4,minmax(0,1fr))}.aj-centro.armar .aj-rol img{height:60px}.aj-centro.armar{padding:12px 18px}}

@@ -66,9 +66,10 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   propio sin gastar la acción; el tabernero tiene los mismos. Para arrancar, seis: Ronda de potas (cura 2 a todo el equipo), Bomba de humo, Frasco de aceite, Cuerno de guerra, Antídoto y Bomba.
 - [x] **T19** · ⏱ **El reloj del ajedrez** (dueño, 2026-12-26): que se pueda prender y apagar, cambiarle la duración, y que al pasarse de tiempo el incendio se adelante una ronda, sin perder el turno.
   → Hecha (2026-12-26): el reloj ya existía (30 segundos, con interruptor); se sumó la duración (15 a 90) en el panel del tabernero, el adelanto del incendio y la cuenta final de 10 segundos. Vale para los dos equipos.
-- [ ] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre. Figuras y animaciones dibujadas (2026-12-26, [`bocetos/ajedrez-3d-sapo-y-lobo.js`](bocetos/ajedrez-3d-sapo-y-lobo.js)); falta su visto bueno para programarlos.
-  Propuesta, medida con 450 partidas cada una (tres por lado; cuánto gana el equipo del Summoner): **avispón** 3 de vida, 3 pasos, pica 1, vuela (51 %) · **lobo** 4 de vida, 3 pasos, muerde 1, o 2 si el rival tiene al lado
-  a otro de los suyos (52 %) · **sapo** 4 de vida, 2 pasos, 1 al lado, o la lengua hasta 3: sin daño, trae al rival 2 casillas (53 %).
-- [ ] **T21** · 👥 **Cuántas fichas lleva cada jugador, contra el GM** (dueño, 2026-12-26, «todavía lo estoy imaginando»): hoy es una por jugador más una del equipo, que se turnan. La idea: elegir cuántas
-  («tantos tokens como quieran») y, si dan parejas, repartirlas fijas: con dos por jugador, cada uno maneja sus dos. A tener en cuenta: no se repiten clases y son ocho, así que dos por cabeza alcanza hasta
-  cuatro jugadores; con ocho por lado son unas 60 jugadas (con tres, 22).
+- [x] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre.
+  → Hecha (2026-12-26). El tabernero también elige la del suyo. Números y reglas: [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
+- [x] **T21** · 👥 **Una o dos fichas por jugador** (dueño, 2026-12-26: «se puede elegir una ficha o 2 fichas por jugador y listo»).
+  → Hecha (2026-12-26): reemplaza a «una ficha más para el equipo». Sigue el mínimo de tres por lado: con uno o dos jugadores a una ficha, las que faltan son del equipo. Dos por cabeza, hasta cuatro jugadores.
+- [ ] **T22** · 🎲 **Quién juega primero, ¿iniciativa?** (dueño, 2026-12-26: «que los personajes tengan iniciativa… habría que pensar si tiene sentido diseñar una regla o es simplemente al azar»). Hoy: piedra,
+  papel o tijera; el que gana pone primero y actúa segundo; una ficha cada equipo; el que abre la ronda se alterna. Simulado: el equipo que actúa primero gana 41 % (tres por lado) y 47 % (cuatro); si abriera
+  siempre el mismo, 54 % y 61 %. Propuesta de Claude: dejarlo así, porque con orden fijo por ficha se pierde elegir a quién mover. Espera respuesta.

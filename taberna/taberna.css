@@ -274,7 +274,7 @@ label{display:block;margin-top:8px}
 .reglas-sub{font:700 20px/1.2 Grenze,serif;color:var(--brass);margin:16px 0 4px}
 .pers-lista{list-style:none;padding-left:0}
 .pers-lista li{margin:7px 0}
-.caja-reglas.solo-pers > h2,.caja-reglas.solo-pers > ol{display:none}
+.caja-reglas.solo-pers #reglas-tc > h2,.caja-reglas.solo-pers #reglas-tc > ol{display:none}
 .caja-reglas.solo-pers .reglas-sub{margin-top:0}
 .pers-ayuda{display:inline-grid;place-items:center;width:17px;height:17px;min-height:0;margin:0 0 0 5px;padding:0;border-radius:50%;border:1px solid var(--brass);background:transparent;color:var(--brass);font:700 11px/1 sans-serif;cursor:pointer;vertical-align:1px}
 .pers-ayuda:hover{background:var(--brass);color:#1d130b}
@@ -755,3 +755,63 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 #menu-tarjeta h4 + .mt-f{border-top:0}
 .mt-f b{text-align:right}
 @media(prefers-reduced-motion:reduce){#menu-tarjeta{animation:none}}
+
+/* 🤥 Sanata (2026-12-25) */
+.elige-juego{display:grid;gap:10px;margin:12px 0}
+.elige-juego button{text-align:left;padding:14px 16px;min-height:0;white-space:normal;display:block;width:100%}
+.elige-juego b{display:block;font:700 22px/1.1 Grenze,serif;color:#ffe08a;margin-bottom:4px}
+.elige-juego small{display:block;font:500 15px/1.35 "Alegreya Sans",sans-serif;color:var(--ivory)}
+.sa-centro{display:flex;flex-direction:column;align-items:center;gap:9px;text-shadow:0 0 6px #000,0 1px 3px #000}
+.centro:has(.sa-centro){z-index:3;width:max-content;max-width:42%}
+.sa-fila{display:flex;align-items:center;justify-content:center;gap:9px}
+.sa-d{display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;min-height:0;border-radius:11px;font:700 28px/1 Grenze,serif;color:#2a1a0e;background:linear-gradient(160deg,#fffaf0,#e9dcc0);box-shadow:0 5px 10px rgba(0,0,0,.5),inset 0 -3px 0 rgba(120,90,50,.25);text-shadow:none}
+.sa-d.falta{background:rgba(20,12,6,.45);border:2px dashed #c9b27a;box-shadow:none;color:#efe5cd}
+.sa-d.mio-tapado{background:linear-gradient(160deg,#cfe9df,#8fc3b2)}
+.sa-d.cambiado{box-shadow:0 0 0 3px #ffe08a,0 5px 10px rgba(0,0,0,.5)}
+.sa-d.alza{animation:sa-alza .5s ease both}
+.sa-d.tiembla,.sa-cubi.tiembla{animation:sa-tiembla .28s linear infinite}
+button.sa-d.elegir{cursor:pointer;animation:otra-late 1.8s ease-in-out infinite}
+button.sa-d.elegir:hover{filter:brightness(1.12)}
+button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
+@keyframes sa-alza{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sa-tiembla{0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-3px) rotate(5deg)}}
+.sa-cubi{width:46px;height:54px;background:url(img/cubilete-01.webp) center/contain no-repeat;filter:drop-shadow(0 5px 6px rgba(0,0,0,.5))}
+.sa-suma{font:700 27px/1 Grenze,serif;color:#ffe08a;white-space:nowrap;text-align:left}
+.sa-suma small{display:block;font:600 13px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory)}
+.sa-uno{display:flex;flex-direction:column;align-items:center;gap:3px;width:66px}
+.sa-uno small{font:600 12px/1.15 "Alegreya Sans",sans-serif;color:var(--ivory);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sa-dice{font:700 27px/1.1 Grenze,serif;color:var(--ivory)}
+.sa-dice b{font-size:42px;color:#ffe08a;vertical-align:-3px}
+.sa-gesto{font:italic 500 16px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory);margin-top:-6px}
+.sa-caja{padding:10px 16px 11px;border-radius:14px;background:rgba(24,16,9,.95);border:1px solid #ffe08a;box-shadow:0 10px 26px rgba(0,0,0,.5);text-shadow:none;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:330px}
+.sa-quien{font:700 15px/1 "Alegreya Sans",sans-serif;color:#9adcc9}
+.sa-preg{font:700 20px/1.1 Grenze,serif;color:#ffe08a}
+.sa-paso{display:flex;align-items:center;gap:14px}
+.sa-paso b{font:700 34px/1 Grenze,serif;color:var(--ivory);min-width:44px;text-align:center}
+.sa-paso button{width:36px;height:36px;min-height:0;padding:0;font-size:22px;line-height:1}
+.sa-caja input[type=range]{width:210px}
+.sa-caja select{max-width:260px}
+.sa-nota{font:500 14px/1.25 "Alegreya Sans",sans-serif;color:#d8c49c;text-align:center}
+.sa-nota.miente{color:#ffb39a}
+.sa-nota.grande{font-size:17px;color:#ffe08a}
+.sa-dos{display:flex;gap:10px}
+.sa-dos button{font:700 19px/1 Grenze,serif;padding:12px 16px;white-space:nowrap}
+.sa-dos .grito{background:#8f2433;border-color:#ff9a86;color:#fff}
+.sa-pozo{font:700 32px/1 Grenze,serif;color:var(--brass)}
+.sa-pozo small{display:block;margin-top:4px;font:500 14px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory)}
+.sa-res{font:700 25px/1.1 Grenze,serif}
+.sa-res.bien{color:#a9e6a0}
+.sa-res.mal{color:#ffb39a}
+.sa-centro.compacto{gap:6px}
+.compacto .sa-gm .sa-cubi{width:32px;height:38px}
+.compacto .sa-gm .sa-d{width:34px;height:34px;font-size:20px;border-radius:8px}
+.compacto .sa-gm .sa-suma{font-size:20px}
+.compacto .sa-dice{font-size:21px}
+.compacto .sa-dice b{font-size:32px}
+.compacto .sa-grupo .sa-d{width:46px;height:46px}
+.compacto .centro-tirar{margin-top:0}
+.compacto .centro-tirar .tirar-centro{padding:5px 14px;flex-direction:row}
+.compacto .centro-tirar .tt-forma,.compacto .centro-tirar .tt-forma.d6{width:42px;height:42px;font-size:18px}
+.sa-ayuda{margin:8px 0}
+.sa-ayuda summary{cursor:pointer;color:#ffe08a;font-weight:700}
+@media (prefers-reduced-motion:reduce){.sa-d.alza,.sa-d.tiembla,.sa-cubi.tiembla,button.sa-d.elegir{animation:none}}

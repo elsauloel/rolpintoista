@@ -151,7 +151,8 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=menu1225"></script>
+<script src="tres-copas.js?v=sanata1225"></script>
+<script src="sanata.js?v=sanata1225"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17441,7 +17442,36 @@ grupo('Tres copas');
     T(D, u({t: 'sub', m: 5, copa: 0})), T(D, u({t: 'sub', m: 5, mano: 1})), T(D, {}), T({...D, fase: 'fin'}, u({t: 'pasa'}))],
     ['Acaba de subir 25', 'Subió 25', 'Acabás de igualar 10, con todo', 'Pasaste', 'Se retiró', '', '', '', '']);
 });
-prueba('🪙 T8 (dueño, 2026-12-25): con cuánta plata entrás, cuánta más traés o cuánta guardás', () => {
+prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
+    const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;
+    const mesa = (...ps) => { const D = S.mesaNueva(); ps.forEach((f, i) => TresCopas.sentar(D, TresCopas.silla({tipo: 'pj', uid: 'u' + i, fichaId: 'f' + i, n: 'P' + i, f}))); S.nuevaMano(D); return D; };
+    const pon = (D, ...ns) => ns.map((n, i) => S.poner(D, 'f-f' + i, n).error ? 'error' : 'ok');
+    const f = D => D.sillas.map(s => s.f), del = D => TresCopas.deltas(D).map(x => x.delta);
+    // Hasta la mitad; mientras falte uno, no tira el tabernero.
+    const T = mesa(20, 21);
+    igual([pon(T, 11), T.sa.paso, S.tirarGM(T).error ? 1 : 0, pon(T, 10, 10), T.sa.paso, f(T)], [['error'], 'poner', 1, ['ok', 'ok'], 'gm', [10, 11]]);
+    igual([TresCopas.cambiarFondo(T, 'f-f0', 50).error ? 1 : 0, S.poner(T, 'f-f0', 1).error ? 1 : 0], [1, 1]);   // en medio de la mano no se trae plata
+    const va = (ns, gm, dice) => { const D = mesa(...ns.map(() => 40)); pon(D, ...ns); S.tirarGM(D, dado(...gm)); S.anunciar(D, dice, 'bosteza'); return D; };
+    // ¡Sanata! y mentía: cobran. Era verdad (también si tenía más): el doble.
+    const A = va([10, 5], [3, 3, 4], 13); S.votar(A, 'f-f0', 'sanata'); igual(A.fase, 'sanata'); S.votar(A, 'f-f1', 'sanata'); igual([A.fase, A.sa.gana, f(A), del(A)], ['fin', true, [50, 45], [10, 5]]);
+    const B = va([10, 20], [5, 5, 5], 13); ['f-f0', 'f-f1'].forEach(x => S.votar(B, x, 'sanata')); igual([B.sa.doble, f(B), del(B)], [true, [20, 0], [-20, -40]]);
+    // Empate: decide el que más puso. Le creen: con dos, uno tira dos dados; no llegan y el que más puso vuelve a tirar uno.
+    const C = va([5, 10], [6, 6, 1], 13); S.votar(C, 'f-f0', 'sanata'); S.votar(C, 'f-f1', 'cree');
+    igual([C.sa.modo, C.sa.d.map(x => x.id)], ['cree', ['f-f1', 'f-f0', 'f-f1']]);
+    S.tirar(C, 'f-f1', dado(6, 2)); S.tirar(C, 'f-f0', dado(3)); igual([C.sa.paso, S.sumaGrupo(C), S.sirve(C, 0), S.sirve(C, 2)], ['repetir', 11, false, true]);
+    igual([S.repetir(C, 'f-f0', 2, dado(6)).error ? 1 : 0, S.repetir(C, 'f-f1', 2, dado(4)).ok, C.fase, C.sa.gana, f(C), C.mostrar], [1, true, 'fin', true, [45, 50], false]);
+    igual([S.mostrar(C).ok, C.mostrar, C.sa.muestra], [true, false, true]);   // (mostrar los dados después es del tabernero)
+    // Llegan de una: no se repite. Ni con un 6 llegan: tampoco.
+    const E = va([10], [1, 1, 1], 12); S.votar(E, 'f-f0', 'cree'); S.tirar(E, 'f-f0', dado(4, 4, 4)); igual([E.fase, E.sa.rep, f(E)], ['fin', null, [50]]);
+    const F = va([10], [1, 1, 1], 18); S.votar(F, 'f-f0', 'cree'); S.tirar(F, 'f-f0', dado(1, 1, 1)); igual([F.fase, F.sa.corto, F.sa.gana, f(F)], ['fin', true, false, [30]]);
+    // Con más de tres, rotan. El que se levanta deja lo suyo en juego y su dado pasa a otro; antes de tirar, se lo lleva.
+    const G = va([1, 1, 1, 1], [1, 1, 1], 12); ['0', '1', '2', '3'].forEach(i => S.votar(G, 'f-f' + i, 'cree')); igual(G.sa.d.map(x => x.id), ['f-f3', 'f-f0', 'f-f1']);
+    S.levantar(G, 'f-f0'); igual([G.sillas[0].sale, G.sa.d.map(x => x.id)], [true, ['f-f3', 'f-f1', 'f-f1']]);
+    const H = mesa(20, 20); pon(H, 5); S.levantar(H, 'f-f1'); igual([H.sa.paso, H.sillas.length], ['gm', 1]);
+    // El tabernero apura en cada paso y la mano siempre termina.
+    const I = mesa(20, 20); igual(S.apurar(I).error ? 1 : 0, 1); pon(I, 5); S.apurar(I); S.tirarGM(I); S.anunciar(I, 12); S.apurar(I); S.apurar(I); if(I.fase === 'sanata') S.apurar(I); igual([I.fase, I.sillas[1].f, TresCopas.deltas(I).length], ['fin', 20, 1]);
+  });
+  prueba('🪙 T8 (dueño, 2026-12-25): con cuánta plata entrás, cuánta más traés o cuánta guardás', () => {
     const O = (...a) => { const o = TresCopas.opcionesPlata(...a); return o.error ? 'error' : [o.min, o.max, o.def, o.chips.map(c => c.v)]; };
     igual([O('sentar', 300, 0, 5), O('sentar', 20, 0, 5), O('sentar', 3, 0, 5), O('sentar', 60, 0, 5)], [[5, 300, 30, [30, 60, 150, 300]], [5, 20, 20, [10, 20]], 'error', [5, 60, 30, [30, 60]]]);
     igual([O('traer', 66, 39, 5), O('traer', 39, 39, 5), O('traer', 50, 0, 5)], [[39, 66, 66, [49, 66]], 'error', [0, 50, 30, [10, 30, 50]]]);

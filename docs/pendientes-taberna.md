@@ -39,11 +39,11 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Hecha (2026-12-25), para todos y sin interruptor, con boceto aprobado antes: el nombre, la suma y lo puesto (en la propia, además, la bolsita 💰 con lo que queda). Al pasar
   el mouse (o tocarla) se abre un menú: qué está haciendo, los tres dados dibujados con «a la vista / tapado / lo espiaste», la suma en palabras y la plata. Mientras te toca
   apostar o tirar, el tuyo no se abre solo.
-- [ ] **T10** · 🤥 **Chamullo** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). El grupo arma un pozo y la casa pone lo mismo. El GM tira 3d6
-  tapados y anuncia un número («Tengo 12»). Si le creen, tiran 3d6 entre todos, pueden volver a tirar uno, y con igualar ganan. Si gritan «¡Chamullo!», se levanta: si
-  mintió, ganan; si tenía eso o más, pierden el doble. Jugando perfecto, la casa se queda con ~7 de cada 100 (sin volver a tirar y con el empate para la casa, 53).
-- [ ] **T11** · 🛢️ **El barril** (ídem). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
+- [x] **T10** · 🤥 **Sanata** (antes «Chamullo»; el equipo contra el GM).
+  → Hecha (2026-12-25): al abrir la mesa el GM elige Tres copas o Sanata. Reglas, números y las avivadas que quedaron anotadas para más adelante (el Vistazo, el Manotazo,
+  el Codazo y el Cambiazo): [`minijuego-sanata.md`](minijuego-sanata.md). Falta jugarla con el grupo.
+- [ ] **T11** · 🛢️ **El barril** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). 40 litros; d4, d6, d8, d10, d12 y d20, cada uno se usa una sola vez; por turno, un jugador elige cuál tira y se suma; se plantan cuando
   quieren y si se pasan pierden. Después juega el GM con los seis y tiene que superarlos (el empate es del grupo). Jugando perfecto, el grupo gana 51 de cada 100.
-  En los dos: cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
+  Como en Sanata, cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
 - [ ] **T12** · 🖼️ **El identikit** (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
   parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.

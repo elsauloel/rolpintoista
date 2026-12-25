@@ -437,6 +437,7 @@ const TresCopas = (() => {
   }
 
   // ---------- La mano ----------
+  const enJuego = D => D.fase === 'apuesta' || D.fase === 'sanata';   // hay una mano en curso (de este juego o de Sanata, comun/sanata.js)
   const juegan = D => D.sillas.map((s, i) => i).filter(i => D.sillas[i].juega);
   const vivos = D => juegan(D).filter(i => !D.sillas[i].fuera);
   const suma = s => s.d.reduce((a, v, k) => a + (v || 0) + (s.x[k] || 0), 0);
@@ -1230,7 +1231,7 @@ const TresCopas = (() => {
   function cambiarFondo(D, id, f){
     const s = D.sillas.find(x => x.id === id);
     if(!s || s.tipo !== 'pj') return {error: 'No es un personaje de la mesa.'};
-    if(D.fase === 'apuesta' && s.juega) return {error: 'En medio de la mano no: esperá a que termine.'};
+    if(enJuego(D) && s.juega) return {error: 'En medio de la mano no: esperá a que termine.'};
     if(D.fase === 'fin' && !D.liquidada) return {error: 'Falta que el tabernero pague la mano.'};
     const nf = Math.max(0, Math.round(Number(f) || 0));
     if(nf === s.f) return {ok: true};
@@ -1253,7 +1254,7 @@ const TresCopas = (() => {
   }
   // El GM cambia de lugar a alguien (paso = -1 o +1 en la ronda de la mesa). No en medio de una mano: el turno va por lugar.
   function moverSilla(D, id, paso){
-    if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se cambia de lugar al terminarla.'};
+    if(enJuego(D)) return {error: 'Hay una mano en juego: se cambia de lugar al terminarla.'};
     const n = D.sillas.length, i = D.sillas.findIndex(x => x.id === id);
     if(i < 0 || n < 2) return {error: 'No se puede mover.'};
     const j = (i + (paso < 0 ? -1 : 1) + n) % n;
@@ -1267,7 +1268,7 @@ const TresCopas = (() => {
   // 🎲 Ubicación al azar (dueño, 2026-12-19): el GM mezcla los lugares mientras se arma la mesa. `D.mezcla` le dice a las pantallas
   // de dónde venía cada uno, para la animación.
   function mezclarSillas(D, rnd){
-    if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se mezcla al terminarla.'};
+    if(enJuego(D)) return {error: 'Hay una mano en juego: se mezcla al terminarla.'};
     const n = D.sillas.length;
     if(n < 2) return {error: 'Hacen falta dos en la mesa.'};
     rnd = rnd || Math.random;
@@ -1285,7 +1286,7 @@ const TresCopas = (() => {
     log(D, '🎲 El tabernero mezcla los lugares.');
     return {ok: true};
   }
-  return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
+  return {enJuego, CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
     PPT, sabe, vistoPor, ultimaJugadaTxt, opcionesPlata, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();

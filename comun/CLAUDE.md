@@ -2832,6 +2832,8 @@ versión parecida en más de una, es candidato a juntar.
 - **💬 Los consumibles de la Botonera dicen qué hacen al pasar el mouse** (2026-12-17, dueño; `comun/ficha-botonera.js` `tipConsumible`): el nombre y el
   botón «Consumir» (cinturón y mochila) llevan `TipEjecutar.attrs(nombre, detalle, ítem)`, el mismo globo que el «Ejecutar» de las habilidades.
 - **`aviso-combate.js`, achicar** (2026-12-18, P482): `AvisoCombate.mostrar` lleva «—» en la cabecera (salvo `minimizable: false`): la ventana se esconde, el fondo deja pasar los clics y abajo queda «… · ▲ Ver» para volver; la respuesta sigue pendiente. Esc con ella achicada la vuelve a abrir.
+- **`sanata.js`** (`Sanata`, 2026-12-25) — las reglas puras del segundo juego de la taberna (el grupo contra el GM), sobre la misma mesa que `tres-copas.js`
+  (necesita `TresCopas` cargado antes). Pantalla: `taberna/sanata.js`. Diseño: `docs/minijuego-sanata.md`.
 - **`tres-copas.js`** (`TresCopas`, 2026-12-18) — las reglas puras del minijuego de la taberna (mesa, sillas, manos, apuestas, pozos aparte, tope de los parroquianos, sus personalidades y decisiones, lo que se paga: `deltas`). Lo usa `taberna/taberna.js`; probado en `pruebas.html`. **`recibidos.js`**: una recompensa con `taberna: true` solo suma (o resta, sin bajar de 0) sus `dde`.
 
 - **⚡🩸 Hechizo veloz y Sangre por maná** (pasivas del Mago, 2026-12-21, P485): `FichaBotonera.esHechizo(S, h)` (cuesta SP, no «como un ataque», no

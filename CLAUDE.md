@@ -188,7 +188,7 @@ lo que el grupo usa.
 | `herramientas/` | Scripts Python de diseño que leen/escriben `comun/catalogo.js` (y el compilador del manual) | Ver `herramientas/LEEME.md` |
 | `assets/` | Arte de referencia e insumos del catálogo (no se cargan en runtime) | Sin tocar |
 | `firebase/` | `firestore.rules`, la copia versionada de los permisos | En uso activo |
-| `taberna/` | 🍺 La taberna: el minijuego «Tres copas» con DDE reales (`taberna.html`), se abre desde el 🍺 del mapa. Diseño: [`docs/minijuego-tres-copas.md`](docs/minijuego-tres-copas.md) | Primera versión (2026-12-18) |
+| `taberna/` | 🍺 La taberna: el minijuego «Tres copas» con DDE reales (`taberna.html`), se abre desde el 🍺 del mapa. Diseño: [`docs/minijuego-tres-copas.md`](docs/minijuego-tres-copas.md) y, desde el 2026-12-25, 🤥 Sanata: [`docs/minijuego-sanata.md`](docs/minijuego-sanata.md) | En uso activo |
 | [`preguntas-diseno/`](preguntas-diseno/CLAUDE.md) | "🛠 Herramientas de diseño": log compartido con tres pestañas — Preguntas, A desarrollar (propuestas + resumen de lo incorporado) y Falta testear —, pensado para el celular (excepción a "solo compu") | En uso activo |
 
 Esquema de datos de Firebase: [`docs/workflow-firebase.md`](docs/workflow-firebase.md).

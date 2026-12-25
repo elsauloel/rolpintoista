@@ -56,7 +56,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [ ] **T14** · 🐝 **El Summoner en el Ajedrez Pintoísta** (dueño, 2026-12-26: «que todas las clases tengan su equivalente»). En discusión.
   Elegido: 5 de vida, 2 pasos, ataque de 2 hasta 2 casillas. *Avispón* (3 de vida, 3 pasos, aguijón 1, vuela por encima de todo; juega en el mismo turno que el Summoner; uno solo a la vez).
   *Wallnut* (dueño: **1 de vida** alcanza, porque obligar a gastar un ataque ya es el beneficio; tapa el paso y el tiro de los dos equipos; dura hasta que la rompan). Falta confirmar: una sola
-  a la vez. Las invocaciones no cuentan para ganar y se van si cae el Summoner. Números de arranque, sin simular. Primero el boceto de las tres figuras, después se programa.
+  a la vez. Las invocaciones no cuentan para ganar y se van si cae el Summoner. Números de arranque, sin simular. Boceto de las tres figuras y sus animaciones hecho ([`bocetos/ajedrez-3d-summoner.js`](bocetos/ajedrez-3d-summoner.js)): falta el ok del dueño para programarlo.
 - [ ] **T15** · 🎵 **Sonidos y música del ajedrez** (dueño, 2026-12-26). Que no «queme la gorra»: música que cambia según el momento de la partida y que cada uno pueda silenciar. Propuesto: efectos por
   acción, ambiente al azar por escenario, una canción con variantes por momento y descansos en silencio, y un botón de volumen por persona. Se mandó una muestra; falta su opinión.
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.

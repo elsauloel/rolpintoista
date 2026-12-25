@@ -61,3 +61,6 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   acción, ambiente al azar por escenario, una canción con variantes por momento y descansos en silencio, y un botón de volumen por persona. Se mandó una muestra; falta su opinión.
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.
 - [ ] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. A decidir.
+- [ ] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): «que cada jugador disponga de ciertas acciones de equipo, por ejemplo algún ítem que uno puede usar una vez en el combate y ya está. Una
+  pota que cure a todo tu team… consumibles que uno puede usar estratégicamente de manera defensiva u ofensiva». En discusión. Propuesta de Claude: uno por jugador, elegido a ciegas, se usa en el turno
+  propio sin gastar la acción; el tabernero tiene los mismos. Para arrancar, seis: Ronda de potas (cura 2 a todo el equipo), Bomba de humo, Frasco de aceite, Cuerno de guerra, Antídoto y Bomba.

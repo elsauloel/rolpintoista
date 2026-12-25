@@ -10,12 +10,14 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 1. **La plata.** Cada uno pone lo que quiere y la casa otro tanto. Si gana el grupo, cada uno recupera lo suyo y se lleva lo mismo (también si perdió su ficha). Si gana la casa, lo pierden.
 2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Cada jugador elige **la suya**; las que faltan para tres son **del equipo**, y pueden sumar **una más del equipo** si
    quieren (dueño, 2026-12-26). El tabernero pone siempre la misma cantidad, **a ciegas**.
-3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en las dos filas propias.
+3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en la zona propia.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
 5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. 30 segundos.
 6. **Quién maneja cada ficha del grupo**: cada uno la suya; las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
    alguien se fue). Si un jugador se levanta, la suya pasa a ser del equipo.
-7. **El borde lastima** 2 desde la ronda 7, y se cierra un anillo más cada dos rondas: ninguna partida se eterniza.
+7. 🔥 **El tablero se prende fuego de afuera hacia adentro** (dueño, 2026-12-26; antes «el borde lastima»): con tres fichas por lado, en la ronda 7; **una ronda más tarde por cada ficha que pase de
+   tres** (`Ajedrez.fuego`). Avanza un anillo cada dos rondas (`limite`). Al empezar la ronda, el que está parado en el fuego pierde 2; pasar por encima no lastima. Lo que se prende al terminar la
+   ronda se ve en rojo desde antes. El dueño dudaba entre una o dos rondas por ficha: con una, las partidas largas todavía llegan al fuego; con dos, siete por lado empezaría en la 15 y no llegaría nunca.
 8. Gana el que voltea a todas.
 
 ## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
@@ -31,7 +33,11 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 jugadas; con cuatro, 26; con siete, 44.
 
 ## El tablero y los escenarios
-Un hexágono de 61 casillas, con los obstáculos iguales de los dos lados (se ponen en una mitad de `MAPAS` y se espejan solos). Lo alto tapa el paso y el tiro; lo bajo, solo el paso; las fichas no tapan
+Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del
+tabernero (teñidas mientras se ponen las fichas) y las cinco del medio, la **zona neutral**, donde están los obstáculos, iguales de los dos lados (se ponen en una mitad de `MAPAS` y se espejan solos).
+**Los objetos varían** (dueño: «son todas las mesas iguales, todos los árboles iguales»): cada escenario tiene cinco o seis dibujos por tipo (`OBS` en `ajedrez-3d.js`), girados para cualquier lado, más
+detalles chiquitos en el piso (`DETALLE`). Se sortean con el número de la partida, así todas las pantallas ven lo mismo; un dibujo no se repite hasta que salieron todos. El **lugar** de los
+obstáculos es fijo en cada escenario. Una partida que haya quedado abierta con el tablero anterior se corta sola y devuelve lo apostado (`alDia`). Lo alto tapa el paso y el tiro; lo bajo, solo el paso; las fichas no tapan
 el tiro. Tres: **la taberna** (barriles y mesas), **el bosque** (árboles y troncos) y **el templo abandonado** (columnas, altar y escombros). El GM elige, o al azar.
 
 ## Las animaciones (dueño, 2026-12-26: «que cada token tenga animaciones para moverse, para atacar, para sus skills»)

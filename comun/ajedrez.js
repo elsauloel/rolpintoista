@@ -5,12 +5,12 @@
    Una partida (`D.fase = 'ajedrez'`, y al final 'fin', para que se pague como las otras). `D.aj.paso`:
    - armar: cada uno pone plata y el grupo elige sus fichas (una por jugador, mínimo 3, sin repetir rol); el GM elige las suyas a ciegas.
    - ppt: piedra, papel o tijera entre el grupo y el tabernero: el que gana pone la primera ficha.
-   - ubicar: de a una, alternando y a la vista de todos, cada equipo pone sus fichas en sus dos filas.
+   - ubicar: de a una, alternando y a la vista de todos, cada equipo pone sus fichas en su zona.
    - jugar: una ficha por turno, alternando equipos; en cada ronda juega una vez cada una. Mover y después una sola cosa. Sin dados.
    Los roles son datos (`ROLES`): para sumar otros (las razas del GM, que vienen después) alcanza con agregarlos ahí y su acción en `opciones`/`aplicar`.
    El tablero, igual: `MAPAS` (alto = tapa el paso y el tiro; bajo = tapa solo el paso).
-   Casilla = fila × 9 + columna. El tablero es un hexágono de 5 por lado (61 casillas, nueve filas de 5 a 9): girado media vuelta es igual.
-   El grupo sale de las dos filas de abajo (7 y 8) y el tabernero de las dos de arriba (0 y 1).
+   Casilla = fila × ANCHO + columna. El tablero es un hexágono de 6 por lado (91 casillas, once filas de 6 a 11; era de 5 hasta el 2026-12-26): girado media vuelta es igual.
+   El grupo sale de las tres filas de abajo y el tabernero de las tres de arriba (`SALIDA`); las cinco del medio son la zona neutral, y ahí van los obstáculos.
    Diseño y números: docs/minijuego-ajedrez.md. Pantalla: taberna/ajedrez.js y taberna/ajedrez-3d.js.
    ========================================================= */
 const Ajedrez = (() => {
@@ -42,18 +42,18 @@ const Ajedrez = (() => {
   };
   const CURA = 3;
   const MAPAS = {
-    taberna: {n: 'La taberna', ico: '🍺', alto: [[1, 2], [6, 3], [2, 4]], bajo: [[4, 4], [3, 2]], dice: 'Barriles (tapan el paso y el tiro) y mesas (se tira por encima)'},
-    bosque: {n: 'El bosque', ico: '🌲', alto: [[2, 2], [4, 3], [6, 3], [1, 4]], bajo: [[5, 2]], dice: 'Árboles (tapan el paso y el tiro) y troncos caídos (se tira por encima)'},
-    templo: {n: 'El templo abandonado', ico: '🏛️', alto: [[2, 2], [4, 2], [2, 4]], bajo: [[4, 4], [0, 3]], dice: 'Columnas (tapan el paso y el tiro), un altar y escombros (se tira por encima)'}
+    taberna: {n: 'La taberna', ico: '🍺', alto: [[2, 3], [7, 4], [3, 5]], bajo: [[5, 5], [4, 3], [0, 4]], dice: 'Barriles, estantes y cajones (tapan el paso y el tiro); mesas, bancos y bolsas (se tira por encima)'},
+    bosque: {n: 'El bosque', ico: '🌲', alto: [[1, 3], [4, 4], [7, 3], [2, 5]], bajo: [[8, 4], [5, 3]], dice: 'Árboles y peñascos (tapan el paso y el tiro); troncos, arbustos y hongos (se tira por encima)'},
+    templo: {n: 'El templo abandonado', ico: '🏛️', alto: [[1, 4], [5, 3], [3, 5], [8, 4]], bajo: [[5, 5], [3, 3]], dice: 'Columnas, estatuas y paredes (tapan el paso y el tiro); un altar, vasijas y escombros (se tira por encima)'}
   };
 
   // ---------- El tablero ----------
-  const F = 9, RAD = 4, W = f => 9 - Math.abs(f - RAD), id = (c, f) => f * 9 + c, CEL = [];
+  const RAD = 5, F = 2 * RAD + 1, ANCHO = F, SALIDA = 3, W = f => ANCHO - Math.abs(f - RAD), id = (c, f) => f * ANCHO + c, CEL = [];
   for(let f = 0; f < F; f++) for(let c = 0; c < W(f); c++) CEL.push(id(c, f));
-  const espejo = i => { const f = i / 9 | 0; return id(W(f) - 1 - i % 9, F - 1 - f); };
+  const espejo = i => { const f = i / ANCHO | 0; return id(W(f) - 1 - i % ANCHO, F - 1 - f); };
   const C = [], DE = {};
-  CEL.forEach(i => { const f = i / 9 | 0, y = f - RAD, x = i % 9 + Math.max(-RAD, -RAD - y); C[i] = [x, y, -x - y]; DE[x + ',' + y] = i; });
-  const zona = e => CEL.filter(i => { const f = i / 9 | 0; return e ? f < 2 : f > F - 3; });   // dónde pone sus fichas cada equipo
+  CEL.forEach(i => { const f = i / ANCHO | 0, y = f - RAD, x = i % ANCHO + Math.max(-RAD, -RAD - y); C[i] = [x, y, -x - y]; DE[x + ',' + y] = i; });
+  const zona = e => CEL.filter(i => { const f = i / ANCHO | 0; return e ? f < SALIDA : f >= F - SALIDA; });   // dónde pone sus fichas cada equipo
   const xy = i => ({x: C[i][0] + C[i][1] / 2, z: C[i][1] * Math.sqrt(3) / 2});   // el centro de la casilla, para dibujarla
   const dist = (a, b) => Math.max(Math.abs(C[a][0] - C[b][0]), Math.abs(C[a][1] - C[b][1]), Math.abs(C[a][2] - C[b][2]));
   const DIR = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
@@ -62,7 +62,7 @@ const Ajedrez = (() => {
   // Las casillas que cruza el tiro, sin las puntas. Cuando pasa justo por el borde entre dos, hay dos caminos (`m` = 1 o −1): alcanza con uno libre.
   const LIN = {};
   function linea(a, b, m){
-    const k = (a * 99 + b) * m; if(LIN[k]) return LIN[k];
+    const k = (a * 999 + b + 1) * m; if(LIN[k]) return LIN[k];
     const n = dist(a, b), out = [];
     for(let t = 1; t < n; t++){
       const p = [0, 1, 2].map(j => C[a][j] + (C[b][j] - C[a][j]) * t / n + [1e-6, 2e-6, -3e-6][j] * m), r = p.map(Math.round), e = p.map((v, j) => Math.abs(v - r[j]));
@@ -75,8 +75,10 @@ const Ajedrez = (() => {
   const terreno = {};
   Object.entries(MAPAS).forEach(([k, m]) => { const T = terreno[k] = {}; ['alto', 'bajo'].forEach(q => m[q].forEach(([c, f]) => { const i = id(c, f); T[i] = q; T[espejo(i)] = q; })); });
   const T = G => terreno[G.mapa] || {};
-  // Cuántos anillos del borde lastiman al empezar esa ronda: desde la 7, uno más cada dos rondas.
-  const limite = r => r < 7 ? 0 : Math.floor((r - 5) / 2);
+  // 🔥 El incendio (dueño, 2026-12-26): el tablero se prende fuego desde afuera hacia adentro. Con tres fichas por lado, en la ronda 7; una ronda más tarde por cada ficha
+  // que pase de tres. Después, un anillo más cada dos rondas. `fuego`: en qué ronda empieza; `limite`: cuántos anillos están prendidos en la ronda `r`.
+  const fuego = G => 7 + Math.max(0, G.P.filter(p => !p.e).length - 3);
+  const limite = (G, r) => { const f = fuego(G); return r < f ? 0 : Math.min(RAD + 1, Math.floor((r - f) / 2) + 1); };
 
   // ---------- Una partida (G = D.aj) ----------
   const viva = p => p.v > 0, rol = p => ROLES[p.rol];
@@ -85,15 +87,15 @@ const Ajedrez = (() => {
   const ficha = (r, e, p, de) => ({rol: r, e, p, de: de || '', v: ROLES[r].v, cd: [0, 0], jugo: false, raiz: 0, sil: 0, prov: -1, esc: 0, sig: 0, ven: 0});
   // Dónde conviene ponerla (la compu, o si se acaba el tiempo): los que pegan de cerca adelante, el resto atrás; cerca del medio.
   function dondePoner(G, e, r, rnd){
-    const fr = ROLES[r].r > 1 ? (e ? 0 : F - 1) : (e ? 1 : F - 2);
-    return zona(e).filter(i => !ocupa(G, i)).map(i => ({i, s: Math.abs((i / 9 | 0) - fr) * 3 + Math.abs(xy(i).x) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
+    const fr = ROLES[r].r > 1 ? (e ? SALIDA - 2 : F - SALIDA + 1) : (e ? SALIDA - 1 : F - SALIDA);
+    return zona(e).filter(i => !ocupa(G, i)).map(i => ({i, s: Math.abs((i / ANCHO | 0) - fr) * 3 + Math.abs(xy(i).x) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
   }
-  const vacia = (mapa, mano, turno) => ({mapa, P: [], mano, ronda: 0, turno, abre: turno, emp: 0, ult: {n: 0, ev: []}});
+  const vacia = (mapa, mano, turno) => ({mapa, ancho: ANCHO, P: [], mano, ronda: 0, turno, abre: turno, emp: 0, ult: {n: 0, ev: []}});
   // Pone una ficha del equipo al que le toca. Con la última arranca la ronda 1.
   function ubicar(G, r, i){
     const e = G.turno, m = G.mano[e ? 'gm' : 'el'], k = m.findIndex(x => x.rol === r);
     if(k < 0) return {error: 'Esa ficha no está para poner.'};
-    if(!zona(e).includes(i) || ocupa(G, i)) return {error: 'Ponela en una casilla libre de tus dos filas.'};
+    if(!zona(e).includes(i) || ocupa(G, i)) return {error: 'Ponela en una casilla libre de tu zona.'};
     G.P.push(ficha(r, e, i, m[k].id)); m.splice(k, 1);
     G.turno = 1 - e;
     if(!G.mano.el.length && !G.mano.gm.length){ G.ronda = 1; G.emp = G.turno = quienEmpieza(G.abre); }
@@ -205,7 +207,7 @@ const Ajedrez = (() => {
       if(!libres(G, G.turno).length) G.turno = 1 - G.turno;
       if(!libres(G, G.turno).length){
         G.ronda++;
-        const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G.ronda);
+        const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
           p.jugo = false; p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); }
@@ -236,7 +238,7 @@ const Ajedrez = (() => {
     const f = a && a.fin != null ? a.fin : at, r = rol(p).r, d = Math.min(...riv.map(q => dist(f, q.p)));
     s -= Math.abs(d - r) * (d > r ? .5 : .35);
     s -= riv.filter(q => dist(f, q.p) <= rol(q).m + rol(q).r).length * (p.v <= 3 ? 1.1 : .3) * (p.rol === 'tanque' ? .2 : 1) * (a && a.t === 'sigilo' ? .1 : 1);
-    if(anillo(f) < limite(G.ronda + 1)) s -= 4;
+    if(anillo(f) < limite(G, G.ronda + 1)) s -= 4;
     return s;
   }
   function sugerir(G, ruido, rnd){
@@ -377,7 +379,7 @@ const Ajedrez = (() => {
     ev.forEach(x => {
       const cae = o => o.filter(y => y.m).forEach(y => TC.log(D, `💀 Cae: ${quien(D.aj.P[y.i])}.`));
       if(x.t === 'pasa') TC.log(D, `⏱ Se acabó el tiempo: pasa ${quien(D.aj.P[x.p])}.`);
-      if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.borde.length ? ' El borde lastima.' : ''}`); cae(x.ven); cae(x.borde); }
+      if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.fuego ? ` 🔥 ${x.fuego > limite(D.aj, x.n - 1) ? (x.fuego > 1 ? 'El fuego avanza.' : 'Se prende fuego el borde.') : 'El fuego sigue.'}` : ''}`); cae(x.ven); if(x.borde.length) TC.log(D, `🔥 Se quema: ${x.borde.map(y => `${rol(D.aj.P[y.i]).n} −${y.d}`).join(', ')}.`); cae(x.borde); }
       if(x.t !== 'hab') return;
       const p = D.aj.P[x.p], s = rol(p).sk.find(y => y.t === x.k), a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`);
       TC.log(D, `${quien(p)}: ${s ? s.n : rol(p).golpe}${x.crit ? ' (¡crítico!)' : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob);
@@ -435,7 +437,15 @@ const Ajedrez = (() => {
     D.aj.listo[0] = true;
     return arrancar(D);
   }
-  return {MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, limite, terreno, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  // Una partida empezada antes de agrandar el tablero (2026-12-26): las casillas ya no son las mismas. Se corta y cada uno recupera lo que puso; si ya había terminado, se dejan de mostrar las fichas.
+  const vieja = D => !!(D && D.aj && D.aj.P && D.aj.ancho !== ANCHO);
+  function alDia(D){
+    if(!vieja(D)) return false;
+    if(!jugando(D)){ D.aj.P = []; D.aj.ancho = ANCHO; return true; }
+    D.sillas.forEach(s => { s.f += s.total || 0; s.total = s.puesto = 0; }); Object.assign(D, {aj: null, pozo: 0, fase: 'espera', liquidada: true, paso: D.paso + 1});
+    return true;
+  }
+  return {vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, masUna, delEquipo, maneja, elegirGM, faltaGrupo, listo, mover, tiempo, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

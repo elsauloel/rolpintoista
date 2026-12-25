@@ -52,21 +52,109 @@ function figura(rol, e){
 
 // ---------- Los escenarios ----------
 const PISO = {taberna: [0x3a2416, 0x6b4225, [.36, .225, .12]], bosque: [0x18220f, 0x4a5a2a, [.2, .3, .11]], templo: [0x1c1f26, 0x5a5f69, [.33, .33, .32]]};
+// Los obstáculos (dueño, 2026-12-26: «todas las mesas iguales, todos los árboles iguales… un poquito más variado»). `alto` tapa el paso y el tiro: siempre
+// más alto que una ficha; `bajo` tapa solo el paso: siempre a la rodilla. Cada función dibuja una variante en `g`; `z(a, b)` es un número al azar entre a y b,
+// el mismo en todas las pantallas (sale de la partida y de la casilla). El giro lo pone `mapa`.
+const VARO = {flatShading: true}, uno = (l, z) => l[Math.floor(z(0, l.length - .001))];
+const barril = (g, z, y = 0, e = 1) => { const b = new T.Group(); g.add(b); b.position.y = y; b.scale.setScalar(e); const pts = [[.29, 0], [.37, .2], [.39, .37], [.37, .54], [.29, .74]].map(a => new T.Vector2(...a)); add(b, new T.LatheGeometry(pts, 20), M(uno([0x8a5428, 0x74431f, 0x9a6636], z))); add(b, cil(.29, .29, .03), M(0xa36a38), 0, .73, 0); add(b, cil(.29, .29, .03), M(0xa36a38), 0, .01, 0); [.15, .58].forEach(y => add(b, tor(.365, .024), M(0x444444, {metalness: .6, roughness: .4}), 0, y, 0, PI / 2)); return b; };
+const vela = (g, x, y, z) => { add(g, cil(.035, .04, .14), M(0xf4ead0), x, y + .07, z); const l = add(g, esf(.042), new T.MeshBasicMaterial({color: 0xffc24a}), x, y + .18, z); l.scale.y = 1.8; l.castShadow = false; };
+const jarra = (g, x, y, z) => { add(g, cil(.08, .07, .15), M(0xb9b4a8), x, y + .075, z); add(g, esf(.08), M(0xfff3d6), x, y + .15, z).scale.y = .5; };
+const botella = (g, x, y, z, c) => { add(g, cil(.045, .045, .15, 10), M(c, {roughness: .25}), x, y + .075, z); add(g, cil(.016, .03, .08, 8), M(c, {roughness: .25}), x, y + .185, z); };
+const plato = (g, x, y, z) => { add(g, cil(.12, .09, .025), M(0xd9d0bd), x, y + .012, z); add(g, esf(.07), M(0xb5652a), x, y + .045, z).scale.y = .6; };
+const cajon = (g, l, x, y, z, ry, c) => { const o = new T.Group(); g.add(o); o.position.set(x, y + l / 2, z); o.rotation.y = ry; add(o, caja(l, l, l), M(c)); const m = M(0x5c3719); [-1, 1].forEach(a => { [-1, 1].forEach(b => { add(o, caja(.05, l + .02, .05), m, a * l / 2, 0, b * l / 2); add(o, caja(l + .02, .05, .05), m, 0, a * l / 2, b * l / 2); add(o, caja(.05, .05, l + .02), m, a * l / 2, b * l / 2, 0); }); }); };
+const banquito = (g, x, z, y = 0, acostado) => { const o = new T.Group(); g.add(o); o.position.set(x, y + (acostado ? .14 : 0), z); if(acostado) o.rotation.z = 1.7; add(o, cil(.14, .14, .04, 14), M(0x9a6232), 0, .26, 0); [0, 2.1, 4.2].forEach(a => add(o, cil(.018, .024, .26, 8), M(0x5c3719), Math.cos(a) * .09, .13, Math.sin(a) * .09)); };
+const piedra = (g, r, x, y, z, c, az) => { const o = add(g, new T.DodecahedronGeometry(r, 0), M(c, VARO), x, y, z, az(0, 3), az(0, 3), az(0, 3)); o.scale.set(az(.9, 1.2), az(.75, 1), az(.9, 1.2)); return o; };
+const hongo = (g, x, y, z, e, c) => { add(g, cil(.022 * e, .03 * e, .1 * e), M(0xf0e6d0), x, y + .05 * e, z); add(g, new T.SphereGeometry(.07 * e, 14, 8, 0, 6.3, 0, 1.6), M(c), x, y + .09 * e, z); };
+const tronco = (g, x, y, z, largo, r) => { const o = new T.Group(); g.add(o); o.position.set(x, y, z); add(o, cil(r, r * 1.12, largo, 12), M(0x74502e), 0, 0, 0, 0, 0, PI / 2); add(o, cil(r * .84, r * .9, largo + .012, 12), M(0xd0a870), 0, 0, 0, 0, 0, PI / 2); return o; };
+const copa = (g, r, x, y, z, c, az) => { const o = add(g, new T.IcosahedronGeometry(r, 1), M(c, VARO), x, y, z, az(0, 3), az(0, 3)); o.scale.y = az(.8, .95); };
+const columna = (g, h, p, az, y = .12) => { add(g, caja(.72, .12, .72), p, 0, .06, 0); add(g, cil(.24, .27, h, 10), p, 0, y + h / 2, 0); };
+const musgo = (g, az, y = .13, r = .28) => { const a = az(0, 6.3); add(g, esf(az(.09, .14)), M(uno([0x5d8a3e, 0x6f9a48], az)), Math.cos(a) * r, y, Math.sin(a) * r).scale.y = .5; };
 const OBS = {
   taberna: {
-    alto(g){ const pts = [[.29, 0], [.37, .2], [.39, .37], [.37, .54], [.29, .74]].map(a => new T.Vector2(...a)); add(g, new T.LatheGeometry(pts, 20), M(0x8a5428)); add(g, cil(.29, .29, .03), M(0xa36a38), 0, .73, 0); [.15, .58].forEach(y => add(g, tor(.365, .024), M(0x444444, {metalness: .6, roughness: .4}), 0, y, 0, PI / 2)); },
-    bajo(g){ add(g, cil(.47, .47, .06), M(0x9a6232), 0, .36, 0); add(g, cil(.09, .14, .36), M(0x5c3719), 0, .18, 0); add(g, cil(.09, .08, .16), M(0xb9b4a8), .16, .46, .05); add(g, esf(.09), M(0xfff3d6), .16, .54, .05).scale.y = .5; add(g, cil(.035, .04, .16), M(0xf4ead0), -.16, .46, -.08); const l = add(g, esf(.045), new T.MeshBasicMaterial({color: 0xffc24a}), -.16, .59, -.08); l.scale.y = 1.8; l.castShadow = false; }
+    alto: [
+      (g, z) => barril(g, z, 0, z(1.02, 1.12)),
+      (g, z) => { cajon(g, .62, 0, 0, 0, 0, 0xa87444); cajon(g, .4, z(-.08, .08), .62, z(-.06, .06), z(.3, 1.2), 0x96622f); },
+      (g, z) => { // el estante de las botellas
+        const m = M(0x6e421f); [-.36, .36].forEach(x => add(g, caja(.05, 1.05, .28), m, x, .52, 0)); [.06, .38, .7, 1.03].forEach(y => add(g, caja(.76, .045, .28), m, 0, y, 0)); 
+        [.08, .4, .72].forEach(y => [-.24, -.08, .08, .24].forEach(x => { if(z(0, 1) < .8) botella(g, x + z(-.02, .02), y, z(-.06, .06), uno([0x3f7a46, 0x8a2f2f, 0xc98a2a, 0x35607a, 0x6a3a72], z)); })); },
+      (g, z) => { // barriles acostados, en pila
+        [[-.2, .2], [.2, .2], [0, .54]].forEach(([x, y]) => { const b = barril(g, z, y, .54); b.rotation.x = PI / 2; b.position.set(x, y, -.2); }); add(g, cil(.02, .02, .1), M(0xe0a93f), 0, .5, .26, PI / 2); },
+      (g, z) => { // un poste con su farol
+        const m = M(0x5c3719); add(g, caja(.5, .1, .5), m, 0, .05, 0); add(g, caja(.2, 1.35, .2), M(0x7a4a22), 0, .72, 0); add(g, caja(.5, .08, .08), m, .18, 1.28, 0); add(g, caja(.15, .2, .15), new T.MeshBasicMaterial({color: 0xffb84a}), .38, 1.08, 0).castShadow = false; [.97, 1.19].forEach(y => add(g, caja(.19, .03, .19), M(0x33302e), .38, y, 0)); add(g, tor(.13, .02), M(0xb9935a), 0, .75, .12); }
+    ],
+    bajo: [
+      (g, z) => { add(g, cil(.47, .47, .06), M(0x9a6232), 0, .36, 0); add(g, cil(.09, .14, .36), M(0x5c3719), 0, .18, 0); jarra(g, .17, .39, .05); vela(g, -.16, .39, -.08); if(z(0, 1) < .6) jarra(g, -.05, .39, .24); },
+      (g, z) => { // mesa cuadrada, con la comida
+        add(g, caja(.78, .06, .62), M(0x85532a), 0, .36, 0); [-.32, .32].forEach(x => [-.24, .24].forEach(y => add(g, caja(.07, .34, .07), M(0x5c3719), x, .17, y))); plato(g, -.18, .39, .08); botella(g, .08, .39, -.14, uno([0x3f7a46, 0x8a2f2f, 0x35607a], z)); jarra(g, .24, .39, .1); },
+      (g, z) => { // mesa de cartas, con su paño
+        add(g, cil(.46, .46, .06, 8), M(0x7a4822), 0, .34, 0); add(g, cil(.4, .4, .07, 8), M(uno([0x2f6b4a, 0x7a2a34, 0x2f4f7a], z)), 0, .345, 0); add(g, cil(.16, .24, .32), M(0x5c3719), 0, .16, 0); for(let i = 0; i < 6; i++) add(g, caja(.09, .008, .13), M(0xf6efdc), z(-.26, .26), .385 + i * .003, z(-.26, .26), 0, z(0, 3)); [0, 1, 2].forEach(i => add(g, cil(.04, .04, .018), M(0xe0a93f, {metalness: .4, roughness: .3}), .06, .39 + i * .019, .03)); },
+      (g, z) => { // bolsas de harina
+        [[-.2, .02, .24], [.2, .06, .23], [0, -.2, .2]].forEach(([x, y, r]) => { add(g, esf(r), M(uno([0xc9ad7c, 0xb89a68, 0xd6bd90], z)), x, r * .78, y).scale.y = .85; add(g, cil(.035, .07, .09), M(0xc9ad7c), x, r * 1.62, y); add(g, tor(.045, .014), M(0x7a4a22), x, r * 1.56, y, PI / 2); }); },
+      (g, z) => { // un banco largo y un banquito caído
+        add(g, caja(.86, .06, .24), M(0x8a5a2e), 0, .27, -.12); [-.32, .32].forEach(x => add(g, caja(.06, .25, .2), M(0x5c3719), x, .13, -.12)); banquito(g, .1, .26, 0, true); jarra(g, z(-.3, .2), .3, -.12); },
+      (g, z) => { const b = barril(g, z, .27, .72); b.rotation.x = PI / 2; b.position.z = -.27; add(g, caja(.1, .09, .5), M(0x5c3719), -.27, .045, 0); add(g, caja(.1, .09, .5), M(0x5c3719), .27, .045, 0); }
+    ]
   },
   bosque: {
-    alto(g, n){ add(g, cil(.09, .14, .5), M(0x6a4526), 0, .25, 0); const v = [0x3f7a36, 0x4c8a3c, 0x2f6a33][n % 3]; [[.5, .62, .6], [.4, .55, .95], [.27, .45, 1.27]].forEach(([r, h, y]) => add(g, cono(r, h, 9), M(v, {flatShading: true}), 0, y, 0, 0, n)); },
-    bajo(g, n){ const o = new T.Group(); o.rotation.y = n; g.add(o); add(o, cil(.17, .19, .85, 12), M(0x74502e), 0, .18, 0, 0, 0, PI / 2); add(o, cil(.15, .15, .86, 12), M(0xd0a870), 0, .18, 0, 0, 0, PI / 2); [[.2, .33], [-.18, .34]].forEach(([x, y]) => { add(o, cil(.02, .025, .09), M(0xf0e6d0), x, y, .03); add(o, new T.SphereGeometry(.06, 14, 8, 0, 6.3, 0, 1.6), M(0xc8402f), x, y + .04, .03); }); }
+    alto: [
+      (g, z) => { add(g, cil(.09, .14, .5), M(0x6a4526), 0, .25, 0); const v = uno([0x3f7a36, 0x4c8a3c, 0x2f6a33, 0x2d6b48], z), e = z(.92, 1.08); [[.5, .62, .6], [.4, .55, .95], [.27, .45, 1.27]].forEach(([r, h, y]) => add(g, cono(r * e, h, 9), M(v, VARO), 0, y, 0, 0, z(0, 3))); },
+      (g, z) => { // pino flaco y alto
+        const v = uno([0x2f6a33, 0x2d6b48, 0x3a7440], z); add(g, cil(.06, .1, .4), M(0x5e3d20), 0, .2, 0); [[.36, .5, .5], [.32, .46, .8], [.26, .42, 1.08], [.19, .38, 1.34], [.1, .3, 1.58]].forEach(([r, h, y]) => add(g, cono(r, h, 8), M(v, VARO), 0, y, 0, 0, z(0, 3))); },
+      (g, z) => { // de copa redonda; a veces, con manzanas
+        const c = uno([0x5f9a3a, 0x4f8f35, 0x79a63c], z); add(g, cil(.08, .15, .7), M(0x6a4526), 0, .35, 0); copa(g, .42, 0, .98, 0, c, z); copa(g, .28, .25, .8, .1, c, z); copa(g, .26, -.24, .86, -.08, c, z); if(z(0, 1) < .5) for(let i = 0; i < 6; i++){ const a = i * 1.05, q = z(.75, 1.1); add(g, esf(.045), M(0xc8402f), Math.cos(a) * .4, q, Math.sin(a) * .4); } },
+      (g, z) => { // otoñal
+        const c = uno([0xc8742a, 0xb8502a, 0xd09a30], z); add(g, cil(.07, .13, .75), M(0x5a4030), 0, .37, 0); copa(g, .38, .04, 1.02, 0, c, z); copa(g, .27, -.2, .82, .14, c, z); copa(g, .22, .24, .78, -.1, c, z); [0, 1, 2, 3].forEach(() => add(g, caja(.07, .01, .05), M(c), z(-.4, .4), .015, z(-.4, .4), 0, z(0, 3))); },
+      (g, z) => { // seco
+        const m = M(0x7d6a58, VARO); add(g, cil(.07, .17, .95, 7), m, 0, .47, 0); [[.7, .5, .55, 0], [.55, -.7, .5, 2.2], [.85, .45, .42, 4], [.95, -.2, .4, 5.3]].forEach(([y, i, l, a]) => { const o = new T.Group(); o.position.y = y; o.rotation.y = a; g.add(o); add(o, cil(.02, .05, l, 6), m, Math.sin(Math.abs(i) + .3) * l / 2, Math.cos(Math.abs(i) + .3) * l / 2, 0, 0, 0, -Math.abs(i) - .3); }); hongo(g, .2, 0, .16, .9, 0xc8402f); },
+      (g, z) => { // peñasco
+        const c = uno([0x8a8d86, 0x7d8079, 0x969183], z); piedra(g, .44, 0, .36, 0, c, z); piedra(g, .34, .1, .82, -.04, c, z); piedra(g, .2, -.3, .15, .24, c, z); musgo(g, z, .72, .26); musgo(g, z, 1.08, .06); }
+    ],
+    bajo: [
+      (g, z) => { const o = tronco(g, 0, .18, 0, z(.75, .92), .17); hongo(o, .2, .14, .03, .9, 0xc8402f); hongo(o, -.16, .14, -.02, .8, 0xc8402f); musgo(g, z, .3, .1); },
+      (g, z) => { // leña apilada
+        [[0, .1, -.13], [0, .1, .13], [0, .29, 0]].forEach(([x, y, q]) => { tronco(g, z(-.04, .04), y, q, z(.62, .78), .115); }); },
+      (g, z) => { // tocón, con el hacha o con hongos
+        add(g, cil(.26, .33, .3, 12), M(0x74502e), 0, .15, 0); add(g, cil(.23, .23, .01, 12), M(0xd0a870), 0, .305, 0); add(g, tor(.13, .008), M(0xa87c48), 0, .312, 0, PI / 2); [0, 2.2, 4.1].forEach(a => add(g, cono(.09, .3, 6), M(0x74502e), Math.cos(a) * .32, .06, Math.sin(a) * .32, Math.sin(a) * 1.3, 0, -Math.cos(a) * 1.3));
+        if(z(0, 1) < .5){ add(g, cil(.02, .024, .42), M(0x9a6a3a), .12, .46, 0, 0, 0, -.75); add(g, caja(.04, .16, .16), M(0xb9c4cf, {metalness: .3, roughness: .4}), -.02, .36, 0, 0, 0, -.75); } else { hongo(g, .3, 0, .22, 1.2, 0xd8a24a); hongo(g, .38, 0, .08, .8, 0xd8a24a); hongo(g, -.08, .3, .04, .8, 0xd8a24a); } },
+      (g, z) => { // arbusto con frutitas o flores
+        const c = uno([0x4f8f35, 0x3f7a36, 0x6c9a3a], z), f = uno([0xc8402f, 0x6a4aa8, 0xf2d6e4, 0xf0c84a], z); [[0, 0, .3], [.24, .08, .22], [-.22, .1, .23], [.03, -.24, .2]].forEach(([x, q, r]) => copa(g, r, x, r * .7, q, c, z)); for(let i = 0; i < 9; i++){ const a = i * .7; add(g, esf(.035), M(f), Math.cos(a) * z(.2, .36), z(.26, .4), Math.sin(a) * z(.2, .34)); } },
+      (g, z) => { const c = uno([0x8a8d86, 0x7d8079, 0x969183], z); piedra(g, .27, -.12, .18, 0, c, z); piedra(g, .2, .23, .13, .1, c, z); piedra(g, .13, .06, .08, .3, c, z); musgo(g, z, .32, .12); },
+      (g, z) => { // ronda de hongos
+        const c = uno([0xc8402f, 0xd8a24a, 0x8a5aa8], z); hongo(g, 0, 0, 0, 3.6, c); [[0, .055], [1.3, .1], [2.7, .1], [4, .09], [5.2, .1]].slice(1).forEach(([a]) => add(g, esf(.03), M(0xf6efdc), Math.cos(a) * .15, .5, Math.sin(a) * .15)); [[.3, .16, 2], [-.28, .2, 1.6], [.08, -.32, 1.8]].forEach(([x, q, e]) => hongo(g, x, 0, q, e, c)); }
+    ]
   },
   templo: {
-    alto(g, n){ const p = M(0xb8b3a4, {flatShading: true}), h = [1.15, .8, 1.3][n % 3]; add(g, caja(.72, .12, .72), p, 0, .06, 0); add(g, cil(.24, .27, h, 10), p, 0, .12 + h / 2, 0); if(n % 3 !== 1) add(g, caja(.6, .12, .6), p, 0, .18 + h, 0); else add(g, cono(.22, .16, 6), p, .04, .98, 0, .3); add(g, esf(.12), M(0x5d8a3e), .2, .16, .2).scale.y = .5; },
-    bajo(g, n, i){ const p = M(0xa39e90, {flatShading: true}); if(i === A.id(4, 4)){ add(g, caja(.8, .3, .56), p, 0, .15, 0); add(g, caja(.9, .08, .66), p, 0, .34, 0); const o = add(g, new T.OctahedronGeometry(.13), M(0x62d8e8, {emissive: 0x2ab0d0, emissiveIntensity: 1.3}), 0, .58, 0); g.flota = o; }
-      else [[0, .13, 0, .3], [.24, .09, .16, .19], [-.22, .1, .14, .21], [.02, .08, -.26, .17]].forEach(([x, y, z, s], j) => add(g, caja(s, s * .8, s), p, x, y, z, j * .3, j, j * .2)); }
+    alto: [
+      (g, z) => { const p = M(uno([0xb8b3a4, 0xaaa89c], z), VARO), h = z(1.05, 1.3); columna(g, h, p, z); add(g, caja(.6, .12, .6), p, 0, .18 + h, 0); musgo(g, z); },
+      (g, z) => { const p = M(0xb8b3a4, VARO), h = z(.75, .95); columna(g, h, p, z); add(g, cono(.22, .18, 6), p, .04, .19 + h, 0, .3); piedra(g, .12, .36, .1, .24, 0xb8b3a4, z); musgo(g, z); },
+      (g, z) => { // estatua de guardia
+        const p = M(0x9fa39c, VARO); add(g, caja(.62, .2, .62), M(0x8d8a7e, VARO), 0, .1, 0); add(g, cil(.17, .24, .56, 8), p, 0, .48, 0); add(g, esf(.23), p, 0, .76, 0).scale.set(1.05, .6, .75); add(g, esf(.13), p, 0, 1, .02); add(g, cono(.12, .15, 8), p, 0, 1.13, 0); add(g, cil(.02, .02, 1.05), p, .28, .72, .1); if(z(0, 1) < .6) add(g, cono(.05, .16, 6), p, .28, 1.32, .1); add(g, cil(.17, .17, .04, 16), p, -.24, .55, .14, PI / 2, 0, .3); musgo(g, z, .22, .22); },
+      (g, z) => { // obelisco con runas
+        const p = M(0x7f848c, VARO), l = uno([0x62d8e8, 0xb08cf0, 0x8be08a], z); add(g, caja(.6, .14, .6), p, 0, .07, 0); add(g, cil(.15, .25, 1.1, 4), p, 0, .69, 0, 0, PI / 4); add(g, cono(.15, .2, 4), p, 0, 1.34, 0, 0, PI / 4); [0, PI / 2, PI, -PI / 2].forEach(a => [.5, .74, .96].forEach((y, i) => { const d = .177 - (y - .14) * .064, o = add(g, caja([.09, .05, .07][i], .035, .012), M(l, {emissive: l, emissiveIntensity: .9}), Math.sin(a) * d, y, Math.cos(a) * d, 0, a); o.castShadow = false; })); },
+      (g, z) => { // un pedazo de pared
+        [0, 1, 2, 3].forEach(y => [-.27, 0, .27].forEach((x, i) => { if(y > 1 && i === 2 && z(0, 1) < .8 || y > 2 && i === 0) return; add(g, caja(.265, .27, .3), M(uno([0xa39e90, 0xb3ae9f, 0x969184], z), VARO), x + (y % 2 ? .04 : -.04), .14 + y * .28, z(-.02, .02), 0, z(-.04, .04)); })); musgo(g, z, .06, .3); musgo(g, z, 1.13, .02); }
+    ],
+    bajo: [
+      (g, z) => { const p = M(0xa39e90, VARO); [[0, .13, 0, .3], [.24, .09, .16, .19], [-.22, .1, .14, .21], [.02, .08, -.26, .17]].forEach(([x, y, q, s], j) => add(g, caja(s, s * .8, s), p, x, y, q, z(0, 1), z(0, 3), z(0, 1))); musgo(g, z, .06, .3); },
+      (g, z) => { // columna caída
+        const p = M(0xb8b3a4, VARO); add(g, cil(.19, .19, .52, 10), p, -.14, .19, 0, 0, 0, PI / 2); add(g, cil(.19, .19, .22, 10), p, .32, .18, .08, 0, .5, PI / 2); musgo(g, z, .36, .1); },
+      (g, z) => { // vasijas
+        const v = (x, q, e, rota) => { const o = new T.Group(); g.add(o); o.position.set(x, rota ? .15 * e : 0, q); o.scale.setScalar(e); if(rota) o.rotation.z = 1.4; const pts = [[.09, 0], [.19, .14], [.2, .24], [.1, .38], [.13, .44]].map(a => new T.Vector2(...a)); add(o, new T.LatheGeometry(pts, 16), M(uno([0xb0653a, 0xc08050, 0x7d8a92], z), {side: T.DoubleSide})); add(o, tor(.2, .012), M(0xe8d8b0), 0, .22, 0, PI / 2); }; v(-.18, 0, 1, false); v(.2, .14, .8, false); v(.14, -.22, .75, true); },
+      (g, z) => { // la cabeza de una estatua
+        const p = M(0x9fa39c, VARO), o = new T.Group(); g.add(o); o.position.y = .22; o.rotation.set(-.25, 0, z(.2, .5)); add(o, esf(.25), p).scale.set(.9, 1.05, 1); add(o, caja(.07, .13, .09), p, 0, 0, .25); [-.09, .09].forEach(x => add(o, esf(.035), M(0x5a5f59), x, .06, .215)); add(o, caja(.13, .025, .03), M(0x5a5f59), 0, -.11, .225); add(o, tor(.24, .035), p, 0, .13, 0, PI / 2); piedra(g, .1, .32, .07, .1, 0x9fa39c, z); },
+      (g, z) => { const p = M(0xa8a496, VARO); add(g, caja(.86, .1, .34), p, 0, .32, 0); [-.28, .28].forEach(x => add(g, caja(.16, .28, .28), p, x, .14, 0)); musgo(g, z, .38, .2); if(z(0, 1) < .6) vela(g, z(-.25, .25), .37, 0); }
+    ],
+    altar(g){ const p = M(0xa39e90, VARO); add(g, caja(.8, .3, .56), p, 0, .15, 0); add(g, caja(.9, .08, .66), p, 0, .34, 0); const o = add(g, new T.OctahedronGeometry(.13), M(0x62d8e8, {emissive: 0x2ab0d0, emissiveIntensity: 1.3}), 0, .58, 0); g.flota = o; }
   }
 };
+// Detalles chiquitos del piso, contra el borde de la casilla: no estorban nada (las fichas pasan por arriba).
+const DETALLE = {
+  taberna: [(g, z) => [0, 1, 2, 3].forEach(() => add(g, caja(.16, .008, .014), M(0xd9b860), z(-.09, .09), .006, z(-.09, .09), 0, z(0, 3))), (g, z) => add(g, caja(.09, .006, .13), M(0xf6efdc), 0, .005, 0, 0, z(0, 3)), g => add(g, cil(.035, .035, .014), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, .008, 0)],
+  bosque: [(g, z) => [0, 1, 2, 3, 4].forEach(i => add(g, cono(.016, z(.09, .16), 4), M(0x5f9a3a), z(-.07, .07), .05, z(-.07, .07), z(-.3, .3), 0, z(-.3, .3))), (g, z) => { const c = uno([0xf6efdc, 0xf0c84a, 0xd88ac0, 0x8fa8f0], z); [0, 1, 2].forEach(() => { const x = z(-.1, .1), q = z(-.1, .1); add(g, cil(.007, .007, .08, 5), M(0x4f8f35), x, .04, q); add(g, esf(.026), M(c), x, .085, q).scale.y = .6; }); }, (g, z) => piedra(g, .05, 0, .025, 0, 0x8a8d86, z)],
+  templo: [(g, z) => [0, 1, 2].forEach(() => piedra(g, z(.025, .05), z(-.1, .1), .02, z(-.1, .1), 0xa39e90, z)), (g, z) => [0, 1, 2].forEach(() => { add(g, esf(z(.04, .07)), M(0x5d8a3e), z(-.08, .08), .004, z(-.08, .08)).scale.y = .3; })]
+};
+// Números al azar que salen siempre iguales de la misma semilla: todas las pantallas dibujan lo mismo.
+const sembrar = s => { let a = 7; for(const c of String(s)) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // `manual` (para grabar las animaciones: docs/bocetos/ajedrez-animaciones.html): no dibuja solo; se avanza con `paso(t)` y el reloj es `ahora`.
 export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, sirve = () => false, quieto, manual, ahora = () => performance.now()}){
@@ -76,22 +164,53 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   caja0.appendChild(r.domElement); r.domElement.className = 'aj-lienzo';
   const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60);
   const cielo = new T.HemisphereLight(0xffe6c0, 0x30201a, 1.15); S.add(cielo);
-  const sol = new T.DirectionalLight(0xffe2b0, 2.5); sol.position.set(-6, 11, 4); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, {left: -7, right: 7, top: 7, bottom: -7}); sol.shadow.radius = 4; S.add(sol);
+  const sol = new T.DirectionalLight(0xffe2b0, 2.5); sol.position.set(-6, 11, 4); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8}); sol.shadow.radius = 4; S.add(sol);
   const chispaLuz = new T.PointLight(0xff7a20, 0, 5); S.add(chispaLuz);
   const pos = (i, y = 0) => { const p = A.xy(i); return new T.Vector3(p.x * 1.04, y, p.z * 1.04); };
   const ALTO = .08;
 
-  // El tablero
+  // El tablero. Las casillas de salida van teñidas con el color de su equipo (fuerte mientras se ponen las fichas, apenas al jugar); las del medio, la zona neutral, sin teñir.
+  const LADO = 1.04 * A.RAD + 1.34, TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
   const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = [];
-  function mapa(k){
-    if(k === mapaVisto) return; mapaVisto = k; capa.clear(); casillas = {}; flotan = [];
+  // `semilla`: el número de la partida. Cambia qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso; no cambia dónde están.
+  function mapa(k, semilla = 0){
+    if(k + semilla === mapaVisto) return; mapaVisto = k + semilla; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
     const [, borde, col] = PISO[k];
-    add(capa, cil(5.55, 5.75, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
-    add(capa, new T.TorusGeometry(5.5, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
+    add(capa, cil(LADO + .05, LADO + .25, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
+    add(capa, new T.TorusGeometry(LADO, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
     const h = cil(.575, .59, .16, 6);
-    A.CEL.forEach(i => { const v = ((i * 7) % 5) * .014, p = pos(i); const o = add(capa, h, M(new T.Color(col[0] + v * 2.2, col[1] + v * 2, col[2] + v), {roughness: .85}), p.x, 0, p.z); o.userData.i = i; casillas[i] = o; });
-    let n = 0; Object.entries(A.terreno[k]).forEach(([i, q]) => { const g = new T.Group(), p = pos(+i); g.position.set(p.x, ALTO, p.z); OBS[k][q](g, n++, +i); g.traverse(o => { o.userData.i = +i; }); if(g.flota) flotan.push(g.flota); capa.add(g); });
+    A.CEL.forEach(i => { const v = ((i * 7) % 5) * .014, p = pos(i); const k0 = new T.Color(col[0] + v * 2.2, col[1] + v * 2, col[2] + v), o = add(capa, h, M(k0, {roughness: .85}), p.x, 0, p.z); o.userData.k0 = k0.clone(); o.userData.i = i; casillas[i] = o; });
+    const T0 = A.terreno[k], az = sembrar(k + semilla), z = (a, b) => a + az() * (b - a), bolsa = {};
+    // Cada variante sale una vez antes de repetirse.
+    const saca = q => { if(!(bolsa[q] || []).length) bolsa[q] = OBS[k][q].map(f => [az(), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]); return bolsa[q].pop(); };
+    const planta = (i, f, x = 0, y = 0) => { const g = new T.Group(), p = pos(i); g.position.set(p.x + x, ALTO, p.z + y); g.rotation.y = z(0, 2 * PI); f(g, z); g.traverse(o => { o.userData.i = i; }); if(g.flota) flotan.push(g.flota); capa.add(g); };
+    A.CEL.forEach(i => {
+      if(T0[i]) return planta(i, OBS[k].altar && i === A.id(A.RAD, A.RAD) ? OBS[k].altar : saca(T0[i]));
+      if(az() < .3){ const a = z(0, 2 * PI); planta(i, uno(DETALLE[k], z), Math.cos(a) * .36, Math.sin(a) * .36); }
+    });
     cielo.color.set(k === 'bosque' ? 0xe6f2c8 : k === 'templo' ? 0xd5e0f2 : 0xffe6c0);
+  }
+  let zonaVista = '';
+  function zonas(f){ const v = mapaVisto + f; if(v === zonaVista) return; zonaVista = v; TINTE.forEach(z => z.l.forEach(i => casillas[i].material.color.copy(casillas[i].userData.k0).lerp(z.c, f))); }
+  // 🔥 El incendio (dueño, 2026-12-26): los `n` anillos de afuera, prendidos. Cinco llamas por casilla, contra el borde para no tapar a la ficha; se dibujan todas juntas.
+  // Un anillo nuevo se prende de a una casilla, dando la vuelta. Lo quemado queda negro.
+  const LLAMAS = 5, llama = [[.15, .85, 0xff5a10, .85], [.085, .5, 0xffd24a, .95]].map(([r, h, c, o]) => { const g = cono(r, h, 6); g.translate(0, h / 2, 0); const m = new T.InstancedMesh(g, new T.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false}), A.CEL.length * LLAMAS); m.count = 0; m.frustumCulled = false; S.add(m); return m; });
+  let arde = [], fuegoVisto = ''; const mat4 = new T.Object3D(), brasa = new T.Color(0x24130c);
+  function fuego(n){
+    const v = zonaVista + '|' + n; if(v === fuegoVisto) return; fuegoVisto = v; const antes = new Map(arde.map(q => [q.i, q.t])), t = ahora();
+    arde = A.CEL.filter(i => A.anillo(i) < n).map(i => { const p = pos(i); return {i, p, t: antes.has(i) ? antes.get(i) : t + (Math.atan2(p.z, p.x) / PI + 1) * 450, negra: false}; });
+  }
+  function llamear(t, s){
+    let k = 0;
+    arde.forEach(q => {
+      const e = Math.min(1, (t - q.t) / 500); if(e <= 0) return;
+      if(!q.negra){ q.negra = true; casillas[q.i].material.color.lerp(brasa, .78); const m = new Set(); capa.children.forEach(g => { if(g.isGroup && g.userData.i === q.i) g.traverse(o => { if(o.material && o.material.color) m.add(o.material); }); }); m.forEach(x => x.color.multiplyScalar(.42)); }
+      for(let j = 0; j < LLAMAS; j++, k++){
+        const a = j * 1.257 + q.i, d = .36 + (j % 2) * .07, b = quieto ? 1 : .82 + Math.sin(s * (7 + j) + q.i * 3 + j * 2) * .2 + Math.sin(s * 13 + j * 5 + q.i) * .1;
+        mat4.position.set(q.p.x + Math.cos(a) * d, ALTO, q.p.z + Math.sin(a) * d); mat4.rotation.set(quieto ? 0 : Math.sin(s * 5 + j + q.i) * .13, a, quieto ? 0 : Math.cos(s * 4 + j) * .13); mat4.scale.set(e, e * b * (j % 2 ? .72 : 1), e); mat4.updateMatrix(); llama.forEach(m => m.setMatrixAt(k, mat4.matrix));
+      }
+    });
+    llama.forEach(m => { m.count = k; m.instanceMatrix.needsUpdate = true; });
   }
   // Luces sobre las casillas: {casilla: color}
   const luzG = cil(.5, .5, .02, 6), luces = new Map();
@@ -316,7 +435,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   // ---------- La cámara: se gira arrastrando y se acerca con la rueda ----------
   // (x, y, h: hacia dónde mira; solo se corre para grabar)
   const orb = {a: 0, inc: .86, d: 0, z: 1, x: 0, y: 0, h: 0}; let base = 0, w = 1, h = 1;
-  function medir(){ w = Math.max(50, caja0.clientWidth); h = Math.max(50, caja0.clientHeight); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const m = Math.tan(cam.fov * PI / 360); orb.d = Math.max(4.75 / m, 5.7 / (m * cam.aspect)) * 1.04; }
+  function medir(){ w = Math.max(50, caja0.clientWidth); h = Math.max(50, caja0.clientHeight); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const m = Math.tan(cam.fov * PI / 360); orb.d = Math.max(LADO * .864 / m, LADO * 1.036 / (m * cam.aspect)) * 1.04; }
   function camara(){ const a = base + orb.a, D = orb.d * orb.z, y = Math.sin(orb.inc) * D, k = Math.cos(orb.inc) * D; cam.position.set(orb.x + Math.sin(a) * k, y + orb.h, orb.y + Math.cos(a) * k); cam.lookAt(orb.x, orb.h, orb.y); }
   const ray = new T.Raycaster(), punto = new T.Vector2();
   function donde(ev){ const R = r.domElement.getBoundingClientRect(); punto.set((ev.clientX - R.left) / R.width * 2 - 1, -(ev.clientY - R.top) / R.height * 2 + 1); ray.setFromCamera(punto, cam);
@@ -358,6 +477,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
       let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
+    if(arde.length || llama[0].count) llamear(t, s);
     luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
@@ -374,6 +494,6 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {mapa, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {mapa, zonas, fuego, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

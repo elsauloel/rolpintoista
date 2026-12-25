@@ -886,3 +886,4 @@ body.con-ajedrez #cronica-flota{display:none}
 /* (los botones de armar quedan siempre a la vista, aunque las fichas no entren) */
 .aj-centro.armar .aj-pie{position:sticky;bottom:-13px;margin:10px -18px -12px;padding:10px 18px;background:#1c1109;border-top:1px solid #5b4127;z-index:2}
 .aj-info.der{left:auto;right:14px}
+[data-aj-rol].guarda{outline:2px dashed #ffe08a;outline-offset:-4px;opacity:.75}

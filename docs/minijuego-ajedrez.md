@@ -12,7 +12,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
    `D.ajPor`); las que falten para tres son **del equipo**. Dos por cabeza alcanza hasta cuatro jugadores, porque las clases son ocho. El tabernero pone siempre la misma cantidad, **a ciegas**.
 3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en la zona propia.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
-5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo».
+5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y después hace **una sola cosa**. Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo». El reloj corre desde que termina de verse la jugada anterior (incluye decidir quién va); caminar o usar un consumible no lo empieza de nuevo. Pasado un minuto sin jugada sale «Hace rato que no juega…» (`ajAusente`, con o sin reloj): avisa, no saca el turno.
 6. **Quién maneja cada ficha del grupo**: cada uno la suya (o las dos); las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
    alguien se fue). Si un jugador se levanta, la suya pasa a ser del equipo.
    **Quién va, dentro del grupo**: lo eligen ellos, pero nadie repite hasta que todos hayan jugado una ficha (dueño, 2026-12-26; `pueden`). Con el límite, el grupo gana unas 48 de cada 100 (sin él, 52). La que recibió un
@@ -38,11 +38,26 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
     - 🐺 **Lobo** 4 · 3 · muerde 1, o 2 **en manada**: si el rival tiene al lado a otra ficha de su equipo (53 %).
     - 🐸 **Sapo** 4 · 2 · 1 al lado, o la **lengua** hasta 3, sin espera: no saca vida, pero trae al rival 2 casillas, hasta quedar al lado o hasta que algo lo frene (48 %).
   - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
+    **Al plantarla provoca a los rivales que tenga al lado** (idea del dueño, 2026-12-26): en su próximo turno solo le pueden pegar a ella. Medido, tres por lado: 49 → 53 de cada 100.
   - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.
   - Con 5 de vida, el equipo del Summoner ganaba 36 de cada 100; con 7, 49 (tres por lado) y 46 (cuatro).
 
 **Números**: probados con miles de partidas de la compu contra la compu (`node docs/bocetos/ajedrez-sim.js [fichas] [partidas]`): con tres por lado cada rol gana entre 4 y 6 de cada 10, el que puso
 primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 jugadas; con cuatro, 26; con siete, 44.
+
+## 🎒 Los consumibles (T18, dueño, 2026-12-26)
+Uno por ficha, sin repetir en el equipo y a ciegas: el rival ve que lleva algo, no qué. Se usa **una vez**, en el turno de esa ficha, antes o después de moverse y **sin gastar el ataque** (`usar`; después sigue
+la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llevan. Al elegir una ficha ya viene con uno al azar, para que nadie quede trabado. Se tiran por encima de los obstáculos.
+- 🍺 **Ronda de potas**: cura 2 a él y a los suyos hasta a 2. · 🧴 **Antídoto**: a él o a uno al lado, saca veneno, raíces, silencio y provocación, y cura 2.
+- 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · 🪶 **Pluma de fénix**: se usa sola; la primera vez que caería, queda con 1.
+- 💣 **Bomba**: hasta a 3; 1 en esa casilla y las de al lado, a propios y ajenos. · 🔥 **Botella incendiaria**: tres casillas, hasta a 3; 1 al que esté ahí al terminar esa ronda y la siguiente.
+- 🌫️ **Bomba de humo**: una casilla y las de al lado, hasta el final de la ronda siguiente; no se tira a través, ni desde adentro ni hacia adentro (al que está al lado, sí).
+- 🛢️ **Frasco de aceite**: tres casillas, toda la partida; el que pisa una, frena ahí (el avispón no). · 🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
+  (eso es del sapo). No le gasta el movimiento.
+
+**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): potas 67, fénix 63, bomba 62, cuerno 61, antídoto 61, botella 56, gancho 54, humo 52, aceite 49.
+Los dos equipos con consumibles: 50. Potas y cuerno empezaron con alcance 3, el fénix volvía con 2 y el antídoto curaba 1: se acercaron. Con seis por lado, potas (72) y cuerno (76) pesan más. El humo, el aceite y el
+gancho dependen de cómo se jueguen: la compu los usa poco.
 
 ## El tablero y los escenarios
 Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del

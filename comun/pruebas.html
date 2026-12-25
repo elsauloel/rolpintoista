@@ -153,7 +153,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mensajes.js?v=20261203gm"></script>
 <script src="tres-copas.js?v=ajedrez1226"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1226g"></script>
+<script src="ajedrez.js?v=ajedrez1226h"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17471,7 +17471,7 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
   g = G(['tanque', 0, 2, 5], ['warrior', 1, 3, 5], ['mago', 0, 4, 5]); si(va(g, 0, 'provocar'), 'provoca'); no(va(g, 1, 'ataque', 2), 'solo le puede pegar al tanque'); si(va(g, 1, 'ataque', 0), 'al tanque sí');
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 8, '3 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');
   // Termina y paga.
-  D.aj.P.forEach(p => { if(p.e) p.v = 0; }); const k0 = D.aj.P.findIndex(p => p.e); D.aj.P[k0].v = 1; D.aj.P[k0].p = A.id(4, 9); const w = D.aj.P.findIndex(p => !p.e && p.rol === 'warrior'); D.aj.P[w].p = A.id(5, 9); D.aj.turno = 0; si(A.mover(D, 0, {i: w, at: A.id(5, 9), via: '', t: 'ataque', b: k0}), 'el último golpe');
+  D.aj.P.forEach(p => { p.it = ''; if(p.e) p.v = 0; }); const k0 = D.aj.P.findIndex(p => p.e); D.aj.P[k0].v = 1; D.aj.P[k0].p = A.id(4, 9); const w = D.aj.P.findIndex(p => !p.e && p.rol === 'warrior'); D.aj.P[w].p = A.id(5, 9); D.aj.turno = 0; si(A.mover(D, 0, {i: w, at: A.id(5, 9), via: '', t: 'ataque', b: k0}), 'el último golpe');
   igual(D.fase + D.aj.gana, 'fin0', 'gana el grupo'); igual(D.sillas.map(s => s.f).join(), '25,24', 'cada uno cobra el doble de lo que puso'); igual(JSON.stringify(TresCopas.deltas(D).map(x => x.d == null ? x : x.d)).length > 0, true, 'y se paga en la ficha');
   const L = mesaAj(1); A.poner(L, L.sillas[0].id, 5); si(A.apurar(L, () => .5), 'apurar completa el equipo'); igual(L.aj.el.filter(x => !x.id).length, 2, 'uno propio y dos del equipo'); A.levantar(L, L.sillas[0].id); igual(L.fase, 'espera', 'si no queda nadie, se corta');
 });
@@ -17532,6 +17532,42 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   si(A.saltear(M), 'el GM puede hacerlo pasar'); igual([M.aj.turno, A.fuego(M.aj)], [1, 5], 'y eso no adelanta nada');
   g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P.push({...A.ficha('avispon', 0, id(4, 4)), inv: 0, jugo: true}); va(g, 0, ''); A.pasar(g); igual(g.turno, 1, 'también se puede pasar el del avispón');
   igual([A.segundos({}), A.segundos({ajSeg: 15}), A.segundos({ajSeg: 7})], [30, 15, 30], 'cuánto dura');
+});
+prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin repetir, sin gastar el ataque; qué hace cada uno, y la Wallnut que provoca', () => {
+  const A = Ajedrez, id = A.id, G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f, it, o]) => Object.assign(A.ficha(r, e, id(c, f)), it ? {it} : {}, o)), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}});
+  const va = (g, i, t, o = {}) => A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o}), usa = (g, i, o = {}) => va(g, i, '', {usa: true, ...o}), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
+  igual(Object.keys(A.ITEMS).length, 9, 'nueve: alcanza para ocho fichas');
+  // Bomba: después de caminar; no gasta el ataque; toca también a los propios; una sola vez; y no se puede cambiar de ficha a mitad del turno.
+  let g = G(['shooter', 0, 3, 5, 'bomba'], ['mago', 0, 5, 6], ['tanque', 1, 6, 5], ['warrior', 1, 0, 0]);
+  no(usa(g, 0, {c: id(9, 5)}), 'no llega'); si(usa(g, 0, {at: id(4, 5), c: id(5, 5)}), 'camina y tira'); igual([g.P[2].v, g.P[0].v, g.P[1].v, g.P[0].p, g.turno, g.sigue], [10, 4, 4, id(4, 5), 0, 0], 'toca a los que tiene al lado, suyos también, y sigue su turno');
+  no(va(g, 1, 'ataque', {b: 2}), 'primero termina esa ficha'); no(usa(g, 0, {c: id(5, 5)}), 'una sola vez'); no(va(g, 0, '', {at: id(3, 5)}), 'ya caminó'); no(va(g, 0, 'tiro', {b: 2}), 'el tiro cargado, sin moverse'); si(va(g, 0, 'ataque', {b: 2}), 'y ataca'); igual([g.P[2].v, g.turno, g.sigue, !!g.P[0].mov], [8, 1, -1, false]);
+  // Potas y cuerno: hasta a 2, también a él.
+  g = G(['support', 0, 5, 5, 'potas', {v: 1}], ['mago', 0, 5, 7, '', {v: 4}], ['warrior', 0, 5, 8, '', {v: 1}], ['tanque', 1, 0, 0]); si(usa(g, 0), 'invita'); igual(g.P.map(p => p.v), [3, 5, 1, 11], 'cura 2, sin pasarse, a los de cerca');
+  g = G(['warrior', 0, 4, 5, 'cuerno'], ['tanque', 1, 5, 5]); si(usa(g, 0), 'suena'); igual(A.opciones(g, 0, g.P[0].p).find(o => o.t === 'ataque').d, 3, 'se ve antes'); si(va(g, 0, 'ataque', {b: 1}), 'pega'); igual([g.P[1].v, g.P[0].cue], [8, 0], 'uno más, una vez');
+  // Antídoto: solo si hace falta.
+  g = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 9, 5]); no(usa(g, 0, {b: 0}), 'está sano'); Object.assign(g.P[0], {ven: 2, raiz: 1, sil: 1, prov: 1, v: 1}); si(usa(g, 0, {b: 0}), 'se lo toma'); igual([g.P[0].ven, g.P[0].raiz, g.P[0].sil, g.P[0].prov, g.P[0].v], [0, 0, 0, -1, 3]);
+  // Fénix: sola, y ese golpe no termina la partida.
+  g = G(['warrior', 0, 4, 5], ['mago', 1, 5, 5, 'fenix', {v: 1}]); no(usa({...g, turno: 1}, 1), 'no se usa a mano'); const fx = va(g, 0, 'ataque', {b: 1}); cierto(fx.ev.some(x => x.t === 'fenix' && x.p === 1), 'renace'); igual([g.P[1].v, g.P[1].it, A.gana(g)], [1, '', -1]); g.turno = 0; g.P[0].jugo = false; si(va(g, 0, 'ataque', {b: 1}), 'otra vez'); igual(A.gana(g), 0, 'la segunda, cae');
+  // Humo: ni a través ni desde adentro; al lado, sí; y se va al terminar la ronda siguiente.
+  g = G(['shooter', 0, 2, 5, 'humo'], ['mago', 1, 6, 5]); cierto(A.ve(g, id(2, 5), id(6, 5))); si(usa(g, 0, {c: id(4, 5)}), 'humo'); igual(g.sue.length, 7); cierto(!A.ve(g, id(2, 5), id(6, 5)) && !A.ve(g, id(4, 5), id(6, 5)) && A.ve(g, id(4, 5), id(5, 5)), 'tapa'); va(g, 0, ''); va(g, 1, ''); igual([g.ronda, g.sue.length], [2, 7], 'la ronda siguiente sigue'); [0, 1].forEach(() => va(g, g.turno, '')); igual([g.ronda, g.sue.length], [3, 0], 'y se va');
+  // Aceite: frena; el que vuela pasa.
+  g = G(['asalto', 1, 2, 5], ['mago', 0, 5, 5]); g.turno = 1; g.sue = [3, 4, 5, 6, 7].map(f => ({c: id(3, f), t: 'aceite', h: 999})); const an = A.pasos(g, 0); cierto(an.has(id(3, 5)) && !an.has(id(4, 5)), 'entra y ahí se queda'); g.P[0].rol = 'avispon'; cierto(A.pasos(g, 0).has(id(4, 5)), 'el avispón vuela');
+  // Botella: 1 al terminar la ronda, dos veces.
+  g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5]); si(usa(g, 0, {c: id(6, 5)}), 'botella'); igual([g.sue.length, g.P[1].v], [3, 11], 'tres casillas, y de entrada nada'); va(g, 0, ''); const rd = va(g, 1, ''); igual([g.P[1].v, rd.ev.find(x => x.t === 'ronda').borde.length], [10, 1], 'al terminar, 1'); while(g.ronda < 4) va(g, g.turno, ''); igual([g.P[1].v, g.sue.length], [9, 0], 'dos rondas');
+  // Gancho: a un obstáculo o a un rival, y va él; no le gasta el movimiento; con raíces, no.
+  g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); no(usa(g, 0, {c: id(5, 5)}), 'de la nada, no'); g.P[0].raiz = 1; no(usa(g, 0, {c: id(6, 5)}), 'con raíces'); g.P[0].raiz = 0; const ga = usa(g, 0, {c: id(6, 5)}); si(ga, 'de un rival'); igual([A.dist(g.P[0].p, g.P[1].p), g.P[1].p, A.pasos(g, 0).size > 1], [1, id(6, 5), true], 'va él, y todavía camina'); si(va(g, 0, 'ataque', {b: 1}), 'y pega');
+  g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 9, 5]); g.ter = {[id(5, 5)]: 'alto'}; si(usa(g, 0, {c: id(5, 5)}), 'de un obstáculo'); igual(A.dist(g.P[0].p, id(5, 5)), 1);
+  // La Wallnut provoca a los rivales que tenga al lado al plantarla.
+  g = G(['summoner', 0, 4, 5], ['warrior', 1, 6, 5], ['mago', 1, 8, 5], ['tanque', 0, 5, 6]); const nz = va(g, 0, 'wallnut', {c: id(5, 5)}), w = g.P.length - 1; igual([nz.ev[0].pv, g.P[1].prov, g.P[2].prov, g.P[3].prov], [[1], w, -1, -1], 'solo al rival de al lado'); igual([...new Set(A.opciones(g, 1, g.P[1].p).filter(o => o.t === 'ataque').map(o => o.b))], [w], 'y solo le puede pegar a la nuez');
+  // Elegirlos: cada ficha ya viene con uno; no se repiten; entre las propias se cambian; llegan al tablero.
+  const M = {...A.mesaNueva(), fase: 'espera', mano: 0, ajPor: 2, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q}))}; A.nuevaMano(M); M.sillas.forEach(s => A.poner(M, s.id, 1));
+  si(A.elegir(M, 'a', 'mago'), 'a'); si(A.elegir(M, 'a', 'tanque'), 'a'); si(A.elegir(M, 'b', 'warrior'), 'b'); si(A.elegir(M, 'b', 'support'), 'b'); const el = r => M.aj.el.find(x => x.rol === r), dif = l => new Set(l.map(x => x.it)).size;
+  igual(dif(M.aj.el), 4, 'cada una con uno distinto'); const im = el('mago').it, it = el('tanque').it; si(A.elegirItem(M, 'a', 'mago', it), 'los cambia'); igual([el('mago').it, el('tanque').it], [it, im]); no(A.elegirItem(M, 'a', 'mago', el('warrior').it), 'ese lo lleva otro'); no(A.elegirItem(M, 'a', 'warrior', it), 'ni la ficha de otro');
+  si(A.elegirGM(M, ['shooter', 'asalto', 'debuffer', 'summoner'], 'lobo', {shooter: 'bomba', asalto: 'bomba'}), 'el tabernero'); igual([dif(M.aj.gm), M.aj.gm[0].it], [4, 'bomba'], 'tampoco repite'); si(A.listo(M), 'listos'); A.elegirPPT(M, 0, 'papel'); A.elegirPPT(M, 1, 'piedra'); while(A.ubicando(M)) A.poneSola(M); igual(M.aj.P.find(p => p.rol === 'mago').it, it, 'llega al tablero');
+  // Usarlo no adelanta el incendio dos veces en el mismo turno.
+  M.aj.P.forEach(p => { p.it = ''; }); M.aj.turno = 0; M.aj.P.find(p => p.rol === 'mago').it = 'cuerno'; const mi = M.aj.P.findIndex(p => p.rol === 'mago'); si(A.tiempo(M), 'tarde'); si(A.mover(M, 0, {i: mi, at: M.aj.P[mi].p, via: '', t: '', b: -1, usa: true}), 'suena'); no(A.tiempo(M), 'es el mismo turno'); igual(M.aj.sigue, mi);
+  // La compu los usa y las partidas terminan.
+  const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7), its = Object.keys(A.ITEMS), z = A.nueva('bosque', ['mago', 'warrior', 'support', 'summoner'].map((rol, i) => ({rol, it: its[i]})), ['tanque', 'shooter', 'asalto', 'debuffer'].map((rol, i) => ({rol, it: its[i + 4]}))); let k = 0, us = 0; while(A.gana(z) < 0 && k++ < 300){ const m = A.sugerir(z, .3, rnd), r = A.jugar(z, m); si(r, 'la compu'); if(m.usa) us++; } cierto(A.gana(z) >= 0 && us > 0, 'termina, y usó alguno');
 });
 prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
     const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;

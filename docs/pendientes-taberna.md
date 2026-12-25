@@ -60,14 +60,9 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   **Decidido (dueño, 2026-12-26)**: la música del tráiler «me parece perfecta para el menú»: estirarla y repetirla mientras eligen las fichas; cuando el GM inicia la partida, el final de ese mismo tema
   (el golpe y las notas del título); y para las peleas, otra música «que pueda cambiar o intensificarse a medida que avanza».
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.
-- [ ] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. A decidir.
-- [ ] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): «que cada jugador disponga de ciertas acciones de equipo, por ejemplo algún ítem que uno puede usar una vez en el combate y ya está. Una
-  pota que cure a todo tu team… consumibles que uno puede usar estratégicamente de manera defensiva u ofensiva». En discusión. Propuesta de Claude: uno por jugador, elegido a ciegas, se usa en el turno
-  propio sin gastar la acción; el tabernero tiene los mismos. Para arrancar, seis: Ronda de potas (cura 2 a todo el equipo), Bomba de humo, Frasco de aceite, Cuerno de guerra, Antídoto y Bomba.
-  **Decidido (dueño, 2026-12-26)**: uno **por ficha** (dos fichas, dos consumibles), **sin repetir dentro del equipo**. Como puede haber ocho fichas por lado, hacen falta al menos ocho: propuesta de nueve, a confirmar.
-  Ronda de potas (cura 2 a los suyos hasta 3 casillas), Bomba (hasta 3; 1 al blanco y a lo que tenga al lado), Bomba de humo (tapa los tiros), Antídoto (saca lo malo y cura 1), Cuerno de guerra (+1 al próximo
-  golpe de los suyos hasta 3 casillas), Frasco de aceite (el que pisa, frena ahí), Gancho (se cuelga de un obstáculo hasta 4 casillas), Botella incendiaria (fuego en tres casillas, dos rondas, 1 al que termine ahí) y
-  Pluma de fénix (la primera vez que caería, queda con 2). Antes de publicar, medir cada uno.
+- [x] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. ✔ Queda así.
+- [x] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): uno **por ficha**, **sin repetir dentro del equipo**, elegidos a ciegas; se usan una vez, en el turno de esa ficha y sin gastar el ataque.
+  ✔ Los nueve programados y medidos (`docs/minijuego-ajedrez.md`, «Los consumibles»). Con eso fueron también la **Wallnut que provoca** a los de al lado al plantarla y el cartel de **«hace rato que no juega…»**.
 - [x] **T19** · ⏱ **El reloj del ajedrez** (dueño, 2026-12-26): que se pueda prender y apagar, cambiarle la duración, y que al pasarse de tiempo el incendio se adelante una ronda, sin perder el turno.
   → Hecha (2026-12-26): el reloj ya existía (30 segundos, con interruptor); se sumó la duración (15 a 90) en el panel del tabernero, el adelanto del incendio y la cuenta final de 10 segundos. Vale para los dos equipos.
 - [x] **T20** · 🐸🐺 **El Summoner elige con qué invocación va** (dueño, 2026-12-26): al elegir la ficha, avispón, sapo o lobo; la Wallnut está siempre.

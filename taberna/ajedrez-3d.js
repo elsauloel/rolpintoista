@@ -256,7 +256,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   }
   function llamear(t, s){
     let k = 0;
-    arde.forEach(q => {
+    [...arde, ...prendidas].forEach(q => {
       const e = Math.min(1, (t - q.t) / 500); if(e <= 0) return;
       if(!q.negra){ q.negra = true; casillas[q.i].material.color.lerp(brasa, .78); const m = new Set(); capa.children.forEach(g => { if(g.isGroup && g.userData.i === q.i) g.traverse(o => { if(o.material && o.material.color) m.add(o.material); }); }); m.forEach(x => x.color.multiplyScalar(.42)); }
       for(let j = 0; j < LLAMAS; j++, k++){
@@ -265,6 +265,15 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
       }
     });
     llama.forEach(m => { m.count = k; m.instanceMatrix.needsUpdate = true; });
+  }
+  // 🎒 Lo que dejan los consumibles en el piso: `l` = [{c, t}] (humo, aceite, y las llamas de la botella, que se dibujan con las del incendio).
+  let prendidas = []; const manchas = new Map(), humos = [];
+  function suelo(l){
+    const hay = new Set(l.map(x => x.t + x.c)); manchas.forEach((g, k) => { if(!hay.has(k)){ S.remove(g); manchas.delete(k); const i = humos.indexOf(g); if(i >= 0) humos.splice(i, 1); } });
+    const antes = new Map(prendidas.map(q => [q.i, q])), t = ahora(); prendidas = l.filter(x => x.t === 'botella').map((x, k) => antes.get(x.c) || {i: x.c, p: pos(x.c), t: t + k * 90, negra: true});
+    l.forEach(x => { const k = x.t + x.c; if(x.t === 'botella' || manchas.has(k)) return; const g = new T.Group(), p = pos(x.c); g.position.copy(p); S.add(g); manchas.set(k, g);
+      if(x.t === 'aceite'){ const m = M(0x1b1424, {roughness: .08, metalness: .55}); [[0, 0, .36], [.24, .12, .17], [-.2, .2, .15], [-.1, -.27, .13], [.2, -.2, .1]].forEach(([a, b, r]) => { const o = add(g, cil(r, r, .012, 20), m, a, .093, b, 0, x.c, 0); o.castShadow = false; }); }
+      else { for(let i = 0; i < 6; i++){ const a = i * 1.05 + x.c, o = new T.Mesh(esf(.34), new T.MeshStandardMaterial({color: i % 2 ? 0xc9ced6 : 0xaab2bd, transparent: true, opacity: .5, depthWrite: false, roughness: 1})); o.position.set(Math.cos(a) * .3, .3 + i % 3 * .24, Math.sin(a) * .3); o.y0 = o.position.y; g.add(o); } humos.push(g); } });
   }
   // Luces sobre las casillas: {casilla: color}
   const luzG = cil(.5, .5, .02, 6), luces = new Map();
@@ -283,7 +292,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     velo(g, p.sig ? .34 : 1);
     g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
-  function limpiar(){ fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
+  function limpiar(){ suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
     const g = figura(p.rol, p.e); g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
@@ -477,7 +486,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     async wallnut(g, x){ const v = fichas[x.n], z = v.position.clone(); v.visible = false; v.et.hidden = true; mirar(g, v.casilla); await espera(170); await tw(240, t => { g.cu.rotation.y = .7 * su(t); g.cu.rotation.x = -.1 * t; }); tw(140, t => { g.cu.rotation.y = .7 - 1.2 * t; g.cu.rotation.x = -.1 + .3 * t; }).then(() => tw(220, t => { g.cu.rotation.y = -.5 * (1 - t); g.cu.rotation.x = .2 * (1 - t); }));
       const o = new T.Group(); add(o, esf(.09), M(0x9a6530)).scale.y = 1.25; add(o, esf(.06), basic(0x8fc04c), 0, .13, 0).scale.set(1.3, .3, .6); S.add(o); const a = g.position.clone().setY(.8); await tw(460, t => { o.position.lerpVectors(a, z.clone().setY(.12), t); o.position.y += seno(t) * 1.1; o.rotation.set(t * 11, 0, t * 5); }); polvo(z); S.remove(o);
       const b = new T.Group(); S.add(b); b.position.copy(z); add(b, cil(.025, .04, .5, 8), M(0x6f9a3c), 0, .25, 0); [-1, 1].forEach(s => add(b, esf(.13), M(0x8fc04c), s * .14, .5, 0, 0, 0, s * .5).scale.set(1.2, .22, .6)); await tw(330, t => { b.scale.setScalar(.01 + su(t)); b.rotation.y = t * 4; }); await tw(260, t => { b.position.x = z.x + Math.sin(t * 60) * .035 * t; b.scale.set(1 + .2 * t, 1 - .5 * t, 1 + .2 * t); }); S.remove(b);
-      onda(z, 0xcdb892, 1, 420); humo(z.clone().setY(.2), 0xb89868, 8, .42, 650, .6); hojas(z.clone().setY(.2), 12); v.visible = true; v.et.hidden = false; numero(x.n, '¡GRRR!', 'crit');
+      onda(z, 0xcdb892, 1, 420); humo(z.clone().setY(.2), 0xb89868, 8, .42, 650, .6); hojas(z.clone().setY(.2), 12); v.visible = true; v.et.hidden = false; numero(x.n, '¡GRRR!', 'crit'); if(x.pv) x.pv.forEach(i => { numero(i, '😡', 'crit'); mirar(fichas[i], v.casilla); });
       await tw(300, t => { v.position.y = ALTO - .9 * (1 - t) + seno(t) * .75; v.cu.scale.set(.8 + .2 * t, 1.25 - .25 * t, .8 + .2 * t); }); polvo(z); await tw(330, t => { const k = Math.sin(t * PI * 3) * (1 - t); v.cu.scale.set(1 + .17 * k, 1 - .22 * k, 1 + .17 * k); }); },
     // Dos vueltas y media con el hacha extendida, y las estelas alrededor.
     async remolino(g, x, dan){ const y0 = g.gira; await tw(200, t => { g.cu.rotation.y = -.8 * su(t); g.arma.rotation.z = -1.35 * su(t); g.cu.scale.y = 1 - .1 * t; });
@@ -525,6 +534,43 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     async silencio(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); }); const l = [0, 1, 2].map(() => { const o = new T.Mesh(tor(.3, .035), basic(0xb080ff)); o.rotation.x = PI / 2; S.add(o); return o; }), a = pecho(x.p).setY(.9), z = b.position.clone().setY(.78);
       await tw(480, t => l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.35 - i * .16)); o.position.lerpVectors(a, z, su(k)); o.rotation.z = k * 6; o.scale.setScalar(.5 + k); o.material.opacity = k ? .95 : 0; })); numero(x.b, '🤐'); luzazo(z, 0xb080ff, 18, 400); const d = dan(0xb080ff); await tw(360, t => l.forEach((o, i) => { o.position.y = z.y + (i - 1) * .13 * (1 - t); o.scale.setScalar(1.5 - .85 * su(t)); o.material.opacity = 1 - t * t; })); l.forEach(o => S.remove(o)); await d; }
   };
+  // ---- 🎒 Los consumibles ----
+  // Tira `o` de la mano de `g` a `z`, dando vueltas; mientras, el cuerpo acompaña.
+  async function tira(g, o, z, ms = 520, cada){ const a = g.position.clone().setY(1.05); o.position.copy(a); S.add(o); await tw(200, t => { g.cu.rotation.x = -.32 * su(t); g.cu.rotation.y = .5 * su(t); o.position.set(a.x, a.y + .25 * su(t), a.z); }); tw(260, t => { g.cu.rotation.x = -.32 + .62 * su(t); g.cu.rotation.y = .5 * (1 - t); }).then(() => tw(200, t => { g.cu.rotation.x = .3 * (1 - t); }));
+    let u = 0; await tw(ms, t => { o.position.lerpVectors(a.clone().setY(1.3), z, t); o.position.y += seno(t) * 1.2; o.rotation.set(t * 9, 0, t * 6); if(cada && t - u > .1){ u = t; cada(o.position.clone()); } }); S.remove(o); }
+  const frasco = (c, tapa = 0xb98a55) => { const o = new T.Group(); add(o, esf(.12), M(c, {roughness: .2, emissive: c, emissiveIntensity: .25})); add(o, cil(.035, .05, .13, 10), M(0xe8f0ea, {roughness: .2}), 0, .14, 0); add(o, cil(.04, .04, .05, 8), M(tapa), 0, .22, 0); return o; };
+  const arriba = (g, o, y = 1.5) => { S.add(o); return tw(260, t => { o.position.copy(g.position).setY(1 + (y - 1) * su(t)); o.scale.setScalar(.2 + .8 * su(t)); o.rotation.y = t * 5; }); };
+  const ITEM = {
+    // Una jarra para cada uno: baja, brinda, y la espuma.
+    async potas(g, x, dan){ const l = x.ob.map(o => { const j = new T.Group(); jarra(j, 0, 0, 0); j.scale.setScalar(2.1); S.add(j); return {j, f: fichas[o.i]}; }); await tw(420, t => l.forEach(({j, f}) => { j.position.copy(f.position).setY(1.95 - .45 * su(t)); j.rotation.y = t * 6; })); numero(x.p, '¡SALUD!', 'crit');
+      await tw(260, t => l.forEach(({j}) => { j.rotation.z = -1.2 * su(t); })); l.forEach(({f}) => { chispas(f.position.clone().setY(1.2), 0xffd36a, 10, 600); cruces(f.position, 0xffe59a); tw(700, t => { f.cu.scale.setScalar(1 + .09 * seno(t)); }); }); await dan(); await tw(260, t => l.forEach(({j}) => j.scale.setScalar(2.1 * (1.001 - t)))); l.forEach(({j}) => S.remove(j)); },
+    async antidoto(g, x, dan, b){ const f = b || g, o = frasco(0x54c46a); await arriba(f, o, 1.75); await tw(280, t => { o.rotation.z = -2.1 * su(t); }); const p = f.position.clone(); [0, 1, 2, 3, 4].forEach(i => dormir(i * 70).then(() => vuela(p.clone().setY(1.6), p.clone().setY(.7), 0x7dff9a, {tam: .05, arco: 0, ms: 230}))); await espera(300); onda(p, 0x7dff9a, .9, 700); cruces(p, 0xa8ffb8); hojas(p.clone().setY(.4), 8); f.raices.visible = false; await dan(); await tw(220, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
+    // Lo levanta y suena tres veces: las ondas les llegan a los suyos.
+    async cuerno(g, x){ const o = new T.Group(); add(o, cono(.17, .5, 14), M(0xf0dfb8), 0, 0, 0, -PI / 2); add(o, tor(.17, .025), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, 0, .25); const f = frente(g); S.add(o); await tw(260, t => { o.position.copy(g.position).addScaledVector(f, .45).setY(.7 + .5 * su(t)); o.rotation.set(-.35 * su(t), g.gira, 0); g.cu.rotation.x = -.25 * su(t); }); numero(x.p, '¡TUUU!', 'crit');
+      for(let k = 0; k < 3; k++){ onda(g.position, 0xffd060, 1.6 + k * .7, 620); await tw(210, t => { o.scale.setScalar(1 + .18 * seno(t)); g.cu.scale.setScalar(1 + .05 * seno(t)); }); } x.ob.forEach(q => { const h = fichas[q.i]; numero(q.i, '⚔️ +1', 'cura'); columna(h.position, 0xffc040, 600, .4, 1.8); tw(500, t => { h.position.y = ALTO + seno(t) * .18; }); }); await espera(560); await tw(180, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
+    async bomba(g, x, dan){ const z = pos(x.c, .25), o = new T.Group(); add(o, esf(.17), M(0x23252c, {roughness: .3, metalness: .3})); add(o, cil(.05, .05, .06, 10), M(0x555b66), 0, .18, 0); add(o, cil(.012, .012, .12, 6), M(0xd8c79a), .02, .26, 0, 0, 0, -.4); add(o, esf(.045), basic(0xffd060), .05, .32, 0); await tira(g, o, z, 560, p => chispas(p, 0xffc040, 3, 260));
+      S.add(o); o.position.copy(z); o.rotation.set(0, 0, 0); await tw(280, t => { o.scale.setScalar(1 + .35 * Math.abs(Math.sin(t * PI * 3))); }); S.remove(o); luzazo(z.clone().setY(.8), 0xffa040, 80, 500); onda(z, 0xffb040, 1.7, 480); onda(z, 0xfff0c0, 1.1, 360); humo(z, 0xffa030, 9, .6, 480, .8); humo(z, 0x40383a, 9, .7, 1100, .5); chispas(z, 0xffc040, 26, 750); await dan(0xffa030); },
+    async botella(g, x){ const o = frasco(0xd8842a); add(o, cono(.05, .16, 6), basic(0xffb040), 0, .3, 0); const z = pos(x.c, .15); await tira(g, o, z, 520, p => humo(p, 0xff8a30, 1, .1, 300, .6)); luzazo(z.clone().setY(.7), 0xff7a20, 45, 600); chispas(z, 0xffb040, 20, 650); humo(z, 0xff6a20, 6, .45, 520, .7); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'botella'}))]); await espera(620); },
+    async humo(g, x){ const o = new T.Group(); add(o, esf(.14), M(0x8d96a3)); add(o, tor(.14, .02), M(0x4b525d), 0, 0, 0, PI / 2); const z = pos(x.c, .15); await tira(g, o, z, 480); x.zona.forEach((c, i) => dormir(i * 45).then(() => humo(pos(c, .25), 0xc4cad2, 6, .5, 900, .6))); await espera(380); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'humo'}))]); await espera(420); },
+    async aceite(g, x){ const o = frasco(0x2a2036), z = pos(x.c, .12); await tira(g, o, z, 500); x.zona.forEach(c => { chispas(pos(c, .15), 0x3a2c50, 9, 480); }); onda(z, 0x5a4a78, 1.2, 460); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'aceite'}))]); await espera(480); },
+    // Revolea el gancho, se clava, y la soga lo lleva volando.
+    async gancho(g, x){ mirar(g, x.c); const o = new T.Group(), hierro = M(0xaab4c0, {metalness: .4, roughness: .3}); add(o, new T.TorusGeometry(.11, .025, 8, 16, 4), hierro); add(o, cil(.02, .02, .16, 8), hierro, .11, .08, 0); S.add(o); const soga = new T.Mesh(cil(.018, .018, 1, 6), M(0xc9a66b)), z = pos(x.c, .75), a0 = g.position.clone(), arr = new T.Vector3(0, 1, 0); S.add(soga);
+      const ata = (p, q) => { const d = q.clone().sub(p); soga.position.copy(p).addScaledVector(d, .5); soga.scale.set(1, Math.max(.01, d.length()), 1); soga.quaternion.setFromUnitVectors(arr, d.normalize()); };
+      await tw(420, t => { const w = t * 14; o.position.set(a0.x + Math.cos(w) * .45, 1.45, a0.z + Math.sin(w) * .45); o.rotation.y = w; ata(a0.clone().setY(1), o.position); }); const b = o.position.clone(); await tw(240, t => { o.position.lerpVectors(b, z, t); ata(a0.clone().setY(1), o.position); }); chispas(z, 0xdfe6ee, 8, 320); await espera(90);
+      const f = pos(x.fin, ALTO); await tw(430, t => { const u = su(t); g.position.lerpVectors(a0, f, u); g.position.y = ALTO + seno(t) * .75; g.cu.rotation.x = .5 * seno(t); ata(g.position.clone().setY(g.position.y + .9), z); }); g.casilla = x.fin; g.cu.rotation.x = 0; polvo(f); S.remove(o); S.remove(soga); }
+  };
+  async function consumible(x, alVida){
+    const g = fichas[x.p]; if(!g) return; const b = x.b >= 0 && x.b !== x.p ? fichas[x.b] : null; x = {...x, antes: [...manchas.keys()].map(k => ({t: k.replace(/\d+$/, ''), c: +k.match(/\d+$/)[0]})).concat(prendidas.map(q => ({t: 'botella', c: q.i})))};
+    if(b) mirar(g, b.casilla); else if(x.c != null) mirar(g, x.c); if(b || x.c != null) await espera(150);
+    await ITEM[x.k](g, x, c => Promise.all(x.ob.map(o => recibe(o, alVida, c))), b);
+    if(g.visible){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
+    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible) f.position.copy(pos(f.casilla, ALTO)); });
+  }
+  // La Pluma: cenizas, una columna de fuego y vuelve a pararse.
+  async function renace(x, alVida){
+    const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, ALTO); humo(p.clone().setY(.2), 0x5a4a44, 7, .35, 700, .5); await espera(260); columna(p, 0xffa030, 900, .5, 3.2); chispas(p.clone().setY(.4), 0xffc040, 24, 900, true); luzazo(p.clone().setY(1), 0xff8a20, 60, 800); numero(x.p, '¡FÉNIX!', 'crit');
+    reposo(g); g.position.copy(p); g.rotation.z = 0; g.visible = true; g.et.hidden = false; alVida(x.p, -x.d); await tw(520, t => { g.scale.setScalar(.05 + .95 * su(t)); g.position.y = ALTO + seno(t) * .7; g.rotation.y = g.gira + (1 - su(t)) * 7; }); g.scale.setScalar(1); polvo(p);
+  }
   const SALTA = {
     // Se agacha, pega el salto con una vuelta en el aire y cae levantando polvo.
     async shooter(g, c){ const a = g.position.clone(), b = pos(c, ALTO); await tw(150, t => { g.cu.scale.set(1 + .1 * t, 1 - .25 * t, 1 + .1 * t); }); polvo(a); await tw(560, t => { g.cu.scale.set(1, 1, 1); g.position.lerpVectors(a, b, t); g.position.y = ALTO + seno(t) * 1.6; vuelta(g, 2 * PI * su(t)); }); reposo(g); polvo(b); onda(b, 0xcdb892, .7, 320); await tw(150, t => g.cu.scale.set(1 + .13 * seno(t), 1 - .2 * seno(t), 1 + .13 * seno(t))); },
@@ -554,6 +600,8 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
         await habilidad(x, alVida);
       }
       else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
+      else if(x.t === 'item') await consumible(x, alVida);
+      else if(x.t === 'fenix') await renace(x, alVida);
       else if(x.t === 'pasa') { numero(x.p, 'pasa'); await dormir(500 * vel); }
       else if(x.t === 'ronda'){ alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
     }
@@ -604,7 +652,8 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
       let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
-    if(arde.length || llama[0].count) llamear(t, s);
+    if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
+    if(!quieto) humos.forEach((g, k) => g.children.forEach((o, i) => { o.position.y = o.y0 + Math.sin(s * 1.1 + i + k) * .06; o.scale.setScalar(1 + Math.sin(s * .9 + i * 2 + k) * .08); }));
     luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
@@ -621,6 +670,6 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {mapa, zonas, fuego, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {mapa, zonas, fuego, suelo, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

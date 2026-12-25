@@ -893,6 +893,14 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 /* Una o dos por jugador, y el bicho del Summoner. */
 .aj-por{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0 0}
 .aj-por .mini.va,.aj-bicho.va{border-color:#ffe08a;box-shadow:0 0 14px rgba(255,224,138,.35);color:#ffe9b0}
+.aj-ausente{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:7;max-width:min(56%,620px);width:max-content;margin-top:100px;padding:8px 18px;border-radius:14px;background:rgba(58,38,10,.95);border:1px solid #ffd36a;color:#ffe9b0;font-size:16px;font-weight:600;text-align:center;pointer-events:none}
+#aj-saltear.llama{border-color:#ffe08a;box-shadow:0 0 16px rgba(255,224,138,.6)}
+/* Los consumibles. */
+.aj-items{margin:10px 0;padding:10px 14px;border:1px solid #6b4a28;border-radius:14px;background:rgba(20,12,6,.6);text-align:center}
+.aj-items small{color:var(--muted);font-size:13.5px}.aj-items p{margin:8px 0 0;font-size:15px;line-height:1.3;min-height:2.6em}.aj-items p b{color:#ffe08a}
+.aj-it-f,.aj-it-l{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.aj-it-f{padding-bottom:8px;border-bottom:1px solid #4a3520}
+.aj-items .mini.va{border-color:#ffe08a;box-shadow:0 0 12px rgba(255,224,138,.35);color:#ffe9b0}.aj-items .mini span{color:var(--muted);font-weight:500}
+.aj-lleva{display:block;margin-top:5px;color:#ffe9b0;font-size:14px;text-align:left}
 .aj-bichos{margin:10px 0;padding:10px 14px;border:1px solid #6b4a28;border-radius:14px;background:rgba(20,12,6,.6);text-align:center}
 .aj-bichos>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .aj-bicho{display:flex;gap:10px;align-items:center;text-align:left;padding:6px 12px;border:1.5px solid #4a3520;border-radius:12px;background:rgba(45,28,14,.75);color:var(--ivory);cursor:pointer}

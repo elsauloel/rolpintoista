@@ -1224,6 +1224,19 @@ const TresCopas = (() => {
     s.fIni += nf - s.f; s.f = nf;   // lo de la mano pasada ya se pagó: que el +N / −N no cambie
     return {ok: true};
   }
+  // 🪙 Entre qué se puede elegir al sentarse, traer o guardar (T8, dueño, 2026-12-25). Los números son lo que queda en la mesa.
+  // modo 'sentar' | 'traer' | 'guardar'; total = todo lo suyo (ficha + mesa); f = lo que ya tiene en la mesa. → {total, min, max, def, chips:[{v, txt}]} | {error}
+  function opcionesPlata(modo, total, f, ante){
+    if(modo === 'sentar' && total < ante) return {error: `Tiene ${total} DDE en la ficha: para sentarse hacen falta al menos ${ante}.`};
+    if(modo === 'traer' && total <= f) return {error: 'No te queda plata en la ficha para traer.'};
+    if(modo === 'guardar' && f < 2) return {error: 'No tenés plata para guardar: si no querés seguir, levantate.'};
+    const min = modo === 'sentar' ? ante : modo === 'traer' ? f : 1, max = modo === 'guardar' ? f : total;
+    const cs = modo === 'sentar' ? [[30, '30'], [60, '60'], [Math.floor(total / 2), 'La mitad'], [total, `Todo (${total})`]]
+      : modo === 'traer' ? [[f + 10, '+10'], [f + 30, '+30'], [f + 60, '+60'], [total, `Todo (+${total - f})`]]
+      : [[f - 10, 'Guardar 10'], [f - 30, 'Guardar 30'], [Math.floor(f / 2), 'Guardar la mitad']];
+    const vistos = new Set(), chips = cs.filter(([v]) => v >= min && v <= max && (modo === 'sentar' || v !== f)).reverse().filter(([v]) => !vistos.has(v) && vistos.add(v)).reverse().map(([v, txt]) => ({v, txt}));
+    return {total, min, max, def: modo === 'guardar' ? Math.max(1, Math.floor(f / 2)) : Math.min(total, modo === 'traer' ? f + 30 : Math.max(30, ante)), chips};
+  }
   // El GM cambia de lugar a alguien (paso = -1 o +1 en la ronda de la mesa). No en medio de una mano: el turno va por lugar.
   function moverSilla(D, id, paso){
     if(D.fase === 'apuesta') return {error: 'Hay una mano en juego: se cambia de lugar al terminarla.'};
@@ -1260,6 +1273,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vistoPor, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
+    PPT, sabe, vistoPor, opcionesPlata, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

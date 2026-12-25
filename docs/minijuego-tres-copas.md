@@ -212,6 +212,8 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **Pillómetro**: abajo una 🐑 (arriba el 🦊) y una carita por rango arriba del número.
   Al apoyar el cursor sobre cada luz aparece su nombre (+2 · Zarpado, −1 · Medio pete…; el 0, «Ni fu ni fa»); sobre la carita, el tuyo de ahora.
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
+- **🪙 La plata** (T8, dueño, 2026-12-25): `abrirPlata('sentar' | 'traer' | 'guardar')` abre el cartel con la ficha y la mesa (límites y botones rápidos: `TC.opcionesPlata`);
+  `preguntaPlataHtml` es la pregunta del centro entre manos, en lugar de «Listo para otra mano» (usa el mismo `pideMano`). El 💰 de la tarjeta y el panel abren el mismo cartel.
 - **🍺 El d20 del tabernero** (T6, dueño, 2026-12-25): a la izquierda de la mesa, solo para el GM, con brillo y con lo que quiere hacer el otro (`dadoTaberneroHtml`). No se
   esconde mientras rueda el del parroquiano: si se toca ahí queda pedido (`dadoTabPide`) y sale después. El aviso de arriba (`#estado-mesa.toca`) también lo tira.
 - **🤔 Al empezar a pensar** (T5, dueño, 2026-12-24/25): siempre un gesto, igual en todas las pantallas (`TC.gestosPensando(D, i, 1)`, lo muestra `gestosDeTurno`). Los tiempos

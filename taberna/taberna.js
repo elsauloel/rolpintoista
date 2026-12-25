@@ -302,9 +302,7 @@ function globo(id, txt0){
 }
 
 // 🦊 Cuando se apaga una luz del pillómetro en negativo (dueño, 2026-12-20: «alguna animación que llame la atención, algún cartelito»):
-// en el propio (el del costado) la luz que se apaga parpadea y sale un cartelito al lado; en la placa de un parroquiano, su pillómetro
-// chico late y sale el cartelito sobre la tarjeta.
-const pilloApaga = new Map();   // id de silla → hasta cuándo late
+// en el propio (el del costado) la luz que se apaga parpadea y sale un cartelito al lado; en un parroquiano, sale el cartelito sobre la tarjeta.
 let pilloAlivio = null;         // el propio: {k (la luz que se apaga), v (cómo quedó), hasta}
 function animarPillos(A, B){
   if(sinMovimiento()) return;
@@ -319,7 +317,6 @@ function animarPillos(A, B){
       const el = $('#pillometro'); if(el) delete el.dataset.v;   // que se vuelva a dibujar
       setTimeout(() => { if(pilloAlivio && pilloAlivio.hasta <= Date.now()){ pilloAlivio = null; const e = $('#pillometro'); if(e) delete e.dataset.v; pintarPillometro(); } }, 3300);
     } else if(b.tipo === 'parro'){
-      pilloApaga.set(b.id, hasta);
       marcarAsiento(b.id, 'pillo', vb === 0 ? '😐 Ya se olvidaron de su avivada' : '😅 Se van olvidando de su avivada', 3200);
     }
   });
@@ -607,7 +604,9 @@ function medirSala(){
   RX = rx; VX = vx; return true;
 }
 function reacomodarSala(){ if(medirSala() && D) pintarSala(); ajustarEscala(); colocarBarras(); }
-let verMas = '';          // la placa con el detalle abierto con la «i» ('' = ninguna)
+// 🔍 El menú de cada tarjeta (T9, dueño, 2026-12-25: «al pasar el mouse por encima de cualquiera de las tarjetas se despliegue un menú con la
+// información más detallada y clara»). Es uno solo, `#menu-tarjeta`, al costado que menos tape. `menuDe`: la tarjeta que se está mostrando.
+let menuDe = '', menuFijo = false, menuReloj = 0, conDedo = false;
 let mezclaVista = null, mezclaAnim = null;
 // Cuántos lugares tiene la mesa: antes de arrancar, los sentados y uno libre (mínimo 4); arrancada, solo los sentados.
 const lugaresMesa = () => D.fase === 'espera' && !D.mano ? Math.min(TC.MAX_SILLAS, Math.max(4, D.sillas.length + 1)) : Math.max(2, D.sillas.length);
@@ -806,9 +805,6 @@ function pintarSala(){
   if(!sala.dataset.ctl){
     sala.dataset.ctl = '1';
     sala.addEventListener('click', ev => {
-      if(ev.target.closest('[data-pers-ayuda]')){ ev.stopPropagation(); abrirReglas(true); return; }
-      const vm = ev.target.closest('[data-ver-mas]');
-      if(vm){ ev.stopPropagation(); const id = vm.closest('.asiento').dataset.sid; verMas = verMas === id ? '' : id; pintarSala(); return; }
       const td = ev.target.closest('.tirar-tarjeta[data-tirar-dado]');
       if(td){ ev.stopPropagation(); tirarDados([td.dataset.tirarDado]); return; }
       const ts = ev.target.closest('.tirar-tarjeta[data-sorteo-tarjeta]');
@@ -821,17 +817,20 @@ function pintarSala(){
       if(tm){ ev.stopPropagation(); if(tm.dataset.dadoMana === 'b' && soyGM && !defensor(D.maniobra || {})) tirarD20Tab(); else tirarD20Mana(tm.dataset.dadoMana); return; }
       if(ev.target.closest('.tirar-tarjeta[data-dado-retiro]')){ ev.stopPropagation(); retirarDado(); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
+      const as = ev.target.closest('.asiento[data-sid]');
+      if(as && !ev.target.closest('button')){ clicTarjeta(as.dataset.sid); return; }
       if(!b || !soyGM) return;
-      ev.stopPropagation();
+      ev.stopPropagation(); cerrarMenu();
       if(b.dataset.gmMover) conMesa(M => TC.moverSilla(M, b.dataset.gmMover, Number(b.dataset.paso))).then(avisar);
       else if(b.dataset.gmEditar){ soltarEdicion(); editandoSilla = editandoSilla === b.dataset.gmEditar ? '' : b.dataset.gmEditar; pintarGM(); const e = $('#ed-n'); if(e){ e.scrollIntoView({block: 'center'}); e.focus(); } }
       else if(b.dataset.gmLevantar) conMesa(M => TC.levantar(M, b.dataset.gmLevantar)).then(avisar);
     });
   }
+  mirarTarjetas(sala);
   sala.querySelectorAll('.asiento:not(.se-va),.silla-vacia,.vasos').forEach(e => e.remove());
   angDe.clear();
   const centro = $('#centro');
-  if(!D){ pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
+  if(!D){ cerrarMenu(); pintarBarra(); centro.innerHTML = `<div class="copa-txt">La mesa está vacía.<br>${soyGM ? 'Abrila desde el panel.' : 'El tabernero (el GM) todavía no la abrió.'}</div>`; return; }
   const enMano = D.fase === 'apuesta' || D.fase === 'fin';
   const pozoVe = pozoEnMesa(), etapa = enMano ? etapaPozo(pozoVe) : 0;
   const mon = etapa ? imgMonedas(etapa, 0, 68 * TAM_POZO[etapa] * ANCHO_MON[8] / ANCHO_MON[etapa]) : '';
@@ -889,8 +888,6 @@ function pintarSala(){
     const ge = gestos.get(s.id), geVivo = ge && ge.hasta > Date.now(), geVa = geVivo ? `animation-delay:-${Date.now() - ge.t0}ms` : '';
     if(geVivo && !efVivo && !el.className.includes(' turno')){ el.className += ' gesto-' + ge.mov; el.style.cssText += ';' + geVa; }
     el.innerHTML = asientoHtml(s, i) + (geVivo ? `<div class="gesto-ico" style="${geVa}">${ge.ico}</div>` : '') + (efVivo ? `<div class="ef-txt ef-${ef.clase}" style="${yaVa}">${esc(ef.txt)}</div>` : '');
-    if(y < 50) el.classList.add('arriba');   // (el detalle se abre hacia el centro de la mesa)
-    if(verMas === s.id) el.classList.add('ver');
     sala.appendChild(el);
     if(!s.juega && enMano) continue;
     const v = document.createElement('div');
@@ -907,7 +904,7 @@ function pintarSala(){
     sala.appendChild(v);
     alinearVasos(v, ang);
   }
-  pintarBarra(); requestAnimationFrame(colocarBarras);
+  pintarBarra(); requestAnimationFrame(() => { colocarBarras(); pintarMenu(); });
 }
 // Los tres cubiletes siguen el borde de la mesa (dueño, 2026-12-20): en fila arriba y abajo, en columna en los costados y en diagonal en
 // las esquinas. Se corre cada uno sobre la tangente de la elipse en el lugar de la silla (el del medio queda donde estaba).
@@ -1039,7 +1036,7 @@ function pintarBolsas(sala){
     if(el && bolsaClaves.get(id) === clave) return;
     bolsaClaves.set(id, clave);
     if(!el){ el = document.createElement('div'); el.className = 'bolsa-tarjeta'; el.dataset.bsid = id; sala.appendChild(el); }
-    el.innerHTML = `<button type="button" class="bs-boton" title="Tus doblones: traer, guardar, levantarte">💰</button>
+    el.innerHTML = `<button type="button" class="bs-boton" title="Lo que te queda en la mesa. Tocá para traer, guardar o levantarte">💰 ${s.f}</button>
       <div class="bs-pop"><div class="bt-dentro">
         <div class="bs-tit">${esc(s.n)}: <b>${s.f}</b> DDE en la mesa</div>
         ${fondos ? `<div class="bt-nota">${enFicha}</div><div class="bt-fila">${botonesPlata(s, 'bt-b chico')}</div>` : '<div class="bt-nota">Podés traer o guardar plata cuando termine la mano.</div>'}
@@ -1189,7 +1186,6 @@ const cubiletesVars = id => cubiletesDe(id).map((n, k) => `--c${k}:url(img/cubil
 function vasosHtml(s){
   const mio = s.tipo === 'pj' && s.uid === yo;
   const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
-  const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
   // (dueño, 2026-12-20: el «Va N» / «Suma N» suelto junto a los cubiletes confundía: ahora va dentro de la tarjeta, con palabras, `sumaTarjeta`)
   return `<div class="tapete"></div><div class="copas">${slotsHtml(s, mio, revela)}</div>`;
 }
@@ -1220,16 +1216,10 @@ function slotsHtml(s, mio, revela){
 function asientoHtml(s, i){
   const P = TC.PERSONAS[s.pers];
   const mio = s.tipo === 'pj' && s.uid === yo;
-  const quien = s.tipo === 'parro' ? (soyGM ? `${P.icono} ${P.nombre}` : '🎭 Parroquiano') : (!mio && apodoDe(s.uid)) || 'Personaje';   // la personalidad, solo el GM
-  const revela = D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
   let puesto = '';
-  // 🎉 «Invita la casa» lo ve solo el que tira (y el GM, en sus parroquianos); en la copa a la vista, todos (dueño, 2026-12-22).
-  const veCasa = D.copa === 2 || mio || (soyGM && s.tipo === 'parro');
-  if(D.fase === 'apuesta' && faltaTirar(s.id)) puesto = TC.faltaExtra(D, s.id) && veCasa ? `🎉 ¡Invita la casa! ${mio ? 'Tirá' : 'Tira'} otro ${TC.DADO[D.copa]}`
-    : mio ? `🎲 Tirá tu ${TC.DADO[D.copa]}` : `🎲 Tiene que tirar el ${TC.DADO[D.copa]}`;
-  else if(D.fase === 'apuesta' && s.juega) puesto = s.fuera ? 'Se retiró' : (s.puesto ? `Puso ${s.puesto} esta ronda` : (D.turno === i ? 'Pensando…' : '')) + '';
-  else if(D.fase === 'apuesta') puesto = 'Espera la próxima mano';
-  else if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
+  // La tarjeta, simple (T9, dueño, 2026-12-25): el nombre, la suma y lo que va poniendo. Acá, solo lo que es del momento (quién abre y cómo le
+  // fue en la mano); el resto (el jugador, la plata, el pillómetro, qué hizo) está en el menú, `menuHtml`.
+  if(D.fase === 'fin' && s.juega && !anim && (mio || soyGM)){ const dl = s.f - s.fIni; puesto = dl > 0 ? `+${dl}` : dl < 0 ? `−${-dl}` : 'Ni gana ni pierde'; }
   else if(D.fase === 'sorteo' && D.sorteo){   // (también los parroquianos tiran para abrir, desde el 2026-12-20)
     const S = D.sorteo, P = S.ppt;
     if(P && P.quienes.includes(s.id)) puesto = P.elige[s.id] ? '✊✋✌ ya eligió' : '✊✋✌ eligiendo…';
@@ -1237,7 +1227,6 @@ function asientoHtml(s, i){
     else if(s.id === D.abrioAntes) puesto = 'Abrió la mano anterior';
   }
   else if(D.fase === 'apertura' && s.id === D.abre) puesto = '👑 Abre la mano';
-  if(s.sale) puesto += (puesto ? ' · ' : '') + 'se levanta';
   // 🎲 El botón de tirar, sobre la propia tarjeta (dueño, 2026-12-20: «quiero que aparezca un botón sobre la misma tarjeta del personaje»).
   // El d20 de la avivada (el propio) y el de volver a tirar, también; y en la pantalla del GM, los de los parroquianos sobre su tarjeta
   // (dueño, 2026-12-20: «muchas tiradas del GM requerían que yo abriera el panel lateral… que aparezca el botón del dado en la mesa»).
@@ -1246,17 +1235,14 @@ function asientoHtml(s, i){
     // (y el d20 para ver quién abre, dueño, 2026-12-20: «el botón de tirar el d20 podría aparecer directamente junto a su tarjeta»)
     : mio && D.fase === 'sorteo' && D.sorteo && !D.sorteo.ppt && D.sorteo.quienes.includes(s.id) && D.sorteo.tiros[s.id] == null && !tirandoSorteo
     ? `<button type="button" class="tirar-tarjeta" data-sorteo-tarjeta="${esc(s.id)}" title="Tirar el d20 para ver quién abre"><span class="tt-sombra"><span class="tt-forma d20">20</span></span><span class="tt-txt">🎲 ¿Quién abre? Tirar d20</span></button>` : '');   // (dueño, 2026-12-20: grande, toda la tarjeta, con la forma del dado)
-  const vis = [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || mio || revela || (k < 2 && sabeYo(s.id, k))));
+  const vis = dadosQueVeo(s);
   const enJuego = s.juega && (D.fase === 'apuesta' || (D.fase === 'fin' && celebrada !== D.mano));
   const g = globos.get(s.id);
-  // Las monedas de los demás (jugadores y parroquianos), solo el GM (dueño, 2026-12-19: «que los jugadores no puedan ver cuánto oro le
-  // queda al otro», si no se deduce quién robó del pozo).
   // Lo que lleva puesto en la mano, sobre el borde de arriba (dueño, 2026-12-19): «sobre el borde, cuántos pusiste ya».
   const tv = totalVisto(s, mio);
-  const ponTxt = enJuego && tv ? `<div class="puso-borde" title="Lo que ${mio ? 'pusiste' : 'puso'} en esta mano">🪙 ${mio ? 'Pusiste' : 'Puso'} ${tv}</div>` : '';
-  return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre" title="${esc(s.n)}">${esc(s.n)}</div><div class="quien">${mio ? '⭐ Vos' : esc(quien)}${s.tipo === 'parro' ? '<button type="button" class="pers-ayuda" data-pers-ayuda title="Las personalidades de los parroquianos">?</button>' : ''}${!mio && soyGM ? ` · 💰 <b>${s.f}</b>` : ''}</div>
-    ${sumaTarjeta(s, mio, vis)}${!mio ? '' : `<div class="fichas">💰 ${enJuego ? `${mio ? 'Te quedan' : 'Le quedan'}: <b>${s.f}</b> DDE` : `DDE: <b>${s.f}</b>`}</div>`}
-    ${tirarEnTarjeta ? tirarEnTarjeta : puesto ? `<div class="puesto">${esc(puesto)}</div>` : ''}${pilloHtml(s)}${controlesGM(s)}${mio ? '' : `<button type="button" class="ver-mas" data-ver-mas title="Ver el detalle">i</button>${detalleHtml(s, quien, enJuego ? tv : 0, puesto, vis)}`}`;
+  const ponTxt = enJuego && tv ? `<div class="puso-borde">🪙 ${tv}</div>` : '';
+  return `${ponTxt}${g ? `<div class="globo ${g.tipo || 'dice'}" style="animation-delay:-${Date.now() - (g.t0 || Date.now())}ms">${esc(g.txt)}</div>` : ''}<div class="nombre">${soyGM && s.tipo === 'parro' ? P.icono + ' ' : ''}${esc(s.n)}</div>
+    ${sumaTarjeta(s, vis)}${tirarEnTarjeta ? tirarEnTarjeta : puesto ? `<div class="puesto">${esc(puesto)}</div>` : ''}${controlesGM(s)}`;
 }
 // 🎲 Un botón con la forma del dado (dueño, 2026-12-20: «siempre los botones con la forma del dado como la diseñamos ya»).
 const botonDado = (attr, k, txt, title, clase) => `<button type="button" class="tirar-tarjeta${clase ? ' ' + clase : ''}" ${attr} title="${esc(title)}"><span class="tt-sombra"><span class="tt-forma ${TC.DADO[k]}">${TC.CARAS[k]}</span></span><span class="tt-txt">${txt}</span></button>`;
@@ -1307,26 +1293,133 @@ function dadoTaberneroHtml(){
   return `<div class="centro-dado${va ? ' va' : ''}">${botonDado('data-dado-mana="b"', 0, `<b>${va ? '🍺 Ya sale tu d20…' : '🍺 ¡Tirá tu d20!'}</b><small>${esc(que)}</small>`, va ? 'Sale apenas termine de rodar el otro dado' : 'Tirar el d20 del tabernero', 'tirar-centro')}</div>`;
 }
 // 🎲 Cuánto suman los dados que se ven, dentro de la tarjeta (dueño, 2026-12-20: «el "Va 4" suelto no se entiende a qué hace referencia»).
-function sumaTarjeta(s, mio, vis){
+// Los dados de esa silla que ve esta pantalla: los propios, los que están a la vista, los espiados y, el GM, los de sus parroquianos.
+const seMuestran = s => D.fase === 'fin' && D.mostrar && !anim && !s.fuera && s.juega;
+const esMio = s => s.tipo === 'pj' && s.uid === yo;
+const dadosQueVeo = s => [0, 1, 2].filter(k => s.d[k] != null && k <= copaVista() && (k === 2 || esMio(s) || seMuestran(s) || (soyGM && s.tipo === 'parro') || sabeYo(s.id, k)));
+const valorDado = (s, k) => s.d[k] + (s.x[k] || 0);
+function sumaTarjeta(s, vis){
   if(!s.juega || s.fuera || !vis.length) return '';
-  const n = vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0), todos = vis.length === 3;
-  const txt = mio ? (todos ? 'Tus dados suman' : 'Tus dados, por ahora:') : (todos ? 'Sus dados suman' : 'Dados a la vista:');
-  return `<div class="suma-tarjeta" title="${todos ? 'La suma de sus tres dados' : 'La suma de los dados que se ven (los tapados no cuentan)'}">🎲 ${txt} <b>${n}</b></div>`;
+  return `<div class="suma-tarjeta">🎲 <b>${vis.reduce((a, k) => a + valorDado(s, k), 0)}</b></div>`;
 }
-// 🔍 El detalle de cada uno, al pasar el mouse por su placa o tocar la «i» (dueño, 2026-12-20): lo que la placa no muestra.
-function detalleHtml(s, quien, tv, puesto, vis){
-  const fila = (a, b) => `<div class="fila"><span>${a}</span><b>${b}</b></div>`;
-  const dados = vis.map(k => `${TC.DADO[k]}: ${s.d[k] + (s.x[k] || 0)}`);
-  const suma = vis.reduce((a, k) => a + s.d[k] + (s.x[k] || 0), 0);
-  const v = s.pillo || 0;
-  const filas = [
-    tv ? fila('🪙 Puso en la mano', tv) : '',
-    puesto ? fila('Ahora', esc(puesto)) : '',
-    dados.length && !s.fuera ? fila('🎲 A la vista', `${esc(dados.join(' · '))}${dados.length > 1 ? ` (${vis.length === 3 ? 'suma' : 'va'} ${suma})` : ''}`) : '',
-    soyGM ? fila('💰 Le quedan', `${s.f} DDE`) : '',
-    pilloVisible(s) ? fila('🦊 Pillómetro', `${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}`) : '',
+// Qué está haciendo, en una línea.
+function estadoTxt(s, i, mio){
+  const fin = s.sale ? ` · ${mio ? 'te levantás' : 'se levanta'} al terminar` : '';
+  if(D.fase === 'apuesta'){
+    if(!s.juega) return 'No juega esta mano' + fin;
+    if(s.fuera) return (mio ? 'Te retiraste' : 'Se retiró') + fin;
+    if(faltaTirar(s.id)){
+      // 🎉 «Invita la casa» lo ve solo el que tira (y el GM, en sus parroquianos); en la copa a la vista, todos (dueño, 2026-12-22).
+      const casa = TC.faltaExtra(D, s.id) && (D.copa === 2 || mio || (soyGM && s.tipo === 'parro'));
+      return `${casa ? '🎉 ¡Invita la casa! ' : ''}${mio ? 'Te falta' : 'Le falta'} tirar ${casa ? 'otro' : 'el'} ${TC.DADO[D.copa]}${fin}`;
+    }
+    if(D.turno === i && !anim){ const dif = mio ? Math.min(D.apuesta - s.puesto, s.f) : D.apuesta - s.puesto;   // (de otro, sin delatar cuánto le queda)
+      return (mio ? `Te toca: ${dif > 0 ? `para seguir, ${dif}` : 'podés pasar gratis'}` : `Le toca: ${dif > 0 ? `para seguir, ${dif}` : 'puede pasar gratis'}`) + fin; }
+    return (TC.ultimaJugadaTxt(D, s, mio) || (mio ? 'Esperando tu turno' : 'Esperando su turno')) + fin;
+  }
+  if(D.fase === 'fin' && s.juega){
+    if(anim) return 'Levantando las copas…';
+    const dl = s.f - s.fIni, gana = (D.ganan || []).includes(i);
+    const como = s.fuera ? (mio ? 'Te retiraste' : 'Se retiró') : gana ? (mio ? '🏆 Ganaste la mano' : '🏆 Ganó la mano') : (mio ? 'Perdiste la mano' : 'Perdió la mano');
+    return como + (mio || soyGM ? ` (${dl > 0 ? '+' + dl : dl < 0 ? '−' + -dl : 'ni gana ni pierde'})` : '') + fin;   // (cuánto, solo el dueño y el GM)
+  }
+  if(D.fase === 'sorteo' && D.sorteo){
+    const S = D.sorteo, P = S.ppt;
+    if(P && P.quienes.includes(s.id)) return P.elige[s.id] ? 'Piedra, papel o tijera: ya eligió' : 'Piedra, papel o tijera: eligiendo…';
+    if(S.quienes.includes(s.id)) return S.tiros[s.id] != null ? `Para abrir sacó ${S.tiros[s.id]}` : `${mio ? 'Te falta' : 'Le falta'} tirar el d20 para ver quién abre`;
+    return s.id === D.abrioAntes ? 'Abrió la mano anterior' : 'No entra en el sorteo';
+  }
+  if(D.fase === 'apertura' && s.id === D.abre) return mio ? '👑 Abrís la mano' : '👑 Abre la mano';
+  return 'Esperando la próxima mano';
+}
+function menuHtml(s, i){
+  const mio = esMio(s), parro = s.tipo === 'parro', P = TC.PERSONAS[s.pers], revela = seMuestran(s), vis = dadosQueVeo(s);
+  const fila = (a, b) => `<div class="mt-f"><span>${a}</span><b>${b}</b></div>`;
+  const enMano = s.juega && (D.fase === 'apuesta' || D.fase === 'fin');
+  const salio = k => s.d[k] != null && k <= copaVista();
+  let dados = '';
+  if(enMano){
+    const nota = k => !salio(k) ? 'sin tirar' : k === 2 || revela ? 'a la vista' : !mio && !parro && vis.includes(k) ? 'lo espiaste' : !soyGM && parro && vis.includes(k) ? 'lo espiaste' : 'tapado';
+    dados = [0, 1, 2].map(k => `<div class="${vis.includes(k) ? '' : 'no'}"><b class="${TC.DADO[k]}">${vis.includes(k) ? valorDado(s, k) : salio(k) ? '?' : ''}</b>${nota(k)}</div>`).join('');
+    const suma = vis.reduce((a, k) => a + valorDado(s, k), 0), tapados = [0, 1, 2].filter(k => salio(k) && !vis.includes(k)).length, todos = vis.length === 3;
+    const faltan = tapados ? `, y falta${tapados > 1 ? 'n dos dados tapados' : ' un dado tapado'}` : '';
+    const propios = mio || (soyGM && parro);   // (los ve enteros aunque estén tapados para los demás)
+    const frase = s.fuera ? `Ya no cuentan: ${mio ? 'te retiraste' : 'se retiró'}`
+      : !vis.length ? (tapados ? 'Todavía no le ves ninguno' : mio ? 'Todavía no tiraste' : 'Todavía no tiró')
+      : propios && !revela ? `${todos ? 'Suman' : 'Por ahora suman'} ${suma}. Los demás ${salio(2) ? `solo ${mio ? 'te' : 'le'} ven el ${valorDado(s, 2)}` : `no ${mio ? 'te' : 'le'} ven ninguno`}`
+      : todos ? `Suman ${suma}` : `Le ves ${suma}${faltan}`;
+    // Quién vio cada uno (las mismas reglas que el 👁 de los cubiletes: el espiado no se entera hasta que se muestran los dados, T7).
+    const ojos = [0, 1].map(k => [k, salio(k) ? TC.vistoPor(D, s.id, k, {todo: soyGM, revela, mio}).map(nombreSilla) : []]).filter(x => x[1].length)
+      .map(([k, q]) => `<div class="mt-ojo">👁 ${esc(q.join(', '))} ${q.length > 1 ? 'vieron' : 'vio'} ${mio ? 'tu' : 'su'} ${TC.DADO[k]}</div>`).join('');
+    dados = `<h4>${mio ? 'Tus' : 'Sus'} dados</h4><div class="mt-dados">${dados}</div><div class="mt-suma">${frase}</div>${ojos}`;
+  }
+  // La plata que le queda a otro, solo el GM (dueño, 2026-12-19: si no, se deduce quién robó del pozo).
+  const q = mio ? quedaFicha(s) : null;
+  const plata = [
+    mio || soyGM ? fila(`${mio ? 'Te' : 'Le'} queda en la mesa`, s.f) : '',
+    enMano && D.fase === 'apuesta' ? fila(`${mio ? 'Pusiste' : 'Puso'} en esta ronda`, s.puesto) : '',
+    enMano ? fila(`${mio ? 'Pusiste' : 'Puso'} en toda la mano`, totalVisto(s, mio)) : '',
+    mio ? fila('Tenés guardado en la ficha', q == null ? '…' : q) : '',
   ].join('');
-  return `<div class="detalle"><h3>${esc(s.n)}</h3><div class="det-quien">${s.tipo === 'pj' ? `Lo juega <b>${esc(quien)}</b>` : esc(quien)}</div>${filas || '<div class="fila"><span>Todavía no jugó nada en esta mano</span></div>'}</div>`;
+  const v = s.pillo || 0;
+  return `<h3>${soyGM && parro ? P.icono + ' ' : ''}${esc(s.n)}</h3><div class="mt-quien det-quien">${mio ? 'Vos' : parro ? `Parroquiano${soyGM ? ` · <b>${esc(P.nombre)}</b>` : ''}` : apodoDe(s.uid) ? `Lo juega <b>${esc(apodoDe(s.uid))}</b>` : 'Personaje'}</div>
+    <div class="mt-estado">${esc(estadoTxt(s, i, mio))}</div>${dados}${plata ? `<h4>${mio ? 'Tu' : 'La'} plata</h4>${plata}` : ''}
+    ${pilloVisible(s) ? `<h4>Pillómetro</h4><div class="mt-f"><span>${esc(TC.tituloPillo(v))}</span><b>${v > 0 ? '🦊 +' : '🐈‍⬛ −'}${Math.abs(v)}</b></div>` : ''}
+    ${soyGM && parro ? `<h4>Cómo juega</h4><div>${esc(P.actitud)}</div>` : ''}`;
+}
+// Mientras tenés que apostar o tirar, el tuyo no se abre solo al pasar el mouse, para no tapar los botones (tocando la tarjeta, sí).
+const ocupado = id => { const i = D ? D.sillas.findIndex(s => s.id === id) : -1; return i >= 0 && esMio(D.sillas[i]) && ((D.fase === 'apuesta' && D.turno === i && !anim) || !!document.querySelector(`#sala .asiento[data-sid="${CSS.escape(id)}"] .tirar-tarjeta`)); };
+function cerrarMenu(){ clearTimeout(menuReloj); menuDe = ''; menuFijo = false; const m = $('#menu-tarjeta'); if(m) m.remove(); }
+function abrirMenu(id, fijo){ clearTimeout(menuReloj); if(menuDe !== id){ cerrarMenu(); menuDe = id; } menuFijo = !!fijo; pintarMenu(); }
+function clicTarjeta(id){
+  if(menuDe === id && (menuFijo || conDedo)) return cerrarMenu();
+  abrirMenu(id, true);
+}
+function mirarTarjetas(sala){
+  if(sala.dataset.menu) return;
+  sala.dataset.menu = '1';
+  document.addEventListener('pointerdown', ev => { conDedo = ev.pointerType === 'touch'; if(menuDe && !(ev.target.closest && ev.target.closest('.asiento[data-sid]'))) cerrarMenu(); }, true);
+  document.addEventListener('pointerover', ev => {
+    if(ev.pointerType === 'touch') return;
+    const a = ev.target.closest && ev.target.closest('#sala .asiento[data-sid]:not(.se-va)'), id = a && !ev.target.closest('.ctl') ? a.dataset.sid : '';
+    if(id === menuDe){ clearTimeout(menuReloj); return; }
+    if(menuFijo && !id) return;   // (abierto con un clic: queda hasta tocar en otro lado)
+    clearTimeout(menuReloj);
+    // Un respiro antes de abrir y de cerrar: que no parpadee al cruzar la mesa ni cuando la tarjeta se vuelve a dibujar.
+    menuReloj = setTimeout(() => { if(!id) cerrarMenu(); else if(!ocupado(id)) abrirMenu(id); else cerrarMenu(); }, id ? 160 : 90);
+  });
+  window.addEventListener('scroll', () => { if(menuDe) pintarMenu(); }, {passive: true});
+  document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && menuDe) cerrarMenu(); });
+}
+function pintarMenu(){
+  if(!menuDe) return;
+  const sala = $('#sala'), i = D ? D.sillas.findIndex(s => s.id === menuDe) : -1, a = i >= 0 && sala.querySelector(`.asiento[data-sid="${CSS.escape(menuDe)}"]:not(.se-va)`);
+  if(!a || (!menuFijo && ocupado(menuDe))) return cerrarMenu();
+  let m = $('#menu-tarjeta');
+  if(!m){ m = document.createElement('div'); m.id = 'menu-tarjeta'; document.body.appendChild(m); }   // (suelto, por encima de todo: si hace falta, tapa el panel antes que la mesa)
+  const html = menuHtml(D.sillas[i], i);
+  if(m.dataset.html !== html){ m.dataset.html = html; m.innerHTML = html; }
+  ubicarMenu(m, a, sala);
+}
+// Al lado de la tarjeta donde menos tape: primero, los cubiletes y los dados; después, las otras tarjetas, la barra de apuestas y el centro.
+function ubicarMenu(m, a, sala){
+  const c = a.getBoundingClientRect(), G = 12, der = document.documentElement.clientWidth - 8;
+  m.style.zoom = 1;
+  const z = Math.min(1, (window.innerHeight - 16) / m.offsetHeight, (der - 8) / m.offsetWidth);
+  m.style.zoom = z;
+  const r0 = m.getBoundingClientRect(), W = r0.width, H = r0.height;
+  const cajas = (sel, peso) => [...sala.querySelectorAll(sel)].filter(e => e !== a).map(e => ({r: e.getBoundingClientRect(), peso}));
+  const mios = `.vasos[data-vsid="${CSS.escape(menuDe)}"]`;
+  const otros = [...cajas(mios, 30), ...cajas(`.vasos:not([data-vsid="${CSS.escape(menuDe)}"])`, 4), ...cajas('.barra-turno', 5), ...cajas('.centro-tirar,.centro-otra,.centro-dado', 5), ...cajas('.asiento', 3), ...cajas('#centro', 1.5), ...['#panel', '#panel-gm', '#estado-mesa'].map(q => $(q)).filter(Boolean).map(e => ({r: e.getBoundingClientRect(), peso: 1})), {r: c, peso: 8}];
+  const X = [c.left + c.width / 2 - W / 2, c.left, c.right - W, c.right + G, c.left - G - W], Y = [c.bottom + G, c.top - G - H, c.top, c.bottom - H, c.top + c.height / 2 - H / 2];
+  let mejor = null;
+  for(const x0 of X) for(const y0 of Y){
+    const x = Math.max(8, Math.min(der - W, x0)), y = Math.max(8, Math.min(window.innerHeight - 8 - H, y0));
+    let costo = (Math.abs(x + W / 2 - c.left - c.width / 2) + Math.abs(y + H / 2 - c.top - c.height / 2)) * 4;   // (cerca de su tarjeta)
+    otros.forEach(({r, peso}) => { costo += peso * Math.max(0, Math.min(x + W, r.right) - Math.max(x, r.left)) * Math.max(0, Math.min(y + H, r.bottom) - Math.max(y, r.top)); });
+    if(!mejor || costo < mejor.costo) mejor = {x, y, costo};
+  }
+  m.style.left = mejor.x / z + 'px'; m.style.top = mejor.y / z + 'px';
 }
 // (dueño, 2026-12-20: «si se pudieran igualar los criterios»): la tarjeta del GM tiene la misma altura que la del jugador. Lo que ve de más
 // va en el mismo renglón (los DDE, al lado de la personalidad) o en una esquina (el pillómetro), así la mesa no la achica más.
@@ -1346,13 +1439,6 @@ function controlesGM(s){
 // siempre; los jugadores, solo cuando es negativo (que lo pescaron es público; lo que le salió bien, no). El propio está al costado de la pantalla.
 // Solo los parroquianos (dueño, 2026-12-20: «el pillómetro integrado era para los parroquianos»): los jugadores tienen el suyo al costado.
 const pilloVisible = s => { const v = s.pillo || 0; return !!v && s.tipo === 'parro' && (soyGM || v < 0); };
-function pilloHtml(s){
-  if(!pilloVisible(s)) return '';
-  const v = s.pillo, M = TC.PILLO_MAX;
-  const focos = Array.from({length: M}, (_, k) => `<i class="${k < Math.abs(v) ? 'on' : ''}"></i>`).join('');
-  const late = (pilloApaga.get(s.id) || 0) > Date.now() ? ' apaga' : '';
-  return `<div class="pillo-gm ${v > 0 ? 'mas' : 'menos'}${late}" title="Pillómetro: ${v > 0 ? '+' : ''}${v} · ${esc(TC.tituloPillo(v))}">${v > 0 ? '🦊' : '🐈‍⬛'}<span class="pm-mini">${focos}</span>${v > 0 ? '+' : ''}${v}</div>`;
-}
 // 🦊 El pillómetro de cada jugador, al costado de la pantalla (dueño, 2026-12-19): siete focos de feria de +3 (verde) a −3 (rojo); el del
 // medio, amarillo, siempre prendido. Se prenden del medio hasta donde estás.
 // ❓ Las reglas del pillómetro, en el globo del circulito «?» (dueño, 2026-12-21: «un circulito con un signo de interrogación en el que puedan

@@ -28,7 +28,6 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 
 .asiento{position:absolute;transform:translate(-50%,-50%);width:176px;zoom:var(--esc,1);background:rgba(25,16,10,.88);border:1px solid #5b4127;border-radius:14px;padding:14px 10px 10px;text-align:center;transition:box-shadow .3s}
 .asiento.mio{border:2px solid #4fb3a0;background:linear-gradient(180deg,rgba(30,70,62,.95),rgba(20,40,34,.95));box-shadow:0 0 0 3px rgba(79,179,160,.25),0 0 22px rgba(79,179,160,.3)}
-.asiento.mio .quien{color:#8fe0cf;font-weight:700}
 .quien-soy{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .quien-soy span{background:rgba(25,16,10,.8);border:1px solid #5b4127;border-radius:999px;padding:4px 12px;font-size:15px;color:var(--ivory)}
 .quien-soy a.pj{background:rgba(25,16,10,.8);border:1px solid #4fb3a0;border-radius:999px;padding:4px 12px;font-size:15px;color:#8fe0cf;text-decoration:none;cursor:pointer}
@@ -40,9 +39,6 @@ h1{font:700 40px/1.05 Grenze,Georgia,serif;margin:0;color:var(--brass)}
 .asiento.gana{border-color:#ffe08a;box-shadow:0 0 0 3px #ffe08a,0 0 40px rgba(255,224,138,.7)}
 .silla-vacia{position:absolute;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;border:2px dashed rgba(241,231,208,.18)}
 .nombre{font:700 17px/1.1 Grenze,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.quien{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fichas{font-size:13px;color:var(--muted);margin-top:9px;line-height:1.2}
-.fichas b{color:var(--brass)}
 .vela{display:inline-block;width:6px;height:12px;border-radius:3px 3px 1px 1px;background:var(--ivory);position:relative;margin-right:4px;vertical-align:-1px}
 .vela::before{content:"";position:absolute;left:-1px;top:-9px;width:8px;height:9px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6c8,#f3a83a 60%,transparent 70%);animation:llama 1.2s ease-in-out infinite alternate}
 @keyframes llama{to{transform:scaleY(1.2) translateX(.5px)}}
@@ -221,9 +217,6 @@ label{display:block;margin-top:8px}
 #pillometro .foco.aca{animation:feria 1.1s ease-in-out infinite}
 @keyframes feria{0%,100%{filter:brightness(1.15)}50%{filter:brightness(.65)}}
 @media(prefers-reduced-motion:reduce){#pillometro .foco.aca{animation:none}}
-.asiento .pillo-gm{margin-top:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;display:inline-block}
-.asiento .pillo-gm.mas{color:#7bd44a;border:1px solid #7bd44a}
-.asiento .pillo-gm.menos{color:#ff8a80;border:1px solid #d9534f}
 /* 🪑 Los controles del GM sobre la tarjeta */
 .asiento .ctl{width:28px;height:28px;min-width:28px;min-height:0;max-height:28px;flex:0 0 28px;box-sizing:border-box;padding:0;margin:0;border-radius:50%;font-size:13px;line-height:1;display:inline-flex;align-items:center;justify-content:center;background:#3a2716;border:1px solid #c9a35a;color:var(--ivory);cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.5);z-index:6}
 .asiento .ctl:hover{background:#5a3d22}
@@ -275,8 +268,6 @@ label{display:block;margin-top:8px}
 .panel input[type=number],.panel input[type=text],.panel select{font-size:15px;min-height:36px}
 #tab-ppt-chip{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99650;border-color:var(--brass);box-shadow:0 8px 24px rgba(0,0,0,.45)}
 /* La tarjeta del GM, igual de alta que la del jugador (2026-12-20): el pillómetro en la esquina de abajo, sobre el borde */
-.asiento .pillo-gm{position:absolute;right:8px;bottom:0;transform:translateY(55%);margin:0;background:#1d130b;z-index:5}
-.quien b{color:var(--brass)}
 /* El ojo rojo (alguien vio este dado), arriba del cubilete y sin tapar el dado de al lado */
 .slot .ojo.rojo{top:-14px;right:-6px;width:18px;height:18px;font-size:11px}
 .pide-mano{margin:8px 0 0;padding:6px 10px;border-radius:8px;background:rgba(214,170,90,.14);color:var(--brass);font-weight:600}
@@ -302,8 +293,6 @@ label{display:block;margin-top:8px}
 .sala{max-width:1200px;max-height:calc(100vh - 250px);margin-top:70px}
 .asiento{width:200px;padding:16px 12px 12px}
 .nombre{font-size:21px}
-.quien{font-size:14.5px}
-.fichas{font-size:15px}
 .puesto{font-size:14.5px;min-height:19px}
 .puso-borde{font-size:15px}
 .copas{gap:12px;height:50px}
@@ -311,7 +300,6 @@ label{display:block;margin-top:8px}
 .dado{height:33px;font-size:17px}
 .vacio{height:26px;margin-top:20px;font-size:12.5px}
 .pers-ayuda{width:20px;height:20px;font-size:13px}
-.asiento .pillo-gm{font-size:14px}
 /* 🎲 El botón de tirar sobre la propia tarjeta (dueño, 2026-12-20): ocupa toda la tarjeta y tiene la forma del dado que toca */
 .tirar-tarjeta{position:absolute;inset:0;z-index:4;width:100%;border:0;border-radius:inherit;padding:10px;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
   background:radial-gradient(circle at 50% 45%,rgba(60,40,18,.55),rgba(12,8,4,.86));color:#ffe7a8;cursor:pointer;font:700 19px/1 Grenze,serif;backdrop-filter:blur(1.5px)}
@@ -363,12 +351,8 @@ body.sin-lado .lado{display:none}
 .asiento .nombre{font-size:21px;-webkit-line-clamp:2}
 .asiento.mio{min-width:240px;padding:14px 20px 12px}
 .asiento.mio .nombre{font-size:26px}
-.asiento .fichas{margin-top:3px;font-size:16px}
 .asiento .puesto{margin-top:5px;min-height:0;font-weight:700;color:#ffe08a}
-.asiento.fuera .nombre::after{content:" ✖";color:#ff8a80}
-.asiento:hover,.asiento.ver{z-index:40}
-.asiento .ver-mas{position:absolute;right:-12px;top:50%;transform:translateY(-50%);width:24px;height:24px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid var(--brass);background:#2a1d12;color:var(--brass);font:700 14px/1 Georgia,serif;cursor:pointer;z-index:6}
-.asiento .ver-mas:hover,.asiento.ver .ver-mas{background:var(--brass);color:#1d130b}
+.asiento:hover{z-index:40}
 .asiento .tirar-tarjeta .tt-forma{width:74px;height:74px;font-size:28px}
 .asiento .tirar-tarjeta .tt-forma.d6{width:64px;height:64px;border-radius:12px}
 .asiento .tirar-tarjeta .tt-forma.d12{padding-top:8px}
@@ -384,16 +368,6 @@ body.sin-lado .lado{display:none}
 .tirar-centro{position:relative;inset:auto;width:auto;flex-direction:row;gap:10px;white-space:nowrap;border-radius:14px;padding:6px 16px 6px 10px;border:1px solid rgba(244,207,114,.5);font-size:16px}
 .tirar-centro .tt-forma{width:52px;height:52px;font-size:20px}
 /* El detalle */
-.asiento .detalle{display:none;position:absolute;left:50%;top:calc(100% + 14px);transform:translateX(-50%);width:300px;padding:12px 16px;border-radius:14px;background:#f6ecd2;color:#2a1a0e;
-  border:2px solid #c9a35a;box-shadow:0 14px 30px rgba(0,0,0,.65);text-align:left;font-size:16.5px;line-height:1.3;z-index:40;cursor:default}
-.asiento:not(.arriba) .detalle{top:auto;bottom:calc(100% + 26px)}
-.asiento:hover .detalle,.asiento.ver .detalle{display:block}
-.asiento.se-va .detalle,.asiento:has(.globo) .detalle{display:none}
-.detalle h3{margin:0;font:700 23px/1.1 Grenze,serif;color:#2a1a0e}
-.detalle .det-quien{color:#6b4a2a;margin:2px 0 6px}
-.detalle .det-quien b{color:#2a1a0e}
-.detalle .fila{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-top:1px dashed rgba(201,163,90,.6)}
-.detalle .fila b{text-align:right}
 /* Los cubiletes sobre el paño */
 .vasos{position:absolute;transform:translate(-50%,-50%);zoom:var(--esc,1);z-index:2;text-align:center;transition:opacity .3s}
 .vasos .copas{margin:0;gap:14px;height:auto;align-items:flex-end}
@@ -439,12 +413,6 @@ body.sin-lado .lado{display:none}
 .asiento.mio .nombre{font-size:24px}
 .centro .copa-txt{font-size:13px;line-height:1.3}
 .centro .apuesta-ronda{margin-top:4px}
-/* 🦊 El pillómetro chico de la placa: tres focos (verdes si es positivo, rojos si es negativo) */
-.asiento .pillo-gm{display:inline-flex;align-items:center;gap:5px;padding:2px 9px}
-.pm-mini{display:inline-flex;gap:3px}
-.pm-mini i{width:9px;height:9px;border-radius:50%;background:#3a2a1a;border:1px solid #6b4a2a}
-.pillo-gm.menos .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#ff9a8a,#c0392b);border-color:#ff8a80;box-shadow:0 0 5px #ff5a4a}
-.pillo-gm.mas .pm-mini i.on{background:radial-gradient(circle at 35% 35%,#c8f59a,#4caf32);border-color:#7bd44a;box-shadow:0 0 5px #7bd44a}
 /* ⚙ El panel, un cajón que se desliza desde detrás del borde derecho (dueño, 2026-12-20): «›» en su costado lo pliega; plegado, asoma del
    borde una solapa «⚙ Panel» para volver a abrirlo. Abierto, la mesa le deja lugar (no lo tapa). */
 .juego,body.sin-lado .juego{grid-template-columns:minmax(0,1fr);max-width:none}
@@ -473,13 +441,10 @@ body.sin-lado .solapa{transform:rotate(180deg)}
   padding:4px 16px;border-radius:4px;font:700 17px/1.1 Grenze,serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 3px 10px rgba(0,0,0,.6)}
 .asiento.fuera::after{content:"✖ Se retiró";background:#8e1f1f;color:#ffe3dc;border:2px solid #ff8a80}
 .asiento.espera::after{content:"💤 No juega esta mano";font-size:14px;background:#2e3a46;color:#dfe8f0;border:2px solid #8aa3b8}
-.asiento.fuera:hover,.asiento.espera:hover,.asiento.fuera.ver,.asiento.espera.ver{filter:none}
-.asiento.fuera .nombre::after{content:none}
 .vasos.fuera{opacity:.18;filter:grayscale(1)}
 /* (la cinta, a todo color: el gris va en el contenido de la placa, no en la placa entera) */
 .asiento.fuera,.asiento.espera{filter:none;background:rgba(14,10,7,.94);border-color:#3a3026}
-.asiento.fuera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.detalle):not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
-.asiento.fuera:hover > *,.asiento.espera:hover > *,.asiento.fuera.ver > *,.asiento.espera.ver > *{filter:none}
+.asiento.fuera > :not(.globo):not(.ctl):not(.ctl-mover),.asiento.espera > :not(.globo):not(.ctl):not(.ctl-mover){filter:grayscale(.9) brightness(.55)}
 /* 🥤 Los cubiletes dibujados (dueño, 2026-12-20: `img/cubilete-01…18.webp`); a cada uno le tocan 3 distintos (`cubiletesDe` en taberna.js) */
 .vasos .cubilete{clip-path:none;border-radius:0;background:var(--c0) center bottom/contain no-repeat}
 .vasos .cubilete::after{display:none}
@@ -581,7 +546,7 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 @keyframes bt-sale-abajo{to{opacity:0;translate:0 -14px}}
 /* 💰 En la esquina de arriba de la propia tarjeta. */
 .bolsa-tarjeta{position:absolute;z-index:41;width:0;height:0}
-.bolsa-tarjeta .bs-boton{position:absolute;left:-17px;top:-17px;width:34px;height:34px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid #ffe08a;background:#3a2816;font-size:17px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.bolsa-tarjeta .bs-boton{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:auto;height:32px;min-height:0;padding:0 11px;margin:0;border-radius:999px;color:#ffe08a;font-weight:700;white-space:nowrap;border:1px solid #ffe08a;background:#3a2816;font-size:16px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .bolsa-tarjeta .bs-boton:hover,.bolsa-tarjeta.abierto .bs-boton{background:#5a3f1c}
 .bolsa-tarjeta .bs-pop{position:absolute;top:22px;width:270px;display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transform:translateY(-8px);transition:grid-template-rows .3s ease,opacity .25s ease,transform .3s ease,visibility 0s .3s}
 .bolsa-tarjeta[data-lado="izq"] .bs-pop{right:0}
@@ -618,10 +583,9 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 #pillometro .pm-aviso{position:absolute;left:60px;top:50%;transform:translateY(-50%);white-space:nowrap;padding:8px 14px;border-radius:12px;background:#2a1a10;border:2px solid #ef6a2a;color:#ffe0c8;
   font:700 16px/1.2 Grenze,serif;box-shadow:0 8px 22px rgba(0,0,0,.6),0 0 18px rgba(239,106,42,.45);animation:pm-aviso 3.2s ease forwards;pointer-events:none}
 @keyframes pm-aviso{0%{opacity:0;transform:translate(-14px,-50%) scale(.8)}12%{opacity:1;transform:translate(0,-50%) scale(1.06)}20%{transform:translate(0,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
-.asiento .pillo-gm.apaga{animation:pg-apaga .5s ease-in-out 5}
 @keyframes pg-apaga{50%{transform:translateY(55%) scale(1.35);box-shadow:0 0 14px 4px rgba(239,106,42,.8)}}
 .ef-txt.ef-pillo{background:#2a1a10;color:#ffe0c8;border:1px solid #ef6a2a;animation-duration:3.2s}
-@media(prefers-reduced-motion:reduce){#pillometro .foco.se-apaga,#pillometro .pm-aviso,.asiento .pillo-gm.apaga{animation:none}}
+@media(prefers-reduced-motion:reduce){#pillometro .foco.se-apaga,#pillometro .pm-aviso{animation:none}}
 /* 🎲 Los dados pintados (dueño, 2026-12-20: imágenes de Gemini, `img/dado-d20|d12|d6.webp`, sin números): el número lo pone la tirada,
    con un brillo cálido detrás para que se despeguen del paño; el que salió en su máximo («¡Invita la casa!»), dorado. */
 .dado.d20,.dado.d12,.dado.d6{clip-path:none;border-radius:0;left:-4px;right:-4px;background:url(img/dado-d20.webp) center/contain no-repeat;color:#3a2412;font-family:Grenze,serif;
@@ -640,12 +604,9 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .vasos .slot{width:42px;height:49px}
 .vasos.mio .slot{width:50px;height:58px}
 /* 🎲 La suma de los dados, dentro de la tarjeta (dueño, 2026-12-20) */
-.asiento .suma-tarjeta{margin-top:4px;font:600 15px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory,#f3e6c8)}
-.asiento .suma-tarjeta b{font:700 19px/1 Grenze,serif;color:#ffe08a}
 /* 🪙 El pozo crece de a poco (dueño, 2026-12-20): la pila se apoya debajo del cartel y crece hacia arriba, así la chica asoma */
 .monedas{top:auto;bottom:0}
 .monedas .img-mon{top:auto;bottom:-30px;transform:translateX(-50%)}
-.asiento:has(> .pillo-gm){padding-bottom:18px}
 .ef-txt.ef-pillo{bottom:-46px;z-index:6}
 /* 🟩 El tapete de cada uno, debajo de sus cubiletes (dueño, 2026-12-20) */
 .vasos .tapete{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;z-index:-1;
@@ -765,3 +726,32 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 .centro-otra button.pp-b{font-size:14px;padding:6px 9px;min-height:32px;margin:0;box-shadow:none;animation:none;white-space:nowrap}
 .centro-otra .pp-una+.pp-una,.centro-otra .pp-una+button{margin-top:10px}
 .barra-turno .bt-todo{color:#ffd98a;font-weight:600;text-align:center;margin-top:7px;padding:7px 12px;border-radius:11px;background:rgba(24,16,9,.94);border:1px solid rgba(244,207,114,.55)}
+/* 🪪 La tarjeta, simple (T9, dueño, 2026-12-25): el nombre, la suma y lo que va poniendo */
+.asiento{width:max-content;min-width:130px;max-width:230px;padding:15px 18px 9px}
+.asiento .nombre{-webkit-line-clamp:3}
+.asiento.mio{min-width:180px;padding:16px 18px 10px}
+.asiento .suma-tarjeta{margin-top:4px;font-size:21px;line-height:1.1}
+.asiento .suma-tarjeta b{font:700 25px/1.1 Grenze,serif;color:#ffe08a}
+.asiento .puso-borde{font-size:16px;font-weight:700;padding:2px 12px}
+/* (la cinta de «Se retiró» y «No juega», debajo del nombre, sin taparlo) */
+.asiento.fuera::after,.asiento.espera::after{position:static;display:block;width:fit-content;margin:7px auto 3px;transform:rotate(-4deg);padding:3px 12px;font-size:15px;letter-spacing:.04em}
+.asiento.espera::after{font-size:13px}
+/* 🔍 El menú de la tarjeta, al pasar el mouse (T9, dueño, 2026-12-25) */
+#menu-tarjeta{position:fixed;left:0;top:0;width:330px;box-sizing:border-box;padding:13px 17px 14px;border-radius:16px;background:#f6ecd2;color:#2a1a0e;border:2px solid #c9a35a;box-shadow:0 14px 34px rgba(0,0,0,.7);
+  text-align:left;font:400 16.5px/1.3 "Alegreya Sans",sans-serif;z-index:60;pointer-events:none;animation:menu-entra .16s ease-out}
+@keyframes menu-entra{from{opacity:0}to{opacity:1}}
+#menu-tarjeta h3{margin:0;font:700 25px/1.05 Grenze,serif;color:#2a1a0e}
+#menu-tarjeta .mt-quien{color:#6b4a2a;margin:2px 0 9px}
+#menu-tarjeta .mt-estado{background:#2a1d12;color:#ffe08a;border-radius:9px;padding:6px 11px;font-weight:700}
+#menu-tarjeta h4{margin:11px 0 4px;font:700 13.5px/1 "Alegreya Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8a5b17}
+.mt-dados{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mt-dados > div{background:#ead9b0;border-radius:10px;text-align:center;padding:6px 2px 7px;font-size:14.5px;line-height:1.15;color:#5c4022}
+.mt-dados b{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 3px;background:center/contain no-repeat;font:700 21px/1 Grenze,serif;color:#2a1a0e}
+.mt-dados b.d20{background-image:url(img/dado-d20.webp)}.mt-dados b.d12{background-image:url(img/dado-d12.webp)}.mt-dados b.d6{background-image:url(img/dado-d6.webp)}
+.mt-dados .no b{filter:grayscale(1);opacity:.45}
+.mt-suma{margin-top:7px;font-weight:700}
+.mt-ojo{margin-top:3px;color:#8e1f1f}
+.mt-f{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px dashed #d3b577}
+#menu-tarjeta h4 + .mt-f{border-top:0}
+.mt-f b{text-align:right}
+@media(prefers-reduced-motion:reduce){#menu-tarjeta{animation:none}}

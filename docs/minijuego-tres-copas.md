@@ -214,6 +214,10 @@ Si sale bien, no se entera nadie (solo vos y el tabernero, que ve todo); **si te
 - **⚡ Juegan solos**: es una casilla arriba de todo en el panel del tabernero (debajo de la explicación; dueño, 2026-12-21), antes que lo del turno de un parroquiano; se prende y apaga en cualquier momento, también en medio de la mano.
 - **🪙 La plata** (T8, dueño, 2026-12-25): `abrirPlata('sentar' | 'traer' | 'guardar')` abre el cartel con la ficha y la mesa (límites y botones rápidos: `TC.opcionesPlata`);
   `preguntaPlataHtml` es la pregunta del centro entre manos, en lugar de «Listo para otra mano» (usa el mismo `pideMano`). El 💰 de la tarjeta y el panel abren el mismo cartel.
+- **🪪 La tarjeta simple y su menú** (T9, dueño, 2026-12-25; manda sobre lo que se dice de la tarjeta más abajo): `asientoHtml` muestra solo el nombre (el GM, con el dibujito de la
+  personalidad), la suma de los dados que ve esa pantalla (`dadosQueVeo`) y «🪙 N» en el borde; aparte, lo del momento (el dado para tirar, lo que sacó para abrir, el +N). El resto está
+  en el menú `#menu-tarjeta` (`menuHtml`, `estadoTxt`; `ubicarMenu` elige el lugar que menos tapa), que reemplaza a la «i», al renglón de la plata y al pillómetro chico de la placa.
+  La última jugada de cada uno viaja en `silla.ult` (`TC.ultimaJugadaTxt`). Lo que le queda a otro sigue siendo solo del GM.
 - **🍺 El d20 del tabernero** (T6, dueño, 2026-12-25): a la izquierda de la mesa, solo para el GM, con brillo y con lo que quiere hacer el otro (`dadoTaberneroHtml`). No se
   esconde mientras rueda el del parroquiano: si se toca ahí queda pedido (`dadoTabPide`) y sale después. El aviso de arriba (`#estado-mesa.toca`) también lo tira.
 - **🤔 Al empezar a pensar** (T5, dueño, 2026-12-24/25): siempre un gesto, igual en todas las pantallas (`TC.gestosPensando(D, i, 1)`, lo muestra `gestosDeTurno`). Los tiempos

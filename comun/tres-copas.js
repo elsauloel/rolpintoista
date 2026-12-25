@@ -583,11 +583,14 @@ const TresCopas = (() => {
     if(D.maniobra) return {error: 'Primero terminá la avivada.'};
     const s = D.sillas[i], dif = D.apuesta - s.puesto, ef = efectivo(D, i);
     const pj = s.tipo === 'pj';
+    let hizo = {t: 'ret', m: 0};   // su última jugada, para el menú de la tarjeta (T9)
     if(tipo === 'ret'){ s.fuera = true; log(D, fr('ret', s.n, '', rnd, pj)); }
     else{
       const quiere = tipo === 'sub' ? dif + Math.max(1, Math.round(Number(m) || 0)) : dif;
       const pagar = Math.max(0, Math.min(quiere, ef));
       s.f -= pagar; s.puesto += pagar; s.total += pagar; D.pozo += pagar;
+      const todo = efectivo(D, i) === 0 && pagar > 0;
+      hizo = s.puesto > D.apuesta ? {t: 'sub', m: s.puesto - D.apuesta, todo} : {t: dif > 0 ? 'igu' : 'pasa', m: pagar, todo};
       if(s.puesto > D.apuesta){ log(D, fr('sube', s.n, s.puesto - D.apuesta, rnd, pj)); D.apuesta = s.puesto; D.act = []; }
       else log(D, dif > 0 ? fr('iguala', s.n, pagar, rnd, pj) : fr('pasa', s.n, '', rnd, pj));
       if(efectivo(D, i) === 0 && pagar > 0) log(D, fr('todo', s.n, '', rnd, pj));
@@ -596,8 +599,19 @@ const TresCopas = (() => {
     if(s.pers === 'rico') s.aburre = tipo === 'sub' ? 0 : (s.aburre || 0) + 1;   // turnos seguidos sin subir
     D.act.push(i);
     D.paso = (D.paso || 0) + 1;
+    s.ult = {...hizo, mano: D.mano || 0, copa: D.copa, paso: D.paso};
     const r = seguir(D, rnd);
     return {ok: true, ...r};
+  }
+  // «Acaba de subir 25», «Igualó 25»…: lo último que hizo en esta copa ('' = todavía nada).
+  function ultimaJugadaTxt(D, s, mio){
+    const u = s && s.ult;
+    if(!u || u.mano !== (D.mano || 0) || u.copa !== D.copa || D.fase !== 'apuesta') return '';
+    if(u.t === 'ret') return mio ? 'Te retiraste' : 'Se retiró';
+    const ya = u.paso === D.paso, todo = u.todo ? ', con todo' : '';
+    const V = {sub: ['subir', 'Subió', 'Subiste'], igu: ['igualar', 'Igualó', 'Igualaste'], pasa: ['pasar', 'Pasó', 'Pasaste']}[u.t];
+    if(!V) return '';
+    return `${ya ? (mio ? 'Acabás de ' : 'Acaba de ') + V[0] : V[mio ? 2 : 1]}${u.m ? ' ' + u.m : ''}${todo}`;
   }
   // Lo que se lleva cada uno (pozos aparte para quien fue con todo con menos). → [{i, gana}] y `D.ganan` (los del pozo grande).
   function repartir(D){
@@ -1273,6 +1287,6 @@ const TresCopas = (() => {
   }
   return {CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
-    PPT, sabe, vistoPor, opcionesPlata, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
+    PPT, sabe, vistoPor, ultimaJugadaTxt, opcionesPlata, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();
 if(typeof module !== 'undefined') module.exports = TresCopas;

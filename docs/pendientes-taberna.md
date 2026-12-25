@@ -35,7 +35,10 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Redefinida y hecha (dueño, 2026-12-25): la plata de la mesa sigue aparte de la de la ficha («es poco clara para los jugadores»: se aclara, no se saca). Al sentarse, un
   cartel propio «¿Con cuánta plata entrás?» con los dos montones y qué implica; después de cada mano, en el centro, la pregunta: me quedo con lo que tengo, traer más, guardar una
   parte o levantarme (responder ya avisa que está listo; el GM ve quién falta y puede repartir igual). Al ir con todo: «podés traer más plata de tu ficha cuando termine la mano».
-- [ ] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo
+- [x] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo
+  → Hecha (2026-12-25), para todos y sin interruptor, con boceto aprobado antes: el nombre, la suma y lo puesto (en la propia, además, la bolsita 💰 con lo que queda). Al pasar
+  el mouse (o tocarla) se abre un menú: qué está haciendo, los tres dados dibujados con «a la vista / tapado / lo espiaste», la suma en palabras y la plata. Mientras te toca
+  apostar o tirar, el tuyo no se abre solo.
 - [ ] **T10** · 🤥 **Chamullo** (el equipo contra el GM; reglas propuestas el 2026-12-24, falta el ok final). El grupo arma un pozo y la casa pone lo mismo. El GM tira 3d6
   tapados y anuncia un número («Tengo 12»). Si le creen, tiran 3d6 entre todos, pueden volver a tirar uno, y con igualar ganan. Si gritan «¡Chamullo!», se levanta: si
   mintió, ganan; si tenía eso o más, pierden el doble. Jugando perfecto, la casa se queda con ~7 de cada 100 (sin volver a tirar y con el empate para la casa, 53).

@@ -151,7 +151,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=plata1225"></script>
+<script src="tres-copas.js?v=menu1225"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17435,7 +17435,13 @@ grupo('Tres copas');
     const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('function anfitrion(){'), js.indexOf('async function juegaParro('));
     igual([(a.match(/siLibre\(/g) || []).length, /setTimeout\(/.test(a), /new Worker\(/.test(js), /pasoVisto\.t > 12000/.test(a) && /const aLaVez = !!solo && tirandoMana;/.test(js)], [3, false, true, true]);
   });
-  prueba('🪙 T8 (dueño, 2026-12-25): con cuánta plata entrás, cuánta más traés o cuánta guardás', () => {
+  prueba('🪪 T9: la última jugada de cada uno en la taberna («Acaba de subir 25»), y se olvida al cambiar de copa', () => {
+  const D = {fase: 'apuesta', mano: 2, copa: 1, paso: 9}, u = o => ({ult: {mano: 2, copa: 1, paso: 9, m: 0, ...o}}), T = TresCopas.ultimaJugadaTxt;
+  return igual([T(D, u({t: 'sub', m: 25})), T(D, u({t: 'sub', m: 25, paso: 7})), T(D, u({t: 'igu', m: 10, todo: true}), true), T(D, u({t: 'pasa', paso: 3}), true), T(D, u({t: 'ret'})),
+    T(D, u({t: 'sub', m: 5, copa: 0})), T(D, u({t: 'sub', m: 5, mano: 1})), T(D, {}), T({...D, fase: 'fin'}, u({t: 'pasa'}))],
+    ['Acaba de subir 25', 'Subió 25', 'Acabás de igualar 10, con todo', 'Pasaste', 'Se retiró', '', '', '', '']);
+});
+prueba('🪙 T8 (dueño, 2026-12-25): con cuánta plata entrás, cuánta más traés o cuánta guardás', () => {
     const O = (...a) => { const o = TresCopas.opcionesPlata(...a); return o.error ? 'error' : [o.min, o.max, o.def, o.chips.map(c => c.v)]; };
     igual([O('sentar', 300, 0, 5), O('sentar', 20, 0, 5), O('sentar', 3, 0, 5), O('sentar', 60, 0, 5)], [[5, 300, 30, [30, 60, 150, 300]], [5, 20, 20, [10, 20]], 'error', [5, 60, 30, [30, 60]]]);
     igual([O('traer', 66, 39, 5), O('traer', 39, 39, 5), O('traer', 50, 0, 5)], [[39, 66, 66, [49, 66]], 'error', [0, 50, 30, [10, 30, 50]]]);

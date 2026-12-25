@@ -49,7 +49,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.
 - [ ] **T13** · ♟️ **Ajedrez de hexágonos** (nombre provisorio; dueño, 2026-12-26): «una especie de ajedrez, pero en el sentido de un tablero, 2 equipos, hexágonos, como una especie
   de versión mini express de nuestro propio juego. Roles, cada rol tiene un ataque y 2 skills con cooldown, distintos mapas, con obstáculos, pero que sea ágil. Turno, tuki, tuki,
-  tuki, tuki». En discusión: no programar hasta definir las reglas.
+  tuki, tuki». En discusión: no programar hasta definir las reglas. **Todo lo decidido y lo propuesto: [`minijuego-ajedrez.md`](minijuego-ajedrez.md).**
   Fichitas (dueño, 2026-12-26): «inventarle todas sus propias fichitas como si fueran en 3D, vistas desde arriba, picadas, dinámica». Boceto mostrado (miniaturas de juego de
   mesa hechas con código, sin imágenes): [`bocetos/ajedrez-escena.html`](bocetos/ajedrez-escena.html). Propuesto y sin responder: 4 por lado, una pieza por turno, sin dados
   (daño fijo), 30 s por turno, seis roles, tres mapas espejados, apuesta opcional.

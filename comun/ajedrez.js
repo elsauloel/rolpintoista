@@ -240,9 +240,9 @@ const Ajedrez = (() => {
       }
       ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(n >= 0 ? {n, c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(crit ? {crit} : {})});
     }
-    p.jugo = true; p.raiz = 0; p.sil = 0; p.prov = -1;
+    p.jugo = true; p.env = 0; p.raiz = 0; p.sil = 0; p.prov = -1;
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
-    if(a && a.t === 'envion') G.P[a.b].jugo = false;
+    if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev); G.sigue = -1;
     if(bicho >= 0 && viva(G.P[bicho]) && gana(G) < 0){ G.sigue = bicho; G.P[bicho].jugo = false; G.ult = {n: G.ult.n + 1, ev}; return {ev}; }
     seguir(G, ev);
@@ -252,10 +252,10 @@ const Ajedrez = (() => {
   // Las que pueden jugar ahora. Si el Summoner acaba de jugar y su bicho está en el tablero, solo el bicho.
   const libres = (G, e) => G.sigue >= 0 ? (G.P[G.sigue].e === e ? [G.sigue] : []) : G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
   // Alguien no contesta y el GM hace pasar el turno: pasa una ficha que no jugó (la que menos se pierde).
-  function pasar(G){
-    const i = libres(G, G.turno).sort((a, b) => valor(G.P[a]) - valor(G.P[b]))[0]; if(i == null) return {error: 'No hay a quién pasar.'};
+  function pasar(G, l){
+    const i = (l || libres(G, G.turno)).sort((a, b) => valor(G.P[a]) - valor(G.P[b]))[0]; if(i == null) return {error: 'No hay a quién pasar.'};
     const p = G.P[i], ev = [{t: 'pasa', p: i}];
-    p.jugo = true; p.raiz = 0; p.sil = 0; p.prov = -1; p.esc = 0; G.sigue = -1;
+    p.jugo = true; p.env = 0; p.raiz = 0; p.sil = 0; p.prov = -1; p.esc = 0; G.sigue = -1;
     seguir(G, ev);
     return {ev};
   }
@@ -269,7 +269,7 @@ const Ajedrez = (() => {
         G.ronda++;
         const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
-          p.jugo = esInv(p); p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
+          p.jugo = esInv(p); p.env = 0; p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); }
           if(viva(p) && anillo(p.p) < l){ const d = Math.min(p.v, BORDE); p.v -= d; x.borde.push({i, d, m: p.v <= 0}); }
         });
@@ -307,9 +307,9 @@ const Ajedrez = (() => {
     if(anillo(f) < limite(G, G.ronda + 1)) s -= 4;
     return s;
   }
-  function sugerir(G, ruido, rnd){
+  function sugerir(G, ruido, rnd, l){
     let m = null; rnd = rnd || Math.random;
-    libres(G, G.turno).forEach(i => {
+    (l || libres(G, G.turno)).forEach(i => {
       const anda = [...pasos(G, i).keys()], salta = saltos(G, i).filter(x => !anda.includes(x));
       [...anda, ...salta].forEach((at, n) => [null, ...opciones(G, i, at)].forEach(a => {
         if(a && a.t === 'ataque' && G.P[a.b].e === G.P[i].e) return;   // (romper la nuez propia: que lo decida una persona)
@@ -474,7 +474,17 @@ const Ajedrez = (() => {
     return {ok: true};
   }
   const SEGUNDOS = [15, 20, 30, 45, 60, 90], segundos = D => SEGUNDOS.includes(D.ajSeg) ? D.ajSeg : TURNO_S;
-  const mover = (D, e, j) => !enTablero(D) ? mal('No hay una partida en juego.') : D.aj.turno !== e ? mal('No es el turno de tu equipo.') : terminar(D, jugar(D.aj, j));
+  // Las que pueden jugar ahora en la mesa. En el grupo, **nadie repite hasta que todos hayan jugado una ficha** (dueño, 2026-12-26); dentro de eso eligen ellos quién va. Se cuenta por quién maneja cada una
+  // (dos fichas por jugador, o la propia y la del equipo). La que recibió un Envión puede jugar siempre, y no frena a nadie. El tabernero, solo, no tiene ese límite (medido: el grupo gana unas 48 de cada 100).
+  function pueden(D){
+    const G = D.aj, l = libres(G, G.turno); if(G.turno || G.sigue >= 0) return l;
+    const n = {}; G.P.forEach((p, i) => { if(!p.e && !esInv(p) && (p.jugo || p.env)){ const q = maneja(D, i); n[q] = (n[q] || 0) + 1; } });
+    const de = i => n[maneja(D, i)] || 0, m = Math.min(...l.filter(i => !G.P[i].env).map(de)); return l.filter(i => G.P[i].env || de(i) === m);
+  }
+  // A quiénes les toca, sin repetir: ids de silla.
+  const leToca = D => [...new Set(pueden(D).map(i => maneja(D, i)))];
+  const repite = (D, i) => libres(D.aj, D.aj.turno).includes(i) && !pueden(D).includes(i);
+  const mover = (D, e, j) => !enTablero(D) ? mal('No hay una partida en juego.') : D.aj.turno !== e ? mal('No es el turno de tu equipo.') : repite(D, j.i) ? mal('Nadie repite hasta que todos hayan jugado una ficha.') : terminar(D, jugar(D.aj, j));
   // Se acabó el tiempo: el incendio se adelanta una ronda, una sola vez por turno (`aj.tarde`: el paso en el que ya pasó). No toca `paso`: el que está pensando no pierde lo que tiene elegido.
   function tiempo(D){
     if(!ubicando(D) && !enTablero(D)) return mal('No hay una partida en juego.');
@@ -482,7 +492,7 @@ const Ajedrez = (() => {
     D.aj.tarde = D.paso; D.aj.apuro = (D.aj.apuro || 0) + 1; TC.log(D, `⏱ Se acabó el tiempo ${D.aj.turno ? 'del tabernero' : 'del grupo'}: 🔥 el incendio se adelanta una ronda.`);
     return {ok: true};
   }
-  const saltear = (D, rnd) => ubicando(D) ? poneSola(D, rnd) : !enTablero(D) ? mal('No hay una partida en juego.') : terminar(D, pasar(D.aj));
+  const saltear = (D, rnd) => ubicando(D) ? poneSola(D, rnd) : !enTablero(D) ? mal('No hay una partida en juego.') : terminar(D, pasar(D.aj, pueden(D)));
   function cerrar(D, g){
     const ps = juegan(D).filter(s => s.total);
     D.aj.paso = 'fin'; D.aj.gana = g; D.fase = 'fin'; D.liquidada = false; D.pozoFin = D.pozo; D.pozo = 0; D.paso++;
@@ -536,6 +546,6 @@ const Ajedrez = (() => {
     return true;
   }
   return {BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
-    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, mover, tiempo, saltear, rendirse, levantar, apurar};
+    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

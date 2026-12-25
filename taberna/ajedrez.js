@@ -21,13 +21,13 @@ const ajP = () => D && D.aj && D.aj.P || [];
 const ajManejo = i => { const p = ajP()[i]; return !!p && (p.e ? soyGM : esMia(AJ.maneja(D, i))); };
 // ¿Puede jugar ahora? (Si el Summoner acaba de jugar y su bicho está en el tablero, solo el bicho.)
 const ajBicho = () => AJ.TIPOS[ajP()[D.aj.sigue].rol].n.toLowerCase();   // «avispón», «lobo», «sapo»: el que juega ahora
-const ajPuede = i => AJ.libres(D.aj, D.aj.turno).includes(i);
+const ajPuede = i => AJ.pueden(D).includes(i);
 const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero(D) || AJ.ubicando(D)) && ajEquipo(D.aj.turno);
 
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226f').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226g').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -140,7 +140,7 @@ async function ajToca(q){
     if(ajPuede(q.f)){ if(!ajSel || ajSel.i !== q.f){
       if(!ajManejo(q.f)){ const paso = D.paso, quien = nombreSilla(AJ.maneja(D, q.f)); if(!(await Confirmar.preguntar(p.de && p.de === AJ.maneja(D, q.f) ? `Es la ficha de ${quien}.` : `Es la ficha del equipo, y esta ronda la maneja ${quien}.`, {titulo: `¿Movés vos al ${AJ.TIPOS[p.rol].n}?`, si: 'La muevo yo'})) || !D || D.paso !== paso) return; }
  ajDeshacer(); ajElegirFicha(q.f); ajPintarTablero(); ajPintarHud(); } return; }
-    if(p.e === G.turno && !(ajSel && AJ.quieta(p))) return toast(AJ.quieta(p) ? 'La Wallnut no juega: tapa el paso y los tiros.' : G.sigue >= 0 ? `Primero juega el ${ajBicho()}: terminá su turno.` : AJ.esInv(p) ? `El ${AJ.TIPOS[p.rol].n.toLowerCase()} juega justo después de su Summoner.` : 'Esa ya jugó esta ronda.');
+    if(p.e === G.turno && !(ajSel && AJ.quieta(p))) return toast(AJ.quieta(p) ? 'La Wallnut no juega: tapa el paso y los tiros.' : G.sigue >= 0 ? `Primero juega el ${ajBicho()}: terminá su turno.` : AJ.esInv(p) ? `El ${AJ.TIPOS[p.rol].n.toLowerCase()} juega justo después de su Summoner.` : AJ.repite(D, q.f) ? `Nadie repite hasta que todos jueguen una: falta ${ajFaltan()}.` : 'Esa ya jugó esta ronda.');
     if(ajSel) return toast(ajPorQueNo(q.f));
     return toast('Primero elegí una de tus fichas (las que brillan).');
   }
@@ -202,6 +202,7 @@ function ajPintarTablero(){
 
 // ---------- Lo que va encima del tablero ----------
 const ajHtml = (sel, html) => { const e = $(sel); if(e.dataset.h !== html){ e.innerHTML = html; e.dataset.h = html; } e.hidden = !html; return e; };
+const ajFaltan = () => { const n = AJ.leToca(D).filter(x => !esMia(x)).map(nombreSilla); return n.length > 1 ? n.slice(0, -1).join(', ') + ' o ' + n[n.length - 1] : n[0] || ''; };   // los otros que pueden jugar ahora
 function ajQuienes(e){ return e ? 'el tabernero' : 'el grupo'; }
 function ajEstadoTxt(){
   if(!ajEs()) return '';
@@ -224,7 +225,7 @@ function ajEstadoTxt(){
   if(!ajSel && G.sigue >= 0) return ajManejo(G.sigue) ? `👉 Ahora el ${ajBicho()}: tocalo para moverlo` : `⏳ Ahora el ${ajBicho()}: ${esc(nombreSilla(AJ.maneja(D, G.sigue)))}`;
   if(!ajSel && G.turno) return '👉 Te toca: elegí una de tus fichas';
   if(!ajSel){ const l = G.P.map((p, i) => i).filter(ajPuede);
-    return l.some(ajManejo) ? `👉 Le toca al grupo: podés mover ${[l.some(i => esMia(G.P[i].de)) && (l.filter(i => esMia(G.P[i].de)).length > 1 ? 'una de las tuyas' : 'la tuya'), l.some(i => ajManejo(i) && !esMia(G.P[i].de)) && 'la del equipo'].filter(Boolean).join(' o ')}` : `⏳ Le toca al grupo: ${[...new Set(l.map(i => nombreSilla(AJ.maneja(D, i))))].join(' o ')}`; }
+    return l.some(ajManejo) ? `👉 Le toca al grupo: podés mover ${[l.some(i => esMia(G.P[i].de)) && (l.filter(i => esMia(G.P[i].de)).length > 1 ? 'una de las tuyas' : 'la tuya'), l.some(i => ajManejo(i) && !esMia(G.P[i].de)) && 'la del equipo'].filter(Boolean).join(' o ')}${ajFaltan() ? `, o juega ${ajFaltan()}` : ''}` : `⏳ Le toca al grupo: ${ajFaltan()}`; }
   if(ajSel.salta) return '👆 Tocá adónde va';
   if(ajDonde().size) return `👆 Tocá dónde ${ajSel.arma === 'wallnut' ? 'plantás la nuez' : 'aparece el ' + AJ.TIPOS[AJ.bichoDe(G.P[ajSel.i])].n.toLowerCase()}`;
   if(AJ.esInv(G.P[ajSel.i]) && ajSel.at === G.P[ajSel.i].p) return `👆 Ahora el ${ajBicho()}: tocá una casilla verde, o a ${ajSel.arma === 'lengua' ? 'quién traés con la lengua' : 'quién le pega'}`;

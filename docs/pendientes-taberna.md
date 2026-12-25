@@ -70,6 +70,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Hecha (2026-12-26). El tabernero también elige la del suyo. Números y reglas: [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
 - [x] **T21** · 👥 **Una o dos fichas por jugador** (dueño, 2026-12-26: «se puede elegir una ficha o 2 fichas por jugador y listo»).
   → Hecha (2026-12-26): reemplaza a «una ficha más para el equipo». Sigue el mínimo de tres por lado: con uno o dos jugadores a una ficha, las que faltan son del equipo. Dos por cabeza, hasta cuatro jugadores.
-- [ ] **T22** · 🎲 **Quién juega primero, ¿iniciativa?** (dueño, 2026-12-26: «que los personajes tengan iniciativa… habría que pensar si tiene sentido diseñar una regla o es simplemente al azar»). Hoy: piedra,
+- [x] **T22** · 🎲 **Quién juega primero, ¿iniciativa?** (dueño, 2026-12-26: «que los personajes tengan iniciativa… habría que pensar si tiene sentido diseñar una regla o es simplemente al azar»). Hoy: piedra,
   papel o tijera; el que gana pone primero y actúa segundo; una ficha cada equipo; el que abre la ronda se alterna. Simulado: el equipo que actúa primero gana 41 % (tres por lado) y 47 % (cuatro); si abriera
-  siempre el mismo, 54 % y 61 %. Propuesta de Claude: dejarlo así, porque con orden fijo por ficha se pierde elegir a quién mover. Espera respuesta.
+  siempre el mismo, 54 % y 61 %.
+  → Decidido y hecho (2026-12-26): los turnos quedan como estaban, y **en el grupo nadie repite hasta que todos hayan jugado una ficha**; dentro de eso eligen ellos quién va. La pantalla dice a quiénes les toca.

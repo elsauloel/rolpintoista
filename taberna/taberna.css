@@ -380,7 +380,7 @@ body.sin-lado .lado{display:none}
 /* El d20 del tabernero, en el centro de la mesa (dueño, 2026-12-20: «puede ser en el centro de la mesa, donde sea, que no estorbe») */
 .centro-dado{position:absolute;top:50%;right:calc(100% + 18px);transform:translateY(-50%);display:flex;justify-content:center;z-index:45}
 .centro-dado.adentro{right:auto}
-.centro-dado .tirar-centro{flex-direction:column;white-space:normal;text-align:center;width:150px;padding:10px 10px 12px;gap:6px}
+.centro-dado .tirar-centro{flex-direction:column;white-space:normal;text-align:center;width:168px;padding:12px 10px 13px;gap:7px}
 .tirar-centro{position:relative;inset:auto;width:auto;flex-direction:row;gap:10px;white-space:nowrap;border-radius:14px;padding:6px 16px 6px 10px;border:1px solid rgba(244,207,114,.5);font-size:16px}
 .tirar-centro .tt-forma{width:52px;height:52px;font-size:20px}
 /* El detalle */
@@ -728,3 +728,15 @@ body.sin-lado .solapa{transform:rotate(180deg)}
 @media (prefers-reduced-motion:reduce){.centro-tirar .tirar-centro{animation:none}}
 .centro:has(.centro-tirar) .monedas{bottom:74px}   /* la pila queda donde siempre, no sobre los cubiletes */
 .centro:has(.centro-falta) .monedas{bottom:24px}
+
+/* 🍺 El d20 del tabernero, destacado hasta que lo tira, y el aviso de arriba que también lo tira (T6, dueño, 2026-12-25) */
+.centro-dado .tirar-centro{border:2px solid #f4cf72;animation:tab-late 1.5s ease-in-out infinite}
+.centro-dado .tirar-centro .tt-forma{width:76px;height:76px;font-size:28px}
+.centro-dado .tt-txt b{display:block;font-size:19px;line-height:1.1;color:#ffe08a}
+.centro-dado .tt-txt small{display:block;margin-top:4px;font:600 13px/1.25 'Alegreya Sans',sans-serif;color:#efe0bd}
+.centro-dado.va .tirar-centro{animation:none;opacity:.8}
+.centro-dado.va .tt-sombra{animation:none}
+#estado-mesa.toca{pointer-events:auto;cursor:pointer;animation:tab-late 1.5s ease-in-out infinite}
+#estado-mesa.toca:hover{filter:brightness(1.2)}
+@keyframes tab-late{0%,100%{box-shadow:0 0 8px rgba(244,207,114,.35)}50%{box-shadow:0 0 0 5px rgba(255,224,138,.3),0 0 34px rgba(255,205,90,.85)}}
+@media (prefers-reduced-motion:reduce){.centro-dado .tirar-centro,#estado-mesa.toca{animation:none;box-shadow:0 0 0 4px rgba(255,224,138,.35)}}

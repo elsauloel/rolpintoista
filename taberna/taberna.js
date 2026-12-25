@@ -716,7 +716,7 @@ function estadoMesaTxt(){
     const s = D.sillas[D.turno];
     if(!s) return '';
     const m = D.maniobra;
-    if(m && m.a === s.id && (esMia(s.id) || soyGM)) return esMia(s.id) ? '🫣 Tu avivada: tirá tu d20 contra el del tabernero' : `🫣 ${s.n} hace una avivada: tirá el d20 del tabernero`;
+    if(m && m.a === s.id && (esMia(s.id) || soyGM)) return esMia(s.id) ? '🫣 Tu avivada: tirá tu d20 contra el del tabernero' : m.tb == null ? `🫣 ${s.n} hace una avivada: tirá el d20 del tabernero` : `🫣 La avivada de ${s.n}: ya tiraste, falta su dado`;
     if(esMia(s.id)) return `👉 Te toca: pasá, igualá, subí o retirate${D.apuesta ? ` (para seguir, ${Math.max(0, D.apuesta - (s.puesto || 0))})` : ''}`;
     return `⏳ Le toca a ${s.n}: ${parros(s) ? 'está pensando…' : 'está decidiendo…'}`;
   }
@@ -736,6 +736,9 @@ function pintarEstadoMesa(){
   const t = estadoMesaTxt();
   if(el.textContent !== t){ el.textContent = t; el.classList.remove('nuevo'); void el.offsetWidth; if(t) el.classList.add('nuevo'); }
   el.hidden = !t;
+  // (T6, dueño, 2026-12-25: tocar el aviso también tira el d20 del tabernero)
+  const tab = tocaDadoTab() && dadoTabPide !== D.maniobra.n && /tabernero$/.test(t);
+  el.classList.toggle('toca', !!tab); el.onclick = tab ? () => tirarD20Tab() : null;
 }
 // Redibujar un panel sin perder lo que se estaba escribiendo o eligiendo (cada jugada de otro lo vuelve a dibujar).
 function conservando(caja, fn){
@@ -814,7 +817,7 @@ function pintarSala(){
       const tc = ev.target.closest('.tirar-tarjeta[data-centro-parros]');
       if(tc){ ev.stopPropagation(); if(tc.dataset.centroParros === 'sorteo') tirarSorteoParros(parrosSinTirar()); else tirarDados(TC.porTirar(D).filter(esParro)); return; }
       const tm = ev.target.closest('.tirar-tarjeta[data-dado-mana]');
-      if(tm){ ev.stopPropagation(); tirarD20Mana(tm.dataset.dadoMana); return; }
+      if(tm){ ev.stopPropagation(); if(tm.dataset.dadoMana === 'b' && soyGM && !defensor(D.maniobra || {})) tirarD20Tab(); else tirarD20Mana(tm.dataset.dadoMana); return; }
       if(ev.target.closest('.tirar-tarjeta[data-dado-retiro]')){ ev.stopPropagation(); retirarDado(); return; }
       const b = ev.target.closest('.ctl[data-gm-mover],.ctl[data-gm-editar],.ctl[data-gm-levantar]');
       if(!b || !soyGM) return;
@@ -1282,11 +1285,18 @@ function ubicarDadoTab(el, sala){
   el.style.left = '1%'; el.style.right = ''; el.style.top = '14%';
 }
 // El d20 del tabernero en la avivada (solo en la pantalla del GM).
+// Está a la vista desde que empieza la avivada hasta que el GM lo tira, también mientras rueda el dado del parroquiano (T6, dueño, 2026-12-25).
+const tocaDadoTab = () => { const m = D && D.maniobra; return !!(soyGM && m && m.paso === 'duelo' && m.tb == null && !defensor(m) && tirandoMana !== 'b'); };
+let dadoTabPide = 0;   // la avivada en la que el GM lo tocó con otro dado rodando: sale apenas termina
+function tirarD20Tab(){
+  if(!tocaDadoTab()) return;
+  if(tirandoMana){ dadoTabPide = D.maniobra.n; pintarSala(); return; }
+  tirarD20Mana('b');
+}
 function dadoTaberneroHtml(){
-  const m = D && D.maniobra;
-  if(!soyGM || !m || m.paso !== 'duelo' || m.tb != null || defensor(m) || tirandoMana) return '';
-  const a = D.sillas.find(x => x.id === m.a);
-  return `<div class="centro-dado">${botonDado('data-dado-mana="b"', 0, '🍺 Tirar el d20 del tabernero', `${a ? a.n : 'Alguien'} quiere ${NOMBRE_MANA(m)}`, 'tirar-centro')}</div>`;
+  if(!tocaDadoTab()) return '';
+  const m = D.maniobra, a = D.sillas.find(x => x.id === m.a), que = `${a ? a.n : 'Alguien'} quiere ${NOMBRE_MANA(m)}`, va = dadoTabPide === m.n;
+  return `<div class="centro-dado${va ? ' va' : ''}">${botonDado('data-dado-mana="b"', 0, `<b>${va ? '🍺 Ya sale tu d20…' : '🍺 ¡Tirá tu d20!'}</b><small>${esc(que)}</small>`, va ? 'Sale apenas termine de rodar el otro dado' : 'Tirar el d20 del tabernero', 'tirar-centro')}</div>`;
 }
 // 🎲 Cuánto suman los dados que se ven, dentro de la tarjeta (dueño, 2026-12-20: «el "Va 4" suelto no se entiende a qué hace referencia»).
 function sumaTarjeta(s, mio, vis){
@@ -1598,18 +1608,22 @@ function defensaHtml(){
     <p>Quiere ver tu ${TC.DADO[m.k]}. Tirá tu d20 para taparlo: si sacás igual o más que él, lo pescás y ves el suyo.</p>
     <div class="botones"><button class="prin" id="btn-mana-def">🎲 Tirar mi d20</button></div>`;
 }
-let tirandoMana = false;
+let tirandoMana = false;   // false o de quién es el dado que rueda: 'a', 'b' o 'retiro'
 // quien 'a': el que hace la avivada (o el GM por un parroquiano); 'b': el tabernero.
 async function tirarD20Mana(quien, solo){
   const aLaVez = !!solo && tirandoMana;   // el parroquiano, mientras rueda el del tabernero: sin dado en pantalla y sin hacer esperar (T5)
   if((tirandoMana && !aLaVez) || !D || !D.maniobra) return;
   const m = D.maniobra, n = m.n;
   if(quien === 'a' ? m.ta != null : m.tb != null) return;
-  if(!aLaVez) tirandoMana = true;
+  if(!aLaVez) tirandoMana = quien;
+  if(quien === 'b') pintarSala();
   const v = 1 + Math.floor(Math.random() * 20);
   if(!aLaVez && (!solo || !sinMovimiento())) await rodar([v], 20, 1100);
   const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.tirarMana(M, quien, v) : {error: 'La avivada ya terminó.'});
-  if(!aLaVez) tirandoMana = false;
+  if(!aLaVez){
+    tirandoMana = false;
+    if(dadoTabPide){ const va = dadoTabPide === n && quien === 'a'; dadoTabPide = 0; if(va) tirarD20Mana('b'); }
+  }
   const def = defensor(m), yoDef = def && esMia(def.id);
   // Con el pillómetro, la cuenta entera (dueño, 2026-12-20: «sacaste 4 + 3 porque sos el más capito»).
   const b = quien === 'a' ? (m.bono || 0) : 0;
@@ -1620,7 +1634,7 @@ async function tirarD20Mana(quien, solo){
 async function retirarDado(solo){
   if(tirandoMana || !D || !D.maniobra || D.maniobra.paso !== 'retiro') return;
   const m = D.maniobra, n = m.n, c = TC.CARAS[m.k];
-  tirandoMana = true;
+  tirandoMana = 'retiro';
   const v = 1 + Math.floor(Math.random() * c), x = v === c ? 1 + Math.floor(Math.random() * c) : 0;
   await rodar([v], c, 1100);
   const r = await conMesa(M => (M.maniobra && M.maniobra.n === n) ? TC.retirarMana(M, v, x) : {error: 'La avivada ya terminó.'});
@@ -2049,7 +2063,7 @@ function pintarGM0(){
       };
     }
   }
-  if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => tirarD20Mana('b');
+  if($('#gm-mana-tab')) $('#gm-mana-tab').onclick = () => { if(defensor((D && D.maniobra) || {})) tirarD20Mana('b'); else tirarD20Tab(); };
   p.querySelectorAll('[data-pers-ayuda]').forEach(b => { b.onclick = ev => { ev.preventDefault(); abrirReglas(true); }; });
   if($('#gm-sorteo-parros')) $('#gm-sorteo-parros').onclick = () => tirarSorteoParros(parrosSinTirar());
   if($('#gm-abrir-parro')) $('#gm-abrir-parro').onclick = () => abrirParro(num(($('#gm-ante-parro') || {}).value));

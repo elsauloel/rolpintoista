@@ -25,7 +25,9 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Hecha (2026-12-24). La espera de más eran dos errores, arreglados: la tirada de su avivada se perdía si justo rodaba el d20 del tabernero (quedaba trabado) y la
   pestaña del GM, sin mirarla, iba en cámara lenta. Por eso (dueño, 2026-12-25) los tiempos y los gestos volvieron a como estaban; de lo nuevo queda solo un gesto al
   empezar a pensar (suyo o de cualquiera). Para volver a probar en una partida.
-- [ ] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
+- [x] **T6** · cuando hay una avivada, al tabernero (GM) le tiene que aparecer el botón del d20 en la mesa
+  → Hecha (2026-12-25): ya estaba, pero no se notaba y se escondía mientras rodaba el dado del parroquiano. Ahora late con borde dorado, dice quién y qué quiere
+  hacer, está a la vista hasta que lo tira (si lo toca con otro dado rodando, sale apenas termina) y tocar el aviso de arriba también lo tira.
 - [ ] **T7** · cuando alguien te espía el dado con éxito, ¿vos te enterás?
 - [ ] **T8** · que los jugadores dispongan de todo el dinero de su ficha en todo momento
 - [ ] **T9** · posibilidad de que la tarjeta de los jugadores muestre solamente el nombre, la suma y cuánto va poniendo

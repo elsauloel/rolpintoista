@@ -17435,6 +17435,13 @@ grupo('Tres copas');
     const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('function anfitrion(){'), js.indexOf('async function juegaParro('));
     igual([(a.match(/siLibre\(/g) || []).length, /setTimeout\(/.test(a), /new Worker\(/.test(js), /pasoVisto\.t > 12000/.test(a) && /const aLaVez = !!solo && tirandoMana;/.test(js)], [3, false, true, true]);
   });
+  prueba('🍺 T6 (dueño, 2026-12-25): el d20 del tabernero no se esconde mientras rueda el del parroquiano, y si se toca ahí queda pedido', async () => {
+    const js = await fetch('../taberna/taberna.js', {cache: 'no-store'}).then(r => r.text()), a = js.slice(js.indexOf('const tocaDadoTab'), js.indexOf('function dadoTaberneroHtml'));
+    const f = new Function('D', 'soyGM', 'tirandoMana', 'defensor', 'pintarSala', 'tirarD20Mana', a + ';tirarD20Tab();return [tocaDadoTab(), dadoTabPide];');
+    const va = (gm, rueda, m) => { let t = ''; const r = f({maniobra: {n: 7, paso: 'duelo', ta: null, tb: null, ...m}}, gm, rueda, () => null, () => {}, q => { t = q; }); return [...r, t]; };
+    igual([va(true, false), va(true, 'a'), va(true, 'b'), va(true, false, {tb: 4}), va(true, false, {paso: 'retiro'}), va(false, false)],
+      [[true, 0, 'b'], [true, 7, ''], [false, 0, ''], [false, 0, ''], [false, 0, ''], [false, 0, '']]);
+  });
   prueba('👁 T1 (dueño, 2026-12-24): cada decisión de un parroquiano dice por qué; el chamullo del Astuto se confiesa, el Loco no tiene motivo, y nunca queda vacío', () => {
     const D = enMano([30], [[30, 'prudente']]), s = D.sillas[1], dados = (a, b) => { D.sillas[0].d[0] = a; D.sillas[0].x[0] = 0; s.d[0] = b; s.x[0] = 0; }, dec = (p, ...r) => { s.pers = p; return TresCopas.decidir(D, 1, seq(...r)); };
     dados(5, 20); let d = dec('prudente', 0.99); igual([d.tipo, d.porque], ['sub', 'cree que viene muy por encima de los demás, y siempre sube media entrada']);

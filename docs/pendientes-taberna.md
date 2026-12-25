@@ -47,7 +47,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   Como en Sanata, cada uno pone lo que quiere, cobra según lo que puso y nadie arriesga más de lo que trajo, tampoco al perder doble.
 - [x] **T12** · 🖼️ **El identikit** — ❌ **descartada** (dueño, 2026-12-26: «lo descartamos por completo»). (inspirado en Face Lift, de Mario Party: el que mejor va con el programa, porque no pide reflejos entre pantallas). El GM deforma la cara de un
   parroquiano buscado; el grupo la ve unos segundos y cada jugador acomoda de memoria una parte (cejas, ojos, nariz, boca). Cuanto más se parece, más cobran.
-- [x] **T13** · ♟️ **Ajedrez de hexágonos** (nombre provisorio; dueño, 2026-12-26).
+- [x] **T13** · ♟️ **Ajedrez Pintoísta** (dueño, 2026-12-26; el nombre lo eligió después: antes, «Ajedrez de hexágonos»).
   → Hecha (2026-12-26): tercer juego de la taberna, el grupo contra el GM, con siete roles, tres escenarios, piedra papel o tijera, colocación de a una y la ficha del equipo que se turnan. Cada fichita
   con sus propias animaciones. Reglas, números y lo que queda para más adelante (razas de enemigos para el GM, elementos del terreno, ilustrar los mapas): [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
   Falta jugarla con el grupo.

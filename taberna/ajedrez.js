@@ -1,5 +1,5 @@
 /* =========================================================
-   ♟️ LA TABERNA · AJEDREZ DE HEXÁGONOS (2026-12-26): la pantalla del tercer juego. Reglas: comun/ajedrez.js · el tablero en 3D: ajedrez-3d.js.
+   ♟️ LA TABERNA · AJEDREZ PINTOÍSTA (2026-12-26): la pantalla del tercer juego. Reglas: comun/ajedrez.js · el tablero en 3D: ajedrez-3d.js.
    Se apoya en taberna.js (la mesa en vivo, la plata, los pagos), pero con su propio tablero (`#tablero`) en lugar de la mesa redonda: cuando
    `D.juego` es 'ajedrez', `llegoMesa` y `pintar` le pasan todo a `ajLlego` y `ajPintar`.
    ========================================================= */
@@ -314,7 +314,7 @@ function ajPintarHud(){
   ajHtml('#aj-barra', ajBarraHtml());
   // El centro: armar, el resultado y la próxima.
   let c = '';
-  if(D.fase === 'espera') c = `<div class="aj-cab"><b>♟️ Ajedrez de hexágonos</b><span>El grupo contra el tabernero</span></div>${soyGM ? `<div class="aj-tit">¿Dónde se juega?</div>${ajMapasHtml()}` : ''}<div class="aj-tit">${D.sillas.length ? '' : soyGM ? 'Los jugadores se sientan desde el 🍺 del mapa.' : 'Sentate desde el panel de la derecha.'}</div>`;
+  if(D.fase === 'espera') c = `<div class="aj-cab"><b>♟️ Ajedrez Pintoísta</b><span>El grupo contra el tabernero</span></div>${soyGM ? `<div class="aj-tit">¿Dónde se juega?</div>${ajMapasHtml()}` : ''}<div class="aj-tit">${D.sillas.length ? '' : soyGM ? 'Los jugadores se sientan desde el 🍺 del mapa.' : 'Sentate desde el panel de la derecha.'}</div>`;
   else if(G && G.paso === 'armar') c = ajArmarHtml();
   else if(D.fase === 'fin' && !ajCorre && !anim){
     c = `<div class="aj-res ${G.gana === 0 ? 'bien' : G.gana === 2 ? '' : 'mal'}">${G.gana === 0 ? '🏆 ¡Ganó el grupo!' : G.gana === 2 ? '🤝 Empate' : '🍺 Ganó la casa'}</div><div class="aj-tit">${G.gana === 0 ? D.premios.map(p => `${esc(nombreSilla(p.id))} <b>+${p.gana}</b>`).join(' · ') : G.gana === 2 ? 'Cada uno recupera lo que puso.' : 'Pierden lo que pusieron.'}</div>`;
@@ -401,7 +401,7 @@ function ajEnganchar(){ const t = $('#tablero'); t.addEventListener('click', ajC
 // ---------- El panel del costado ----------
 function ajPanelHtml(){
   const G = D.aj;
-  if(D.fase === 'espera') return '<h2>Ajedrez de hexágonos</h2><p>Sentate. Cada uno elige una ficha (son mínimo tres, entre todos) y el tabernero pone la misma cantidad. Gana el que voltea a todos los del otro.</p>';
+  if(D.fase === 'espera') return '<h2>Ajedrez Pintoísta</h2><p>Sentate. Cada uno elige una ficha (son mínimo tres, entre todos) y el tabernero pone la misma cantidad. Gana el que voltea a todos los del otro.</p>';
   if(D.fase === 'fin') return `<h2>Partida terminada</h2>${!anim && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
   if(G.paso === 'armar') return `<h2>Armando los equipos</h2><p class="chico">${AJ.cuantas(D)} fichas por lado, sin repetir. Nadie ve las del otro hasta que se ponen en el tablero.</p>`;
   return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Una ficha por turno: se mueve y después hace una sola cosa. En cada ronda juega una vez cada una. Pasá el mouse por una ficha para ver qué hace. El tablero se gira arrastrando y se acerca con la rueda.</p>`;

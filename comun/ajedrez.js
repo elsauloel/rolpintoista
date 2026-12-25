@@ -1,5 +1,5 @@
 /* =========================================================
-   ♟️ AJEDREZ DE HEXÁGONOS (2026-12-26, dueño): el tercer juego de la taberna, el grupo contra el tabernero (el GM). Reglas puras, sin pantalla.
+   ♟️ AJEDREZ PINTOÍSTA (2026-12-26, dueño): el tercer juego de la taberna, el grupo contra el tabernero (el GM). Reglas puras, sin pantalla.
    Usa la misma mesa que Tres copas (sillas, plata, pagos: comun/tres-copas.js) con `D.juego = 'ajedrez'`.
 
    Una partida (`D.fase = 'ajedrez'`, y al final 'fin', para que se pague como las otras). `D.aj.paso`:

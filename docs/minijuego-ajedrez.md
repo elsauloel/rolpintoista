@@ -1,4 +1,4 @@
-# ♟️ Ajedrez de hexágonos (el tercer juego de la taberna)
+# ♟️ Ajedrez Pintoísta (el tercer juego de la taberna; antes, «Ajedrez de hexágonos»)
 
 Hecho el 2026-12-26 (T13 de [`pendientes-taberna.md`](pendientes-taberna.md)). Reglas puras: `comun/ajedrez.js`. Pantalla: `taberna/ajedrez.js`. Tablero en 3D: `taberna/ajedrez-3d.js`
 (three.js guardado en `taberna/lib/`, se carga solo cuando se juega a esto).

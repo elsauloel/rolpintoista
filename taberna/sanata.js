@@ -5,7 +5,7 @@
    ========================================================= */
 const SA = Sanata;
 const saEs = () => SA.es(D), saJuega = () => SA.jugando(D);
-const juegoNombre = j => j === 'ajedrez' ? 'Ajedrez de hexágonos' : j === 'sanata' ? 'Sanata' : 'Tres copas';
+const juegoNombre = j => j === 'ajedrez' ? 'Ajedrez Pintoísta' : j === 'sanata' ? 'Sanata' : 'Tres copas';
 const puedeRepartir = () => Ajedrez.es(D) ? Ajedrez.puedeEmpezar(D) : saEs() ? SA.puedeEmpezar(D) : TC.puedeSortear(D);
 const saMias = () => saJuega() ? SA.activos(D).filter(s => esMia(s.id)) : [];
 const saUI = {monto: {}, dice: 0, gesto: '', clave: ''};   // lo que se está eligiendo en esta pantalla (se conserva al redibujar)

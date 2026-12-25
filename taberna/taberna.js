@@ -692,7 +692,7 @@ function pintarQuienSoy(){
 }
 // Qué juego se está jugando, en el encabezado.
 function pintarSub(){
-  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? 'Ajedrez de hexágonos: el grupo contra el tabernero.' : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
+  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? 'Ajedrez Pintoísta: el grupo contra el tabernero.' : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
   if($('#sub').textContent !== t) $('#sub').textContent = t;
 }
 function pintar(){ if(ajEs()){ pintarSub(); pintarQuienSoy(); ajPintar(); pintarPanel(); pintarGM(); pintarCronica(); return; } pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }
@@ -1556,7 +1556,7 @@ function pintarPanel0(){
     p.innerHTML = soyGM ? `<h2>¿A qué se juega?</h2><p>Los jugadores se sientan desde el 🍺 del mapa.</p>
       <div class="elige-juego"><button type="button" id="btn-abrir"><b>🥃 Tres copas</b><small>Todos contra todos, con parroquianos. Tres dados, tres rondas de apuestas: gana la suma más alta.</small></button>
         <button type="button" id="btn-abrir-sanata"><b>🤥 Sanata</b><small>El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.</small></button>
-        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez de hexágonos</b><small>El grupo contra vos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button></div>
+        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez Pintoísta</b><small>El grupo contra vos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button></div>
       <p class="chico">Reglas: <button type="button" class="mini" data-reglas-de="tres">Tres copas</button> <button type="button" class="mini" data-reglas-de="sanata">Sanata</button> <button type="button" class="mini" data-reglas-de="ajedrez">Ajedrez</button></p>`
       : `<h2>La mesa está cerrada</h2><p>Cuando el tabernero (el GM) abra una mesa, la vas a ver acá.</p>`;
     const b = $('#btn-abrir'), b2 = $('#btn-abrir-sanata'); if(b) b.onclick = () => abrirMesa(''); if(b2) b2.onclick = () => abrirMesa('sanata'); if($('#btn-abrir-ajedrez')) $('#btn-abrir-ajedrez').onclick = () => abrirMesa('ajedrez');

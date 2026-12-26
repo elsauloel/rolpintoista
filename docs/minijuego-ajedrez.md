@@ -10,7 +10,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 1. **La plata.** Cada uno pone lo que quiere y la casa otro tanto. Si gana el grupo, cada uno recupera lo suyo y se lleva lo mismo (también si perdió su ficha). Si gana la casa, lo pierden.
 2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Se elige **una o dos por jugador** (dueño, 2026-12-26: «una ficha o 2 fichas por jugador y listo»;
    `D.ajPor`); las que falten para tres son **del equipo**. Dos por cabeza alcanza hasta cuatro jugadores, porque las clases son ocho. El tabernero pone siempre la misma cantidad, **a ciegas**.
-3. **Piedra, papel o tijera**: el que gana pone la primera ficha. Se pone una cada uno, a la vista, en la zona propia.
+3. **Piedra, papel o tijera**: el que gana elige (dueño, 2026-12-27) si pone la primera ficha, y actúa segundo, o si hace la primera movida, y entonces la primera ficha la pone el otro. Se pone una cada uno, a la vista, en la zona propia.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
 5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y hace **una sola cosa**, en cualquier orden (dueño, 2026-12-27; `hizo`: ya actuó y le queda caminar. El Tiro cargado no: cierra el turno). Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo». El reloj corre desde que termina de verse la jugada anterior (incluye decidir quién va); caminar o usar un consumible no lo empieza de nuevo. Pasado un minuto sin jugada sale «Hace rato que no juega…» (`ajAusente`, con o sin reloj): avisa, no saca el turno.
 6. **Quién maneja cada ficha del grupo**: cada uno la suya (o las dos); las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
@@ -176,3 +176,6 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 
 Ojo: mide cómo los usa la compu. El Gancho, el Cepo y la Poción de revivir piden un plan, y una persona les puede sacar más.
 La compu lo usa al armar su equipo en la práctica (`repartir`): la Difícil reparte lo mejor, la Normal acierta a medias y las fáciles agarran cualquiera. Solo con eso, jugando igual, se pasa de 48 a 62 de cada 100.
+
+**Elegir un consumible que ya lleva otra ficha** (dueño, 2026-12-27): se puede siempre, aunque la otra ficha sea de un compañero, y se los cambian. Cada botón dice quién lo lleva: ✔ si ya lo eligió alguien, 🎲 si
+le tocó al azar; después de un cambio se cuenta con qué quedó cada una.

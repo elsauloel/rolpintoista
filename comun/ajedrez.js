@@ -4,7 +4,7 @@
 
    Una partida (`D.fase = 'ajedrez'`, y al final 'fin', para que se pague como las otras). `D.aj.paso`:
    - armar: cada uno pone plata y el grupo elige sus fichas (una por jugador, mínimo 3, sin repetir rol); el GM elige las suyas a ciegas.
-   - ppt: piedra, papel o tijera entre el grupo y el tabernero: el que gana pone la primera ficha.
+   - ppt: piedra, papel o tijera entre el grupo y el tabernero: el que gana elige: poner la primera ficha o actuar primero (`decidir`).
    - ubicar: de a una, alternando y a la vista de todos, cada equipo pone sus fichas en su zona.
    - jugar: una ficha por turno, alternando equipos; en cada ronda juega una vez cada una. Mover y después una sola cosa. Sin dados.
    Los roles son datos (`ROLES`): para sumar otros (las razas del GM, que vienen después) alcanza con agregarlos ahí y su acción en `opciones`/`aplicar`.
@@ -640,14 +640,16 @@ const tablero = RAD => {
   }
   // Un consumible que no lleve nadie de esa lista (al elegir la ficha ya viene con uno, para que nadie quede trabado; después se cambia).
   const itemLibre = (l, rnd) => { const q = Object.keys(ITEMS).filter(k => !l.some(x => x.it === k)); return q[Math.floor((rnd || Math.random)() * q.length)]; };
-  // Qué lleva una ficha del grupo. Si lo tenía otra que también es de uno (o del equipo), se los cambian.
+  // Qué lleva una ficha del grupo. Si ya lo tenía otra del equipo, de quien sea, se los cambian (dueño, 2026-12-27: «que esté comunicado, pero que no sea restrictivo»). `mano`: lo eligió una persona, no el azar.
+  // Devuelve en `cambio` con cuál se cambió: {rol, it (lo que le quedó), mano (si aquella lo tenía elegido)}.
   function elegirItem(D, i, r, it){
     if(!armando(D)) return mal('La partida ya empezó.');
     const e = lado(D, silla(D, i)), E = lista(D, e), x = E.find(q => q.rol === r), puede = q => !q.id || q.id === i || !silla(D, q.id); if(!x || !silla(D, i) || !ITEMS[it]) return mal('No podés elegir.');
     if(!puede(x)) return mal(`Lo elige ${nombre(D, x.id)}.`);
-    const y = E.find(q => q.it === it && q !== x); if(y && !puede(y)) return mal(`Ya lo lleva el ${ROLES[y.rol].n} de ${nombre(D, y.id)}: no se repiten.`);
-    if(y) y.it = x.it || ''; x.it = it; D.aj.listo[e] = false;
-    return {ok: true};
+    const y = E.find(q => q.it === it && q !== x);
+    const cambio = y ? {rol: y.rol, it: x.it || '', mano: !!y.mano} : null; if(y){ y.it = x.it || ''; y.mano = false; } x.it = it; x.mano = true; D.aj.listo[e] = false;
+    if(y && !puede(y)) TC.log(D, `Cambio de consumibles entre el ${ROLES[x.rol].n} y el ${ROLES[y.rol].n} de ${nombre(D, y.id)}.`);
+    return {ok: true, cambio};
   }
   // Cómo se llama el ataque: el del Summoner cambia con el bicho que lleva (el número es el mismo).
   const golpeDe = p => p.rol === 'summoner' && {lobo: 'Colmillos', sapo: 'Burbujas'}[bichoDe(p)] || rol(p).golpe;
@@ -709,15 +711,24 @@ const tablero = RAD => {
   function elegirPPT(D, e, j, rnd){
     if(!enPPT(D) || !VENCE[j]) return mal('Ahora no.');
     const P = D.aj.ppt, l = e ? 'b' : 'a';
+    if(P.gana != null) return mal('Ya hay un ganador.');
     if(P[l]) return mal(e ? 'Ya elegiste.' : 'Tu equipo ya eligió.');
     P[l] = j; if(modo(D) === 'practica') P.b = Object.keys(VENCE)[Math.floor((rnd || Math.random)() * 3)];
     if(!P.a || !P.b) return {ok: true};
     const g = P.a === P.b ? -1 : VENCE[P.a] === P.b ? 0 : 1;
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;
     if(g < 0){ D.aj.ppt = {a: '', b: '', ronda: P.ronda + 1}; D.aj.pptUlt = ult; TC.log(D, 'Empate: otra vez.'); return {ok: true}; }
-    medir(D, rnd, true); const {mapa, el, gm} = D.aj;
-    D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D))).vacia(mapa, {el, gm}, g), ter: D.aj.ter || null, pptUlt: ult, fg: ritmo(D.ajFuego)};
-    TC.log(D, `Gana ${nombreE(D, g)}: pone la primera ficha, y actúa segundo.`);
+    D.aj.pptUlt = ult; P.gana = g;
+    return modo(D) === 'practica' && g ? decidir(D, 1, DIFICULTADES[dificultad(D)].duda > 9 && (rnd || Math.random)() < .5 ? 'mueve' : 'pone', rnd) : {ok: true};
+  }
+  // El que gana elige (dueño, 2026-12-27): 'pone' la primera ficha (y actúa segundo) o 'mueve' primero (y el otro equipo pone la primera ficha). La compu prefiere actuar segunda: es una ventaja chica.
+  const decide = D => enPPT(D) && D.aj.ppt.gana != null ? D.aj.ppt.gana : -1;
+  function decidir(D, e, que, rnd){
+    const g = decide(D); if(g < 0 || !['pone', 'mueve'].includes(que)) return mal('Ahora no.');
+    if((e ? 1 : 0) !== g) return mal('Elige el que ganó.');
+    medir(D, rnd, true); const {mapa, el, gm, ter, pptUlt} = D.aj;
+    D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D))).vacia(mapa, {el, gm}, que === 'pone' ? g : 1 - g), ter: ter || null, pptUlt: {...pptUlt, que}, fg: ritmo(D.ajFuego)}; D.paso++;
+    TC.log(D, que === 'pone' ? `Gana ${nombreE(D, g)}: pone la primera ficha, y actúa segundo.` : `Gana ${nombreE(D, g)}: actúa primero. La primera ficha la pone el otro equipo.`);
     return {ok: true};
   }
   function poneFicha(D, e, r, i){
@@ -845,7 +856,7 @@ const tablero = RAD => {
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
   return {rinde, repartir, vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
-    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
+    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);
 })();

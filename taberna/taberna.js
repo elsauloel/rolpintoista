@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612276;
+const TABERNA_VER = 202612277;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -1948,14 +1948,21 @@ async function bolsaDe(fichaId){
 
 // ---------- Jugadas (transacciones) ----------
 // fn(D) → {error} o lo que sea; escribe la mesa si no hubo error.
-// Firebase (plan gratis) corta todo al pasar el tope del día (50.000 lecturas o 20.000 escrituras); se renueva a la medianoche de California (4 o 5 de la mañana en Argentina, según la época).
-const porQueNo = (e, que) => /resource-exhausted|quota/i.test(`${e && e.code} ${e && e.message}`) ? '🪫 Se acabó el uso gratis de Firebase por hoy: no se puede guardar nada hasta la madrugada (entre las 4 y las 5, hora argentina).' : `${que}: ${e && e.message || e}`;
+// «Quota exceeded»: Firebase cortó por el tope de uso. Desde el 2026-12-26 el proyecto está en Blaze (pago por uso), así que tiene que ser pasajero: se reintenta solo antes de avisar.
+const esCuota = e => /resource-exhausted|quota/i.test(`${e && e.code} ${e && e.message}`);
+const porQueNo = (e, que) => esCuota(e) ? '🪫 Firebase está cortando por el tope de uso y no se pudo guardar. Probá de nuevo en unos minutos.' : `${que}: ${e && e.message || e}`;
+async function conReintento(hacer){
+  for(let k = 0; ; k++){
+    try{ return await hacer(); }
+    catch(e){ if(!esCuota(e) || k >= 3) throw e; toast('⏳ Firebase no dejó guardar: vuelvo a probar solo…'); await new Promise(r => setTimeout(r, 1500 * (k + 1))); }
+  }
+}
 async function conMesa(fn, {ref} = {}){
   if(!ref && mesaDoc && mesaDoc.local){ const M = JSON.parse(JSON.stringify(D)), r = fn(M) || {}; if(!r.error) llegoMesa({...mesaDoc, data: {...mesaDoc.data, datos: M}}); return r; }
   const r0 = ref || (mesaDoc && mesaDoc.ref);
   if(!r0){ toast('No hay una mesa abierta.'); return null; }
   try{
-    return await fbDb.runTransaction(async tx => {
+    return await conReintento(() => fbDb.runTransaction(async tx => {
       const x = await tx.get(r0);
       if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Esa mano ya terminó.'};
       const M = JSON.parse(JSON.stringify(x.data().datos));
@@ -1965,7 +1972,7 @@ async function conMesa(fn, {ref} = {}){
       if(r.error) return r;
       tx.update(r0, {datos: M, resultado: resumenMesa(M)});
       return r;
-    });
+    }));
   }catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo')); return null; }
 }
 const resumenMesa = M => (M.fase === 'ajedrez' ? `Partida ${M.mano} · ${M.pozo} en juego` : M.fase === 'sanata' ? `Mano ${M.mano} · ${M.pozo} en juego` : M.fase === 'espera' ? 'Mesa abierta' : M.fase === 'sorteo' || M.fase === 'apertura' ? `Mano ${M.mano + 1} · ¿quién abre?` : `Mano ${M.mano} · pozo ${M.pozo}`).slice(0, 400);
@@ -2120,7 +2127,7 @@ async function otraMano(){
   if(mesaDoc.local) return avisar(await conMesa(M => AJ.nuevaMano(M)));
   const ref = mesaDoc.ref;
   try{
-    const r = await fbDb.runTransaction(async tx => {
+    const r = await conReintento(() => fbDb.runTransaction(async tx => {
       const x = await tx.get(ref);
       if(!x.exists || (x.data() || {}).estado === 'cerrada') return {error: 'Ya se repartió otra mano.'};
       const M = JSON.parse(JSON.stringify(x.data().datos));
@@ -2137,7 +2144,7 @@ async function otraMano(){
       tx.update(ref, {estado: 'cerrada', 'datos.sig': nuevo.id});
       tx.set(nuevo, {tipo: 'taberna', icono: '🍺', titulo: juegoNombre(M.juego), estado: 'jugando', resultado: resumenMesa(M), datos: M, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
       return {};
-    });
+    }));
     avisar(r);
   }catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo repartir')); }
 }
@@ -2326,14 +2333,14 @@ async function cerrarMesa(){
     const snap = await col().where('tipo', '==', 'taberna').get();
     for(const d of snap.docs){
       if((d.data() || {}).estado === 'cerrada') continue;
-      await fbDb.runTransaction(async tx => {
+      await conReintento(() => fbDb.runTransaction(async tx => {
         const x = await tx.get(d.ref); if(!x.exists || (x.data() || {}).estado === 'cerrada') return;
         const M = JSON.parse(JSON.stringify(x.data().datos || {}));
         if(!M.sillas){ tx.update(d.ref, {estado: 'cerrada'}); return; }
         if(TC.enJuego(M)){ M.sillas.forEach(s => { if(s.juega) s.f = s.fIni; }); M.fase = 'fin'; M.liquidada = true; M.pozo = 0; }
         TC.log(M, soyGM ? 'El tabernero cierra la mesa.' : 'Se cierra la mesa.');
         tx.update(d.ref, {estado: 'cerrada', datos: M});
-      });
+      }));
     }
   }catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo cerrar')); }
 }
@@ -2619,7 +2626,7 @@ async function pagar(){
   pagando = true;
   const ref = mesaDoc.ref;
   try{
-    await fbDb.runTransaction(async tx => {
+    await conReintento(() => fbDb.runTransaction(async tx => {
       const x = await tx.get(ref);
       if(!x.exists) return;
       const M = JSON.parse(JSON.stringify(x.data().datos));
@@ -2630,7 +2637,7 @@ async function pagar(){
       M.liquidada = true; M.pagos = ds.map(p => ({n: p.n, delta: p.delta}));
       if(ds.length) TC.log(M, `El tabernero anota: ${ds.map(p => `${p.n} ${p.delta > 0 ? '+' : '−'}${Math.abs(p.delta)} DDE`).join(' · ')}.`);
       tx.update(ref, {datos: M, resultado: resumenMesa(M)});
-    });
+    }));
   }catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo pagar la mano')); }
   pagando = false;
 }

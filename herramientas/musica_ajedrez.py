@@ -1,5 +1,5 @@
 """Los temas del ajedrez, con los mismos instrumentos y acordes del tráiler (todo hecho con cuentas). Los loops cierran en círculo: lo que suena al final sigue en el principio.
-Uso: python3 herramientas/musica_ajedrez.py <carpeta> (hace falta numpy). Muestra del 2026-12-26, a la espera del visto bueno del dueño; ver T15 en docs/pendientes-taberna.md."""
+Uso: python3 herramientas/musica_ajedrez.py <carpeta> (hace falta numpy). Con ffmpeg deja además los mp3 que usa el juego (van en taberna/musica/, los toca taberna/musica-ajedrez.js)."""
 import sys, wave, json, numpy as np
 R = 44100; rng = np.random.default_rng(11); SAL = (sys.argv + ['temas'])[1]
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
@@ -164,9 +164,18 @@ def fuego():
         if q in (1, 3, 5, 6, 9): p.pon(sube(10 * s), t + 22 * s, .16)
     return p.cierra(.17), p.n / R
 
+# ---------- 5. El golpe con el que se prende ----------
+def prende():
+    p = Pista(2.6, False); p.pon(sube(1.1), 0, .4); p.pon(tambor(40, 1.4, 1), 1.1, 1.); p.pon(campana(74, 1.4), 1.1, .5); p.pon(ruido(1.1, 500, 7000) * env(1.1, .002, 5), 1.1, .4); return p.cierra(.15), p.n / R
+
+def mp3(n, s, loop):
+    import subprocess
+    x = np.concatenate([s, s[:int(.4 * R)]]) if loop else s
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(R), '-ac', '2', '-i', '-', '-b:a', '96k', f'{SAL}/{n}.mp3'], input=(np.clip(x, -1, 1) * 32767).astype('<i2').tobytes(), check=True)
 def guarda(n, s):
+    if n != 'pelea-toda': mp3(n, s, n not in ('empieza', 'prende'))
     w = wave.open(f'{SAL}/{n}.wav', 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(R); w.writeframes((np.clip(s, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
     v = [round(float(np.sqrt((s[i:i + R * 4] ** 2).mean())), 3) for i in range(0, len(s), R * 4)]; salto = float(np.abs(s[0] - s[-1]).max()); print(n, 'dura', round(len(s) / R, 1), 'pico', round(float(np.abs(s).max()), 2), 'empalme', round(salto, 3), 'fuerza', v)
 if __name__ == '__main__':
     D = {}; m, D['menu'] = menu(); guarda('menu', m); e, D['empieza'] = empieza(); guarda('empieza', e)
-    (a, b, c), D['pelea'] = pelea(); [guarda(f'pelea{i + 1}', x) for i, x in enumerate((a, b, c))]; guarda('pelea-toda', a + b + c); f, D['fuego'] = fuego(); guarda('fuego', f); json.dump(D, open(f'{SAL}/dur.json', 'w'))
+    (a, b, c), D['pelea'] = pelea(); [guarda(f'pelea{i + 1}', x) for i, x in enumerate((a, b, c))]; guarda('pelea-toda', a + b + c); f, D['fuego'] = fuego(); guarda('fuego', f); g, D['prende'] = prende(); guarda('prende', g); json.dump(D, open(f'{SAL}/dur.json', 'w'))

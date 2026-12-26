@@ -27,7 +27,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226m').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226n').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -38,7 +38,7 @@ function ajModo(){
   const es = ajEs(), t = $('#tablero'); if(t.hidden === !es) return;
   t.hidden = !es; $('#sala').hidden = es; document.body.classList.toggle('con-ajedrez', es);
   (es ? t : $('#sala')).appendChild($('#cartel-fase'));
-  if(es){ ajTablero(); const q = $('#pillometro'); if(q) q.hidden = true; } else { ajVisto = null; ajSel = null; ajPPT.u = null; ajPintarPPT(); if(ajT) ajT.limpiar(); }   // (si cierran la mesa en pleno piedra, papel o tijera, la ventana no queda tapando)
+  if(es){ ajTablero(); const q = $('#pillometro'); if(q) q.hidden = true; } else { ajVisto = null; ajSel = null; ajPPT.u = null; ajPintarPPT(); MusicaAjedrez.pone({t: ''}); if(ajT) ajT.limpiar(); }   // (si cierran la mesa en pleno piedra, papel o tijera, la ventana no queda tapando)
 }
 
 // ---------- Llega la mesa ----------
@@ -70,7 +70,7 @@ async function ajCola(){
       ajPintarHud();
       const ev = U.ev.filter(x => !(x.k === 'cepo' && x.e !== ajMiLado())); if(!ev.length) continue;   // el rival puso un cepo: acá no se ve nada
       await ajT.reproducir(ev, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
-        alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
+        alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
     }
   }catch(e){ console.error(e); }
   ajCorre = false; anim = null;
@@ -379,6 +379,7 @@ function ajPintarHud(){
 }
 function ajPintar(){
   ajModo(); if(!ajEs()) return;
+  if(!ajCorre && !(D.aj && ajFalta())) MusicaAjedrez.pone(AJ.musica(D));   // (con la jugada ya mostrada: si no, la música se adelanta)
   ajMedir(); ajPintarTablero(); ajPintarHud(); ajPintarPPT(); if(D.fase === 'fin' && !ajCorre && !anim) ajCelebrar();
 }
 function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top + window.scrollY; t.style.height = Math.max(420, window.innerHeight - y - 14) + 'px'; }

@@ -95,3 +95,12 @@ Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar»
 - **Ilustrar los escenarios** (opcional, lo haría el dueño con una guía). Las fichitas quedan como están.
 - **Ideas guardadas** (dueño, 2026-12-26: «estoy muy tentado de meter muchísimas ideas, pero quiero probarlo que sea simple y ágil… vamos de a poco»). No se programan hasta haber jugado:
   - **La Bola de fuego deja el terreno encendido**: ahí la lengua sí tiene sentido, para hacer pasar o frenar a un rival en esas casillas.
+
+## 🎵 La música (2026-12-26)
+
+Qué va en cada momento lo dice `Ajedrez.musica(D)`; la toca `taberna/musica-ajedrez.js`; los mp3 (`taberna/musica/`) los arma `herramientas/musica_ajedrez.py`, hecha con cuentas, sin muestras de nadie.
+
+- **Menú** (76 s, la del tráiler estirada): mientras se eligen las fichas. Al empezar la partida, el **final del tráiler**.
+- **Pelea** (48 s), en tres capas que suenan juntas y se suman: 1 al principio; 2 desde la ronda 3 o con el primer caído; 3 con un tercio de las fichas caídas, o si a un equipo le queda una sola (y ya cayó alguien).
+- **Fuego** (47 s), más rápida, con un golpe de entrada, cuando se prende el borde. Al terminar la partida, silencio.
+- 🔊 arriba a la derecha: silencia y cambia el volumen, **solo para esa persona** (se guarda en el navegador). Con la pestaña tapada se pausa. No suena hasta el primer clic (regla de los navegadores).

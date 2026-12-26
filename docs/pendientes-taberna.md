@@ -59,7 +59,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   acción, ambiente al azar por escenario, una canción con variantes por momento y descansos en silencio, y un botón de volumen por persona. Se mandó una muestra; falta su opinión.
   **Decidido (dueño, 2026-12-26)**: la música del tráiler «me parece perfecta para el menú»: estirarla y repetirla mientras eligen las fichas; cuando el GM inicia la partida, el final de ese mismo tema
   (el golpe y las notas del título); y para las peleas, otra música «que pueda cambiar o intensificarse a medida que avanza».
-  **Y otra más urgente para cuando empieza el fuego** (dueño, 2026-12-26). Compuestas y mandadas de muestra: menú (76 s), final, pelea en tres capas que se suman (48 s) y fuego (47 s). Falta su visto bueno para ponerlas en el juego (`herramientas/musica_ajedrez.py` las arma).
+  **Y otra más urgente para cuando empieza el fuego** (dueño, 2026-12-26). ✔ **La música está en el juego** (2026-12-26), con el visto bueno del dueño y un botón para silenciarla o bajarla. Falta: los efectos de sonido de cada acción y el ambiente por escenario.
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.
 - [x] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. ✔ Queda así.
 - [x] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): uno **por ficha**, **sin repetir dentro del equipo**, elegidos a ciegas; se usan una vez, en el turno de esa ficha y sin gastar el ataque.
@@ -74,3 +74,4 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   papel o tijera; el que gana pone primero y actúa segundo; una ficha cada equipo; el que abre la ronda se alterna. Simulado: el equipo que actúa primero gana 41 % (tres por lado) y 47 % (cuatro); si abriera
   siempre el mismo, 54 % y 61 %.
   → Decidido y hecho (2026-12-26): los turnos quedan como estaban, y **en el grupo nadie repite hasta que todos hayan jugado una ficha**; dentro de eso eligen ellos quién va. La pantalla dice a quiénes les toca.
+- [ ] **T19** · 🎬 **Tráiler nuevo de un minuto** (dueño, 2026-12-26): con el Summoner, alguna escena usando un ítem y el resto a criterio de Claude. Y aparte, un video con las animaciones de todos los ítems.

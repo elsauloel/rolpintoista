@@ -59,7 +59,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   acción, ambiente al azar por escenario, una canción con variantes por momento y descansos en silencio, y un botón de volumen por persona. Se mandó una muestra; falta su opinión.
   **Decidido (dueño, 2026-12-26)**: la música del tráiler «me parece perfecta para el menú»: estirarla y repetirla mientras eligen las fichas; cuando el GM inicia la partida, el final de ese mismo tema
   (el golpe y las notas del título); y para las peleas, otra música «que pueda cambiar o intensificarse a medida que avanza».
-  **Y otra más urgente para cuando empieza el fuego** (dueño, 2026-12-26). ✔ **La música está en el juego** (2026-12-26), con el visto bueno del dueño y un botón para silenciarla o bajarla. Falta: los efectos de sonido de cada acción y el ambiente por escenario.
+  **Y otra más urgente para cuando empieza el fuego** (dueño, 2026-12-26). ✔ **La música está en el juego** (2026-12-26), con el visto bueno del dueño y un botón para silenciarla o bajarla. ✔ **Y los efectos de cada acción** (2026-12-26), con su botón aparte. Falta decidir: el ambiente por escenario.
 - [ ] **T16** · ♟️ **Modos del ajedrez** (dueño, 2026-12-26): «1 contra 1, GM contra el equipo… que los jugadores puedan jugar entre sí si quieren, por dinero o no, que sea un minijuego en sí mismo». A discutir.
 - [x] **T17** · **¿Atacar y después moverse?** (dueño, 2026-12-26: entendía que el orden era indistinto). Hoy primero se mueve y después se hace una sola cosa, que cierra el turno. ✔ Queda así.
 - [x] **T18** · 🧪 **Consumibles en el ajedrez** (dueño, 2026-12-26): uno **por ficha**, **sin repetir dentro del equipo**, elegidos a ciegas; se usan una vez, en el turno de esa ficha y sin gastar el ataque.

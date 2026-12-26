@@ -27,8 +27,8 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226n').then(m => {
-    ajT = m.crear($('#aj-3d'), {dormir, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226o').then(m => {
+    ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
   return ajCarga;
@@ -70,7 +70,7 @@ async function ajCola(){
       ajPintarHud();
       const ev = U.ev.filter(x => !(x.k === 'cepo' && x.e !== ajMiLado())); if(!ev.length) continue;   // el rival puso un cepo: acá no se ve nada
       await ajT.reproducir(ev, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
-        alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
+        alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); if(nuevo && x.fuego > 1) MusicaAjedrez.efecto('fuego'); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
     }
   }catch(e){ console.error(e); }
   ajCorre = false; anim = null;
@@ -386,6 +386,7 @@ function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top +
 window.addEventListener('resize', () => { if(ajEs()) ajMedir(); });
 async function ajCelebrar(){
   if(celebrando === D.mano) return; celebrando = D.mano; celebrada = D.mano;
+  if(D.aj.gana === 0 || D.aj.gana === 1) MusicaAjedrez.efecto(D.aj.gana === (soyGM && !ajMias().length ? 1 : 0) ? 'gana' : 'pierde', .5);   // (el tabernero festeja lo suyo)
   if(D.aj.gana === 0){ cartelGana('¡GANÓ EL GRUPO!', 'La casa paga: ' + D.premios.map(p => `${nombreSilla(p.id)} +${p.gana}`).join(' · ')); if(!sinMovimiento()) setTimeout(lluviaMonedas, 600); }
 }
 
@@ -394,18 +395,20 @@ async function ajCelebrar(){
 function ajSeAdelanta(A){
   const G = D.aj, prende = G.paso === 'jugar' && AJ.limite(G, G.ronda) > AJ.limite(A, G.ronda), t = $('#tablero');
   cartelFase(prende ? '🔥 ¡TARDE! EL FUEGO AVANZA YA' : '🔥 ¡TARDE! EL FUEGO SE ACERCA', 2200);
+  MusicaAjedrez.efecto('tarde'); if(prende) MusicaAjedrez.efecto('fuego', .3);
   t.classList.remove('aj-tarde'); void t.offsetWidth; t.classList.add('aj-tarde'); clearTimeout(ajSeAdelanta.t); ajSeAdelanta.t = setTimeout(() => t.classList.remove('aj-tarde'), 2400);
 }
+const ajMeToca = () => D.aj.turno ? soyGM : AJ.ubicando(D) ? ajMias().length > 0 : AJ.leToca(D).some(esMia);
 function ajReloj(){
   const e = $('#aj-reloj'), va = ajEs() && !ajCorre && !ajPPT.u && (AJ.enTablero(D) || AJ.ubicando(D)), corre = va && D.ajReloj;
   // Un turno: desde que se terminó de ver la jugada anterior. Probar una casilla o usar un consumible no lo empieza de nuevo.
-  const turno = va ? D.mano + '|' + (D.paso - (D.aj.usos || 0)) : ''; if(turno && turno !== ajTurno){ ajTurno = turno; ajDesde = Date.now(); }
+  const turno = va ? D.mano + '|' + (D.paso - (D.aj.usos || 0)) : ''; if(turno && turno !== ajTurno){ ajTurno = turno; ajDesde = Date.now(); if(ajMeToca()) MusicaAjedrez.efecto('turno'); }
   ajTurnoClave = corre ? turno : ''; ajAusente(va);
   const L = $('#tablero').classList, av = $('#aj-apuro');
   if(!corre){ e.hidden = av.hidden = true; L.remove('aj-corre'); return; }
   const ya = D.aj.tarde === D.paso;
   const q = Math.max(0, Math.ceil(AJ.segundos(D) - (Date.now() - ajDesde) / 1000));
-  e.hidden = false; if(e.textContent !== String(q)) e.textContent = q; const poco = !ya && q > 0 && q <= 10; e.classList.toggle('poco', !ya && q <= 10); L.toggle('aj-corre', poco);
+  e.hidden = false; if(e.textContent !== String(q)){ e.textContent = q; if(!ya && q > 0 && q <= 5) MusicaAjedrez.efecto('tic', 0, ajMeToca() ? 1 : .5); } const poco = !ya && q > 0 && q <= 10; e.classList.toggle('poco', !ya && q <= 10); L.toggle('aj-corre', poco);
   e.classList.toggle('ya', ya); if(ya) e.textContent = '🔥'; av.hidden = !poco && !ya;
   const tx = ya ? (ajEquipo(D.aj.turno) ? 'Se adelantó el incendio. Seguís jugando' : 'Se adelantó el incendio') : `🔥 En ${q} se adelanta el incendio`; if(av.textContent !== tx) av.textContent = tx; av.classList.toggle('ya', ya);
   e.style.setProperty('--q', (q / AJ.segundos(D) * 360) + 'deg');

@@ -103,4 +103,10 @@ Qué va en cada momento lo dice `Ajedrez.musica(D)`; la toca `taberna/musica-aje
 - **Menú** (76 s, la del tráiler estirada): mientras se eligen las fichas. Al empezar la partida, el **final del tráiler**.
 - **Pelea** (48 s), en tres capas que suenan juntas y se suman: 1 al principio; 2 desde la ronda 3 o con el primer caído; 3 con un tercio de las fichas caídas, o si a un equipo le queda una sola (y ya cayó alguien).
 - **Fuego** (47 s), más rápida, con un golpe de entrada, cuando se prende el borde. Al terminar la partida, silencio.
-- 🔊 arriba a la derecha: silencia y cambia el volumen, **solo para esa persona** (se guarda en el navegador). Con la pestaña tapada se pausa. No suena hasta el primer clic (regla de los navegadores).
+- Arriba a la derecha: 🎵 silencia la música, 🔊 los sonidos, y la barrita es el volumen de los dos. Todo es **solo para esa persona** (se guarda en el navegador). Con la pestaña tapada se pausa. No suena hasta el primer clic (regla de los navegadores).
+
+## 🔊 Los sonidos (2026-12-26)
+
+47, hechos con cuentas (`herramientas/efectos_ajedrez.py`), todos en `taberna/musica/efectos.mp3`; `efectos.json` dice dónde está cada uno. Qué suena y a los cuántos milisegundos de cada animación: la tabla `SON` de `taberna/ajedrez-3d.js`
+(una skill, una ficha o un ítem nuevo se suma ahí). El golpe, la cura, el amuleto y la caída salen solos en `recibe`. Fuera del tablero: la campanita cuando te toca, el tic de los últimos 5 segundos, la campana de «¡Tarde!», y ganar o perder.
+Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes juntos suenan una vez, para que no cansen. El cepo escondido no le suena al rival (no recibe la jugada).

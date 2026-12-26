@@ -924,4 +924,7 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-musica button{width:36px;height:36px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid #a8834a;background:rgba(24,16,9,.9);font-size:17px;line-height:1;cursor:pointer}
 .aj-musica button:hover{background:#3a2816}
 .aj-musica input{width:84px;margin:0;accent-color:#f4cf72;cursor:pointer}
+.aj-musica button{position:relative}
+.aj-musica button.no{filter:grayscale(1);opacity:.6}
+.aj-musica button.no::after{content:'';position:absolute;left:5px;right:5px;top:calc(50% - 1px);height:2px;background:#ff8a6a;transform:rotate(-45deg)}
 .aj-musica.no input{opacity:.35}

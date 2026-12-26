@@ -223,7 +223,17 @@ const DETALLE = {
 const sembrar = s => { let a = 7; for(const c of String(s)) a = Math.imul(a ^ c.charCodeAt(0), 2654435761) >>> 0; return () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 
 // `manual` (para grabar las animaciones: docs/bocetos/ajedrez-animaciones.html): no dibuja solo; se avanza con `paso(t)` y el reloj es `ahora`.
-export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, sirve = () => false, quieto, manual, ahora = () => performance.now()}){
+// 🔊 Qué suena y cuándo: [sonido, a los cuántos milisegundos de empezada la animación]. Los sonidos: herramientas/efectos_ajedrez.py. El golpe, la cura y la caída salen solos cuando llegan (`recibe`).
+const SON = {
+  golpe: {abejas: [['bzz', 280]], colmillos: [['grr', 100], ['muerde', 960]], burbujas: [['glu', 250], ['glu', 700]], avispon: [['bzz', 0]], lobo: [['grr', 120], ['muerde', 510]], sapo: [['lengua', 250]], warrior: [['tira', 260]], asalto: [['filo', 130]], tanque: [['tira', 180], ['metal', 370]],
+    shooter: [['tiro', 350]], mago: [['chispa', 320]], support: [['brillo', 260]], debuffer: [['maldice', 260]]},
+  hab: {invocar: [['envion', 0], ['enjambre', 540], ['bzz', 1690]], invocarLobo: [['envion', 0], ['hojas', 540], ['aullido', 1330]], invocarSapo: [['envion', 0], ['glu', 560], ['croac', 1560]], wallnut: [['tira', 380], ['rama', 900], ['brota', 1300]], lengua: [['lengua', 320], ['vuela', 780]],
+    remolino: [['vuela', 180], ['vuela', 480]], embestida: [['hojas', 60], ['hojas', 260], ['vuela', 480]], sigilo: [['humo', 160]], daga: [['tira', 130], ['filo', 480]], provocar: [['metal', 80], ['metal', 250], ['metal', 420], ['grr', 560]], escudo: [['escudo', 330]],
+    tiro: [['mecha', 220], ['tiro', 830]], bola: [['mecha', 60], ['fueguito', 560], ['boom', 1000]], curar: [['brillo', 240]], envion: [['envion', 150], ['envion', 480]], raices: [['hojas', 240], ['rama', 420]], silencio: [['maldice', 240], ['calla', 730]]},
+  item: {potas: [['glu', 420]], antidoto: [['glu', 480]], cuerno: [['cuerno', 240]], bomba: [['tira', 100], ['mecha', 420], ['boom', 1040]], botella: [['tira', 100], ['vidrio', 700], ['fueguito', 740]], revive: [['tira', 100], ['vidrio', 790], ['sube', 940]], ojo: [['brillo', 300]], cepo: [['hojas', 480]], gancho: [['soga', 0], ['metal', 640], ['vuela', 760]]},
+  salta: {mago: [['aparece', 60], ['aparece', 420]], shooter: [['salta', 140], ['pisoton', 710]]}
+};
+export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPasar = () => {}, sirve = () => false, quieto, manual, ahora = () => performance.now()}){
   const r = new T.WebGLRenderer({antialias: true, alpha: true, powerPreference: 'high-performance'});
   let dpr = Math.min(1.5, window.devicePixelRatio || 1);
   r.setPixelRatio(dpr); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
@@ -328,7 +338,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     });
   }
   // ---- Animaciones: avanzan con los cuadros, pero terminan por reloj (una pestaña que no se mira no dibuja cuadros) ----
-  const vivas = new Set(), vel = quieto ? .35 : 1;
+  const vivas = new Set(), vel = quieto ? .35 : 1, suena = (q, ms = 0, v = 1) => sonar(q, ms * vel / 1000, v), suenan = l => (l || []).forEach(([q, ms]) => suena(q, ms));
   async function tw(ms, fn){ const a = {t0: ahora(), ms: ms * vel, fn}; vivas.add(a); await dormir(ms * vel); vivas.delete(a); fn(1); }
   const mirar = (g, c) => { const d = pos(c).sub(g.position); if(Math.hypot(d.x, d.z) > .05) g.gira = Math.atan2(d.x, d.z); };
   const basic = (c, o) => new T.MeshBasicMaterial({color: c, transparent: true, ...o});
@@ -347,6 +357,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   // Le llega el golpe: se sacude, el número, y si cae, se da vuelta y se va.
   function recibe(x, alVida, color){
     const g = fichas[x.i]; if(!g) return null;
+    suena(x.ojo ? 'nada' : x.d < 0 ? 'cura' : x.d ? x.m && g.nuez ? 'rompe' : 'golpe' : ''); if(x.d > 0 && x.m && !g.nuez) suena('cae', BICHO.includes(g.rol) ? 380 : 520);
     if(x.ojo){ numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
     if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
     alVida(x.i, x.d);
@@ -416,8 +427,8 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   async function andar(i, camino){
     const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, l = camino.filter((c, k) => k || c !== g.casilla); let n = 0;
     if(!l.some(c => c !== g.casilla)) return;
-    mirar(g, l[0]); if(A1.antes) await A1.antes(g);
-    for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); g.casilla = c; await A1.paso(g, a, b, n++); }
+    mirar(g, l[0]); if(g.rol === 'avispon') suena('bzz', 0, .5); if(A1.antes) await A1.antes(g);
+    for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); g.casilla = c; if(g.rol === 'sapo') suena('salta', 110); await A1.paso(g, a, b, n++); if(!['avispon', 'mago', 'debuffer'].includes(g.rol)) suena(['tanque', 'sapo'].includes(g.rol) ? 'pisoton' : 'paso'); }
     if(A1.fin) await A1.fin(g);
     g.position.copy(pos(g.casilla, ALTO)); reposo(g);
   }
@@ -604,7 +615,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   };
   async function consumible(x, alVida){
     const g = fichas[x.p]; if(!g) return; const b = x.b >= 0 && x.b !== x.p ? fichas[x.b] : null; x = {...x, vida: alVida, antes: [...manchas.keys()].map(k => ({t: k.replace(/\d+$/, ''), c: +k.match(/\d+$/)[0]})).concat(prendidas.map(q => ({t: 'botella', c: q.i})))};
-    if(b) mirar(g, b.casilla); else if(x.c != null) mirar(g, x.c); if(b || x.c != null) await espera(150);
+    if(b) mirar(g, b.casilla); else if(x.c != null) mirar(g, x.c); if(b || x.c != null) await espera(150); suenan(SON.item[x.k]);
     await ITEM[x.k](g, x, c => Promise.all(x.ob.map(o => recibe(o, alVida, c))), b);
     if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto) f.position.copy(pos(f.casilla, ALTO)); });
@@ -612,13 +623,13 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   // Pisa el cepo: salta de la tierra, se cierra, y el que lo pisó pega el brinco.
   async function pisado(x, alVida){
     const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, .09), o = trampera(); manchas.forEach((q, k) => { if(k.startsWith('cepo') && x.zona.includes(+k.slice(4))){ S.remove(q); manchas.delete(k); } });
-    S.add(o); o.position.copy(p); o.scale.setScalar(1.5); hojas(p.clone().setY(.3), 14); polvo(p); await tw(130, t => { o.position.y = -.2 + .29 * t; }); await tw(110, t => o.abre(1 - t)); chispas(p.clone().setY(.4), 0xfff0c0, 14, 380); numero(x.p, '¡CLAC!', 'crit'); onda(p, 0xffc860, .9, 360);
+    S.add(o); o.position.copy(p); o.scale.setScalar(1.5); hojas(p.clone().setY(.3), 14); polvo(p); suena('clac', 200); await tw(130, t => { o.position.y = -.2 + .29 * t; }); await tw(110, t => o.abre(1 - t)); chispas(p.clone().setY(.4), 0xfff0c0, 14, 380); numero(x.p, '¡CLAC!', 'crit'); onda(p, 0xffc860, .9, 360);
     const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); await espera(380); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
   }
   async function levanta(g, p, vida){ reposo(g); velo(g, 1); g.visible = true; g.et.hidden = false; vida(); await tw(640, t => { tumba(g, 1 - su(t)); g.position.y += seno(t) * .5; }); tumba(g, 0); g.muerto = false; polvo(p); }
   // El Ankh: cae el golpe, sube una cruz de oro y vuelve a pararse.
   async function renace(x, alVida){
-    const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, ALTO); humo(p.clone().setY(.2), 0x5a4a44, 7, .35, 700, .5); await espera(260); columna(p, 0xffa030, 900, .5, 3.2); chispas(p.clone().setY(.4), 0xffc040, 24, 900, true); luzazo(p.clone().setY(1), 0xff8a20, 60, 800); numero(x.p, '¡REENCARNA!', 'crit');
+    const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, ALTO); humo(p.clone().setY(.2), 0x5a4a44, 7, .35, 700, .5); suena('sube', 100); await espera(260); columna(p, 0xffa030, 900, .5, 3.2); chispas(p.clone().setY(.4), 0xffc040, 24, 900, true); luzazo(p.clone().setY(1), 0xff8a20, 60, 800); numero(x.p, '¡REENCARNA!', 'crit');
     const k = new T.Group(), oro = M(0xf2c14a, {metalness: .45, roughness: .25, emissive: 0xc88a18, emissiveIntensity: .5}); add(k, tor(.17, .045), oro, 0, .3, 0).scale.y = 1.35; add(k, caja(.09, .5, .07), oro, 0, -.18, 0); add(k, caja(.42, .09, .07), oro, 0, .05, 0); S.add(k); tw(950, t => { k.position.copy(p).setY(1 + 1.3 * su(t)); k.rotation.y = t * 6.3; k.scale.setScalar(t < .8 ? 1.3 : 1.3 * (1.001 - (t - .8) / .2)); }).then(() => S.remove(k));
     await levanta(g, p, () => alVida(x.p, -x.d));
   }
@@ -628,13 +639,14 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     // Gira cada vez más rápido, se hace una columna de luz y aparece en otro lado.
     async mago(g, c){ const y0 = g.gira; columna(g.position, 0xc090ff, 620, .36); chispas(pecho(fichas.indexOf(g)), 0xc090ff, 18, 700, true); await tw(360, t => { g.rotation.y = g.gira = y0 + t * t * 14; g.scale.set(1.001 - t, 1 + t * .7, 1.001 - t); }); g.position.copy(pos(c, ALTO)); columna(g.position, 0xc090ff, 620, .36); luzazo(g.position.clone().setY(1), 0xc090ff, 26, 500); await tw(360, t => { g.rotation.y = g.gira = y0 - (1 - t) * (1 - t) * 14; g.scale.set(t || .001, 1.7 - t * .7, t || .001); }); chispas(g.position.clone().setY(.4), 0xc090ff, 14, 600); g.scale.set(1, 1, 1); g.gira = y0; }
   };
-  async function saltar(i, c){ const g = fichas[i]; if(g.casilla === c) return; if(g.rol !== 'mago') mirar(g, c); g.casilla = c; await (SALTA[g.rol] || SALTA.shooter)(g, c); g.position.copy(pos(c, ALTO)); reposo(g); }
+  async function saltar(i, c){ const g = fichas[i]; if(g.casilla === c) return; if(g.rol !== 'mago') mirar(g, c); g.casilla = c; suenan(SON.salta[g.rol] || SON.salta.shooter); await (SALTA[g.rol] || SALTA.shooter)(g, c); g.position.copy(pos(c, ALTO)); reposo(g); }
   async function habilidad(x, alVida){
     const g = fichas[x.p]; if(!g) return;
     const b = x.b >= 0 ? fichas[x.b] : null, dan = c => Promise.all(x.ob.map(o => recibe(o, alVida, c)));
     if(b && b !== g){ mirar(g, b.casilla); await espera(170); }
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
+    suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'abejas' : g.rol]);
     if(HABE[k]) await HABE[k](g, x, dan, b); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
     if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
@@ -643,18 +655,18 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   async function reproducir(ev, P, {alVida, et, alRonda}){
     for(const x of ev){
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
-        await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
+        suena('pum', 420); await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
       else if(x.t === 'mov') await andar(x.p, x.c);
       else if(x.t === 'salto') await saltar(x.p, x.c[0]);
       else if(x.t === 'hab'){
         if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
         await habilidad(x, alVida);
       }
-      else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
+      else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ suena('humo'); g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
       else if(x.t === 'item') await consumible(x, alVida);
       else if(x.t === 'cepo') await pisado(x, alVida);
       else if(x.t === 'ankh') await renace(x, alVida);
-      else if(x.t === 'pasa') { numero(x.p, 'pasa'); await dormir(500 * vel); }
+      else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
       else if(x.t === 'ronda'){ alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
     }
   }

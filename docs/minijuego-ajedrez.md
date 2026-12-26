@@ -48,16 +48,19 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 ## 🎒 Los consumibles (T18, dueño, 2026-12-26)
 Uno por ficha, sin repetir en el equipo y a ciegas: el rival ve que lleva algo, no qué. Se usa **una vez**, en el turno de esa ficha, antes o después de moverse y **sin gastar el ataque** (`usar`; después sigue
 la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llevan. Al elegir una ficha ya viene con uno al azar, para que nadie quede trabado. Se tiran por encima de los obstáculos.
-- 🍺 **Ronda de potas**: cura 2 a él y a los suyos hasta a 2. · 🧴 **Antídoto**: a él o a uno al lado, saca veneno, raíces, silencio y provocación, y cura 2.
-- 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · 🪶 **Pluma de fénix**: se usa sola; la primera vez que caería, queda con 1.
+- 🍺 **Pota**: se cura 3, él solo (dueño: «una pota que cure a su propio personaje y listo»; antes era para todo el grupo). · 🧴 **Antídoto**: a él o a uno al lado, saca veneno, raíces, silencio y provocación, y cura 2.
+- 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · ☥ **Ankh de Reencarnación** (antes, Pluma de fénix; el dueño: «históricamente lo que te resucita al morir es el Ankh»): se usa solo; la primera vez que caería, queda con 1.
 - 💣 **Bomba**: hasta a 3; 1 en esa casilla y las de al lado, a propios y ajenos. · 🔥 **Botella incendiaria**: tres casillas, hasta a 3; 1 al que esté ahí al terminar esa ronda y la siguiente.
-- 🌫️ **Bomba de humo**: una casilla y las de al lado, hasta el final de la ronda siguiente; no se tira a través, ni desde adentro ni hacia adentro (al que está al lado, sí).
-- 🛢️ **Frasco de aceite**: tres casillas, toda la partida; el que pisa una, frena ahí (el avispón no). · 🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
+- 🪤 **Cepo escondido**: tres casillas **en fila**, atravesadas a donde está él, hasta a 3 y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
+  quedó. **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
+- 🧿 **Ojo turco**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. El nombre es provisorio (fue «Tapa de olla»). ·
+  🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
   (eso es del sapo). No le gasta el movimiento.
 
-**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): potas 67, fénix 63, bomba 62, cuerno 61, antídoto 61, botella 56, gancho 54, humo 52, aceite 49.
-Los dos equipos con consumibles: 50. Potas y cuerno empezaron con alcance 3, el fénix volvía con 2 y el antídoto curaba 1: se acercaron. Con seis por lado, potas (72) y cuerno (76) pesan más. El humo, el aceite y el
-gancho dependen de cómo se jueguen: la compu los usa poco.
+**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): Ankh 67, bomba 62, Ojo turco 62, Pota 61, cuerno 61, antídoto 61, botella 56, cepo 55, gancho 54.
+El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52); tres en fila, 64 (55); una flor de siete, 73 (57). Quedó en tres (dueño): rinde lo mismo que la flor y ocupa menos.
+**Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Pluma de fénix como revive (levantar a un aliado
+caído; a confirmar), Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
 
 ## El tablero y los escenarios
 Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del

@@ -55,7 +55,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227w').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227x').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -98,7 +98,7 @@ async function ajCola(){
       U.ev.forEach(x => { if(x.n != null && x.t === 'hab') ajVida[x.n] = P[x.n].v; if(x.k === 'revive') ajVida[x.b] = 0; });
       ajPintarHud();
       const ev = U.ev.filter(x => !(x.k === 'cepo' && !ajVeDe(x.e))); if(!ev.length) continue;   // el rival puso un cepo: acá no se ve nada
-      ev.forEach(x => { if(x.t === 'caja' && !x.mala && ajVeDe(x.e)){ const it = P[x.p].nue || P[x.p].it; if(it) nuevo1 = {i: x.p, t: `🎁 ¡${AJ.ITEMS[it].ico} ${AJ.ITEMS[it].n}!`}; } });   // qué salió: lo ve solo su equipo
+      ev.forEach(x => { if(x.t === 'queda' && x.igual && ajVeDe(x.e)) nuevo1 = {i: x.p, t: `🎁 Trae ${AJ.ITEMS[P[x.p].it].ico}, igual al suyo: la deja`}; if(x.t === 'caja' && !x.mala && ajVeDe(x.e)){ const it = P[x.p].nue || P[x.p].it; if(it) nuevo1 = {i: x.p, t: `🎁 ¡${AJ.ITEMS[it].ico} ${AJ.ITEMS[it].n}!`}; } });   // qué salió: lo ve solo su equipo
       await ajT.reproducir(ev, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
         alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); if(nuevo && x.fuego > 1) MusicaAjedrez.efecto('fuego'); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
     }
@@ -254,7 +254,7 @@ function ajPintarTablero(){
   const luz = {}, bla = {}, quieto = !ajCorre && !(G && G.P && ajFalta());
   if(!G || !G.P){ ajT.pintarLuces(luz); ajT.blancos(bla); ajT.elegir(-1); return; }
   if(quieto){ ajVida = G.P.map(p => p.v); ajT.sincronizar(G.P, ajSinc()); }
-  if(quieto) ajT.suelo((G.sue || []).filter(x => x.t !== 'cepo' || ajVeDe(x.e)).concat(G.cae >= 0 ? [{t: 'sombra', c: G.cae}] : []));
+  if(quieto) ajT.suelo((G.sue || []).filter(x => x.t !== 'cepo' || ajVeDe(x.e)).map(x => x.t === 'caja' ? {...x, bajo: G.P.some((p, i) => p.p === x.c && (AJ.viva(p) || AJ.cadaver(G, i)))} : x).concat(G.cae >= 0 ? [{t: 'sombra', c: G.cae}] : []));
   if(quieto) ajT.fuego(G.paso === 'ubicar' ? 0 : AJ.limite(G, G.ronda));
   if(G.paso === 'jugar'){ const ya = AJ.limite(G, G.ronda), l = AJ.limite(G, G.ronda + 1); if(l > ya) AJ.CEL.forEach(c => { if(AJ.anillo(c) < l && AJ.anillo(c) >= ya) luz[c] = 0xb02408; }); }   // lo que se prende al terminar la ronda
   if(ajMiTurno()){
@@ -464,7 +464,7 @@ function ajBarraHtml(){
   }
   if(G.paso !== 'jugar' || !ajSel || !ajEquipo(G.turno)) return '';
   const p = G.P[ajSel.i], R = AJ.TIPOS[p.rol], l = ajOpc(), seMovio = ajSel.at !== p.p || !!p.mov;
-  if(p.nue) return `<div class="aj-que">🎁 Ya llevaba un consumible. ¿Con cuál se queda? El otro se pierde.</div><div class="aj-accs aj-dos">${[p.it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 El de la cajita' : '🎒 El que tenía'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
+  if(p.nue) return `<div class="aj-que siempre">🎁 Ya llevaba un consumible. ¿Con cuál se queda? Si lo cambia, el que tenía queda acá, en una cajita: la puede agarrar cualquiera.</div><div class="aj-accs aj-dos">${[p.it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 El de la cajita' : '🎒 El que tenía'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
   const bot = (t, ico, n, sub, no, det = '', fam = 'atq', esp = 0, alc = 0) => `<button type="button" class="aj-acc ${fam}${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}${!no && ajPideOk(t) ? ' ok' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} data-aj-det="${esc(det)}" data-aj-alc="${alc || ''}"><b>${ico}${ico ? ' ' : ''}${n}${esp ? ` <em>⏳ ${esp}</em>` : ''}</b><small>${no || (ajPideOk(t) ? '✔ tocá para confirmar' : sub)}</small></button>`, grupo = (n, fam, h) => `<div class="aj-grupo ${fam}"><span>${n}</span><div>${h}</div></div>`;   // ataque, skills y consumible, cada cosa en su grupo (dueño, 2026-12-27)
   const rgo = n => n > 1 ? `🏹 ${n}` : n ? '✊ al lado' : 'sobre sí', lejos = (n, t) => t && n > 1 && /^nadie/.test(t) ? `🏹 ${n} · ${t}` : t;   // apagado también dice hasta dónde llega (dueño, 2026-12-27)
   // El detalle que se abre al pasar el mouse (dueño, 2026-12-27: «rango, daño, cooldown, etc.»). `no`: por qué está apagado.
@@ -513,7 +513,8 @@ function ajQueEs(si){ ajExp = si == null ? !ajExp : si; const b = $('#aj-que-es'
 function ajQueHay(c){
   const G = D.aj, o = AJ.obstaculos(G)[c], hay = t => (G.sue || []).find(x => x.t === t && x.c === c), k = G.P.findIndex((p, i) => p.p === c && AJ.cadaver(G, i)), r = G.paso === 'jugar' ? G.ronda : 0;
   if(k >= 0) return [`💀 ${AJ.TIPOS[G.P[k].rol].n} caído`, `Quedan ${AJ.cadaver(G, k)} rondas para levantarlo con la Poción de revivir. Se le puede pasar por encima, pero nadie puede quedarse ahí.`];
-  if(hay('caja')) return ['🎁 Cajita', 'El héroe que la pisa frena ahí y se lleva un consumible al azar. Una de cada cinco es una trampa y saca 1. Las invocaciones no la abren.'];
+  const cj = hay('caja'); if(cj && cj.it) return (cj.ve || []).some(ajVeDe) ? [`🎁 Cajita con ${AJ.ITEMS[cj.it].ico} ${AJ.ITEMS[cj.it].n}`, `La dejó un héroe al cambiar su consumible. Se la lleva el que la pise, de cualquier equipo. ${AJ.ITEMS[cj.it].txt}`] : ['🎁 Cajita que dejó un héroe', 'Adentro está el consumible que cambió por otro. No es una trampa. Se la lleva el que la pise.'];
+  if(cj) return ['🎁 Cajita', 'El héroe que la pisa frena ahí y se lleva un consumible al azar. Una de cada cinco es una trampa y saca 1. Las invocaciones no la abren.'];
   if(G.cae === c) return ['🎁 Acá cae una cajita', 'Cae cuando empiece la ronda que viene. Si ahí hay un héroe, es suya.'];
   const mio = hay('cepo'); if(mio && ajVeDe(mio.e)) return ['🪤 Cepo escondido', 'El primer rival que lo pise pierde 1 y frena ahí. El rival no sabe que está.'];
   if(hay('botella')) return ['🔥 Botella incendiaria', 'El que esté acá cuando termine la ronda pierde 1.'];

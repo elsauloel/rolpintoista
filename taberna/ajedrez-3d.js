@@ -341,8 +341,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function suelo(l){
     const hay = new Set(l.map(x => x.t + x.c)); manchas.forEach((g, k) => { if(!hay.has(k)){ S.remove(g); manchas.delete(k); } });
     const antes = new Map(prendidas.map(q => [q.i, q])), t = ahora(); prendidas = l.filter(x => x.t === 'botella').map((x, k) => antes.get(x.c) || {i: x.c, p: pos(x.c), t: t + k * 90, negra: true});
-    l.forEach(x => { const k = x.t + x.c; if(x.t === 'botella' || manchas.has(k)) return; const g = new T.Group(), p = pos(x.c); g.position.copy(p); S.add(g); manchas.set(k, g);
-      if(x.t === 'caja'){ enPiso(g, cajita()); return; } if(x.t === 'sombra'){ sombra(g); return; }
+    // (la que dejó el héroe que está parado ahí va chiquita, a sus pies, hasta que se corra)
+    const acomoda = (g, x) => { const p = pos(x.c); g.position.set(p.x + (x.bajo ? .5 : 0), p.y, p.z + (x.bajo ? .42 : 0)); g.scale.setScalar(x.bajo ? .66 : 1); };
+    l.forEach(x => { const k = x.t + x.c; if(x.t === 'caja' && manchas.has(k)) acomoda(manchas.get(k), x); if(x.t === 'botella' || manchas.has(k)) return; const g = new T.Group(), p = pos(x.c); g.position.copy(p); S.add(g); manchas.set(k, g);
+      if(x.t === 'caja'){ enPiso(g, cajita()); acomoda(g, x); return; } if(x.t === 'sombra'){ sombra(g); return; }
       add(g, tor(.4, .018), basic(0xffc860), 0, .1, 0, PI / 2); if(x.m){ const c = trampera(); c.position.y = .09; g.add(c); } });
   }
   // Luces sobre las casillas: {casilla: color}
@@ -730,7 +732,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'sombra') await anuncia(x.c);
       else if(x.t === 'cae') await aterriza(x.c);
       else if(x.t === 'caja') await abreCaja(x, alVida);
-      else if(x.t === 'queda'){ suena('tic'); await dormir(120 * vel); }
+      else if(x.t === 'queda'){ suena(x.c != null ? 'pum' : 'tic'); if(x.c != null) onda(pos(x.c), 0xffd257, .8, 420); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
       else if(x.t === 'ronda'){ (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }

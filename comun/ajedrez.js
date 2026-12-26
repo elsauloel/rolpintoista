@@ -203,6 +203,7 @@ const tablero = RAD => {
   // Cae una en la ronda 3 y después cada dos. La ronda anterior ya se ve la sombra (`G.cae` = la casilla), para que los dos corran. Cae en la zona neutral, más o menos a la misma distancia de los dos equipos y lejos del
   // fuego. La abre el héroe que la pisa: frena ahí y se lleva un consumible al azar (`p.it`; si ya tenía uno, el nuevo espera en `p.nue` hasta que elija). Las invocaciones no la abren ni se quedan encima.
   // En el piso es `{t: 'caja', c}` en `G.sue`. `G.cj` (`D.ajCajas`): cada cuánto, o 'no'. Una de cada cinco es una **caja trampa** (dueño, 2026-12-26): no trae nada y saca 1; no se sabe hasta abrirla.
+  // La que deja un héroe al cambiar su consumible (dueño, 2026-12-27) lleva además `it` (lo que hay adentro) y `ve` (los equipos que lo saben): no es trampa, y el rival no sabe qué trae.
   const CAJA0 = 3, CAJA_MALA = .2, CAJA_D = 1;
   const CAJAS = {no: {n: 'Sin cajitas', txt: 'No cae ninguna.'}, pocas: {n: 'Pocas', cada: 3, txt: 'Una cada tres rondas, desde la ronda 3.'}, normal: {n: 'Normal', cada: 2, txt: 'Una cada dos rondas, desde la ronda 3.'}, muchas: {n: 'Muchas', cada: 1, txt: 'Una por ronda, desde la ronda 3.'}};
   const ritmoCajas = k => CAJAS[k] ? k : k === false ? 'no' : 'normal', tocaCaja = (n, k) => { const c = CAJAS[ritmoCajas(k)].cada; return !!c && n >= CAJA0 && (n - CAJA0) % c === 0; };
@@ -227,17 +228,18 @@ const tablero = RAD => {
   }
   // Abre la que está pisando. El evento no dice qué salió: lo ve solo su equipo, en la ficha.
   function abre(G, i, ev, rnd){
-    const p = G.P[i]; if(!caja(G, p.p) || !abreCaja(G, i)) return false;
+    const p = G.P[i], x = caja(G, p.p); if(!x || !abreCaja(G, i)) return false;
+    if(x.it && x.it === p.it){ if(!x.ve.includes(p.e)) x.ve = x.ve.concat(p.e); ev.push({t: 'queda', p: i, e: p.e, igual: 1}); return true; }   // adentro hay uno igual al suyo: la deja
     G.sue = G.sue.filter(x => !(x.t === 'caja' && x.c === p.p));
-    if((rnd || Math.random)() < (G.tr == null ? CAJA_MALA : G.tr)){ p.v -= CAJA_D; ev.push({t: 'caja', p: i, c: p.p, e: p.e, mala: 1, ob: [{i, d: CAJA_D, m: p.v <= 0}]}); barrer(G, ev); return true; }   // (`G.tr`: para probar)
-    const l = Object.keys(ITEMS).filter(k => k !== p.it && k !== p.nue), it = l[Math.floor((rnd || Math.random)() * l.length)];
+    if(!x.it && (rnd || Math.random)() < (G.tr == null ? CAJA_MALA : G.tr)){ p.v -= CAJA_D; ev.push({t: 'caja', p: i, c: p.p, e: p.e, mala: 1, ob: [{i, d: CAJA_D, m: p.v <= 0}]}); barrer(G, ev); return true; }   // (`G.tr`: para probar)
+    const l = Object.keys(ITEMS).filter(k => k !== p.it && k !== p.nue), it = x.it || l[Math.floor((rnd || Math.random)() * l.length)];
     if(p.it) p.nue = it; else p.it = it;
     ev.push({t: 'caja', p: i, c: p.p, e: p.e}); return true;
   }
-  // Tenía uno y encontró otro: con cuál se queda. No gasta nada del turno.
+  // Tenía uno y encontró otro: con cuál se queda. No gasta nada del turno. Si lo cambia, el que tenía queda ahí mismo, en una cajita, para el que la pise después (dueño, 2026-12-27).
   function quedarse(G, i, it){
     const p = G.P[i], no = noToca(G, i); if(no) return {error: no}; if(!p.nue || it !== p.it && it !== p.nue) return {error: 'No hay nada que elegir.'};
-    const ev = [{t: 'queda', p: i}]; p.it = it; p.nue = ''; if(p.hizo) return sigueOCierra(G, i, ev); G.ult = {n: G.ult.n + 1, ev}; return {ev};
+    const deja = it !== p.it, ev = [{t: 'queda', p: i, e: p.e, ...(deja ? {c: p.p} : {})}]; if(deja) G.sue = (G.sue || []).concat({c: p.p, t: 'caja', h: 999, it: p.it, ve: [p.e]}); p.it = it; p.nue = ''; if(p.hizo) return sigueOCierra(G, i, ev); G.ult = {n: G.ult.n + 1, ev}; return {ev};
   }
   // Hay un caído en esa casilla: se le pasa por encima, pero nadie se puede quedar ahí, ni los suyos (dueño, 2026-12-26). Por eso tampoco salta un cepo que haya quedado debajo.
   const pisaCaido = (G, c) => G.P.some((q, j) => q.p === c && cadaver(G, j));
@@ -472,7 +474,9 @@ const tablero = RAD => {
   }
 
   // ---------- La compu (para ayudar al tabernero y para probar el balance): la jugada que mejor le parece, sin mirar más adelante ----------
-  const cajasEn = G => (G.sue || []).filter(x => x.t === 'caja').map(x => x.c).concat(G.cae >= 0 ? [G.cae] : []), cajaCerca = G => G.cae >= 0 || (G.sue || []).some(x => x.t === 'caja');
+  // Las cajitas que le interesan a ese héroe. No la que está pisando (es la que acaba de dejar) ni una que ya sabe que trae algo peor que lo suyo.
+  const sirveCaja = (G, p, x) => x.c !== p.p && !(p.it && x.it && x.ve.includes(p.e) && rinde(p.rol, x.it) <= rinde(p.rol, p.it));
+  const cajasEn = (G, p) => (G.sue || []).filter(x => x.t === 'caja' && sirveCaja(G, p, x)).map(x => x.c).concat(G.cae >= 0 ? [G.cae] : []);
   // Con cuál se queda: el que mejor le viene a esa clase; el Ankh y las pociones, si está golpeado.
   const eligeUno = (G, i) => { const p = G.P[i], v = it => rinde(p.rol, it) + (p.v <= 4 && (it === 'ankh' || it === 'potas') ? 8 : 0); return v(p.nue) > v(p.it) ? p.nue : p.it; };
   // Qué tan buen lugar es `f` para quedarse. `esc`: en sigilo casi no importa quién lo alcance.
@@ -480,7 +484,7 @@ const tablero = RAD => {
     const p = G.P[i], riv = G.P.filter(q => viva(q) && q.e !== p.e && !quieta(q)), r = rol(p).r, d = Math.min(...riv.map(q => dist(f, q.p))); let s = 0;
     s -= Math.abs(d - r) * (d > r ? .5 : .35);
     s -= riv.filter(q => dist(f, q.p) <= rol(q).m + rol(q).r).length * (p.v <= 3 ? 1.1 : .3) * (p.rol === 'tanque' ? .2 : 1) * (esc ? .1 : 1);
-    if(!esInv(p)){ if(caja(G, f)) s += p.v <= CAJA_D && p.it !== 'ankh' ? -2 : p.it ? .9 : 2.1; else if(cajaCerca(G)) s -= Math.min(4, Math.min(...cajasEn(G).map(c => dist(f, c)))) * (p.it ? .1 : .25); }   // 🎁
+    if(!esInv(p)){ const x = caja(G, f), l = cajasEn(G, p); if(x && l.includes(f)) s += p.v <= CAJA_D && p.it !== 'ankh' && !(x.it && x.ve.includes(p.e)) ? -2 : p.it ? .9 : 2.1; else if(l.length) s -= Math.min(4, Math.min(...l.map(c => dist(f, c)))) * (p.it ? .1 : .25); }   // 🎁
     if(anillo(f) < limite(G, G.ronda + 1)) s -= 4; else if(sucio(G, f, 'botella')) s -= 2;
     return s;
   }
@@ -551,7 +555,7 @@ const tablero = RAD => {
   };
   const dificultad = D => DIFICULTADES[D.ajDif] ? D.ajDif : 'normal';
   const copiaG = G => ({...G, P: G.P.map(p => ({...p, cd: [...p.cd]})), sue: (G.sue || []).slice(), ult: {n: 0, ev: []}});
-  const sinSecretos = (G, e) => { const g = copiaG(G); g.P.forEach(p => { if(p.e !== e) p.it = p.nue = ''; }); g.sue = g.sue.filter(x => x.t !== 'cepo' || x.e === e); return g; };
+  const sinSecretos = (G, e) => { const g = copiaG(G); g.P.forEach(p => { if(p.e !== e) p.it = p.nue = ''; }); g.sue = g.sue.filter(x => x.t !== 'cepo' || x.e === e).map(x => x.it && !x.ve.includes(e) ? {t: x.t, c: x.c, h: x.h} : x); return g; };
   // Cómo va la partida para el equipo `e`: las que quedan, su vida y lo que les cuelga.
   function balance(G, e){
     const g = gana(G); if(g >= 0) return g === 2 ? 0 : (g === e ? 1 : -1) * (90 - Math.min(20, G.ronda));
@@ -820,6 +824,8 @@ const tablero = RAD => {
       const cae = o => { o.filter(y => y.ojo).forEach(y => TC.log(D, `🧿 El Amuleto protege al ${rol(D.aj.P[y.i]).n}: no le hace nada.`)); cae0(o); }, cae0 = o => o.filter(y => y.m && !ev.some(z => z.t === 'ankh' && z.p === y.i)).forEach(y => TC.log(D, quieta(D.aj.P[y.i]) ? '🥜 Se rompe la Wallnut.' : `💀 Cae: ${quien(D, D.aj.P[y.i])}.`));
       if(x.t === 'pasa') TC.log(D, `⏩ Pasa ${quien(D, D.aj.P[x.p])}.`);
       if(x.t === 'ankh') TC.log(D, `☥ ${quien(D, D.aj.P[x.p])} caía, y el Ankh lo deja con ${x.d}.`);
+      if(x.t === 'queda' && x.c != null) TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} cambia de consumible y deja el que tenía en una cajita.`);
+      if(x.t === 'queda' && x.igual) TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} mira la cajita y la deja donde estaba.`);
       if(x.t === 'sombra') TC.log(D, '🎁 Se ve una sombra en el piso: la ronda que viene cae una cajita.');
       if(x.t === 'cae') TC.log(D, '🎁 ¡Cae una cajita en paracaídas!');
       if(x.t === 'caja' && x.mala){ TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} abre la cajita… ¡y era una trampa! · −${CAJA_D}.`); cae(x.ob); }
@@ -827,7 +833,7 @@ const tablero = RAD => {
       if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} · −1.`); cae(x.ob); }
       if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
-      if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita sin abrir.');
+      if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');
       if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.fuego ? ` 🔥 ${x.fuego > limite(D.aj, x.n - 1) ? (x.fuego > 1 ? 'El fuego avanza.' : 'Se prende fuego el borde.') : 'El fuego sigue.'}` : ''}`); cae(x.ven); if(x.borde.length) TC.log(D, `🔥 Se quema: ${x.borde.map(y => `${rol(D.aj.P[y.i]).n} −${y.d}`).join(', ')}.`); cae(x.borde); }
       if(x.t !== 'hab') return;
       const p = D.aj.P[x.p], s0 = rol(p).sk.find(y => y.t === x.k), s = s0 && skDe(p.bi, s0), a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`);

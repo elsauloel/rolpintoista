@@ -79,7 +79,7 @@ const tablero = RAD => {
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos.'},
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Prende tres casillas, a rango 3. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
-    revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hay 3 rondas para hacerlo.'},
+    revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hay 3 rondas para hacerlo.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
     cepo: {n: 'Cepo', ico: '🪤', alc: 3, d: 1, txt: 'Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde 1 y frena ahí. El rival no se entera de que está.'},
     gancho: {n: 'Gancho', ico: '🪝', alc: 4, txt: 'Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.'}
@@ -303,8 +303,8 @@ const tablero = RAD => {
     const a = xy(at), b = xy(c), dx = b.x - a.x, dz = b.z - a.z, l = [0, 1, 2].map(d => { const u = paso1(c, d), w = paso1(c, d + 3), q = xy(u != null ? u : w), s = Math.abs((q.x - b.x) * dx + (q.z - b.z) * dz); return {s, l: [u, w]}; }).sort((x, y) => x.s - y.s)[0].l;
     return [c, ...l].filter(x => x != null && !T(G)[x]);
   }
-  // Tres casillas en triángulo: la elegida y dos pegadas a ella y entre sí, las que quedan más lejos de `de` (el cepo; dueño, 2026-12-26).
-  const triangulo = (G, de, c) => [0, 1, 2, 3, 4, 5].map(d => [c, paso1(c, d), paso1(c, (d + 1) % 6)]).filter(l => l.every(x => x != null && !T(G)[x])).map(l => ({l, s: l.reduce((n, x) => n + dist(de, x), 0)})).sort((a, b) => b.s - a.s).map(x => x.l)[0];
+  // Tres casillas en triángulo: la elegida y dos pegadas a ella y entre sí, las que quedan más lejos de `de`; si así no `vale` (hay un rival), gira hasta que entre (el cepo; dueño, 2026-12-26).
+  const triangulo = (G, de, c, vale) => [0, 1, 2, 3, 4, 5].map(d => [c, paso1(c, d), paso1(c, (d + 1) % 6)]).filter(l => l.every(x => x != null && !T(G)[x]) && (!vale || vale(l))).map(l => ({l, s: l.reduce((n, x) => n + dist(de, x), 0)})).sort((a, b) => b.s - a.s).map(x => x.l)[0];
   // Cómo puede usar su consumible la ficha `i` parada en `at`: como `opciones`, con t 'item', `it`, y `zona` (las casillas que toca) o `fin` (dónde queda con el Gancho; `c` es de qué se cuelga).
   function usos(G, i, at){
     const p = G.P[i], it = p.it, I = ITEMS[it]; if(!I || I.solo) return [];
@@ -316,7 +316,7 @@ const tablero = RAD => {
     if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(o.some(j => riv.includes(j)) && !(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, d: I.d, zona: [c, ...VEC[c]]}); });
     if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
-    if(it === 'cepo') CEL.forEach(c => { if(dist(p.p, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, p.p, c); if(zona && !zona.some(x => pisaCaido(G, x)) && !riv.some(j => zona.includes(pos(j)))) uno({c, zona}); });   // (desde donde está parado de verdad: así no se ve que caminó a esconderlo)
+    if(it === 'cepo') CEL.forEach(c => { if(dist(at, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, at, c, l => !l.some(x => pisaCaido(G, x) || riv.some(j => pos(j) === x))); if(zona) uno({c, zona}); });   // (desde donde se lo llevó; si caminó, el rival ve la caminata pero no el cepo)
     if(it === 'botella') a(I.alc).forEach(c => { if(!T(G)[c]) uno({c, zona: pared(G, at, c)}); });
     if(it === 'gancho' && !p.raiz) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
       const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y) && !pisaCaido(G, y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
@@ -359,7 +359,7 @@ const tablero = RAD => {
     const p = G.P[j.i], at = j.at == null ? p.p : j.at, ev = [], salta = j.via === 'salto' && at !== p.p;
     if(at !== p.p && !(salta ? saltos(G, j.i).includes(at) : pasos(G, j.i).has(at))) return {error: 'No llega hasta ahí.'};
     const a = usos(G, j.i, at).find(o => (o.b < 0 || o.b === j.b) && (o.c == null || o.c === j.c)); if(!a) return {error: 'Eso no se puede usar así.'};
-    if(at !== p.p && a.it !== 'cepo'){ const pisa = anda(G, j.i, salta ? [p.p, at] : camino(G, j.i, at), salta, ev); p.mov = 1; if(pisa) return sigueElla(G, j.i, ev); }
+    if(at !== p.p){ const pisa = anda(G, j.i, salta ? [p.p, at] : camino(G, j.i, at), salta, ev); p.mov = 1; if(pisa) return sigueElla(G, j.i, ev); }
     const ef = efecto(G, a), it = a.it; p.it = ''; p.uso = it;
     golpear(G, ef);
     if(it === 'ojo') G.P[a.b].ojo = 1;

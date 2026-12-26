@@ -74,7 +74,7 @@ la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llev
 - 🍺 **Pota**: se cura 3, él solo (dueño: «una pota que cure a su propio personaje y listo»; antes era para todo el grupo). · 🧴 **Antídoto**: a él o a uno al lado, saca veneno, raíces, silencio y provocación, y cura 2.
 - 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · ☥ **Ankh de Reencarnación** (antes, Pluma de fénix; el dueño: «históricamente lo que te resucita al morir es el Ankh»): se usa solo; la primera vez que caería, queda con 1.
 - 💣 **Bomba**: hasta a 3; 1 en esa casilla y las de al lado, a propios y ajenos. · 🔥 **Botella incendiaria**: tres casillas, hasta a 3; 1 al que esté ahí al terminar esa ronda y la siguiente.
-- 🪤 **Cepo**: tres casillas **en triángulo** (la que se toca y dos más del lado de afuera), hasta a 3 y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
+- 🪤 **Cepo**: tres casillas **en triángulo** (la que se toca y dos más del lado de afuera; si ahí hay un rival, gira hasta que entre), hasta a 3 desde donde se llevó al héroe y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
   quedó. **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
 - ⚗️ **Poción de revivir** (`revive`; dueño: «una especie de poción que uno le arroja al cadáver»): hasta a 3 casillas; el caído se levanta donde quedó, con 1 de vida, sin consumible y con los skills listos, y juega
   desde la ronda siguiente. No sirve para los bichos.
@@ -168,6 +168,7 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - Siempre uno contra la compu. El jugador elige todo: dificultad, mapa, héroes (de 3 a 8), incendio, reloj y cajitas. El **«?»** al lado de Incendio, Reloj y Cajitas explica qué son (`AJ_AYUDA`; dueño, 2026-12-27).
 - En la pantalla se dice **«héroes»**, no «fichas» (dueño, 2026-12-27: «es medio ambiguo»). En el código sigue `ficha`.
 - **El atrás del teléfono** (dueño, 2026-12-26) cierra primero lo que esté abierto (reglas, crónica, panel, cámara, una pregunta); en la práctica pregunta antes de salir (`cierraLoDeArriba`, `taberna.js`: una ventana nueva se suma ahí).
+- **¿Qué hace esto?** (dueño, 2026-12-26: con la Poción de revivir no sabía a qué rango estar): en el teléfono, dejar el dedo apoyado en un botón abre su detalle, también si está apagado; o prender **❓ ¿Qué es?** (`ajQueEs`) y tocar un botón, un héroe o una casilla (`ajQueHay`). Mientras se lee, el tablero pinta de azul hasta dónde llega (`ajAlc`; en la compu, al pasar el mouse). El rango de los consumibles está siempre en el botón.
 - **🎥 Cámara** (dueño, 2026-12-27): un botón con zoom, girar, ángulo y «Ver todo el tablero» (`camaraMueve`), en la compu y en el teléfono. Reemplaza al «Ver todo».
 - **Dificultad** (`DIFICULTADES`, `pensar`): Muy fácil, Fácil, Normal y Difícil. Contra la Normal, de cada 100 ganan 22, 40, 50 y 76. Las fáciles a veces juegan cualquier cosa; la Difícil prueba sus mejores jugadas en
   la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.

@@ -330,7 +330,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   // El ✔ y el ✕ sobre la ficha que se acaba de mover (dueño, 2026-12-27): se confirma ahí mismo, sin ir a buscar el menú.
   const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1;
   tic.innerHTML = '<button type="button" class="si" data-aj-acc="nada" aria-label="Quedarse acá" data-aj-det="Quedarse acá: termina su turno.">✔</button><button type="button" class="no" data-aj-acc="volver" aria-label="Volver atrás" data-aj-det="Volver a donde estaba.">✕</button>'; caja0.appendChild(tic);
-  function confirma(i){ ticEn = i; tic.hidden = i < 0; }
+  function confirma(i, vuelve = true){ ticEn = i; tic.hidden = i < 0; tic.lastChild.hidden = !vuelve; }   // (si ya actuó y todavía no caminó, no hay adónde volver)
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){

@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227e"></script>
+<script src="tres-copas.js?v=ajedrez1227f"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227e"></script>
+<script src="ajedrez.js?v=ajedrez1227f"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17464,9 +17464,13 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
   // Quién maneja cada una: la propia siempre; las del equipo se turnan por ronda.
   const de = r => A.maneja(D, D.aj.P.findIndex(p => !p.e && p.rol === r)), eq = D.aj.P.filter(p => !p.e && !p.de).map(p => p.rol); igual(de('mago'), a, 'el mago es del primero'); igual(eq.length, 1, 'una del equipo'); igual(de(eq[0]), a, 'ronda 1'); D.aj.ronda = 2; igual(de(eq[0]), b, 'ronda 2: la maneja el otro'); igual(de('mago'), a, 'la propia no cambia'); D.aj.ronda = 1; igual(A.maneja(D, D.aj.P.findIndex(p => p.e)), '', 'las del tabernero, el GM');
   // Los skills, en un tablero armado a mano.
-  const G = (...P) => ({mapa: 'taberna', abre: 1, P: P.map(([r, e, c, f]) => A.ficha(r, e, A.id(c, f))), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}}), va = (g, i, t, o = -1, at) => A.jugar(g, {i, at: at == null ? g.P[i].p : at, via: '', t, b: o});
+  const G = (...P) => ({mapa: 'taberna', abre: 1, P: P.map(([r, e, c, f]) => A.ficha(r, e, A.id(c, f))), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}}), fin = (g, i, r) => { if(!r.error && g.P[i].hizo) A.jugar(g, {i, at: g.P[i].p, via: '', t: '', b: -1}); return r; }, va = (g, i, t, o = -1, at) => fin(g, i, A.jugar(g, {i, at: at == null ? g.P[i].p : at, via: '', t, b: o}));   // (`fin`: actúa y se queda)
   let g = G(['warrior', 0, 2, 5], ['tanque', 1, 3, 5], ['mago', 1, 0, 0]); si(va(g, 0, 'ataque', 1), 'pega'); igual(g.P[1].v, 9, '2 de daño'); no(va(g, 0, 'ataque', 1), 'no juega dos veces');
   g = G(['asalto', 0, 2, 5], ['tanque', 1, 3, 5]); si(va(g, 0, 'sigilo'), 'sigilo'); no(va(g, 1, 'ataque', 0), 'en sigilo no se lo puede elegir');
+  // Actuar y moverse, en cualquier orden (dueño, 2026-12-27).
+  { const ya = (g, i, t, o) => A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o}), as = () => G(['asalto', 0, 2, 5], ['tanque', 1, 8, 5]); let q = as(); si(ya(q, 0, 'sigilo'), 'sigilo sin moverse'); igual([q.turno, q.sigue, q.P[0].hizo, A.opciones(q, 0, q.P[0].p).length], [0, 0, 1, 0], 'le queda caminar, y nada más que hacer'); si(ya(q, 0, '', {at: A.id(4, 5)}), 'camina'); igual([q.turno, q.sigue, q.P[0].hizo, q.P[0].sig], [1, -1, 0, 2], 'y ahí pasa el turno');
+    q = G(['tanque', 0, 2, 5], ['mago', 1, 8, 5]); ya(q, 0, 'escudo'); ya(q, 0, '', {at: A.id(3, 5)}); igual(q.P[0].esc, 1, 'el escudo no se pierde al caminar'); q = G(['debuffer', 0, 2, 5], ['tanque', 1, 8, 5]); q.P[1].p = A.CEL.find(c => A.dist(q.P[0].p, c) === 3 && A.ve(q, q.P[0].p, c)); q.P[0].raiz = 1; si(ya(q, 0, 'ataque', {b: 1}), 'con raíces'); igual(q.turno, 1, 'no puede caminar: termina');
+    q = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); q.P[1].p = A.CEL.find(c => A.dist(q.P[0].p, c) === 5 && A.ve(q, q.P[0].p, c)); si(ya(q, 0, 'tiro', {b: 1}), 'el tiro cargado'); igual(q.turno, 1, 'es quieto: cierra el turno'); q = as(); si(ya(q, 0, 'sigilo', {at: [...A.pasos(q, 0).keys()][1]}), 'caminar y actuar'); igual(q.turno, 1, 'también cierra'); }
   g = G(['asalto', 0, 2, 5], ['tanque', 1, 3, 5]); g.P[0].sig = 2; const cr = va(g, 0, 'ataque', 1); igual(g.P[1].v, 7, 'el crítico suma 2'); cierto(cr.ev.some(x => x.crit) && !g.P[0].sig, 'y sale del sigilo');
   g = G(['tanque', 0, 2, 5], ['warrior', 1, 3, 5], ['mago', 0, 4, 5]); si(va(g, 0, 'provocar'), 'provoca'); no(va(g, 1, 'ataque', 2), 'solo le puede pegar al tanque'); si(va(g, 1, 'ataque', 0), 'al tanque sí');
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 8, '3 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');
@@ -17498,7 +17502,7 @@ prueba('♟️ el incendio del ajedrez (2026-12-26): desde la ronda 7 con tres p
 });
 prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y juega después de él, la Wallnut tapa el tiro, no cuentan para ganar y se van con él; y el reloj adelanta el incendio', () => {
   const A = Ajedrez, G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f]) => A.ficha(r, e, A.id(c, f))), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}}), id = A.id;
-  const va = (g, i, t, o = {}) => A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o}), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
+  const fin = (g, i, r) => { if(!r.error && g.P[i].hizo) A.jugar(g, {i, at: g.P[i].p, via: '', t: '', b: -1}); return r; }, va = (g, i, t, o = {}) => fin(g, i, A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o})), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
   igual(Object.keys(A.ROLES).length, 8, 'las ocho clases'); cierto(!A.ROLES.avispon && A.TIPOS.avispon.vuela, 'el avispón no se elige');
   let g = G(['summoner', 0, 4, 5], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0]);
   no(va(g, 0, 'invocar', {c: id(7, 5)}), 'solo al lado'); const r1 = va(g, 0, 'invocar', {c: id(5, 5)}); si(r1, 'invoca'); igual([g.P[3].rol, g.P[3].inv, g.P[3].v, g.turno], ['avispon', 0, 3, 1], 'aparece, y el turno pasa: recién invocado no juega');
@@ -17523,7 +17527,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   // Nadie repite hasta que todos hayan jugado una ficha (dueño, 2026-12-26); dentro de eso, elige el grupo.
   const R = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q, juega: true}))};
   R.aj = {...G(['warrior', 0, 2, 9], ['support', 0, 3, 9], ['mago', 0, 5, 9], ['tanque', 0, 6, 9], ['shooter', 1, 5, 0], ['asalto', 1, 6, 0]), paso: 'jugar'}; R.aj.P.forEach((p, i) => { p.p = A.zona(p.e)[i]; p.de = i < 2 ? 'a' : i < 4 ? 'b' : ''; });
-  const mv = (i, t, o) => A.mover(R, R.aj.turno, {i, at: R.aj.P[i].p, via: '', t: t || '', b: -1, ...o}), pu = () => A.pueden(R).join();
+  const mv = (i, t, o) => { const e = R.aj.turno, r = A.mover(R, e, {i, at: R.aj.P[i].p, via: '', t: t || '', b: -1, ...o}); if(!r.error && R.aj.P[i].hizo) A.mover(R, e, {i, at: R.aj.P[i].p, via: '', t: '', b: -1}); return r; }, pu = () => A.pueden(R).join();
   igual([pu(), A.leToca(R).join()], ['0,1,2,3', 'a,b'], 'arranca cualquiera'); si(mv(0), 'juega a'); igual(pu(), '4,5', 'el tabernero, cualquiera de las suyas'); si(mv(4), 'tabernero'); igual([pu(), A.leToca(R).join()], ['2,3', 'b'], 'ahora b'); no(mv(1), 'a no repite'); si(mv(2), 'juega b'); si(mv(5), 'tabernero'); igual(pu(), '1,3', 'la segunda vuelta, cualquiera');
   si(mv(1, 'envion', {b: 0}), 'a usa un Envión en la suya'); igual(pu(), '0,3', 'la del Envión puede, y no frena al otro'); si(mv(0), 'juega de nuevo'); si(mv(3), 'y b, la suya'); igual(R.aj.ronda, 2, 'otra ronda'); R.aj.turno = 0; igual(pu(), '0,1,2,3', 'vuelta a empezar'); R.aj.P[2].v = R.aj.P[3].v = 0; si(mv(0), 'a'); R.aj.turno = 0; igual(pu(), '1', 'si al otro no le queda ninguna, repite');
   // El reloj: perder el turno adelanta el incendio; si solo faltaba el avispón, no.
@@ -17539,7 +17543,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
 });
 prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin repetir, sin gastar el ataque; qué hace cada uno, y la Wallnut que provoca', () => {
   const A = Ajedrez, id = A.id, G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f, it, o]) => Object.assign(A.ficha(r, e, id(c, f)), it ? {it} : {}, o)), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}});
-  const va = (g, i, t, o = {}) => A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o}), usa = (g, i, o = {}) => va(g, i, '', {usa: true, ...o}), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
+  const fin = (g, i, r) => { if(!r.error && g.P[i].hizo) A.jugar(g, {i, at: g.P[i].p, via: '', t: '', b: -1}); return r; }, va = (g, i, t, o = {}) => fin(g, i, A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o})), usa = (g, i, o = {}) => va(g, i, '', {usa: true, ...o}), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
   cierto(Object.keys(A.ITEMS).length >= 8, 'alcanza para ocho fichas');
   // Bomba: después de caminar; no gasta el ataque; toca también a los propios; una sola vez; y no se puede cambiar de ficha a mitad del turno.
   let g = G(['shooter', 0, 3, 5, 'bomba'], ['mago', 0, 5, 6], ['tanque', 1, 6, 5], ['warrior', 1, 0, 0]);

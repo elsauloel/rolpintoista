@@ -752,7 +752,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const f = que(l[0]), u = l[0].object.userData; return {f, c: u.f != null ? fichas[u.f].casilla : u.i}; }
   let baja = null, pasa = '';
   const L = r.domElement;
-  // Con los dedos (el teléfono; dueño, 2026-12-27): dos dedos acercan y corren el tablero; con el tablero acercado, un dedo lo corre; dejar el dedo apoyado sobre una ficha muestra qué hace.
+  // Con los dedos (el teléfono; dueño, 2026-12-27): dos dedos que se abren o se cierran acercan (y si giran, giran el tablero); los dos juntos para arriba o para abajo cambian el picado, y para los costados giran (dueño, 2026-12-26); con el tablero acercado, un dedo lo corre; dejar el dedo apoyado sobre una ficha muestra qué hace.
   const dedos = new Map(); let pinza = null;
   const centrar = () => { orb.a = 0; orb.inc = inc0; orb.z = 1; orb.x = orb.y = 0; };
   // Los botones de la cámara: cada toque la mueve un poquito, con una transición corta.
@@ -764,15 +764,21 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const t0 = performance.now(), paso1 = () => { if(yo !== camT) return; const k = Math.min(1, (performance.now() - t0) / 220), e = 1 - (1 - k) * (1 - k); ['a', 'inc', 'z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(paso1); }; paso1();
   }
   function correr(dx, dy){ const a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(0, 1 - orb.z) * LADO * 1.25, q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
-  const juntos = () => { const [p, q] = [...dedos.values()]; return {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2}; };
+  // Qué gesto es, cuando ya se nota: 'angulo' (los dos dedos van para el mismo lado) o 'pinza'. Queda fijo hasta levantar un dedo, para que acercar no mueva el picado sin querer.
+  const gesto = () => { const [p, q] = [...dedos.values()].map(d => [d.x - d.x0, d.y - d.y0]), a = Math.hypot(...p), b = Math.hypot(...q); if(Math.min(a, b) > 6) return (p[0] * q[0] + p[1] * q[1]) / (a * b) > .5 ? 'angulo' : 'pinza'; return Math.max(a, b) > 26 ? 'pinza' : ''; };
+  const juntos = () => { const [p, q] = [...dedos.values()]; return {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, g: Math.atan2(q.y - p.y, q.x - p.x), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2}; };
   L.addEventListener('contextmenu', ev => ev.preventDefault());
   L.addEventListener('pointerdown', ev => {
     if(ev.pointerType !== 'touch') return; dedos.set(ev.pointerId, {x: ev.clientX, y: ev.clientY});
-    if(dedos.size === 2) pinza = {...juntos(), z: orb.z}; else if(dedos.size === 1){ const b = {x: ev.clientX, y: ev.clientY}; clearTimeout(dedos.t); dedos.t = setTimeout(() => { if(baja && !baja.mueve && dedos.size === 1){ const q = donde({clientX: b.x, clientY: b.y}); if(q && q.f >= 0){ baja.mueve = baja.largo = true; alPasar(q, true); } } }, 380); }
+    if(dedos.size === 2){ camT++; dedos.forEach(d => { d.x0 = d.x; d.y0 = d.y; }); pinza = {tipo: ''}; } else if(dedos.size === 1){ const b = {x: ev.clientX, y: ev.clientY}; clearTimeout(dedos.t); dedos.t = setTimeout(() => { if(baja && !baja.mueve && dedos.size === 1){ const q = donde({clientX: b.x, clientY: b.y}); if(q && q.f >= 0){ baja.mueve = baja.largo = true; alPasar(q, true); } } }, 380); }
   }, true);
   L.addEventListener('pointermove', ev => {
     const d = dedos.get(ev.pointerId); if(!d) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y; d.x = ev.clientX; d.y = ev.clientY;
-    if(pinza && dedos.size === 2){ const j = juntos(); orb.z = Math.max(.35, Math.min(1, pinza.z * pinza.d / j.d)); correr(j.x - pinza.x, j.y - pinza.y); pinza.x = j.x; pinza.y = j.y; if(baja) baja.mueve = baja.quieta = true; }
+    if(pinza && dedos.size === 2){ const j = juntos(); if(baja) baja.mueve = baja.quieta = true;
+      if(!pinza.tipo){ const t = gesto(); if(t) pinza = {...j, z: orb.z, tipo: t}; }
+      else if(pinza.tipo === 'angulo'){ orb.inc = Math.max(.55, Math.min(1.5, orb.inc + (j.y - pinza.y) * .005)); orb.a -= (j.x - pinza.x) * .006; }
+      else { orb.z = Math.max(.35, Math.min(1.25, pinza.z * pinza.d / j.d)); orb.a += Math.atan2(Math.sin(j.g - pinza.g), Math.cos(j.g - pinza.g)); pinza.g = j.g; correr(j.x - pinza.x, j.y - pinza.y); }
+      pinza.x = j.x; pinza.y = j.y; }
     else if(baja && orb.z < .97 && !baja.largo){ if(Math.hypot(ev.clientX - baja.x, ev.clientY - baja.y) > 9) baja.mueve = true; baja.quieta = true; if(baja.mueve) correr(dx, dy); }
     if(baja && baja.quieta) ev.stopImmediatePropagation();
   }, true);

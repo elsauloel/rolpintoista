@@ -28,7 +28,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 8. Gana el que voltea a todas.
 
 **📱 En el teléfono** (dueño, 2026-12-27: «para yo poder testearlo y jugarlo en el teléfono contra la máquina»): la misma dirección; `taberna/ajedrez-celular.css` se carga solo en pantallas chicas. Tablero a pantalla completa, lo
-demás detrás del ⚙. Sin mouse: el primer toque muestra y el segundo confirma (`ajDosToques`; caminar no pide, porque se puede volver atrás); dejar el dedo apoyado en una ficha dice qué hace; dos dedos acercan, uno corre, «⤢ Ver todo» vuelve.
+demás detrás del ⚙. Sin mouse: el primer toque muestra y el segundo confirma (`ajDosToques`; caminar no pide, porque se puede volver atrás); dejar el dedo apoyado en una ficha dice qué hace; dos dedos que se abren o cierran acercan, los dos juntos para arriba o abajo cambian el picado y para los costados giran (dueño, 2026-12-26; `gesto`, `ajedrez-3d.js`: el gesto queda fijo hasta levantar un dedo), un dedo corre, «🎥 Cámara → Ver todo» vuelve.
 Es una excepción a «solo compu»: vale para la taberna, no para las demás herramientas.
 
 **Detalles de pantalla** (dueño, 2026-12-27): la ficha camina una sola vez, al elegir la casilla; al confirmar se queda y al cancelar vuelve; el ✔ (quedarse en esa casilla; **no termina el turno**, dueño, 2026-12-27: el turno termina cuando se movió y actuó, o con «🏁 Terminar turno», que está siempre) y el ✕ (volver) salen sobre la misma ficha (`confirma`), y también confirman las skills y los consumibles que no llevan blanco (Sigilo, Escudo, Pota…) y, en el teléfono, el blanco o la casilla que se tocó. Nada se confirma en la botonera, además del menú. En los botones, «⚔️ 2 · 🏹 4» (sin la palabra «rango»), también apagados;

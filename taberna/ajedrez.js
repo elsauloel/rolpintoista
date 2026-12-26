@@ -48,7 +48,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227n').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227o').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { if(ajPend){ ajPend = null; ajPintarHud(); } ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -615,7 +615,7 @@ function ajReabreGM(cambia){
 }
 // 🎥 El botón de la cámara (dueño, 2026-12-27): abre los controles, y dice cómo se hace con el mouse o con los dedos.
 function ajCamara(si){ const c = $('#aj-cam-caja'), b = $('#aj-cam'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
-  $('#aj-cam-nota').textContent = matchMedia('(pointer:coarse)').matches ? 'También con los dedos: dos dedos acercan. Con el tablero lejos, un dedo lo gira; acercado, lo corre.' : 'También con el mouse: la rueda acerca, y arrastrar gira. Doble clic: ver todo.'; }
+  $('#aj-cam-nota').textContent = matchMedia('(pointer:coarse)').matches ? 'También con dos dedos, en cualquier momento: abrilos o cerralos para acercar o alejar, y giralos para girar el tablero; los dos juntos para arriba o para abajo, más o menos desde arriba.' : 'También con el mouse: la rueda acerca, y arrastrar gira. Doble clic: ver todo.'; }
 // ---------- Clics ----------
 function ajClic(ev){
   if(ev.target.closest('[data-plata]')) return clicPlata(ev);
@@ -701,7 +701,7 @@ function ajPanelHtml(){
   if(D.fase === 'espera') return `<h2>${AJ.MODOS[AJ.modo(D)].ico} ${AJ.MODOS[AJ.modo(D)].n}</h2><p>${ajComoTxt()} ${ajCasa() ? 'Son mínimo tres héroes, entre todos, y el tabernero pone la misma cantidad. ' : 'Los dos lados llevan los mismos héroes. '}Gana el que voltea a todos los del otro.</p>`;
   if(D.fase === 'fin') return `<h2>Partida terminada</h2>${!anim && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
   if(G.paso === 'armar') return `<h2>Armando los equipos</h2><p class="chico">${AJ.cuantas(D)} héroes por lado, sin repetir. Nadie ve los del otro hasta que se ponen en el tablero.</p>`;
-  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: se mueve y hace una sola cosa, en el orden que quieras. En cada ronda juega una vez cada uno. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. El tablero se acerca con dos dedos.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando y se acerca con la rueda.'}</p>`;
+  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: se mueve y hace una sola cosa, en el orden que quieras. En cada ronda juega una vez cada uno. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando y se acerca con la rueda.'}</p>`;
 }
 // Sentarse: por plata, con el cartel de siempre; amistoso, directo. El GM también puede sentarse, entre jugadores.
 function ajSentarHtml(libres){

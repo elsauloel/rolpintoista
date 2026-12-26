@@ -62,16 +62,17 @@ const Ajedrez = (() => {
   };
 
   // 🎒 Los consumibles (T18, dueño, 2026-12-26: «un consumible por personaje… que no se puedan repetir en el equipo»). Cada ficha lleva uno (`it`), a ciegas; se usa una vez, en el turno de esa ficha y sin gastar su
-  // acción (`usar`), antes o después de moverse. Si la ficha cae sin usarlo, se pierde. Son nueve porque puede haber ocho fichas por lado. `alc`: a cuántas casillas.
-  const ITEMS = {
+  // acción (`usar`), antes o después de moverse. Si la ficha cae sin usarlo, se pierde. Son más de ocho porque puede haber ocho fichas por lado. `alc`: a cuántas casillas.
+  const ITEMS = {   // (`ojo` es el Amuleto: primero se llamó Ojo turco)
     potas: {n: 'Pota', ico: '🍺', cura: 3, txt: 'Se la toma él y se cura 3.'},
     antidoto: {n: 'Antídoto', ico: '🧴', alc: 1, cura: 2, txt: 'A él o a un aliado al lado: le saca veneno, raíces, silencio y provocación, y le cura 2.'},
     cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos.'},
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Prende tres casillas, hasta a 3. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
-    ojo: {n: 'Ojo turco', ico: '🧿', alc: 1, txt: 'A él o a un aliado al lado: el próximo golpe que reciba no le hace nada.'},
-    cepo: {n: 'Cepo escondido', ico: '🪤', alc: 3, d: 1, txt: 'Lo esconde en tres casillas en fila, hasta a 3, donde no haya rivales. El primer rival que pise una pierde 1 y frena ahí. El rival no se entera de que está.'},
+    revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hay 3 rondas para hacerlo, y no tiene que haber nadie parado encima.'},
+    ojo: {n: 'Amuleto', ico: '🧿', alc: 1, txt: 'A él o a un aliado al lado: el próximo golpe que reciba no le hace nada.'},
+    cepo: {n: 'Cepo', ico: '🪤', alc: 3, d: 1, txt: 'Lo esconde en tres casillas juntas, hasta a 3, donde no haya rivales. El primer rival que pise una pierde 1 y frena ahí. El rival no se entera de que está.'},
     gancho: {n: 'Gancho', ico: '🪝', alc: 4, txt: 'Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.'}
   };
   const ANKH = 1;
@@ -220,16 +221,22 @@ const Ajedrez = (() => {
     return out;
   }
   // Qué le haría a cada uno (para mostrarlo antes de confirmar): [{i, d, m}] (d negativo = cura · m = cae).
-  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo ? 0 : Math.min(q.v, pega(q, a.d)) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Ojo turco, ese golpe no hace nada)
+  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo ? 0 : Math.min(q.v, pega(q, a.d)) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
+  // El que cae queda tirado en su casilla (no estorba: se puede pasar y parar encima). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
+  const CADAVER = 3;
+  const cadaver = (G, i) => { const p = G.P[i]; return !p || viva(p) || esInv(p) || anillo(p.p) < limite(G, G.ronda) ? 0 : Math.max(0, Math.min(CADAVER, CADAVER + 1 + (p.cae || G.ronda) - G.ronda)); };
+  const quedaCaido = (G, e) => G.P.some((q, i) => q.e === e && cadaver(G, i));
   const golpear = (G, ef) => ef.forEach(x => { G.P[x.i].v -= x.d; if(x.ojo) G.P[x.i].ojo = 0; });
   // Si cae el Summoner, se va con él todo lo que invocó.
   const barrer = (G, ev) => { G.P.forEach((p, i) => { if(!viva(p) && p.it === 'ankh'){ p.v = ANKH; p.it = ''; p.uso = 'ankh'; ev.push({t: 'ankh', p: i, d: ANKH}); } }); barrer0(G, ev); };   // (primero, el que tenía el Ankh)
-  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; ev.push({t: 'seva', p: i}); } });
-  // Tres casillas atravesadas a la tirada: la elegida y las dos de los costados (la botella y el cepo).
+  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(!viva(q) && !esInv(q) && !q.cae) q.cae = G.ronda; if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; ev.push({t: 'seva', p: i}); } });
+  // Tres casillas atravesadas a la tirada: la elegida y las dos de los costados (la botella).
   function pared(G, at, c){
     const a = xy(at), b = xy(c), dx = b.x - a.x, dz = b.z - a.z, l = [0, 1, 2].map(d => { const u = paso1(c, d), w = paso1(c, d + 3), q = xy(u != null ? u : w), s = Math.abs((q.x - b.x) * dx + (q.z - b.z) * dz); return {s, l: [u, w]}; }).sort((x, y) => x.s - y.s)[0].l;
     return [c, ...l].filter(x => x != null && !T(G)[x]);
   }
+  // Tres casillas en triángulo: la elegida y dos pegadas a ella y entre sí, las que quedan más lejos de `de` (el cepo; dueño, 2026-12-26).
+  const triangulo = (G, de, c) => [0, 1, 2, 3, 4, 5].map(d => [c, paso1(c, d), paso1(c, (d + 1) % 6)]).filter(l => l.every(x => x != null && !T(G)[x])).map(l => ({l, s: l.reduce((n, x) => n + dist(de, x), 0)})).sort((a, b) => b.s - a.s).map(x => x.l)[0];
   // Cómo puede usar su consumible la ficha `i` parada en `at`: como `opciones`, con t 'item', `it`, y `zona` (las casillas que toca) o `fin` (dónde queda con el Gancho; `c` es de qué se cuelga).
   function usos(G, i, at){
     const p = G.P[i], it = p.it, I = ITEMS[it]; if(!I || I.solo) return [];
@@ -239,8 +246,9 @@ const Ajedrez = (() => {
     if(it === 'cuerno') uno({ob: ami.filter(j => dist(at, pos(j)) <= I.alc)});
     if(it === 'antidoto') ami.forEach(j => { const q = G.P[j]; if(dist(at, pos(j)) <= I.alc && (falta(j) || q.ven || q.raiz || q.sil || q.prov >= 0 && viva(G.P[q.prov]))) uno({b: j, ob: [j], cura: I.cura}); });
     if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(o.some(j => riv.includes(j)) && !(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, d: I.d, zona: [c, ...VEC[c]]}); });
+    if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
-    if(it === 'cepo') CEL.forEach(c => { if(dist(p.p, c) > I.alc || T(G)[c]) return; const zona = pared(G, p.p, c); if(!riv.some(j => zona.includes(pos(j)))) uno({c, zona}); });   // (desde donde está parado de verdad: así no se ve que caminó a esconderlo)
+    if(it === 'cepo') CEL.forEach(c => { if(dist(p.p, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, p.p, c); if(zona && !riv.some(j => zona.includes(pos(j)))) uno({c, zona}); });   // (desde donde está parado de verdad: así no se ve que caminó a esconderlo)
     if(it === 'botella') a(I.alc).forEach(c => { if(!T(G)[c]) uno({c, zona: pared(G, at, c)}); });
     if(it === 'gancho' && !p.raiz) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
       const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
@@ -286,6 +294,7 @@ const Ajedrez = (() => {
     const ef = efecto(G, a), it = a.it; p.it = ''; p.uso = it;
     golpear(G, ef);
     if(it === 'ojo') G.P[a.b].ojo = 1;
+    if(it === 'revive'){ const q = G.P[a.b]; Object.assign(q, {...ficha(q.rol, q.e, q.p, q.de), v: ANKH, jugo: true, cd: q.cd.map(() => 0), it: '', uso: q.uso || '', cae: 0, ojo: 0, cue: 0, env: 0, mov: 0, gan: 0}); }
     if(it === 'cuerno') a.ob.forEach(x => { G.P[x].cue = 1; });
     if(it === 'antidoto') Object.assign(G.P[a.b], {ven: 0, raiz: 0, sil: 0, prov: -1});
     if(it === 'gancho'){ p.p = a.fin; p.gan = 1; }
@@ -404,6 +413,7 @@ const Ajedrez = (() => {
   function vale(G, i, u){
     const p = G.P[i], viv = G.P.filter(q => viva(q) && !quieta(q)), riv = viv.filter(q => q.e !== p.e), ami = viv.filter(q => q.e === p.e), o = u.ob.map(x => G.P[x]), tarde = G.ronda >= 5 ? 1.5 : 0;
     const alcanza = (q, x) => dist(q.p, x) <= rol(q).m + rol(q).r;
+    if(u.it === 'revive') return 1 + valor(G.P[u.b]) * .1 + Math.min(...riv.map(q => dist(q.p, u.c))) * .05 - (anillo(u.c) < limite(G, G.ronda + 1) || sucio(G, u.c, 'botella') ? 3 : 0);
     if(u.it === 'potas') return efecto(G, u).reduce((s, x) => s - x.d, 0) - 2.9 + tarde;
     if(u.it === 'cuerno') return o.filter(q => !q.jugo && riv.some(r => alcanza(q, r.p))).length - (ami.length > 2 && !tarde ? 2.5 : 1.5);
     if(u.it === 'antidoto') return (o[0].raiz && !o[0].jugo ? 2 : 0) + (o[0].sil && !o[0].jugo ? 2 : 0) + (o[0].ven || 0) * 1.5 + (o[0].v < rol(o[0]).v ? 1 : 0) - 2.4 + tarde;
@@ -581,11 +591,11 @@ const Ajedrez = (() => {
   const quien = p => `${rol(p).n} ${p.e ? 'del tabernero' : 'del grupo'}`;
   function anotar(D, ev){
     ev.forEach(x => {
-      const cae = o => { o.filter(y => y.ojo).forEach(y => TC.log(D, `🧿 El Ojo turco protege al ${rol(D.aj.P[y.i]).n}: no le hace nada.`)); cae0(o); }, cae0 = o => o.filter(y => y.m && !ev.some(z => z.t === 'ankh' && z.p === y.i)).forEach(y => TC.log(D, quieta(D.aj.P[y.i]) ? '🥜 Se rompe la Wallnut.' : `💀 Cae: ${quien(D.aj.P[y.i])}.`));
+      const cae = o => { o.filter(y => y.ojo).forEach(y => TC.log(D, `🧿 El Amuleto protege al ${rol(D.aj.P[y.i]).n}: no le hace nada.`)); cae0(o); }, cae0 = o => o.filter(y => y.m && !ev.some(z => z.t === 'ankh' && z.p === y.i)).forEach(y => TC.log(D, quieta(D.aj.P[y.i]) ? '🥜 Se rompe la Wallnut.' : `💀 Cae: ${quien(D.aj.P[y.i])}.`));
       if(x.t === 'pasa') TC.log(D, `⏩ Pasa ${quien(D.aj.P[x.p])}.`);
       if(x.t === 'ankh') TC.log(D, `☥ ${quien(D.aj.P[x.p])} caía, y el Ankh lo deja con ${x.d}.`);
-      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D.aj.P[x.p])} pisa un cepo escondido ${x.e ? 'del tabernero' : 'del grupo'} · −1.`); cae(x.ob); }
-      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D.aj.P[x.p])} usa ${I.n}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob); }
+      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D.aj.P[x.p])} pisa un cepo ${x.e ? 'del tabernero' : 'del grupo'} · −1.`); cae(x.ob); }
+      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.fuego ? ` 🔥 ${x.fuego > limite(D.aj, x.n - 1) ? (x.fuego > 1 ? 'El fuego avanza.' : 'Se prende fuego el borde.') : 'El fuego sigue.'}` : ''}`); cae(x.ven); if(x.borde.length) TC.log(D, `🔥 Se quema: ${x.borde.map(y => `${rol(D.aj.P[y.i]).n} −${y.d}`).join(', ')}.`); cae(x.borde); }
       if(x.t !== 'hab') return;
@@ -672,7 +682,7 @@ const Ajedrez = (() => {
     D.sillas.forEach(s => { s.f += s.total || 0; s.total = s.puesto = 0; }); Object.assign(D, {aj: null, pozo: 0, fase: 'espera', liquidada: true, paso: D.paso + 1});
     return true;
   }
-  return {golpeDe, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {golpeDe, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

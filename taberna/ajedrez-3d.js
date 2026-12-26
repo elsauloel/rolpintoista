@@ -315,12 +315,13 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
   }
   // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
-  function sincronizar(P, {et, puede, at} = {}){
+  function sincronizar(P, {et, puede, at, cad} = {}){
     if(fichas.length > P.length || fichas.some((g, i) => P[i] && (g.rol !== P[i].rol))) limpiar();
     P.forEach((p, i) => {
       const g = fichas[i] || ponerFicha(p, i); g.rol = p.rol;
-      g.visible = p.v > 0; g.et.hidden = !(p.v > 0);
-      const c = at && at.i === i ? at.c : p.p;
+      const c = at && at.i === i ? at.c : p.p, muerto = !(p.v > 0) && !!cad && cad(i) > 0, tapado = muerto && P.some((q, j) => q.v > 0 && (at && at.i === j ? at.c : q.p) === c);
+      g.visible = p.v > 0 || muerto && !tapado; g.tapado = tapado; g.et.hidden = !(p.v > 0 || muerto);   // (si hay alguien parado encima, del caído se ve solo la calavera)
+      if(muerto || g.muerto){ g.casilla = c; reposo(g); tumba(g, muerto ? 1 : 0); g.muerto = muerto; }
       if(g.casilla !== c){ g.casilla = c; g.position.copy(pos(c, ALTO)); }
       if(g.et.dataset.h !== et(i)){ g.et.innerHTML = et(i); g.et.dataset.h = et(i); }
       vestir(g, p, puede && puede(i));
@@ -339,17 +340,23 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   const pecho = i => fichas[i].position.clone().setY(.65);
   function numero(i, txt, clase){ const e = document.createElement('div'); e.className = 'aj-num ' + (clase || ''); e.textContent = txt; e.p = fichas[i].position.clone().setY(1.35); etiquetas.appendChild(e); flota.add(e); dormir(1300).then(() => { e.remove(); flota.delete(e); }); }
   const flota = new Set();
+  // Los bichos se van; las fichas quedan tiradas en su casilla (dueño, 2026-12-26). `k`: 1 acostada y gris, 0 de pie.
+  const BICHO = ['avispon', 'lobo', 'sapo'], GRIS = new T.Color(0x6d675f);
+  function tumba(g, k){ const p = pos(g.casilla, ALTO), a = g.rotation.y; g.rotation.z = 1.45 * k; g.scale.setScalar(1 - .15 * k); g.position.set(p.x + .4 * k * Math.cos(a), ALTO + .2 * k, p.z - .4 * k * Math.sin(a));
+    g.mats.forEach(m => { if(!m.color) return; const c = m.userData.c0 || (m.userData.c0 = m.color.clone()); m.color.copy(c).lerp(GRIS, .62 * k); }); }
   // Le llega el golpe: se sacude, el número, y si cae, se da vuelta y se va.
   function recibe(x, alVida, color){
     const g = fichas[x.i]; if(!g) return null;
-    if(x.ojo){ numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Ojo turco se rompe
+    if(x.ojo){ numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
     if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
     alVida(x.i, x.d);
     if(x.d <= 0) return null;
     if(x.m && g.nuez) return (async () => { const p = g.position.clone().setY(.6), l = [0, 1].map(k => { const o = new T.Group(); add(o, nuezG([k * PI, PI]), M(0xffffff, {vertexColors: true, side: T.DoubleSide, roughness: .8})); const m = add(o, new T.CircleGeometry(.37, 28), M(0xf0d9a8, {side: T.DoubleSide}), 0, 0, 0); m.scale.set(.9, 1.1, 1); add(o, esf(.13), M(0xd9b877), 0, .12, k ? -.03 : .03).scale.z = .5; add(o, esf(.13), M(0xd9b877), 0, -.12, k ? -.03 : .03).scale.z = .5; o.position.copy(p); o.rotation.y = g.gira; S.add(o); return o; }), f = frente(g);
       await tw(90, t => { g.cu.position.x = Math.sin(t * 40) * .04; }); g.visible = false; g.et.hidden = true; humo(p, 0xb89868, 7, .35, 500, .5); chispas(p, 0xc08a4c, 20, 700); await tw(720, t => l.forEach((o, k) => { const s = k ? -1 : 1; o.position.copy(p).addScaledVector(f, s * t * .75); o.position.y = p.y + seno(Math.min(1, t * 1.15)) * .45 - t * .42; o.rotation.x = s * t * 2; })); await espera(260); await tw(260, t => l.forEach(o => o.scale.setScalar(1.001 - t))); l.forEach(o => S.remove(o)); g.cu.position.x = 0; })();
     chispas(pecho(x.i), color || 0xffc040, 9, 420);
-    if(x.m) return (async () => { await tw(380, t => { g.cu.rotation.x = -.5 * Math.sin(t * PI / 2); }); g.et.hidden = true; await tw(520, t => { g.rotation.z = su(t) * 1.45; g.position.y = ALTO + .1 - t * t * .2; }); await tw(260, t => { g.scale.setScalar(1 - t + .001); }); g.visible = false; g.scale.setScalar(1); g.rotation.z = 0; })();
+    if(x.m) return (async () => { await tw(380, t => { g.cu.rotation.x = -.5 * Math.sin(t * PI / 2); }); g.et.hidden = true;
+      if(BICHO.includes(g.rol)){ await tw(520, t => { g.rotation.z = su(t) * 1.45; g.position.y = ALTO + .1 - t * t * .2; }); await tw(260, t => { g.scale.setScalar(1 - t + .001); }); g.visible = false; g.scale.setScalar(1); g.rotation.z = 0; return; }
+      g.muerto = true; velo(g, 1); await tw(560, t => { g.cu.rotation.x = -.5 * (1 - t); tumba(g, su(t)); }); polvo(pos(g.casilla, ALTO)); await espera(250); })();
     return tw(420, t => { g.cu.rotation.x = -.42 * Math.sin(t * PI); });
   }
 
@@ -582,6 +589,9 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     async bomba(g, x, dan){ const z = pos(x.c, .25), o = new T.Group(); add(o, esf(.17), M(0x23252c, {roughness: .3, metalness: .3})); add(o, cil(.05, .05, .06, 10), M(0x555b66), 0, .18, 0); add(o, cil(.012, .012, .12, 6), M(0xd8c79a), .02, .26, 0, 0, 0, -.4); add(o, esf(.045), basic(0xffd060), .05, .32, 0); await tira(g, o, z, 560, p => chispas(p, 0xffc040, 3, 260));
       S.add(o); o.position.copy(z); o.rotation.set(0, 0, 0); await tw(280, t => { o.scale.setScalar(1 + .35 * Math.abs(Math.sin(t * PI * 3))); }); S.remove(o); luzazo(z.clone().setY(.8), 0xffa040, 80, 500); onda(z, 0xffb040, 1.7, 480); onda(z, 0xfff0c0, 1.1, 360); humo(z, 0xffa030, 9, .6, 480, .8); humo(z, 0x40383a, 9, .7, 1100, .5); chispas(z, 0xffc040, 26, 750); await dan(0xffa030); },
     async botella(g, x){ const o = frasco(0xd8842a); add(o, cono(.05, .16, 6), basic(0xffb040), 0, .3, 0); const z = pos(x.c, .15); await tira(g, o, z, 520, p => humo(p, 0xff8a30, 1, .1, 300, .6)); luzazo(z.clone().setY(.7), 0xff7a20, 45, 600); chispas(z, 0xffb040, 20, 650); humo(z, 0xff6a20, 6, .45, 520, .7); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'botella'}))]); await espera(620); },
+    // Le tira la poción al caído: el frasco revienta, sube un remolino de oro y se levanta.
+    async revive(g, x, dan, f){ if(!f) return; const z = pos(x.c, .3), o = frasco(0xffc63a); await tira(g, o, z, 620, p => chispas(p.clone(), 0xffd870, 1, 300)); onda(z, 0xffc040, 1, 520); chispas(z, 0xffe08a, 22, 650); humo(z, 0xffc860, 6, .35, 600, .5); await espera(180);
+      const p = pos(x.c, ALTO); columna(p, 0xffb830, 900, .5, 3); chispas(p.clone().setY(.4), 0xffd060, 24, 900, true); luzazo(p.clone().setY(1), 0xffa030, 60, 800); numero(x.b, '¡ARRIBA!', 'crit'); await levanta(f, p, () => x.vida(x.b, -1)); },
     // Un ojo de vidrio le da una vuelta alrededor y se le queda encima.
     async ojo(g, x, dan, b){ const f = b || g, o = new T.Group(); [[.2, 0x1746b8], [.14, 0xf4f8ff], [.095, 0x49b4ee], [.05, 0x0c1330]].forEach(([r, c], i) => { [-1, 1].forEach(s => add(o, cil(r, r, .02, 24), basic(c), 0, 0, s * (.02 + i * .012), PI / 2)); }); S.add(o); const p = f.position.clone(); await tw(900, t => { const w = t * 9; o.position.set(p.x + Math.cos(w) * .55 * (1 - t), .5 + 1.1 * su(t), p.z + Math.sin(w) * .55 * (1 - t)); o.scale.setScalar(.6 + .8 * su(t)); }); onda(p, 0x49b4ee, .9, 600); chispas(p.clone().setY(1.2), 0x8fd4ff, 14, 600); columna(p, 0x3f8cff, 600, .42, 1.9); await tw(320, t => { o.scale.setScalar(1.4 + .5 * seno(t)); }); await tw(260, t => { o.position.y = 1.6 - .7 * t; o.scale.setScalar(1.401 * (1.001 - t)); }); S.remove(o); },
     // Se agacha y lo tapa con hojas (esto lo ve solo su equipo).
@@ -593,23 +603,24 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
       const f = pos(x.fin, ALTO); await tw(430, t => { const u = su(t); g.position.lerpVectors(a0, f, u); g.position.y = ALTO + seno(t) * .75; g.cu.rotation.x = .5 * seno(t); ata(g.position.clone().setY(g.position.y + .9), z); }); g.casilla = x.fin; g.cu.rotation.x = 0; polvo(f); S.remove(o); S.remove(soga); }
   };
   async function consumible(x, alVida){
-    const g = fichas[x.p]; if(!g) return; const b = x.b >= 0 && x.b !== x.p ? fichas[x.b] : null; x = {...x, antes: [...manchas.keys()].map(k => ({t: k.replace(/\d+$/, ''), c: +k.match(/\d+$/)[0]})).concat(prendidas.map(q => ({t: 'botella', c: q.i})))};
+    const g = fichas[x.p]; if(!g) return; const b = x.b >= 0 && x.b !== x.p ? fichas[x.b] : null; x = {...x, vida: alVida, antes: [...manchas.keys()].map(k => ({t: k.replace(/\d+$/, ''), c: +k.match(/\d+$/)[0]})).concat(prendidas.map(q => ({t: 'botella', c: q.i})))};
     if(b) mirar(g, b.casilla); else if(x.c != null) mirar(g, x.c); if(b || x.c != null) await espera(150);
     await ITEM[x.k](g, x, c => Promise.all(x.ob.map(o => recibe(o, alVida, c))), b);
-    if(g.visible){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
-    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible) f.position.copy(pos(f.casilla, ALTO)); });
+    if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
+    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto) f.position.copy(pos(f.casilla, ALTO)); });
   }
   // Pisa el cepo: salta de la tierra, se cierra, y el que lo pisó pega el brinco.
   async function pisado(x, alVida){
     const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, .09), o = trampera(); manchas.forEach((q, k) => { if(k.startsWith('cepo') && x.zona.includes(+k.slice(4))){ S.remove(q); manchas.delete(k); } });
     S.add(o); o.position.copy(p); o.scale.setScalar(1.5); hojas(p.clone().setY(.3), 14); polvo(p); await tw(130, t => { o.position.y = -.2 + .29 * t; }); await tw(110, t => o.abre(1 - t)); chispas(p.clone().setY(.4), 0xfff0c0, 14, 380); numero(x.p, '¡CLAC!', 'crit'); onda(p, 0xffc860, .9, 360);
-    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); await espera(380); if(g.visible){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
+    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); await espera(380); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
   }
+  async function levanta(g, p, vida){ reposo(g); velo(g, 1); g.visible = true; g.et.hidden = false; vida(); await tw(640, t => { tumba(g, 1 - su(t)); g.position.y += seno(t) * .5; }); tumba(g, 0); g.muerto = false; polvo(p); }
   // El Ankh: cae el golpe, sube una cruz de oro y vuelve a pararse.
   async function renace(x, alVida){
     const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, ALTO); humo(p.clone().setY(.2), 0x5a4a44, 7, .35, 700, .5); await espera(260); columna(p, 0xffa030, 900, .5, 3.2); chispas(p.clone().setY(.4), 0xffc040, 24, 900, true); luzazo(p.clone().setY(1), 0xff8a20, 60, 800); numero(x.p, '¡REENCARNA!', 'crit');
     const k = new T.Group(), oro = M(0xf2c14a, {metalness: .45, roughness: .25, emissive: 0xc88a18, emissiveIntensity: .5}); add(k, tor(.17, .045), oro, 0, .3, 0).scale.y = 1.35; add(k, caja(.09, .5, .07), oro, 0, -.18, 0); add(k, caja(.42, .09, .07), oro, 0, .05, 0); S.add(k); tw(950, t => { k.position.copy(p).setY(1 + 1.3 * su(t)); k.rotation.y = t * 6.3; k.scale.setScalar(t < .8 ? 1.3 : 1.3 * (1.001 - (t - .8) / .2)); }).then(() => S.remove(k));
-    reposo(g); g.position.copy(p); g.rotation.z = 0; g.visible = true; g.et.hidden = false; alVida(x.p, -x.d); await tw(520, t => { g.scale.setScalar(.05 + .95 * su(t)); g.position.y = ALTO + seno(t) * .7; g.rotation.y = g.gira + (1 - su(t)) * 7; }); g.scale.setScalar(1); polvo(p);
+    await levanta(g, p, () => alVida(x.p, -x.d));
   }
   const SALTA = {
     // Se agacha, pega el salto con una vuelta en el aire y cae levantando polvo.
@@ -625,8 +636,8 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
     if(HABE[k]) await HABE[k](g, x, dan, b); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
-    if(g.visible){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
-    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
+    if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
+    x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
   }
   // Los eventos de una jugada, uno atrás del otro. `alVida(i, d)`: que baje (o suba) la vida del cartelito en el momento justo.
   async function reproducir(ev, P, {alVida, et, alRonda}){
@@ -636,7 +647,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
       else if(x.t === 'mov') await andar(x.p, x.c);
       else if(x.t === 'salto') await saltar(x.p, x.c[0]);
       else if(x.t === 'hab'){
-        if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
+        if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
         await habilidad(x, alVida);
       }
       else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
@@ -655,9 +666,9 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   function camara(){ const a = base + orb.a, D = orb.d * orb.z, y = Math.sin(orb.inc) * D, k = Math.cos(orb.inc) * D; cam.position.set(orb.x + Math.sin(a) * k, y + orb.h, orb.y + Math.cos(a) * k); cam.lookAt(orb.x, orb.h, orb.y); }
   const ray = new T.Raycaster(), punto = new T.Vector2();
   function donde(ev){ const R = r.domElement.getBoundingClientRect(); punto.set((ev.clientX - R.left) / R.width * 2 - 1, -(ev.clientY - R.top) / R.height * 2 + 1); ray.setFromCamera(punto, cam);
-    const l = ray.intersectObjects([...fichas.filter(g => g.visible), ...capa.children], true).filter(q => q.object.visible && (q.object.userData.f != null || q.object.userData.i != null)); if(!l.length) return null;
+    const l = ray.intersectObjects([...fichas.filter(g => g.visible && !g.muerto), ...capa.children], true).filter(q => q.object.visible && (q.object.userData.f != null || q.object.userData.i != null)); if(!l.length) return null;
     // Una ficha puede tapar a otra: entre las que están bajo el mouse y sirven (`sirve`), la que tiene el cuerpo más cerca; si no sirve ninguna, la de adelante.
-    const que = q => { const u = q.object.userData; return u.f != null ? u.f : fichas.findIndex(g => g.visible && g.casilla === u.i); }, m = [...new Set(l.map(que))].filter(f => f >= 0 && sirve(f));
+    const que = q => { const u = q.object.userData; return u.f != null ? u.f : fichas.findIndex(g => g.visible && !g.muerto && g.casilla === u.i); }, m = [...new Set(l.map(que))].filter(f => f >= 0 && sirve(f));
     if(m.length){ const lejos = f => { v3.copy(fichas[f].position); v3.y += .5; v3.project(cam); return Math.hypot((v3.x - punto.x) * R.width, (v3.y - punto.y) * R.height); }, f = m.sort((a, b) => lejos(a) - lejos(b))[0]; return {f, c: fichas[f].casilla}; }
     const f = que(l[0]), u = l[0].object.userData; return {f, c: u.f != null ? fichas[u.f].casilla : u.i}; }
   let baja = null, pasa = '';
@@ -689,14 +700,14 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     if(caja0.clientWidth !== w || caja0.clientHeight !== h) medir();
     vivas.forEach(a => a.fn(Math.min(1, (t - a.t0) / a.ms) || 0));
     const s = t / 1000;
-    fichas.forEach((g, i) => { if(!g.visible) return; const b = quieto ? 0 : Math.sin(s * 2.4 + g.fase); if(!vivas.size) g.cu.scale.set(1 - b * .012, 1 + b * .02, 1 - b * .012); if(g.orbe) g.orbe.rotation.y = s * 2; if(g.cola && !vivas.size) g.cola.rotation.y = Math.sin(s * 5 + g.fase) * .35; if(g.papada && !vivas.size){ const u = Math.pow(Math.max(0, Math.sin(s * 1.7 + g.fase)), 3); g.papada.scale.set(1.3 + .3 * u, .75 + .4 * u, .8 + .35 * u); } if(g.vuela) g.vuela.position.y = .62 + Math.sin(s * 3 + g.fase) * .04; if(g.alas) g.alas.forEach(w => { w.rotation.z = w.lado * (.35 + Math.sin(s * 40) * .45); });
+    fichas.forEach((g, i) => { if(!g.visible || g.muerto) return; const b = quieto ? 0 : Math.sin(s * 2.4 + g.fase); if(!vivas.size) g.cu.scale.set(1 - b * .012, 1 + b * .02, 1 - b * .012); if(g.orbe) g.orbe.rotation.y = s * 2; if(g.cola && !vivas.size) g.cola.rotation.y = Math.sin(s * 5 + g.fase) * .35; if(g.papada && !vivas.size){ const u = Math.pow(Math.max(0, Math.sin(s * 1.7 + g.fase)), 3); g.papada.scale.set(1.3 + .3 * u, .75 + .4 * u, .8 + .35 * u); } if(g.vuela) g.vuela.position.y = .62 + Math.sin(s * 3 + g.fase) * .04; if(g.alas) g.alas.forEach(w => { w.rotation.z = w.lado * (.35 + Math.sin(s * 40) * .45); });
       let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
     if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
     luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
-    fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
+    fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
     flota.forEach(e => proyecta(e, e.p));
   }
   medir(); if(!manual) requestAnimationFrame(cuadro);

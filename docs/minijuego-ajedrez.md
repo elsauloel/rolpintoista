@@ -47,22 +47,29 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 **Números**: probados con miles de partidas de la compu contra la compu (`node docs/bocetos/ajedrez-sim.js [fichas] [partidas]`): con tres por lado cada rol gana entre 4 y 6 de cada 10, el que puso
 primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 jugadas; con cuatro, 26; con siete, 44.
 
+## 💀 Los caídos (dueño, 2026-12-26)
+
+El que cae **queda tirado** en su casilla, gris, con una calavera que dice cuántas rondas quedan para levantarlo (`cadaver`, `CADAVER = 3`, contando desde la ronda siguiente; en la ficha, `cae`).
+No estorba: se le pasa por encima, se puede parar ahí y no tapa los tiros. Después desaparece, y si antes llega el fuego, se quema. Lo ven los dos equipos. Los bichos y la Wallnut no dejan cadáver.
+La jugada que llega se anima **desde el tablero anterior** (`ajFalta`): antes se saltaba primero al resultado, y el que caía desaparecía antes del golpe.
+
 ## 🎒 Los consumibles (T18, dueño, 2026-12-26)
 Uno por ficha, sin repetir en el equipo y a ciegas: el rival ve que lleva algo, no qué. Se usa **una vez**, en el turno de esa ficha, antes o después de moverse y **sin gastar el ataque** (`usar`; después sigue
 la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llevan. Al elegir una ficha ya viene con uno al azar, para que nadie quede trabado. Se tiran por encima de los obstáculos.
 - 🍺 **Pota**: se cura 3, él solo (dueño: «una pota que cure a su propio personaje y listo»; antes era para todo el grupo). · 🧴 **Antídoto**: a él o a uno al lado, saca veneno, raíces, silencio y provocación, y cura 2.
 - 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · ☥ **Ankh de Reencarnación** (antes, Pluma de fénix; el dueño: «históricamente lo que te resucita al morir es el Ankh»): se usa solo; la primera vez que caería, queda con 1.
 - 💣 **Bomba**: hasta a 3; 1 en esa casilla y las de al lado, a propios y ajenos. · 🔥 **Botella incendiaria**: tres casillas, hasta a 3; 1 al que esté ahí al terminar esa ronda y la siguiente.
-- 🪤 **Cepo escondido**: tres casillas **en fila**, atravesadas a donde está él, hasta a 3 y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
+- 🪤 **Cepo**: tres casillas **en triángulo** (la que se toca y dos más del lado de afuera), hasta a 3 y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
   quedó. **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
-- 🧿 **Ojo turco**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. El nombre es provisorio (fue «Tapa de olla»). ·
+- ⚗️ **Poción de revivir** (`revive`; dueño: «una especie de poción que uno le arroja al cadáver»): hasta a 3 casillas; el caído se levanta donde quedó, con 1 de vida, sin consumible y con los skills listos, y juega
+  desde la ronda siguiente. No se puede si hay alguien parado encima. No sirve para los bichos.
+- 🧿 **Amuleto**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. Se probó con más alcance y casi no cambia (al lado 61; a 2 o a 3, 64). En el código es `ojo`. ·
   🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
   (eso es del sapo). No le gasta el movimiento.
 
-**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): Ankh 67, bomba 62, Ojo turco 62, Pota 61, cuerno 61, antídoto 61, botella 56, cepo 55, gancho 54.
-El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52); tres en fila, 64 (55); una flor de siete, 73 (57). Quedó en tres (dueño): rinde lo mismo que la flor y ocupa menos.
-**Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Pluma de fénix como revive (levantar a un aliado
-caído; a confirmar), Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
+**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): Ankh 67, bomba 62, Amuleto 61, Poción de revivir 56 (de a cinco, 58), Pota 61, cuerno 61, antídoto 61, botella 56, cepo 57, gancho 54.
+El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52); tres en fila, 64 (55); una flor de siete, 73 (57). Quedó en tres y en triángulo (dueño): 67 y gana 56, igual que en fila.
+**Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
 
 ## El tablero y los escenarios
 Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del

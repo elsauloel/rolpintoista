@@ -829,6 +829,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-et.e1 .aj-vida i{background:linear-gradient(#ee6a6a,#b0303c)}
 .aj-vida b{position:absolute;inset:0;font:700 14px/14px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 3px #000,0 1px 2px #000}
 .aj-vida.jugo{opacity:.55}
+.aj-cadaver{padding:0 7px;border-radius:9px;background:rgba(15,9,5,.82);font:700 14px/19px "Alegreya Sans",sans-serif;color:#e6d9c4;text-shadow:0 1px 2px #000}
 .aj-est{font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
 .aj-dano{font:700 23px/1 Grenze,serif;color:#fff;background:#c23424;border-radius:10px;padding:2px 9px 4px;box-shadow:0 0 0 2px #ffd9b0,0 4px 10px rgba(0,0,0,.5)}
 .aj-dano.cura{background:#2c8f4c}

@@ -129,7 +129,10 @@ const Ajedrez = (() => {
   // 🔥 El incendio (dueño, 2026-12-26): el tablero se prende fuego desde afuera hacia adentro. Con tres fichas por lado, en la ronda 7; una ronda más tarde por cada ficha
   // que pase de tres. Después, un anillo más cada dos rondas. `fuego`: en qué ronda empieza; `limite`: cuántos anillos están prendidos en la ronda `r`.
   // Con el reloj, cada turno que se pasa de tiempo lo adelanta una ronda; el turno no se pierde (dueño, 2026-12-26; `G.apuro`, `tiempo`).
-  const fuego = G => Math.max(1, 7 - (G.apuro || 0) + Math.max(0, G.P.filter(p => !p.e && p.inv == null).length - 3));
+  // Se puede apagar o cambiarle el ritmo (dueño, 2026-12-26: «para empezar jugando bien tranqui y después ir acelerándolo»): `G.fg` = 'no' | 'tranqui' | 'normal' | 'rapido'. `G.fgIni`: desde qué ronda, si lo cambiaron con la partida andando.
+  const FUEGOS = {no: {n: 'Apagado', txt: 'El tablero no se incendia: se juega hasta que cae un equipo.'}, tranqui: {n: 'Tranqui', desde: 10}, normal: {n: 'Normal', desde: 7}, rapido: {n: 'Rápido', desde: 5}};
+  const ritmo = x => FUEGOS[x] ? x : 'normal', extras = G => Math.max(0, ((G && G.P) || []).filter(p => !p.e && p.inv == null).length - 3);
+  const fuego = G => ritmo(G.fg) === 'no' ? Infinity : Math.max(1, (G.fgIni || FUEGOS[ritmo(G.fg)].desde + extras(G)) - (G.apuro || 0));
   const limite = (G, r) => { const f = fuego(G); return r < f ? 0 : Math.min(RAD + 1, Math.floor((r - f) / 2) + 1); };
 
   // ---------- Una partida (G = D.aj) ----------
@@ -346,7 +349,7 @@ const Ajedrez = (() => {
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev); G.sigue = -1;
-    if(bicho >= 0 && viva(G.P[bicho]) && gana(G) < 0){ G.sigue = bicho; G.P[bicho].jugo = false; G.ult = {n: G.ult.n + 1, ev}; return {ev}; }
+    if(bicho >= 0 && viva(G.P[bicho]) && gana(G) < 0){ G.sigue = bicho; G.P[bicho].jugo = false; G.P[bicho].act = G.ronda; G.ult = {n: G.ult.n + 1, ev}; return {ev}; }
     seguir(G, ev);
     return {ev};
   }
@@ -489,6 +492,16 @@ const Ajedrez = (() => {
     if(o.fichas != null){ const n = armando(D) ? cuantas(D) : 0; D.ajFichas = Math.max(MIN, Math.min(5, Math.round(Number(o.fichas) || MIN))); if(n) return revisarArmado(D, n); }
     return {ok: true};
   }
+  // El incendio: apagado, o desde qué ronda. También con la partida andando: nunca se prende de golpe (lo antes, al terminar esta ronda, y se ve en rojo), y si ya hay fuego sigue como iba.
+  function ponerFuego(D, k){
+    if(!FUEGOS[k]) return mal('Ese ritmo no existe.'); const G = jugando(D) ? D.aj : null, era = ritmo(G ? G.fg : D.ajFuego); D.ajFuego = k; if(!G) return {ok: true};
+    if(enTablero(D) && k !== era){
+      const ap = G.apuro || 0, sigue = limite(G, G.ronda) > 0 ? fuego(G) : 0; delete G.fgIni;
+      if(k !== 'no') G.fgIni = (sigue || Math.max(FUEGOS[k].desde + extras(G) - ap, G.ronda + 1)) + ap;
+      TC.log(D, k === 'no' ? '🔥 El incendio queda apagado.' : `🔥 El incendio va ${FUEGOS[k].n.toLowerCase()}: ${sigue ? 'el fuego sigue como iba' : `empieza en la ronda ${G.fgIni - ap}`}.`);
+    }
+    G.fg = k; return {ok: true};
+  }
   // Pasarse al otro lado (con todos los personajes de esa persona). En el duelo, se cambian.
   function cambiarLado(D, i){
     const t = trabada(D); if(t) return t; const s = D.sillas.find(x => x.id === i); if(!dos(D) || !s) return mal('No se puede.');
@@ -627,7 +640,7 @@ const Ajedrez = (() => {
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;
     if(g < 0){ D.aj.ppt = {a: '', b: '', ronda: P.ronda + 1}; D.aj.pptUlt = ult; TC.log(D, 'Empate: otra vez.'); return {ok: true}; }
     const {mapa, el, gm} = D.aj;
-    D.aj = {paso: 'ubicar', ...vacia(mapa, {el, gm}, g), ter: D.aj.ter || null, pptUlt: ult};
+    D.aj = {paso: 'ubicar', ...vacia(mapa, {el, gm}, g), ter: D.aj.ter || null, pptUlt: ult, fg: ritmo(D.ajFuego)};
     TC.log(D, `Gana ${nombreE(D, g)}: pone la primera ficha, y actúa segundo.`);
     return {ok: true};
   }
@@ -682,6 +695,7 @@ const Ajedrez = (() => {
   function tiempo(D){
     if(!ubicando(D) && !enTablero(D)) return mal('No hay una partida en juego.');
     if(D.aj.tarde === D.paso) return mal('Ya se adelantó en este turno.');
+    if(ritmo(D.aj.fg) === 'no'){ D.aj.tarde = D.paso; TC.log(D, `⏱ Se acabó el tiempo ${deE(D, D.aj.turno)}.`); return {ok: true}; }   // sin incendio, el reloj solo avisa
     D.aj.tarde = D.paso; D.aj.apuro = (D.aj.apuro || 0) + 1; TC.log(D, `⏱ Se acabó el tiempo ${deE(D, D.aj.turno)}: 🔥 el incendio se adelanta una ronda.`);
     return {ok: true};
   }
@@ -752,7 +766,7 @@ const Ajedrez = (() => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

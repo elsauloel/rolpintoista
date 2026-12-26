@@ -20,6 +20,9 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 7. 🔥 **El tablero se prende fuego de afuera hacia adentro** (dueño, 2026-12-26; antes «el borde lastima»): con tres fichas por lado, en la ronda 7; **una ronda más tarde por cada ficha que pase de
    tres** (`Ajedrez.fuego`). Avanza un anillo cada dos rondas (`limite`). Al empezar la ronda, el que está parado en el fuego pierde 2; pasar por encima no lastima. Lo que se prende al terminar la
    ronda se ve en rojo desde antes. El dueño dudaba entre una o dos rondas por ficha: con una, las partidas largas todavía llegan al fuego; con dos, siete por lado empezaría en la 15 y no llegaría nunca.
+   **Se puede apagar o cambiarle el ritmo** (dueño, 2026-12-26: «para empezar jugando bien tranqui y después ir acelerándolo»): Apagado, Tranqui (ronda 10), Normal (7) o Rápido (5), antes de empezar o en plena partida (`D.ajFuego`,
+   `ponerFuego`). Al cambiarlo en plena partida nunca se prende de golpe: lo antes, al terminar esa ronda. Sin incendio, el reloj solo avisa.
+   **Lo que se ve sobre cada ficha** (dueño, 2026-12-26): la vida y, abajo, quién la maneja (en dorado las propias). En el turno propio **brillan** las que se pueden elegir; las que ya jugaron o todavía no pueden, apagadas (`ajBarraClase`).
 8. Gana el que voltea a todas.
 
 ## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
@@ -41,6 +44,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
     lobo; un sapito en una hoja y *Burbujas* con el sapo. Los cuernitos quedan en los tres. Es solo la figura y la animación: los números son los mismos.
   - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
     **Al plantarla provoca a los rivales que tenga al lado** (idea del dueño, 2026-12-26): en su próximo turno solo le pueden pegar a ella. Medido, tres por lado: 49 → 53 de cada 100.
+  - En el tablero, la barra del bicho está apagada hasta que actúa el Summoner; si lo tocan antes, un cartelito dice «Primero actúa el Summoner» (dueño, 2026-12-26).
   - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.
   - Con 5 de vida, el equipo del Summoner ganaba 36 de cada 100; con 7, 49 (tres por lado) y 46 (cuatro).
 

@@ -87,7 +87,9 @@ El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52)
 **Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
 
 ## El tablero y los escenarios
-Un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del
+**El tamaño sale de la cantidad de fichas** (dueño, 2026-12-27: «un mínimo con 3 fichas… cada héroe adicional aumente en 1 el tamaño del mapa»): con tres, el de abajo; una ficha más, un anillo más (4 → 127 casillas, 5 → 169, 8 → 331), con los obstáculos en la misma proporción. Las filas de salida también crecen (3, 4, 4, 5, 5, 6) para que el medio no quede larguísimo. Medido: las partidas duran 5,8 rondas con tres y 9 con ocho, y las clases quedan más parejas cuanto más grande. En el código, cada tamaño es el mismo motor armado con otro radio (`Ajedrez.de(D)`).
+
+Con tres fichas, un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del
 tabernero (teñidas mientras se ponen las fichas) y las cinco del medio, la **zona neutral**.
 **Los obstáculos salen al azar en cada partida** (dueño, 2026-12-26), en todo el mapa, también en las zonas de salida (`Ajedrez.alAzar`, guardados en `aj.ter`): iguales de los dos lados, nunca más de dos
 pegados, toda casilla libre tiene por lo menos dos salidas y se llega a todas. Los lugares fijos de `MAPAS` quedan de muestra (antes de la primera partida) y para los mapas ilustrados.
@@ -147,3 +149,12 @@ Desde que se ve el tablero, un **fondo** de 24 s que se repite, muy por debajo d
 47, hechos con cuentas (`herramientas/efectos_ajedrez.py`), todos en `taberna/musica/efectos.mp3`; `efectos.json` dice dónde está cada uno. Qué suena y a los cuántos milisegundos de cada animación: la tabla `SON` de `taberna/ajedrez-3d.js`
 (una skill, una ficha o un ítem nuevo se suma ahí). El golpe, la cura, el amuleto y la caída salen solos en `recibe`. Fuera del tablero: la campanita cuando te toca, el tic de los últimos 5 segundos, la campana de «¡Tarde!», y ganar o perder.
 Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes juntos suenan una vez, para que no cansen. El cepo escondido no le suena al rival (no recibe la jugada).
+
+## 🤖 La práctica suelta y la dificultad (dueño, 2026-12-27)
+
+- **Desde el inicio del sitio**: «♟️ Practicar ajedrez», arriba de las partidas (`taberna.html?practica=1`). No hace falta partida ni GM, y no lee ni escribe nada en Firebase.
+- Siempre uno contra la compu. El jugador elige todo: dificultad, mapa, fichas (de 3 a 8), incendio y reloj.
+- **Dificultad** (`DIFICULTADES`, `pensar`): Muy fácil, Fácil, Normal y Difícil. Contra la Normal, de cada 100 ganan 22, 40, 50 y 76. Las fáciles a veces juegan cualquier cosa; la Difícil prueba sus mejores jugadas en
+  la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.
+- **Pendiente: «Muy difícil»** (dueño, 2026-12-27: «dejemos como pendiente desarrollar el muy difícil»). Probado: pensar más jugadas o más lejos con el mismo método no le gana a la Difícil (entre 35 y 62 de 100, con pocas partidas).
+  Haría falta otro método (que imagine mejor las respuestas del rival, no solo más).

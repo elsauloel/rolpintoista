@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612288;
+const TABERNA_VER = 202612289;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -150,10 +150,12 @@ const reloj = (() => {
 const dormir = ms => new Promise(r => reloj.en(r, ms));
 
 // ---------- Arranque ----------
+// ?practica=1: la práctica del ajedrez sola, desde la página de inicio (dueño, 2026-12-27: «sin necesidad de ser parte de una partida»). Ni lee ni escribe en Firebase: no gasta cuota.
+const SUELTA = new URLSearchParams(location.search).get('practica') === '1';
 (async function iniciar(){
-  const r = await fbEntrarAPartida();
+  const r = await (SUELTA ? 'ok' : fbEntrarAPartida());
   if(r !== 'ok'){ if(r === 'sin-firebase') $('#panel').innerHTML = '<p>No se pudo conectar con Firebase.</p>'; return; }
-  soyGM = !!fbMiembro.gm; yo = fbUsuario.uid;
+  if(SUELTA) yo = 'yo'; else { soyGM = !!fbMiembro.gm; yo = fbUsuario.uid; }
   pintarSub();
   // Las personalidades, a la vista de todos (dueño, 2026-12-20): la actitud general, sin los detalles de cuándo se retira o cuánto sube.
   // El tabernero ve además cómo juega cada una en detalle (dueño, 2026-12-20: «donde el GM pueda repasar más en detalle cada una»).
@@ -168,7 +170,8 @@ const dormir = ms => new Promise(r => reloj.en(r, ms));
   $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
   $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
-  fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', yo).onSnapshot(snap => {
+  if(SUELTA){ document.title = 'Practicar ajedrez'; document.body.classList.add('suelta'); abrirPractica(); }
+  else { fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', yo).onSnapshot(snap => {
     misFichas = snap.docs.map(d => ({id: d.id, nombre: (d.data() || {}).nombre || 'Personaje'})).sort((a, b) => a.nombre.localeCompare(b.nombre));
     pintarPanel();
   }, () => {});
@@ -179,7 +182,7 @@ const dormir = ms => new Promise(r => reloj.en(r, ms));
       .sort((a, b) => ms(b.data.creado) - ms(a.data.creado));
     if(mesaDoc && mesaDoc.local){ const hay = mesaReal; mesaReal = abiertas[0] || null; if(mesaReal && !hay) toast('🍺 Abrieron una mesa. Salí de la práctica para verla.'); return pintarPanel(); }
     llegoMesa(abiertas[0] || null);
-  }, err => { console.error(err); $('#panel').innerHTML = '<p>No se pudo leer la mesa.</p>'; });
+  }, err => { console.error(err); $('#panel').innerHTML = '<p>No se pudo leer la mesa.</p>'; }); }
   (function tic(){ try{ if(soyGM) anfitrion(); else ajAnfitrion(); }catch(e){ console.error(e); } reloj.en(tic, 2500); })();
   setInterval(gestosSueltos, 1000);
 })();
@@ -207,6 +210,7 @@ function abrirPractica(){
 async function salirPractica(){
   if(!mesaDoc || !mesaDoc.local) return;
   if(TC.enJuego(D) && !AJ.armando(D) && !(await Confirmar.preguntar('La partida de práctica se pierde.', {titulo: 'Salir de la práctica', si: 'Salir'}))) return;
+  if(SUELTA) return location.assign('../index.html');
   if(mesaDoc && mesaDoc.local) cambiarDeMesa(mesaReal);
 }
 // ---------- Llega la mesa ----------
@@ -215,7 +219,7 @@ function llegoMesa(doc){
   avisarVersion(doc && doc.data.datos && doc.data.datos.ver, doc && doc.data.datos);
   const nuevo = doc ? JSON.parse(JSON.stringify(doc.data.datos)) : null;
   const antes = D;
-  D = nuevo;
+  D = nuevo; AJ = Ajedrez.de(D);
   if(!D){ visto = null; if(!ajCorre) anim = null; logMostrado = []; ajModo(); pintar(); gestosDeTurno(); return; }
   if(ajEs()) return ajLlego(antes);   // ♟️ (el ajedrez tiene su tablero y sus animaciones)
   ajModo();
@@ -705,11 +709,11 @@ function pintarQuienSoy(){
   // El nombre del personaje abre su ficha en otra pestaña (dueño, 2026-12-19).
   const fichaUrl = s => `../ficha-personaje/ficha.html?partida=${encodeURIComponent(FB_CAMPANA)}#${encodeURIComponent(s.fichaId)}`;
   const usuario = (fbMiembro && fbMiembro.nombre) || '';
-  el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${mias.map(s => `<a class="pj" href="${esc(fichaUrl(s))}" target="_blank" rel="noopener" title="Abrir la ficha de ${esc(s.n)}">⭐ ${esc(s.n)}</a>`).join('')}${!soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
+  el.innerHTML = `${usuario ? `<span>👤 ${esc(usuario)}</span>` : ''}${soyGM ? '<span>🍺 Tabernero</span>' : ''}${(SUELTA ? [] : mias).map(s => `<a class="pj" href="${esc(fichaUrl(s))}" target="_blank" rel="noopener" title="Abrir la ficha de ${esc(s.n)}">⭐ ${esc(s.n)}</a>`).join('')}${!SUELTA && !soyGM && !mias.length ? '<span class="chico">sin sentarte</span>' : ''}`;
 }
 // Qué juego se está jugando, en el encabezado.
 function pintarSub(){
-  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? `Ajedrez Pintoísta: ${{casa: 'el grupo contra el tabernero', duelo: 'uno contra uno', equipos: 'dos equipos', practica: 'práctica contra la compu'}[AJ.modo(D)]}.` : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
+  const t = SUELTA ? 'Ajedrez Pintoísta: práctica contra la compu.' : `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? `Ajedrez Pintoísta: ${{casa: 'el grupo contra el tabernero', duelo: 'uno contra uno', equipos: 'dos equipos', practica: 'práctica contra la compu'}[AJ.modo(D)]}.` : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
   if($('#sub').textContent !== t) $('#sub').textContent = t;
 }
 function pintar(){ if(ajEs()){ pintarSub(); pintarQuienSoy(); ajPintar(); pintarPanel(); pintarGM(); pintarCronica(); return; } pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }

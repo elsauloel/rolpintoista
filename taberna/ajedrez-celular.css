@@ -21,7 +21,7 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .aj-3d{inset:96px 0 128px}
 .aj-estado{top:6px;max-width:calc(100% - 16px);padding:6px 14px;font-size:15px;line-height:1.2}
 .aj-lados{left:8px;right:8px;top:48px;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:6px}
-.aj-lado,.aj-ronda{padding:4px 9px;font-size:12.5px;text-align:center;border-radius:10px}.aj-lado span{font-size:15px;white-space:nowrap}.aj-ronda b{font-size:16px}.aj-ronda small{font-size:11px;line-height:1.1;max-width:120px}
+.aj-lado,.aj-ronda{padding:4px 9px;font-size:12.5px;text-align:center;border-radius:10px}.aj-lado span{font-size:15px;max-width:116px;line-height:1.15}.aj-ronda b{font-size:16px}.aj-ronda small{font-size:11px;line-height:1.1;max-width:120px}
 .aj-sentados{display:none}
 .aj-reloj{top:112px;left:8px;transform:none}.aj-reloj.poco{width:54px;height:54px;font-size:26px}.aj-apuro,.aj-apuro.ya{top:106px;font-size:13px;padding:4px 10px}.aj-ausente{top:0;max-width:94%;font-size:14px;padding:6px 12px}
 .aj-vida{width:38px;height:14px}.aj-vida b{font-size:11.5px;line-height:11px}.aj-dueno{font-size:10px;line-height:11px}.aj-dano{font-size:17px;padding:1px 6px 2px}.aj-est{font-size:12px}.aj-cadaver{font-size:12px;line-height:16px;padding:0 5px}.aj-num{font-size:28px}.aj-globo{font-size:13px;padding:4px 9px}

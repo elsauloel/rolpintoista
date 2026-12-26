@@ -9,11 +9,20 @@
    - jugar: una ficha por turno, alternando equipos; en cada ronda juega una vez cada una. Mover y después una sola cosa. Sin dados.
    Los roles son datos (`ROLES`): para sumar otros (las razas del GM, que vienen después) alcanza con agregarlos ahí y su acción en `opciones`/`aplicar`.
    El tablero: los obstáculos salen al azar en cada partida (`alAzar`; alto = tapa el paso y el tiro; bajo = tapa solo el paso). Los fijos de `MAPAS` quedan de muestra y para los ilustrados.
-   Casilla = fila × ANCHO + columna. El tablero es un hexágono de 6 por lado (91 casillas, once filas de 6 a 11; era de 5 hasta el 2026-12-26): girado media vuelta es igual.
-   El grupo sale de las tres filas de abajo y el tabernero de las tres de arriba (`SALIDA`); las cinco del medio son la zona neutral, y ahí van los obstáculos.
+   Casilla = fila × ANCHO + columna. El tablero es un hexágono de 6 por lado (91 casillas, once filas de 6 a 11) con tres fichas, y un anillo más por cada ficha extra (dueño, 2026-12-27): girado media vuelta es igual.
+   El grupo sale de las filas de abajo y el tabernero de las de arriba (`SALIDA`, tres en el chico); las del medio son la zona neutral, y ahí van los obstáculos.
    Diseño y números: docs/minijuego-ajedrez.md. Pantalla: taberna/ajedrez.js y taberna/ajedrez-3d.js.
    ========================================================= */
+// El tamaño del tablero sale de la cantidad de fichas (dueño, 2026-12-27: «un mínimo con 3 fichas, y cada héroe adicional aumenta en 1 el tamaño del mapa»): con tres, el hexágono de 6 por lado (radio 5); una
+// ficha más, un anillo más. Todo lo de abajo se arma una vez por radio (`tablero(rad)`), y cada función usa el de la partida que le pasan (`ancho`). `Ajedrez.de(D)`: el mismo, con las casillas (`CEL`, `zona`,
+// `anillo`, `id`…) de esa partida; `Ajedrez` a secas trae las del más chico.
 const Ajedrez = (() => {
+  const CHICO = 5, GRANDE = 10, hechos = {}, crudo = r => hechos[r] = hechos[r] || tablero(r);
+  const radioDe = n => Math.max(CHICO, Math.min(GRANDE, CHICO + n - 3));
+  const radio = o => { const a = o && (o.ancho || o.aj && o.aj.ancho), r = (a - 1) / 2; return Number.isInteger(r) && r >= CHICO && r <= GRANDE ? r : 0; };
+  const con = {}, para = r => { if(con[r]) return con[r]; const X = con[r] = {...crudo(r)};
+    Object.keys(X).forEach(k => { if(typeof X[k] === 'function') X[k] = (o, ...a) => crudo(o && typeof o === 'object' && radio(o) || r)[k](o, ...a); }); return Object.assign(X, {para, de: D => para(radio(D) || CHICO), radioDe}); };
+const tablero = RAD => {
   const TC = typeof TresCopas !== 'undefined' ? TresCopas : require('./tres-copas.js');
   const MIN = 3, TURNO_S = 30, CRITICO = 2, BORDE = 2;
   // v vida · m pasos · a daño · r alcance del ataque. De cada skill: esp = rondas de espera · alc = a qué distancia (0 = sobre sí) · d = daño.
@@ -78,7 +87,8 @@ const Ajedrez = (() => {
   const ANKH = 1;
 
   // ---------- El tablero ----------
-  const RAD = 5, F = 2 * RAD + 1, ANCHO = F, SALIDA = 3, W = f => ANCHO - Math.abs(f - RAD), id = (c, f) => f * ANCHO + c, CEL = [];
+  // Las filas de salida crecen con el tablero, para que el medio no quede larguísimo: 3 con radio 5, 4 con 6 y 7, 5 con 8 y 9, 6 con 10 (en el medio quedan 5, 5, 7, 7, 9 y 9).
+  const F = 2 * RAD + 1, ANCHO = F, SALIDA = 3 + Math.ceil((RAD - CHICO) / 2), W = f => ANCHO - Math.abs(f - RAD), id = (c, f) => f * ANCHO + c, CEL = [];
   for(let f = 0; f < F; f++) for(let c = 0; c < W(f); c++) CEL.push(id(c, f));
   const espejo = i => { const f = i / ANCHO | 0; return id(W(f) - 1 - i % ANCHO, F - 1 - f); };
   const C = [], DE = {};
@@ -103,7 +113,7 @@ const Ajedrez = (() => {
   }
   const anillo = i => RAD - Math.max(...C[i].map(Math.abs));
   const terreno = {};
-  Object.entries(MAPAS).forEach(([k, m]) => { const T = terreno[k] = {}; ['alto', 'bajo'].forEach(q => m[q].forEach(([c, f]) => { const i = id(c, f); T[i] = q; T[espejo(i)] = q; })); });
+  Object.entries(MAPAS).forEach(([k, m]) => { const T = terreno[k] = {}; ['alto', 'bajo'].forEach(q => m[q].forEach(([c, f]) => { const y = f - CHICO, i = DE[(c + Math.max(-CHICO, -CHICO - y)) + ',' + y]; T[i] = q; T[espejo(i)] = q; })); });
   const T = G => G.ter || terreno[G.mapa] || {};
   // Los obstáculos de una partida (dueño, 2026-12-26: al azar, y «que no estén solo en la zona neutral, que estén en todo el mapa»). Iguales de los dos lados, para que sea justo;
   // nunca más de dos pegados; a cada casilla libre se puede llegar, y tiene al menos dos salidas. El templo lleva siempre el altar en el centro.
@@ -111,14 +121,14 @@ const Ajedrez = (() => {
     const z = rnd || Math.random, medio = id(RAD, RAD), libre = (t, i) => !t[i];
     for(let vez = 0; vez < 60; vez++){
       const t = {}; if(mapa === 'templo' || z() < .4) t[medio] = 'bajo';
-      const pares = ['alto', 'alto', 'alto', 'alto', ...(z() < .5 ? ['alto'] : []), 'bajo', 'bajo', 'bajo', ...(z() < .5 ? ['bajo'] : [])];
+      const mas = CEL.length / 91, pares = [...Array(Math.round((z() < .5 ? 5 : 4) * mas)).fill('alto'), ...Array(Math.round((z() < .5 ? 4 : 3) * mas)).fill('bajo')];   // (la misma proporción en cualquier tamaño)
       const l = CEL.filter(i => i < espejo(i)).map(i => [z(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       for(const i of l){
         if(!pares.length) break;
         const j = espejo(i); if(t[i]) continue;
         t[i] = t[j] = pares[0];
         const cerca = c => VEC[c].filter(v => t[v]).length;
-        const mal = [i, j].some(c => cerca(c) > 1 || VEC[c].some(v => t[v] && cerca(v) > 1)) || CEL.some(c => libre(t, c) && VEC[c].filter(v => libre(t, v)).length < 2) || zona(0).filter(c => t[c]).length > 5;
+        const mal = [i, j].some(c => cerca(c) > 1 || VEC[c].some(v => t[v] && cerca(v) > 1)) || CEL.some(c => libre(t, c) && VEC[c].filter(v => libre(t, v)).length < 2) || zona(0).filter(c => t[c]).length > 5 * mas;
         if(mal){ delete t[i]; delete t[j]; } else pares.shift();
       }
       const libres = CEL.filter(c => libre(t, c)), va = new Set([libres[0]]); va.forEach(c => VEC[c].forEach(v => { if(libre(t, v)) va.add(v); }));   // (al recorrer un Set, lo que se suma también se recorre)
@@ -164,6 +174,7 @@ const Ajedrez = (() => {
   const quienEmpieza = abre => 1 - abre;
   // Para probar: una partida con todo puesto.
   function nueva(mapa, A, B, rnd){
+    const X = crudo(radioDe(A.length)); if(X.RAD !== RAD) return X.nueva(mapa, A, B, rnd);
     const f = l => l.map(r => ({rol: r.rol || r, id: r.id || '', ...(r.it ? {it: r.it} : {})})), G = vacia(mapa, {el: f(A), gm: f(B)}, (rnd || Math.random)() < .5 ? 0 : 1); G.ter = alAzar(mapa, rnd);
     while(!G.ronda){ const m = G.mano[G.turno ? 'gm' : 'el'], r = m[Math.floor((rnd || Math.random)() * m.length)].rol; ubicar(G, r, dondePoner(G, G.turno, r, rnd)); }
     return G;
@@ -438,19 +449,58 @@ const Ajedrez = (() => {
     if(u.it === 'gancho'){ if(anillo(p.p) < limite(G, G.ronda + 1) && anillo(u.fin) >= limite(G, G.ronda + 1)) return 2; if(p.v < 4 || p.sil || riv.some(q => alcanza(p, q.p))) return -1; const b = riv.filter(q => alcanza(p, q.p) || dist(u.fin, q.p) <= rol(p).m + rol(p).r); return b.length ? 1 + b.length * .1 - riv.filter(q => !q.jugo && alcanza(q, u.fin)).length * .4 : -1; }
     return -1;
   }
-  function sugerir(G, ruido, rnd, l){
+  // `todas`: si viene una lista, deja ahí todas las jugadas posibles con su puntaje (para el que piensa más adelante).
+  function sugerir(G, ruido, rnd, l, todas, sinIt){
     let m = null; rnd = rnd || Math.random;
-    (l || libres(G, G.turno)).forEach(i => { const at = G.P[i].p; usos(G, i, at).forEach(u => { const s = vale(G, i, u); if(s > 0 && (!m || s > m.s)) m = {s, i, at, via: '', t: '', usa: true, b: u.b, ...(u.c != null ? {c: u.c} : {})}; }); });
-    if(m) return m;
+    if(!sinIt) (l || libres(G, G.turno)).forEach(i => { const at = G.P[i].p; usos(G, i, at).forEach(u => { const s = vale(G, i, u); if(todas && s > -1.5) todas.push({s, i, at, via: '', t: '', usa: true, b: u.b, ...(u.c != null ? {c: u.c} : {})}); if(s > 0 && (!m || s > m.s)) m = {s, i, at, via: '', t: '', usa: true, b: u.b, ...(u.c != null ? {c: u.c} : {})}; }); });
+    if(m && !todas) return m; m = null;
     (l || libres(G, G.turno)).forEach(i => {
       const anda = [...pasos(G, i).keys()], salta = saltos(G, i).filter(x => !anda.includes(x)); const mejor = G.P[i].hizo ? null : Math.max(...anda.map(x => lugar(G, i, x)));
       [...anda, ...salta].forEach((at, n) => [null, ...opciones(G, i, at)].forEach(a => {
         if(a && a.t === 'ataque' && G.P[a.b].e === G.P[i].e) return;   // (romper la nuez propia: que lo decida una persona)
         const via = n >= anda.length ? 'salto' : '', s = puntaje(G, i, at, a, mejor) - (via ? 1 : 0) + rnd() * (ruido == null ? 1.5 : ruido);
-        if(!m || s > m.s) m = {s, i, at, via, t: a ? a.t : '', b: a ? a.b : -1, ...(a && a.c != null ? {c: a.c} : {})};
+        if(!todas && m && s <= m.s) return; const j = {s, i, at, via, t: a ? a.t : '', b: a ? a.b : -1, ...(a && a.c != null ? {c: a.c} : {})}; if(todas) todas.push(j); if(!m || s > m.s) m = j;
       }));
     });
     return m;
+  }
+
+  // ---------- La dificultad de la compu en la práctica (dueño, 2026-12-27) ----------
+  // Las fáciles se distraen (`azar`: cuántas veces juega cualquier cosa; `ruido`: cuánto duda). Las difíciles prueban en su cabeza las mejores jugadas (`ramas`) y cómo seguiría la partida `hondo` vueltas,
+  // tantas veces como puedan (`vueltas`) hasta `ms`. No espía: no mira los consumibles del otro ni los cepos escondidos.
+  const DIFICULTADES = {
+    muyfacil: {n: 'Muy fácil', txt: 'Se distrae seguido y casi no usa sus consumibles.', azar: .5, ruido: 6, sinIt: true},
+    facil: {n: 'Fácil', txt: 'Juega bien de a ratos: duda y se equivoca.', azar: .4, ruido: 5},
+    normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3},
+    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900}
+  };
+  const dificultad = D => DIFICULTADES[D.ajDif] ? D.ajDif : 'normal';
+  const copiaG = G => ({...G, P: G.P.map(p => ({...p, cd: [...p.cd]})), sue: (G.sue || []).slice(), ult: {n: 0, ev: []}});
+  const sinSecretos = (G, e) => { const g = copiaG(G); g.P.forEach(p => { if(p.e !== e) p.it = ''; }); g.sue = g.sue.filter(x => x.t !== 'cepo' || x.e === e); return g; };
+  // Cómo va la partida para el equipo `e`: las que quedan, su vida y lo que les cuelga.
+  function balance(G, e){
+    const g = gana(G); if(g >= 0) return g === 2 ? 0 : (g === e ? 1 : -1) * (90 - Math.min(20, G.ronda));
+    return G.P.reduce((s, p) => { if(!viva(p) || quieta(p)) return s; const v = Math.max(0, p.v - (p.ven || 0)); return s + (p.e === e ? 1 : -1) * (esInv(p) ? .8 + v * .4 : 7 + valor(p) * .8 + v * 1.7 + (p.it ? 1 : 0) + (p.esc ? .4 : 0)); }, 0);
+  }
+  // Va pensando de a un cachito (un `yield` por partida imaginada), para no trabar la pantalla. Lo que devuelve es la jugada, como `sugerir`.
+  function* pensar(G, nivel, rnd){
+    const N = DIFICULTADES[nivel] || DIFICULTADES.normal, e = G.turno; rnd = rnd || Math.random;
+    if(!N.ramas) return sugerir(G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
+    const V = sinSecretos(G, e), l = [], n = {}; sugerir(V, 0, rnd, null, l); l.sort((a, b) => b.s - a.s);
+    const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= 2; }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
+    let vivos = cand; if(vivos.length < 2) return cand[0] ? cand[0].j : sugerir(G, .3, rnd);
+    for(let q = 0; q < N.vueltas; q++){
+      const sem = Math.floor(rnd() * 2147483645) + 1;
+      for(const x of vivos){
+        const g = copiaG(V); let z = sem; const r1 = () => (z = z * 16807 % 2147483647) / 2147483647;
+        if(jugar(g, x.j).error){ x.n++; x.s -= 999; continue; }
+        const largo = g.P.filter(p => viva(p) && !quieta(p)).length * N.hondo;
+        for(let k = 0; k < largo && gana(g) < 0; k++){ const m = sugerir(g, .4, r1); if(!m || jugar(g, m).error) break; }
+        x.s += balance(g, e); x.n++; if((yield q) && q > 0) return vivos.sort((a, b) => b.s / b.n - a.s / a.n)[0].j;   // (se acabó el tiempo: la mejor hasta ahora)
+      }
+      vivos.sort((a, b) => b.s / b.n - a.s / a.n); if(q > 0) vivos = vivos.slice(0, Math.max(3, Math.ceil(vivos.length * .7)));
+    }
+    return vivos[0].j;
   }
 
   // ---------- La mesa (D) ----------
@@ -469,12 +519,13 @@ const Ajedrez = (() => {
   const lado = (D, s) => dos(D) && s && s.lado ? 1 : 0, delLado = (D, e) => activos(D).filter(s => lado(D, s) === e);
   const lista = (D, e) => D.aj[e ? 'gm' : 'el'], pone = (D, e, l) => { D.aj[e ? 'gm' : 'el'] = l; };
   // De a cuántas fichas por lado se puede (entre jugadores y en la práctica): de tres a cinco, y nunca menos que los que haya en un lado.
+  const maxFichas = D => modo(D) === 'practica' ? Object.keys(ROLES).length : 5;   // (en la práctica, hasta las ocho clases; dueño, 2026-12-27)
   const minFichas = D => dos(D) ? Math.max(MIN, ...[0, 1].map(e => (jugando(D) ? activos(D) : D.sillas).filter(s => lado(D, s) === e).length)) : MIN;
   // Cómo se llama cada lado, y con «de» y «a» adelante.
   const nombreE = (D, e) => { const m = modo(D); if(m === 'duelo'){ const s = D.sillas.find(x => lado(D, x) === e && (x.juega || !jugando(D))); return s ? s.n : 'el otro'; } return {casa: ['el grupo', 'el tabernero'], practica: ['tu equipo', 'la compu'], equipos: ['el equipo verde', 'el equipo rojo']}[m][e ? 1 : 0]; };
   const deE = (D, e) => ('de ' + nombreE(D, e)).replace(/^de el /, 'del '), aE = (D, e) => ('a ' + nombreE(D, e)).replace(/^a el /, 'al ');
   const puedenDos = D => activos(D).length * 2 <= Object.keys(ROLES).length;
-  const cuantas = D => modo(D) === 'casa' ? Math.max(MIN, activos(D).length * por(D)) : Math.max(minFichas(D), Math.min(5, Math.round(Number(D.ajFichas) || MIN)));
+  const cuantas = D => modo(D) === 'casa' ? Math.max(MIN, activos(D).length * por(D)) : Math.max(minFichas(D), Math.min(maxFichas(D), Math.round(Number(D.ajFichas) || MIN)));
   const por = (D, e) => modo(D) === 'casa' ? D.ajPor === 2 && puedenDos(D) ? 2 : 1 : Math.floor(cuantas(D) / Math.max(1, delLado(D, e || 0).length));
   const delEquipo = (D, e) => cuantas(D) - (modo(D) === 'casa' ? activos(D).length : delLado(D, e || 0).length) * por(D, e);
   const nombre = (D, i) => (D.sillas.find(s => s.id === i) || {}).n || 'Alguien';
@@ -498,7 +549,7 @@ const Ajedrez = (() => {
     if(o.modo && MODOS[o.modo] && o.modo !== 'practica'){ const era = dos(D); D.ajModo = o.modo; if(!era || o.modo === 'duelo') D.sillas.forEach(s => { delete s.lado; }); if(!dos(D)) D.sillas = D.sillas.filter(s => !s.casa); acomodar(D); }
     if(o.plata != null) D.ajPlata = !!o.plata;
     if(o.monto != null) D.ajMonto = Math.max(1, Math.min(999, Math.round(Number(o.monto) || 1)));
-    if(o.fichas != null){ const n = armando(D) ? cuantas(D) : 0; D.ajFichas = Math.max(MIN, Math.min(5, Math.round(Number(o.fichas) || MIN))); if(n) return revisarArmado(D, n); }
+    if(o.fichas != null){ const n = armando(D) ? cuantas(D) : 0; D.ajFichas = Math.max(MIN, Math.min(maxFichas(D), Math.round(Number(o.fichas) || MIN))); if(n){ medir(D, null, true); return revisarArmado(D, n); } }
     return {ok: true};
   }
   // El incendio: apagado, o desde qué ronda. También con la partida andando: nunca se prende de golpe (lo antes, al terminar esta ronda, y se ve en rojo), y si ya hay fuego sigue como iba.
@@ -539,14 +590,16 @@ const Ajedrez = (() => {
     D.sillas.forEach(s => { if(s.casa) s.f = Math.max(s.f, monto(D)); s.juega = !plata(D) || s.f >= 1; s.fuera = false; s.fIni = s.f; s.puesto = 0; s.total = 0; });
     const ks = Object.keys(MAPAS);
     D.aj = {paso: 'armar', mapa: MAPAS[D.ajMapa] ? D.ajMapa : ks[Math.floor((rnd || Math.random)() * ks.length)], el: [], gm: [], listo: [false, false]};
-    D.aj.ter = alAzar(D.aj.mapa, rnd);
+    medir(D, rnd);
     TC.log(D, `— Partida ${D.mano}: ${MAPAS[D.aj.mapa].n} —`);
     return {ok: true};
   }
+  // El tablero de esta partida, según cuántas fichas van: se rehace si cambió la cantidad mientras se arma (`solo`: nada más que en ese caso).
+  function medir(D, rnd, solo){ const X = crudo(radioDe(cuantas(D))); if(solo && D.aj.ancho === X.ANCHO) return; D.aj.ancho = X.ANCHO; D.aj.ter = X.alAzar(D.aj.mapa, rnd); }
   function elegirMapa(D, k){
     if(k !== 'azar' && !MAPAS[k]) return mal('Ese escenario no existe.');
     if(jugando(D) && !armando(D)) return mal('La partida ya empezó.');
-    D.ajMapa = k; if(armando(D) && k !== 'azar' && k !== D.aj.mapa){ D.aj.mapa = k; D.aj.ter = alAzar(k); }
+    D.ajMapa = k; if(armando(D) && k !== 'azar' && k !== D.aj.mapa){ D.aj.mapa = k; medir(D); }
     return {ok: true};
   }
   const silla = (D, i) => activos(D).find(s => s.id === i);
@@ -635,7 +688,7 @@ const Ajedrez = (() => {
   function arrancar(D){
     if(!D.aj.listo[0] || !D.aj.listo[1]) return {ok: true};
     const {el, gm, mapa, ter} = D.aj;
-    D.aj = {paso: 'ppt', mapa, ter: ter || null, el, gm, ppt: {a: '', b: '', ronda: 1}, pptUlt: null}; D.paso++;
+    D.aj = {paso: 'ppt', mapa, ancho: D.aj.ancho, ter: ter || null, el, gm, ppt: {a: '', b: '', ronda: 1}, pptUlt: null}; D.paso++;
     TC.log(D, 'Están las fichas: piedra, papel o tijera para ver quién pone la primera.');
     return {ok: true};
   }
@@ -650,8 +703,8 @@ const Ajedrez = (() => {
     const g = P.a === P.b ? -1 : VENCE[P.a] === P.b ? 0 : 1;
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;
     if(g < 0){ D.aj.ppt = {a: '', b: '', ronda: P.ronda + 1}; D.aj.pptUlt = ult; TC.log(D, 'Empate: otra vez.'); return {ok: true}; }
-    const {mapa, el, gm} = D.aj;
-    D.aj = {paso: 'ubicar', ...vacia(mapa, {el, gm}, g), ter: D.aj.ter || null, pptUlt: ult, fg: ritmo(D.ajFuego)};
+    medir(D, rnd, true); const {mapa, el, gm} = D.aj;
+    D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D))).vacia(mapa, {el, gm}, g), ter: D.aj.ter || null, pptUlt: ult, fg: ritmo(D.ajFuego)};
     TC.log(D, `Gana ${nombreE(D, g)}: pone la primera ficha, y actúa segundo.`);
     return {ok: true};
   }
@@ -779,7 +832,9 @@ const Ajedrez = (() => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
+};
+  return para(CHICO);
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

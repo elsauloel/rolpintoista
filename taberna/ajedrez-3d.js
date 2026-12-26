@@ -2,7 +2,7 @@
    fuera un juego de mesa»). Módulo que carga taberna/ajedrez.js recién cuando se abre el juego. Todo está dibujado con código, sin imágenes.
    No sabe de reglas: recibe las fichas y los eventos de comun/ajedrez.js y los muestra. Three.js (MIT) va en lib/, de la casa: no depende de otro sitio. */
 import * as T from './lib/three.module.min.js';
-const A = Ajedrez;
+let A = Ajedrez;   // (con las casillas del tablero que se está viendo: lo cambia `mapa`)
 const M = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .65, ...o});
 const add = (p, g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 const cil = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), esf = a => new T.SphereGeometry(a, 20, 14), caja = (a, b, c) => new T.BoxGeometry(a, b, c),
@@ -238,7 +238,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   let dpr = Math.min(1.5, window.devicePixelRatio || 1);
   r.setPixelRatio(dpr); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.15;
   caja0.appendChild(r.domElement); r.domElement.className = 'aj-lienzo';
-  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60);
+  const S = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 220);
   const cielo = new T.HemisphereLight(0xffe6c0, 0x30201a, 1.15); S.add(cielo);
   const sol = new T.DirectionalLight(0xffe2b0, 2.5); sol.position.set(-6, 11, 4); sol.castShadow = true; sol.shadow.mapSize.set(1536, 1536); Object.assign(sol.shadow.camera, {left: -8, right: 8, top: 8, bottom: -8}); sol.shadow.radius = 4; S.add(sol);
   const chispaLuz = new T.PointLight(0xff7a20, 0, 5); S.add(chispaLuz);
@@ -246,12 +246,16 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const ALTO = .08;
 
   // El tablero. Las casillas de salida van teñidas con el color de su equipo (fuerte mientras se ponen las fichas, apenas al jugar); las del medio, la zona neutral, sin teñir.
-  const LADO = 1.04 * A.RAD + 1.34, TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
+  let LADO, TINTE;
+  function tamano(rad){ A = Ajedrez.para(rad); LADO = 1.04 * rad + 1.34; TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
+    const k = LADO + 1.5; Object.assign(sol.shadow.camera, {left: -k, right: k, top: k, bottom: -k, far: 80}); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(-6, 11, 4).multiplyScalar(k / 8); }
+  tamano(5);
   const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = [];
   // `semilla`: el número de la partida: qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso. `ter`: dónde están (los de esta partida; si no, los de muestra).
   // (`mira`: lo que tiene cara mira para el lado del grupo.)
-  function mapa(k, semilla = 0, ter){
-    const T0 = ter || A.terreno[k], clave = k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
+  function mapa(k, semilla = 0, ter, rad = 5){
+    if(rad !== A.RAD){ tamano(rad); medir(); }
+    const T0 = ter || A.terreno[k], clave = rad + k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
     const [, borde, col] = PISO[k];
     add(capa, cil(LADO + .05, LADO + .25, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
     add(capa, new T.TorusGeometry(LADO, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
@@ -271,7 +275,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function zonas(f){ const v = mapaVisto + f; if(v === zonaVista) return; zonaVista = v; TINTE.forEach(z => z.l.forEach(i => casillas[i].material.color.copy(casillas[i].userData.k0).lerp(z.c, f))); }
   // 🔥 El incendio (dueño, 2026-12-26): los `n` anillos de afuera, prendidos. Cinco llamas por casilla, contra el borde para no tapar a la ficha; se dibujan todas juntas.
   // Un anillo nuevo se prende de a una casilla, dando la vuelta. Lo quemado queda negro.
-  const LLAMAS = 5, llama = [[.15, .85, 0xff5a10, .85], [.085, .5, 0xffd24a, .95]].map(([r, h, c, o]) => { const g = cono(r, h, 6); g.translate(0, h / 2, 0); const m = new T.InstancedMesh(g, new T.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false}), A.CEL.length * LLAMAS); m.count = 0; m.frustumCulled = false; S.add(m); return m; });
+  const LLAMAS = 5, llama = [[.15, .85, 0xff5a10, .85], [.085, .5, 0xffd24a, .95]].map(([r, h, c, o]) => { const g = cono(r, h, 6); g.translate(0, h / 2, 0); const m = new T.InstancedMesh(g, new T.MeshBasicMaterial({color: c, transparent: true, opacity: o, depthWrite: false}), A.para(10).CEL.length * LLAMAS); m.count = 0; m.frustumCulled = false; S.add(m); return m; });
   let arde = [], fuegoVisto = ''; const mat4 = new T.Object3D(), brasa = new T.Color(0x24130c);
   function fuego(n){
     const v = zonaVista + '|' + n; if(v === fuegoVisto) return; fuegoVisto = v; const antes = new Map(arde.map(q => [q.i, q.t])), t = ahora();

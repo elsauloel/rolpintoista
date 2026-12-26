@@ -76,4 +76,6 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   → Decidido y hecho (2026-12-26): los turnos quedan como estaban, y **en el grupo nadie repite hasta que todos hayan jugado una ficha**; dentro de eso eligen ellos quién va. La pantalla dice a quiénes les toca.
 - [x] **T19** · 🎬 **Tráiler nuevo de un minuto** (dueño, 2026-12-26): con el Summoner, alguna escena usando un ítem y el resto a criterio de Claude. Y aparte, un video con las animaciones de todos los ítems.
   → Hecho (2026-12-26): los dos videos mandados al dueño, con efectos de sonido de muestra (hechos con cuentas) que pueden servir de base para los del juego (T15).
+- [x] **T20** · 🎬 **Tráiler de un minuto con lo nuevo del ajedrez** (dueño, 2026-12-27): partida libre, contra la compu, contra un amigo, la cajita, peleas, los héroes y los mapas.
+  → Hecho (2026-12-27): mandado al dueño (el video no va en el repo).
 - **♟️ Ajedrez: la dificultad «Muy difícil»** (dueño, 2026-12-27). Con el método de la Difícil, pensar más no alcanza; ver el final de [`minijuego-ajedrez.md`](minijuego-ajedrez.md).

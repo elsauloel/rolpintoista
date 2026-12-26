@@ -1,0 +1,44 @@
+/* 📱 La taberna en el teléfono (dueño, 2026-12-27: «para yo poder testearlo y jugarlo en el teléfono contra la máquina»). Se carga con `media`: en la compu no hace nada.
+   Pensado para el ♟️ ajedrez; las otras dos mesas solo se acomodan en una columna. */
+html,body{overscroll-behavior:none}button{touch-action:manipulation}
+.cabecera{padding:6px 8px 6px 102px;gap:8px;min-height:58px;flex-wrap:nowrap}
+.cabecera h1{font-size:21px;white-space:nowrap;margin-right:auto}.cabecera .sub,.quien-soy,#vol-musica{display:none!important}
+.con-ajedrez .cabecera h1{display:none}.con-ajedrez .cabecera{justify-content:flex-start}
+.cabecera .cajon-btn{font-size:0;padding:8px 10px;min-height:40px;position:relative}.cabecera .cajon-btn::before{content:"📜";font-size:18px}.cabecera .cajon-btn b{position:absolute;top:-5px;right:-5px;font-size:11px}
+.cabecera button{flex:none}
+main.band,body.sin-lado main.band{padding:0}
+.juego{display:flex!important;flex-direction:column;gap:0}
+.tablero{border-radius:0}
+/* el panel: en el ajedrez, guardado detrás del ⚙; si no hay mesa, es la pantalla */
+.lado,body.sin-lado .lado{position:static;width:auto;padding:0 10px 20px;transform:none;order:-1}.lado .panel{margin-left:0}.lado .plegar,.solapa{display:none}
+body.con-ajedrez .lado{position:fixed;inset:58px 0 0 0;width:auto;padding:10px 10px 80px;background:rgba(12,20,16,.97);z-index:60;order:0;transform:none}
+body.con-ajedrez.sin-lado .lado{transform:translateX(105%)}
+body.con-ajedrez .lado .plegar{display:block;position:fixed;top:auto;left:10px;right:10px;bottom:12px;width:auto;height:50px;float:none;margin:0;border:1px solid var(--brass);border-radius:12px;font-size:0}.con-ajedrez .lado .plegar::after{content:"Volver al tablero";font:700 18px Grenze,serif}
+body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px;right:8px;writing-mode:horizontal-tb;transform:none;padding:0;width:40px;height:40px;border:1px solid var(--brass);border-radius:12px;font-size:0;z-index:61}.con-ajedrez .solapa::before{content:"⚙";font-size:20px}
+.cronica.cajon{left:8px!important;right:8px!important;top:64px!important;width:auto!important;max-height:70vh;z-index:80}#cronica-flota{display:none}
+.caja-reglas{max-width:calc(100vw - 16px)!important;padding:16px!important}
+/* lo que va encima del tablero */
+.aj-3d{inset:96px 0 128px}
+.aj-estado{top:6px;max-width:calc(100% - 16px);padding:6px 14px;font-size:15px;line-height:1.2}
+.aj-lados{left:8px;right:8px;top:48px;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:6px}
+.aj-lado,.aj-ronda{padding:4px 9px;font-size:12.5px;text-align:center;border-radius:10px}.aj-lado span{font-size:15px;white-space:nowrap}.aj-ronda b{font-size:16px}.aj-ronda small{font-size:11px;line-height:1.1;max-width:120px}
+.aj-sentados{display:none}
+.aj-reloj{top:112px;left:8px;transform:none}.aj-reloj.poco{width:54px;height:54px;font-size:26px}.aj-apuro,.aj-apuro.ya{top:106px;font-size:13px;padding:4px 10px}.aj-ausente{top:0;max-width:94%;font-size:14px;padding:6px 12px}
+.aj-vida{width:38px;height:14px}.aj-vida b{font-size:11.5px;line-height:11px}.aj-dueno{font-size:10px;line-height:11px}.aj-dano{font-size:17px;padding:1px 6px 2px}.aj-est{font-size:12px}.aj-cadaver{font-size:12px;line-height:16px;padding:0 5px}.aj-num{font-size:28px}.aj-globo{font-size:13px;padding:4px 9px}
+.aj-info,.aj-info.der{left:8px;right:8px;bottom:auto;top:110px;width:auto;font-size:14px;z-index:12}
+.aj-centrar{display:block;position:absolute;right:8px;top:112px;z-index:7;min-height:38px;padding:6px 12px;font-size:14px}
+/* los botones: grandes, para el dedo; los colores ya dicen qué es cada uno */
+.aj-barra{left:6px;right:6px;bottom:max(6px,env(safe-area-inset-bottom));width:auto;max-width:none;transform:none}
+.aj-que{display:block;margin:0 auto 6px;padding:5px 10px;border-radius:10px;background:rgba(15,9,5,.92);color:#f1e6d2;font-size:13.5px;line-height:1.25;text-align:center}
+.aj-accs{gap:6px}.aj-grupo,.aj-grupo>div{display:contents}.aj-grupo>span{display:none}
+.aj-grupo .aj-acc{flex:1 1 30%;min-width:0;min-height:52px;padding:6px 4px}.aj-grupo .aj-acc b{font-size:15.5px;white-space:normal}.aj-grupo .aj-acc small{font-size:11.5px;white-space:normal;line-height:1.1}.aj-acc em{font-size:11.5px;padding:1px 4px}
+.aj-grupo .aj-acc.no{flex:0 0 52px}
+.aj-mano{flex-wrap:wrap;gap:5px}.aj-mano .aj-rol{padding:2px 8px 2px 2px;grid-template-columns:44px auto}.aj-mano .aj-rol img{height:46px}.aj-mano .aj-rol .aj-num4{font-size:11.5px;max-width:112px}.aj-nota{font-size:13px;line-height:1.2}
+/* armar el equipo y las demás ventanas */
+.aj-centro{padding:12px 10px;max-width:none;width:calc(100% - 12px)!important;max-height:calc(100% - 60px)}
+.aj-centro.armar{top:50px;transform:translateX(-50%);max-height:calc(100% - 56px);padding:10px 8px}
+.aj-roles{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px}.aj-centro.armar .aj-rol{padding:6px}.aj-centro.armar .aj-pie{margin:10px -8px -10px;padding:8px;bottom:-10px;flex-wrap:wrap}
+.aj-bichos,.aj-items{padding:8px}.aj-bichos>div{grid-template-columns:1fr}.aj-it-f .mini,.aj-it-l .mini,.aj-por .mini,.aj-mapas .mini{min-height:40px}
+.cartel-fase{max-width:94vw;font-size:26px!important}
+/* acostado */
+@media(orientation:landscape){.aj-3d{inset:6px 0 54px}.aj-lados{top:6px;pointer-events:none}.aj-lados .aj-ronda{order:3;margin-left:auto;display:none}.aj-estado{max-width:56%}.aj-grupo .aj-acc{flex:1 1 0;min-height:44px}.aj-roles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.aj-bichos>div{grid-template-columns:repeat(3,1fr)}.aj-info,.aj-info.der{right:auto;width:300px;top:44px}.aj-centrar{top:50px}.aj-reloj{top:50px;left:8px}}

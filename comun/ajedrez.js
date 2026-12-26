@@ -19,29 +19,29 @@ const Ajedrez = (() => {
   // v vida · m pasos · a daño · r alcance del ataque. De cada skill: esp = rondas de espera · alc = a qué distancia (0 = sobre sí) · d = daño.
   const ROLES = {
     warrior: {n: 'Warrior', ico: '🪓', v: 8, m: 3, a: 2, r: 1, golpe: 'Hachazo', sk: [
-      {t: 'remolino', n: 'Remolino', ico: '🌀', esp: 2, alc: 1, d: 2, txt: '2 a todos los rivales que tenga al lado.'},
-      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 3, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca.'}]},
+      {t: 'remolino', n: 'Remolino', ico: '🌀', esp: 1, alc: 1, d: 2, txt: '2 a todos los rivales que tenga al lado.'},
+      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca.'}]},
     asalto: {n: 'Asalto', ico: '🗡️', v: 6, m: 4, a: 2, r: 1, golpe: 'Puñalada', sk: [
-      {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 3, alc: 0, txt: 'No lo pueden elegir como blanco y su próximo golpe es crítico: +2. Dura hasta que pega o hasta el final de la ronda siguiente.'},
-      {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 3, alc: 1, d: 1, txt: '1 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
+      {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'No lo pueden elegir como blanco y su próximo golpe es crítico: +2. Dura hasta que pega o hasta el final de la ronda siguiente.'},
+      {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 1, txt: '1 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
     tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 2, a: 2, r: 1, golpe: 'Escudazo', sk: [
-      {t: 'provocar', n: 'Provocar', ico: '😡', esp: 3, alc: 2, txt: 'Los rivales a 2 casillas o menos solo pueden pegarle a él en su próximo turno.'},
-      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 3, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
+      {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos solo pueden pegarle a él en su próximo turno.'},
+      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
-      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 3, alc: 5, d: 3, txt: '3 de daño. Solo si no se movió.'},
-      {t: 'salto', n: 'Salto', ico: '🦘', esp: 3, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Después todavía puede disparar.'}]},
+      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Solo si no se movió.'},
+      {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Después todavía puede disparar.'}]},
     mago: {n: 'Mago', ico: '🔥', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
-      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 3, alc: 4, d: 2, txt: '2 al blanco y a todos los que tenga al lado, también a los propios.'},
-      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 3, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Después todavía puede atacar.'}]},
+      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: '2 al blanco y a todos los que tenga al lado, también a los propios.'},
+      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Después todavía puede atacar.'}]},
     support: {n: 'Support', ico: '✚', v: 6, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
-      {t: 'envion', n: 'Envión', ico: '⏩', esp: 4, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
+      {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '🧪', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
-      {t: 'silencio', n: 'Silencio', ico: '🤐', esp: 3, alc: 4, d: 1, txt: '1 de daño, y no puede usar skills en su próximo turno.'}]},
+      {t: 'silencio', n: 'Silencio', ico: '🤐', esp: 2, alc: 4, d: 1, txt: '1 de daño, y no puede usar skills en su próximo turno.'}]},
     summoner: {n: 'Summoner', ico: '🍯', v: 7, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
-      {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 3, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
-      {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 3, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga al lado. Una sola a la vez.'}]}
+      {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
+      {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga al lado. Una sola a la vez.'}]}
   };
   // Lo que invoca el Summoner (dueño, 2026-12-26): la Wallnut siempre, y uno de los tres bichos, que se elige junto con él (`BICHOS`; en la ficha, `bi`). No se eligen como ficha, no cuentan para ganar ni para el incendio, y se van si él cae. En `G.P` llevan `inv`: el índice de su Summoner.
   // El bicho no suma turnos: juega en el mismo turno, después del Summoner (`G.sigue`: la ficha que todavía tiene que jugar en este turno). La Wallnut no juega nunca (`quieta`).
@@ -611,6 +611,8 @@ const Ajedrez = (() => {
     TC.log(D, modo(D) === 'practica' ? 'La compu ya eligió sus fichas.' : 'El tabernero ya eligió sus fichas.');
     return arrancar(D);
   }
+  // El tabernero se arrepiente después del Listo: puede cambiar lo suyo mientras se arman los equipos (dueño, 2026-12-27).
+  function reabrirGM(D){ if(!armando(D) || dos(D)) return mal('La partida ya empezó.'); D.aj.gm = []; D.aj.listo[1] = false; return {ok: true}; }
   // La compu (en la práctica) elige las suyas al azar, sin mirar las tuyas.
   function eligeSola(D, rnd){ const z = rnd || Math.random, l = Object.keys(ROLES), q = []; while(q.length < cuantas(D)) q.push(l.splice(Math.floor(z() * l.length), 1)[0]); return elegirGM(D, q, BICHOS[Math.floor(z() * 3)]); }
   const faltaGrupo = (D, e) => { e = e || 0; const a = delLado(D, e), n = cuantas(D) - lista(D, e).length; return !a.length ? 'No queda nadie.' : plata(D) && a.some(s => !s.total) ? (a.length > 1 ? 'Falta que pongan todos.' : 'Falta poner la plata.') : n > 0 ? `${n > 1 ? 'Faltan' : 'Falta'} elegir ${n}.` : ''; };
@@ -768,7 +770,7 @@ const Ajedrez = (() => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

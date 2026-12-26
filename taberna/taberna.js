@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612285;
+const TABERNA_VER = 202612286;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -185,8 +185,10 @@ const dormir = ms => new Promise(r => reloj.en(r, ms));
 })();
 const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo recién creado, sin hora del servidor todavía, es lo más nuevo)
 
-function avisarVersion(v){
+// Una pantalla abierta con la versión anterior se pone al día sola (dueño, 2026-12-27: «en una cuenta se ve así y en la otra asá»), una vez por versión. En plena partida no: ahí avisa.
+function avisarVersion(v, M){
   if(!(num(v) > TABERNA_VER) || $('#aviso-version')) return;
+  if(!(mesaDoc && mesaDoc.local) && !(M && TC.enJuego(M) && !AJ.armando(M))){ let ya = '1'; try{ ya = sessionStorage.getItem('tabernaAlDia'); sessionStorage.setItem('tabernaAlDia', String(v)); }catch(_){ ya = String(v); } if(ya !== String(v)) return location.reload(); }
   const el = document.createElement('div');
   el.id = 'aviso-version';
   el.innerHTML = '🔄 Hay una versión nueva de la taberna. <button class="prin" type="button">Recargar</button>';
@@ -210,7 +212,7 @@ async function salirPractica(){
 // ---------- Llega la mesa ----------
 function llegoMesa(doc){
   mesaDoc = doc;
-  avisarVersion(doc && doc.data.datos && doc.data.datos.ver);
+  avisarVersion(doc && doc.data.datos && doc.data.datos.ver, doc && doc.data.datos);
   const nuevo = doc ? JSON.parse(JSON.stringify(doc.data.datos)) : null;
   const antes = D;
   D = nuevo;

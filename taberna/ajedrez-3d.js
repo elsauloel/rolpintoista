@@ -439,8 +439,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     debuffer: {async paso(g, a, b, n){ humo(a.clone().setY(.12), 0x7bd13a, 4, .15, 650, .4); await lleva(g, a, b, 250, t => { g.position.y = ALTO + .05; g.cu.rotation.z = Math.sin((n + t) * PI) * .17; g.cu.rotation.x = .16; g.cu.rotation.y = Math.sin((n + t) * PI) * .25; }); }}
   };
   async function andar(i, camino){
-    const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, l = camino.filter((c, k) => k || c !== g.casilla); let n = 0;
-    if(!l.some(c => c !== g.casilla)) return;
+    const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
+    if(!l.length) return;
     mirar(g, l[0]); if(g.rol === 'avispon') suena('bzz', 0, .5); if(A1.antes) await A1.antes(g);
     for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); g.casilla = c; if(g.rol === 'sapo') suena('salta', 110); await A1.paso(g, a, b, n++); if(!['avispon', 'mago', 'debuffer'].includes(g.rol)) suena(['tanque', 'sapo'].includes(g.rol) ? 'pisoton' : 'paso'); }
     if(A1.fin) await A1.fin(g);
@@ -687,8 +687,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
 
   // ---------- La cámara: se gira arrastrando y se acerca con la rueda ----------
   // (x, y, h: hacia dónde mira; solo se corre para grabar)
-  const orb = {a: 0, inc: .86, d: 0, z: 1, x: 0, y: 0, h: 0}; let base = 0, w = 1, h = 1;
-  function medir(){ w = Math.max(50, caja0.clientWidth); h = Math.max(50, caja0.clientHeight); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const m = Math.tan(cam.fov * PI / 360); orb.d = Math.max(LADO * .864 / m, LADO * 1.036 / (m * cam.aspect)) * 1.04; }
+  const orb = {a: 0, inc: .86, d: 0, z: 1, x: 0, y: 0, h: 0}; let inc0 = .86; let base = 0, w = 1, h = 1;
+  // (en una pantalla parada, el teléfono, se mira más de arriba: las casillas quedan más altas)
+  function medir(){ w = Math.max(50, caja0.clientWidth); h = Math.max(50, caja0.clientHeight); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const m = Math.tan(cam.fov * PI / 360); orb.d = Math.max(LADO * .864 / m, LADO * 1.036 / (m * cam.aspect)) * 1.04; const n = cam.aspect < .95 ? 1.16 : .86; if(orb.inc === inc0) orb.inc = n; inc0 = n; }
   function camara(){ const a = base + orb.a, D = orb.d * orb.z, y = Math.sin(orb.inc) * D, k = Math.cos(orb.inc) * D; cam.position.set(orb.x + Math.sin(a) * k, y + orb.h, orb.y + Math.cos(a) * k); cam.lookAt(orb.x, orb.h, orb.y); }
   const ray = new T.Raycaster(), punto = new T.Vector2();
   function donde(ev){ const R = r.domElement.getBoundingClientRect(); punto.set((ev.clientX - R.left) / R.width * 2 - 1, -(ev.clientY - R.top) / R.height * 2 + 1); ray.setFromCamera(punto, cam);
@@ -699,16 +700,35 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const f = que(l[0]), u = l[0].object.userData; return {f, c: u.f != null ? fichas[u.f].casilla : u.i}; }
   let baja = null, pasa = '';
   const L = r.domElement;
-  L.addEventListener('pointerdown', ev => { baja = {x: ev.clientX, y: ev.clientY, a: orb.a, i: orb.inc, mueve: false}; try{ L.setPointerCapture(ev.pointerId); }catch(_){} });
+  // Con los dedos (el teléfono; dueño, 2026-12-27): dos dedos acercan y corren el tablero; con el tablero acercado, un dedo lo corre; dejar el dedo apoyado sobre una ficha muestra qué hace.
+  const dedos = new Map(); let pinza = null;
+  const centrar = () => { orb.a = 0; orb.inc = inc0; orb.z = 1; orb.x = orb.y = 0; };
+  function correr(dx, dy){ const a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(0, 1 - orb.z) * LADO * 1.25, q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
+  const juntos = () => { const [p, q] = [...dedos.values()]; return {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2}; };
+  L.addEventListener('contextmenu', ev => ev.preventDefault());
+  L.addEventListener('pointerdown', ev => {
+    if(ev.pointerType !== 'touch') return; dedos.set(ev.pointerId, {x: ev.clientX, y: ev.clientY});
+    if(dedos.size === 2) pinza = {...juntos(), z: orb.z}; else if(dedos.size === 1){ const b = {x: ev.clientX, y: ev.clientY}; clearTimeout(dedos.t); dedos.t = setTimeout(() => { if(baja && !baja.mueve && dedos.size === 1){ const q = donde({clientX: b.x, clientY: b.y}); if(q && q.f >= 0){ baja.mueve = baja.largo = true; alPasar(q, true); } } }, 380); }
+  }, true);
   L.addEventListener('pointermove', ev => {
+    const d = dedos.get(ev.pointerId); if(!d) return; const dx = ev.clientX - d.x, dy = ev.clientY - d.y; d.x = ev.clientX; d.y = ev.clientY;
+    if(pinza && dedos.size === 2){ const j = juntos(); orb.z = Math.max(.35, Math.min(1, pinza.z * pinza.d / j.d)); correr(j.x - pinza.x, j.y - pinza.y); pinza.x = j.x; pinza.y = j.y; if(baja) baja.mueve = baja.quieta = true; }
+    else if(baja && orb.z < .97 && !baja.largo){ if(Math.hypot(ev.clientX - baja.x, ev.clientY - baja.y) > 9) baja.mueve = true; baja.quieta = true; if(baja.mueve) correr(dx, dy); }
+    if(baja && baja.quieta) ev.stopImmediatePropagation();
+  }, true);
+  const suelta = ev => { dedos.delete(ev.pointerId); clearTimeout(dedos.t); if(dedos.size < 2) pinza = null; if(dedos.size && baja) baja.mueve = baja.quieta = true; };
+  L.addEventListener('pointerup', ev => { if(ev.pointerType === 'touch' && dedos.size > 1){ suelta(ev); ev.stopImmediatePropagation(); return; } suelta(ev); }, true); L.addEventListener('pointercancel', suelta, true);
+  L.addEventListener('pointerdown', ev => { if(dedos.size > 1){ if(baja) baja.mueve = baja.quieta = true; return; } baja = {x: ev.clientX, y: ev.clientY, a: orb.a, i: orb.inc, mueve: false}; try{ L.setPointerCapture(ev.pointerId); }catch(_){} });
+  L.addEventListener('pointermove', ev => {
+    if(baja && baja.largo) return;
     if(baja){ const dx = ev.clientX - baja.x, dy = ev.clientY - baja.y; if(baja.mueve || Math.hypot(dx, dy) > 7){ baja.mueve = true; orb.a = baja.a - dx * .006; orb.inc = Math.max(.55, Math.min(1.5, baja.i + dy * .005)); } return; }
     const q = donde(ev), k = q ? q.c + '|' + q.f : ''; if(k !== pasa){ pasa = k; alPasar(q); }
   });
-  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve){ const q = donde(ev); alTocar(q); } });
+  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
   L.addEventListener('pointercancel', () => { baja = null; });
   L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
   L.addEventListener('wheel', ev => { ev.preventDefault(); orb.z = Math.max(.5, Math.min(1.25, orb.z * (ev.deltaY > 0 ? 1.07 : .935))); }, {passive: false});
-  L.addEventListener('dblclick', () => { orb.a = 0; orb.inc = .86; orb.z = 1; });
+  L.addEventListener('dblclick', ev => { if(ev.pointerType !== 'touch' && !dedos.t) centrar(); });
   const v3 = new T.Vector3();
   const proyecta = (e, p) => { v3.copy(p).project(cam); e.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`; };
 
@@ -747,6 +767,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

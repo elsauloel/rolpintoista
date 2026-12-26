@@ -874,6 +874,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-num4{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:14px}
 .aj-i-est{margin-top:5px;color:#ffe08a}.aj-i-sk{margin-top:7px}.aj-i-sk.espera{opacity:.6}.aj-i-sk i,.aj-sks i{color:var(--muted);font-style:normal}.aj-i-sk u{text-decoration:none;color:#ffb38a}
 .aj-barra{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:8;width:max-content;max-width:calc(100% - 28px)}
+.aj-que,.aj-centrar{display:none}   /* (solo en el teléfono: ajedrez-celular.css) */
 .aj-accs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .aj-acc{min-height:0;padding:9px 14px 8px;text-align:center;background:linear-gradient(#4a3019,#2e1c0f);box-shadow:0 6px 16px rgba(0,0,0,.5)}
 .aj-acc b{display:block;font:700 18px/1.15 Grenze,serif;white-space:nowrap}.aj-acc small{display:block;font:500 13.5px/1.2 "Alegreya Sans",sans-serif;color:var(--muted);margin-top:3px;white-space:nowrap}
@@ -883,7 +884,10 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-grupo.sk>span{color:#c9b4ff}.aj-grupo.it>span{color:#ffc98a}.aj-grupo.fin>span{color:#9ad8c4}
 .aj-acc.sk{background:linear-gradient(#4b3a86,#2b2154);border-color:#8d74d6}.aj-acc.sk small{color:#cfc2ee}.aj-acc.it{background:linear-gradient(#7a4312,#49260a);border-color:#d08a3c}
 .aj-acc.sk.va{background:linear-gradient(#6a52bd,#3e2f7c);border-color:#ffe08a}.aj-acc.it.va{background:linear-gradient(#a55c19,#6a390f);border-color:#ffe08a}
+@media(max-width:1450px){.aj-accs,.aj-grupo>div{gap:5px}.aj-grupo .aj-acc{padding:7px 8px 6px}.aj-grupo .aj-acc b{font-size:15.5px}.aj-grupo .aj-acc small{font-size:12.5px}}
 .aj-acc em{display:inline-block;margin-left:3px;padding:1px 6px 2px;border-radius:8px;background:rgba(0,0,0,.38);font:700 13px/1.1 "Alegreya Sans",sans-serif;color:#fff;vertical-align:2px}
+#aj-det{position:fixed;z-index:60;width:max-content;max-width:300px;padding:10px 13px 11px;border-radius:12px;background:rgba(20,12,6,.97);border:1px solid var(--brass);box-shadow:0 10px 26px rgba(0,0,0,.6);color:var(--ivory);font:500 14.5px/1.35 "Alegreya Sans",sans-serif;pointer-events:none}#aj-det[hidden]{display:none}
+#aj-det b{display:block;font:700 18px/1.15 Grenze,serif;color:#ffe08a}#aj-det p{margin:4px 0 0}#aj-det ul{list-style:none;margin:7px 0 0;padding:0}#aj-det li{margin-top:2px}#aj-det em{display:block;margin-top:7px;font-style:normal;color:#ff9c86}
 .aj-acc.fin{background:linear-gradient(#245c4c,#173d32);border-color:#4fb3a0}.aj-acc:disabled{opacity:.62}.aj-acc:disabled b{opacity:.6}
 .aj-mano{display:flex;gap:8px;justify-content:center}.aj-mano .aj-rol{display:grid;grid-template-columns:60px auto;grid-template-rows:auto auto auto;column-gap:6px;justify-items:start;align-items:center;padding:3px 12px 3px 4px;text-align:left}.aj-mano .aj-rol img{height:62px;grid-row:1/4}.aj-mano .aj-rol .aj-num4{justify-content:flex-start;gap:0 8px;font-size:13px;max-width:128px}
 .aj-nota{text-align:center;margin-top:3px;font-size:14px;text-shadow:0 0 5px #000,0 1px 3px #000}
@@ -893,7 +897,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-cab{display:flex;gap:4px 14px;align-items:baseline;justify-content:center;flex-wrap:wrap}.aj-cab b{font:700 26px/1.1 Grenze,serif;color:var(--brass)}.aj-cab span{color:var(--muted)}
 .aj-tit{margin:10px 0 8px;font-size:16px}
 .aj-mapas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-.aj-roles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.aj-roles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}   /* (de a cuatro en cualquier pantalla: con ocho, las tarjetas quedaban angostas) */
 .aj-rol{position:relative;min-height:0;padding:4px 9px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;white-space:normal;font:500 13.5px/1.28 "Alegreya Sans",sans-serif;background:linear-gradient(#3a2615,#24170d);border-color:#5b4127}
 .aj-rol img{height:104px;width:auto;pointer-events:none}.aj-ico{font-size:52px;line-height:104px}
 .aj-rol>b{font:700 20px/1 Grenze,serif;color:var(--ivory)}.aj-num4 span{white-space:nowrap}.aj-rol .aj-num4{justify-content:center;font-size:13.5px}
@@ -924,7 +928,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-bicho b{display:block;font:700 18px/1.1 Grenze,serif}.aj-bicho small{display:block;font-size:13px;line-height:1.25}
 .aj-check{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer}
 body.con-ajedrez #cronica-flota{display:none}
-@media(max-width:1500px){.aj-roles{grid-template-columns:repeat(4,minmax(0,1fr))}.aj-centro.armar .aj-rol img{height:60px}.aj-centro.armar{padding:12px 18px}}
+@media(max-width:1500px){.aj-centro.armar .aj-rol img{height:60px}.aj-centro.armar{padding:12px 18px}}
 @media(prefers-reduced-motion:reduce){.aj-num{animation-duration:.9s}}
 .aj-tit .aj-check{justify-content:center;margin:6px 0 0}
 /* (los botones de armar quedan siempre a la vista, aunque las fichas no entren) */

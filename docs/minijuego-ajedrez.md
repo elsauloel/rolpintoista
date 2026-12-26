@@ -27,16 +27,25 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
    **Los botones de acción** van en grupos con su color (dueño, 2026-12-27): Ataque (marrón), Skills (violeta, con su espera ⏳ a la vista antes de usarlos), Consumible (naranja) y Terminar (verde).
 8. Gana el que voltea a todas.
 
-## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
-- **Warrior** 8 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 2). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 3).
-- **Asalto** 6 · 4 · al lado. *Sigilo*: no se lo puede elegir y el próximo golpe es crítico, +2 (espera 3). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 3).
-- **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 3). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 3).
-- **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 3). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 3).
-- **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 3). *Teletransporte*: hasta 4, y todavía ataca (espera 3).
-- **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 4).
-- **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 3).
+**📱 En el teléfono** (dueño, 2026-12-27: «para yo poder testearlo y jugarlo en el teléfono contra la máquina»): la misma dirección; `taberna/ajedrez-celular.css` se carga solo en pantallas chicas. Tablero a pantalla completa, lo
+demás detrás del ⚙. Sin mouse: el primer toque muestra y el segundo confirma (`ajDosToques`; caminar no pide, porque se puede volver atrás); dejar el dedo apoyado en una ficha dice qué hace; dos dedos acercan, uno corre, «⤢ Ver todo» vuelve.
+Es una excepción a «solo compu»: vale para la taberna, no para las demás herramientas.
 
-- **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 7 · 2 · hasta 2. *Avispón*: aparece al lado (espera 3). *Wallnut*: la planta hasta a 3 (espera 3).
+**Detalles de pantalla** (dueño, 2026-12-27): la ficha camina una sola vez, al elegir la casilla; al confirmar se queda y al cancelar vuelve. En los botones, «⚔️ 2 · 🏹 4» (sin la palabra «rango»), también apagados;
+al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qué no se puede). Una pantalla con la versión anterior se recarga sola, salvo en plena partida (`avisarVersion`).
+
+**El tabernero puede cambiar lo suyo después del Listo**, mientras se arman los equipos (`reabrirGM`; dueño, 2026-12-27).
+
+## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
+- **Warrior** 8 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 1). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 2).
+- **Asalto** 6 · 4 · al lado. *Sigilo*: no se lo puede elegir y el próximo golpe es crítico, +2 (espera 2). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
+- **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 2). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
+- **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
+- **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 2). *Teletransporte*: hasta 4, y todavía ataca (espera 2).
+- **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
+- **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 2).
+
+- **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 7 · 2 · hasta 2. *Avispón*: aparece al lado (espera 2). *Wallnut*: la planta hasta a 3 (espera 2).
   - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Juega **en el
     mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo. Entre paréntesis, cuánto gana el equipo del Summoner con cada uno (450 partidas, tres por lado):
     - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1 (51 %).

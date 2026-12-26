@@ -240,6 +240,6 @@ Esquema del catálogo y del respaldo local: [`datos/esquema.md`](datos/esquema.m
   tocar el catálogo de fábrica está `datos/catalogo-editor.html` (o una
   conversación editando `comun/catalogo.js`); desde el juego, ⬆ Subir al
   catálogo.
-- **Solo compu, no celular** (decidido 2026-09-17): no adaptar ni probar
+- **Solo compu, no celular** (decidido 2026-09-17; excepción pedida por el dueño el 2026-12-27: el Ajedrez Pintoísta sí tiene versión para teléfono): no adaptar ni probar
   nada para pantallas de celular salvo que se pida explícitamente — ver
   [`docs/plan-sistema-nuevo.md`](docs/plan-sistema-nuevo.md).

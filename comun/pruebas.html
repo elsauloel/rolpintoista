@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227c"></script>
+<script src="tres-copas.js?v=ajedrez1227d"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227c"></script>
+<script src="ajedrez.js?v=ajedrez1227d"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17610,6 +17610,7 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   // Apurar completa los dos lados.
   D = mesa(2, {ajModo: 'duelo', ajPlata: false}); A.nuevaMano(D); si(A.apurar(D), 'apura'); cierto(A.enPPT(D) && D.aj.el.length === 3 && D.aj.gm.length === 3, 'al azar');
   // La práctica: la compu elige y juega sola hasta el final.
+  { const Z = mesa(1, {ajPlata: false}, 0); A.nuevaMano(Z); si(A.elegirGM(Z, ['tanque', 'mago', 'asalto']), 'el tabernero, listo'); si(A.reabrirGM(Z), 'y se arrepiente'); igual([Z.aj.listo[1], Z.aj.gm.length], [false, 0], 'vuelve a elegir'); }
   D = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(D); si(A.configurar(D, {fichas: 4}), 'cuatro'); const yo = D.sillas[0].id; ['warrior', 'mago', 'support', 'tanque'].forEach(r => si(A.elegir(D, yo, r), r)); si(A.listo(D, 0), 'listo'); igual(D.aj.gm.length, 4, 'la compu eligió'); for(let k = 0; k < 20 && A.enPPT(D); k++) A.elegirPPT(D, 0, 'papel'); while(A.ubicando(D)) A.poneSola(D);
   for(let k = 0; k < 400 && A.jugando(D); k++) si(A.mover(D, D.aj.turno, A.sugerir(D.aj, .3, null, A.pueden(D))), 'jugada'); igual([D.fase, D.liquidada], ['fin', true], 'termina, sin nada que pagar');
 });

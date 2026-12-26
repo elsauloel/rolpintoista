@@ -8,7 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=ajedrez1227c">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1227d">
+<!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
+<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227d" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
@@ -27,7 +29,7 @@
     <div class="sala" id="sala"><div class="mesa"></div><div class="centro" id="centro"></div><div class="cartel-fase" id="cartel-fase" hidden></div></div>
     <!-- ♟️ El tablero del ajedrez (2026-12-26): ocupa el lugar de la mesa cuando se juega a eso (ajedrez.js) -->
     <div class="tablero" id="tablero" hidden><div class="aj-3d" id="aj-3d"></div><div class="aj-estado" id="aj-estado"></div><div class="aj-reloj" id="aj-reloj" hidden></div><div class="aj-apuro" id="aj-apuro" hidden></div><div class="aj-ausente" id="aj-ausente" hidden></div><div class="aj-lados" id="aj-lados"></div>
-      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
+      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><button type="button" class="aj-centrar" id="aj-centrar" hidden title="Volver a ver todo el tablero">⤢ Ver todo</button><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
     <div class="lado" id="lado">
       <button type="button" class="plegar" id="btn-plegar" title="Plegar el panel">›</button>
       <section class="panel" id="panel"><p class="chico">Entrando a la taberna…</p></section>
@@ -124,12 +126,12 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=taberna1226"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1227c"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1227d"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1227c"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1227d"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="musica-ajedrez.js?v=ajedrez1227c"></script>
-<script src="ajedrez.js?v=ajedrez1227c"></script>
-<script src="taberna.js?v=ajedrez1227c"></script>
+<script src="musica-ajedrez.js?v=ajedrez1227d"></script>
+<script src="ajedrez.js?v=ajedrez1227d"></script>
+<script src="taberna.js?v=ajedrez1227d"></script>
 </body>
 </html>

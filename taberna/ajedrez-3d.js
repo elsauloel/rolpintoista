@@ -330,8 +330,12 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     suena('pum'); polvo(p); onda(p, 0xffd257, .9, 420); await tw(160, t => k.scale.set(1 + .16 * seno(t), 1 - .24 * seno(t), 1 + .16 * seno(t))); k.scale.setScalar(1); S.remove(o);
     await tw(420, t => { v.scale.set(1 + t * .3, 1.001 - t, 1 + t * .3); v.position.x = t * .5; }); g.remove(v); k.signo.visible = true; enPiso(g, k); saca('caja' + c); manchas.set('caja' + c, g);
   }
-  async function abreCaja(x){
-    const g = saca('caja' + x.c), f = fichas[x.p], p = pos(x.c); if(g) S.add(g); const k = g && g.children[0]; if(k){ g.late = null; k.signo.visible = false; } suena('rompe', 60); suena('brillo', 240); luzazo(p.clone().setY(1), 0xffd257, 50, 700); if(f && f.visible){ const y = f.position.y; tw(520, t => { f.position.y = y + seno(t) * .55; }); }
+  async function abreCaja(x, alVida){
+    const g = saca('caja' + x.c), f = fichas[x.p], p = pos(x.c); if(g) S.add(g); const k = g && g.children[0]; if(k){ g.late = null; k.signo.visible = false; } suena('rompe', 60);
+    if(x.mala){   // la caja trampa: tiembla, revienta y larga humo
+      if(k) await tw(420, t => { k.rotation.z = Math.sin(t * 40) * .16; k.scale.setScalar(1 + t * .25); }); if(g) S.remove(g); suena('boom'); humo(p.clone().setY(.4), 0x2a2028, 10, .55, 900, .75); chispas(p.clone().setY(.5), 0xff5a2a, 22, 700); luzazo(p.clone().setY(1), 0xff4a20, 60, 500); onda(p, 0xff5a2a, 1, 420); numero(x.p, '💥 ¡Era una trampa!', 'crit');
+      if(f && f.visible) tw(420, t => { f.position.y = ALTO + seno(t) * .4; f.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(430); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xff5a2a))); await espera(350); if(f && f.visible && !f.muerto){ reposo(f); f.position.copy(pos(f.casilla, ALTO)); } return;
+    } suena('brillo', 240); luzazo(p.clone().setY(1), 0xffd257, 50, 700); if(f && f.visible){ const y = f.position.y; tw(520, t => { f.position.y = y + seno(t) * .55; }); }
     chispas(p.clone().setY(.5), 0xffd257, 26, 800); columna(p, 0xffe9a0, 760, .42); numero(x.p, '🎁 ¡Cajita!', 'crit'); if(k) await tw(460, t => { k.techo.position.y = .54 + t * 1.1; k.techo.rotation.set(t * 4, t * 3, 0); k.scale.setScalar(1.001 - t * t); }); if(g) S.remove(g); await espera(520); if(f && f.visible && !f.muerto){ reposo(f); f.position.copy(pos(f.casilla, ALTO)); }
   }
   function suelo(l){
@@ -725,7 +729,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'cepo') await pisado(x, alVida);
       else if(x.t === 'sombra') await anuncia(x.c);
       else if(x.t === 'cae') await aterriza(x.c);
-      else if(x.t === 'caja') await abreCaja(x);
+      else if(x.t === 'caja') await abreCaja(x, alVida);
       else if(x.t === 'queda'){ suena('tic'); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }

@@ -47,7 +47,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227l').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227m').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { if(ajPend){ ajPend = null; ajPintarHud(); } ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -90,7 +90,7 @@ async function ajCola(){
       U.ev.forEach(x => { if(x.n != null && x.t === 'hab') ajVida[x.n] = P[x.n].v; if(x.k === 'revive') ajVida[x.b] = 0; });
       ajPintarHud();
       const ev = U.ev.filter(x => !(x.k === 'cepo' && !ajVeDe(x.e))); if(!ev.length) continue;   // el rival puso un cepo: acá no se ve nada
-      ev.forEach(x => { if(x.t === 'caja' && ajVeDe(x.e)){ const it = P[x.p].nue || P[x.p].it; if(it) nuevo1 = {i: x.p, t: `🎁 ¡${AJ.ITEMS[it].ico} ${AJ.ITEMS[it].n}!`}; } });   // qué salió: lo ve solo su equipo
+      ev.forEach(x => { if(x.t === 'caja' && !x.mala && ajVeDe(x.e)){ const it = P[x.p].nue || P[x.p].it; if(it) nuevo1 = {i: x.p, t: `🎁 ¡${AJ.ITEMS[it].ico} ${AJ.ITEMS[it].n}!`}; } });   // qué salió: lo ve solo su equipo
       await ajT.reproducir(ev, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
         alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); if(nuevo && x.fuego > 1) MusicaAjedrez.efecto('fuego'); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ''}`, nuevo ? 1900 : 1500); }});
     }
@@ -331,14 +331,14 @@ let ajAyuda = '';
 const AJ_AYUDA = {
   fuego: () => `🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro, para que la partida no se haga eterna: cada dos rondas avanza un anillo. El que empieza la ronda parado en el fuego pierde 2 de vida. ${AJ.ritmo(D.ajFuego) === 'no' ? 'Está apagado: se juega sin apuro.' : `${AJ.FUEGOS[AJ.ritmo(D.ajFuego)].n}: ${ajFuegoTxt(AJ.ritmo(D.ajFuego)).toLowerCase()}.`} Una ronda es cuando ya jugaron todos los héroes.`,
   reloj: () => '⏱ <b>Cuánto tiempo hay para cada turno.</b> Si se acaba no se pierde el turno: se sigue jugando, pero el incendio se adelanta una ronda. Por eso, con el incendio apagado no hay reloj. Para aprender, mejor sin reloj.',
-  cajas: () => '🎁 <b>Caen en paracaídas</b> en el medio del tablero: la primera en la ronda 3 y después una cada dos rondas. Una ronda antes se ve la sombra donde va a caer. El héroe que la pisa se lleva un consumible al azar, y lo puede usar en ese mismo turno.'
+  cajas: () => '🎁 <b>Caen en paracaídas</b> en el medio del tablero: la primera en la ronda 3. Pocas: una cada tres rondas. Normal: cada dos. Muchas: todas las rondas. Una ronda antes se ve la sombra donde va a caer. El héroe que la pisa se lleva un consumible al azar, y lo puede usar en ese mismo turno. Pero ojo: una de cada cinco es una <b>caja trampa</b>, que no trae nada y saca 1 de vida.'
 };
 const ajPregunta = k => k ? `<button type="button" class="aj-ayuda${ajAyuda === k ? ' va' : ''}" data-aj-ayuda="${k}" aria-expanded="${ajAyuda === k}" aria-label="Qué es">?</button>` : '', ajExplica = k => k && ajAyuda === k ? `<div class="aj-explica">${AJ_AYUDA[k]()}</div>` : '';
 const ajBotones = (tit, l, ay) => `<div class="aj-por"><span>${tit}${ajPregunta(ay)}</span>${l.map(([at, txt, va, no, ayuda]) => `<button type="button" class="mini${va ? ' va' : ''}" ${at} ${no ? 'disabled' : ''} title="${esc(ayuda || '')}">${txt}</button>`).join('')}</div>${ajExplica(ay)}`;
 const ajFichasHtml = () => { const m = AJ.minFichas(D), v = AJ.cuantas(D); return ajBotones(ajPrac() ? 'Héroes' : 'Héroes por lado', Array.from({length: AJ.maxFichas(D) - 2}, (_, k) => k + 3).map(k => [`data-aj-fichas="${k}"`, k, v === k, k < m, k < m ? 'Son más jugadores que eso' : ''])); };
 const ajFuegoTxt = k => k === 'no' ? AJ.FUEGOS.no.txt : `Con tres héroes por lado, el borde se prende en la ronda ${AJ.FUEGOS[k].desde}; una más tarde por cada héroe extra`;
 const ajFuegoHtml = () => ajBotones('🔥 Incendio', Object.keys(AJ.FUEGOS).map(k => [`data-aj-fuego="${k}"`, AJ.FUEGOS[k].n, AJ.ritmo(D.ajFuego) === k, false, ajFuegoTxt(k)]), 'fuego');
-const ajCajasHtml = () => ajBotones('🎁 Cajitas', [['data-aj-cajas="1"', 'Con cajitas', AJ.conCajas(D)], ['data-aj-cajas="0"', 'Sin cajitas', !AJ.conCajas(D)]], 'cajas');
+const ajCajasHtml = () => ajBotones('🎁 Cajitas', Object.entries(AJ.CAJAS).map(([k, x]) => [`data-aj-cajas="${k}"`, x.n, AJ.ritmoCajas(D.ajCajas) === k, false, x.txt]), 'cajas');
 // Lo de la práctica (dueño, 2026-12-27: «el jugador elige toda la configuración»): la dificultad y el reloj.
 const ajDifHtml = () => ajBotones('🤖 La compu', Object.entries(AJ.DIFICULTADES).map(([k, x]) => [`data-aj-dif="${k}"`, x.n, AJ.dificultad(D) === k, false, x.txt])) + `<div class="aj-dif-txt">${AJ.DIFICULTADES[AJ.dificultad(D)].txt}</div>`;
 const ajTiempoHtml = () => { const no = AJ.ritmo(D.ajFuego) === 'no'; return ajBotones('⏱ Reloj', [['data-aj-tiempo="0"', 'Sin reloj', !AJ.conReloj(D)], ...AJ.SEGUNDOS.map(n => [`data-aj-tiempo="${n}"`, n + ' s', AJ.conReloj(D) && AJ.segundos(D) === n, no, no ? 'Sin incendio no hay reloj' : 'Si se acaba, el incendio se adelanta una ronda'])], 'reloj'); };
@@ -594,7 +594,7 @@ function ajClic(ev){
   if(q.ajQueda){ if(!ajSel || !ajMiTurno()) return; const i = ajSel.i, e = D.aj.turno, it = q.ajQueda; return ajHace(M => AJ.mover(M, e, {i, elige: it})); }
   if(q.ajAyuda){ ajAyuda = ajAyuda === q.ajAyuda ? '' : q.ajAyuda; return ajPintarHud(); }
   if(b.id === 'aj-cam'){ ajCamara(); return; } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
-  if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas === '1')).then(avisar);
+  if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas)).then(avisar);
   if(q.ajFuego) return conMesa(M => AJ.ponerFuego(M, q.ajFuego)).then(avisar);
   if(q.ajPlata) return conMesa(M => AJ.configurar(M, {plata: q.ajPlata === '1'})).then(avisar);
   if(q.ajCada){ const k = num(q.ajCada); return conMesa(M => AJ.configurar(M, {monto: Math.max(1, AJ.monto(M) + k)})).then(avisar); }
@@ -692,7 +692,7 @@ function ajPintarGM(p){
     <label class="aj-check">🔥 Incendio <select id="aj-fuego">${Object.entries(AJ.FUEGOS).map(([k, f]) => `<option value="${k}"${k === AJ.ritmo(D.ajFuego) ? ' selected' : ''}>${f.n}${f.desde ? ` (ronda ${f.desde})` : ''}</option>`).join('')}</select></label>
     <label class="aj-check"><input type="checkbox" id="aj-con-reloj" ${AJ.conReloj(D) ? 'checked' : ''} ${AJ.ritmo(D.ajFuego) === 'no' ? 'disabled' : ''}> ⏱ Turnos con reloj</label>
     <label class="aj-check">Duración <select id="aj-seg" ${AJ.conReloj(D) ? '' : 'disabled'}>${AJ.SEGUNDOS.map(n => `<option value="${n}"${n === AJ.segundos(D) ? ' selected' : ''}>${n} segundos</option>`).join('')}</select></label>
-    <label class="aj-check"><input type="checkbox" id="aj-cajas" ${AJ.conCajas(D) ? 'checked' : ''}> 🎁 Cajitas en paracaídas</label>
+    <label class="aj-check">🎁 Cajitas <select id="aj-cajas">${Object.entries(AJ.CAJAS).map(([k, x]) => `<option value="${k}"${k === AJ.ritmoCajas(D.ajCajas) ? ' selected' : ''}>${x.n}${x.cada ? x.cada > 1 ? ` (cada ${x.cada} rondas)` : ' (todas las rondas)' : ''}</option>`).join('')}</select></label>
     <p class="chico">${AJ.ritmo(D.ajFuego) === 'no' ? `Sin incendio no hay reloj.${D.ajReloj ? ' Si lo prendés, el reloj vuelve.' : ''}` : 'Al que se le acaba el tiempo no pierde el turno, pero el incendio se adelanta una ronda.'} El incendio se puede cambiar en plena partida.</p>
     ${prac ? `<label class="aj-check">🤖 La compu <select id="aj-dif">${Object.entries(AJ.DIFICULTADES).map(([k, x]) => `<option value="${k}"${k === AJ.dificultad(D) ? ' selected' : ''}>${x.n}</option>`).join('')}</select></label>` : ''}
     ${soyGM && !prac && D.sillas.length ? `<h3>En la mesa</h3><ul class="lista-gm">${D.sillas.map(s => `<li><span>🧑 ${esc(s.n)}${ajLibre() || s.casa ? '' : ` · <b>${enMesaVe(s)}</b> doblones en la mesa${bolsaCache.has(s.fichaId) ? ` · ${bolsaCache.get(s.fichaId)} en la ficha` : ''}`}</span></li>`).join('')}</ul>` : ''}
@@ -701,7 +701,7 @@ function ajPintarGM(p){
   $('#aj-con-reloj').onchange = ev => { const v = ev.target.checked; conMesa(M => { M.ajReloj = v; return {}; }).then(avisar); };
   $('#aj-seg').onchange = ev => { const v = num(ev.target.value); conMesa(M => { M.ajSeg = v; return {}; }).then(avisar); };
   if($('#aj-dif')) $('#aj-dif').onchange = ev => { const v = ev.target.value; conMesa(M => { M.ajDif = v; return {}; }).then(avisar); };
-  $('#aj-cajas').onchange = ev => { const v = ev.target.checked; conMesa(M => AJ.ponerCajas(M, v)).then(avisar); };
+  $('#aj-cajas').onchange = ev => { const v = ev.target.value; conMesa(M => AJ.ponerCajas(M, v)).then(avisar); };
   $('#aj-fuego').onchange = ev => { const v = ev.target.value; conMesa(M => AJ.ponerFuego(M, v)).then(avisar); };
   if($('#aj-compu')) $('#aj-compu').onclick = () => { ajDeshacer(); ajCompuJuega(); };
   if($('#aj-saltear')) $('#aj-saltear').onclick = () => ajHace(M => AJ.saltear(M));

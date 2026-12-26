@@ -202,8 +202,10 @@ const tablero = RAD => {
   // ---------- 🎁 La cajita en paracaídas (dueño, 2026-12-27) ----------
   // Cae una en la ronda 3 y después cada dos. La ronda anterior ya se ve la sombra (`G.cae` = la casilla), para que los dos corran. Cae en la zona neutral, más o menos a la misma distancia de los dos equipos y lejos del
   // fuego. La abre el héroe que la pisa: frena ahí y se lleva un consumible al azar (`p.it`; si ya tenía uno, el nuevo espera en `p.nue` hasta que elija). Las invocaciones no la abren ni se quedan encima.
-  // En el piso es `{t: 'caja', c}` en `G.sue`. Se apaga con `G.cj = 'no'` (`D.ajCajas`).
-  const CAJA0 = 3, CAJA_CADA = 2, tocaCaja = n => n >= CAJA0 && (n - CAJA0) % CAJA_CADA === 0;
+  // En el piso es `{t: 'caja', c}` en `G.sue`. `G.cj` (`D.ajCajas`): cada cuánto, o 'no'. Una de cada cinco es una **caja trampa** (dueño, 2026-12-26): no trae nada y saca 1; no se sabe hasta abrirla.
+  const CAJA0 = 3, CAJA_MALA = .2, CAJA_D = 1;
+  const CAJAS = {no: {n: 'Sin cajitas', txt: 'No cae ninguna.'}, pocas: {n: 'Pocas', cada: 3, txt: 'Una cada tres rondas, desde la ronda 3.'}, normal: {n: 'Normal', cada: 2, txt: 'Una cada dos rondas, desde la ronda 3.'}, muchas: {n: 'Muchas', cada: 1, txt: 'Una por ronda, desde la ronda 3.'}};
+  const ritmoCajas = k => CAJAS[k] ? k : k === false ? 'no' : 'normal', tocaCaja = (n, k) => { const c = CAJAS[ritmoCajas(k)].cada; return !!c && n >= CAJA0 && (n - CAJA0) % c === 0; };
   const caja = (G, c) => (G.sue || []).find(x => x.t === 'caja' && x.c === c);
   const abreCaja = (G, i) => !esInv(G.P[i]) && viva(G.P[i]);
   const tapada = (G, c) => T(G)[c] || ocupa(G, c) || pisaCaido(G, c) || caja(G, c);
@@ -216,17 +218,19 @@ const tablero = RAD => {
   // Al empezar la ronda: aterriza la anunciada (si ahí hay un héroe, es suya; si hay algo que tapa, cae al lado) y se anuncia la próxima.
   function cajitas(G, x, ev, rnd){
     if(G.sue) G.sue = G.sue.filter(q => { const va = q.t === 'caja' && anillo(q.c) < limite(G, G.ronda); if(va) (x.quema = x.quema || []).push(q.c); return !va; });
-    if(G.cj === 'no'){ delete G.cae; return; }
-    if(tocaCaja(G.ronda) && G.cae >= 0){
+    if(ritmoCajas(G.cj) === 'no'){ delete G.cae; return; }
+    if(G.cae >= 0){
       const h = G.P.findIndex((p, i) => p.p === G.cae && abreCaja(G, i)); let c = G.cae; if(h < 0 && tapada(G, c)) c = CEL.filter(y => !tapada(G, y) && anillo(y) >= limite(G, G.ronda)).sort((a, b) => dist(a, c) - dist(b, c) || a - b)[0];
       delete G.cae; if(c != null && anillo(c) >= limite(G, G.ronda)){ G.sue = (G.sue || []).concat({c, t: 'caja', h: 999}); ev.push({t: 'cae', c}); if(h >= 0) abre(G, h, ev, rnd); }
     } else delete G.cae;
-    if(tocaCaja(G.ronda + 1)){ const c = dondeCae(G, rnd); if(c >= 0){ G.cae = c; ev.push({t: 'sombra', c}); } }
+    if(tocaCaja(G.ronda + 1, G.cj)){ const c = dondeCae(G, rnd); if(c >= 0){ G.cae = c; ev.push({t: 'sombra', c}); } }
   }
   // Abre la que está pisando. El evento no dice qué salió: lo ve solo su equipo, en la ficha.
   function abre(G, i, ev, rnd){
     const p = G.P[i]; if(!caja(G, p.p) || !abreCaja(G, i)) return false;
-    G.sue = G.sue.filter(x => !(x.t === 'caja' && x.c === p.p)); const l = Object.keys(ITEMS).filter(k => k !== p.it && k !== p.nue), it = l[Math.floor((rnd || Math.random)() * l.length)];
+    G.sue = G.sue.filter(x => !(x.t === 'caja' && x.c === p.p));
+    if((rnd || Math.random)() < (G.tr == null ? CAJA_MALA : G.tr)){ p.v -= CAJA_D; ev.push({t: 'caja', p: i, c: p.p, e: p.e, mala: 1, ob: [{i, d: CAJA_D, m: p.v <= 0}]}); barrer(G, ev); return true; }   // (`G.tr`: para probar)
+    const l = Object.keys(ITEMS).filter(k => k !== p.it && k !== p.nue), it = l[Math.floor((rnd || Math.random)() * l.length)];
     if(p.it) p.nue = it; else p.it = it;
     ev.push({t: 'caja', p: i, c: p.p, e: p.e}); return true;
   }
@@ -463,7 +467,7 @@ const tablero = RAD => {
     const p = G.P[i], riv = G.P.filter(q => viva(q) && q.e !== p.e && !quieta(q)), r = rol(p).r, d = Math.min(...riv.map(q => dist(f, q.p))); let s = 0;
     s -= Math.abs(d - r) * (d > r ? .5 : .35);
     s -= riv.filter(q => dist(f, q.p) <= rol(q).m + rol(q).r).length * (p.v <= 3 ? 1.1 : .3) * (p.rol === 'tanque' ? .2 : 1) * (esc ? .1 : 1);
-    if(!esInv(p)){ if(caja(G, f)) s += p.it ? 1.2 : 2.6; else if(cajaCerca(G) && G.cj !== 'no') s -= Math.min(4, Math.min(...cajasEn(G).map(c => dist(f, c)))) * (p.it ? .1 : .25); }   // 🎁
+    if(!esInv(p)){ if(caja(G, f)) s += p.v <= CAJA_D && p.it !== 'ankh' ? -2 : p.it ? .9 : 2.1; else if(cajaCerca(G)) s -= Math.min(4, Math.min(...cajasEn(G).map(c => dist(f, c)))) * (p.it ? .1 : .25); }   // 🎁
     if(anillo(f) < limite(G, G.ronda + 1)) s -= 4; else if(sucio(G, f, 'botella')) s -= 2;
     return s;
   }
@@ -621,10 +625,10 @@ const tablero = RAD => {
     G.fg = k; return {ok: true};
   }
   // 🎁 Las cajitas: prendidas salvo que se apaguen. Con la partida andando, la que ya está en el piso queda; la anunciada no cae.
-  const conCajas = D => D.ajCajas !== false;
-  function ponerCajas(D, si){
-    D.ajCajas = !!si; const G = jugando(D) ? D.aj : null; if(!G || !G.P) return {ok: true};
-    const x = si ? 'si' : 'no'; if(enTablero(D) && G.cj !== x){ if(!si) delete G.cae; TC.log(D, si ? '🎁 Vuelven las cajitas.' : '🎁 No caen más cajitas.'); }
+  const conCajas = D => ritmoCajas(D.ajCajas) !== 'no';
+  function ponerCajas(D, k){
+    k = ritmoCajas(k); const si = k !== 'no'; D.ajCajas = k; const G = jugando(D) ? D.aj : null; if(!G || !G.P) return {ok: true};
+    const x = k; if(enTablero(D) && ritmoCajas(G.cj) !== x){ if(!si) delete G.cae; TC.log(D, si ? `🎁 Cajitas: ${CAJAS[k].n.toLowerCase()}. ${CAJAS[k].txt}` : '🎁 No caen más cajitas.'); }
     G.cj = x; return {ok: true};
   }
   // Pasarse al otro lado (con todos los personajes de esa persona). En el duelo, se cambian.
@@ -780,7 +784,7 @@ const tablero = RAD => {
     const g = decide(D); if(g < 0 || !['pone', 'mueve'].includes(que)) return mal('Ahora no.');
     if((e ? 1 : 0) !== g) return mal('Elige el que ganó.');
     medir(D, rnd, true); const {mapa, el, gm, ter, pptUlt} = D.aj;
-    D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D))).vacia(mapa, {el, gm}, que === 'pone' ? g : 1 - g), ter: ter || null, pptUlt: {...pptUlt, que}, fg: ritmo(D.ajFuego), cj: conCajas(D) ? 'si' : 'no'}; D.paso++;
+    D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D))).vacia(mapa, {el, gm}, que === 'pone' ? g : 1 - g), ter: ter || null, pptUlt: {...pptUlt, que}, fg: ritmo(D.ajFuego), cj: ritmoCajas(D.ajCajas)}; D.paso++;
     TC.log(D, que === 'pone' ? `Gana ${nombreE(D, g)}: pone el primer héroe, y actúa segundo.` : `Gana ${nombreE(D, g)}: actúa primero. El primer héroe lo pone el otro equipo.`);
     return {ok: true};
   }
@@ -805,7 +809,8 @@ const tablero = RAD => {
       if(x.t === 'ankh') TC.log(D, `☥ ${quien(D, D.aj.P[x.p])} caía, y el Ankh lo deja con ${x.d}.`);
       if(x.t === 'sombra') TC.log(D, '🎁 Se ve una sombra en el piso: la ronda que viene cae una cajita.');
       if(x.t === 'cae') TC.log(D, '🎁 ¡Cae una cajita en paracaídas!');
-      if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
+      if(x.t === 'caja' && x.mala){ TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} abre la cajita… ¡y era una trampa! · −${CAJA_D}.`); cae(x.ob); }
+      else if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
       if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} · −1.`); cae(x.ob); }
       if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
@@ -912,7 +917,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {conCajas, ponerCajas, tocaCaja, caja, quedarse, rinde, repartir, vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {CAJAS, ritmoCajas, conCajas, ponerCajas, tocaCaja, caja, quedarse, rinde, repartir, vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

@@ -95,7 +95,7 @@ El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52)
 - El **héroe que la pisa frena ahí**, la abre y sigue su turno: lo que salió se puede usar en ese mismo turno. También la abre el que llega saltando, con la Embestida, con el Gancho o arrastrado por el sapo. Las invocaciones no.
 - Trae un consumible al azar (puede repetirse en el equipo). El rival ve que la abrió, no qué salió. **Si ya llevaba uno, elige** (`p.nue`, `quedarse`); si termina el turno sin elegir, se queda con el que tenía.
 - Si nadie va, queda hasta que la pisen o se la coma el fuego. **Cada cuánto** (dueño, 2026-12-26; `CAJAS`): Sin cajitas, Pocas (cada tres rondas), Normal (cada dos) o Muchas (todas), antes de empezar o en plena partida (`D.ajCajas`, `ponerCajas`).
-- **Caja trampa** (dueño, 2026-12-26: «una chance de que haya una caja trampa que te hace un punto de daño»): una de cada cinco (`CAJA_MALA`, a criterio). No trae nada y saca 1; puede voltear al que tiene 1 de vida. No se sabe hasta abrirla.
+- **Caja trampa** (dueño, 2026-12-26: «una chance de que haya una caja trampa que te hace un punto de daño»): una de cada cinco (`CAJA_MALA`; confirmado por el dueño, 2026-12-26). No trae nada y saca 1; puede voltear al que tiene 1 de vida. No se sabe hasta abrirla.
 - Medido (la compu contra sí misma, 600 partidas por caso): las partidas duran lo mismo (5,7 a 5,8 rondas con tres; 7,3 a 7,1 con cinco), caen entre dos y tres por partida, y el que abrió más gana unas 57 a 64 de cada 100.
 
 ## El tablero y los escenarios

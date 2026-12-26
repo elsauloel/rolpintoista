@@ -498,7 +498,7 @@ const Ajedrez = (() => {
     if(enTablero(D) && k !== era){
       const ap = G.apuro || 0, sigue = limite(G, G.ronda) > 0 ? fuego(G) : 0; delete G.fgIni;
       if(k !== 'no') G.fgIni = (sigue || Math.max(FUEGOS[k].desde + extras(G) - ap, G.ronda + 1)) + ap;
-      TC.log(D, k === 'no' ? '🔥 El incendio queda apagado.' : `🔥 El incendio va ${FUEGOS[k].n.toLowerCase()}: ${sigue ? 'el fuego sigue como iba' : `empieza en la ronda ${G.fgIni - ap}`}.`);
+      TC.log(D, k === 'no' ? `🔥 El incendio queda apagado${D.ajReloj ? ', y el reloj también' : ''}.` : `🔥 El incendio va ${FUEGOS[k].n.toLowerCase()}: ${sigue ? 'el fuego sigue como iba' : `empieza en la ronda ${G.fgIni - ap}`}.`);
     }
     G.fg = k; return {ok: true};
   }
@@ -691,11 +691,13 @@ const Ajedrez = (() => {
   const leToca = D => [...new Set(pueden(D).map(i => maneja(D, i)))];
   const repite = (D, i) => libres(D.aj, D.aj.turno).includes(i) && !pueden(D).includes(i);
   const mover = (D, e, j) => !enTablero(D) ? mal('No hay una partida en juego.') : D.aj.turno !== e ? mal('No es el turno de tu equipo.') : repite(D, j.i) ? mal('Nadie repite hasta que todos hayan jugado una ficha.') : terminar(D, jugar(D.aj, j));
+  // Sin incendio tampoco hay reloj (dueño, 2026-12-26: «apagá los dos juntos»). Lo que eligió el GM queda guardado (`ajReloj`): al prender el fuego, vuelve.
+  const conReloj = D => !!D.ajReloj && ritmo(D.ajFuego) !== 'no';
   // Se acabó el tiempo: el incendio se adelanta una ronda, una sola vez por turno (`aj.tarde`: el paso en el que ya pasó). No toca `paso`: el que está pensando no pierde lo que tiene elegido.
   function tiempo(D){
     if(!ubicando(D) && !enTablero(D)) return mal('No hay una partida en juego.');
     if(D.aj.tarde === D.paso) return mal('Ya se adelantó en este turno.');
-    if(ritmo(D.aj.fg) === 'no'){ D.aj.tarde = D.paso; TC.log(D, `⏱ Se acabó el tiempo ${deE(D, D.aj.turno)}.`); return {ok: true}; }   // sin incendio, el reloj solo avisa
+    if(ritmo(D.aj.fg) === 'no') return mal('Sin incendio no hay reloj.');
     D.aj.tarde = D.paso; D.aj.apuro = (D.aj.apuro || 0) + 1; TC.log(D, `⏱ Se acabó el tiempo ${deE(D, D.aj.turno)}: 🔥 el incendio se adelanta una ronda.`);
     return {ok: true};
   }
@@ -766,7 +768,7 @@ const Ajedrez = (() => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

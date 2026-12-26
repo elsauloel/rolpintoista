@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1226y"></script>
+<script src="tres-copas.js?v=ajedrez1226z"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1226y"></script>
+<script src="ajedrez.js?v=ajedrez1226z"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17532,8 +17532,8 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   si(A.saltear(M), 'el GM puede hacerlo pasar'); igual([M.aj.turno, A.fuego(M.aj)], [1, 5], 'y eso no adelanta nada');
   g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P.push({...A.ficha('avispon', 0, id(4, 4)), inv: 0, jugo: true}); va(g, 0, ''); A.pasar(g); igual(g.turno, 1, 'también se puede pasar el del avispón');
   { const H = G(['mago', 0, 4, 5], ['warrior', 1, 0, 0]), N = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, aj: {...H, paso: 'jugar'}}, F = N.aj, li = r => A.limite(F, r);   // apagarlo y cambiarle el ritmo
-    igual(A.ponerFuego(N, 'no').ok, true); F.ronda = 20; igual([li(20), li(99), N.ajFuego], [0, 0, 'no'], 'apagado, nunca'); igual([A.tiempo(N).ok, F.apuro || 0, F.tarde], [true, 0, 1], 'el reloj no lo adelanta');
-    A.ponerFuego(N, 'rapido'); igual([li(20), li(21), li(23)], [0, 1, 2], 'prenderlo tarde: desde la ronda que viene, de a un anillo'); F.ronda = 23; A.ponerFuego(N, 'tranqui'); igual(li(23), 2, 'si ya hay fuego, sigue como iba'); A.ponerFuego(N, 'no'); igual(li(23), 0, 'y se puede apagar');
+    igual(A.ponerFuego(N, 'no').ok, true); F.ronda = 20; igual([li(20), li(99), N.ajFuego], [0, 0, 'no'], 'apagado, nunca'); igual([!!A.tiempo(N).error, F.apuro || 0, A.conReloj(N), N.ajReloj], [true, 0, false, true], 'sin incendio no hay reloj');
+    A.ponerFuego(N, 'rapido'); igual([A.conReloj(N), A.conReloj({...N, ajReloj: false})], [true, false], 'al prenderlo vuelve, si estaba'); igual([li(20), li(21), li(23)], [0, 1, 2], 'prenderlo tarde: desde la ronda que viene, de a un anillo'); F.ronda = 23; A.ponerFuego(N, 'tranqui'); igual(li(23), 2, 'si ya hay fuego, sigue como iba'); A.ponerFuego(N, 'no'); igual(li(23), 0, 'y se puede apagar');
     F.ronda = 2; F.apuro = 1; A.ponerFuego(N, 'tranqui'); igual(A.fuego(F), 9, 'cuenta lo que ya lo adelantó el reloj'); F.ronda = 1; igual(['tranqui', 'normal', 'rapido'].map(k => A.fuego({...H, fg: k})), [10, 7, 5], 'desde cuándo'); igual(!!A.ponerFuego(N, 'x').error, true); }
   igual([A.segundos({}), A.segundos({ajSeg: 15}), A.segundos({ajSeg: 7})], [30, 15, 30], 'cuánto dura');
 });

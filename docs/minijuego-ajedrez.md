@@ -41,7 +41,7 @@ al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qu
 - **Asalto** 6 · 4 · al lado. *Sigilo*: no se lo puede elegir y el próximo golpe es crítico, +2 (espera 2). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
 - **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 2). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
 - **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
-- **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 2). *Teletransporte*: hasta 4, y todavía ataca (espera 2).
+- **Mago** 5 · 2 · hasta 3. *Bola de fuego*: 2 al blanco y a los de al lado, también propios, hasta 4 (espera 2). *Teletransporte*: hasta 4, en vez de caminar; no gasta la acción (confirmado por el dueño, 2026-12-26; el botón lo dice) (espera 2).
 - **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
 - **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 2).
 

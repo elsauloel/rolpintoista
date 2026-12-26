@@ -38,10 +38,10 @@ const tablero = RAD => {
       {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Solo si no se mueve en todo el turno.'},
-      {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Puede disparar antes o después.'}]},
+      {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. No gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🔥', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
       {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: '2 al blanco y a todos los que tenga al lado, también a los propios.'},
-      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Puede atacar antes o después.'}]},
+      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. No gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 6, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},

@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612281;
+const TABERNA_VER = 202612282;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -1948,9 +1948,9 @@ async function bolsaDe(fichaId){
 
 // ---------- Jugadas (transacciones) ----------
 // fn(D) → {error} o lo que sea; escribe la mesa si no hubo error.
-// «Quota exceeded»: Firebase cortó por el tope de uso. Desde el 2026-12-26 el proyecto está en Blaze (pago por uso), así que tiene que ser pasajero: se reintenta solo antes de avisar.
+// «Quota exceeded»: Firebase cortó por el tope de uso. El proyecto está en Spark, el plan gratis (50.000 lecturas y 20.000 escrituras por día; se renueva a la medianoche de California). A veces corta de a ratos: se reintenta solo antes de avisar.
 const esCuota = e => /resource-exhausted|quota/i.test(`${e && e.code} ${e && e.message}`);
-const porQueNo = (e, que) => esCuota(e) ? '🪫 Firebase está cortando por el tope de uso y no se pudo guardar. Probá de nuevo en unos minutos.' : `${que}: ${e && e.message || e}`;
+const porQueNo = (e, que) => esCuota(e) ? '🪫 Firebase está cortando por el tope de uso y no se pudo guardar. Si sigue, es el tope gratis del día: se renueva de madrugada, entre las 4 y las 5 (hora argentina).' : `${que}: ${e && e.message || e}`;
 async function conReintento(hacer){
   for(let k = 0; ; k++){
     try{ return await hacer(); }

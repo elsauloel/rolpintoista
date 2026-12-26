@@ -7,7 +7,7 @@ que verse en vivo entre jugadores.
 
 ## Proyecto
 
-- Proyecto Firebase: `rol-pintoista`, plan **Blaze** desde el 2026-12-26 (pago por uso: el cupo gratis del día y, lo que se pase, se cobra; antes, Spark). Por eso las pruebas en pantalla van al Firebase local: `herramientas/firebase-local/LEEME.md`.
+- Proyecto Firebase: `rol-pintoista`, plan **Spark** (gratis, con tope por día). El 2026-12-26 se llegó al tope, el dueño lo pasó unas horas a Blaze (pago por uso) y volvió a Spark al renovarse. Por eso las pruebas en pantalla van al Firebase local: `herramientas/firebase-local/LEEME.md`.
 - Authentication: proveedores **Google** y **Correo electrónico/contraseña**
   (con confirmación del email por link). Solo se usan desde el sitio web
   (GitHub Pages): no funcionan abriendo los HTML con doble clic. El

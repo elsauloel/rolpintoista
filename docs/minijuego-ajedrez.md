@@ -37,6 +37,8 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
     - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1 (51 %).
     - 🐺 **Lobo** 4 · 3 · muerde 1, o 2 **en manada**: si el rival tiene al lado a otra ficha de su equipo (53 %).
     - 🐸 **Sapo** 4 · 2 · 1 al lado, o la **lengua** hasta 3, sin espera: no saca vida, pero trae al rival 2 casillas, hasta quedar al lado o hasta que algo lo frene (48 %).
+  - 🪄 **El cetro y el ataque cambian con el bicho** (dueño, 2026-12-26; `CETRO`, `CONCETRO`, `golpeDe`): panal y *Abejas* con el avispón; luna de plata con colmillos y *Colmillos* (unas fauces que se cierran) con el
+    lobo; un sapito en una hoja y *Burbujas* con el sapo. Los cuernitos quedan en los tres. Es solo la figura y la animación: los números son los mismos.
   - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
     **Al plantarla provoca a los rivales que tenga al lado** (idea del dueño, 2026-12-26): en su próximo turno solo le pueden pegar a ella. Medido, tres por lado: 49 → 53 de cada 100.
   - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.

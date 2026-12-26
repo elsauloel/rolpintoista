@@ -499,6 +499,8 @@ const Ajedrez = (() => {
     if(y) y.it = x.it || ''; x.it = it; D.aj.listo[0] = false;
     return {ok: true};
   }
+  // Cómo se llama el ataque: el del Summoner cambia con el bicho que lleva (el número es el mismo).
+  const golpeDe = p => p.rol === 'summoner' && {lobo: 'Colmillos', sapo: 'Burbujas'}[bichoDe(p)] || rol(p).golpe;
   // Con qué bicho va el Summoner del grupo.
   function elegirBicho(D, i, b){
     if(!armando(D)) return mal('La partida ya empezó.');
@@ -588,7 +590,7 @@ const Ajedrez = (() => {
       if(x.t === 'ronda'){ TC.log(D, `Ronda ${x.n}.${x.fuego ? ` 🔥 ${x.fuego > limite(D.aj, x.n - 1) ? (x.fuego > 1 ? 'El fuego avanza.' : 'Se prende fuego el borde.') : 'El fuego sigue.'}` : ''}`); cae(x.ven); if(x.borde.length) TC.log(D, `🔥 Se quema: ${x.borde.map(y => `${rol(D.aj.P[y.i]).n} −${y.d}`).join(', ')}.`); cae(x.borde); }
       if(x.t !== 'hab') return;
       const p = D.aj.P[x.p], s0 = rol(p).sk.find(y => y.t === x.k), s = s0 && skDe(p.bi, s0), a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`);
-      TC.log(D, `${quien(p)}${s && s.t === 'invocar' ? ' invoca al ' + s.n.toLowerCase() : ': ' + (s ? s.n : rol(p).golpe)}${x.crit ? ' (¡crítico!)' : x.manada ? ' (¡en manada!)' : ''}${x.trae != null ? ` · trae al ${rol(D.aj.P[x.b]).n}` : ''}${x.pv ? ` · provoca al ${x.pv.map(y => rol(D.aj.P[y]).n).join(' y al ')}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob);
+      TC.log(D, `${quien(p)}${s && s.t === 'invocar' ? ' invoca al ' + s.n.toLowerCase() : ': ' + (s ? s.n : golpeDe(p))}${x.crit ? ' (¡crítico!)' : x.manada ? ' (¡en manada!)' : ''}${x.trae != null ? ` · trae al ${rol(D.aj.P[x.b]).n}` : ''}${x.pv ? ` · provoca al ${x.pv.map(y => rol(D.aj.P[y]).n).join(' y al ')}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}.`); cae(x.ob);
     });
   }
   function terminar(D, r){
@@ -670,7 +672,7 @@ const Ajedrez = (() => {
     D.sillas.forEach(s => { s.f += s.total || 0; s.total = s.puesto = 0; }); Object.assign(D, {aj: null, pozo: 0, fase: 'espera', liquidada: true, paso: D.paso + 1});
     return true;
   }
-  return {ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {golpeDe, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, EQUIPO, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 })();
 if(typeof module !== 'undefined') module.exports = Ajedrez;

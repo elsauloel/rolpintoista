@@ -42,8 +42,7 @@ const FIG = {
     for(let i = 0; i < 9; i++){ const a = i * .7; add(cu, cono(.075, .2, 4), i % 2 ? hoja : M(0x8fb84c), Math.sin(a) * .2, .6, Math.cos(a) * .2, Math.cos(a) * 2.5, 0, -Math.sin(a) * 2.5).scale.z = .45; }
     add(cu, esf(.175), k.piel, 0, .78, .03); k.ojos(.79, .195); add(cu, new T.SphereGeometry(.21, 24, 14, 0, 6.3, 0, 2), k.tela, 0, .82, -.045, -.45); add(cu, cono(.12, .26), k.tela, 0, .9, -.17, -1.2); add(cu, tor(.178, .024), k.osc, 0, .82, .075, -.12);
     [-1, 1].forEach(s => { add(cu, cil(.018, .032, .27, 8), rama, s * .17, 1.05, -.02, 0, 0, -s * .55); add(cu, cil(.012, .02, .19, 8), rama, s * .27, 1.21, -.02, 0, 0, s * .1); add(cu, cil(.01, .018, .17, 8), rama, s * .3, 1.12, -.02, 0, 0, -s * 1.15); add(cu, esf(.045), hoja, s * .38, 1.16, -.02).scale.set(1.3, .5, .8); });
-    arma.position.set(.33, .48, .12); add(arma, esf(.07), k.piel); add(arma, cil(.026, .034, .95, 8), rama, 0, .08, 0); [[0, .72], [.115, .655], [-.115, .655], [0, .59], [.115, .785], [-.115, .785], [0, .85]].forEach(([x, y]) => { add(arma, cil(.068, .068, .1, 6), miel, x, y, 0, PI / 2); add(arma, cil(.04, .04, .104, 6), M(0xc06a08), x, y, 0, PI / 2); });
-    k.mano(-.27, .47, .14); const o = k.g.orbe = new T.Group(); cu.add(o); o.position.y = 1.02; const b = new T.Group(); o.add(b); b.position.set(.5, .05, 0); add(b, esf(.05), M(0xffc62e)).scale.set(1, .9, 1.35); add(b, cil(.047, .047, .022), M(0x1d130d), 0, 0, 0, PI / 2); [-1, 1].forEach(s => add(b, esf(.04), M(0xffffff, {transparent: true, opacity: .7}), s * .05, .05, 0, 0, 0, s * .5).scale.set(1.2, .2, .7)); },
+    arma.position.set(.33, .48, .12); add(arma, esf(.07), k.piel); k.mano(-.27, .47, .14); const o = k.g.orbe = new T.Group(); cu.add(o); o.position.y = 1.02; const b = new T.Group(); o.add(b); b.position.set(.5, .05, 0); CETRO[k.bi in CETRO ? k.bi : 'avispon'](k, arma, b, rama); },
   avispon(k){ const {cu, arma, g} = k, am = M(0xffc220, {roughness: .45}), ne = M(0x231812, {roughness: .5}), v = new T.Group(); g.base.scale.set(.74, .8, .74); g.aro.scale.setScalar(.74); g.aro.position.y = .1; cu.add(v); v.position.y = .62; g.vuela = v; v.add(arma);
     add(v, esf(.17), ne, 0, .02, 0); add(v, tor(.155, .05), k.tela, 0, .035, .07, .12); add(v, cono(.075, .2, 4), k.tela, .1, -.08, .13, PI - .2, 0, .3).scale.z = .4; add(v, esf(.185), am, 0, .09, .22); [-1, 1].forEach(s => { add(v, esf(.078), M(0x16100c, {roughness: .15}), s * .1, .13, .345).scale.set(.85, 1.15, .7); add(v, esf(.02), M(0xffffff), s * .085, .17, .4); add(v, caja(.12, .03, .03), ne, s * .1, .23, .365, 0, 0, s * .45); add(v, cil(.012, .012, .2, 6), ne, s * .08, .31, .27, .35, 0, -s * .4); add(v, esf(.028), am, s * .12, .4, .305); add(v, cono(.03, .08, 6), ne, s * .04, -.02, .37, PI - .2, 0, s * .4); });
     arma.position.set(0, -.02, -.12); arma.rotation.x = 0; const ab = new T.Group(); arma.add(ab); ab.rotation.x = -.3; [[.165, -.02, am], [.2, -.12, ne], [.205, -.21, am], [.18, -.3, ne], [.135, -.38, am]].forEach(([r, z, m]) => add(ab, esf(r), m, 0, 0, z).scale.z = .5); add(ab, cono(.04, .2), M(0xf2e6c8), 0, 0, -.52, -PI / 2);
@@ -72,9 +71,23 @@ const FIG = {
     const co = new T.Group(); cu.add(co); co.position.set(0, .8, -.03); co.rotation.set(-.12, 0, .12); add(co, cil(.1, .09, .06), k.oro); [0, 1, 2, 3, 4].forEach(i => { const a = i * 1.2566; add(co, cono(.032, .1, 4), k.oro, Math.sin(a) * .08, .07, Math.cos(a) * .08); }); add(co, esf(.026), M(0xd8323c, {roughness: .2}), 0, .005, .095);
     arma.position.set(0, .54, .3); const b = g.boca = add(arma, esf(.12), M(0x6d1f2c), 0, 0, 0); b.scale.set(1.5, .01, .35); b.visible = false; }
 };
-function figura(rol, e){
+// El cetro del Summoner según con qué bicho va (dueño, 2026-12-26), y lo que le da vueltas alrededor de la cabeza (`b`).
+const CETRO = {
+  avispon(k, arma, b, rama){ const miel = M(0xffb020, {emissive: 0xff8a00, emissiveIntensity: .55, roughness: .3}); add(arma, cil(.026, .034, .95, 8), rama, 0, .08, 0); [[0, .72], [.115, .655], [-.115, .655], [0, .59], [.115, .785], [-.115, .785], [0, .85]].forEach(([x, y]) => { add(arma, cil(.068, .068, .1, 6), miel, x, y, 0, PI / 2); add(arma, cil(.04, .04, .104, 6), M(0xc06a08), x, y, 0, PI / 2); });
+    add(b, esf(.05), M(0xffc62e)).scale.set(1, .9, 1.35); add(b, cil(.047, .047, .022), M(0x1d130d), 0, 0, 0, PI / 2); [-1, 1].forEach(s => add(b, esf(.04), M(0xffffff, {transparent: true, opacity: .7}), s * .05, .05, 0, 0, 0, s * .5).scale.set(1.2, .2, .7)); },
+  // Lobo: vara de hueso, una luna de plata y dos colmillos colgando.
+  lobo(k, arma, b){ const hueso = M(0xe9dfc6, {roughness: .6}), plata = M(0xc9d6e6, {metalness: .35, roughness: .25, emissive: 0x6f9fe0, emissiveIntensity: .35}), pelo = M(0x5d6875, {roughness: .9}); add(arma, cil(.026, .034, .95, 8), hueso, 0, .08, 0); [.2, -.12].forEach(y => add(arma, tor(.034, .012), M(0x6b4a2a), 0, y, 0, PI / 2));
+    const l = add(arma, new T.TorusGeometry(.17, .05, 10, 30, 4.3), plata, 0, .75, 0, 0, 0, PI / 2 + .99); l.scale.z = .7; [-1, 1].forEach(s => { const a = PI / 2 + s * .99; add(arma, cono(.05, .15, 10), plata, Math.cos(a) * .17 - s * -.03, .75 + Math.sin(a) * .17 + .05, 0, 0, 0, s * .75).scale.z = .7; });
+    [-1, 1].forEach(s => { add(arma, cil(.007, .007, .13, 5), M(0x6b4a2a), s * .11, .55, 0); add(arma, cono(.036, .15, 8), M(0xfffaf0, {roughness: .3}), s * .11, .43, 0, PI); }); for(let i = 0; i < 6; i++){ const a = i * 1.05; add(arma, cono(.04, .15, 5), pelo, Math.cos(a) * .045, .49, Math.sin(a) * .045, PI - .3 * Math.sin(a), 0, .3 * Math.cos(a)); }
+    add(b, cono(.045, .17, 8), M(0xfffaf0, {roughness: .3, emissive: 0x6f9fe0, emissiveIntensity: .3}), 0, 0, 0, PI, 0, .3); },
+  // Sapo: un junco con una hoja de irupé, el sapito sentado arriba y una burbuja en la boca.
+  sapo(k, arma, b){ const ju = M(0x4f7a34), ve = M(0x86c23a, {roughness: .4}), pomp = () => M(0xa8e6ff, {transparent: true, opacity: .5, roughness: .05, metalness: .1, emissive: 0x4fb8e0, emissiveIntensity: .35, depthWrite: false}); add(arma, cil(.026, .034, .95, 8), ju, 0, .08, 0); [0, 2.6].forEach((a, i) => add(arma, esf(.07), M(0x6f9a3c), Math.cos(a) * .07, .15 + i * .2, 0, 0, 0, .6 - i * 1.2).scale.set(1.5, .22, .7));
+    add(arma, cil(.2, .15, .035, 18), M(0x3f8a3a), 0, .565, 0); add(arma, cil(.12, .1, .037, 14), M(0x66ad4a), 0, .568, 0); add(arma, esf(.15), ve, 0, .69, 0).scale.set(1.1, .85, 1); add(arma, esf(.12), M(0xf0e6ae), 0, .655, .055).scale.set(1.05, .65, 1); [-1, 1].forEach(s => { add(arma, esf(.058), ve, s * .085, .81, .035); add(arma, esf(.036), M(0xffd84a, {roughness: .15}), s * .09, .82, .072); add(arma, esf(.018), M(0x17120f), s * .092, .822, .103); add(arma, esf(.05), ve, s * .13, .6, .08).scale.set(1, .6, 1.3); });
+    add(arma, esf(.085), pomp(), 0, .72, .2).castShadow = false; [[0, 0, .075], [.09, .07, .04], [-.06, .09, .028]].forEach(([x, y, r]) => { add(b, esf(r), pomp(), x, y, 0).castShadow = false; add(b, esf(r * .2), new T.MeshBasicMaterial({color: 0xffffff}), x + r * .4, y + r * .5, r * .6); }); }
+};
+function figura(rol, e, bi){
   const g = new T.Group(), q = EQ[e], cu = new T.Group(), arma = new T.Group(); g.add(cu); cu.add(arma);
-  const k = {g, cu, arma, tela: M(q.t), osc: M(q.o), oro: M(0xe0a93f, {metalness: .35, roughness: .35}), acero: M(0xb9c4cf, {metalness: .25, roughness: .38}), piel: M(0xe9b48a), mad: M(0x7a4a22), cuero: M(0x5b3a22)};
+  const k = {g, cu, arma, bi, tela: M(q.t), osc: M(q.o), oro: M(0xe0a93f, {metalness: .35, roughness: .35}), acero: M(0xb9c4cf, {metalness: .25, roughness: .38}), piel: M(0xe9b48a), mad: M(0x7a4a22), cuero: M(0x5b3a22)};
   k.ojos = (y, z) => [-.07, .07].forEach(x => add(cu, esf(.026), M(0x1d130d), x, y, z));
   k.pies = () => [-.1, .1].forEach(x => add(cu, esf(.09), k.cuero, x, .18, .05).scale.set(1, .8, 1.3));
   k.mano = (x, y, z) => add(cu, esf(.075), k.piel, x, y, z);
@@ -298,7 +311,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   }
   function limpiar(){ suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
-    const g = figura(p.rol, p.e); g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
+    const g = figura(p.rol, p.e, p.bi); g.bi = p.bi; g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
   }
   // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
@@ -405,7 +418,7 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   // `b`: la ficha blanco · `dan(color)`: el golpe llega ahora (sacude, baja la vida) · `a0`: de dónde sale.
   const GOLPE = {
     // Sacude el panal y salen tres abejas en espiral.
-    async summoner(g, b, dan){ const i = fichas.indexOf(b); await tw(300, t => { g.arma.rotation.x = -.5 * su(t); g.arma.position.y = .48 + .16 * su(t); g.arma.rotation.z = Math.sin(t * PI * 6) * .12; });
+    async summoner(g, b, dan){ if(CONCETRO[g.bi]) return CONCETRO[g.bi](g, b, dan); const i = fichas.indexOf(b); await tw(300, t => { g.arma.rotation.x = -.5 * su(t); g.arma.position.y = .48 + .16 * su(t); g.arma.rotation.z = Math.sin(t * PI * 6) * .12; });
       const a = mano(g).setY(1.3), z = pecho(i), l = [0, 1, 2].map(() => { const o = abeja(); o.scale.setScalar(1.5); return o; }), f = frente(g), c = new T.Vector3(f.z, 0, -f.x); tw(170, t => { g.arma.rotation.x = -.5 + 1.1 * t; }).then(() => tw(200, t => { g.arma.rotation.x = .6 * (1 - t); }));
       await tw(560, t => l.forEach((o, k) => { const u = Math.max(0, Math.min(1, t * 1.25 - k * .1)), q = o.position.clone(), r = seno(u) * .38, w = u * 9 + k * 2.1; o.visible = u > 0; o.position.lerpVectors(a, z, u).addScaledVector(c, Math.cos(w) * r); o.position.y += Math.sin(w) * r * .8; if(u < 1) o.lookAt(o.position.clone().multiplyScalar(2).sub(q)); }));
       const d = dan(0xffc62e); tw(420, t => l.forEach((o, k) => { o.position.y += .035; o.position.addScaledVector(c, (k - 1) * .03); o.scale.setScalar(1.001 - t); })).then(() => l.forEach(o => S.remove(o))); await Promise.all([d, tw(260, t => { g.arma.position.y = .64 - .16 * t; })]); },
@@ -538,6 +551,19 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
     // Manda un aro violeta que se le cierra en la boca.
     async silencio(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); }); const l = [0, 1, 2].map(() => { const o = new T.Mesh(tor(.3, .035), basic(0xb080ff)); o.rotation.x = PI / 2; S.add(o); return o; }), a = pecho(x.p).setY(.9), z = b.position.clone().setY(.78);
       await tw(480, t => l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.35 - i * .16)); o.position.lerpVectors(a, z, su(k)); o.rotation.z = k * 6; o.scale.setScalar(.5 + k); o.material.opacity = k ? .95 : 0; })); numero(x.b, '🤐'); luzazo(z, 0xb080ff, 18, 400); const d = dan(0xb080ff); await tw(360, t => l.forEach((o, i) => { o.position.y = z.y + (i - 1) * .13 * (1 - t); o.scale.setScalar(1.5 - .85 * su(t)); o.material.opacity = 1 - t * t; })); l.forEach(o => S.remove(o)); await d; }
+  };
+  // El ataque del Summoner cuando va con el lobo o con el sapo (con el avispón, las abejas de siempre).
+  const CONCETRO = {
+    // Aúlla el cetro, y alrededor del rival aparecen unas fauces de espíritu que se cierran.
+    async lobo(g, b, dan){ const i = fichas.indexOf(b), z = pecho(i); await tw(320, t => { g.arma.position.y = .48 + .2 * su(t); g.arma.rotation.x = -.35 * su(t); g.cu.rotation.x = -.14 * su(t); }); onda(g.position, 0x9fc4ff, 1.1, 480); luzazo(mano(g).setY(1.4), 0x8fb8ff, 22, 400); await espera(120);
+      const esp = basic(0xffffff), enc = basic(0x2f62c8, {opacity: .92}), F = new T.Group(); S.add(F); F.position.copy(b.position).setY(ALTO); F.rotation.y = g.gira; const Q = [1, -1].map(s => { const q = new T.Group(); F.add(q); add(q, tor(.44, .06), enc, 0, 0, 0, PI / 2); for(let n = 0; n < 9; n++){ const a = (n + .5) / 9 * PI * 2, c = n % 3 === 1; add(q, cono(c ? .095 : .065, c ? .42 : .24, 7), esp, Math.cos(a) * .44, -s * (c ? .22 : .13), Math.sin(a) * .44, s > 0 ? PI : 0); } q.s = s; return q; });
+      const pon = u => Q.forEach(q => { q.position.y = .55 + q.s * (.2 + .62 * u); }); await tw(280, t => { F.scale.setScalar(.2 + .8 * su(t)); F.rotation.y = g.gira + 1.2 * (1 - su(t)); pon(su(t)); }); await tw(190, t => { F.position.x = b.position.x + .025 * Math.sin(t * 30); }); tw(120, t => { g.arma.rotation.x = -.35 + .9 * t; }); await tw(90, t => pon(1 - t)); chispas(z, 0xd6e6ff, 20, 480); onda(b.position, 0x5f93f0, .8, 340); const d = dan(0x7fa8ff);
+      await tw(230, t => { F.rotation.z = .1 * Math.sin(t * 25); }); await Promise.all([d, tw(260, t => { esp.opacity = 1 - t; enc.opacity = .92 * (1 - t); F.scale.setScalar(1 + .3 * t); g.arma.position.y = .68 - .2 * t; g.arma.rotation.x = .55 * (1 - t); g.cu.rotation.x = -.14 * (1 - t); })]); S.remove(F); },
+    // Sopla el sapito del cetro: burbujas que van bamboleándose y revientan contra el rival.
+    async sapo(g, b, dan){ const i = fichas.indexOf(b), z = pecho(i), f = frente(g), c = new T.Vector3(f.z, 0, -f.x); await tw(260, t => { g.arma.rotation.x = .45 * su(t); g.arma.position.y = .48 + .14 * su(t); g.arma.scale.setScalar(1 + .06 * seno(t)); }); const a = mano(g).addScaledVector(f, .35).setY(1.15);
+      const l = [.15, .1, .18, .08, .13].map((r, k) => { const o = new T.Group(); add(o, esf(1), new T.MeshStandardMaterial({color: 0xa8e6ff, transparent: true, opacity: .45, roughness: .05, emissive: 0x4fb8e0, emissiveIntensity: .4, depthWrite: false})).castShadow = false; add(o, esf(.17), basic(0xffffff), .42, .5, .55); o.r = r; o.visible = false; S.add(o); return o; });
+      let d = null; await tw(1000, t => l.forEach((o, k) => { if(o.fin) return; const u = Math.max(0, Math.min(1, t * 1.7 - k * .17)); o.visible = u > 0; const w = u * 7 + k * 1.9; o.position.lerpVectors(a, z, u).addScaledVector(c, Math.sin(w) * .2 * seno(u)); o.position.y += seno(u) * .3 + Math.cos(w * 1.3) * .07; const q = o.r * Math.min(1, u * 5); o.scale.set(q * (1 + .1 * Math.sin(w * 2)), q * (1 - .1 * Math.sin(w * 2)), q);
+        if(u >= 1){ o.fin = true; o.visible = false; chispas(o.position, 0xbdefff, 8, 340); onda(o.position.clone(), 0x7fd4f4, .3 + o.r, 260); if(!d) d = dan(0x7fd4f4); } })); l.forEach(o => S.remove(o)); await Promise.all([d || dan(0x7fd4f4), tw(240, t => { g.arma.rotation.x = .45 * (1 - t); g.arma.position.y = .62 - .14 * t; })]); g.arma.scale.setScalar(1); }
   };
   // ---- 🎒 Los consumibles ----
   // Tira `o` de la mano de `g` a `z`, dando vueltas; mientras, el cuerpo acompaña.
@@ -676,10 +702,10 @@ export function crear(caja0, {dormir, alTocar = () => {}, alPasar = () => {}, si
   medir(); if(!manual) requestAnimationFrame(cuadro);
   // Un retrato de cada rol, para elegirlos.
   const retratos = {};
-  function retrato(rol, e){
-    const k = rol + e; if(retratos[k]) return retratos[k];
+  function retrato(rol, e, bi){
+    const k = rol + e + (bi || ''); if(retratos[k]) return retratos[k];
     const s = new T.Scene(), c = new T.PerspectiveCamera(30, 1, .1, 20); s.add(new T.HemisphereLight(0xffe6c0, 0x50382a, 1.6)); const l = new T.DirectionalLight(0xffe2b0, 2.6); l.position.set(-3, 5, 4); s.add(l);
-    const g = figura(rol, e); g.rotation.y = .45; s.add(g); c.position.set(0, 1.9, 2.9); c.lookAt(0, .58, 0);
+    const g = figura(rol, e, bi); g.rotation.y = .45; s.add(g); c.position.set(0, 1.9, 2.9); if(rol === 'summoner') c.position.multiplyScalar(1.07); c.lookAt(0, rol === 'summoner' ? .64 : .58, 0);
     const tam = new T.Vector2(); r.getSize(tam); const pr = r.getPixelRatio();
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];

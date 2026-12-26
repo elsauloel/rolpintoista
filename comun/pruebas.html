@@ -153,7 +153,7 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="mensajes.js?v=20261203gm"></script>
 <script src="tres-copas.js?v=ajedrez1226"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1226i"></script>
+<script src="ajedrez.js?v=ajedrez1226j"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17519,7 +17519,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   g = conBicho('sapo', ['mago', 1, 7, 5]); igual(A.opciones(g, 2, g.P[2].p).map(o => o.t).join(), 'lengua', 'de lejos, solo la lengua'); const le = va(g, 2, 'lengua', {b: 1}); si(le, 'la lengua'); igual([g.P[1].p, g.P[1].v, le.ev[0].trae], [id(5, 5), 5, id(5, 5)], 'lo trae 2 y no le saca vida');
   g = conBicho('sapo', ['mago', 1, 7, 5]); g.ter = {[id(5, 5)]: 'bajo'}; si(va(g, 2, 'lengua', {b: 1}), 'con algo en el medio'); cierto(A.dist(g.P[1].p, g.P[2].p) >= 1 && !g.ter[g.P[1].p], 'nunca queda arriba de un obstáculo');
   g = conBicho('sapo', ['mago', 1, 5, 5]); cierto(!A.opciones(g, 2, g.P[2].p).some(o => o.t === 'lengua'), 'si ya está al lado, no hay a dónde traerlo');
-  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P[0].bi = 'lobo'; si(va(g, 0, 'invocar', {c: id(5, 5)}), 'invoca al suyo'); igual([g.P[2].rol, A.skDe('lobo', A.ROLES.summoner.sk[0]).n, A.skDe('', A.ROLES.summoner.sk[0]).n], ['lobo', 'Lobo', 'Avispón']);
+  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P[0].bi = 'lobo'; si(va(g, 0, 'invocar', {c: id(5, 5)}), 'invoca al suyo'); igual([g.P[2].rol, A.skDe('lobo', A.ROLES.summoner.sk[0]).n, A.skDe('', A.ROLES.summoner.sk[0]).n], ['lobo', 'Lobo', 'Avispón']); igual(['', 'lobo', 'sapo'].map(bi => A.golpeDe({rol: 'summoner', bi})), ['Abejas', 'Colmillos', 'Burbujas'], 'su ataque también cambia');
   // Nadie repite hasta que todos hayan jugado una ficha (dueño, 2026-12-26); dentro de eso, elige el grupo.
   const R = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q, juega: true}))};
   R.aj = {...G(['warrior', 0, 2, 9], ['support', 0, 3, 9], ['mago', 0, 5, 9], ['tanque', 0, 6, 9], ['shooter', 1, 5, 0], ['asalto', 1, 6, 0]), paso: 'jugar'}; R.aj.P.forEach((p, i) => { p.p = A.zona(p.e)[i]; p.de = i < 2 ? 'a' : i < 4 ? 'b' : ''; });

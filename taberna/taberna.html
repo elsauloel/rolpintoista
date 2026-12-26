@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=ajedrez1227j">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1227k">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227j" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227k" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
@@ -29,7 +29,11 @@
     <div class="sala" id="sala"><div class="mesa"></div><div class="centro" id="centro"></div><div class="cartel-fase" id="cartel-fase" hidden></div></div>
     <!-- ♟️ El tablero del ajedrez (2026-12-26): ocupa el lugar de la mesa cuando se juega a eso (ajedrez.js) -->
     <div class="tablero" id="tablero" hidden><div class="aj-3d" id="aj-3d"></div><div class="aj-estado" id="aj-estado"></div><div class="aj-reloj" id="aj-reloj" hidden></div><div class="aj-apuro" id="aj-apuro" hidden></div><div class="aj-ausente" id="aj-ausente" hidden></div><div class="aj-lados" id="aj-lados"></div>
-      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><button type="button" class="aj-centrar" id="aj-centrar" hidden title="Volver a ver todo el tablero">⤢ Ver todo</button><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
+      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><div class="aj-camara" id="aj-camara" hidden><button type="button" class="aj-cam" id="aj-cam" aria-expanded="false" title="Acercar, alejar y girar el tablero">🎥 Cámara</button>
+        <div class="aj-cam-caja" id="aj-cam-caja" hidden><div><span>Zoom</span><button type="button" data-aj-cam="acerca" aria-label="Acercar" title="Acercar">＋</button><button type="button" data-aj-cam="aleja" aria-label="Alejar" title="Alejar">－</button></div>
+          <div><span>Girar</span><button type="button" data-aj-cam="izq" aria-label="Girar a la izquierda" title="Girar a la izquierda">↺</button><button type="button" data-aj-cam="der" aria-label="Girar a la derecha" title="Girar a la derecha">↻</button></div>
+          <div><span>Ángulo</span><button type="button" data-aj-cam="arriba" aria-label="Mirar más de arriba" title="Mirar más de arriba">▲</button><button type="button" data-aj-cam="abajo" aria-label="Mirar más de costado" title="Mirar más de costado">▼</button></div>
+          <button type="button" class="todo" data-aj-cam="todo">⤢ Ver todo el tablero</button><p id="aj-cam-nota"></p></div></div><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
     <div class="lado" id="lado">
       <button type="button" class="plegar" id="btn-plegar" title="Plegar el panel">›</button>
       <section class="panel" id="panel"><p class="chico">Entrando a la taberna…</p></section>
@@ -61,30 +65,31 @@
     </div>
     <div id="reglas-aj" hidden>
       <h2>Cómo se juega al Ajedrez Pintoísta</h2>
-      <p>Dos equipos, en un tablero. Gana el que voltea a todas las fichas del otro.</p>
+      <p>Dos equipos, en un tablero. Gana el que voltea a todos los héroes del otro.</p>
       <ul class="reglas">
         <li>🍺 <b>Contra la casa</b>: el grupo contra el tabernero (el GM).</li>
-        <li>⚔️ <b>Duelo</b>: uno contra uno, con tres, cuatro o cinco fichas cada uno.</li>
-        <li>👥 <b>Por equipos</b>: los jugadores en dos bandos. Los dos llevan las mismas fichas: el que está solo maneja más.</li>
+        <li>⚔️ <b>Duelo</b>: uno contra uno, con tres, cuatro o cinco héroes cada uno.</li>
+        <li>👥 <b>Por equipos</b>: los jugadores en dos bandos. Los dos llevan los mismos héroes: el que está solo maneja más.</li>
         <li>🤖 <b>Práctica</b>: vos solo contra la compu, en tu pantalla y sin plata.</li>
         <li>🤝 <b>Amistoso</b>: nadie pone nada, y entre jugadores se puede jugar sin el GM. 🪙 <b>Por plata entre jugadores</b>: todos ponen lo mismo, los que ganan recuperan lo suyo y se reparten lo de los que pierden (si no da justo, lo que sobra es del que se sentó primero). Empate: cada uno recupera lo suyo. Paga la pantalla del GM, así que tiene que estar conectado.</li>
       </ul>
       <ol class="reglas">
-        <li>Contra la casa y por plata, cada uno <b>pone lo que quiere</b>; la casa pone otro tanto. Si gana el grupo cobran todos, también los que perdieron su ficha.</li>
-        <li>Contra la casa va <b>una o dos fichas por jugador</b>, sin repetir. Tienen que ser al menos tres: si faltan, son <b>del equipo</b> y se las turnan. El tabernero pone siempre las mismas, a ciegas.</li>
-        <li><b>Piedra, papel o tijera</b>: el que gana elige si pone la primera ficha (y actúa segundo) o hace la primera movida (y el otro pone la primera ficha). Después, una cada uno, en su zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. El que puso primero <b>actúa segundo</b>.</li>
-        <li>Se juega <b>una ficha por turno</b>, un equipo y después el otro. Cada jugador maneja la suya; la del equipo se la turnan, una ronda cada uno. En cada ronda juega una vez cada una.</li>
-        <li>En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado una ficha. Arriba se ve a quiénes les toca.</li>
-        <li>En su turno la ficha <b>se mueve</b> y <b>hace una sola cosa</b> (atacar o usar un skill), en el orden que quieras: pegar y retirarse también vale. El Tiro cargado es la excepción: ese turno no se mueve. Con el reloj prendido hay 30 segundos (el tabernero puede cambiarlo): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).</li>
+        <li>Contra la casa y por plata, cada uno <b>pone lo que quiere</b>; la casa pone otro tanto. Si gana el grupo cobran todos, también los que perdieron su héroe.</li>
+        <li>Contra la casa va <b>uno o dos héroes por jugador</b>, sin repetir. Tienen que ser al menos tres: si faltan, son <b>del equipo</b> y se los turnan. El tabernero pone siempre los mismos, a ciegas.</li>
+        <li><b>Piedra, papel o tijera</b>: el que gana elige si pone el primer héroe (y actúa segundo) o hace la primera movida (y el otro pone el primer héroe). Después, uno cada uno, en su zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. El que puso primero <b>actúa segundo</b>.</li>
+        <li>Se juega <b>un héroe por turno</b>, un equipo y después el otro. Cada jugador maneja el suyo; el del equipo se lo turnan, una ronda cada uno. En cada ronda juega una vez cada uno.</li>
+        <li>En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado un héroe. Arriba se ve a quiénes les toca.</li>
+        <li>En su turno el héroe <b>se mueve</b> y <b>hace una sola cosa</b> (atacar o usar un skill), en el orden que quieras: pegar y retirarse también vale. El Tiro cargado es la excepción: ese turno no se mueve. Con el reloj prendido hay 30 segundos (el tabernero puede cambiarlo): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).</li>
         <li>🍯 El <b>Summoner</b> viene con un bicho a elección, que juega justo después de él: el <b>avispón</b> vuela, el <b>lobo</b> muerde más fuerte en manada y el <b>sapo</b> trae a los rivales con la lengua. Además planta una Wallnut, que tapa el paso y los tiros y, al plantarla, provoca a los rivales que tenga al lado. No cuentan para ganar y se van si él cae.</li>
         <li>💀 <b>El que cae queda tirado</b> en su casilla. Se le puede pasar por encima, pero nadie puede quedarse ahí. La calavera dice cuántas rondas quedan para levantarlo con la Poción de revivir; después desaparece. Si antes llega el fuego, se quema.</li>
-        <li>🎒 <b>Cada ficha lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de esa ficha, antes o después de moverse y <b>sin gastar su ataque</b>. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.</li>
+        <li>🎒 <b>Cada héroe lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de ese héroe, antes o después de moverse y <b>sin gastar su ataque</b>. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.</li>
+        <li>🎁 <b>Cajitas en paracaídas</b>: desde la ronda 3, cada dos rondas cae una en la zona neutral. Una ronda antes se ve la <b>sombra</b> donde va a caer. El héroe que la pisa frena ahí y se lleva un consumible al azar, que puede usar en ese mismo turno; el otro equipo ve que la abrió, pero no qué salió. Si ya llevaba uno, elige con cuál se queda. Las invocaciones no la abren. Si nadie va, queda ahí hasta que se la come el fuego. Se pueden apagar.</li>
         <li><b>No hay dados</b>: el daño es fijo y se ve antes de confirmar.</li>
         <li>Cada skill tiene su <b>espera</b>: cuántas rondas hay que aguantar para volver a usarlo.</li>
-        <li>Lo alto (barriles, árboles, columnas) tapa el paso y el tiro; lo bajo (mesas, troncos, escombros), solo el paso. Las fichas no tapan el tiro.</li>
-        <li>🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro: con tres fichas por lado, desde la ronda 7, y una ronda más tarde por cada ficha extra. Cada dos rondas avanza un anillo. Al empezar la ronda, el que está parado en el fuego pierde 2. Se puede <b>apagar</b>, o elegir que empiece más tarde (ronda 10) o más temprano (ronda 5), también en plena partida.</li>
+        <li>Lo alto (barriles, árboles, columnas) tapa el paso y el tiro; lo bajo (mesas, troncos, escombros), solo el paso. Los héroes no tapan el tiro.</li>
+        <li>🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro: con tres héroes por lado, desde la ronda 7, y una ronda más tarde por cada héroe extra. Cada dos rondas avanza un anillo. Al empezar la ronda, el que está parado en el fuego pierde 2. Se puede <b>apagar</b>, o elegir que empiece más tarde (ronda 10) o más temprano (ronda 5), también en plena partida.</li>
       </ol>
-      <p class="chico">Teclas: 1, 2 y 3 eligen el ataque y los skills, y 4 el consumible; Enter es el ✔ (y, si no hay nada que confirmar, termina el turno de la ficha) y Escape vuelve atrás.</p>
+      <p class="chico">Teclas: 1, 2 y 3 eligen el ataque y los skills, y 4 el consumible; Enter es el ✔ (y, si no hay nada que confirmar, termina el turno del héroe) y Escape vuelve atrás.</p>
     </div>
     <div id="reglas-tc">
     <h2>Cómo se juega a Tres copas</h2>
@@ -126,12 +131,12 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=taberna1226"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1227j"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1227k"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1227j"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1227k"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="musica-ajedrez.js?v=ajedrez1227j"></script>
-<script src="ajedrez.js?v=ajedrez1227j"></script>
-<script src="taberna.js?v=ajedrez1227j"></script>
+<script src="musica-ajedrez.js?v=ajedrez1227k"></script>
+<script src="ajedrez.js?v=ajedrez1227k"></script>
+<script src="taberna.js?v=ajedrez1227k"></script>
 </body>
 </html>

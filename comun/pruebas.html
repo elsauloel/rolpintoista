@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227j"></script>
+<script src="tres-copas.js?v=ajedrez1227k"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227j"></script>
+<script src="ajedrez.js?v=ajedrez1227k"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17542,7 +17542,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   igual([A.segundos({}), A.segundos({ajSeg: 15}), A.segundos({ajSeg: 7})], [30, 15, 30], 'cuánto dura');
 });
 prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin repetir, sin gastar el ataque; qué hace cada uno, y la Wallnut que provoca', () => {
-  const A = Ajedrez, id = A.id, G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f, it, o]) => Object.assign(A.ficha(r, e, id(c, f)), it ? {it} : {}, o)), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}});
+  const A = Ajedrez, id = A.id, G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f, it, o]) => Object.assign(A.ficha(r, e, id(c, f)), it ? {it} : {}, o)), cj: 'no', ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}});
   const fin = (g, i, r) => { if(!r.error && g.P[i].hizo) A.jugar(g, {i, at: g.P[i].p, via: '', t: '', b: -1}); return r; }, va = (g, i, t, o = {}) => fin(g, i, A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o})), usa = (g, i, o = {}) => va(g, i, '', {usa: true, ...o}), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
   cierto(Object.keys(A.ITEMS).length >= 8, 'alcanza para ocho fichas');
   // Bomba: después de caminar; no gasta el ataque; toca también a los propios; una sola vez; y no se puede cambiar de ficha a mitad del turno.
@@ -17625,6 +17625,28 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   { const Z = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Z); si(A.configurar(Z, {fichas: 8}), 'ocho'); igual([A.cuantas(Z), A.dificultad(Z), Object.keys(A.DIFICULTADES).length], [8, 'normal', 4], 'ocho por lado'); const W = mesa(2, {ajModo: 'duelo', ajPlata: false}, 0); A.configurar(W, {fichas: 8}); igual(A.cuantas(W), 5, 'entre jugadores, hasta cinco');
     let sm = 11; const rn = () => (sm = sm * 16807 % 2147483647) / 2147483647; Object.keys(A.DIFICULTADES).forEach(k => { const g = A.nueva('bosque', [{rol: 'mago', it: 'bomba'}, {rol: 'warrior', it: 'potas'}, {rol: 'summoner', it: 'cepo'}], [{rol: 'tanque', it: 'cuerno'}, {rol: 'shooter', it: 'gancho'}, {rol: 'asalto', it: 'ojo'}], rn), de = JSON.stringify(g), p = A.pensar(g, k, rn); let r, n = 0; do r = p.next(++n > 30); while(!r.done); igual(JSON.stringify(g), de, k + ': pensar no toca la partida'); si(A.jugar(g, r.value), k + ' juega'); }); }
   for(let k = 0; k < 400 && A.jugando(D); k++) si(A.mover(D, D.aj.turno, A.sugerir(D.aj, .3, null, A.pueden(D))), 'jugada'); igual([D.fase, D.liquidada], ['fin', true], 'termina, sin nada que pagar');
+});
+prueba('♟️ 🎁 la cajita en paracaídas (dueño, 2026-12-27): se avisa una ronda antes, cae en el medio, frena al que la pisa, trae un consumible al azar y se puede apagar', () => {
+  const A = Ajedrez, id = A.id, si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
+  const G = (...P) => ({mapa: 'taberna', ter: {}, abre: 1, P: P.map(([r, e, c, f, o]) => Object.assign(A.ficha(r, e, id(c, f)), o)), ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}, sigue: -1});
+  const cierra = g => { g.P.forEach(p => { p.jugo = true; }); g.P[0].jugo = false; g.turno = 0; g.sigue = -1; const r = A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: '', b: -1}); si(r, 'cierra la ronda'); return r.ev || []; }, cajas = g => (g.sue || []).filter(x => x.t === 'caja').map(x => x.c);
+  igual([1, 2, 3, 4, 5, 6, 7].filter(A.tocaCaja), [3, 5, 7], 'cuándo caen');
+  let g = G(['warrior', 0, 5, 9], ['mago', 1, 5, 1]), ev = cierra(g); const c = g.cae; cierto(c >= 0 && !A.zona(0).includes(c) && !A.zona(1).includes(c), 'la sombra, en la zona neutral'); cierto(ev.some(x => x.t === 'sombra' && x.c === c) && !cajas(g).length, 'todavía no cayó'); cierto(Math.abs(A.dist(c, g.P[0].p) - A.dist(c, g.P[1].p)) <= 2, 'parejo para los dos');
+  ev = cierra(g); igual([g.ronda, cajas(g), g.cae], [3, [c], undefined], 'cae donde avisó'); cierto(ev.some(x => x.t === 'cae' && x.c === c), 'y se cuenta');
+  // La pisa de paso: frena ahí, no se gasta el turno y no dice qué salió.
+  g = G(['warrior', 0, 4, 6], ['mago', 1, 5, 1]); g.sue = [{t: 'caja', c: id(4, 5), h: 999}]; let r = A.jugar(g, {i: 0, at: id(4, 5), via: '', t: '', b: -1, queda: true}); si(r, 'la pisa'); const p = g.P[0]; cierto(A.ITEMS[p.it], 'se lleva uno'); igual([g.sigue, g.turno, cajas(g).length, p.jugo], [0, 0, 0, false], 'sigue su turno'); const e = r.ev.find(x => x.t === 'caja'); cierto(e && !Object.values(e).includes(p.it), 'no dice qué salió');
+  // Ya llevaba uno: elige; si no elige, se queda con lo que tenía.
+  const doble = () => { const h = G(['warrior', 0, 4, 6, {it: 'potas', v: 3}], ['mago', 1, 5, 1]); h.sue = [{t: 'caja', c: id(4, 5), h: 999}]; si(A.jugar(h, {i: 0, at: id(4, 5), via: '', t: '', b: -1, queda: true}), 'abre'); return h; };
+  g = doble(); const nue = g.P[0].nue; cierto(nue && nue !== 'potas' && g.P[0].it === 'potas', 'los dos, hasta que elija'); no(A.jugar(g, {i: 0, usa: true, b: -1, at: id(4, 5)}), 'primero elige'); no(A.jugar(g, {i: 0, elige: 'nada'}), 'uno de los dos'); si(A.jugar(g, {i: 0, elige: nue}), 'elige'); igual([g.P[0].it, g.P[0].nue, g.sigue, g.turno], [nue, '', 0, 0], 'y sigue');
+  g = doble(); si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: '', b: -1}), 'termina sin elegir'); igual([g.P[0].it, g.P[0].nue], ['potas', ''], 'se queda con lo suyo');
+  g = doble(); igual(A.sugerir(g, 0).elige === 'potas' || A.sugerir(g, 0).elige === g.P[0].nue, true, 'la compu elige');
+  // Las invocaciones no la abren ni se paran encima; y no se invoca encima.
+  g = G(['summoner', 0, 5, 8], ['mago', 1, 5, 1]); g.P.push({...A.ficha('lobo', 0, id(4, 6)), inv: 0}); g.P[0].jugo = true; g.sigue = 2; g.sue = [{t: 'caja', c: id(4, 5), h: 999}]; igual(A.pasos(g, 2).has(id(4, 5)), false, 'el lobo no'); g.sigue = -1; g.P[0].jugo = false; g.sue[0].c = id(5, 7); cierto(!A.opciones(g, 0, id(5, 8)).some(o => o.c === id(5, 7)), 'ni se invoca encima');
+  // Si ahí hay un héroe, es suya. Si el fuego llega, se quema. Apagadas, no cae nada.
+  g = G(['warrior', 0, 5, 5], ['mago', 1, 5, 1]); g.ronda = 2; g.cae = id(5, 5); cierra(g); cierto(A.ITEMS[g.P[0].it] && !cajas(g).length, 'le cae encima');
+  g = G(['warrior', 0, 5, 5], ['mago', 1, 5, 4]); g.fg = 'normal'; g.ronda = 6; g.sue = [{t: 'caja', c: id(0, 5), h: 999}]; ev = cierra(g); igual([cajas(g).length, ev.find(x => x.t === 'ronda').quema], [0, [id(0, 5)]], 'se quema');
+  g = G(['warrior', 0, 5, 9], ['mago', 1, 5, 1]); g.cj = 'no'; for(let k = 0; k < 5; k++) cierto(!cierra(g).some(x => x.t === 'sombra' || x.t === 'cae'), 'apagadas');
+  const D = {...A.mesaNueva()}; igual(A.conCajas(D), true, 'prendidas de entrada'); si(A.ponerCajas(D, false), 'se apagan'); igual(A.conCajas(D), false);
 });
 prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
     const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;

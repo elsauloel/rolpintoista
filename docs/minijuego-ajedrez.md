@@ -86,6 +86,17 @@ la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llev
 El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52); tres en fila, 64 (55); una flor de siete, 73 (57). Quedó en tres y en triángulo (dueño): 67 y gana 56, igual que en fila.
 **Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
 
+## 🎁 La cajita en paracaídas (dueño, 2026-12-27)
+
+«Que cada X rondas pueda caer en paracaídas una cajita con un signo de exclamación que sea un ítem al azar» · «avisada y cada 2 rondas».
+
+- Cae una en la **ronda 3** y después cada dos (5, 7…). **La ronda anterior se ve la sombra** en la casilla donde va a caer (`G.cae`), para que los dos equipos corran.
+- Dónde: zona neutral, casilla libre, más o menos a la misma distancia de los dos, y nunca donde el fuego llega en las próximas dos rondas. Si justo hay un héroe ahí, es suya; si quedó tapada, cae al lado.
+- El **héroe que la pisa frena ahí**, la abre y sigue su turno: lo que salió se puede usar en ese mismo turno. También la abre el que llega saltando, con la Embestida, con el Gancho o arrastrado por el sapo. Las invocaciones no.
+- Trae un consumible al azar (puede repetirse en el equipo). El rival ve que la abrió, no qué salió. **Si ya llevaba uno, elige** (`p.nue`, `quedarse`); si termina el turno sin elegir, se queda con el que tenía.
+- Si nadie va, queda hasta que la pisen o se la coma el fuego. Se apaga antes de empezar o en plena partida (`D.ajCajas`, `ponerCajas`).
+- Medido (la compu contra sí misma, 600 partidas por caso): las partidas duran lo mismo (5,7 a 5,8 rondas con tres; 7,3 a 7,1 con cinco), caen entre dos y tres por partida, y el que abrió más gana unas 57 a 64 de cada 100.
+
 ## El tablero y los escenarios
 **El tamaño sale de la cantidad de fichas** (dueño, 2026-12-27: «un mínimo con 3 fichas… cada héroe adicional aumente en 1 el tamaño del mapa»): con tres, el de abajo; una ficha más, un anillo más (4 → 127 casillas, 5 → 169, 8 → 331), con los obstáculos en la misma proporción. Las filas de salida también crecen (3, 4, 4, 5, 5, 6) para que el medio no quede larguísimo. Medido: las partidas duran 5,8 rondas con tres y 9 con ocho, y las clases quedan más parejas cuanto más grande. En el código, cada tamaño es el mismo motor armado con otro radio (`Ajedrez.de(D)`).
 
@@ -153,7 +164,9 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 ## 🤖 La práctica suelta y la dificultad (dueño, 2026-12-27)
 
 - **Desde el inicio del sitio**: «♟️ Practicar ajedrez», arriba de las partidas (`taberna.html?practica=1`). No hace falta partida ni GM, y no lee ni escribe nada en Firebase.
-- Siempre uno contra la compu. El jugador elige todo: dificultad, mapa, fichas (de 3 a 8), incendio y reloj.
+- Siempre uno contra la compu. El jugador elige todo: dificultad, mapa, héroes (de 3 a 8), incendio, reloj y cajitas. El **«?»** al lado de Incendio, Reloj y Cajitas explica qué son (`AJ_AYUDA`; dueño, 2026-12-27).
+- En la pantalla se dice **«héroes»**, no «fichas» (dueño, 2026-12-27: «es medio ambiguo»). En el código sigue `ficha`.
+- **🎥 Cámara** (dueño, 2026-12-27): un botón con zoom, girar, ángulo y «Ver todo el tablero» (`camaraMueve`), en la compu y en el teléfono. Reemplaza al «Ver todo».
 - **Dificultad** (`DIFICULTADES`, `pensar`): Muy fácil, Fácil, Normal y Difícil. Contra la Normal, de cada 100 ganan 22, 40, 50 y 76. Las fáciles a veces juegan cualquier cosa; la Difícil prueba sus mejores jugadas en
   la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.
 - **Pendiente: «Muy difícil»** (dueño, 2026-12-27: «dejemos como pendiente desarrollar el muy difícil»). Probado: pensar más jugadas o más lejos con el mismo método no le gana a la Difícil (entre 35 y 62 de 100, con pocas partidas).

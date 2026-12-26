@@ -300,10 +300,45 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const g = new T.Group(), h = M(0x8d98a6, {metalness: .5, roughness: .35}), o = M(0x5d4630); add(g, cil(.11, .12, .04, 12), h, 0, .02, 0); g.mand = [-1, 1].map(s => { const q = new T.Group(); g.add(q); add(q, new T.TorusGeometry(.27, .025, 6, 18, PI), h, 0, 0, 0); for(let i = 1; i < 7; i++){ const a = i / 7 * PI; add(q, cono(.03, .09, 5), h, Math.cos(a) * .23, Math.sin(a) * .23, 0, 0, 0, a + PI / 2); } q.lado = s; return q; });
     add(g, cil(.025, .025, .34, 6), o, 0, .03, 0, 0, 0, PI / 2); g.abre = t => g.mand.forEach(q => { q.rotation.x = q.lado * (.12 + 1.36 * t); }); g.abre(1); return g;
   }
+  // 🎁 La cajita en paracaídas (dueño, 2026-12-27): de madera, con el signo de exclamación en las cuatro caras. `techo` se abre; `para` es el paracaídas, que se va cuando aterriza.
+  const tSigno = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d'); x.fillStyle = '#f0b429'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#d99a1c'; [30, 62, 94].forEach(y => x.fillRect(0, y, 128, 3)); x.strokeStyle = '#a3231b'; x.lineWidth = 14; x.strokeRect(7, 7, 114, 114);
+    x.fillStyle = '#fff3c4'; x.strokeStyle = '#5a3208'; x.lineWidth = 9; x.lineJoin = 'round'; x.beginPath(); x.moveTo(50, 26); x.lineTo(78, 26); x.lineTo(71, 76); x.lineTo(57, 76); x.closePath(); x.stroke(); x.fill(); x.beginPath(); x.arc(64, 94, 10, 0, 7); x.stroke(); x.fill(); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const tExcl = (() => { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 192; const x = cv.getContext('2d'), d = () => { x.beginPath(); x.moveTo(42, 22); x.lineTo(86, 22); x.lineTo(75, 118); x.lineTo(53, 118); x.closePath(); }; x.lineJoin = 'round'; x.strokeStyle = '#4a1408'; x.lineWidth = 20; d(); x.stroke(); x.beginPath(); x.arc(64, 154, 17, 0, 7); x.stroke(); x.fillStyle = '#ffd94a'; d(); x.fill(); x.beginPath(); x.arc(64, 154, 17, 0, 7); x.fill(); const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; return t; })();   // (el signo que flota arriba, para que no se confunda con un cajón del mapa)
+  function cajita(){
+    const g = new T.Group(), m = new T.MeshStandardMaterial({map: tSigno, roughness: .6, emissive: 0xffffff, emissiveMap: tSigno, emissiveIntensity: .22}), o = M(0xc22f24), f = M(0xf7cf5c, {metalness: .5, roughness: .35}); g.cuerpo = add(g, caja(.5, .44, .5), m, 0, .31, 0);
+    g.techo = new T.Group(); g.add(g.techo); g.techo.position.set(0, .54, 0); add(g.techo, caja(.56, .07, .56), o); add(g.techo, caja(.1, .08, .58), f); add(g.techo, caja(.58, .08, .1), f); g.rotation.y = .42;
+    const q = g.signo = new T.Sprite(new T.SpriteMaterial({map: tExcl, transparent: true, depthWrite: false})); q.scale.set(.42, .63, 1); q.position.y = 1.08; g.add(q); return g;
+  }
+  function paracaidas(){
+    const g = new T.Group(), n = 8, col = [0xe8483a, 0xfff1d6]; for(let k = 0; k < n; k++) add(g, new T.SphereGeometry(.78, 6, 10, k / n * 2 * PI, 2 * PI / n, 0, PI * .46), new T.MeshStandardMaterial({color: col[k % 2], roughness: .8, side: T.DoubleSide}), 0, 1.05, 0).scale.y = .8;
+    for(let k = 0; k < 4; k++){ const a = k * PI / 2 + PI / 4, l = new T.Mesh(cil(.009, .009, 1, 4), M(0xe9dcc0)), p = new T.Vector3(Math.cos(a) * .2, .5, Math.sin(a) * .2), q = new T.Vector3(Math.cos(a) * .76, 1.15, Math.sin(a) * .76); l.position.copy(p).lerp(q, .5); l.scale.y = p.distanceTo(q); l.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()); g.add(l); } return g;
+  }
+  // La sombra: dónde va a caer la que viene. Late, con un aro dorado.
+  // Quieta en el piso: el signo sube y baja.
+  function enPiso(g, k){ if(k.parent !== g) g.add(k); g.late = s => { k.signo.position.y = 1.1 + Math.abs(Math.sin(s * 2.8)) * .14; }; }
+  function sombra(g){
+    const o = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), new T.MeshBasicMaterial({map: tSombra, transparent: true, depthWrite: false})); o.rotation.x = -PI / 2; o.position.y = .125; g.add(o); const a = new T.Mesh(tor(.42, .024), basic(0xffd257)); a.rotation.x = PI / 2; a.position.y = .13; g.add(a);
+    const c = cajita(); c.signo.visible = false; c.scale.setScalar(.42); g.add(c); const v = paracaidas(); v.scale.setScalar(.42); g.add(v); g.late = s => { const b = Math.sin(s * 2.6); o.scale.setScalar(1 + b * .08); a.scale.setScalar(1 + b * .1); a.material.opacity = .6 + b * .3; c.position.y = v.position.y = 1.5 + Math.sin(s * 1.3) * .1; c.rotation.y = v.rotation.y = s * .5; };
+    g.late(ahora() / 1000);
+  }
+  const letrero = (c, txt, clase) => { const e = document.createElement('div'); e.className = 'aj-num ' + (clase || ''); e.textContent = txt; e.p = pos(c, 1.5); etiquetas.appendChild(e); flota.add(e); dormir(1700).then(() => { e.remove(); flota.delete(e); }); };
+  const saca = k => { const g = manchas.get(k); if(g){ S.remove(g); manchas.delete(k); } return g; };
+  async function anuncia(c){ const g = new T.Group(); g.position.copy(pos(c)); sombra(g); saca('sombra' + c); S.add(g); manchas.set('sombra' + c, g); suena('tira'); letrero(c, '🎁 cae la ronda que viene'); onda(pos(c), 0xffd257, 1, 700); await tw(520, t => g.scale.setScalar(.01 + su(t))); await espera(700); }
+  async function aterriza(c){
+    [...manchas.keys()].filter(k => k.startsWith('sombra')).forEach(saca); const g = new T.Group(), k = cajita(), v = paracaidas(); k.signo.visible = false; const p = pos(c); g.position.copy(p); g.add(k, v); S.add(g); const o = new T.Mesh(new T.PlaneGeometry(1.15, 1.15), new T.MeshBasicMaterial({map: tSombra, transparent: true, depthWrite: false})); o.rotation.x = -PI / 2; o.position.copy(p).setY(.125); S.add(o); suena('vuela');
+    await tw(1500, t => { const b = Math.sin(t * 9) * (1 - t); g.position.y = p.y + (1 - t) * 5.2; g.rotation.z = b * .16; g.position.x = p.x + b * .2; o.material.opacity = .3 + t * .7; o.scale.setScalar(1.5 - t * .6); }); g.rotation.z = 0; g.position.copy(p);
+    suena('pum'); polvo(p); onda(p, 0xffd257, .9, 420); await tw(160, t => k.scale.set(1 + .16 * seno(t), 1 - .24 * seno(t), 1 + .16 * seno(t))); k.scale.setScalar(1); S.remove(o);
+    await tw(420, t => { v.scale.set(1 + t * .3, 1.001 - t, 1 + t * .3); v.position.x = t * .5; }); g.remove(v); k.signo.visible = true; enPiso(g, k); saca('caja' + c); manchas.set('caja' + c, g);
+  }
+  async function abreCaja(x){
+    const g = saca('caja' + x.c), f = fichas[x.p], p = pos(x.c); if(g) S.add(g); const k = g && g.children[0]; if(k){ g.late = null; k.signo.visible = false; } suena('rompe', 60); suena('brillo', 240); luzazo(p.clone().setY(1), 0xffd257, 50, 700); if(f && f.visible){ const y = f.position.y; tw(520, t => { f.position.y = y + seno(t) * .55; }); }
+    chispas(p.clone().setY(.5), 0xffd257, 26, 800); columna(p, 0xffe9a0, 760, .42); numero(x.p, '🎁 ¡Cajita!', 'crit'); if(k) await tw(460, t => { k.techo.position.y = .54 + t * 1.1; k.techo.rotation.set(t * 4, t * 3, 0); k.scale.setScalar(1.001 - t * t); }); if(g) S.remove(g); await espera(520); if(f && f.visible && !f.muerto){ reposo(f); f.position.copy(pos(f.casilla, ALTO)); }
+  }
   function suelo(l){
     const hay = new Set(l.map(x => x.t + x.c)); manchas.forEach((g, k) => { if(!hay.has(k)){ S.remove(g); manchas.delete(k); } });
     const antes = new Map(prendidas.map(q => [q.i, q])), t = ahora(); prendidas = l.filter(x => x.t === 'botella').map((x, k) => antes.get(x.c) || {i: x.c, p: pos(x.c), t: t + k * 90, negra: true});
     l.forEach(x => { const k = x.t + x.c; if(x.t === 'botella' || manchas.has(k)) return; const g = new T.Group(), p = pos(x.c); g.position.copy(p); S.add(g); manchas.set(k, g);
+      if(x.t === 'caja'){ enPiso(g, cajita()); return; } if(x.t === 'sombra'){ sombra(g); return; }
       add(g, tor(.4, .018), basic(0xffc860), 0, .1, 0, PI / 2); if(x.m){ const c = trampera(); c.position.y = .09; g.add(c); } });
   }
   // Luces sobre las casillas: {casilla: color}
@@ -316,6 +351,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const degrade = (w, h, pinta) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); pinta(x); return new T.CanvasTexture(cv); };
   const tRes = degrade(128, 128, x => { const q = x.createRadialGradient(64, 64, 16, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.45, 'rgba(255,255,255,.8)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); });
   const tSube = degrade(4, 64, x => { const q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = q; x.fillRect(0, 0, 4, 64); });
+  const tSombra = degrade(128, 128, x => { const q = x.createRadialGradient(64, 64, 6, 64, 64, 62); q.addColorStop(0, 'rgba(0,0,0,.95)'); q.addColorStop(.6, 'rgba(0,0,0,.72)'); q.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); });
   const brillos = new Map(), resG = new T.PlaneGeometry(2.1, 2.1), subeG = new T.CylinderGeometry(.52, .44, .62, 32, 1, true), aroG = tor(.45, .05), brillo = (o, t) => new T.MeshBasicMaterial({transparent: true, depthWrite: false, toneMapped: false, map: t || null, ...o});
   function blancos(m){
     brillos.forEach((b, i) => { if(!(i in m)){ S.remove(b); b.children.forEach(o => o.material.dispose()); brillos.delete(i); const g = fichas[i]; if(g) g.base.material.emissive.set(0); } });
@@ -687,9 +723,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ suena('humo'); g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
       else if(x.t === 'item') await consumible(x, alVida);
       else if(x.t === 'cepo') await pisado(x, alVida);
+      else if(x.t === 'sombra') await anuncia(x.c);
+      else if(x.t === 'cae') await aterriza(x.c);
+      else if(x.t === 'caja') await abreCaja(x);
+      else if(x.t === 'queda'){ suena('tic'); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
-      else if(x.t === 'ronda'){ alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
+      else if(x.t === 'ronda'){ (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
     }
   }
 
@@ -711,6 +751,14 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   // Con los dedos (el teléfono; dueño, 2026-12-27): dos dedos acercan y corren el tablero; con el tablero acercado, un dedo lo corre; dejar el dedo apoyado sobre una ficha muestra qué hace.
   const dedos = new Map(); let pinza = null;
   const centrar = () => { orb.a = 0; orb.inc = inc0; orb.z = 1; orb.x = orb.y = 0; };
+  // Los botones de la cámara: cada toque la mueve un poquito, con una transición corta.
+  let camT = 0;
+  function camaraMueve(q){
+    const de = {...orb}, a = {...orb}; if(q === 'todo'){ a.a = 0; a.inc = inc0; a.z = 1; a.x = a.y = 0; } if(q === 'acerca') a.z = Math.max(.35, orb.z * .8); if(q === 'aleja') a.z = Math.min(1.25, orb.z * 1.25);
+    if(q === 'izq') a.a -= PI / 6; if(q === 'der') a.a += PI / 6; if(q === 'arriba') a.inc = Math.min(1.5, orb.inc + .16); if(q === 'abajo') a.inc = Math.max(.55, orb.inc - .16);
+    const t = Math.max(0, 1 - a.z) * LADO * 1.25, r = Math.hypot(a.x, a.y); if(r > t){ a.x *= t / r; a.y *= t / r; } const yo = ++camT; if(manual){ Object.assign(orb, a); return; }
+    const t0 = performance.now(), paso1 = () => { if(yo !== camT) return; const k = Math.min(1, (performance.now() - t0) / 220), e = 1 - (1 - k) * (1 - k); ['a', 'inc', 'z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(paso1); }; paso1();
+  }
   function correr(dx, dy){ const a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(0, 1 - orb.z) * LADO * 1.25, q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
   const juntos = () => { const [p, q] = [...dedos.values()]; return {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2}; };
   L.addEventListener('contextmenu', ev => ev.preventDefault());
@@ -759,7 +807,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
     if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
-    brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
+    manchas.forEach(g => { if(g.late) g.late(s); }); brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
     if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); } else if(ticC >= 0) proyecta(tic, pos(ticC, ALTO));
@@ -776,6 +824,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {confirma, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

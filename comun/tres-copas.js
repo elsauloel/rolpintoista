@@ -710,7 +710,7 @@ const TresCopas = (() => {
   }
   // Lo que ganó o perdió cada personaje en esta mano (lo que se paga con DDE reales).
   function deltas(D){
-    return D.sillas.filter(s => s.tipo === 'pj' && s.juega).map(s => ({id: s.id, uid: s.uid, fichaId: s.fichaId, n: s.n, delta: s.f - s.fIni})).filter(x => x.delta !== 0);
+    return D.sillas.filter(s => s.tipo === 'pj' && s.juega && !s.casa).map(s => ({id: s.id, uid: s.uid, fichaId: s.fichaId, n: s.n, delta: s.f - s.fIni})).filter(x => x.delta !== 0);
   }
 
   // ---------- 🎲 Quién abre la mano (dueño, 2026-12-18) ----------

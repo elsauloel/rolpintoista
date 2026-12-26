@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612274;
+const TABERNA_VER = 202612275;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -174,12 +174,13 @@ const dormir = ms => new Promise(r => reloj.en(r, ms));
   }, () => {});
   col().where('tipo', '==', 'taberna').onSnapshot(snap => {
     const docs = snap.docs.map(d => ({id: d.id, ref: d.ref, data: d.data() || {}}));
-    if(soyGM) barrerCerradas(docs);
+    barrerCerradas(soyGM ? docs : docs.filter(d => d.data.creadoPor === yo));   // (cada uno puede borrar las que creó)
     const abiertas = docs.filter(d => d.data.estado !== 'cerrada' && d.data.datos)
       .sort((a, b) => ms(b.data.creado) - ms(a.data.creado));
+    if(mesaDoc && mesaDoc.local){ const hay = mesaReal; mesaReal = abiertas[0] || null; if(mesaReal && !hay) toast('🍺 Abrieron una mesa. Salí de la práctica para verla.'); return pintarPanel(); }
     llegoMesa(abiertas[0] || null);
   }, err => { console.error(err); $('#panel').innerHTML = '<p>No se pudo leer la mesa.</p>'; });
-  (function tic(){ try{ if(soyGM) anfitrion(); }catch(e){ console.error(e); } reloj.en(tic, 2500); })();
+  (function tic(){ try{ if(soyGM) anfitrion(); else ajAnfitrion(); }catch(e){ console.error(e); } reloj.en(tic, 2500); })();
   setInterval(gestosSueltos, 1000);
 })();
 const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo recién creado, sin hora del servidor todavía, es lo más nuevo)
@@ -191,6 +192,20 @@ function avisarVersion(v){
   el.innerHTML = '🔄 Hay una versión nueva de la taberna. <button class="prin" type="button">Recargar</button>';
   el.querySelector('button').onclick = () => location.reload();
   document.body.appendChild(el);
+}
+// 🤖 La práctica del ajedrez (T16, 2026-12-26): una mesa que vive solo en esta pantalla (`mesaDoc.local`), sin Firebase: no ocupa la mesa de todos. `mesaReal`: la que haya abierta mientras tanto.
+let mesaReal = null;
+function cambiarDeMesa(doc){ D = null; ajVisto = null; ajSel = null; ajPPT.visto = ''; ajPPT.u = null; ajTurno = ''; ajAvispon = -1; ajPone = ''; celebrando = celebrada = -1; llegoMesa(doc); }
+function abrirPractica(){
+  if(mesaDoc && mesaDoc.local) return; mesaReal = mesaDoc;
+  const M = {...AJ.mesaNueva({ajModo: 'practica', ajPlata: false, ajReloj: false, log: ['Una partida de práctica contra la compu.']}), ver: TABERNA_VER};
+  AJ.sentar(M, TC.silla({tipo: 'pj', uid: yo, n: (misFichas[0] || {}).nombre || 'Vos', f: 0})); AJ.nuevaMano(M);
+  cambiarDeMesa({id: 'practica', local: true, data: {datos: M, creadoPor: yo}});
+}
+async function salirPractica(){
+  if(!mesaDoc || !mesaDoc.local) return;
+  if(TC.enJuego(D) && !AJ.armando(D) && !(await Confirmar.preguntar('La partida de práctica se pierde.', {titulo: 'Salir de la práctica', si: 'Salir'}))) return;
+  if(mesaDoc && mesaDoc.local) cambiarDeMesa(mesaReal);
 }
 // ---------- Llega la mesa ----------
 function llegoMesa(doc){
@@ -692,7 +707,7 @@ function pintarQuienSoy(){
 }
 // Qué juego se está jugando, en el encabezado.
 function pintarSub(){
-  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? 'Ajedrez Pintoísta: el grupo contra el tabernero.' : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
+  const t = `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? `Ajedrez Pintoísta: ${{casa: 'el grupo contra el tabernero', duelo: 'uno contra uno', equipos: 'dos equipos', practica: 'práctica contra la compu'}[AJ.modo(D)]}.` : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
   if($('#sub').textContent !== t) $('#sub').textContent = t;
 }
 function pintar(){ if(ajEs()){ pintarSub(); pintarQuienSoy(); ajPintar(); pintarPanel(); pintarGM(); pintarCronica(); return; } pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }
@@ -1556,10 +1571,14 @@ function pintarPanel0(){
     p.innerHTML = soyGM ? `<h2>¿A qué se juega?</h2><p>Los jugadores se sientan desde el 🍺 del mapa.</p>
       <div class="elige-juego"><button type="button" id="btn-abrir"><b>🥃 Tres copas</b><small>Todos contra todos, con parroquianos. Tres dados, tres rondas de apuestas: gana la suma más alta.</small></button>
         <button type="button" id="btn-abrir-sanata"><b>🤥 Sanata</b><small>El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.</small></button>
-        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez Pintoísta</b><small>El grupo contra vos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button></div>
+        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez Pintoísta</b><small>Contra vos, un duelo o por equipos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button>
+        <button type="button" id="btn-practicar"><b>🤖 Practicar ajedrez</b><small>Vos solo contra la compu, en tu pantalla y sin plata.</small></button></div>
       <p class="chico">Reglas: <button type="button" class="mini" data-reglas-de="tres">Tres copas</button> <button type="button" class="mini" data-reglas-de="sanata">Sanata</button> <button type="button" class="mini" data-reglas-de="ajedrez">Ajedrez</button></p>`
-      : `<h2>La mesa está cerrada</h2><p>Cuando el tabernero (el GM) abra una mesa, la vas a ver acá.</p>`;
-    const b = $('#btn-abrir'), b2 = $('#btn-abrir-sanata'); if(b) b.onclick = () => abrirMesa(''); if(b2) b2.onclick = () => abrirMesa('sanata'); if($('#btn-abrir-ajedrez')) $('#btn-abrir-ajedrez').onclick = () => abrirMesa('ajedrez');
+      : `<h2>No hay una mesa abierta</h2><p>Cuando el tabernero (el GM) abra una, la vas a ver acá. Al ajedrez pueden jugar sin él:</p>
+      <div class="elige-juego"><button type="button" id="btn-abrir-ajedrez"><b>♟️ Abrir una mesa de ajedrez</b><small>Un duelo o dos equipos. Por plata, el GM tiene que estar conectado.</small></button>
+        <button type="button" id="btn-practicar"><b>🤖 Practicar ajedrez</b><small>Vos solo contra la compu, en tu pantalla y sin plata.</small></button></div>
+      <p class="chico"><button type="button" class="mini" data-reglas-de="ajedrez">Reglas del ajedrez</button></p>`;
+    const b = $('#btn-abrir'), b2 = $('#btn-abrir-sanata'); if(b) b.onclick = () => abrirMesa(''); if(b2) b2.onclick = () => abrirMesa('sanata'); if($('#btn-abrir-ajedrez')) $('#btn-abrir-ajedrez').onclick = () => abrirMesa('ajedrez'); if($('#btn-practicar')) $('#btn-practicar').onclick = abrirPractica;
     p.querySelectorAll('[data-reglas-de]').forEach(x => { x.onclick = () => abrirReglas(false, x.dataset.reglasDe); });
     return;
   }
@@ -1603,7 +1622,7 @@ function pintarPanel0(){
   else if(D.fase === 'apertura') h += aperturaHtml();
   else h += `<h2>Mesa abierta</h2><p>Sentate. Cuando haya dos con monedas, tiren el d20 para ver quién abre la mano y elige la entrada.</p>`;
   // Otra mano
-  if(!anim && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada)) && (yoSillas.length || soyGM)){
+  if(!anim && !ajEs() && (D.fase === 'espera' || (D.fase === 'fin' && D.liquidada)) && (yoSillas.length || soyGM) || ajEs() && !anim && D.fase === 'espera' && yoSillas.length && !ajMando()){
     const pe = puedeRepartir();
     // Reparte el tabernero (dueño, 2026-12-20: «si un jugador aprieta "otra mano", al GM no le da tiempo de retirar o sumar un parroquiano»):
     // un jugador avisa que está listo y el GM, ya acomodada la mesa, reparte.
@@ -1613,7 +1632,7 @@ function pintarPanel0(){
       // «Ubicación al azar» junto a «Otra mano» (dueño, 2026-12-20: «que esté dentro de este recuadro»).
       h += `<div class="botones"><button class="prin" id="btn-mano" ${pe.error ? 'disabled' : ''}>🎲 ${D.mano ? 'Otra mano' : 'Arrancar la partida'}</button>${D.sillas.length > 1 ? '<button type="button" id="btn-mezclar" title="Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)">🔀 Ubicación al azar</button>' : ''}</div>
         ${piden.length ? `<p class="pide-mano">🙋 ${esc(piden.map(quienPide).join(', '))} ${piden.length > 1 ? 'piden' : 'pide'} ${D.mano ? 'otra mano' : 'arrancar'}.</p>` : ''}${faltaPlataHtml(piden)}
-        <p class="chico">${pe.error ? esc(pe.error) : ajEs() ? 'Primero arman los equipos.' : saEs() ? 'Cada uno pone lo suyo y tirás vos.' : (D.mano ? 'Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.' : 'Se tira el d20 para ver quién abre la primera mano.')}</p>`;
+        <p class="chico">${pe.error ? esc(pe.error) : saEs() ? 'Cada uno pone lo suyo y tirás vos.' : (D.mano ? 'Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.' : 'Se tira el d20 para ver quién abre la primera mano.')}</p>`;
     } else {
       const ya = piden.includes(yo);
       if(D.mano) h += `<p class="chico">${ya ? 'Esperando que el tabernero reparta.' : 'Respondé en la mesa: ¿seguís con lo que tenés o traés más plata?'}</p>`;
@@ -1623,12 +1642,15 @@ function pintarPanel0(){
   }
   // Mis sillas
   if(yoSillas.length){
-    h += yoSillas.map(i => { const s = D.sillas[i]; return `<div class="priv">${esc(s.n)}: tenés <b>${enMesaVe(s)}</b> doblones en la mesa${s.fIni && (TC.enJuego(D) || D.fase === 'fin') ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button>
+    h += yoSillas.map(i => { const s = D.sillas[i]; return ajEs() && (ajLibre() || s.casa) ? ajPrac() ? '' : `<div class="priv">${esc(s.n)}: ${TC.enJuego(D) && s.juega ? 'estás jugando' : 'estás en la mesa'}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button></div>` : `<div class="priv">${esc(s.n)}: tenés <b>${enMesaVe(s)}</b> doblones en la mesa${s.fIni && (TC.enJuego(D) || D.fase === 'fin') ? ` (empezaste la mano con ${s.fIni})` : ''}. <button class="mini" data-levantar="${esc(s.id)}">Levantarme</button>
       ${(TC.enJuego(D) && s.juega) || (D.fase === 'fin' && !D.liquidada) || anim ? '' : `<div class="fila fondo">${botonesPlata(s, 'mini')}<span class="chico en-ficha">${quedaFichaTxt(s)}</span></div>`}</div>`; }).join('');
   }
   // Sentarse
   const libres = misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id));
-  if(libres.length && D.sillas.length < TC.MAX_SILLAS){
+  if(ajEs()){ h += ajSentarHtml(libres);
+    if(!ajPrac() && !yoSillas.length && !soyGM) h += '<p class="chico"><button type="button" class="mini" id="btn-practicar">🤖 Practicar contra la compu mientras tanto</button></p>';
+    if(ajPrac() && mesaReal) h += '<div class="priv">🍺 Hay una mesa abierta. <button class="mini" id="btn-ir-mesa">Ir a la mesa</button></div>'; }
+  else if(libres.length && D.sillas.length < TC.MAX_SILLAS){
     h += `<h3>Sentarse a la mesa</h3>
       <div class="botones"><button class="prin" id="btn-sentar">🪑 Sentarme</button></div>
       <p class="chico">Elegís con cuánta plata de tu ficha entrás.</p>`;
@@ -1905,6 +1927,8 @@ function conectarPanel(){
   on('#btn-abrir-mano', () => abrirLaMano(num(($('#in-entrada') || {}).value)));
   document.querySelectorAll('[data-entrada]').forEach(b => { b.onclick = () => { const e = $('#in-entrada'); if(e){ e.value = b.dataset.entrada; e.dataset.tocado = '1'; } }; });
   on('#btn-sentar', () => abrirPlata('sentar'));
+  on('#btn-practicar', abrirPractica); on('#btn-ir-mesa', salirPractica);
+  document.querySelectorAll('#panel [data-aj-sentar]').forEach(b => { b.onclick = () => ajSentarme(b.dataset.ajSentar); });
   document.querySelectorAll('[data-levantar]').forEach(b => { b.onclick = () => levantarse(b.dataset.levantar); });
   document.querySelectorAll('#panel [data-plata]').forEach(b => { b.onclick = clicPlata; });
 }
@@ -1925,6 +1949,7 @@ async function bolsaDe(fichaId){
 // ---------- Jugadas (transacciones) ----------
 // fn(D) → {error} o lo que sea; escribe la mesa si no hubo error.
 async function conMesa(fn, {ref} = {}){
+  if(!ref && mesaDoc && mesaDoc.local){ const M = JSON.parse(JSON.stringify(D)), r = fn(M) || {}; if(!r.error) llegoMesa({...mesaDoc, data: {...mesaDoc.data, datos: M}}); return r; }
   const r0 = ref || (mesaDoc && mesaDoc.ref);
   if(!r0){ toast('No hay una mesa abierta.'); return null; }
   try{
@@ -2054,7 +2079,7 @@ async function abrirPlata(modo, id){
   ok.onclick = async () => {
     const cuanto = v, texto = ok.textContent; ok.disabled = true; ok.textContent = 'Un momento…';
     const r = await conMesa(M => {
-      if(!s) return TC.sentar(M, TC.silla({tipo: 'pj', uid: yo, fichaId, n: (misFichas.find(x => x.id === fichaId) || {}).nombre || 'Personaje', f: cuanto}));
+      if(!s) return (AJ.es(M) ? AJ : TC).sentar(M, TC.silla({tipo: 'pj', uid: yo, fichaId, n: (misFichas.find(x => x.id === fichaId) || {}).nombre || 'Personaje', f: cuanto}));
       const x = TC.cambiarFondo(M, id, cuanto); if(x.error) return x;
       // Entre manos, elegir la plata ya es responder (si tiene un solo personaje sentado).
       if(M.mano > 0 && (M.fase === 'espera' || M.fase === 'fin') && !soyGM && M.sillas.filter(y => y.uid === yo && y.tipo === 'pj').length === 1) M.pideMano = [...new Set([...(M.pideMano || []), yo])];
@@ -2076,7 +2101,7 @@ function plataVigente(){
 async function levantarse(id){
   const s = D && D.sillas.find(x => x.id === id);
   if(s && saJuega() && s.juega && s.total && D.sa.paso !== 'poner' && !(await Confirmar.preguntar('Lo que pusiste sigue en juego, pero ya no votás ni tirás. Te levantás al terminar la mano.', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
-  if(s && AJ.jugando(D) && !AJ.armando(D) && s.juega && !(await Confirmar.preguntar('Lo que pusiste sigue en juego y tus fichas las mueven los demás. Te levantás al terminar la partida.', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
+  if(s && AJ.jugando(D) && !AJ.armando(D) && s.juega && !(await Confirmar.preguntar(ajSolo(AJ.lado(D, s)) ? `Si te levantás, perdés la partida${s.total ? ' y lo que pusiste' : ''}.` : `${s.total ? 'Lo que pusiste sigue en juego y tus' : 'Tus'} fichas las mueven los demás. Te levantás al terminar la partida.`, {titulo: 'Levantarse', si: 'Me levanto'}))) return;
   if(s && D.fase === 'apuesta' && s.juega && !s.fuera && !(await Confirmar.preguntar('Si te levantás ahora, te retirás de la mano y perdés lo que pusiste. ¿Te levantás?', {titulo: 'Levantarse', si: 'Me levanto'}))) return;
   avisar(await conMesa(M => AJ.es(M) ? AJ.levantar(M, id) : SA.es(M) ? SA.levantar(M, id) : TC.levantar(M, id)));
 }
@@ -2090,6 +2115,7 @@ async function pedirMano(){
 // La primera mano se juega en el mismo documento; las siguientes, en uno nuevo (y el de antes queda cerrado).
 async function otraMano(){
   if(!mesaDoc) return;
+  if(mesaDoc.local) return avisar(await conMesa(M => AJ.nuevaMano(M)));
   const ref = mesaDoc.ref;
   try{
     const r = await fbDb.runTransaction(async tx => {
@@ -2119,7 +2145,7 @@ async function abrirMesa(juego){
   if(mesaDoc) return toast('Ya hay una mesa abierta.');
   try{
     await col().add({tipo: 'taberna', icono: '🍺', titulo: juegoNombre(juego), estado: 'abierta', resultado: 'Mesa abierta',
-      datos: {...(juego === 'ajedrez' ? AJ.mesaNueva() : juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      datos: {...(juego === 'ajedrez' ? AJ.mesaNueva(soyGM ? {} : {ajModo: 'duelo', ajPlata: false, ajAbre: yo}) : juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast('No se pudo abrir la mesa: ' + (e.message || e)); }
 }
 let editandoSilla = '';
@@ -2127,9 +2153,10 @@ const soltarEdicion = () => ['#ed-n', '#ed-pers', '#ed-f'].forEach(q => { const 
 function pintarGM(){ conservando($('#panel-gm'), pintarGM0); }
 function pintarGM0(){
   const p = $('#panel-gm');
-  if(!soyGM || !D){ p.hidden = true; return; }
-  D.sillas.forEach(s => { if(s.tipo === 'pj' && !bolsaPedida.has(s.fichaId)){ bolsaPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaCache.set(s.fichaId, b); pintarGM(); }).catch(() => {}); } });
-  if(D.fase === 'fin' && D.liquidada && !bolsaPedida.has('mano' + D.mano)){ bolsaPedida.add('mano' + D.mano); setTimeout(() => D.sillas.forEach(s => bolsaPedida.delete(s.fichaId)), 4000); }
+  if(!D || !(soyGM || ajMando())){ p.hidden = true; return; }
+  if(!soyGM || ajEs() && ajPrac()) return ajPintarGM(p);
+  D.sillas.forEach(s => { if(s.tipo === 'pj' && s.fichaId && !bolsaPedida.has(s.fichaId)){ bolsaPedida.add(s.fichaId); bolsaDe(s.fichaId).then(b => { bolsaCache.set(s.fichaId, b); pintarGM(); }).catch(() => {}); } });
+  if(D.fase === 'fin' && D.liquidada && !bolsaPedida.has('mano' + D.mano)){ bolsaPedida.add('mano' + D.mano); setTimeout(() => D && D.sillas.forEach(s => bolsaPedida.delete(s.fichaId)), 4000); }
   if(ajEs()) return ajPintarGM(p);
   if(saEs()) return saPintarGM(p);
   p.hidden = false;
@@ -2302,7 +2329,7 @@ async function cerrarMesa(){
         const M = JSON.parse(JSON.stringify(x.data().datos || {}));
         if(!M.sillas){ tx.update(d.ref, {estado: 'cerrada'}); return; }
         if(TC.enJuego(M)){ M.sillas.forEach(s => { if(s.juega) s.f = s.fIni; }); M.fase = 'fin'; M.liquidada = true; M.pozo = 0; }
-        TC.log(M, 'El tabernero cierra la mesa.');
+        TC.log(M, soyGM ? 'El tabernero cierra la mesa.' : 'Se cierra la mesa.');
         tx.update(d.ref, {estado: 'cerrada', datos: M});
       });
     }
@@ -2516,6 +2543,7 @@ const siLibre = (ocupado, fn) => { if(ocupado()){ parroPaso = -1; reloj.en(anfit
 let pasoVisto = {p: -1, t: 0};
 function anfitrion(){
   if(!soyGM || !D || !mesaDoc) return;
+  if(mesaDoc.local) return ajAnfitrion();
   if(pasoVisto.p !== parroPaso) pasoVisto = {p: parroPaso, t: Date.now()};
   else if(parroPaso !== -1 && Date.now() - pasoVisto.t > 12000 && !anim && !tirandoMana && !tirandoDados && !tirandoSorteoParros) parroPaso = -1;
   if(D.fase === 'fin' && !D.liquidada && !pagando) pagar();

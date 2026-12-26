@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1226"></script>
+<script src="tres-copas.js?v=ajedrez1226p"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1226o"></script>
+<script src="ajedrez.js?v=ajedrez1226p"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17581,6 +17581,33 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   M.aj.P.forEach(p => { p.it = ''; }); M.aj.turno = 0; M.aj.P.find(p => p.rol === 'mago').it = 'cuerno'; const mi = M.aj.P.findIndex(p => p.rol === 'mago'); si(A.tiempo(M), 'tarde'); si(A.mover(M, 0, {i: mi, at: M.aj.P[mi].p, via: '', t: '', b: -1, usa: true}), 'suena'); no(A.tiempo(M), 'es el mismo turno'); igual(M.aj.sigue, mi);
   // La compu los usa y las partidas terminan.
   const rnd = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(7), its = Object.keys(A.ITEMS), z = A.nueva('bosque', ['mago', 'warrior', 'support', 'summoner'].map((rol, i) => ({rol, it: its[i]})), ['tanque', 'shooter', 'asalto', 'debuffer'].map((rol, i) => ({rol, it: its[i + 4]}))); let k = 0, us = 0; while(A.gana(z) < 0 && k++ < 300){ const m = A.sugerir(z, .3, rnd), r = A.jugar(z, m); si(r, 'la compu'); if(m.usa) us++; } cierto(A.gana(z) >= 0 && us > 0, 'termina, y usó alguno');
+});
+prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica): lados, plata y quién maneja', () => {
+  const A = Ajedrez, no = (r, q) => cierto(!!r.error, q), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : ''));
+  const mesa = (n, o, f = 20) => { const M = A.mesaNueva({ajMapa: 'taberna', ...o}); for(let i = 0; i < n; i++) si(A.sentar(M, TresCopas.silla({tipo: 'pj', uid: 'u' + i, fichaId: 'f' + i, n: 'Uno ' + i, f})), 'se sienta'); return M; };
+  const roles = Object.keys(A.ROLES), arma = M => { [0, 1].forEach(e => { const l = A.delLado(M, e); for(let k = 0; k < 9 && A.lista(M, e).length < A.cuantas(M); k++) A.elegir(M, l[k % l.length].id, roles.find(r => !A.lista(M, e).some(x => x.rol === r))); si(A.listo(M, e), 'listo ' + e); }); }, empieza = M => { A.elegirPPT(M, 0, 'papel'); A.elegirPPT(M, 1, 'piedra'); while(A.ubicando(M)) A.poneSola(M); };
+  const matar = (M, e) => { M.aj.P.forEach(p => { p.it = ''; if(p.e === e) p.v = 0; }); const k = M.aj.P.findIndex(p => p.e === e), w = M.aj.P.findIndex(p => p.e !== e && p.rol === 'warrior'), i = w >= 0 ? w : M.aj.P.findIndex(p => p.e !== e); M.aj.P[k].v = 1; M.aj.ter = {}; M.aj.P[k].p = A.id(4, 9); M.aj.P[i].p = A.id(5, 9); M.aj.turno = 1 - e; si(A.mover(M, 1 - e, {i, at: A.id(5, 9), via: '', t: 'ataque', b: k}), 'el último golpe'); };
+  // Un duelo por plata.
+  let D = mesa(2, {ajModo: 'duelo', ajMonto: 7}); igual(D.sillas.map(s => s.lado).join(), '0,1', 'uno de cada lado'); no(A.sentar(D, TresCopas.silla({tipo: 'pj', uid: 'x', fichaId: 'x', n: 'Otro', f: 9})), 'no entra un tercero');
+  si(A.nuevaMano(D), 'arranca'); const [a, b] = D.sillas.map(s => s.id); igual([A.cuantas(D), A.por(D, 0), A.delEquipo(D, 1)], [3, 3, 0], 'tres cada uno, todas suyas'); si(A.elegir(D, a, 'warrior'), 'elige'); si(A.elegir(D, b, 'warrior'), 'el otro puede llevar la misma'); no(A.listo(D, 0), 'falta poner'); si(A.poner(D, a, 1), 'pone'); si(A.poner(D, b), 'pone'); igual([D.pozo, D.sillas[0].total, D.sillas[1].total], [14, 7, 7], 'los dos lo mismo, y la casa nada');
+  arma(D); cierto(A.enPPT(D), 'piedra, papel o tijera'); empieza(D); igual(D.aj.P.filter(p => p.e).every((p, i) => A.maneja(D, D.aj.P.indexOf(p)) === b), true, 'las de enfrente son del otro'); igual(A.deE(D, 1), 'de Uno 1');
+  matar(D, 0); igual([D.aj.gana, D.liquidada, D.sillas.map(s => s.f).join(), D.premios.length], [1, false, '13,27', 1], 'gana el segundo: se lleva lo del otro'); igual(TresCopas.deltas(D).map(x => x.delta).join(), '-7,7', 'va a las fichas'); no(A.volver(D), 'falta pagar'); D.liquidada = true; si(A.volver(D), 'y se puede cambiar el modo'); igual(D.fase, 'espera');
+  // Dos contra uno: las mismas fichas de cada lado; el que está solo maneja más.
+  D = mesa(3, {ajModo: 'equipos', ajMonto: 10}); igual(D.sillas.map(s => s.lado).join(), '0,1,0', 'se reparten'); si(A.nuevaMano(D), 'arranca'); D.sillas.forEach(s => si(A.poner(D, s.id), 'pone')); igual([A.por(D, 0), A.delEquipo(D, 0), A.por(D, 1)], [1, 1, 3]); arma(D); empieza(D);
+  matar(D, 0); igual(D.sillas.map(s => s.f).join(), '10,40,10', 'el solo se lleva 20');
+  D = mesa(3, {ajModo: 'equipos', ajMonto: 5}); A.nuevaMano(D); D.sillas.forEach(s => A.poner(D, s.id)); arma(D); empieza(D); matar(D, 1); igual(D.sillas.map(s => s.f).join(), '23,15,22', 'ganan los dos: se reparten 5, y la que sobra es del primero');
+  // Nadie repite, también del lado 1.
+  D = mesa(4, {ajModo: 'equipos', ajPlata: false, ajFichas: 4}, 0); si(A.nuevaMano(D), 'amistoso: sin plata en la mesa'); no(A.poner(D, D.sillas[0].id, 3), 'no se pone nada'); arma(D); empieza(D); D.aj.turno = 1; const j = D.aj.P.findIndex(p => p.e && p.rol !== 'summoner'); si(A.mover(D, 1, {i: j, at: D.aj.P[j].p, via: '', t: '', b: -1}), 'juega'); D.aj.turno = 1; igual(A.leToca(D).includes(A.maneja(D, j)), false, 'le toca a su compañero');
+  const s1 = D.sillas.filter(s => s.lado === 1); si(A.levantar(D, s1[0].id), 'se va uno'); cierto(A.jugando(D), 'sigue'); si(A.levantar(D, s1[1].id), 'se va el otro'); igual([D.fase, D.aj.gana, D.liquidada, TresCopas.deltas(D).length], ['fin', 0, true, 0], 'gana el otro lado, y no hay nada que pagar');
+  // Armando, si un lado queda vacío, se vuelve atrás y cada uno recupera.
+  D = mesa(2, {ajModo: 'duelo', ajMonto: 5}); A.nuevaMano(D); A.poner(D, D.sillas[0].id); A.levantar(D, D.sillas[1].id); igual([D.fase, D.sillas[0].f, D.pozo], ['espera', 20, 0]); no(A.puedeEmpezar(D), 'falta el otro');
+  D = mesa(2, {ajModo: 'duelo', ajMonto: 50}); no(A.puedeEmpezar(D), 'no le alcanza'); si(A.configurar(D, {monto: 20}), 'se baja'); si(A.puedeEmpezar(D), 'ahora sí'); si(A.configurar(D, {modo: 'equipos', fichas: 5}), 'a equipos'); si(A.cambiarLado(D, D.sillas[0].id), 'se pasa'); no(A.puedeEmpezar(D), 'quedaron del mismo lado');
+  si(A.configurar(D, {modo: 'casa'}), 'contra la casa'); igual([A.dos(D), A.cuantas({...D, fase: 'ajedrez', sillas: D.sillas.map(s => ({...s, juega: true}))})], [false, 3]); cierto(A.dos({juego: 'ajedrez'}) === false && A.plata({juego: 'ajedrez'}), 'una mesa de antes: contra la casa y por plata');
+  // Apurar completa los dos lados.
+  D = mesa(2, {ajModo: 'duelo', ajPlata: false}); A.nuevaMano(D); si(A.apurar(D), 'apura'); cierto(A.enPPT(D) && D.aj.el.length === 3 && D.aj.gm.length === 3, 'al azar');
+  // La práctica: la compu elige y juega sola hasta el final.
+  D = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(D); si(A.configurar(D, {fichas: 4}), 'cuatro'); const yo = D.sillas[0].id; ['warrior', 'mago', 'support', 'tanque'].forEach(r => si(A.elegir(D, yo, r), r)); si(A.listo(D, 0), 'listo'); igual(D.aj.gm.length, 4, 'la compu eligió'); for(let k = 0; k < 20 && A.enPPT(D); k++) A.elegirPPT(D, 0, 'papel'); while(A.ubicando(D)) A.poneSola(D);
+  for(let k = 0; k < 400 && A.jugando(D); k++) si(A.mover(D, D.aj.turno, A.sugerir(D.aj, .3, null, A.pueden(D))), 'jugada'); igual([D.fase, D.liquidada], ['fin', true], 'termina, sin nada que pagar');
 });
 prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
     const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;

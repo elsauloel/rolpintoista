@@ -2834,7 +2834,7 @@ versión parecida en más de una, es candidato a juntar.
 - **`aviso-combate.js`, achicar** (2026-12-18, P482): `AvisoCombate.mostrar` lleva «—» en la cabecera (salvo `minimizable: false`): la ventana se esconde, el fondo deja pasar los clics y abajo queda «… · ▲ Ver» para volver; la respuesta sigue pendiente. Esc con ella achicada la vuelve a abrir.
 - **`sanata.js`** (`Sanata`, 2026-12-25) — las reglas puras del segundo juego de la taberna (el grupo contra el GM), sobre la misma mesa que `tres-copas.js`
   (necesita `TresCopas` cargado antes). Pantalla: `taberna/sanata.js`. Diseño: `docs/minijuego-sanata.md`.
-- **`ajedrez.js`** (`Ajedrez`, 2026-12-26) — las reglas puras del tercero (♟️ el grupo contra el GM en un tablero de hexágonos), también sobre `tres-copas.js`: tablero, `ROLES`, `MAPAS`, jugadas
+- **`ajedrez.js`** (`Ajedrez`, 2026-12-26) — las reglas puras del tercero (♟️ dos equipos en un tablero de hexágonos; modos: contra la casa, duelo, por equipos y práctica contra la compu), también sobre `tres-copas.js`: tablero, `ROLES`, `MAPAS`, jugadas
   (`opciones`, `efecto`, `jugar`), la compu (`sugerir`) y la mesa. Pantalla: `taberna/ajedrez.js` y `taberna/ajedrez-3d.js` (three.js en `taberna/lib/`). Diseño: `docs/minijuego-ajedrez.md`.
 - **`tres-copas.js`** (`TresCopas`, 2026-12-18) — las reglas puras del minijuego de la taberna (mesa, sillas, manos, apuestas, pozos aparte, tope de los parroquianos, sus personalidades y decisiones, lo que se paga: `deltas`). Lo usa `taberna/taberna.js`; probado en `pruebas.html`. **`recibidos.js`**: una recompensa con `taberna: true` solo suma (o resta, sin bajar de 0) sus `dde`.
 

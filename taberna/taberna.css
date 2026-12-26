@@ -928,3 +928,10 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-musica button.no{filter:grayscale(1);opacity:.6}
 .aj-musica button.no::after{content:'';position:absolute;left:5px;right:5px;top:calc(50% - 1px);height:2px;background:#ff8a6a;transform:rotate(-45deg)}
 .aj-musica.no input{opacity:.35}
+/* Los modos del ajedrez (T16): cómo se juega y quién va de cada lado */
+.aj-centro.espera{max-width:620px;width:min(620px,94%)}.aj-por{flex-wrap:wrap}.aj-por .aj-monto{font-size:24px}
+.aj-bandos{display:flex;gap:12px;align-items:stretch;justify-content:center;margin:12px 0 0}.aj-bandos>i{align-self:center;color:var(--muted)}
+.aj-bando{flex:1;max-width:260px;padding:8px 12px;border-radius:12px;background:rgba(20,12,6,.6);border:1px solid #2c8f7c;display:flex;flex-direction:column;gap:5px;align-items:center}
+.aj-bando.e1{border-color:#b04a46}.aj-bando b{font:700 18px/1.1 Grenze,serif;color:#6fdcc4}.aj-bando.e1 b{color:#ff9490}.aj-bando .mini{min-height:26px;padding:0 8px}
+.aj-vacio{color:var(--muted);font-style:italic}
+.aj-silla.e0{border-left:4px solid #4fb3a0}.aj-silla.e1{border-left:4px solid #d9635e}

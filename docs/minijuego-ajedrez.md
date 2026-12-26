@@ -85,6 +85,20 @@ el tiro. Tres: **la taberna** (barriles y mesas), **el bosque** (árboles y tron
 Cada ficha tiene la suya para caminar (`ANDA`), atacar (`GOLPE`), cada skill (`HABE`) y saltar (`SALTA`), en `ajedrez-3d.js`. Para verlas sueltas:
 [`bocetos/ajedrez-animaciones.html`](bocetos/ajedrez-animaciones.html)`?rol=mago&que=bola` (`que`: andar, ataque o el skill), con el servidor local.
 
+## Los modos (T16, dueño, 2026-12-26: «que los jugadores puedan jugar entre sí si quieren, por dinero o no»)
+Se eligen en el centro de la mesa antes de arrancar («Cambiar cómo se juega» vuelve ahí entre partidas). `D.ajModo`, en `comun/ajedrez.js`:
+- **casa**: el grupo contra el GM, como siempre. Una mesa que no dice nada es de este modo y por plata.
+- **duelo**: uno contra uno. **equipos**: dos bandos. Cada silla tiene su `lado` (0 o 1) y los dos lados llevan **las mismas fichas** (`D.ajFichas`, de 3 a 5, nunca menos que los jugadores de un lado): se reparten,
+  lo que sobra es del equipo y se turna, y el que está solo las maneja todas. «Nadie repite hasta que todos jueguen» vale para los dos lados. Cada lado ve solo lo suyo (fichas, consumibles, cepos); el que mira, nada escondido.
+  El GM mira, o se sienta «como el tabernero» (`casa: true` en la silla: su plata no sale de ninguna ficha).
+- **practica**: uno solo contra la compu. **No está en Firebase**: es una mesa que vive en esa pantalla (`mesaDoc.local`, `abrirPractica` en `taberna.js`), así no ocupa la de todos. Sin plata y con el reloj apagado de entrada.
+
+**La plata** (`D.ajPlata`): amistoso, nadie pone nada (también se puede contra la casa). Entre jugadores, la casa no pone: todos ponen **lo mismo** (`D.ajMonto`, lo propone el que acomoda la mesa y cada uno lo acepta al tocar «Poner»);
+los que ganan recuperan lo suyo y se reparten lo de los que pierden (si no da justo, la moneda que sobra es del que se sentó antes). Dos contra uno a 10: el solo se lleva 20; si ganan los dos, 5 cada uno. Empate: cada uno lo suyo.
+
+**Sin el GM**: un jugador puede abrir la mesa, y los sentados la acomodan (`ajMando`). El reloj lo llevan las pantallas de los jugadores (`ajLleva1`; que lo avisen dos no hace nada). Pasado un minuto sin jugar se le puede pasar el turno al
+rival, solo en amistoso. Por plata hace falta el GM: paga su pantalla (si no está, la partida queda esperando el pago).
+
 ## El tabernero
 Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar» el armado (los que no pusieron no juegan y lo que falta sale al azar) y el interruptor del reloj. Su pantalla lleva el reloj y paga.
 

@@ -332,9 +332,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const fichas = []; let sel = -1;
   const etiquetas = document.createElement('div'); etiquetas.className = 'aj-etiquetas'; caja0.appendChild(etiquetas);
   // El ✔ y el ✕ sobre la ficha que se acaba de mover (dueño, 2026-12-27): se confirma ahí mismo, sin ir a buscar el menú.
-  const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1;
-  tic.innerHTML = '<button type="button" class="si" data-aj-acc="nada" aria-label="Quedarse acá" data-aj-det="Quedarse acá: termina su turno.">✔</button><button type="button" class="no" data-aj-acc="volver" aria-label="Volver atrás" data-aj-det="Volver a donde estaba.">✕</button>'; caja0.appendChild(tic);
-  function confirma(i, vuelve = true){ ticEn = i; tic.hidden = i < 0; tic.lastChild.hidden = !vuelve; }   // (si ya actuó y todavía no caminó, no hay adónde volver)
+  const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1, ticC = -1;
+  tic.innerHTML = '<button type="button" class="si" data-aj-acc="si" aria-label="Confirmar">✔</button><button type="button" class="no" data-aj-acc="no" aria-label="Cancelar">✕</button>'; caja0.appendChild(tic);
+  function confirma(i, c = -1){ ticEn = i; ticC = i < 0 ? c : -1; tic.hidden = ticEn < 0 && ticC < 0; }   // sobre la ficha `i`, o sobre la casilla `c`   // (el ✔ solo confirma la casilla: el turno se termina con el botón de abajo)
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
@@ -762,7 +762,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
-    if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); }
+    if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); } else if(ticC >= 0) proyecta(tic, pos(ticC, ALTO));
     flota.forEach(e => proyecta(e, e.p));
   }
   medir(); if(!manual) requestAnimationFrame(cuadro);

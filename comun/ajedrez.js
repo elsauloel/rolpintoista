@@ -344,6 +344,8 @@ const tablero = RAD => {
     // Lo que recorre: caminar o saltar, y la Embestida. Si pisa un cepo, frena ahí, lo que iba a hacer no sale y elige de nuevo desde esa casilla.
     if(at !== p.p && anda(G, j.i, salta ? [p.p, at] : camino(G, j.i, at), salta, ev) && !p.hizo){ p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }
     if(a && a.t === 'embestida'){ const l = [at, ...linea(at, a.fin, 1), a.fin]; if(l.some((c, n) => n && cepo(G, j.i, c))){ anda(G, j.i, l, false, ev); p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); } }
+    // Moverse no termina el turno (dueño, 2026-12-27): con `queda` se confirma la casilla y le sigue tocando para actuar. El turno termina cuando hizo las dos cosas, o cuando lo termina a propósito (sin `queda` ni acción).
+    if(j.queda && !a && !p.hizo && at !== de0){ p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }
     const ef = a ? efecto(G, a) : [], bicho = p.hizo === 2 ? -1 : invocada(G, j.i, bichoDe(p)), quieta0 = at === de0 && !p.mov;   // (el recién invocado no juega este turno)
     if(!p.hizo) p.esc = 0;
     if(a){
@@ -761,7 +763,7 @@ const tablero = RAD => {
   }
   function terminar(D, r){
     if(r.error) return r;
-    if(D.aj.sigue >= 0 && (r.ev.some(x => x.t === 'item' || x.t === 'cepo') || D.aj.P[D.aj.sigue].hizo) && D.aj.tarde === D.paso) D.aj.tarde++;   // (usar un consumible, o actuar antes de moverse, no termina el turno: el incendio no se adelanta dos veces)
+    if(D.aj.sigue >= 0 && (r.ev.some(x => x.t === 'item' || x.t === 'cepo') || D.aj.P[D.aj.sigue].hizo || D.aj.P[D.aj.sigue].mov) && D.aj.tarde === D.paso) D.aj.tarde++;   // (usar un consumible, moverse, o actuar antes de moverse, no termina el turno: el incendio no se adelanta dos veces)
     D.paso++; anotar(D, r.ev);
     const g = gana(D.aj); if(g >= 0) cerrar(D, g);
     return {ok: true};

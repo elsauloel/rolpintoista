@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612293;
+const TABERNA_VER = 202612294;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -167,7 +167,7 @@ const SUELTA = new URLSearchParams(location.search).get('practica') === '1';
   $('#lado').addEventListener('transitionend', ev => { if(ev.target.id === 'lado') reacomodarSala(); });
   $('#btn-cronica').onclick = () => { const c = $('#cronica'); c.hidden = !c.hidden; $('#btn-cronica').classList.toggle('abierto', !c.hidden); pintarCronica(); };
   ponerLado(ladoGuardado());
-  $('#btn-reglas-cerrar').onclick = () => { $('#velo-reglas').hidden = true; };
+  $('#btn-reglas-cerrar').onclick = $('#btn-reglas-x').onclick = () => { $('#velo-reglas').hidden = true; };
   $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
   if(SUELTA){ document.title = 'Practicar ajedrez'; document.body.classList.add('suelta'); abrirPractica(); }
@@ -314,6 +314,28 @@ function textoGlobo(id, txt, nombre){
   if(n && t.startsWith(n + ' ')) return {txt: t.slice(n.length + 1), tipo: 'hace'};
   return {txt: t, tipo: 'hace'};
 }
+// El botón de atrás del teléfono (dueño, 2026-12-26: «me saca del menú al menú principal»): primero cierra lo que esté abierto; en la práctica, pregunta antes de salir. Recién si no hay nada, se va.
+// Funciona con un paso de más en el historial, que se pone al tocar algo (los navegadores ignoran los que se ponen sin que nadie toque).
+function cierraLoDeArriba(){
+  const m = $('#menu-sitio');
+  if(document.querySelector('.cfj-fondo')) document.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+  else if(m && !m.hidden) $('#menu-sitio-boton').click();
+  else if(plataAbierta) plataAbierta.cerrar();
+  else if(!$('#velo-reglas').hidden) $('#velo-reglas').hidden = true;
+  else if(!$('#cronica').hidden) $('#btn-cronica').click();
+  else if(!$('#aj-cam-caja').hidden) ajCamara(false);
+  else if(ajCel() && document.body.classList.contains('con-ajedrez') && !document.body.classList.contains('sin-lado')) ponerLado(false);
+  else return false;
+  return true;
+}
+const pasoDeMas = () => { if(!(history.state && history.state.taberna)) history.pushState({taberna: 1}, ''); };
+document.addEventListener('click', () => setTimeout(pasoDeMas));
+addEventListener('popstate', () => {
+  if(history.state && history.state.taberna) return;
+  if(cierraLoDeArriba()) return pasoDeMas();
+  if(mesaDoc && mesaDoc.local){ pasoDeMas(); return salirPractica(); }
+  history.back();
+});
 // El «?» de arriba abre todas las reglas; el de la tarjeta de un parroquiano, solo «🎭 Los parroquianos» (dueño, 2026-12-20: «que esté bien a mano»).
 function abrirReglas(soloPers, juego){
   const j = soloPers ? '' : (juego || (D && D.juego)), sa = j === 'sanata', aj = j === 'ajedrez';

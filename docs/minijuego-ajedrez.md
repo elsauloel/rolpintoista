@@ -166,6 +166,7 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - **Desde el inicio del sitio**: «♟️ Practicar ajedrez», arriba de las partidas (`taberna.html?practica=1`). No hace falta partida ni GM, y no lee ni escribe nada en Firebase.
 - Siempre uno contra la compu. El jugador elige todo: dificultad, mapa, héroes (de 3 a 8), incendio, reloj y cajitas. El **«?»** al lado de Incendio, Reloj y Cajitas explica qué son (`AJ_AYUDA`; dueño, 2026-12-27).
 - En la pantalla se dice **«héroes»**, no «fichas» (dueño, 2026-12-27: «es medio ambiguo»). En el código sigue `ficha`.
+- **El atrás del teléfono** (dueño, 2026-12-26) cierra primero lo que esté abierto (reglas, crónica, panel, cámara, una pregunta); en la práctica pregunta antes de salir (`cierraLoDeArriba`, `taberna.js`: una ventana nueva se suma ahí).
 - **🎥 Cámara** (dueño, 2026-12-27): un botón con zoom, girar, ángulo y «Ver todo el tablero» (`camaraMueve`), en la compu y en el teléfono. Reemplaza al «Ver todo».
 - **Dificultad** (`DIFICULTADES`, `pensar`): Muy fácil, Fácil, Normal y Difícil. Contra la Normal, de cada 100 ganan 22, 40, 50 y 76. Las fáciles a veces juegan cualquier cosa; la Difícil prueba sus mejores jugadas en
   la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.

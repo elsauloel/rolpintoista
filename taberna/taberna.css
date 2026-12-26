@@ -101,9 +101,12 @@ label{display:block;margin-top:8px}
 .cronica li.mano{color:var(--brass);font-weight:700}
 
 /* Ventanas y avisos */
-.velo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:50}
+.velo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:90}
 .velo[hidden]{display:none}
-.caja-reglas{width:min(640px,92vw);max-height:88vh;overflow:auto;background:#1f150d;border:1px solid #7d5a2a;border-radius:16px;padding:20px 24px}
+.caja-reglas{width:min(640px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;overscroll-behavior:contain;background:#1f150d;border:1px solid #7d5a2a;border-radius:16px;padding:20px 24px}
+/* La ✕ y el «Entendido» quedan siempre a la vista, aunque las reglas sean largas (dueño, 2026-12-26: en el teléfono no se podían cerrar) */
+.reglas-x{position:sticky;top:-8px;float:right;z-index:2;width:44px;height:44px;min-height:0;padding:0;margin:-8px -10px 0 8px;border-radius:50%;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.6)}
+.reglas-pie{position:sticky;bottom:-20px;margin:12px -24px -20px;padding:10px 24px 14px;background:#1f150d;border-top:1px solid rgba(125,90,42,.6)}
 .caja-reglas h2{font:700 28px/1.1 Grenze,serif;color:var(--brass);margin:0 0 8px}
 .reglas{margin:8px 0 0;padding-left:1.2em;color:var(--ink);font-size:16px}
 .reglas li{margin:5px 0}

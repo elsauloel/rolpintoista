@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=ajedrez1227k">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1227l">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227k" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227l" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
@@ -48,6 +48,7 @@
 
 <div class="velo" id="velo-reglas" hidden>
   <div class="caja-reglas" role="dialog" aria-label="Cómo se juega">
+    <button type="button" class="reglas-x" id="btn-reglas-x" title="Cerrar" aria-label="Cerrar las reglas">✕</button>
     <div id="reglas-sanata" hidden>
       <h2>Cómo se juega a Sanata</h2>
       <p>Juegan todos juntos contra el tabernero, que tira tres dados y dice cuánto sacó. O eso dice.</p>
@@ -117,7 +118,7 @@
       <ul class="reglas pers-lista"></ul>
     </div>
     </div>
-    <div class="botones"><button type="button" class="prin" id="btn-reglas-cerrar">Entendido</button></div>
+    <div class="botones reglas-pie"><button type="button" class="prin" id="btn-reglas-cerrar">Entendido</button></div>
   </div>
 </div>
 <div class="cartel" id="cartel" hidden></div>
@@ -131,12 +132,12 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=taberna1226"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1227k"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1227l"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1227k"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1227l"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="musica-ajedrez.js?v=ajedrez1227k"></script>
-<script src="ajedrez.js?v=ajedrez1227k"></script>
-<script src="taberna.js?v=ajedrez1227k"></script>
+<script src="musica-ajedrez.js?v=ajedrez1227l"></script>
+<script src="ajedrez.js?v=ajedrez1227l"></script>
+<script src="taberna.js?v=ajedrez1227l"></script>
 </body>
 </html>

@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227s"></script>
+<script src="tres-copas.js?v=ajedrez1227t"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227s"></script>
+<script src="ajedrez.js?v=ajedrez1227t"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17662,6 +17662,11 @@ prueba('♟️ 🎁 la cajita en paracaídas (dueño, 2026-12-27): se avisa una 
   const mala = o => { const h = G(['warrior', 0, 4, 6, o], ['tanque', 0, 0, 5], ['mago', 1, 5, 1]); h.tr = 1; h.sue = [{t: 'caja', c: id(4, 5), h: 999}]; const r = A.jugar(h, {i: 0, at: id(4, 5), via: '', t: '', b: -1, queda: true}); si(r, 'abre'); return [h, r.ev.find(x => x.t === 'caja')]; };
   let [h, z] = mala({}); igual([h.P[0].v, h.P[0].it || '', h.sigue, z.mala, cajas(h).length], [A.ROLES.warrior.v - 1, '', 0, 1, 0], 'era una trampa'); [h] = mala({v: 1}); igual([h.P[0].v, h.sigue, h.turno], [0, -1, 1], 'cae, y juega el otro'); [h] = mala({v: 1, it: 'ankh'}); igual([h.P[0].v, h.P[0].it, h.sigue], [1, '', 0], 'lo salva el Ankh');
   const D = {...A.mesaNueva()}; igual(A.conCajas(D), true, 'prendidas de entrada'); si(A.ponerCajas(D, false), 'se apagan'); igual(A.conCajas(D), false); si(A.ponerCajas(D, 'pocas'), 'pocas'); igual([A.conCajas(D), D.ajCajas], [true, 'pocas']);
+});
+prueba('♟️ Ajedrez: un duelo sin personajes sienta a dos cuentas distintas, y a la misma no la repite (2026-12-26)', () => {
+  const M = Ajedrez.mesaNueva({ajModo: 'equipos', ajPlata: false}), s = u => TresCopas.silla({tipo: 'pj', uid: u, n: u, f: 0});
+  cierto(!Ajedrez.sentar(M, s('ana')).error); cierto(!Ajedrez.sentar(M, s('beto')).error); cierto(!!Ajedrez.sentar(M, s('ana')).error);
+  igual(M.sillas.length, 2); cierto(M.sillas[0].lado !== M.sillas[1].lado);
 });
 prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
     const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;

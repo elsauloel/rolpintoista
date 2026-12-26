@@ -380,7 +380,7 @@ const TresCopas = (() => {
   // Sentarse: si hay una mano en juego, espera a la próxima (juega: false).
   function sentar(D, s){
     if(D.sillas.length >= MAX_SILLAS) return {error: 'La mesa está llena (6 sillas).'};
-    if(s.tipo === 'pj' && D.sillas.some(x => x.tipo === 'pj' && x.fichaId === s.fichaId)) return {error: 'Ese personaje ya está sentado.'};
+    if(s.tipo === 'pj' && D.sillas.some(x => x.tipo === 'pj' && x.id === s.id)) return {error: 'Ese personaje ya está sentado.'};
     D.sillas.push(s);
     log(D, s.tipo === 'parro' ? `${s.n} se sienta a la mesa con ${s.f} monedas.` : `${s.n} se sienta a la mesa con ${s.f} doblones.`);
     return {ok: true};

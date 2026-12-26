@@ -885,7 +885,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-que{display:none}   /* (solo en el teléfono: ajedrez-celular.css) */
 .aj-camara{position:absolute;right:14px;bottom:96px;z-index:9;display:flex;flex-direction:column-reverse;gap:6px;align-items:flex-end}.aj-camara[hidden],.aj-cam-caja[hidden]{display:none}
 .aj-cam{min-height:38px;padding:6px 13px;font-size:15px;background:rgba(20,12,6,.88);border:1px solid var(--brass)}.aj-cam.va{border-color:#ffe08a;color:#ffe08a}
-.aj-cam-fila{display:flex;gap:6px}#aj-que-es.va{background:#ffe08a;color:#2a1a0e;box-shadow:0 0 14px rgba(255,224,138,.6)}.aj-barra button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.aj-cam-fila{display:flex;gap:6px}#aj-que-es.va,#aj-ve-it.va{background:#ffe08a;color:#2a1a0e;box-shadow:0 0 14px rgba(255,224,138,.6)}.aj-barra button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .aj-cam-caja{width:216px;padding:10px 12px;border-radius:14px;background:rgba(20,12,6,.95);border:1px solid var(--brass);display:grid;gap:7px}
 .aj-cam-caja>div{display:grid;grid-template-columns:1fr 52px 52px;gap:6px;align-items:center;font-size:15px}.aj-cam-caja button{min-height:40px;padding:0;font-size:19px;line-height:1}.aj-cam-caja .todo{font-size:15px}.aj-cam-caja p{margin:0;color:var(--muted);font-size:13px;line-height:1.3}
 .aj-dos .aj-acc{width:250px;max-width:46%;white-space:normal}.aj-dos .aj-acc i{display:block;font-style:normal;font-size:13px;color:#ffe08a;margin-bottom:3px}.aj-dos .aj-acc small,.aj-dos .aj-acc b{white-space:normal}
@@ -974,3 +974,9 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-vacio{color:var(--muted);font-style:italic}
 .aj-silla.e0{border-left:4px solid #4fb3a0}.aj-silla.e1{border-left:4px solid #d9635e}
 .aj-roles+.aj-bichos,.aj-roles+.aj-items{margin-top:14px}.aj-bichos,.aj-items{scroll-margin:12px}
+/* ♟️ El duelo desde el inicio (2026-12-26): invitar y sentarse, en el medio de la pantalla */
+.aj-invita,.aj-sentate{margin:4px 0 10px;padding:9px 12px 11px;border:1px solid #7d5a2a;border-radius:12px;text-align:center}
+.aj-invita b{display:block;font-size:17px}.aj-invita .botones,.aj-sentate .botones{justify-content:center;margin:7px 0 0}.aj-sentate h3{margin:0}
+/* el botón que espera la confirmación, verde aunque sea de consumible o skill */
+.aj-barra .aj-acc.ok,.aj-barra .aj-acc.it.ok,.aj-barra .aj-acc.sk.ok{background:#1f6b3a;border-color:#5fe08d;color:#fff}
+.aj-lleva{padding:1px 7px 2px;border-radius:9px;background:rgba(38,22,8,.94);border:1px solid #d08a3c;color:#ffe9c8;font:700 13px/1.2 "Alegreya Sans",sans-serif;white-space:nowrap}.aj-lleva.nada{border-style:dashed;border-color:#8a7a66;color:#cbbda8}

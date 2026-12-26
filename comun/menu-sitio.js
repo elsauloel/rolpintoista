@@ -140,7 +140,7 @@ async function menuPartidas(){
   if(menuSitio.partidas && Date.now() - menuSitio.partidasEn < MENU_CACHE_MS) return menuSitio.partidas;
   const snap = await fbDb.collection('campanas').get();
   const lista = [];
-  await Promise.all(snap.docs.filter(d => d.data().gmUid).map(async d => {
+  await Promise.all(snap.docs.filter(d => d.data().gmUid && !d.id.startsWith('duelo-')).map(async d => {
     try{
       const m = await fbDb.doc(`campanas/${d.id}/miembros/${fbUsuario.uid}`).get();
       if(m.exists) lista.push({id: d.id, nombre: d.data().nombre || 'Sin nombre', gm: m.data().gm === true});

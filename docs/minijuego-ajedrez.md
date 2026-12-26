@@ -171,6 +171,9 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - **Confirmar** (dueño, 2026-12-26): con el ✔ sobre el héroe **o tocando de nuevo el mismo botón**, que se pone verde (`ajPideOk`): skills y consumibles sin blanco, y en el teléfono también el blanco ya tocado.
 - **La versión nueva llega sola** (dueño, 2026-12-26: el teléfono seguía con la vieja): la taberna compara su marca `?v=` con la publicada al abrir y al volver a la pestaña (`mirarVersion`, `taberna.js`); se recarga sola o avisa. Por eso cada publicación tiene que cambiar el `?v=` de `taberna.js`.
 - **El atrás del teléfono** (dueño, 2026-12-26) cierra primero lo que esté abierto (reglas, crónica, panel, cámara, una pregunta); en la práctica pregunta antes de salir (`cierraLoDeArriba`, `taberna.js`: una ventana nueva se suma ahí).
+- **👣 El rango del rival** (dueño, 2026-12-26): tocar un héroe del otro equipo pinta en amarillo hasta dónde puede moverse (`ajMira`); otro toque, o cualquier otra cosa, lo saca. Si el toque lo deja marcado como blanco (en el
+  teléfono), se ven las dos cosas. No cuenta los saltos ni el teletransporte. En el teléfono su cartel sale cortito, para no tapar las casillas; el detalle entero está en «¿Qué es?».
+- **🎒 Consumibles** (dueño, 2026-12-26): un botón junto a «¿Qué es?» que muestra sobre cada héroe propio qué lleva, o «libre» (`ajVeIt`, se guarda en ese navegador). Lo de los rivales sigue siendo secreto.
 - **¿Qué hace esto?** (dueño, 2026-12-26: con la Poción de revivir no sabía a qué rango estar): en el teléfono, dejar el dedo apoyado en un botón abre su detalle, también si está apagado; o prender **❓ ¿Qué es?** (`ajQueEs`) y tocar un botón, un héroe o una casilla (`ajQueHay`). Mientras se lee, el tablero pinta de azul hasta dónde llega (`ajAlc`; en la compu, al pasar el mouse). El rango de los consumibles está siempre en el botón.
 - **🎥 Cámara** (dueño, 2026-12-27): un botón con zoom, girar, ángulo y «Ver todo el tablero» (`camaraMueve`), en la compu y en el teléfono. Reemplaza al «Ver todo».
 - **Dificultad** (`DIFICULTADES`, `pensar`): Muy fácil, Fácil, Normal y Difícil. Contra la Normal, de cada 100 ganan 22, 40, 50 y 76. Las fáciles a veces juegan cualquier cosa; la Difícil prueba sus mejores jugadas en
@@ -198,3 +201,13 @@ La compu lo usa al armar su equipo en la práctica (`repartir`): la Difícil rep
 
 **Elegir un consumible que ya lleva otra ficha** (dueño, 2026-12-27): se puede siempre, aunque la otra ficha sea de un compañero, y se los cambian. Cada botón dice quién lo lleva: ✔ si ya lo eligió alguien, 🎲 si
 le tocó al azar; después de un cambio se cuenta con qué quedó cada una.
+
+## El ajedrez como juego aparte (dueño, 2026-12-26)
+
+En la página de inicio, con o sin sesión: **🤖 Contra la compu** (`taberna.html?practica=1`, sin cuenta) y **⚔️ Contra un amigo** (`taberna.html?duelo=nuevo`, los dos con su cuenta). Sin partida, personaje ni GM.
+
+- Cada cuenta tiene **una sala**: una «partida» escondida, `campanas/duelo-<uid>`, con la misma mesa de siempre en `momentos`. Por eso **no hicieron falta reglas de Firebase nuevas**. Las listas de partidas (`index.html`,
+  `comun/menu-sitio.js`) saltean lo que empieza con `duelo-`.
+- El que invita pone su nombre, queda sentado y manda el enlace (`?duelo=<uid>`) por WhatsApp o copiándolo. El invitado entra con su cuenta (`index.html?duelo=…` lo devuelve solo al duelo), pone su nombre y se sienta solo.
+- Siempre amistoso; duelo o por equipos. Un tercero con el enlace mira. Volver a tocar «Contra un amigo» con una mesa abierta pregunta si se vuelve a esa o se empieza de cero.
+- Código: `DUELO`, `dueloEntrar`, `dueloLlega`, `dueloAbrir`, `dueloInvita` en `taberna/taberna.js`.

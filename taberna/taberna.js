@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612297;
+const TABERNA_VER = 202612298;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -192,12 +192,32 @@ const ms = t => t && t.toMillis ? t.toMillis() : Date.now() + 1e9;   // (lo reci
 function avisarVersion(v, M){
   if(!(num(v) > TABERNA_VER) || $('#aviso-version')) return;
   if(!(mesaDoc && mesaDoc.local) && !(M && TC.enJuego(M) && !AJ.armando(M))){ let ya = '1'; try{ ya = sessionStorage.getItem('tabernaAlDia'); sessionStorage.setItem('tabernaAlDia', String(v)); }catch(_){ ya = String(v); } if(ya !== String(v)) return location.reload(); }
+  cartelVersion();
+}
+function cartelVersion(){
+  if($('#aviso-version')) return;
   const el = document.createElement('div');
   el.id = 'aviso-version';
   el.innerHTML = '🔄 Hay una versión nueva de la taberna. <button class="prin" type="button">Recargar</button>';
   el.querySelector('button').onclick = () => location.reload();
   document.body.appendChild(el);
 }
+// ¿Se publicó algo más nuevo que lo que está abierto? (dueño, 2026-12-26: en el teléfono seguía la versión vieja, aun cerrando Chrome: al reabrir la pestaña usa la copia guardada.) Se mira al abrir y al volver a la pestaña:
+// se pide la página de verdad (y con eso se renueva la copia guardada) y se compara la marca `?v=` de este archivo. Recién abierta se recarga sola, una vez por versión; con algo empezado, avisa.
+const MARCA = t => (/taberna\.js\?v=([\w.-]+)/.exec(t) || [])[1] || '';
+let miradoVer = 0;
+async function mirarVersion(alAbrir){
+  if(!location.protocol.startsWith('http') || Date.now() - miradoVer < 60000) return; miradoVer = Date.now();
+  try{
+    const r = await fetch(location.href.split('#')[0], {cache: 'reload'}); if(!r.ok) return;
+    const nueva = MARCA(await r.text()), mia = MARCA([...document.scripts].map(s => s.src).join(' ')); if(!nueva || !mia || nueva === mia) return;
+    let ya = nueva; try{ ya = sessionStorage.getItem('tabernaMarca'); sessionStorage.setItem('tabernaMarca', nueva); }catch(_){}
+    if(alAbrir && ya !== nueva && !(D && TC.enJuego(D) && !AJ.armando(D))) location.reload(); else cartelVersion();
+  }catch(_){}   // (sin internet: sigue con lo que hay)
+}
+mirarVersion(true);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) mirarVersion(false); });
+addEventListener('pageshow', ev => { if(ev.persisted) mirarVersion(false); });
 // 🤖 La práctica del ajedrez (T16, 2026-12-26): una mesa que vive solo en esta pantalla (`mesaDoc.local`), sin Firebase: no ocupa la mesa de todos. `mesaReal`: la que haya abierta mientras tanto.
 let mesaReal = null;
 function cambiarDeMesa(doc){ D = null; ajVisto = null; ajSel = null; ajPPT.visto = ''; ajPPT.u = null; ajTurno = ''; ajAvispon = -1; ajPone = ''; celebrando = celebrada = -1; llegoMesa(doc); }

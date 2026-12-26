@@ -50,7 +50,7 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 ## 💀 Los caídos (dueño, 2026-12-26)
 
 El que cae **queda tirado** en su casilla, gris, con una calavera que dice cuántas rondas quedan para levantarlo (`cadaver`, `CADAVER = 3`, contando desde la ronda siguiente; en la ficha, `cae`).
-Se le pasa por encima y no tapa los tiros, pero **los del otro equipo no pueden quedarse ahí** (dueño; `pisaCaido`): ni caminando, ni saltando, ni con la Embestida, el Gancho o la Lengua, ni invocando algo. Después desaparece, y si antes llega el fuego, se quema. Lo ven los dos equipos. Los bichos y la Wallnut no dejan cadáver.
+Se le pasa por encima y no tapa los tiros, pero **nadie puede quedarse ahí**, tampoco los suyos (dueño; `pisaCaido`): ni caminando, ni saltando, ni con la Embestida, el Gancho o la Lengua, ni invocando algo. Después desaparece, y si antes llega el fuego, se quema. Lo ven los dos equipos. Los bichos y la Wallnut no dejan cadáver.
 La jugada que llega se anima **desde el tablero anterior** (`ajFalta`): antes se saltaba primero al resultado, y el que caía desaparecía antes del golpe.
 
 ## 🎒 Los consumibles (T18, dueño, 2026-12-26)
@@ -62,7 +62,7 @@ la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llev
 - 🪤 **Cepo**: tres casillas **en triángulo** (la que se toca y dos más del lado de afuera), hasta a 3 y donde no haya rivales. El primer rival que pise una pierde 1 y **frena ahí**; todavía puede atacar o usar algo desde donde
   quedó. **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
 - ⚗️ **Poción de revivir** (`revive`; dueño: «una especie de poción que uno le arroja al cadáver»): hasta a 3 casillas; el caído se levanta donde quedó, con 1 de vida, sin consumible y con los skills listos, y juega
-  desde la ronda siguiente. No se puede si hay alguien parado encima. No sirve para los bichos.
+  desde la ronda siguiente. No sirve para los bichos.
 - 🧿 **Amuleto**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. Llega hasta a 2 (dueño): al lado ganaba 61; a 2 o a 3, 64. En el código es `ojo`. ·
   🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
   (eso es del sapo). No le gasta el movimiento.

@@ -70,7 +70,7 @@ const Ajedrez = (() => {
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos.'},
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Prende tres casillas, hasta a 3. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
-    revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hay 3 rondas para hacerlo, y no tiene que haber nadie parado encima.'},
+    revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hay 3 rondas para hacerlo.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
     cepo: {n: 'Cepo', ico: '🪤', alc: 3, d: 1, txt: 'Lo esconde en tres casillas juntas, hasta a 3, donde no haya rivales. El primer rival que pise una pierde 1 y frena ahí. El rival no se entera de que está.'},
     gancho: {n: 'Gancho', ico: '🪝', alc: 4, txt: 'Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.'}
@@ -173,14 +173,14 @@ const Ajedrez = (() => {
     for(let k = 0; k < rol(p).m; k++){ const s = []; b.forEach(x => VEC[x].forEach(y => { if(!de.has(y) && (rol(p).vuela || !T(G)[y] && !ocupa(G, y))){ de.set(y, x); s.push(y); } })); b = s; }
     return de;
   }
-  // Un caído del otro equipo: se le pasa por encima, pero no se puede quedar ahí (dueño, 2026-12-26). `e`: el equipo del que se quiere quedar.
-  const pisaCaido = (G, e, c) => G.P.some((q, j) => q.p === c && q.e !== e && cadaver(G, j));
-  function pasos(G, i){ const de = rutas(G, i), p = G.P[i]; [...de.keys()].forEach(c => { if(c !== p.p && pisaCaido(G, p.e, c)) de.delete(c); }); if(rol(G.P[i]).vuela) [...de.keys()].forEach(c => { if(c !== G.P[i].p && (T(G)[c] || ocupa(G, c))) de.delete(c); }); return de; }
+  // Hay un caído en esa casilla: se le pasa por encima, pero nadie se puede quedar ahí, ni los suyos (dueño, 2026-12-26). Por eso tampoco salta un cepo que haya quedado debajo.
+  const pisaCaido = (G, c) => G.P.some((q, j) => q.p === c && cadaver(G, j));
+  function pasos(G, i){ const de = rutas(G, i), p = G.P[i]; [...de.keys()].forEach(c => { if(c !== p.p && pisaCaido(G, c)) de.delete(c); }); if(rol(G.P[i]).vuela) [...de.keys()].forEach(c => { if(c !== G.P[i].p && (T(G)[c] || ocupa(G, c))) de.delete(c); }); return de; }
   function camino(G, i, at){ const de = rutas(G, i), out = []; for(let x = at; x != null && x !== -1; x = de.get(x)) out.unshift(x); return out; }
   const saltoDe = p => rol(p).sk.findIndex(s => s.mueve);
   function saltos(G, i){
     const p = G.P[i], k = saltoDe(p); if(k < 0 || p.mov || p.cd[k] || p.sil || p.raiz && rol(p).sk[k].t === 'salto') return [];
-    return CEL.filter(x => x !== p.p && dist(x, p.p) <= rol(p).sk[k].alc && !T(G)[x] && !ocupa(G, x) && !pisaCaido(G, p.e, x));
+    return CEL.filter(x => x !== p.p && dist(x, p.p) <= rol(p).sk[k].alc && !T(G)[x] && !ocupa(G, x) && !pisaCaido(G, x));
   }
   const pega = (q, d) => Math.max(0, d - (q.esc ? 1 : 0));
   // Lo que tiene invocado la ficha `i` de ese tipo (su índice, o −1).
@@ -200,16 +200,16 @@ const Ajedrez = (() => {
     R.sk.forEach((s, k) => {
       if(p.cd[k] || s.mueve) return;
       const uno = (j, d) => out.push({t: s.t, k, b: j, ob: [j], ...(d ? {d} : {})});
-      if(s.crea){ if(s.crea === 'wallnut' || invocada(G, i, bichoDe(p)) < 0) CEL.forEach(c => { if(c !== at && dist(at, c) <= s.alc && !T(G)[c] && !N.some(j => pos(j) === c) && !pisaCaido(G, p.e, c)) out.push({t: s.t, k, b: -1, ob: [], c}); }); }
+      if(s.crea){ if(s.crea === 'wallnut' || invocada(G, i, bichoDe(p)) < 0) CEL.forEach(c => { if(c !== at && dist(at, c) <= s.alc && !T(G)[c] && !N.some(j => pos(j) === c) && !pisaCaido(G, c)) out.push({t: s.t, k, b: -1, ob: [], c}); }); }
       else if(s.t === 'lengua') riv.forEach(j => {   // trae al rival hacia él, hasta quedar al lado o hasta que algo lo frene
         if(!blanco(j) || quieta(G.P[j]) || dist(at, pos(j)) < 2 || !llega(j, s.alc)) return; let x = pos(j);
-        for(let n = 0; n < s.tira && dist(x, at) > 1; n++){ const y = VEC[x].filter(c => dist(c, at) < dist(x, at) && !T(G)[c] && !N.some(q => pos(q) === c) && !pisaCaido(G, G.P[j].e, c)).sort((a, b) => a - b)[0]; if(y == null) break; x = y; }
+        for(let n = 0; n < s.tira && dist(x, at) > 1; n++){ const y = VEC[x].filter(c => dist(c, at) < dist(x, at) && !T(G)[c] && !N.some(q => pos(q) === c) && !pisaCaido(G, c)).sort((a, b) => a - b)[0]; if(y == null) break; x = y; }
         if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], trae: x});
       });
       else if(s.t === 'remolino'){ const o = riv.filter(j => dist(at, pos(j)) === 1); if(o.length && (prov < 0 || o.includes(prov))) out.push({t: s.t, k, b: -1, ob: o, d: s.d}); }
       else if(s.t === 'embestida'){
         if(!p.raiz) for(let d = 0; d < 6; d++){ let x = at; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null || T(G)[y]) break;
-          const j = N.find(q => q !== i && G.P[q].p === y); if(j != null){ if(n > 1 && G.P[j].e !== p.e && blanco(j) && !pisaCaido(G, p.e, x)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, fin: x}); break; } x = y; } }
+          const j = N.find(q => q !== i && G.P[q].p === y); if(j != null){ if(n > 1 && G.P[j].e !== p.e && blanco(j) && !pisaCaido(G, x)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, fin: x}); break; } x = y; } }
       }
       else if(s.t === 'sigilo'){ if(!p.sig) out.push({t: s.t, k, b: -1, ob: [i]}); }
       else if(s.t === 'provocar'){ const o = riv.filter(j => dist(at, pos(j)) <= s.alc && !quieta(G.P[j])); if(o.length) out.push({t: s.t, k, b: -1, ob: o}); }
@@ -224,7 +224,7 @@ const Ajedrez = (() => {
   }
   // Qué le haría a cada uno (para mostrarlo antes de confirmar): [{i, d, m}] (d negativo = cura · m = cae).
   const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo ? 0 : Math.min(q.v, pega(q, a.d)) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
-  // El que cae queda tirado en su casilla (se le puede pasar por encima; quedarse ahí, solo los de su equipo: `pisaCaido`). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
+  // El que cae queda tirado en su casilla (se le puede pasar por encima; quedarse ahí, no: `pisaCaido`). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
   const CADAVER = 3;
   const cadaver = (G, i) => { const p = G.P[i]; return !p || viva(p) || esInv(p) || anillo(p.p) < limite(G, G.ronda) ? 0 : Math.max(0, Math.min(CADAVER, CADAVER + 1 + (p.cae || G.ronda) - G.ronda)); };
   const quedaCaido = (G, e) => G.P.some((q, i) => q.e === e && cadaver(G, i));
@@ -250,10 +250,10 @@ const Ajedrez = (() => {
     if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(o.some(j => riv.includes(j)) && !(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, d: I.d, zona: [c, ...VEC[c]]}); });
     if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
-    if(it === 'cepo') CEL.forEach(c => { if(dist(p.p, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, p.p, c); if(zona && !riv.some(j => zona.includes(pos(j)))) uno({c, zona}); });   // (desde donde está parado de verdad: así no se ve que caminó a esconderlo)
+    if(it === 'cepo') CEL.forEach(c => { if(dist(p.p, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, p.p, c); if(zona && !zona.some(x => pisaCaido(G, x)) && !riv.some(j => zona.includes(pos(j)))) uno({c, zona}); });   // (desde donde está parado de verdad: así no se ve que caminó a esconderlo)
     if(it === 'botella') a(I.alc).forEach(c => { if(!T(G)[c]) uno({c, zona: pared(G, at, c)}); });
     if(it === 'gancho' && !p.raiz) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
-      const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y) && !pisaCaido(G, p.e, y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
+      const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y) && !pisaCaido(G, y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
     return out;
   }
   // ¿Le toca a esa ficha? '' o por qué no.
@@ -266,7 +266,7 @@ const Ajedrez = (() => {
     return '';
   }
   // 🪤 El cepo del otro equipo que hay en esa casilla. El que vuela no lo pisa.
-  const cepo = (G, i, c) => rol(G.P[i]).vuela ? null : (G.sue || []).find(x => x.t === 'cepo' && x.c === c && x.e !== G.P[i].e);
+  const cepo = (G, i, c) => pisaCaido(G, c) || rol(G.P[i]).vuela ? null : (G.sue || []).find(x => x.t === 'cepo' && x.c === c && x.e !== G.P[i].e);
   function muerde(G, i, ev){
     const p = G.P[i], x = viva(p) && !quieta(p) && cepo(G, i, p.p); if(!x) return false;
     const l = G.sue.filter(y => y.t === 'cepo' && y.de === x.de); G.sue = G.sue.filter(y => !l.includes(y));

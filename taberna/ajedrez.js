@@ -27,7 +27,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226l').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226m').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -149,13 +149,13 @@ async function ajToca(q){
   }
   if(ajSel && ajSel.at === ajP()[ajSel.i].p){ if(q.c !== ajSel.at && AJ.pasos(G, ajSel.i).has(q.c)) return ajMoverA(q.c, ''); }
   else if(ajSel){ if(q.c === ajP()[ajSel.i].p || AJ.pasos(G, ajSel.i).has(q.c)){ const i = ajSel.i; ajDeshacer(); ajElegirFicha(i); if(q.c !== ajSel.at) return ajMoverA(q.c, ''); ajPintarTablero(); ajPintarHud(); return; } }
-  if(ajSel && AJ.pisaCaido(G, G.turno, q.c)) toast('Ahí hay un caído del otro equipo: se puede pasar por encima, pero no quedarse.');
+  if(ajSel && AJ.pisaCaido(G, q.c)) toast('Ahí hay un caído: se puede pasar por encima, pero no quedarse.');
 }
 function ajPorQueNo(f){
   const G = D.aj, p = ajP()[ajSel.i], q = ajP()[f], R = AJ.TIPOS[p.rol], s = R.sk.find(x => x.t === ajSel.arma), alc = s ? s.alc : R.r;
   if(q.sig) return 'Está en sigilo: no se lo puede elegir como blanco.';
   if(p.prov >= 0 && p.prov !== f && AJ.viva(ajP()[p.prov])) return `Está provocado: solo le puede pegar ${AJ.quieta(ajP()[p.prov]) ? 'a la Wallnut' : 'al tanque'}.`;
-  if(ajSel.arma === 'embestida' && AJ.linea(ajSel.at, q.p, 1).slice(-1).some(c => AJ.pisaCaido(G, p.e, c))) return 'Frenaría justo sobre un caído del otro equipo.';
+  if(ajSel.arma === 'embestida' && AJ.linea(ajSel.at, q.p, 1).slice(-1).some(c => AJ.pisaCaido(G, c))) return 'Frenaría justo sobre un caído.';
   if(ajSel.arma === 'tiro' && ajSel.at !== p.p) return 'El tiro cargado es solo sin moverse.';
   if(ajSel.arma === 'lengua' && AJ.dist(ajSel.at, q.p) === 1) return 'Ya lo tenés al lado: usá el lengüetazo.';
   if(AJ.dist(ajSel.at, q.p) > alc) return `Está a ${AJ.dist(ajSel.at, q.p)}: llega hasta ${alc}.`;
@@ -339,7 +339,7 @@ function ajBarraHtml(){
     h += bot(s.mueve ? 'salta' : s.t, s.ico, usa ? '¡Usar!' : s.n, usa ? 'tocá otra vez' : `${s.d ? s.d + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0) + ' de daño · ' : ''}${s.alc > 1 ? 'hasta ' + s.alc : s.alc ? 'al lado' : 'sobre sí'}`, no, s.txt + (s.esp ? ` Espera ${s.esp}.` : ''));
   });
   if(p.it){ const I = AJ.ITEMS[p.it], us = ajDe('item'), usa = ajSel.arma === 'item' && ajSel.usa && us.length;
-    h += bot('item', I.ico, usa ? '¡Usar!' : I.n, usa ? 'tocá otra vez' : '🎒 no gasta el ataque', I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'hay rivales muy cerca', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos o tapado' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede', I.txt); }
+    h += bot('item', I.ico, usa ? '¡Usar!' : I.n, usa ? 'tocá otra vez' : '🎒 no gasta el ataque', I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'hay rivales muy cerca', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede', I.txt); }
   h += `<button type="button" class="aj-acc fin" data-aj-acc="nada" title="Termina el turno de esta ficha sin hacer nada más"><b>✔ ${seMovio ? 'Quedarse acá' : 'No hacer nada'}</b><small>termina su turno</small></button><button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button>`;
   return `<div class="aj-accs">${h}</div>`;
 }

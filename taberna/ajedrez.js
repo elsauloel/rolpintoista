@@ -38,7 +38,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227b').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227c').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -389,17 +389,18 @@ function ajBarraHtml(){
   }
   if(G.paso !== 'jugar' || !ajSel || !ajEquipo(G.turno)) return '';
   const p = G.P[ajSel.i], R = AJ.TIPOS[p.rol], l = ajOpc(), seMovio = ajSel.at !== p.p || !!p.mov;
-  const bot = (t, ico, n, sub, no, extra = '') => `<button type="button" class="aj-acc${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} title="${esc(extra)}"><b>${ico} ${n}</b><small>${no || sub}</small></button>`;
+  const bot = (t, ico, n, sub, no, extra = '', fam = 'atq', esp = 0) => `<button type="button" class="aj-acc ${fam}${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} title="${esc(extra)}"><b>${ico} ${n}${esp ? ` <em>⏳ ${esp}</em>` : ''}</b><small>${no || sub}</small></button>`, grupo = (n, fam, h) => `<div class="aj-grupo ${fam}"><span>${n}</span><div>${h}</div></div>`;   // ataque, skills y consumible, cada cosa en su grupo (dueño, 2026-12-27)
   const pega = l.some(o => o.t === 'ataque' && !ajPropia(o));   // sin rival a tiro se apaga, como las skills (dueño, 2026-12-26)
-  let h = bot('ataque', '⚔️', AJ.golpeDe(p), `${R.a + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0)} de daño${R.manada ? `, ${R.a + R.manada + (p.cue || 0)} en manada` : ''} · ${R.r > 1 ? 'rango ' + R.r : 'al lado'}`, pega ? '' : R.r > 1 ? 'nadie a tiro' : 'nadie al lado', 'El ataque de siempre, sin espera');
+  let h = grupo('Ataque', 'atq', bot('ataque', '⚔️', AJ.golpeDe(p), `${R.a + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0)} de daño${R.manada ? `, ${R.a + R.manada + (p.cue || 0)} en manada` : ''} · ${R.r > 1 ? 'rango ' + R.r : 'al lado'}`, pega ? '' : R.r > 1 ? 'nadie a tiro' : 'nadie al lado', 'El ataque de siempre, sin espera')), sk = '';
   R.sk.map(s => AJ.skDe(p.bi, s)).forEach((s, k) => {
     const hay = s.mueve ? AJ.saltos(G, ajSel.i).length : l.some(o => o.t === s.t), usa = ajSel.arma === s.t && ajSel.usa && hay;
     const no = p.cd[k] ? `vuelve en la ronda ${G.ronda + p.cd[k]}` : p.sil ? 'en silencio 🤐' : s.mueve ? (ajSel.via ? 'ya saltó' : seMovio ? 'ya caminó' : hay ? '' : 'no puede') : hay ? '' : s.t === 'invocar' ? (AJ.invocada(G, ajSel.i, AJ.bichoDe(p)) >= 0 ? 'ya tenés uno' : 'no hay lugar') : s.t === 'tiro' && (seMovio || p.gan) ? 'solo sin moverse' : s.t === 'curar' ? 'nadie a quien curar' : s.t === 'envion' ? 'nadie que ya haya jugado' : 'nadie a tiro';
-    h += bot(s.mueve ? 'salta' : s.t, s.ico, usa ? '¡Usar!' : s.n, usa ? 'tocá otra vez' : `${s.d ? s.d + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0) + ' de daño · ' : ''}${s.alc > 1 ? 'rango ' + s.alc : s.alc ? 'al lado' : 'sobre sí'}`, no, s.txt + (s.esp ? ` Espera ${s.esp}.` : ''));
+    sk += bot(s.mueve ? 'salta' : s.t, s.ico, usa ? '¡Usar!' : s.n, usa ? 'tocá otra vez' : `${s.d ? s.d + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0) + ' de daño · ' : ''}${s.alc > 1 ? 'rango ' + s.alc : s.alc ? 'al lado' : 'sobre sí'}`, no, s.txt + (s.esp ? ` Después de usarlo, descansa ${s.esp} rondas.` : ''), 'sk', s.esp);
   });
+  if(sk) h += grupo(R.sk.length > 1 ? 'Skills · ⏳ espera' : 'Skill', 'sk', sk);
   if(p.it){ const I = AJ.ITEMS[p.it], us = ajDe('item'), usa = ajSel.arma === 'item' && ajSel.usa && us.length;
-    h += bot('item', I.ico, usa ? '¡Usar!' : I.n, usa ? 'tocá otra vez' : '🎒 no gasta el ataque', I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'hay rivales muy cerca', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede', I.txt); }
-  h += `<button type="button" class="aj-acc fin" data-aj-acc="nada" title="Termina el turno de esta ficha sin hacer nada más"><b>✔ ${seMovio ? 'Quedarse acá' : 'No hacer nada'}</b><small>termina su turno</small></button><button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button>`;
+    h += grupo('Consumible', 'it', bot('item', I.ico, usa ? '¡Usar!' : I.n, usa ? 'tocá otra vez' : 'no gasta el ataque', I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'hay rivales muy cerca', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede', I.txt, 'it')); }
+  h += `<div class="aj-grupo fin"><span>Terminar</span><div><button type="button" class="aj-acc fin" data-aj-acc="nada" title="Termina el turno de esta ficha sin hacer nada más"><b>✔ ${seMovio ? 'Quedarse acá' : 'No hacer nada'}</b><small>termina su turno</small></button><button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button></div></div>`;
   return `<div class="aj-accs">${h}</div>`;
 }
 // La ficha bajo el mouse (o la elegida), explicada.

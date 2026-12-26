@@ -24,6 +24,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
    `ponerFuego`). Al cambiarlo en plena partida nunca se prende de golpe: lo antes, al terminar esa ronda. **Sin incendio no hay reloj** (dueño: «apagá los dos juntos», `conReloj`); al prenderlo, el reloj vuelve como estaba y arranca entero.
    **Lo que se ve sobre cada ficha** (dueño, 2026-12-26): la vida y, abajo, quién la maneja (en dorado las propias). En el turno propio **brillan** las que se pueden elegir; las que ya jugaron o todavía no pueden, apagadas (`ajBarraClase`).
    Con un ataque, skill o consumible elegido, **brilla la base de todos los que se pueden elegir** (rojo a los rivales, verde a los propios), y más fuerte la que está bajo el mouse (`blancos` en `ajedrez-3d.js`).
+   **Los botones de acción** van en grupos con su color (dueño, 2026-12-27): Ataque (marrón), Skills (violeta, con su espera ⏳ a la vista antes de usarlos), Consumible (naranja) y Terminar (verde).
 8. Gana el que voltea a todas.
 
 ## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)

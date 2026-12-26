@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612299;
+const TABERNA_VER = 202612300;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -1620,7 +1620,7 @@ function pintarPanel0(){
     p.innerHTML = soyGM ? `<h2>¿A qué se juega?</h2><p>Los jugadores se sientan desde el 🍺 del mapa.</p>
       <div class="elige-juego"><button type="button" id="btn-abrir"><b>🥃 Tres copas</b><small>Todos contra todos, con parroquianos. Tres dados, tres rondas de apuestas: gana la suma más alta.</small></button>
         <button type="button" id="btn-abrir-sanata"><b>🤥 Sanata</b><small>El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.</small></button>
-        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez Pintoísta</b><small>Contra vos, un duelo o por equipos, en un tablero. Cada ficha es un rol con su ataque y dos skills. Gana el que voltea a todos.</small></button>
+        <button type="button" id="btn-abrir-ajedrez"><b>♟️ Ajedrez Pintoísta</b><small>Contra vos, un duelo o por equipos, en un tablero. Cada héroe tiene su ataque y dos skills. Gana el que voltea a todos.</small></button>
         <button type="button" id="btn-practicar"><b>🤖 Practicar ajedrez</b><small>Vos solo contra la compu, en tu pantalla y sin plata.</small></button></div>
       <p class="chico">Reglas: <button type="button" class="mini" data-reglas-de="tres">Tres copas</button> <button type="button" class="mini" data-reglas-de="sanata">Sanata</button> <button type="button" class="mini" data-reglas-de="ajedrez">Ajedrez</button></p>`
       : `<h2>No hay una mesa abierta</h2><p>Cuando el tabernero (el GM) abra una, la vas a ver acá. Al ajedrez pueden jugar sin él:</p>

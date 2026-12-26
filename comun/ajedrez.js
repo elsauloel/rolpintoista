@@ -37,11 +37,11 @@ const tablero = RAD => {
       {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos solo pueden pegarle a él en su próximo turno.'},
       {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
-      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Solo si no se mueve en todo el turno.'},
-      {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. No gasta la acción: puede disparar antes o después.'}]},
+      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
+      {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🔥', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
       {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: '2 al blanco y a todos los que tenga al lado, también a los propios.'},
-      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. No gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
+      {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 6, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
@@ -56,7 +56,7 @@ const tablero = RAD => {
   // El bicho no suma turnos: juega en el mismo turno, después del Summoner (`G.sigue`: la ficha que todavía tiene que jugar en este turno). La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
     avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 3, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo.'},
-    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otra ficha de su equipo.'},
+    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, tira: 2, txt: 'Agarra a un rival y lo trae 2 casillas. No hace daño.'}], txt: 'De lejos, usa la lengua.'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };
@@ -174,7 +174,7 @@ const tablero = RAD => {
   function ubicar(G, r, i){
     const e = G.turno, m = G.mano[e ? 'gm' : 'el'], k = m.findIndex(x => x.rol === r);
     if(k < 0) return {error: 'Ese héroe no está para poner.'};
-    if(!zona(e).includes(i) || ocupa(G, i) || T(G)[i]) return {error: 'Ponela en una casilla libre de tu zona.'};
+    if(!zona(e).includes(i) || ocupa(G, i) || T(G)[i]) return {error: 'Ponelo en una casilla libre de tu zona.'};
     G.P.push({...ficha(r, e, i, m[k].id), ...(m[k].it ? {it: m[k].it} : {}), ...(r === 'summoner' ? {bi: bichoDe({bi: m[k].bi})} : {})}); m.splice(k, 1);
     G.turno = 1 - e;
     if(!G.mano.el.length && !G.mano.gm.length){ G.ronda = 1; G.emp = G.turno = quienEmpieza(G.abre); }
@@ -689,9 +689,9 @@ const tablero = RAD => {
     if(!armando(D)) return mal('La partida ya empezó.');
     if(!silla(D, i) || !ROLES[r]) return mal('No podés elegir.');
     const e = lado(D, silla(D, i)), E = lista(D, e), P = por(D, e), Q = delEquipo(D, e), ya = E.find(x => x.rol === r);
-    if(ya){ if(ya.id && ya.id !== i && silla(D, ya.id)) return mal(`Esa ya la eligió ${nombre(D, ya.id)}.`); pone(D, e, E.filter(x => x !== ya)); D.aj.listo[e] = false; return {ok: true}; }
+    if(ya){ if(ya.id && ya.id !== i && silla(D, ya.id)) return mal(`Ese ya lo eligió ${nombre(D, ya.id)}.`); pone(D, e, E.filter(x => x !== ya)); D.aj.listo[e] = false; return {ok: true}; }
     const mia = E.filter(x => x.id === i).length >= P;   // (ya tiene las suyas)
-    if(mia && E.filter(x => !x.id).length >= Q) return mal(Q ? 'Ya están las del equipo: sacá una para cambiarla.' : P > 1 ? `Ya tenés las ${['', '', 'dos', 'tres', 'cuatro', 'cinco'][P]} tuyas: sacá una para cambiarla.` : 'Ya tenés la tuya: sacala para cambiarla.');
+    if(mia && E.filter(x => !x.id).length >= Q) return mal(Q ? 'Ya están los del equipo: sacá uno para cambiarlo.' : P > 1 ? `Ya tenés los ${['', '', 'dos', 'tres', 'cuatro', 'cinco'][P]} tuyos: sacá uno para cambiarlo.` : 'Ya tenés el tuyo: sacalo para cambiarlo.');
     E.push({rol: r, id: mia ? '' : i, it: itemLibre(E)}); D.aj.listo[e] = false;
     return {ok: true};
   }
@@ -722,7 +722,7 @@ const tablero = RAD => {
   function porJugador(D, k){
     if(!armando(D)) return mal('La partida ya empezó.');
     if(k === 2 && !puedenDos(D)) return mal('Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores.');
-    if(modo(D) !== 'casa') return mal('Acá se elige cuántas héroes van por lado.');
+    if(modo(D) !== 'casa') return mal('Acá se elige cuántos héroes van por lado.');
     const n = cuantas(D); D.ajPor = k === 2 ? 2 : 1; D.aj.listo[0] = false;
     TC.log(D, D.ajPor === 2 ? 'Van dos héroes por jugador.' : 'Va un héroe por jugador.');
     return revisarArmado(D, n);
@@ -789,7 +789,7 @@ const tablero = RAD => {
     return {ok: true};
   }
   function poneFicha(D, e, r, i){
-    if(!ubicando(D)) return mal('Ahora no se ponen fichas.');
+    if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
     if(D.aj.turno !== e) return mal(`Le toca poner ${aE(D, D.aj.turno)}.`);
     const x = ubicar(D.aj, r, i); if(x.error) return x;
     D.paso++; TC.log(D, `${quien(D, D.aj.P[D.aj.P.length - 1])} entra al tablero.`);
@@ -797,7 +797,7 @@ const tablero = RAD => {
     return {ok: true};
   }
   function poneSola(D, rnd){
-    if(!ubicando(D)) return mal('Ahora no se ponen fichas.');
+    if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
     const e = D.aj.turno, m = D.aj.mano[e ? 'gm' : 'el'], r = m[Math.floor((rnd || Math.random)() * m.length)].rol;
     return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd));
   }

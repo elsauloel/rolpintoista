@@ -42,3 +42,4 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .cartel-fase{max-width:94vw;font-size:26px!important}
 /* acostado */
 @media(orientation:landscape){.aj-3d{inset:6px 0 54px}.aj-lados{top:6px;pointer-events:none}.aj-lados .aj-ronda{order:3;margin-left:auto;display:none}.aj-estado{max-width:56%}.aj-grupo .aj-acc{flex:1 1 0;min-height:44px}.aj-roles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.aj-bichos>div{grid-template-columns:repeat(3,1fr)}.aj-info,.aj-info.der{right:auto;width:300px;top:44px}.aj-camara{right:8px;top:70px;z-index:12}.aj-cam-caja{width:330px}.aj-reloj{top:50px;left:8px}}
+.aj-sentate{margin:4px 0 10px;padding:8px 10px 10px;border:1px solid #7d5a2a;border-radius:12px;text-align:center}.aj-sentate h3{margin:0 0 6px}.aj-sentate .botones{justify-content:center;margin:0}.aj-sentate p{margin:6px 0 0}

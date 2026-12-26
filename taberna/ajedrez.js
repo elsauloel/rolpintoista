@@ -38,7 +38,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226u').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226v').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -49,7 +49,7 @@ function ajModo(){
   const es = ajEs(), t = $('#tablero'); if(t.hidden === !es) return;
   t.hidden = !es; $('#sala').hidden = es; document.body.classList.toggle('con-ajedrez', es);
   (es ? t : $('#sala')).appendChild($('#cartel-fase'));
-  if(es){ ajTablero(); const q = $('#pillometro'); if(q) q.hidden = true; } else { ajVisto = null; ajSel = null; ajPPT.u = null; ajPintarPPT(); MusicaAjedrez.pone({t: ''}); if(ajT) ajT.limpiar(); }   // (si cierran la mesa en pleno piedra, papel o tijera, la ventana no queda tapando)
+  if(es){ ajTablero(); const q = $('#pillometro'); if(q) q.hidden = true; } else { ajVisto = null; ajSel = null; ajPPT.u = null; ajPintarPPT(); MusicaAjedrez.pone({t: ''}); MusicaAjedrez.ambiente(''); if(ajT) ajT.limpiar(); }   // (si cierran la mesa en pleno piedra, papel o tijera, la ventana no queda tapando)
 }
 
 // ---------- Llega la mesa ----------
@@ -423,6 +423,7 @@ function ajPintarHud(){
 function ajPintar(){
   ajModo(); if(!ajEs()) return;
   if(!ajCorre && !(D.aj && ajFalta())) MusicaAjedrez.pone(AJ.musica(D));   // (con la jugada ya mostrada: si no, la música se adelanta)
+  MusicaAjedrez.ambiente(D.aj && !AJ.armando(D) ? D.aj.mapa : '');   // desde que se ve el tablero (mientras se eligen las fichas, solo la música)
   ajMedir(); ajPintarTablero(); ajPintarHud(); ajPintarPPT(); if(D.fase === 'fin' && !ajCorre && !anim) ajCelebrar();
 }
 function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top + window.scrollY; t.style.height = Math.max(420, window.innerHeight - y - 14) + 'px'; }

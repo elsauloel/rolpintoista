@@ -121,6 +121,12 @@ Qué va en cada momento lo dice `Ajedrez.musica(D)`; la toca `taberna/musica-aje
 - **Fuego** (47 s), más rápida, con un golpe de entrada, cuando se prende el borde. Al terminar la partida, silencio.
 - Arriba a la derecha: 🎵 silencia la música, 🔊 los sonidos, y la barrita es el volumen de los dos. Todo es **solo para esa persona** (se guarda en el navegador). Con la pestaña tapada se pausa. No suena hasta el primer clic (regla de los navegadores).
 
+### El ambiente de cada escenario (2026-12-26)
+
+Desde que se ve el tablero, un **fondo** de 24 s que se repite, muy por debajo de la música, y cada 5 a 14 s un **sonido suelto** al azar (de cualquier lado, más cerca o más lejos, sin repetir los dos últimos), para que no canse.
+- 🍺 taberna: el hogar y la charla de las mesas; un brindis, una risa, una silla, monedas, la puerta. 🌲 bosque: viento y hojas; pájaros, un carpintero, un cucú, una ramita. 🏛️ templo: aire y viento por las grietas; gotas, piedritas, una losa, alas, una campanita.
+- Va con el 🔊 (no con la música). `MusicaAjedrez.ambiente(mapa)`; los sonidos, hechos con cuentas: `herramientas/ambiente_ajedrez.py` → `taberna/musica/ambiente-*.mp3` y `ambiente.json`. Si se rehacen, subir `VER_AMB`.
+
 ## 🔊 Los sonidos (2026-12-26)
 
 47, hechos con cuentas (`herramientas/efectos_ajedrez.py`), todos en `taberna/musica/efectos.mp3`; `efectos.json` dice dónde está cada uno. Qué suena y a los cuántos milisegundos de cada animación: la tabla `SON` de `taberna/ajedrez-3d.js`

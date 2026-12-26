@@ -5,10 +5,11 @@
    Los mp3 (taberna/musica/) los arma herramientas/musica_ajedrez.py. Los que se repiten llevan un pedacito de más, que es su propio principio:
    se repite desde AIRE hasta AIRE + lo que dura, y no se nota el empalme.
    Los efectos (`efecto(cuál, dentro de cuántos segundos, qué tan fuerte)`) van todos en efectos.mp3 (herramientas/efectos_ajedrez.py); cada vez salen un poquito distintos, para que no cansen.
+   El ambiente (`ambiente(mapa)`): el fondo de ese lugar, muy bajito, y cada tanto uno de sus sonidos sueltos, al azar (herramientas/ambiente_ajedrez.py). Va con el 🔊.
    🎵 calla la música, 🔊 los efectos, y la barrita es el volumen de los dos. Todo eso es de cada uno (localStorage). Los navegadores no dejan sonar nada hasta el primer clic.
    ========================================================= */
 const MusicaAjedrez = (() => {
-  const DURA = {menu: 75.8912, pelea1: 48.128, pelea2: 48.128, pelea3: 48.128, fuego: 47.36}, AIRE = .15, VER = '1', VER_EF = '1', toco = [], CLAVE = 'taberna-musica';
+  const DURA = {menu: 75.8912, pelea1: 48.128, pelea2: 48.128, pelea3: 48.128, fuego: 47.36}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '1', toco = [], CLAVE = 'taberna-musica';
   const TEMAS = {menu: ['menu'], pelea: ['pelea1', 'pelea2', 'pelea3'], fuego: ['fuego']};
   let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){}
   let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0}, suena = null, turno = 0, tocaron = false;
@@ -51,16 +52,33 @@ const MusicaAjedrez = (() => {
     const {d, b} = efectos.ya, l = d[q]; if(!l) return; const t = ctx.currentTime + Math.max(0, seg); if(Math.abs(t - (efectos.ult[q] || -9)) < .07) return; efectos.ult[q] = t; toco.push(q); if(toco.length > 60) toco.shift();   // (cuatro golpes a la vez son uno)
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.playbackRate.value = .95 + Math.random() * .1; g.gain.value = .75 * v * (.88 + Math.random() * .12); s.connect(g); g.connect(canalEf); s.start(t, Math.max(0, l[0] - .02), l[1] + .07); s.onended = () => g.disconnect();
   }
+  // El ambiente del escenario. El fondo se repite; los sueltos salen cada 5 a 14 segundos, de cualquier lado, más cerca o más lejos, y nunca uno de los dos últimos.
+  const FONDO = {dura: 24, vol: .42}, SUELTO = .55; let lugar = '', amb = null, ambReloj = 0;
+  const traeAmb = q => { const k = 'amb-' + q; if(!cache.has(k)) cache.set(k, Promise.all([fetch('musica/ambiente.json?v=' + VER_AMB).then(r => r.json()), fetch(`musica/ambiente-${q}.mp3?v=${VER_AMB}`).then(r => { if(!r.ok) throw new Error(q); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => ({d: d[q] || {}, b})).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
+  function ambiente(q){ q = q || ''; if(q === lugar && (amb || !q)) return; lugar = q; vaAmb(); }
+  async function vaAmb(){
+    if(amb && amb.q !== lugar){ const x = amb; amb = null; clearTimeout(ambReloj); if(ctx){ x.g.gain.setTargetAtTime(0, ctx.currentTime, .6); try{ x.s.stop(ctx.currentTime + 3); }catch(_){} } }
+    if(!ctx || !lugar || pref.sinEf || amb) return;
+    const q = lugar; let t; try{ t = await traeAmb(q); }catch(_){ return; } if(q !== lugar || amb) return;
+    const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = t.b; s.loop = true; s.loopStart = AIRE; s.loopEnd = AIRE + FONDO.dura; g.gain.value = 0; g.gain.setTargetAtTime(FONDO.vol, ctx.currentTime, 1.2); s.connect(g); g.connect(canalEf); s.start(ctx.currentTime, AIRE + Math.random() * (FONDO.dura - 1));
+    amb = {q, s, g, t, ult: []}; ambReloj = setTimeout(suelto, 3000 + Math.random() * 4000);
+  }
+  function suelto(){
+    clearTimeout(ambReloj); if(!amb) return; ambReloj = setTimeout(suelto, 5000 + Math.random() * 9000); if(ctx.state !== 'running' || pref.sinEf || document.hidden) return;
+    const {d, b} = amb.t, l = Object.keys(d).filter(n => !amb.ult.includes(n)); if(!l.length) return; const n = l[Math.floor(Math.random() * l.length)]; amb.ult = [amb.ult[amb.ult.length - 1], n];
+    const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null; s.buffer = b; s.playbackRate.value = .93 + Math.random() * .14; g.gain.value = SUELTO * (.35 + Math.random() * .65); s.connect(g); if(p){ p.pan.value = Math.random() * 1.6 - .8; g.connect(p); p.connect(canalEf); } else g.connect(canalEf);
+    s.start(ctx.currentTime, Math.max(0, d[n][0] - .02), d[n][1] + .1); s.onended = () => { g.disconnect(); if(p) p.disconnect(); }; toco.push('~' + n); if(toco.length > 60) toco.shift();
+  }
   // Con la pestaña tapada o en silencio, se pausa donde estaba.
-  function pausa(){ if(!ctx) return; if(document.hidden || mudo()){ if(ctx.state === 'running') ctx.suspend(); } else if(tocaron) ctx.resume().then(va).catch(() => {}); }
+  function pausa(){ if(!ctx) return; if(document.hidden || mudo()){ if(ctx.state === 'running') ctx.suspend(); } else if(tocaron) ctx.resume().then(() => { va(); vaAmb(); }).catch(() => {}); }
   function guarda(){ try{ localStorage.setItem(CLAVE, JSON.stringify(pref)); }catch(_){} pinta(); }
   function aplica(){ guarda(); if(!ctx){ if(!mudo()) primero(); return; } canal.gain.setTargetAtTime(pref.no ? 0 : 1, ctx.currentTime, .06); canalEf.gain.setTargetAtTime(pref.sinEf ? 0 : 1, ctx.currentTime, .06); maestro.gain.setTargetAtTime(fuerza(), ctx.currentTime, .05); if(mudo()) setTimeout(pausa, 350); else pausa(); }
   const silencia = no => { pref.no = no; aplica(); }, silenciaEf = no => { pref.sinEf = no; aplica(); if(!no) setTimeout(() => efecto('turno'), 150); };
   function volumen(v){ pref.v = Math.max(5, Math.min(100, +v || 0)); if(mudo()) pref.no = pref.sinEf = false; aplica(); }
   function pinta(){ const c = document.getElementById('aj-musica'); if(!c) return; const p = (id, no, q) => { const b = c.querySelector(id); b.classList.toggle('no', no); b.title = `${no ? 'Poner' : 'Silenciar'} ${q} (solo para vos)`; b.setAttribute('aria-pressed', no); }; p('#btn-musica', pref.no, 'la música'); p('#btn-efectos', pref.sinEf, 'los sonidos'); c.classList.toggle('no', mudo()); c.querySelector('input').value = pref.v; }
-  function primero(){ tocaron = true; if(mudo() || !arranca()) return; traeEfectos(); if(ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); va(); }
+  function primero(){ tocaron = true; if(mudo() || !arranca()) return; traeEfectos(); if(ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); va(); vaAmb(); }
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if(!tocaron || ctx && ctx.state !== 'running') primero(); }, true));
   document.addEventListener('visibilitychange', pausa);
   const c = document.getElementById('aj-musica'); if(c){ c.querySelector('#btn-musica').addEventListener('click', () => silencia(!pref.no)); c.querySelector('#btn-efectos').addEventListener('click', () => silenciaEf(!pref.sinEf)); c.querySelector('input').addEventListener('input', ev => volumen(ev.target.value)); pinta(); }
-  return {pone, efecto, silencia, silenciaEf, volumen, sonaron: () => toco.splice(0), estado: () => ({pref: {...pref}, quiere, suena: suena && suena.t, capas: suena && suena.voces.map(x => +x.g.gain.value.toFixed(2)), ctx: ctx && ctx.state}), mide: () => { const a = ctx.createAnalyser(); a.fftSize = 32768; maestro.connect(a); return () => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }; }};
+  return {pone, ambiente, suelto, efecto, silencia, silenciaEf, volumen, sonaron: () => toco.splice(0), estado: () => ({pref: {...pref}, quiere, suena: suena && suena.t, capas: suena && suena.voces.map(x => +x.g.gain.value.toFixed(2)), ctx: ctx && ctx.state, ambiente: amb && {q: amb.q, vol: +amb.g.gain.value.toFixed(2)}}), mide: () => { const a = ctx.createAnalyser(); a.fftSize = 32768; maestro.connect(a); return () => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }; }};
 })();

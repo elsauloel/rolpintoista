@@ -23,6 +23,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
    **Se puede apagar o cambiarle el ritmo** (dueño, 2026-12-26: «para empezar jugando bien tranqui y después ir acelerándolo»): Apagado, Tranqui (ronda 10), Normal (7) o Rápido (5), antes de empezar o en plena partida (`D.ajFuego`,
    `ponerFuego`). Al cambiarlo en plena partida nunca se prende de golpe: lo antes, al terminar esa ronda. **Sin incendio no hay reloj** (dueño: «apagá los dos juntos», `conReloj`); al prenderlo, el reloj vuelve como estaba y arranca entero.
    **Lo que se ve sobre cada ficha** (dueño, 2026-12-26): la vida y, abajo, quién la maneja (en dorado las propias). En el turno propio **brillan** las que se pueden elegir; las que ya jugaron o todavía no pueden, apagadas (`ajBarraClase`).
+   Con un ataque, skill o consumible elegido, **brilla la base de todos los que se pueden elegir** (rojo a los rivales, verde a los propios), y más fuerte la que está bajo el mouse (`blancos` en `ajedrez-3d.js`).
 8. Gana el que voltea a todas.
 
 ## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)

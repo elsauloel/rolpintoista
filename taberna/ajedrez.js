@@ -38,7 +38,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227a').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227b').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -213,8 +213,8 @@ function ajPintarTablero(){
   // El turno del bicho: queda elegido solo, para no gastar un clic.
   if(!ajSel && ajMiTurno() && G.paso === 'jugar' && G.sigue >= 0 && ajAvispon !== D.paso && ajManejo(G.sigue)){ ajAvispon = D.paso; ajElegirFicha(G.sigue); }
   ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano, G && AJ.obstaculos(G)); ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado());
-  const luz = {}, quieto = !ajCorre && !(G && G.P && ajFalta());
-  if(!G || !G.P){ ajT.pintarLuces(luz); ajT.elegir(-1); return; }
+  const luz = {}, bla = {}, quieto = !ajCorre && !(G && G.P && ajFalta());
+  if(!G || !G.P){ ajT.pintarLuces(luz); ajT.blancos(bla); ajT.elegir(-1); return; }
   if(quieto){ ajVida = G.P.map(p => p.v); ajT.sincronizar(G.P, ajSinc()); }
   if(quieto) ajT.suelo((G.sue || []).filter(x => x.t !== 'cepo' || ajVeDe(x.e)));
   if(quieto) ajT.fuego(G.paso === 'ubicar' ? 0 : AJ.limite(G, G.ronda));
@@ -231,9 +231,11 @@ function ajPintarTablero(){
       const l = ajArmadas().filter(o => o.c == null), cual = ajEncima && l.find(o => o.b >= 0 && o.b === ajEncima.f), bien = ['curar', 'envion', 'escudo', 'sigilo', 'item'].includes(ajSel.arma);
       const de = i => i === ajSel.i ? ajSel.at : G.P[i].p, tr = cual || l.length === 1 && l[0]; if(tr && tr.trae != null) luz[tr.trae] = 0x7a30e8;   // adónde lo trae la lengua
       (cual ? [cual] : l.filter(o => !ajPropia(o))).forEach(o => (cual || o.b < 0 ? o.ob : [o.b]).forEach(i => { luz[de(i)] = bien ? 0x14b048 : 0xf02008; }));
+      // Brillan todos los que se pueden elegir; más fuerte, a los que les pega lo que está bajo el mouse.
+      const bri = (i, f) => { bla[i] = {c: bien ? 0x3dff7a : 0xff3a14, f}; }; l.filter(o => !ajPropia(o)).forEach(o => (o.b < 0 ? o.ob : [o.b]).forEach(i => bri(i, false))); if(cual) cual.ob.forEach(i => bri(i, true));
     }
   }
-  ajT.pintarLuces(luz); ajT.elegir(ajSel ? ajSel.i : -1);
+  ajT.pintarLuces(luz); ajT.blancos(bla); ajT.elegir(ajSel ? ajSel.i : -1);
 }
 
 // ---------- Lo que va encima del tablero ----------

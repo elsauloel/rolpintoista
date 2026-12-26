@@ -308,6 +308,20 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     luces.forEach((o, i) => { if(!(i in m)){ S.remove(o); o.material.dispose(); luces.delete(i); } });
     Object.entries(m).forEach(([i, c]) => { let o = luces.get(i); if(!o){ const p = pos(+i); o = new T.Mesh(luzG, new T.MeshStandardMaterial({transparent: true, opacity: .72, emissiveIntensity: .3})); o.position.set(p.x, .092, p.z); S.add(o); luces.set(i, o); } o.material.color.set(c); o.material.emissive.set(c); });
   }
+  // A quiénes se les puede hacer lo que está elegido: la base brilla, con un aro, un resplandor en el piso y luz que sube (dueño, 2026-12-26). {ficha: {c: color, f: fuerte (la de abajo del mouse)}}
+  const degrade = (w, h, pinta) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); pinta(x); return new T.CanvasTexture(cv); };
+  const tRes = degrade(128, 128, x => { const q = x.createRadialGradient(64, 64, 16, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.45, 'rgba(255,255,255,.8)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 128, 128); });
+  const tSube = degrade(4, 64, x => { const q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,1)'); x.fillStyle = q; x.fillRect(0, 0, 4, 64); });
+  const brillos = new Map(), resG = new T.PlaneGeometry(2.1, 2.1), subeG = new T.CylinderGeometry(.52, .44, .62, 32, 1, true), aroG = tor(.45, .05), brillo = (o, t) => new T.MeshBasicMaterial({transparent: true, depthWrite: false, toneMapped: false, map: t || null, ...o});
+  function blancos(m){
+    brillos.forEach((b, i) => { if(!(i in m)){ S.remove(b); b.children.forEach(o => o.material.dispose()); brillos.delete(i); const g = fichas[i]; if(g) g.base.material.emissive.set(0); } });
+    Object.entries(m).forEach(([i, {c, f}]) => { let b = brillos.get(i); if(!b){ b = new T.Group(); b.res = add(b, resG, brillo({}, tRes), 0, .1, 0, -PI / 2); b.sube = add(b, subeG, brillo({side: T.DoubleSide}, tSube), 0, .42, 0); b.aro = add(b, aroG, brillo({}), 0, .14, 0, PI / 2); b.children.forEach(o => { o.castShadow = o.receiveShadow = false; o.raycast = () => {}; }); S.add(b); brillos.set(i, b); }
+      b.f = f; b.children.forEach(o => o.material.color.set(c)); b.aro.material.color.lerp(new T.Color(0xffffff), .35); b.c = c; });
+  }
+  function brillar(s){
+    brillos.forEach((b, i) => { const g = fichas[i]; b.visible = !!g && (g.visible || g.muerto || g.tapado); if(!b.visible) return; const u = quieto ? .7 : .5 + .5 * Math.sin(s * 5), k = b.f ? 1 : .72, p = g.muerto ? pos(g.casilla) : g.position; b.position.set(p.x, 0, p.z);
+      b.res.material.opacity = (.6 + .4 * u) * k; b.sube.material.opacity = (.35 + .4 * u) * k; b.aro.material.opacity = b.f ? 1 : .8 + .2 * u; b.aro.scale.setScalar(1 + .06 * u + (b.f ? .06 : 0)); g.base.material.emissive.set(b.c); g.base.material.emissiveIntensity = (.7 + .9 * u) * k; });
+  }
   const elegida = add(S, tor(.5, .035), new T.MeshBasicMaterial({color: 0xffe08a}), 0, 0, 0, PI / 2); elegida.castShadow = false; elegida.visible = false;
 
   // Las fichas
@@ -319,7 +333,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     velo(g, p.sig ? .34 : 1);
     g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
-  function limpiar(){ suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
+  function limpiar(){ blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
     const g = figura(p.rol, p.e, p.bi); g.bi = p.bi; g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
@@ -717,7 +731,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
     if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
-    luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
+    brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
     flota.forEach(e => proyecta(e, e.p));
@@ -733,6 +747,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {mapa, zonas, fuego, suelo, pintarLuces, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

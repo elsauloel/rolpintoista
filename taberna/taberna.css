@@ -935,3 +935,4 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-bando.e1{border-color:#b04a46}.aj-bando b{font:700 18px/1.1 Grenze,serif;color:#6fdcc4}.aj-bando.e1 b{color:#ff9490}.aj-bando .mini{min-height:26px;padding:0 8px}
 .aj-vacio{color:var(--muted);font-style:italic}
 .aj-silla.e0{border-left:4px solid #4fb3a0}.aj-silla.e1{border-left:4px solid #d9635e}
+.aj-roles+.aj-bichos,.aj-roles+.aj-items{margin-top:14px}.aj-bichos,.aj-items{scroll-margin:12px}

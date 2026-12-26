@@ -258,3 +258,4 @@
   como última. la idea era moverla al final y después que siguiera su flow»): lo que va al final queda fijo en ese lugar; las tareas nuevas se
   agregan después, no antes. Pasó con el bloque «🔥 Zonas, todas juntas al final» de `cola-de-pruebas.md`.
 - **Para costear una skill**: la calculadora de daño por SP está en `guia-de-diseno.md`, «🧮 Calculadora» (≈ 7 puntos por SP; lo gradual, un poquito más barato).
+- **No gastarle el cupo de Firebase al dueño** (2026-12-26: se acabó el uso gratis del día y no pudo jugar). Las pruebas en pantalla, contra el emulador local: [`../herramientas/firebase-local/LEEME.md`](../herramientas/firebase-local/LEEME.md). La partida de pruebas de verdad, solo si no hay otra, y sin abrir el mapa de más.

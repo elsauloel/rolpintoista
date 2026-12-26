@@ -99,6 +99,8 @@ los que ganan recuperan lo suyo y se reparten lo de los que pierden (si no da ju
 **Sin el GM**: un jugador puede abrir la mesa, y los sentados la acomodan (`ajMando`). El reloj lo llevan las pantallas de los jugadores (`ajLleva1`; que lo avisen dos no hace nada). Pasado un minuto sin jugar se le puede pasar el turno al
 rival, solo en amistoso. Por plata hace falta el GM: paga su pantalla (si no está, la partida queda esperando el pago).
 
+**El armado, en orden** (dueño, 2026-12-26: era raro que la invocación del Summoner apareciera antes que las fichas): las tarjetas, debajo con quién va el Summoner, y al final qué lleva cada uno. Al completar las fichas, la pantalla baja sola a lo que sigue.
+
 ## El tabernero
 Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar» el armado (los que no pusieron no juegan y lo que falta sale al azar) y el interruptor del reloj. Su pantalla lleva el reloj y paga.
 

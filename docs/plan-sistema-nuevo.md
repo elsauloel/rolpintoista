@@ -37,7 +37,7 @@ su casa:
   `gestor.html` (actualiza el *código* de las herramientas, no datos).
 - Sin backend propio ni build step: cada herramienta sigue siendo un
   `.html` que se abre con doble clic. Firebase (proyecto `rol-pintoista`,
-  plan Spark gratis, sin tarjeta) es el backend en vivo.
+  plan Blaze desde el 2026-12-26; antes Spark, gratis) es el backend en vivo.
 - **Imágenes: solo las necesarias, y siempre que no compliquen**: retrato
   en la cabecera de la ficha, imagen propia de cada creep, miniatura de
   esas en el token vinculado, e imagen de fondo del mapa. Las de ítems,

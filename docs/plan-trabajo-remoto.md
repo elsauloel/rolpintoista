@@ -40,7 +40,7 @@ Quiero poder trabajar en este proyecto sin depender de que mi computadora esté 
 - Si se testea contra Firebase real, la red del entorno cloud tiene que permitir los dominios de Firebase/Google; si la sincronización falla, verificar primero la red antes de asumir un bug.
 
 ### Costos y plan de Firebase
-- Hoy en plan gratuito (Spark). Si me quedo corto, pasar a Blaze (pago por uso): incluye la misma cuota gratis y solo cobra el excedente. Para un grupo chico el costo esperado es US$0–1 por mes.
+- **En Blaze desde el 2026-12-26** (antes, Spark, el gratuito). Blaze (pago por uso): incluye la misma cuota gratis y solo cobra el excedente. Para un grupo chico el costo esperado es US$0–1 por mes.
 - Lo primero que podría agotarse es el tráfico de Hosting (360 MB/día) si las imágenes son pesadas → **optimizar mapas e imágenes (WebP, comprimidos).**
 - Riesgo real: un bug en bucle (ej.: un listener que escribe y se vuelve a disparar) que genere millones de lecturas/escrituras. Revisar siempre que los listeners no escriban sobre lo mismo que escuchan, y probar en el emulador antes de publicar.
 - Si se activa Blaze: configurar desde el día uno una **alerta de presupuesto de US$5** (avisos al 50/90/100%). Ojo: el presupuesto de Google Cloud avisa, no corta el gasto.

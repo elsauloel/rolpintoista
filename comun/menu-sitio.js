@@ -184,6 +184,7 @@ async function menuDibujar(){
       h += '<hr><div class="ms-titulo" style="padding-top:0">Partida abierta</div>';
       h += menuLink(menuUrl('index.html', FB_CAMPANA), '▾', `<span class="ms-partida">${menuEsc(fbPartida.nombre)}</span>`, {extra: esGM ? 'GM' : 'jugador'});
       h += menuLink(menuUrl('vtt-hexgrid/mapa.html', FB_CAMPANA), '⬡', 'Mapa', {clase: 'ms-rama'});
+      h += menuLink(menuUrl('taberna/taberna.html', FB_CAMPANA), '🍺', 'La taberna', {clase: 'ms-rama'});
       if(esGM){
         h += menuLink(menuUrl('gm-toolset/gm-tools.html', FB_CAMPANA), '⚔', 'GM Tools', {clase: 'ms-rama'});
         h += menuLink(menuUrl('gm-toolset/vendor-generator.html', FB_CAMPANA), '🏪', 'Generador de tiendas', {clase: 'ms-rama'});

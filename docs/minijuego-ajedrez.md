@@ -50,7 +50,7 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 ## 💀 Los caídos (dueño, 2026-12-26)
 
 El que cae **queda tirado** en su casilla, gris, con una calavera que dice cuántas rondas quedan para levantarlo (`cadaver`, `CADAVER = 3`, contando desde la ronda siguiente; en la ficha, `cae`).
-No estorba: se le pasa por encima, se puede parar ahí y no tapa los tiros. Después desaparece, y si antes llega el fuego, se quema. Lo ven los dos equipos. Los bichos y la Wallnut no dejan cadáver.
+Se le pasa por encima y no tapa los tiros, pero **los del otro equipo no pueden quedarse ahí** (dueño; `pisaCaido`): ni caminando, ni saltando, ni con la Embestida, el Gancho o la Lengua, ni invocando algo. Después desaparece, y si antes llega el fuego, se quema. Lo ven los dos equipos. Los bichos y la Wallnut no dejan cadáver.
 La jugada que llega se anima **desde el tablero anterior** (`ajFalta`): antes se saltaba primero al resultado, y el que caía desaparecía antes del golpe.
 
 ## 🎒 Los consumibles (T18, dueño, 2026-12-26)
@@ -63,11 +63,11 @@ la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llev
   quedó. **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
 - ⚗️ **Poción de revivir** (`revive`; dueño: «una especie de poción que uno le arroja al cadáver»): hasta a 3 casillas; el caído se levanta donde quedó, con 1 de vida, sin consumible y con los skills listos, y juega
   desde la ronda siguiente. No se puede si hay alguien parado encima. No sirve para los bichos.
-- 🧿 **Amuleto**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. Se probó con más alcance y casi no cambia (al lado 61; a 2 o a 3, 64). En el código es `ojo`. ·
+- 🧿 **Amuleto**: a él o a uno al lado; el próximo golpe no le hace nada (tampoco el veneno de la daga). No frena el fuego, el veneno que ya tenía ni el cepo. Llega hasta a 2 (dueño): al lado ganaba 61; a 2 o a 3, 64. En el código es `ojo`. ·
   🪝 **Gancho**: se cuelga de un obstáculo **o de un rival** hasta a 4 y queda al lado; va él, no trae al otro
   (eso es del sapo). No le gasta el movimiento.
 
-**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): Ankh 67, bomba 62, Amuleto 61, Poción de revivir 56 (de a cinco, 58), Pota 61, cuerno 61, antídoto 61, botella 56, cepo 57, gancho 54.
+**Medidos** (una ficha con ese consumible contra un equipo sin nada, tres por lado, compu contra compu; 50 es parejo): Ankh 67, bomba 62, Amuleto 64, Poción de revivir 56 (de a cinco, 58), Pota 61, cuerno 61, antídoto 61, botella 56, cepo 57, gancho 54.
 El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52); tres en fila, 64 (55); una flor de siete, 73 (57). Quedó en tres y en triángulo (dueño): 67 y gana 56, igual que en fila.
 **Se sacaron** (2026-12-26): el Frasco de aceite («te obliga a rodearlo»: a la vista, no molesta) y la Bomba de humo (solo protegía del Shooter). **Guardados**: Barril rodante (empuja 2; choca y pierde 1), Café cargado (un skill en espera queda listo) y Cambiazo (cambia de lugar con un aliado hasta a 4).
 

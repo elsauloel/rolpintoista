@@ -31,7 +31,7 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 demás detrás del ⚙. Sin mouse: el primer toque muestra y el segundo confirma (`ajDosToques`; caminar no pide, porque se puede volver atrás); dejar el dedo apoyado en una ficha dice qué hace; dos dedos acercan, uno corre, «⤢ Ver todo» vuelve.
 Es una excepción a «solo compu»: vale para la taberna, no para las demás herramientas.
 
-**Detalles de pantalla** (dueño, 2026-12-27): la ficha camina una sola vez, al elegir la casilla; al confirmar se queda y al cancelar vuelve. En los botones, «⚔️ 2 · 🏹 4» (sin la palabra «rango»), también apagados;
+**Detalles de pantalla** (dueño, 2026-12-27): la ficha camina una sola vez, al elegir la casilla; al confirmar se queda y al cancelar vuelve; el ✔ (quedarse, termina su turno) y el ✕ (volver) salen sobre la misma ficha (`confirma`), además del menú. En los botones, «⚔️ 2 · 🏹 4» (sin la palabra «rango»), también apagados;
 al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qué no se puede). Una pantalla con la versión anterior se recarga sola, salvo en plena partida (`avisarVersion`).
 
 **El tabernero puede cambiar lo suyo después del Listo**, mientras se arman los equipos (`reabrirGM`; dueño, 2026-12-27).

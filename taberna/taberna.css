@@ -820,6 +820,11 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .sala[hidden],.tablero[hidden],.tablero [hidden]{display:none!important}
 .tablero{position:relative;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(80% 75% at 50% 45%,#4a3320 0,#24170d 60%,#140c07 100%);box-shadow:inset 0 0 60px rgba(0,0,0,.6);user-select:none}
 .aj-3d{position:absolute;inset:44px 0 96px}   /* (abajo queda lugar para las fichas que se ponen y los botones: que no tapen las filas de uno) */
+.aj-tic{position:absolute;left:0;top:0;display:flex;gap:5px;will-change:transform;pointer-events:none}
+.aj-tic button{pointer-events:auto;min-height:0;width:34px;height:34px;padding:0;border-radius:50%;font:700 18px/1 "Alegreya Sans",sans-serif;color:#fff;border:2px solid #d8ffe9;background:linear-gradient(#35b57c,#1c7a50);box-shadow:0 3px 10px rgba(0,0,0,.6)}
+.aj-tic .si{animation:aj-tic .3s ease-out}.aj-tic .no{width:26px;height:26px;align-self:flex-end;font-size:13px;border:1.5px solid #e8c98f;background:linear-gradient(#5a3a22,#38220f)}
+@keyframes aj-tic{from{transform:scale(.3)}70%{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){.aj-tic .si{animation:none}}
 .aj-lienzo{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;cursor:pointer}
 .aj-etiquetas{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .aj-et,.aj-num{position:absolute;left:0;top:0;will-change:transform}

@@ -327,13 +327,17 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   // Las fichas
   const fichas = []; let sel = -1;
   const etiquetas = document.createElement('div'); etiquetas.className = 'aj-etiquetas'; caja0.appendChild(etiquetas);
+  // El ✔ y el ✕ sobre la ficha que se acaba de mover (dueño, 2026-12-27): se confirma ahí mismo, sin ir a buscar el menú.
+  const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1;
+  tic.innerHTML = '<button type="button" class="si" data-aj-acc="nada" aria-label="Quedarse acá" data-aj-det="Quedarse acá: termina su turno.">✔</button><button type="button" class="no" data-aj-acc="volver" aria-label="Volver atrás" data-aj-det="Volver a donde estaba.">✕</button>'; caja0.appendChild(tic);
+  function confirma(i){ ticEn = i; tic.hidden = i < 0; }
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
     velo(g, p.sig ? .34 : 1);
     g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
-  function limpiar(){ blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
+  function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
     const g = figura(p.rol, p.e, p.bi); g.bi = p.bi; g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
@@ -754,6 +758,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
+    if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); }
     flota.forEach(e => proyecta(e, e.p));
   }
   medir(); if(!manual) requestAnimationFrame(cuadro);
@@ -767,6 +772,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {confirma, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

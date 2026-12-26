@@ -74,4 +74,5 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   papel o tijera; el que gana pone primero y actúa segundo; una ficha cada equipo; el que abre la ronda se alterna. Simulado: el equipo que actúa primero gana 41 % (tres por lado) y 47 % (cuatro); si abriera
   siempre el mismo, 54 % y 61 %.
   → Decidido y hecho (2026-12-26): los turnos quedan como estaban, y **en el grupo nadie repite hasta que todos hayan jugado una ficha**; dentro de eso eligen ellos quién va. La pantalla dice a quiénes les toca.
-- [ ] **T19** · 🎬 **Tráiler nuevo de un minuto** (dueño, 2026-12-26): con el Summoner, alguna escena usando un ítem y el resto a criterio de Claude. Y aparte, un video con las animaciones de todos los ítems.
+- [x] **T19** · 🎬 **Tráiler nuevo de un minuto** (dueño, 2026-12-26): con el Summoner, alguna escena usando un ítem y el resto a criterio de Claude. Y aparte, un video con las animaciones de todos los ítems.
+  → Hecho (2026-12-26): los dos videos mandados al dueño, con efectos de sonido de muestra (hechos con cuentas) que pueden servir de base para los del juego (T15).

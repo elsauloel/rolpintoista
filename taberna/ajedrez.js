@@ -55,7 +55,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227u').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227v').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -127,13 +127,18 @@ function ajAvisaFicha(i, t){ clearTimeout(ajAvisaFicha.t); ajGlobo = {i, t}; ajP
 let ajVeIt = false; try{ ajVeIt = localStorage.getItem('ajVeItems') === '1'; }catch(_){}
 const AJ_ITN = {cuerno: 'Cuerno', ankh: 'Ankh', botella: 'Botella', revive: 'Revivir'};
 const ajItChapa = p => !ajVeIt || AJ.esInv(p) || !ajVeDe(p.e) ? '' : p.it ? `<span class="aj-lleva">${AJ.ITEMS[p.it].ico} ${AJ_ITN[p.it] || AJ.ITEMS[p.it].n}</span>` : '<span class="aj-lleva nada">🎒 libre</span>';
-function ajVerItems(si){ ajVeIt = si; try{ localStorage.setItem('ajVeItems', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
+function ajVerItems(si){ if(si && ajCel() && ajVeCd) ajVerCd(false); ajVeIt = si;   // en el teléfono, de a uno: los dos juntos tapan el tablero
+  try{ localStorage.setItem('ajVeItems', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
+// ⏳ Los dos skills de cada héroe, de los dos equipos, sobre su ficha (dueño, 2026-12-27): el emoji con un ✔ verde si lo puede usar, o las rondas que faltan. «–»: no le falta espera, pero hoy no puede (en silencio, o ya tiene ese bicho en el tablero).
+let ajVeCd = false; try{ ajVeCd = localStorage.getItem('ajVeCooldowns') === '1'; }catch(_){}
+const ajCdChapa = (i, p) => !ajVeCd || AJ.esInv(p) ? '' : `<span class="aj-cds">${AJ.TIPOS[p.rol].sk.map(s => AJ.skDe(p.bi, s)).map((s, k) => { const n = p.cd[k], no = p.sil || s.t === 'invocar' && AJ.invocada(D.aj, i, AJ.bichoDe(p)) >= 0; return `<span class="${n ? 'falta' : no ? 'no' : 'ya'}">${s.ico}<b>${n ? '<i>⏳</i>' + n : no ? '–' : '✔'}</b></span>`; }).join('')}</span>`;
+function ajVerCd(si){ if(si && ajCel() && ajVeIt) ajVerItems(false); ajVeCd = si; try{ localStorage.setItem('ajVeCooldowns', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
 function ajEtiqueta(i, P){
   const p = P[i], v = Math.max(0, ajVida[i] == null ? p.v : ajVida[i]), mx = AJ.TIPOS[p.rol].v, ob = ajBlancos().get(i);
   if(v <= 0 && !AJ.viva(p)){ const n = AJ.cadaver(D.aj, i); return n ? `<span class="aj-cadaver" title="Se lo puede levantar">💀 ${n}</span>` : ''; }   // las rondas que quedan para levantarlo
   const est = ajEstados(p).map(x => x[0]).join('');
   const du = ajDueno(i, p), mia = !ajPrac() && ajManejo(i);
-  return `${ajItChapa(p)}${ajGlobo && ajGlobo.i === i ? `<span class="aj-globo">${esc(ajGlobo.t)}</span>` : ''}${ob ? `<span class="aj-dano${ob.d < 0 ? ' cura' : ''}">${ob.ojo ? '🧿' : ob.m ? '💀' : ob.d ? (ob.d > 0 ? '−' + ob.d : '+' + -ob.d) : '🎯'}</span>` : ''}${est ? `<span class="aj-est">${est}</span>` : ''}<span class="aj-vida${ajBarraClase(i, p)}"><i style="width:${Math.round(v / mx * 100)}%"></i><b>${v}</b></span>${du ? `<span class="aj-dueno${mia ? ' mia' : ''}">${esc(du)}</span>` : ''}`;
+  return `${ajItChapa(p)}${ajCdChapa(i, p)}${ajGlobo && ajGlobo.i === i ? `<span class="aj-globo">${esc(ajGlobo.t)}</span>` : ''}${ob ? `<span class="aj-dano${ob.d < 0 ? ' cura' : ''}">${ob.ojo ? '🧿' : ob.m ? '💀' : ob.d ? (ob.d > 0 ? '−' + ob.d : '+' + -ob.d) : '🎯'}</span>` : ''}${est ? `<span class="aj-est">${est}</span>` : ''}<span class="aj-vida${ajBarraClase(i, p)}"><i style="width:${Math.round(v / mx * 100)}%"></i><b>${v}</b></span>${du ? `<span class="aj-dueno${mia ? ' mia' : ''}">${esc(du)}</span>` : ''}`;
 }
 
 // ---------- La jugada que se está armando ----------
@@ -532,7 +537,7 @@ function ajInfo(){
 const ajLadoN = e => esc({casa: ['👥 El grupo', '🍺 Tabernero'], practica: ['Tu equipo', '🤖 La compu'], equipos: ['👥 Equipo verde', '👥 Equipo rojo']}[AJ.modo(D)]?.[e] || ajQuienes(e));
 function ajPintarHud(){
   if(!ajEs()) return;
-  { const b = $('#aj-ve-it'); b.classList.toggle('va', ajVeIt); b.setAttribute('aria-pressed', ajVeIt); }
+  { const b = $('#aj-ve-it'); b.classList.toggle('va', ajVeIt); b.setAttribute('aria-pressed', ajVeIt); const c = $('#aj-ve-cd'); c.classList.toggle('va', ajVeCd); c.setAttribute('aria-pressed', ajVeCd); }
   const G = D.aj, t = ajEstadoTxt();
   ajHtml('#aj-estado', esc(t)).classList.toggle('mio', /^(👉|👇|👆|👣)/.test(t));
   // Las fichas de cada lado, chiquitas: quién vive y quién ya jugó.
@@ -653,7 +658,7 @@ function ajClic(ev){
   if(b.dataset.ajSentar != null && b.closest('.aj-sentate')) return ajSentarme(b.dataset.ajSentar);
   if(q.ajInvita) return dueloInvita(q.ajInvita);
   if(b.dataset.ajTraer != null) return abrirPlata('sentar');
-  if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt);
+  if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt); if(b.id === 'aj-ve-cd') return ajVerCd(!ajVeCd);
   if(b.id === 'aj-cam'){ ajCamara(); return; } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
   if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas)).then(avisar);
   if(q.ajFuego) return conMesa(M => AJ.ponerFuego(M, q.ajFuego)).then(avisar);

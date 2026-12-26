@@ -790,7 +790,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(baja){ const dx = ev.clientX - baja.x, dy = ev.clientY - baja.y; if(baja.mueve || Math.hypot(dx, dy) > 7){ baja.mueve = true; orb.a = baja.a - dx * .006; orb.inc = Math.max(.55, Math.min(1.5, baja.i + dy * .005)); } return; }
     const q = donde(ev), k = q ? q.c + '|' + q.f : ''; if(k !== pasa){ pasa = k; alPasar(q); }
   });
-  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
+  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve && ev.button !== 2){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
   L.addEventListener('pointercancel', () => { baja = null; });
   L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
   L.addEventListener('wheel', ev => { ev.preventDefault(); orb.z = Math.max(.5, Math.min(1.25, orb.z * (ev.deltaY > 0 ? 1.07 : .935))); }, {passive: false});

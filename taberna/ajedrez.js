@@ -38,7 +38,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226s').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1226u').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: q => { ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -169,7 +169,7 @@ function ajPorQueNo(f){
   if(ajSel.arma === 'embestida' && AJ.linea(ajSel.at, q.p, 1).slice(-1).some(c => AJ.pisaCaido(G, c))) return 'Frenaría justo sobre un caído.';
   if(ajSel.arma === 'tiro' && ajSel.at !== p.p) return 'El tiro cargado es solo sin moverse.';
   if(ajSel.arma === 'lengua' && AJ.dist(ajSel.at, q.p) === 1) return 'Ya lo tenés al lado: usá el lengüetazo.';
-  if(AJ.dist(ajSel.at, q.p) > alc) return `Está a ${AJ.dist(ajSel.at, q.p)}: llega hasta ${alc}.`;
+  if(AJ.dist(ajSel.at, q.p) > alc) return `Está a ${AJ.dist(ajSel.at, q.p)}: el rango es ${alc}.`;
   return AJ.ve(G, ajSel.at, q.p) ? 'Eso no se puede desde ahí.' : 'Algo le tapa el tiro.';
 }
 // Vuelve la ficha a donde estaba.
@@ -257,13 +257,13 @@ function ajEstadoTxt(){
 function ajFichaHtml(r, {extra = '', clase = '', e = 0, bi = '', attr = '', pie = ''} = {}){
   const R = AJ.ROLES[r];
   return `<button type="button" class="aj-rol ${clase}" ${attr}>${ajT ? `<img src="${ajT.retrato(r, e, r === 'summoner' ? AJ.bichoDe({bi}) : '')}" alt="">` : `<span class="aj-ico">${R.ico}</span>`}
-    <b>${R.n}</b><span class="aj-num4"><span title="Vida">❤️ ${R.v}</span><span title="Cuánto se mueve">👣 ${R.m}</span><span title="Daño de su ataque">⚔️ ${R.a}</span><span title="A qué distancia pega">${R.r > 1 ? '🏹' : '✊'} ${R.r > 1 ? 'hasta ' + R.r : 'al lado'}</span></span>
+    <b>${R.n}</b><span class="aj-num4"><span title="Vida">❤️ ${R.v}</span><span title="Cuánto se mueve">👣 ${R.m}</span><span title="Daño de su ataque">⚔️ ${R.a}</span><span title="A qué distancia pega">${R.r > 1 ? '🏹' : '✊'} ${R.r > 1 ? 'rango ' + R.r : 'al lado'}</span></span>
     ${extra}${pie ? `<em>${pie}</em>` : ''}</button>`;
 }
-const ajSkTxt = s => `<b>${s.ico} ${s.n}</b> ${s.txt} <i>${s.alc > 1 ? `Alcance ${s.alc} · ` : ''}${s.esp ? 'espera ' + s.esp : 'sin espera'}</i>`;
+const ajSkTxt = s => `<b>${s.ico} ${s.n}</b> ${s.txt} <i>${s.alc > 1 ? `Rango ${s.alc} · ` : ''}${s.esp ? 'espera ' + s.esp : 'sin espera'}</i>`;
 const ajSkills = (r, bi) => `<span class="aj-sks">${AJ.ROLES[r].sk.map(s => bi ? AJ.skDe(bi, s) : s).map(s => `<span>${ajSkTxt(s)}</span>`).join('')}</span>`;
 // Con qué bicho va el Summoner: tres tarjetitas, debajo de las clases elegidas.
-const ajBichosHtml = (bi, e, quien, no) => `<div class="aj-bichos"><b>🍯 ¿Con quién va ${quien}?</b><div>${AJ.BICHOS.map(b => { const R = AJ.TIPOS[b]; return `<button type="button" class="aj-bicho${AJ.bichoDe({bi}) === b ? ' va' : ''}" data-aj-bicho="${b}" ${no ? 'disabled' : ''}>${ajT ? `<img src="${ajT.retrato(b, e)}" alt="">` : `<span class="aj-ico">${R.ico}</span>`}<span><b>${R.n}</b><small>❤️ ${R.v} · 👣 ${R.m} · ⚔️ ${R.a}</small><small>${R.txt}${R.sk.map(x => ` ${x.txt} Hasta ${x.alc}.`).join('')}</small></span></button>`; }).join('')}</div></div>`;
+const ajBichosHtml = (bi, e, quien, no) => `<div class="aj-bichos"><b>🍯 ¿Con quién va ${quien}?</b><div>${AJ.BICHOS.map(b => { const R = AJ.TIPOS[b]; return `<button type="button" class="aj-bicho${AJ.bichoDe({bi}) === b ? ' va' : ''}" data-aj-bicho="${b}" ${no ? 'disabled' : ''}>${ajT ? `<img src="${ajT.retrato(b, e)}" alt="">` : `<span class="aj-ico">${R.ico}</span>`}<span><b>${R.n}</b><small>❤️ ${R.v} · 👣 ${R.m} · ⚔️ ${R.a}</small><small>${R.txt}${R.sk.map(x => ` ${x.txt} Rango ${x.alc}.`).join('')}</small></span></button>`; }).join('')}</div></div>`;
 // 🎒 Los consumibles: arriba, las fichas elegidas (la que se está equipando, marcada); abajo, los nueve. `l`: [{rol, it, mia}] · e: el equipo.
 let ajItRol = '';
 function ajItemsHtml(l, no){
@@ -369,12 +369,13 @@ function ajBarraHtml(){
   }
   if(G.paso !== 'jugar' || !ajSel || !ajEquipo(G.turno)) return '';
   const p = G.P[ajSel.i], R = AJ.TIPOS[p.rol], l = ajOpc(), seMovio = ajSel.at !== p.p || !!p.mov;
-  const bot = (t, ico, n, sub, no, extra = '') => `<button type="button" class="aj-acc${ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} title="${esc(extra)}"><b>${ico} ${n}</b><small>${no || sub}</small></button>`;
-  let h = bot('ataque', '⚔️', AJ.golpeDe(p), `${R.a + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0)} de daño${R.manada ? `, ${R.a + R.manada + (p.cue || 0)} en manada` : ''} · ${R.r > 1 ? 'hasta ' + R.r : 'al lado'}`, '', 'El ataque de siempre, sin espera');
+  const bot = (t, ico, n, sub, no, extra = '') => `<button type="button" class="aj-acc${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} title="${esc(extra)}"><b>${ico} ${n}</b><small>${no || sub}</small></button>`;
+  const pega = l.some(o => o.t === 'ataque' && !ajPropia(o));   // sin rival a tiro se apaga, como las skills (dueño, 2026-12-26)
+  let h = bot('ataque', '⚔️', AJ.golpeDe(p), `${R.a + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0)} de daño${R.manada ? `, ${R.a + R.manada + (p.cue || 0)} en manada` : ''} · ${R.r > 1 ? 'rango ' + R.r : 'al lado'}`, pega ? '' : R.r > 1 ? 'nadie a tiro' : 'nadie al lado', 'El ataque de siempre, sin espera');
   R.sk.map(s => AJ.skDe(p.bi, s)).forEach((s, k) => {
     const hay = s.mueve ? AJ.saltos(G, ajSel.i).length : l.some(o => o.t === s.t), usa = ajSel.arma === s.t && ajSel.usa && hay;
     const no = p.cd[k] ? `vuelve en la ronda ${G.ronda + p.cd[k]}` : p.sil ? 'en silencio 🤐' : s.mueve ? (ajSel.via ? 'ya saltó' : seMovio ? 'ya caminó' : hay ? '' : 'no puede') : hay ? '' : s.t === 'invocar' ? (AJ.invocada(G, ajSel.i, AJ.bichoDe(p)) >= 0 ? 'ya tenés uno' : 'no hay lugar') : s.t === 'tiro' && (seMovio || p.gan) ? 'solo sin moverse' : s.t === 'curar' ? 'nadie a quien curar' : s.t === 'envion' ? 'nadie que ya haya jugado' : 'nadie a tiro';
-    h += bot(s.mueve ? 'salta' : s.t, s.ico, usa ? '¡Usar!' : s.n, usa ? 'tocá otra vez' : `${s.d ? s.d + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0) + ' de daño · ' : ''}${s.alc > 1 ? 'hasta ' + s.alc : s.alc ? 'al lado' : 'sobre sí'}`, no, s.txt + (s.esp ? ` Espera ${s.esp}.` : ''));
+    h += bot(s.mueve ? 'salta' : s.t, s.ico, usa ? '¡Usar!' : s.n, usa ? 'tocá otra vez' : `${s.d ? s.d + (p.sig ? AJ.CRITICO : 0) + (p.cue || 0) + ' de daño · ' : ''}${s.alc > 1 ? 'rango ' + s.alc : s.alc ? 'al lado' : 'sobre sí'}`, no, s.txt + (s.esp ? ` Espera ${s.esp}.` : ''));
   });
   if(p.it){ const I = AJ.ITEMS[p.it], us = ajDe('item'), usa = ajSel.arma === 'item' && ajSel.usa && us.length;
     h += bot('item', I.ico, usa ? '¡Usar!' : I.n, usa ? 'tocá otra vez' : '🎒 no gasta el ataque', I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'hay rivales muy cerca', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede', I.txt); }
@@ -388,7 +389,7 @@ function ajInfo(){
   const p = P[i], R = AJ.TIPOS[p.rol], q = ajT.pantalla(p.p), L = $('#tablero').getBoundingClientRect();
   $('#aj-info').classList.toggle('der', q.x < L.left + L.width * .55);   // del lado contrario a la ficha, para no taparla
   ajHtml('#aj-info', `<div class="aj-i-cab e${p.e}"><b>${R.ico} ${R.n}</b><span>${p.e && !AJ.dos(D) || ajPrac() || AJ.modo(D) === 'duelo' ? esc(AJ.deE(D, p.e)) : AJ.maneja(D, i) === p.de ? 'de ' + esc(nombreSilla(p.de)) : `del equipo: ${D.aj.paso === 'jugar' ? 'esta ronda, ' + esc(nombreSilla(AJ.maneja(D, i))) : 'se turnan'}`}</span></div>
-    <div class="aj-num4"><span>❤️ ${p.v} de ${R.v}</span>${R.quieta ? '' : `<span>👣 ${R.m}${R.vuela ? ' volando' : ''}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 hasta ' + R.r : '✊ al lado'}</span>`}</div>
+    <div class="aj-num4"><span>❤️ ${p.v} de ${R.v}</span>${R.quieta ? '' : `<span>👣 ${R.m}${R.vuela ? ' volando' : ''}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 rango ' + R.r : '✊ al lado'}</span>`}</div>
     ${ajEstados(p).map(([a, b]) => `<div class="aj-i-est">${a} ${b}</div>`).join('')}${R.txt ? `<div class="aj-i-sk">${R.txt}${AJ.quieta(p) ? '' : ' Juega justo después de su Summoner, y se va si él cae.'}</div>` : ''}${p.jugo && !AJ.esInv(p) ? '<div class="aj-i-est">✔ Ya jugó esta ronda</div>' : ''}
     ${p.it ? ajVeDe(p.e) ? `<div class="aj-i-sk"><b>🎒 ${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}</b> ${AJ.ITEMS[p.it].txt}</div>` : '<div class="aj-i-est">🎒 Lleva un consumible sin usar</div>' : p.uso && !ajVeDe(p.e) && AJ.escondido(D.aj, ajP().indexOf(p)) ? '<div class="aj-i-est">🎒 Lleva un consumible sin usar</div>' : p.uso ? `<div class="aj-i-sk espera">🎒 Ya usó ${AJ.ITEMS[p.uso].n}</div>` : ''}
     ${R.sk.map(s => AJ.skDe(p.bi, s)).map((s, k) => `<div class="aj-i-sk${p.cd[k] ? ' espera' : ''}">${ajSkTxt(s)}${p.cd[k] ? ` <u>Vuelve en la ronda ${D.aj.ronda + p.cd[k]}</u>` : ''}</div>`).join('')}`);
@@ -532,6 +533,8 @@ function ajAccion(t){
   else {
     const o = ajDe(t)[0];
     if(o && o.b < 0 && o.c == null && ajSel.arma === t && ajSel.usa) return ajConfirmar(o);
+    // Ya estaba elegida: el ataque recuerda qué falta; una skill o un consumible se sueltan (y se puede volver a caminar).
+    if(ajSel.arma === t && !ajSel.salta){ if(t === 'ataque') return toast('Ahora tocá en el tablero a quién le pega.'); ajSel.arma = 'ataque'; ajSel.usa = false; ajPintarTablero(); return ajPintarHud(); }
     ajSel.arma = t; ajSel.salta = false; ajSel.usa = !!(o && o.b < 0 && o.c == null);
   }
   ajPintarTablero(); ajPintarHud();

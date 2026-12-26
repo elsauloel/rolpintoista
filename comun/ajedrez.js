@@ -237,7 +237,7 @@ const tablero = RAD => {
   // Tenía uno y encontró otro: con cuál se queda. No gasta nada del turno.
   function quedarse(G, i, it){
     const p = G.P[i], no = noToca(G, i); if(no) return {error: no}; if(!p.nue || it !== p.it && it !== p.nue) return {error: 'No hay nada que elegir.'};
-    const ev = [{t: 'queda', p: i}]; p.it = it; p.nue = ''; G.ult = {n: G.ult.n + 1, ev}; return {ev};
+    const ev = [{t: 'queda', p: i}]; p.it = it; p.nue = ''; if(p.hizo) return sigueOCierra(G, i, ev); G.ult = {n: G.ult.n + 1, ev}; return {ev};
   }
   // Hay un caído en esa casilla: se le pasa por encima, pero nadie se puede quedar ahí, ni los suyos (dueño, 2026-12-26). Por eso tampoco salta un cepo que haya quedado debajo.
   const pisaCaido = (G, c) => G.P.some((q, j) => q.p === c && cadaver(G, j));
@@ -318,7 +318,7 @@ const tablero = RAD => {
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
     if(it === 'cepo') CEL.forEach(c => { if(dist(at, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, at, c, l => !l.some(x => pisaCaido(G, x) || riv.some(j => pos(j) === x))); if(zona) uno({c, zona}); });   // (desde donde se lo llevó; si caminó, el rival ve la caminata pero no el cepo)
     if(it === 'botella') a(I.alc).forEach(c => { if(!T(G)[c]) uno({c, zona: pared(G, at, c)}); });
-    if(it === 'gancho' && !p.raiz) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
+    if(it === 'gancho' && !p.raiz && p.hizo !== 3) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
       const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y) && !pisaCaido(G, y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
     return out;
   }
@@ -371,7 +371,7 @@ const tablero = RAD => {
     if(it === 'cepo') G.sue = (G.sue || []).concat(a.zona.map(c => ({c, t: it, h: 999, e: p.e, de: j.i, ...(c === a.c ? {m: 1} : {})})));
     ev.push({t: 'item', k: it, p: j.i, ...(it === 'cepo' ? {e: p.e} : {}), b: a.b, ob: ef, ...(a.c != null ? {c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.zona ? {zona: a.zona} : {})});
     barrer(G, ev); if(it === 'gancho'){ muerde(G, j.i, ev); abre(G, j.i, ev); }
-    return sigueElla(G, j.i, ev);
+    return sigueOCierra(G, j.i, ev);
   }
   // j = {i, at, via: '' | 'salto', t: '' | acción, b, c, usa: usa el consumible}. Devuelve {error} o los eventos para la pantalla.
   function jugar(G, j){
@@ -416,13 +416,26 @@ const tablero = RAD => {
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev);
-    // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó). El Tiro cargado es quieto: cierra el turno.
+    // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó · 3 con el Tiro cargado). El Tiro cargado es quieto: cierra el turno.
     if(a && quieta0 && a.t !== 'tiro' && viva(p) && gana(G) < 0 && (pasos(G, j.i).size > 1 || saltos(G, j.i).length)){ p.hizo = a.t === 'invocar' ? 2 : 1; return sigueElla(G, j.i, ev); }
+    // Ya gastó el movimiento y la acción, pero le queda un consumible que puede usar (o elegir): el turno sigue abierto (dueño, 2026-12-26). Lo pide la pantalla con `espera`; la compu no, porque ya lo pensó antes.
+    if(j.espera && (a || at !== de0) && viva(p) && gana(G) < 0){ const h = a ? a.t === 'invocar' ? 2 : a.t === 'tiro' ? 3 : 1 : p.hizo, era = [p.hizo, p.mov]; p.hizo = h; p.mov = 1; if(leQueda(G, j.i)) return sigueElla(G, j.i, ev); [p.hizo, p.mov] = era; }
+    return cierra(G, j.i, ev, bicho);
+  }
+  const leQueda = (G, i) => !!G.P[i].nue || usos(G, i, G.P[i].p).length > 0;
+  // Termina el turno de esa ficha (y juega su bicho, si tiene).
+  function cierra(G, i, ev, bicho){
+    const p = G.P[i];
     p.jugo = true; p.env = p.mov = p.gan = p.hizo = 0; p.raiz = 0; p.sil = 0; p.prov = -1; if(p.nue) p.nue = '';   // (no eligió: se queda con lo que tenía)
     G.sigue = -1;
     if(bicho >= 0 && viva(G.P[bicho]) && gana(G) < 0){ G.sigue = bicho; G.P[bicho].jugo = false; G.P[bicho].act = G.ronda; G.ult = {n: G.ult.n + 1, ev}; return {ev}; }
     seguir(G, ev);
     return {ev};
+  }
+  // Después de usar o elegir un consumible: si ya no le queda nada (ni movimiento, ni acción, ni consumible), el turno se cierra solo.
+  function sigueOCierra(G, i, ev){
+    const p = G.P[i]; if(viva(p) && gana(G) < 0 && p.hizo && pasos(G, i).size < 2 && !saltos(G, i).length && !leQueda(G, i)) return cierra(G, i, ev, p.hizo === 2 ? -1 : invocada(G, i, bichoDe(p)));
+    return sigueElla(G, i, ev);
   }
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
   // Las que pueden jugar ahora. Si el Summoner acaba de jugar y su bicho está en el tablero, solo el bicho.

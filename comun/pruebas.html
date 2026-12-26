@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227r"></script>
+<script src="tres-copas.js?v=ajedrez1227s"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227r"></script>
+<script src="ajedrez.js?v=ajedrez1227s"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17570,6 +17570,14 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   // Cepo: tres casillas en triángulo; el rival no lo ve en sus pasos; el primero que la pisa frena ahí, pierde 1 y todavía hace algo; los propios y el que vuela, no.
   g = G(['warrior', 0, 1, 5, 'cepo'], ['asalto', 1, 7, 5], ['tanque', 0, 3, 5]); no(usa(g, 0, {c: id(5, 5)}), 'hasta a 3'); no(usa({...g, P: g.P.map((p, i) => i === 1 ? {...p, p: id(4, 5)} : p)}, 0, {c: id(4, 5)}), 'no con un rival encima'); const cp = usa(g, 0, {at: id(2, 5), c: id(4, 5)}); si(cp, 'lo pone');
   igual([cp.ev.map(x => x.t).join(), g.P[0].p, g.P[0].mov || 0, g.sue.length, cp.ev[1].e, A.escondido(g, 0)], ['mov,item', id(2, 5), 1, 3, 0, true], 'camina y lo esconde (el rival ve solo la caminata)'); { const z = g.sue.map(x => x.c); cierto(z.every(a => z.every(b => a === b || A.dist(a, b) === 1)), 'pegadas entre sí'); g.sue.forEach((x, k) => { x.c = [id(4, 5), id(4, 4), id(3, 4)][k]; }); } si(va(g, 0, '', {at: id(2, 5)}), 'y termina ahí'); cierto(A.pasos(g, 1).has(id(5, 4)) && A.pasos(g, 1).has(id(4, 4)), 'el rival no lo nota');
+  // Gastó el movimiento y la acción: si le queda un consumible que puede usar, el turno sigue abierto (dueño, 2026-12-26).
+  { const tiro = (it, o) => { const h = G(['shooter', 0, 1, 5, it], ['tanque', 1, 5, 5], ['warrior', 0, 0, 3]); si(A.jugar(h, {i: 0, t: 'tiro', b: 1, espera: true, ...o}), 'tiro ' + it); return h; };
+    let h = tiro('cuerno'); igual([h.turno, h.sigue, h.P[0].hizo, A.pasos(h, 0).size, A.opciones(h, 0, h.P[0].p).length], [0, 0, 3, 1, 0], 'sigue abierto, sin nada más que el consumible');
+    si(usa(h, 0, {}), 'lo usa'); igual([h.turno, h.sigue, h.P[0].jugo, h.P[0].hizo, h.P[2].cue], [1, -1, true, 0, 1], 'y ahí se cierra solo');
+    h = tiro('cuerno'); si(va(h, 0, ''), 'termina sin usarlo'); igual([h.turno, h.P[0].it], [1, 'cuerno'], 'y lo guarda');
+    igual([tiro('potas').turno, tiro('ankh').turno, tiro('gancho').turno, tiro('cuerno', {espera: false}).turno], [1, 1, 1, 1], 'sano, el Ankh, el Gancho (no se mueve) y la compu: se cierra');
+    h = G(['warrior', 0, 1, 5, 'cuerno'], ['tanque', 1, 4, 5]); si(A.jugar(h, {i: 0, at: id(3, 5), t: 'ataque', b: 1, espera: true}), 'camina y pega'); igual([h.turno, h.sigue], [0, 0], 'también');
+    h = G(['warrior', 0, 3, 5, 'cuerno'], ['tanque', 1, 4, 5]); si(A.jugar(h, {i: 0, t: 'ataque', b: 1, espera: true}), 'pega'); si(A.jugar(h, {i: 0, at: id(2, 5), t: '', b: -1, queda: true, espera: true}), 'y se va'); igual([h.turno, h.sigue, h.P[0].p], [0, 0, id(2, 5)], 'y al revés'); }
   // Desde donde se lo llevó, no desde donde estaba; y pegado a un rival, el triángulo gira hasta que entre (dueño, 2026-12-26).
   { const h = G(['warrior', 0, 1, 5, 'cepo'], ['asalto', 1, 6, 5]), z = usa(h, 0, {at: id(3, 5), c: id(5, 5)}); si(z, 'al lado del rival, y después de caminar'); const zo = z.ev.find(x => x.t === 'item').zona; igual([h.P[0].p, h.P[0].mov, z.ev.map(x => x.t).join(), zo.length, zo.includes(id(6, 5)), h.sue.length], [id(3, 5), 1, 'mov,item', 3, false, 3]); }
   const ps = va(g, 1, 'ataque', {at: id(4, 5), b: 2}); si(ps, 'lo pisa'); igual([g.P[1].p, g.P[1].v, g.P[2].v, g.sigue, g.sue.length, A.escondido(g, 0)], [id(4, 5), 5, 11, 1, 0, false], 'frena ahí, sin llegar a pegar, y sigue siendo su turno'); igual(ps.ev.map(x => x.t).join(), 'mov,cepo'); no(va(g, 1, '', {at: id(6, 5)}), 'ya no camina'); si(va(g, 1, 'sigilo'), 'pero algo hace');

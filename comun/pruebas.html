@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227g"></script>
+<script src="tres-copas.js?v=ajedrez1227h"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227g"></script>
+<script src="ajedrez.js?v=ajedrez1227h"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17616,6 +17616,7 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   // La práctica: la compu elige y juega sola hasta el final.
   { const Z = mesa(1, {ajPlata: false}, 0); A.nuevaMano(Z); si(A.elegirGM(Z, ['tanque', 'mago', 'asalto']), 'el tabernero, listo'); si(A.reabrirGM(Z), 'y se arrepiente'); igual([Z.aj.listo[1], Z.aj.gm.length], [false, 0], 'vuelve a elegir'); }
   D = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(D); si(A.configurar(D, {fichas: 4}), 'cuatro'); const yo = D.sillas[0].id; ['warrior', 'mago', 'support', 'tanque'].forEach(r => si(A.elegir(D, yo, r), r)); si(A.listo(D, 0), 'listo'); igual(D.aj.gm.length, 4, 'la compu eligió'); for(let k = 0; k < 20 && A.enPPT(D); k++) A.elegirPPT(D, 0, 'papel'); while(A.ubicando(D)) A.poneSola(D);
+  { const R = Object.keys(A.ROLES), q = A.repartir(R, 0); igual(new Set(Object.values(q)).size, 8, 'consumibles sin repetir'); igual(q.tanque, 'gancho', 'al Tanque, el Gancho'); cierto(R.every(r => Object.keys(A.ITEMS).every(i => Number.isFinite(A.rinde(r, i)))), 'todos medidos'); }
   // El tablero crece un anillo por ficha (dueño, 2026-12-27), y cada función usa las casillas de la partida que le pasan.
   { const eq = n => Object.keys(A.ROLES).slice(0, n).map(rol => ({rol})); igual([3, 4, 5, 8].map(n => { const g = A.nueva('taberna', eq(n), eq(n)), X = A.de(g); cierto(g.P.every(p => X.zona(p.e).includes(p.p)) && X.zona(0).every(c => !X.zona(1).includes(c)), n + ': cada una en su zona'); si(A.jugar(g, A.sugerir(g, 0)), n + ' juega'); return X.CEL.length; }), [91, 127, 169, 331], 'casillas'); igual(A.CEL.length, 91, 'el de siempre'); }
   // La práctica: de tres a ocho fichas y cuatro dificultades (dueño, 2026-12-27). La que piensa no ve los secretos del otro y siempre devuelve algo que se puede jugar.

@@ -158,3 +158,21 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
   la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.
 - **Pendiente: «Muy difícil»** (dueño, 2026-12-27: «dejemos como pendiente desarrollar el muy difícil»). Probado: pensar más jugadas o más lejos con el mismo método no le gana a la Difícil (entre 35 y 62 de 100, con pocas partidas).
   Haría falta otro método (que imagine mejor las respuestas del rival, no solo más).
+
+### Qué consumible le rinde a cada rol (dueño, 2026-12-27)
+
+85.000 partidas de la compu contra sí misma, con tres y con cinco fichas. El número es cuántas partidas de más o de menos gana de cada 100 contra llevar uno cualquiera (`RINDE`; ±1 más o menos es ruido).
+
+| Rol | Los mejores | Los peores |
+|---|---|---|
+| Warrior | Pota +5, Ankh +4, Amuleto +3 | Gancho −6, Poción de revivir −3, Cepo −3 |
+| Tanque | Gancho +3, Pota +2, Cuerno +2, Bomba +2 | Botella −3 |
+| Asalto | Bomba +5, Amuleto +4, Ankh +3 | Gancho −7, Antídoto −3 |
+| Shooter | Ankh +4, Cuerno +3, Amuleto +3 | Gancho −10 |
+| Mago | Ankh +6, Cuerno +3 | Gancho −4, Antídoto −3, Poción de revivir −3 |
+| Support | Cuerno +4, Ankh +4 | Gancho −8, Antídoto −3 |
+| Debuffer | Pota +4, Bomba +3 | Gancho −6, Cepo −3 |
+| Summoner | Pota +4, Cuerno +3 | Gancho −6, Cepo −2 |
+
+Ojo: mide cómo los usa la compu. El Gancho, el Cepo y la Poción de revivir piden un plan, y una persona les puede sacar más.
+La compu lo usa al armar su equipo en la práctica (`repartir`): la Difícil reparte lo mejor, la Normal acierta a medias y las fáciles agarran cualquiera. Solo con eso, jugando igual, se pasa de 48 a 62 de cada 100.

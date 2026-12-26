@@ -85,6 +85,18 @@ const tablero = RAD => {
     gancho: {n: 'Gancho', ico: '🪝', alc: 4, txt: 'Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.'}
   };
   const ANKH = 1;
+  // Qué consumible le rinde a cada rol (dueño, 2026-12-27): cuántas partidas de más o de menos gana, de cada 100, contra llevar uno cualquiera. Medido con la compu jugando contra sí misma (85.000 partidas de
+  // tres y de cinco fichas); en el orden de `ITEMS`. Si cambian los números de una ficha o de un consumible, hay que volver a medir.
+  const RINDE = {   // pota, antídoto, cuerno, ankh, bomba, botella, revivir, amuleto, cepo, gancho
+    warrior: [5, -1, 0, 4, 2, -2, -3, 3, -3, -6], tanque: [2, -1, 2, -1, 2, -3, -1, -1, -1, 3], asalto: [2, -3, 1, 3, 5, -2, -1, 4, 0, -7], shooter: [2, -1, 3, 4, 1, -2, 1, 3, -2, -10],
+    mago: [-1, -3, 3, 6, 2, 0, -3, 1, -1, -4], support: [2, -3, 4, 4, 2, -1, 0, 2, -2, -8], debuffer: [4, -1, 2, 2, 3, -1, -1, 0, -3, -6], summoner: [4, 0, 3, 1, 1, -1, 1, 0, -2, -6]
+  };
+  const rinde = (r, it) => RINDE[r][Object.keys(ITEMS).indexOf(it)];
+  // Reparte los consumibles entre esos roles, sin repetir: primero la pareja que más rinde. `duda`: cuánto se equivoca. Devuelve {rol: consumible}.
+  function repartir(roles, duda, rnd){
+    const z = rnd || Math.random, l = roles.flatMap(r => Object.keys(ITEMS).map(it => ({r, it, s: rinde(r, it) + (z() * 2 - 1) * duda}))).sort((a, b) => b.s - a.s), out = {};
+    l.forEach(x => { if(!out[x.r] && !Object.values(out).includes(x.it)) out[x.r] = x.it; }); return out;
+  }
 
   // ---------- El tablero ----------
   // Las filas de salida crecen con el tablero, para que el medio no quede larguísimo: 3 con radio 5, 4 con 6 y 7, 5 con 8 y 9, 6 con 10 (en el medio quedan 5, 5, 7, 7, 9 y 9).
@@ -469,10 +481,10 @@ const tablero = RAD => {
   // Las fáciles se distraen (`azar`: cuántas veces juega cualquier cosa; `ruido`: cuánto duda). Las difíciles prueban en su cabeza las mejores jugadas (`ramas`) y cómo seguiría la partida `hondo` vueltas,
   // tantas veces como puedan (`vueltas`) hasta `ms`. No espía: no mira los consumibles del otro ni los cepos escondidos.
   const DIFICULTADES = {
-    muyfacil: {n: 'Muy fácil', txt: 'Se distrae seguido y casi no usa sus consumibles.', azar: .5, ruido: 6, sinIt: true},
-    facil: {n: 'Fácil', txt: 'Juega bien de a ratos: duda y se equivoca.', azar: .4, ruido: 5},
-    normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3},
-    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900}
+    muyfacil: {n: 'Muy fácil', txt: 'Se distrae seguido y casi no usa sus consumibles.', azar: .5, ruido: 6, sinIt: true, duda: 99},
+    facil: {n: 'Fácil', txt: 'Juega bien de a ratos: duda y se equivoca.', azar: .4, ruido: 5, duda: 99},
+    normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3, duda: 6},
+    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900, duda: 1}
   };
   const dificultad = D => DIFICULTADES[D.ajDif] ? D.ajDif : 'normal';
   const copiaG = G => ({...G, P: G.P.map(p => ({...p, cd: [...p.cd]})), sue: (G.sue || []).slice(), ult: {n: 0, ev: []}});
@@ -676,7 +688,7 @@ const tablero = RAD => {
   // El tabernero se arrepiente después del Listo: puede cambiar lo suyo mientras se arman los equipos (dueño, 2026-12-27).
   function reabrirGM(D){ if(!armando(D) || dos(D)) return mal('La partida ya empezó.'); D.aj.gm = []; D.aj.listo[1] = false; return {ok: true}; }
   // La compu (en la práctica) elige las suyas al azar, sin mirar las tuyas.
-  function eligeSola(D, rnd){ const z = rnd || Math.random, l = Object.keys(ROLES), q = []; while(q.length < cuantas(D)) q.push(l.splice(Math.floor(z() * l.length), 1)[0]); return elegirGM(D, q, BICHOS[Math.floor(z() * 3)]); }
+  function eligeSola(D, rnd){ const z = rnd || Math.random, l = Object.keys(ROLES), q = []; while(q.length < cuantas(D)) q.push(l.splice(Math.floor(z() * l.length), 1)[0]); return elegirGM(D, q, BICHOS[Math.floor(z() * 3)], repartir(q, DIFICULTADES[dificultad(D)].duda, z)); }
   const faltaGrupo = (D, e) => { e = e || 0; const a = delLado(D, e), n = cuantas(D) - lista(D, e).length; return !a.length ? 'No queda nadie.' : plata(D) && a.some(s => !s.total) ? (a.length > 1 ? 'Falta que pongan todos.' : 'Falta poner la plata.') : n > 0 ? `${n > 1 ? 'Faltan' : 'Falta'} elegir ${n}.` : ''; };
   function listo(D, e, rnd){
     if(!armando(D)) return mal('La partida ya empezó.');
@@ -832,7 +844,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = [0, 1].some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {rinde, repartir, vacia, maxFichas, DIFICULTADES, dificultad, pensar, reabrirGM, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, lista, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, usos, usar, sucio, escondido, itemLibre, elegirItem, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, elegirBicho, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, elegir, delEquipo, maneja, elegirGM, faltaGrupo, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

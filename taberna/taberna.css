@@ -980,3 +980,7 @@ body.con-ajedrez #cronica-flota{display:none}
 /* el botón que espera la confirmación, verde aunque sea de consumible o skill */
 .aj-barra .aj-acc.ok,.aj-barra .aj-acc.it.ok,.aj-barra .aj-acc.sk.ok{background:#1f6b3a;border-color:#5fe08d;color:#fff}
 .aj-lleva{padding:1px 7px 2px;border-radius:9px;background:rgba(38,22,8,.94);border:1px solid #d08a3c;color:#ffe9c8;font:700 13px/1.2 "Alegreya Sans",sans-serif;white-space:nowrap}.aj-lleva.nada{border-style:dashed;border-color:#8a7a66;color:#cbbda8}
+/* ✕ de las placas, a caballo de la esquina (dueño, 2026-12-27). La placa fija ataja los toques: no llegan al tablero de abajo. */
+.aj-info.fija,#aj-det.fija{pointer-events:auto}
+.aj-x{position:absolute;top:-17px;right:-15px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%;background:#3a2412;border:2px solid var(--brass);color:#ffe9c8;font:700 17px/1 "Alegreya Sans",sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.6);cursor:pointer}
+.aj-x::after{content:"";position:absolute;inset:-6px}

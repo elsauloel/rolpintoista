@@ -195,11 +195,13 @@ const tablero = RAD => {
     return G;
   }
   // Adónde llega caminando: Map casilla → de dónde viene. El que vuela pasa por encima de todo, pero tiene que terminar en una casilla libre.
+  // Entre los suyos se pasa caminando, pero cada uno termina en su casilla (dueño, 2026-12-27). Los rivales y la Wallnut (es un tapón) cortan el paso.
+  const corta = (G, i, c) => { const q = ocupa(G, c); return !!q && (q.e !== G.P[i].e || quieta(q)); };
   function rutas(G, i){
     const p = G.P[i], de = new Map([[p.p, -1]]);
     if(p.raiz || p.mov) return de;
     let b = [p.p];
-    for(let k = 0; k < rol(p).m; k++){ const s = []; b.forEach(x => VEC[x].forEach(y => { if(!de.has(y) && (rol(p).vuela || !T(G)[y] && !ocupa(G, y))){ de.set(y, x); s.push(y); } })); b = s; }
+    for(let k = 0; k < rol(p).m; k++){ const s = []; b.forEach(x => VEC[x].forEach(y => { if(!de.has(y) && (rol(p).vuela || !T(G)[y] && !corta(G, i, y))){ de.set(y, x); s.push(y); } })); b = s; }
     return de;
   }
   // ---------- 🎁 La cajita en paracaídas (dueño, 2026-12-27) ----------
@@ -247,7 +249,7 @@ const tablero = RAD => {
   }
   // Hay un caído en esa casilla: se le pasa por encima, pero nadie se puede quedar ahí, ni los suyos (dueño, 2026-12-26). Por eso tampoco salta un cepo que haya quedado debajo.
   const pisaCaido = (G, c) => G.P.some((q, j) => q.p === c && cadaver(G, j));
-  function pasos(G, i){ const de = rutas(G, i), p = G.P[i]; [...de.keys()].forEach(c => { if(c !== p.p && pisaCaido(G, c)) de.delete(c); }); if(rol(G.P[i]).vuela) [...de.keys()].forEach(c => { if(c !== G.P[i].p && (T(G)[c] || ocupa(G, c))) de.delete(c); }); if(esInv(p)) [...de.keys()].forEach(c => { if(c !== p.p && caja(G, c)) de.delete(c); }); return de; }
+  function pasos(G, i){ const de = rutas(G, i), p = G.P[i]; [...de.keys()].forEach(c => { if(c !== p.p && (pisaCaido(G, c) || ocupa(G, c))) de.delete(c); }); if(rol(G.P[i]).vuela) [...de.keys()].forEach(c => { if(c !== G.P[i].p && (T(G)[c] || ocupa(G, c))) de.delete(c); }); if(esInv(p)) [...de.keys()].forEach(c => { if(c !== p.p && caja(G, c)) de.delete(c); }); return de; }
   function camino(G, i, at){ const de = rutas(G, i), out = []; for(let x = at; x != null && x !== -1; x = de.get(x)) out.unshift(x); return out; }
   const saltoDe = p => rol(p).sk.findIndex(s => s.mueve);
   function saltos(G, i){
@@ -344,7 +346,7 @@ const tablero = RAD => {
   }
   // 🪤 El cepo del otro equipo que hay en esa casilla. El que vuela no lo pisa.
   const cepo = (G, i, c) => pisaCaido(G, c) || rol(G.P[i]).vuela ? null : (G.sue || []).find(x => x.t === 'cepo' && x.c === c && x.e !== G.P[i].e);
-  const frena = (G, i, c) => cepo(G, i, c) || !pisaCaido(G, c) && !esInv(G.P[i]) && caja(G, c);
+  const frena = (G, i, c) => !G.P.some((q, j) => j !== i && viva(q) && q.p === c) && (cepo(G, i, c) || !pisaCaido(G, c) && !esInv(G.P[i]) && caja(G, c));   // (en la casilla de otro no se puede frenar)
   function muerde(G, i, ev){
     const p = G.P[i], x = viva(p) && !quieta(p) && cepo(G, i, p.p); if(!x) return false;
     const l = G.sue.filter(y => y.t === 'cepo' && y.de === x.de); G.sue = G.sue.filter(y => !l.includes(y));

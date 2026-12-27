@@ -493,11 +493,16 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     // Debuffer: se desliza como un fantasma, y le gotea el caldero.
     debuffer: {async paso(g, a, b, n){ humo(a.clone().setY(.12), 0x7bd13a, 4, .15, 650, .4); await lleva(g, a, b, 250, t => { g.position.y = ALTO + .05; g.cu.rotation.z = Math.sin((n + t) * PI) * .17; g.cu.rotation.x = .16; g.cu.rotation.y = Math.sin((n + t) * PI) * .25; }); }}
   };
+  // Le deja lugar al que pasa por su casilla: se corre al costado y vuelve.
+  function haceLugar(i, c, a, b){
+    if(['avispon'].includes(fichas[i].rol)) return; const o = fichas.find((f, j) => f && j !== i && f.casilla === c && f.visible && !f.muerto); if(!o) return;
+    const q = pos(c, ALTO), d = new T.Vector3(b.z - a.z, 0, a.x - b.x).normalize().multiplyScalar(.62); tw(760, t => { const k = t < .3 ? su(t / .3) : t > .65 ? 1 - su((t - .65) / .35) : 1; if(o.casilla === c) o.position.set(q.x + d.x * k, o.position.y, q.z + d.z * k); });
+  }
   async function andar(i, camino){
     const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
     if(!l.length) return;
     mirar(g, l[0]); if(g.rol === 'avispon') suena('bzz', 0, .5); if(A1.antes) await A1.antes(g);
-    for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); g.casilla = c; if(g.rol === 'sapo') suena('salta', 110); await A1.paso(g, a, b, n++); if(!['avispon', 'mago', 'debuffer'].includes(g.rol)) suena(['tanque', 'sapo'].includes(g.rol) ? 'pisoton' : 'paso'); }
+    for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); haceLugar(i, c, a, b); g.casilla = c; if(g.rol === 'sapo') suena('salta', 110); await A1.paso(g, a, b, n++); if(!['avispon', 'mago', 'debuffer'].includes(g.rol)) suena(['tanque', 'sapo'].includes(g.rol) ? 'pisoton' : 'paso'); }
     if(A1.fin) await A1.fin(g);
     g.position.copy(pos(g.casilla, ALTO)); reposo(g);
   }

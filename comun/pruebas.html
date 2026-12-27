@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227zd"></script>
+<script src="tres-copas.js?v=ajedrez1227ze"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227zd"></script>
+<script src="ajedrez.js?v=ajedrez1227ze"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17599,6 +17599,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   // Gancho: a un obstáculo o a un rival, y va él; no le gasta el movimiento; con raíces, no.
   g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); no(usa(g, 0, {c: id(5, 5)}), 'de la nada, no'); g.P[0].raiz = 1; no(usa(g, 0, {c: id(6, 5)}), 'con raíces'); g.P[0].raiz = 0; const ga = usa(g, 0, {c: id(6, 5)}); si(ga, 'de un rival'); igual([A.dist(g.P[0].p, g.P[1].p), g.P[1].p, A.pasos(g, 0).size > 1], [1, id(6, 5), true], 'va él, y todavía camina'); si(va(g, 0, 'ataque', {b: 1}), 'y pega');
   g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 9, 5]); g.ter = {[id(5, 5)]: 'alto'}; si(usa(g, 0, {c: id(5, 5)}), 'de un obstáculo'); igual(A.dist(g.P[0].p, id(5, 5)), 1);
+  // Entre aliados se pasa, sin terminar en su casilla; los rivales cortan. Una cajita debajo de otro no lo frena.
+  { const fila = e => { const g = G(['warrior', 0, 2, 5], ['mago', e, 3, 5], ['tanque', 1, 9, 5]); g.ter = {}; A.VEC && 0; A.CEL.filter(c => A.dist(c, g.P[0].p) === 1 && c !== id(3, 5)).forEach(c => { g.ter[c] = 'alto'; }); return g; };
+    let g = fila(1); igual(A.pasos(g, 0).size, 1, 'encerrado por un rival'); g = fila(0); const l = A.pasos(g, 0); igual([l.has(id(3, 5)), l.has(id(4, 5)), A.camino(g, 0, id(4, 5)).length], [false, true, 3], 'pasa por el aliado y no se queda');
+    no(va(g, 0, '', {at: id(3, 5)}), 'en la del aliado, no'); g.sue = [{t: 'caja', c: id(3, 5), h: 999}]; si(va(g, 0, '', {at: id(4, 5)}), 'pasa'); igual([g.P[0].p, g.sue.length], [id(4, 5), 1], 'no frena en la cajita que tiene debajo el otro'); }
   // La Wallnut provoca a los rivales que tenga al lado al plantarla.
   g = G(['summoner', 0, 4, 5], ['warrior', 1, 6, 5], ['mago', 1, 8, 5], ['tanque', 0, 5, 6]); const nz = va(g, 0, 'wallnut', {c: id(5, 5)}), w = g.P.length - 1; igual([nz.ev[0].pv, g.P[1].prov, g.P[2].prov, g.P[3].prov], [[1], w, -1, -1], 'solo al rival de al lado'); igual([...new Set(A.opciones(g, 1, g.P[1].p).filter(o => o.t === 'ataque').map(o => o.b))], [w], 'y solo le puede pegar a la nuez');
   // Elegirlos: cada ficha ya viene con uno; no se repiten; entre las propias se cambian; llegan al tablero.

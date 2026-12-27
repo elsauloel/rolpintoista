@@ -189,7 +189,8 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - **Correr el mapa** (dueño, 2026-12-27): en la compu, arrastrando con la ruedita apretada, para cualquier lado y con cualquier zoom (`correr`, `libre`).
 - **El zoom** acerca más cuanto más grande es el tablero (`cerca`, `ajedrez-3d.js`), y con la rueda va hacia donde está el mouse.
 - Con el **Silencio** elegido se ven solos los cooldowns de los rivales a los que se lo puede tirar, y los de nadie más; al soltarlo, vuelve a como estaba el botón ⏳ (dueño, 2026-12-27; `ajCdVe`).
-- **Enter** confirma; si no hay nada para confirmar, pregunta si termina el turno (dueño, 2026-12-27; `ajTerminaEnter`).
+- **Enter** solo confirma. **F** termina el turno, y pregunta antes (`ajTerminaEnter`). Para mirar, también en el turno del otro: **Q** Consumibles, **W** Cooldowns, **E** ¿Qué es?, **R** todo el tablero, **C** Crónica, **M** música (dueño, 2026-12-27).
+- **⌨️ Teclas**, arriba del mapa y solo en la compu: la lista completa (`AJ_TECLAS`). Una tecla nueva se suma también ahí.
 - **Teclas de los botones** (dueño, 2026-12-27; solo en la compu): **A** el ataque, **1** y **2** los skills, **3** el consumible (`AJ_TECLA`); cada botón muestra la suya. Es lo mismo que tocarlo; si está apagado, dice por qué.
 - **Tab** (dueño, 2026-12-27; solo en la compu): en tu turno va eligiendo tus héroes que todavía pueden jugar, de izquierda a derecha; con Mayúsculas, al revés. Si el turno ya es de uno solo, no lo suelta ni le deshace los pasos.
 - **Cancelar con el botón derecho** (dueño, 2026-12-27; en la compu, y también Esc): deshace de a un paso (`ajCancela`): la placa, lo que espera el ✔, la skill o el consumible elegidos, los pasos y, por último, suelta al héroe. Lo que ya se jugó no vuelve atrás. Arrastrando con el derecho se gira la cámara.

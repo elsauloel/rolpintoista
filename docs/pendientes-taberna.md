@@ -84,7 +84,8 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 
 > Hay gente jugando: **no se publica nada** hasta que el dueño avise («cuando dejen de jugar te digo que avances»).
 
-- [~] **A1** · correr el mapa arrastrando con la ruedita apretada (compu) → programado y probado en la compu; falta ver los dos dedos del teléfono y subirlo.
-- [ ] **A2** · teclas (aprobadas por el dueño, 2026-12-27; solo en la compu): **Q** 🎒 Consumibles · **W** ⏳ Cooldowns · **E** ❓ ¿Qué es? · **R** ver todo el tablero · **F** terminar el turno
-  (y Enter queda solo para confirmar) · **C** la Crónica · **M** la música.
+- [x] **A1** · correr el mapa arrastrando con la ruedita apretada (compu) → publicado.
+- [x] **A2** · teclas (aprobadas por el dueño, 2026-12-27; solo en la compu): **Q** 🎒 Consumibles · **W** ⏳ Cooldowns · **E** ❓ ¿Qué es? · **R** ver todo el tablero · **F** terminar el turno
+  (y Enter queda solo para confirmar) · **C** la Crónica · **M** la música. Y el botón **⌨️ Teclas** arriba del mapa, con la lista completa.
 - [ ] **A3** · **más de dos equipos por mapa, hasta seis**, y que el tablero se agrande de forma razonable cuando hay más de dos (dueño, 2026-12-27) → en discusión.
+- [ ] **A4** · ajustes que sugirieron los amigos, para acentuar los roles (dueño, 2026-12-27): menos vida al Summoner, más daño al Warrior, más movimiento al Asalto → simular de a uno y juntos, y mostrar los números antes de cambiar nada.

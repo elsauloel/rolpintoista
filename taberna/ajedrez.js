@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227zi').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227zj').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -690,7 +690,7 @@ function ajAusente(va){
     else t = `⌛ Hace rato que no juega ${quien}. ${mio ? `Pueden mover su héroe: toquen ${G.sigue >= 0 ? 'al ' + AJ.TIPOS[G.P[G.sigue].rol].n : 'uno de los suyos'}` : pasa.trim()}`; }
   if(e.textContent !== t) e.textContent = t; e.hidden = !t;
 }
-setInterval(() => { if(typeof D !== 'undefined' && D && ajEs()){ ajReloj(); ajPracJuega(); const c = $('#aj-camara'); c.hidden = !(ajT && D.aj && D.aj.P); if(c.hidden){ ajCamara(false); if(ajExp) ajQueEs(false); } } }, 300);
+setInterval(() => { if(typeof D !== 'undefined' && D && ajEs()){ ajReloj(); ajPracJuega(); const c = $('#aj-camara'); c.hidden = !(ajT && D.aj && D.aj.P); if(c.hidden){ ajCamara(false); ajTeclas(false); if(ajExp) ajQueEs(false); } } }, 300);
 // En la práctica, la compu juega sola las suyas, con un respiro para que se llegue a ver.
 function ajPracJuega(){ if(ajPrac() && ajT && !ajCorre && !ajManda && !ajPPT.u && !ajFalta() && (AJ.enTablero(D) || AJ.ubicando(D)) && D.aj.turno === 1 && Date.now() - ajDesde > (AJ.ubicando(D) ? 500 : 900)) AJ.ubicando(D) ? ajCompuJuega() : ajCompuPiensa(); }
 let ajAvisa = false;
@@ -707,8 +707,15 @@ function ajReabreGM(cambia){
   if(cambia) conMesa(M => AJ.reabrirGM(M)).then(avisar);
 }
 // 🎥 El botón de la cámara (dueño, 2026-12-27): abre los controles, y dice cómo se hace con el mouse o con los dedos.
-function ajCamara(si){ const c = $('#aj-cam-caja'), b = $('#aj-cam'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
+function ajCamara(si){ if(si !== false) ajTeclas(false); const c = $('#aj-cam-caja'), b = $('#aj-cam'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
   $('#aj-cam-nota').textContent = matchMedia('(pointer:coarse)').matches ? 'También con dos dedos, en cualquier momento: abrilos o cerralos para acercar o alejar, y giralos para girar el tablero; los dos juntos para arriba o para abajo, más o menos desde arriba.' : 'También con el mouse: la rueda acerca, arrastrar gira, y arrastrar apretando la rueda corre el mapa. Doble clic: ver todo.'; }
+// ⌨️ Las teclas, en la compu (dueño, 2026-12-27: «que haya algún lugar en el mapa para ver los hotkeys»). La lista sale de acá, y las teclas hacen lo que dice cada renglón.
+const AJ_TECLAS = [
+  ['Tu turno', [['Tab', 'Elegir al siguiente héroe'], ['A', 'Ataque'], ['1', 'Primer skill'], ['2', 'Segundo skill'], ['3', 'Consumible'], ['Enter', 'Confirmar'], ['F', 'Terminar el turno'], ['Esc', 'Cancelar']]],
+  ['Para ver', [['Q', 'Consumibles'], ['W', 'Cooldowns'], ['E', '¿Qué es?'], ['R', 'Todo el tablero'], ['C', 'Crónica'], ['M', 'Música']]],
+  ['Con el mouse', [['Clic derecho', 'Cancelar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Girar la cámara'], ['Arrastrar con rueda', 'Mover el mapa']]]];
+function ajTeclas(si){ const c = $('#aj-teclas-caja'), b = $('#aj-teclas'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; if(va) ajCamara(false); c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
+  if(va) c.innerHTML = AJ_TECLAS.map(([t, l]) => `<section><b>${t}</b><dl>${l.map(([k, q]) => `<dt><kbd>${k}</kbd></dt><dd>${q}</dd>`).join('')}</dl></section>`).join(''); }
 // ---------- Clics ----------
 function ajClic(ev){
   if(ev.target.closest('[data-plata]')) return clicPlata(ev);
@@ -721,7 +728,7 @@ function ajClic(ev){
   if(q.ajInvita) return dueloInvita(q.ajInvita);
   if(b.dataset.ajTraer != null) return abrirPlata('sentar');
   if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt); if(b.id === 'aj-ve-cd') return ajVerCd(!ajVeCd);
-  if(b.id === 'aj-cam'){ ajCamara(); return; } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
+  if(b.id === 'aj-teclas') return ajTeclas(); if(b.id === 'aj-cam'){ ajCamara(); return; } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
   if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas)).then(avisar);
   if(q.ajFuego) return conMesa(M => AJ.ponerFuego(M, q.ajFuego)).then(avisar);
   if(q.ajPlata) return conMesa(M => AJ.configurar(M, {plata: q.ajPlata === '1'})).then(avisar);
@@ -789,9 +796,9 @@ function ajAccion(t){
 }
 document.addEventListener('keydown', ev => {
   if(!ajEs() || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName) || !ajSel) return;
-  if(ev.key === 'Escape'){ if(!document.querySelector('.cfj-fondo')) ajCancela(); } else if(ev.key === 'Enter' && document.activeElement.tagName !== 'BUTTON'){ ev.preventDefault(); ajAccion(ajUsando() || ajSel.at !== ajP()[ajSel.i].p ? 'si' : ev.repeat ? '' : 'nada?'); }   // (sin `preventDefault`, la misma pulsación contestaba la pregunta)
+  if(ev.key === 'Escape'){ if(!document.querySelector('.cfj-fondo')) ajCancela(); } else if(ev.key === 'Enter' && document.activeElement.tagName !== 'BUTTON'){ ev.preventDefault(); if(ajPendiente() || ajUsando() || ajSel.at !== ajP()[ajSel.i].p) ajAccion('si'); else if(!ev.repeat && ajMiTurno() && !document.querySelector('.cfj-fondo')) toast('No hay nada que confirmar. Para terminar el turno: F.'); }   // (sin `preventDefault`, la misma pulsación contestaba la pregunta)
 });
-// Con Enter y nada para confirmar, se termina el turno: pregunta antes (dueño, 2026-12-27).
+// Con la F se termina el turno (Enter solo confirma): pregunta antes (dueño, 2026-12-27).
 async function ajTerminaEnter(){
   if(!ajMiTurno() || document.querySelector('.cfj-fondo')) return; const paso = D.paso, i = ajSel.i, p = ajP()[i];
   const falta = p.hizo && p.mov ? 'Ya se movió y usó la acción' : p.hizo ? 'Todavía le queda el movimiento' : p.mov ? 'Todavía le queda la acción' : 'Todavía no se movió ni usó la acción';
@@ -807,6 +814,15 @@ document.addEventListener('keydown', ev => {
   const b = document.querySelectorAll('#aj-barra .aj-acc' + t[0])[t[1]]; if(!b) return t[0] === '.it' ? toast('No lleva ningún consumible.') : undefined;
   if(b.disabled) return toast(`${b.querySelector('b').firstChild.textContent.trim()}: ${b.querySelector('small').textContent}`); b.click();
 });
+// Las de mirar: sirven también en el turno del otro. La F termina el turno. Con la Crónica abierta, la C la cierra.
+document.addEventListener('keydown', ev => {
+  const k = ev.key.toLowerCase(); if(!'qwerfcm'.includes(k) || k.length > 1 || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
+  if(document.querySelector('.cfj-fondo') || !$('#velo-reglas').hidden) return; if(k === 'm') return $('#btn-musica').click(); if(k === 'c') return $('#btn-cronica').click();
+  if(!$('#cronica').hidden || $('#aj-camara').hidden) return;
+  if(k === 'f'){ if(!ajMiTurno() || !AJ.enTablero(D)) return; if(!ajSel) return toast('Primero elegí un héroe: tocalo, o con Tab.'); ev.preventDefault(); return ajAccion('nada?'); }
+  if(k === 'r') return ajT.camaraMueve('todo'); $({q: '#aj-ve-it', w: '#aj-ve-cd', e: '#aj-que-es'}[k]).click();
+});
+document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('#aj-teclas-caja').hidden) ajTeclas(false); });
 // Tab, en la compu (dueño, 2026-12-27): en tu turno, elige al siguiente héroe tuyo que puede jugar, de izquierda a derecha (con Mayúsculas, al revés). Los de un compañero no: esos se piden tocándolos.
 document.addEventListener('keydown', ev => {
   if(ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || !AJ.enTablero(D) || !ajMiTurno() || !ajT || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;

@@ -9,8 +9,12 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 ## Cómo se juega
 1. **La plata.** Cada uno pone lo que quiere y la casa otro tanto. Si gana el grupo, cada uno recupera lo suyo y se lleva lo mismo (también si perdió su ficha). Si gana la casa, lo pierden.
 2. **Las fichas.** Mínimo tres por lado, sin repetir dentro del equipo. Se elige **una o dos por jugador** (dueño, 2026-12-26: «una ficha o 2 fichas por jugador y listo»;
-   `D.ajPor`); las que falten para tres son **del equipo**. Dos por cabeza alcanza hasta cuatro jugadores, porque las clases son ocho. El tabernero pone siempre la misma cantidad, **a ciegas**.
+   `D.ajPor`); las que falten para tres son **del equipo**. Dos por cabeza alcanza hasta cuatro jugadores, porque las clases son ocho. El tabernero pone siempre la misma cantidad.
 3. **Piedra, papel o tijera**: el que gana elige (dueño, 2026-12-27) si pone la primera ficha, y actúa segundo, o si hace la primera movida, y entonces la primera ficha la pone el otro. Se pone una cada uno, a la vista, en la zona propia.
+   **Los héroes se eligen al ponerlos, no antes** (dueño, 2026-12-27: «el primero en poner un héroe pone el token, configura con lo que sea, y el siguiente en la ronda, viendo un token, decide cuál pone»). En el menú solo se
+   configura la partida (mapa, incendio, reloj, cajitas, cuántos). `ubicar(G, rol, casilla, {id, it, da, bi})`; `G.cada`: cuántos pone cada equipo. En pantalla, las ocho clases abajo (`ajEligeHtml`; apagadas las que ya están en
+   el equipo) y «ver y cambiar» abre su ficha: skills, bicho y consumible (`ajEquipaHtml`). De quién es lo decide `esDe`: del que lo pone hasta que tenga los suyos, después del equipo. Hay el doble de reloj para poner (`plazo`).
+   Por plata, primero ponen todos y arranca solo; amistoso, va derecho. La compu contesta con la clase que mejor va contra las que ya están (`CONTRA`, `eligeRol`), según la dificultad.
 4. **El que puso primero actúa segundo** (criterio de Claude, a pedido del dueño): poner primero es mostrar primero y actuar segundo compensa, porque el otro tiene que acercarse.
 5. **Una ficha por turno**, un equipo y después el otro; en cada ronda juega una vez cada una. Se mueve y hace **una sola cosa**, en cualquier orden (dueño, 2026-12-27; `hizo`: ya actuó y le queda caminar. El Tiro cargado no: cierra el turno). **Caminando se pasa por las casillas de los aliados**, sin terminar ahí (dueño, 2026-12-27; `corta`); los rivales y la Wallnut cortan el paso. Sin dados: el daño se ve antes de confirmar. ⏱ Reloj de 30 segundos, que el GM prende, apaga o cambia (15 a 90, `D.ajSeg`): si se acaba, **el incendio se adelanta una ronda** y el turno no se pierde (dueño, 2026-12-26: «que perder el turno sea mucho… que te aparezca bien comunicado para que genere tensión»). Una vez por turno (`aj.tarde`, `aj.apuro`). Si alguien no contesta, el GM tiene «⏩ Pasar el turno del grupo». El reloj corre desde que termina de verse la jugada anterior (incluye decidir quién va); caminar o usar un consumible no lo empieza de nuevo. Pasado un minuto sin jugada sale «Hace rato que no juega…» (`ajAusente`, con o sin reloj): avisa, no saca el turno.
 6. **Quién maneja cada ficha del grupo**: cada uno la suya (o las dos); las del equipo se turnan, una ronda cada jugador. Es un acuerdo, no un candado: tocar la de otro pregunta «la muevo yo» y deja (por si
@@ -37,7 +41,6 @@ Es una excepción a «solo compu»: vale para la taberna, no para las demás her
 **Detalles de pantalla** (dueño, 2026-12-27): la ficha camina una sola vez, al elegir la casilla; al confirmar se queda y al cancelar vuelve; el ✔ (quedarse en esa casilla; **no termina el turno**, dueño, 2026-12-27: el turno termina cuando se movió y actuó, o con «🏁 Terminar turno», que está siempre) y el ✕ (volver) salen sobre la misma ficha (`confirma`), y también confirman las skills y los consumibles que no llevan blanco (Sigilo, Escudo, Pota…) y, en el teléfono, el blanco o la casilla que se tocó. Nada se confirma en la botonera, además del menú. En los botones, «⚔️ 2 · 🏹 4» (sin la palabra «rango»), también apagados;
 al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qué no se puede). Una pantalla con la versión anterior se recarga sola, salvo en plena partida (`avisarVersion`).
 
-**El tabernero puede cambiar lo suyo después del Listo**, mientras se arman los equipos (`reabrirGM`; dueño, 2026-12-27).
 
 ## Las fichas (vida · pasos · alcance; el ataque saca 2, y el del Warrior 3)
 Ajuste del 2026-12-27 (lo sugirió el grupo, «para acentuar sus roles»; aprobado por el dueño): Warrior de 8 a 6 de vida y de 2 a 3 de daño, Asalto de 4 a 5 pasos, Summoner de 7 a 6 de vida y Support de 6 a 7. Simulado, con 3 héroes
@@ -49,7 +52,7 @@ y con 5 (cuánto gana el equipo que lo lleva): Warrior 55 y 49 (era 62 y 52), As
 - **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
 - **Mago** 5 · 2 · hasta 3. *Bola de fuego*: a cualquier casilla que vea, hasta 4: 2 a los que estén ahí y al lado, también propios (espera 2). *Teletransporte*: hasta 4, en vez de caminar; no gasta la acción (confirmado por el dueño, 2026-12-26; el botón lo dice) (espera 2).
 - **Support** 7 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
-- **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 2).
+- **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 2). En las manos lleva una **calavera** que abre la mandíbula al atacar (dueño, 2026-12-27; antes, un caldero que no se entendía).
 
 - **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 6 · 2 · hasta 2. *Avispón*: aparece al lado (espera 2). *Wallnut*: la planta hasta a 3 (espera 2).
   - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Juega **en el
@@ -139,10 +142,9 @@ los que ganan recuperan lo suyo y se reparten lo de los que pierden (si no da ju
 **Sin el GM**: un jugador puede abrir la mesa, y los sentados la acomodan (`ajMando`). El reloj lo llevan las pantallas de los jugadores (`ajLleva1`; que lo avisen dos no hace nada). Pasado un minuto sin jugar se le puede pasar el turno al
 rival, solo en amistoso. Por plata hace falta el GM: paga su pantalla (si no está, la partida queda esperando el pago).
 
-**El armado, en orden** (dueño, 2026-12-26: era raro que la invocación del Summoner apareciera antes que las fichas): las tarjetas, debajo con quién va el Summoner, y al final qué lleva cada uno. Al completar las fichas, la pantalla baja sola a lo que sigue.
 
 ## El tabernero
-Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar» el armado (los que no pusieron no juegan y lo que falta sale al azar) y el interruptor del reloj. Su pantalla lleva el reloj y paga.
+Tiene «🤖 Que juegue la compu» (hace la jugada de ese turno), «⏩ Apurar» (los que no pusieron plata no juegan) y el interruptor del reloj. Su pantalla lleva el reloj y paga.
 
 ## Más adelante (dueño, 2026-12-26)
 - **Razas de enemigos para el GM**: «si juegan contra arpías, tienen un desafío. Si juegan contra goblins, tienen un desafío. Si juegan contra enanos, inventarles características que planteen
@@ -244,10 +246,9 @@ De dos a seis equipos en el mismo mapa, todos contra todos. En **la práctica** 
 | Summoner | Pota +4, Cuerno +3 | Gancho −6, Cepo −2 |
 
 Ojo: mide cómo los usa la compu. El Gancho, el Cepo y la Poción de revivir piden un plan, y una persona les puede sacar más.
-La compu lo usa al armar su equipo en la práctica (`repartir`): la Difícil reparte lo mejor, la Normal acierta a medias y las fáciles agarran cualquiera. Solo con eso, jugando igual, se pasa de 48 a 62 de cada 100.
+La compu lo usa al poner sus héroes en la práctica (`itemPara`): la Difícil elige lo mejor, la Normal acierta a medias y las fáciles agarran cualquiera. Solo con eso, jugando igual, se pasa de 48 a 62 de cada 100.
 
-**Elegir un consumible que ya lleva otra ficha** (dueño, 2026-12-27): se puede siempre, aunque la otra ficha sea de un compañero, y se los cambian. Cada botón dice quién lo lleva: ✔ si ya lo eligió alguien, 🎲 si
-le tocó al azar; después de un cambio se cuenta con qué quedó cada una.
+**Elegir un consumible que ya lleva otra ficha** (dueño, 2026-12-27): se puede siempre, aunque la otra ficha sea de un compañero, y se los cambian: el otro se queda con el que le había tocado al azar al que se está poniendo. Cada botón dice quién lo lleva.
 
 ## El ajedrez como juego aparte (dueño, 2026-12-26)
 

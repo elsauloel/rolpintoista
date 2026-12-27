@@ -382,13 +382,14 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const fichas = []; let sel = -1;
   const etiquetas = document.createElement('div'); etiquetas.className = 'aj-etiquetas'; caja0.appendChild(etiquetas);
   // El ✔ y el ✕ sobre la ficha que se acaba de mover (dueño, 2026-12-27): se confirma ahí mismo, sin ir a buscar el menú.
-  const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1, ticC = -1;
-  tic.innerHTML = '<button type="button" class="si" data-aj-acc="si" aria-label="Confirmar">✔</button><button type="button" class="no" data-aj-acc="no" aria-label="Cancelar">✕</button>'; caja0.appendChild(tic);
-  function confirma(i, c = -1){ ticEn = i; ticC = i < 0 ? c : -1; tic.hidden = ticEn < 0 && ticC < 0; }   // sobre la ficha `i`, o sobre la casilla `c`   // (el ✔ solo confirma la casilla: el turno se termina con el botón de abajo)
+  const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1, ticC = -1, ticGira = false;
+  tic.innerHTML = '<button type="button" class="gi" data-aj-acc="girai" aria-label="Girar a la izquierda">↺</button><button type="button" class="gi" data-aj-acc="girad" aria-label="Girar a la derecha">↻</button><button type="button" class="si" data-aj-acc="si" aria-label="Confirmar">✔</button><button type="button" class="no" data-aj-acc="no" aria-label="Cancelar">✕</button>'; caja0.appendChild(tic);
+  function confirma(i, c = -1, gira = false){ if(gira && !(ticGira && ticC === c)) tic.classList.toggle('arriba', v3.copy(pos(c, ALTO)).project(cam).y < -.1); ticGira = gira; tic.classList.toggle('gira', gira); if(gira) tic.style.transform = '';   // (el cepo: un comando fijo en el borde que no lo tapa)
+    ticEn = i; ticC = i < 0 ? c : -1; tic.hidden = ticEn < 0 && ticC < 0; }   // sobre la ficha `i`, o sobre la casilla `c`   // (el ✔ solo confirma la casilla: el turno se termina con el botón de abajo)
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
-    velo(g, p.sig ? .34 : 1);
+    velo(g, p.sig ? .34 : 1); g.tit = !!p.tit;
     g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
@@ -432,6 +433,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function recibe(x, alVida, color){
     const g = fichas[x.i]; if(!g) return null;
     suena(x.ojo ? 'nada' : x.d < 0 ? 'cura' : x.d ? x.m && g.nuez ? 'rompe' : 'golpe' : ''); if(x.d > 0 && x.m && !g.nuez) suena('cae', BICHO.includes(g.rol) ? 380 : 520);
+    if(x.tit){ suena('nada'); numero(x.i, '✨ ¡Nada!', 'cura'); onda(g.position, 0xffe08a, .8, 450); alVida(x.i, 0); return espera(300); }
     if(x.ojo){ numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
     if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
     alVida(x.i, x.d);
@@ -712,7 +714,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   async function pisado(x, alVida){
     const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, .09), o = trampera(); manchas.forEach((q, k) => { if(k.startsWith('cepo') && x.zona.includes(+k.slice(4))){ S.remove(q); manchas.delete(k); } });
     S.add(o); o.position.copy(p); o.scale.setScalar(1.5); hojas(p.clone().setY(.3), 14); polvo(p); suena('clac', 200); await tw(130, t => { o.position.y = -.2 + .29 * t; }); await tw(110, t => o.abre(1 - t)); chispas(p.clone().setY(.4), 0xfff0c0, 14, 380); numero(x.p, '¡CLAC!', 'crit'); onda(p, 0xffc860, .9, 360);
-    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); await espera(380); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
+    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); if(!x.ob.some(q => q.m)) numero(x.p, 'Pierde el turno', 'crit'); await espera(620); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
   }
   async function levanta(g, p, vida){ reposo(g); velo(g, 1); g.visible = true; g.et.hidden = false; vida(); await tw(640, t => { tumba(g, 1 - su(t)); g.position.y += seno(t) * .5; }); tumba(g, 0); g.muerto = false; polvo(p); }
   // El Ankh: cae el golpe, sube una cruz de oro y vuelve a pararse.
@@ -849,13 +851,14 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const s = t / 1000;
     fichas.forEach((g, i) => { if(!g.visible || g.muerto) return; const b = quieto ? 0 : Math.sin(s * 2.4 + g.fase); if(!vivas.size) g.cu.scale.set(1 - b * .012, 1 + b * .02, 1 - b * .012); if(g.orbe) g.orbe.rotation.y = s * 2; if(g.cola && !vivas.size) g.cola.rotation.y = Math.sin(s * 5 + g.fase) * .35; if(g.papada && !vivas.size){ const u = Math.pow(Math.max(0, Math.sin(s * 1.7 + g.fase)), 3); g.papada.scale.set(1.3 + .3 * u, .75 + .4 * u, .8 + .35 * u); } if(g.vuela) g.vuela.position.y = .62 + Math.sin(s * 3 + g.fase) * .04; if(g.alas) g.alas.forEach(w => { w.rotation.z = w.lado * (.35 + Math.sin(s * 40) * .45); });
       let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
+    fichas.forEach(g => { if(g.tit && !g.muerto) velo(g, quieto ? .55 : Math.sin(s * 9) > 0 ? .95 : .3); });   // ✨ recién levantado: titila (dueño, 2026-12-27)
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
     if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
     manchas.forEach(g => { if(g.late) g.late(s); }); brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
-    if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); } else if(ticC >= 0) proyecta(tic, pos(ticC, ALTO));
+    if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); } else if(ticC >= 0 && !ticGira) proyecta(tic, pos(ticC, ALTO));
     flota.forEach(e => proyecta(e, e.p));
   }
   medir(); if(!manual) requestAnimationFrame(cuadro);

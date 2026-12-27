@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227y"></script>
+<script src="tres-copas.js?v=ajedrez1227z"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227y"></script>
+<script src="ajedrez.js?v=ajedrez1227z"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17549,6 +17549,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   let g = G(['shooter', 0, 3, 5, 'bomba'], ['mago', 0, 5, 6], ['tanque', 1, 6, 5], ['warrior', 1, 0, 0]);
   no(usa(g, 0, {c: id(9, 5)}), 'no llega'); si(usa(g, 0, {at: id(4, 5), c: id(5, 5)}), 'camina y tira'); igual([g.P[2].v, g.P[0].v, g.P[1].v, g.P[0].p, g.turno, g.sigue], [10, 4, 4, id(4, 5), 0, 0], 'toca a los que tiene al lado, suyos también, y sigue su turno');
   no(va(g, 1, 'ataque', {b: 2}), 'primero termina esa ficha'); no(usa(g, 0, {c: id(5, 5)}), 'una sola vez'); no(va(g, 0, '', {at: id(3, 5)}), 'ya caminó'); no(va(g, 0, 'tiro', {b: 2}), 'el tiro cargado, sin moverse'); si(va(g, 0, 'ataque', {b: 2}), 'y ataca'); igual([g.P[2].v, g.turno, g.sigue, !!g.P[0].mov], [8, 1, -1, false]);
+  // La bomba rompe obstáculos y cajitas, aunque no agarre a nadie; no toca el resto ni el mapa de muestra.
+  { const g = G(['shooter', 0, 3, 5, 'bomba'], ['tanque', 1, 9, 5]), mio = {[id(5, 5)]: 'alto', [id(6, 5)]: 'bajo', [id(8, 5)]: 'alto'}; g.ter = mio; g.sue = [{t: 'caja', c: id(4, 5), h: 999, it: 'potas', ve: [0]}, {t: 'caja', c: id(1, 5), h: 999}];
+    const x = usa(g, 0, {c: id(5, 5)}).ev.find(y => y.t === 'item'); igual([Object.keys(g.ter), g.sue.map(y => y.c), g.rot, x.rot.length, x.cj], [[String(id(8, 5))], [id(1, 5)], [{c: id(5, 5), t: 'alto'}, {c: id(6, 5), t: 'bajo'}], 2, [id(4, 5)]], 'rompe lo de su zona'); igual(Object.keys(mio).length, 3, 'sin tocar el de antes');
+    const v = G(['shooter', 0, 3, 5, 'bomba'], ['tanque', 1, 9, 5]); v.ter = {}; no(usa(v, 0, {c: id(5, 5)}), 'donde no hay nada, no'); }
   // La Pota: se cura él solo, sin pasarse. El cuerno: él y los suyos hasta a 2.
   g = G(['support', 0, 5, 5, 'potas'], ['mago', 0, 5, 6, '', {v: 1}], ['tanque', 1, 0, 0]); no(usa(g, 0), 'está sano'); g.P[0].v = 1; si(usa(g, 0), 'se la toma'); igual(g.P.map(p => p.v), [4, 1, 11], 'cura 3, solo a él');
   g = G(['warrior', 0, 4, 5, 'cuerno'], ['tanque', 1, 5, 5]); si(usa(g, 0), 'suena'); igual(A.opciones(g, 0, g.P[0].p).find(o => o.t === 'ataque').d, 3, 'se ve antes'); si(va(g, 0, 'ataque', {b: 1}), 'pega'); igual([g.P[1].v, g.P[0].cue], [8, 0], 'uno más, una vez');

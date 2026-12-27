@@ -250,12 +250,12 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function tamano(rad){ A = Ajedrez.para(rad); LADO = 1.04 * rad + 1.34; TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
     const k = LADO + 1.5; Object.assign(sol.shadow.camera, {left: -k, right: k, top: k, bottom: -k, far: 80}); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(-6, 11, 4).multiplyScalar(k / 8); }
   tamano(5);
-  const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = [];
+  const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = []; const rotas = new Set();
   // `semilla`: el número de la partida: qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso. `ter`: dónde están (los de esta partida; si no, los de muestra).
   // (`mira`: lo que tiene cara mira para el lado del grupo.)
   function mapa(k, semilla = 0, ter, rad = 5){
     if(rad !== A.RAD){ tamano(rad); medir(); }
-    const T0 = ter || A.terreno[k], clave = rad + k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = [];
+    const T0 = ter || A.terreno[k], clave = rad + k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = []; rotas.clear();
     const [, borde, col] = PISO[k];
     add(capa, cil(LADO + .05, LADO + .25, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
     add(capa, new T.TorusGeometry(LADO, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
@@ -271,6 +271,11 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     });
     cielo.color.set(k === 'bosque' ? 0xe6f2c8 : k === 'templo' ? 0xd5e0f2 : 0xffe6c0);
   }
+  // 💣 Los obstáculos que rompió la bomba: se van y quedan unos escombros chatos, que no tapan nada.
+  function rotos(l){ l.forEach(i => {
+    if(rotas.has(i) || !casillas[i]) return; rotas.add(i); capa.children.filter(g => g.isGroup && g.userData.i === i).forEach(g => capa.remove(g));
+    const az = sembrar('rotos' + i), g = new T.Group(); g.position.copy(pos(i)).setY(ALTO); for(let n = 0; n < 7; n++){ const a = n * .9 + az() * .6, d = .12 + az() * .3, t = .06 + az() * .07; add(g, caja(t * 1.5, t * .7, t), M([0x6b5a48, 0x8a7a66, 0x4a3b2e][n % 3], {roughness: .95}), Math.cos(a) * d, t * .35, Math.sin(a) * d, az() * .3, az() * 6, az() * .3); }
+    g.traverse(o => { o.userData.i = i; }); capa.add(g); }); }
   let zonaVista = '';
   function zonas(f){ const v = mapaVisto + f; if(v === zonaVista) return; zonaVista = v; TINTE.forEach(z => z.l.forEach(i => casillas[i].material.color.copy(casillas[i].userData.k0).lerp(z.c, f))); }
   // 🔥 El incendio (dueño, 2026-12-26): los `n` anillos de afuera, prendidos. Cinco llamas por casilla, contra el borde para no tapar a la ficha; se dibujan todas juntas.
@@ -662,7 +667,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     async cuerno(g, x){ const o = new T.Group(); add(o, cono(.17, .5, 14), M(0xf0dfb8), 0, 0, 0, -PI / 2); add(o, tor(.17, .025), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, 0, .25); const f = frente(g); S.add(o); await tw(260, t => { o.position.copy(g.position).addScaledVector(f, .45).setY(.7 + .5 * su(t)); o.rotation.set(-.35 * su(t), g.gira, 0); g.cu.rotation.x = -.25 * su(t); }); numero(x.p, '¡TUUU!', 'crit');
       for(let k = 0; k < 3; k++){ onda(g.position, 0xffd060, 1.6 + k * .7, 620); await tw(210, t => { o.scale.setScalar(1 + .18 * seno(t)); g.cu.scale.setScalar(1 + .05 * seno(t)); }); } x.ob.forEach(q => { const h = fichas[q.i]; numero(q.i, '⚔️ +1', 'cura'); columna(h.position, 0xffc040, 600, .4, 1.8); tw(500, t => { h.position.y = ALTO + seno(t) * .18; }); }); await espera(560); await tw(180, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
     async bomba(g, x, dan){ const z = pos(x.c, .25), o = new T.Group(); add(o, esf(.17), M(0x23252c, {roughness: .3, metalness: .3})); add(o, cil(.05, .05, .06, 10), M(0x555b66), 0, .18, 0); add(o, cil(.012, .012, .12, 6), M(0xd8c79a), .02, .26, 0, 0, 0, -.4); add(o, esf(.045), basic(0xffd060), .05, .32, 0); await tira(g, o, z, 560, p => chispas(p, 0xffc040, 3, 260));
-      S.add(o); o.position.copy(z); o.rotation.set(0, 0, 0); await tw(280, t => { o.scale.setScalar(1 + .35 * Math.abs(Math.sin(t * PI * 3))); }); S.remove(o); luzazo(z.clone().setY(.8), 0xffa040, 80, 500); onda(z, 0xffb040, 1.7, 480); onda(z, 0xfff0c0, 1.1, 360); humo(z, 0xffa030, 9, .6, 480, .8); humo(z, 0x40383a, 9, .7, 1100, .5); chispas(z, 0xffc040, 26, 750); await dan(0xffa030); },
+      S.add(o); o.position.copy(z); o.rotation.set(0, 0, 0); await tw(280, t => { o.scale.setScalar(1 + .35 * Math.abs(Math.sin(t * PI * 3))); }); S.remove(o); luzazo(z.clone().setY(.8), 0xffa040, 80, 500); onda(z, 0xffb040, 1.7, 480); onda(z, 0xfff0c0, 1.1, 360); humo(z, 0xffa030, 9, .6, 480, .8); humo(z, 0x40383a, 9, .7, 1100, .5); chispas(z, 0xffc040, 26, 750);
+      if(x.rot || x.cj) suena('rompe', 60); (x.rot || []).forEach(c => { const q = pos(c, .35); humo(q, 0x8a7a66, 8, .5, 900, .6); chispas(q, 0x9a8468, 14, 700); }); rotos(x.rot || []); (x.cj || []).forEach(c => { saca('caja' + c); humo(pos(c, .35), 0x6a4a2a, 6, .4, 800, .6); chispas(pos(c, .35), 0xf0b429, 14, 700); });
+      await dan(0xffa030); if(x.rot || x.cj) await espera(350); },
     async botella(g, x){ const o = frasco(0xd8842a); add(o, cono(.05, .16, 6), basic(0xffb040), 0, .3, 0); const z = pos(x.c, .15); await tira(g, o, z, 520, p => humo(p, 0xff8a30, 1, .1, 300, .6)); luzazo(z.clone().setY(.7), 0xff7a20, 45, 600); chispas(z, 0xffb040, 20, 650); humo(z, 0xff6a20, 6, .45, 520, .7); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'botella'}))]); await espera(620); },
     // Le tira la poción al caído: el frasco revienta, sube un remolino de oro y se levanta.
     async revive(g, x, dan, f){ if(!f) return; const z = pos(x.c, .3), o = frasco(0xffc63a); await tira(g, o, z, 620, p => chispas(p.clone(), 0xffd870, 1, 300)); onda(z, 0xffc040, 1, 520); chispas(z, 0xffe08a, 22, 650); humo(z, 0xffc860, 6, .35, 600, .5); await espera(180);
@@ -836,6 +843,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

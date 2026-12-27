@@ -55,7 +55,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227y').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227z').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -190,7 +190,7 @@ async function ajToca(q, dedo){
   }
   if(ajSel && ajP()[ajSel.i].nue && ajSel.i !== q.f && !ajPuede(q.f)) return toast('Primero elegí con cuál te quedás.');
   if(ajSel){
-    const don = ajDonde(); if(don.size){ if(don.has(q.c)) return ajDosToques(q, dedo) && ajConfirmar(don.get(q.c)); return toast(ajSel.arma === 'item' && D.aj.P[ajSel.i].it === 'bomba' ? 'Tocá una de las violetas: donde la bomba alcanza a algún rival.' : 'Tocá una de las casillas violetas, o elegí otra acción.'); }
+    const don = ajDonde(); if(don.size){ if(don.has(q.c)) return ajDosToques(q, dedo) && ajConfirmar(don.get(q.c)); return toast(ajSel.arma === 'item' && D.aj.P[ajSel.i].it === 'bomba' ? 'Tocá una de las violetas: donde la bomba agarra a un rival, un obstáculo o una cajita.' : 'Tocá una de las casillas violetas, o elegí otra acción.'); }
     const o = ajArmadas().find(x => x.b >= 0 && x.b === q.f) || ajArmadas().find(x => x.b < 0 && ajSel.usa && x.ob.includes(q.f));
     if(o && !ajDosToques(q, dedo)) return;
     if(o && ajPropia(o)){ const paso = D.paso; if(!(await Confirmar.preguntar('Es de tu equipo. Gastás la acción en romperla.', {titulo: '¿Romper la Wallnut?', si: 'Romperla'})) || !D || D.paso !== paso || !ajSel) return; }
@@ -250,10 +250,12 @@ function ajPintarTablero(){
   const G = D.aj;
   // El turno del bicho: queda elegido solo, para no gastar un clic.
   if(!ajSel && ajMiTurno() && G.paso === 'jugar' && G.sigue >= 0 && ajAvispon !== D.paso && ajManejo(G.sigue)){ ajAvispon = D.paso; ajElegirFicha(G.sigue); }
-  ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano, G && AJ.obstaculos(G), AJ.RAD); ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado());
+  ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano, G && {...AJ.obstaculos(G), ...Object.fromEntries((G.rot || []).map(x => [x.c, x.t]))}, AJ.RAD);   // (con los que rompió la bomba, para que los demás no cambien de lugar; `rotos` los saca)
+  ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado());
   const luz = {}, bla = {}, quieto = !ajCorre && !(G && G.P && ajFalta());
   if(!G || !G.P){ ajT.pintarLuces(luz); ajT.blancos(bla); ajT.elegir(-1); return; }
   if(quieto){ ajVida = G.P.map(p => p.v); ajT.sincronizar(G.P, ajSinc()); }
+  if(quieto) ajT.rotos((G.rot || []).map(x => x.c));
   if(quieto) ajT.suelo((G.sue || []).filter(x => x.t !== 'cepo' || ajVeDe(x.e)).map(x => x.t === 'caja' ? {...x, bajo: G.P.some((p, i) => p.p === x.c && (AJ.viva(p) || AJ.cadaver(G, i)))} : x).concat(G.cae >= 0 ? [{t: 'sombra', c: G.cae}] : []));
   if(quieto) ajT.fuego(G.paso === 'ubicar' ? 0 : AJ.limite(G, G.ronda));
   if(G.paso === 'jugar'){ const ya = AJ.limite(G, G.ronda), l = AJ.limite(G, G.ronda + 1); if(l > ya) AJ.CEL.forEach(c => { if(AJ.anillo(c) < l && AJ.anillo(c) >= ya) luz[c] = 0xb02408; }); }   // lo que se prende al terminar la ronda
@@ -479,7 +481,7 @@ function ajBarraHtml(){
   });
   if(sk) h += grupo(R.sk.length > 1 ? 'Skills · ⏳ espera' : 'Skill', 'sk', sk);
   if(p.it){ const I = AJ.ITEMS[p.it], us = ajDe('item'), usa = ajSel.arma === 'item' && ajSel.usa && us.length;
-    const noIt = I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'ningún rival a tiro', cepo: 'no entra en ningún lado', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede';
+    const noIt = I.solo ? '🎒 se usa solo' : us.length ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'nada a tiro', cepo: 'no entra en ningún lado', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede';
     h += grupo('Consumible', 'it', bot('item', I.ico, I.n, usa ? '✔ tocá para confirmar' : `${I.alc ? rgo(I.alc) + ' · ' : ''}no gasta la acción`, noIt && I.alc ? `${rgo(I.alc)} · ${noIt}` : noIt, det(`${I.ico} ${I.n}`, I.txt, {d: 0, alc: I.alc, otra: '🎒 Se usa una sola vez y no gasta la acción', no: I.solo ? '' : noIt}), 'it', 0, I.alc)); }
   h += `<div class="aj-grupo fin"><span>Terminar</span><div><button type="button" class="aj-acc fin" data-aj-acc="nada" data-aj-det="Termina el turno de este héroe, sin hacer nada más."><b>🏁 Terminar turno</b><small>${p.hizo && p.mov ? 'sin usar el consumible' : p.hizo ? ajSel.at === p.p ? 'sin usar el movimiento' : 'y quedarse acá' : seMovio ? 'sin usar la acción' : 'sin usar nada más'}</small></button>${ajSel.at !== p.p || ajUsando() || p.hizo || p.mov ? '' : '<button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button>'}</div></div>`;
   const s0 = R.sk.map(s => AJ.skDe(p.bi, s)).find(s => ajSel.salta ? s.mueve : s.t === ajSel.arma), que = ajSel.arma === 'item' && p.it ? AJ.ITEMS[p.it].txt : s0 ? s0.txt : '';   // en el teléfono no hay cartelito al pasar por encima
@@ -731,6 +733,16 @@ document.addEventListener('keydown', ev => {
   const bs = [...document.querySelectorAll('#aj-barra .aj-acc')], k = {1: 0, 2: 1, 3: 2, 4: 3}[ev.key];
   if(ev.key === 'Escape'){ if(!document.querySelector('.cfj-fondo')) ajCancela(); } else if(ev.key === 'Enter' && document.activeElement.tagName !== 'BUTTON') ajAccion(ajUsando() || ajSel.at !== ajP()[ajSel.i].p ? 'si' : 'nada'); else if(k != null && bs[k] && !bs[k].disabled) bs[k].click();
 });
+// Tab, en la compu (dueño, 2026-12-27): en tu turno, elige al siguiente héroe tuyo que puede jugar, de izquierda a derecha (con Mayúsculas, al revés). Los de un compañero no: esos se piden tocándolos.
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || !AJ.enTablero(D) || !ajMiTurno() || !ajT || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
+  if(document.querySelector('.cfj-fondo') || !$('#velo-reglas').hidden || !$('#cronica').hidden) return;   // (con algo abierto, el Tab de siempre)
+  const l = ajP().map((p, i) => i).filter(i => ajPuede(i) && ajManejo(i)).sort((a, b) => ajT.pantalla(ajP()[a].p).x - ajT.pantalla(ajP()[b].p).x || a - b); if(!l.length) return;
+  ev.preventDefault(); if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const k = ajSel ? l.indexOf(ajSel.i) : -1, i = l[k < 0 ? ev.shiftKey ? l.length - 1 : 0 : (k + (ev.shiftKey ? l.length - 1 : 1)) % l.length];
+  if(ajSel && ajSel.i === i) return;   // es el único: no se le deshace nada
+  ajMira = null; ajFija = null; ajDeshacer(); ajElegirFicha(i); ajPintarTablero(); ajPintarHud(); ajInfo();
+});
 // ✕ con el botón derecho, en la compu (dueño, 2026-12-27), o con Esc: deshace de a un paso, de lo último a lo primero. La placa abierta, lo que espera el ✔, la skill o el consumible elegidos, los pasos dados y, por último, suelta al héroe.
 function ajCancela(){
   if(!ajEs() || ajCorre || ajManda) return;
@@ -759,7 +771,7 @@ function ajPanelHtml(){
   if(D.fase === 'espera') return `<h2>${AJ.MODOS[AJ.modo(D)].ico} ${AJ.MODOS[AJ.modo(D)].n}</h2><p>${ajComoTxt()} ${ajCasa() ? 'Son mínimo tres héroes, entre todos, y el tabernero pone la misma cantidad. ' : 'Los dos lados llevan los mismos héroes. '}Gana el que voltea a todos los del otro.</p>`;
   if(D.fase === 'fin') return `<h2>Partida terminada</h2>${!anim && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
   if(G.paso === 'armar') return `<h2>Armando los equipos</h2><p class="chico">${AJ.cuantas(D)} héroes por lado, sin repetir. Nadie ve los del otro hasta que se ponen en el tablero.</p>`;
-  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: tiene un movimiento y una acción (un ataque o un skill), en el orden que quieras. En cada ronda juega una vez cada uno. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando y se acerca con la rueda. El botón derecho cancela, de a un paso.'}</p>`;
+  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: tiene un movimiento y una acción (un ataque o un skill), en el orden que quieras. En cada ronda juega una vez cada uno. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando y se acerca con la rueda. Tab pasa de un héroe tuyo a otro, y el botón derecho cancela, de a un paso.'}</p>`;
 }
 // Sentarse: por plata, con el cartel de siempre; amistoso, directo. El GM también puede sentarse, entre jugadores.
 function ajSentarHtml(libres){

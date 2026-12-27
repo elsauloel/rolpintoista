@@ -1025,3 +1025,6 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-dado.rueda{animation:aj-rueda .5s linear infinite}@keyframes aj-rueda{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-13px) rotate(120deg)}65%{transform:translateY(2px) rotate(240deg)}100%{transform:rotate(360deg)}}
 .aj-tira.gana .aj-dado{filter:drop-shadow(0 0 5px #ffe08a) drop-shadow(0 0 12px rgba(255,200,80,.9));animation:aj-salta .45s ease-out}@keyframes aj-salta{40%{transform:scale(1.22)}}.aj-tira.gana small{color:#ffe08a;font-weight:700}
 @media(prefers-reduced-motion:reduce){.aj-dado.rueda,.aj-tira.gana .aj-dado{animation:none}}
+/* ✔ y ✕ también entre los botones */
+.aj-barra .aj-acc.si{background:linear-gradient(#2c9d6b,#1a6b46);border-color:#8df0bd;color:#fff}
+.aj-fila{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:6px}.aj-fila .aj-nom{margin:0}.aj-fila .pide>span,.aj-fila .pide small{display:none}.aj-fila .pide>div{display:flex;gap:5px}.aj-fila .aj-acc{min-height:34px;padding:3px 12px}

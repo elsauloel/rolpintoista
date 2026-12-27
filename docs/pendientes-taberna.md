@@ -79,3 +79,11 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [x] **T20** · 🎬 **Tráiler de un minuto con lo nuevo del ajedrez** (dueño, 2026-12-27): partida libre, contra la compu, contra un amigo, la cajita, peleas, los héroes y los mapas.
   → Hecho (2026-12-27): mandado al dueño (el video no va en el repo).
 - **♟️ Ajedrez: la dificultad «Muy difícil»** (dueño, 2026-12-27). Con el método de la Difícil, pensar más no alcanza; ver el final de [`minijuego-ajedrez.md`](minijuego-ajedrez.md).
+
+## ⏸ Ajedrez: en espera mientras juegan (dueño, 2026-12-27)
+
+> Hay gente jugando: **no se publica nada** hasta que el dueño avise («cuando dejen de jugar te digo que avances»).
+
+- [~] **A1** · correr el mapa arrastrando con la ruedita apretada (compu) → programado y probado en la compu; falta ver los dos dedos del teléfono y subirlo.
+- [ ] **A2** · teclas (aprobadas por el dueño, 2026-12-27; solo en la compu): **Q** 🎒 Consumibles · **W** ⏳ Cooldowns · **E** ❓ ¿Qué es? · **R** ver todo el tablero · **F** terminar el turno
+  (y Enter queda solo para confirmar) · **C** la Crónica · **M** la música.

@@ -784,7 +784,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const t = Math.max(0, 1 - a.z) * LADO * 1.25, r = Math.hypot(a.x, a.y); if(r > t){ a.x *= t / r; a.y *= t / r; } const yo = ++camT; if(manual){ Object.assign(orb, a); return; }
     const t0 = performance.now(), paso1 = () => { if(yo !== camT) return; const k = Math.min(1, (performance.now() - t0) / 220), e = 1 - (1 - k) * (1 - k); ['a', 'inc', 'z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(paso1); }; paso1();
   }
-  function correr(dx, dy){ const a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(0, 1 - orb.z) * LADO * 1.25, q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
+  // Cuánto se puede alejar del centro: según lo acercado que esté, o `libre` (con la ruedita). Si quedó más afuera de lo que toca, al acercar o alejar vuelve de a poco, sin saltos.
+  function correr(dx, dy, libre){ const antes = Math.hypot(orb.x, orb.y), a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(Math.max(0, 1 - orb.z) * LADO * 1.25, libre || antes * .9), q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
   // Qué gesto es, cuando ya se nota: 'angulo' (los dos dedos van para el mismo lado) o 'pinza'. Queda fijo hasta levantar un dedo, para que acercar no mueva el picado sin querer.
   const gesto = () => { const [p, q] = [...dedos.values()].map(d => [d.x - d.x0, d.y - d.y0]), a = Math.hypot(...p), b = Math.hypot(...q); if(Math.min(a, b) > 6) return (p[0] * q[0] + p[1] * q[1]) / (a * b) > .5 ? 'angulo' : 'pinza'; return Math.max(a, b) > 26 ? 'pinza' : ''; };
   const juntos = () => { const [p, q] = [...dedos.values()]; return {d: Math.hypot(p.x - q.x, p.y - q.y) || 1, g: Math.atan2(q.y - p.y, q.x - p.x), x: (p.x + q.x) / 2, y: (p.y + q.y) / 2}; };
@@ -805,14 +806,16 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }, true);
   const suelta = ev => { dedos.delete(ev.pointerId); clearTimeout(dedos.t); if(dedos.size < 2) pinza = null; if(dedos.size && baja) baja.mueve = baja.quieta = true; };
   L.addEventListener('pointerup', ev => { if(ev.pointerType === 'touch' && dedos.size > 1){ suelta(ev); ev.stopImmediatePropagation(); return; } suelta(ev); }, true); L.addEventListener('pointercancel', suelta, true);
-  L.addEventListener('pointerdown', ev => { if(dedos.size > 1){ if(baja) baja.mueve = baja.quieta = true; return; } baja = {x: ev.clientX, y: ev.clientY, a: orb.a, i: orb.inc, mueve: false}; try{ L.setPointerCapture(ev.pointerId); }catch(_){} });
+  L.addEventListener('pointerdown', ev => { if(dedos.size > 1){ if(baja) baja.mueve = baja.quieta = true; return; } baja = {x: ev.clientX, y: ev.clientY, a: orb.a, i: orb.inc, mueve: false, medio: ev.button === 1 && {x: ev.clientX, y: ev.clientY}}; if(baja.medio) L.style.cursor = 'grabbing'; try{ L.setPointerCapture(ev.pointerId); }catch(_){} });
   L.addEventListener('pointermove', ev => {
     if(baja && baja.largo) return;
+    if(baja && baja.medio){ const m = baja.medio; correr(ev.clientX - m.x, ev.clientY - m.y, LADO * .9); m.x = ev.clientX; m.y = ev.clientY; return; }   // apretando la ruedita: corre el mapa (dueño, 2026-12-27)
     if(baja){ const dx = ev.clientX - baja.x, dy = ev.clientY - baja.y; if(baja.mueve || Math.hypot(dx, dy) > 7){ baja.mueve = true; orb.a = baja.a - dx * .006; orb.inc = Math.max(.55, Math.min(1.5, baja.i + dy * .005)); } return; }
     const q = donde(ev), k = q ? q.c + '|' + q.f : ''; if(k !== pasa){ pasa = k; alPasar(q); }
   });
-  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve && ev.button !== 2){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
-  L.addEventListener('pointercancel', () => { baja = null; });
+  L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && b.medio){ L.style.cursor = ''; return; } if(b && !b.mueve && ev.button !== 2){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
+  L.addEventListener('pointercancel', () => { baja = null; L.style.cursor = ''; });
+  L.addEventListener('mousedown', ev => { if(ev.button === 1) ev.preventDefault(); });   // (que no salga el desplazamiento del navegador)
   L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
   L.addEventListener('wheel', ev => { ev.preventDefault(); const z = orb.z, R = L.getBoundingClientRect(); orb.z = Math.max(cerca(), Math.min(1.25, z * (ev.deltaY > 0 ? 1.08 : .925))); const k = 1 - z / orb.z; correr((ev.clientX - R.left - R.width / 2) * k, (ev.clientY - R.top - R.height / 2) * k); }, {passive: false});
   L.addEventListener('dblclick', ev => { if(ev.pointerType !== 'touch' && !dedos.t) centrar(); });
@@ -855,6 +858,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

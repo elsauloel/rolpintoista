@@ -186,6 +186,7 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - **Qué héroe está elegido** (dueño, 2026-12-27): su nombre va arriba, en el cartel del medio, después de la ronda (`aj-quien`); en el teléfono, encima de los botones (`aj-nom`).
 - **Cómo está el héroe elegido** (dueño, 2026-12-27): encima de los botones, la vida, los estados y el consumible (`aj-nom`).
 - **Las cuentas regresivas** (dueño, 2026-12-27): el reloj, 3… 2… 1… en grande en el medio (`aj-cuenta`); el incendio, cuántas rondas faltan (`AJ.faltaFuego`, `ajMecha`), más intenso cuanto menos queda y con un salto cada vez que baja.
+- **Correr el mapa** (dueño, 2026-12-27): en la compu, arrastrando con la ruedita apretada, para cualquier lado y con cualquier zoom (`correr`, `libre`).
 - **El zoom** acerca más cuanto más grande es el tablero (`cerca`, `ajedrez-3d.js`), y con la rueda va hacia donde está el mouse.
 - Con el **Silencio** elegido se ven solos los cooldowns de los rivales a los que se lo puede tirar, y los de nadie más; al soltarlo, vuelve a como estaba el botón ⏳ (dueño, 2026-12-27; `ajCdVe`).
 - **Enter** confirma; si no hay nada para confirmar, pregunta si termina el turno (dueño, 2026-12-27; `ajTerminaEnter`).

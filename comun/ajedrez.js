@@ -81,7 +81,7 @@ const tablero = RAD => {
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Prende tres casillas, a rango 3. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
     revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hasta que se mueva o actúe queda titilando: nadie le puede hacer nada. Hay 3 rondas para usarla.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
-    cepo: {n: 'Cepo', ico: '🪤', alc: 3, d: 1, txt: 'Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde 1 de vida y el turno: queda ahí. El rival no se entera de que está.'},
+    cepo: {n: 'Cepo', ico: '🪤', alc: 3, txt: 'Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. El rival no se entera de que está.'},
     gancho: {n: 'Gancho', ico: '🪝', alc: 4, txt: 'Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.'}
   };
   const ANKH = 1;
@@ -376,8 +376,8 @@ const tablero = RAD => {
   function muerde(G, i, ev){
     const p = G.P[i], x = viva(p) && !quieta(p) && cepo(G, i, p.p); if(!x) return false;
     const l = G.sue.filter(y => y.t === 'cepo' && y.de === x.de); G.sue = G.sue.filter(y => !l.includes(y));
-    const arr = p.e !== G.turno;   // lo trajeron con la Lengua: le hace el daño, pero no pierde su turno (dueño, 2026-12-27)
-    p.v -= ITEMS.cepo.d; p.sig = 0; ev.push({t: 'cepo', p: i, e: x.e, ...(arr ? {arr: 1} : {}), zona: l.map(y => y.c), ob: [{i, d: ITEMS.cepo.d, m: p.v <= 0}]}); barrer(G, ev); return true;
+    const arr = p.e !== G.turno;   // lo trajeron con la Lengua: no pierde su turno, pero le saca 1. Al que lo pisa caminando, solo el turno (dueño, 2026-12-27: sin daño, «para balancear»)
+    const d = arr ? 1 : 0; p.v -= d; p.sig = 0; ev.push({t: 'cepo', p: i, e: x.e, ...(arr ? {arr: 1} : {}), zona: l.map(y => y.c), ob: [{i, d, m: p.v <= 0}]}); barrer(G, ev); return true;
   }
   // Recorre esas casillas (o salta a la última). Si pisa un cepo o una cajita, frena ahí. Devuelve si pisó algo.
   function anda(G, i, l, salta, ev){
@@ -948,7 +948,7 @@ const tablero = RAD => {
       if(x.t === 'caja' && x.mala){ TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} abre la cajita… ¡y era una trampa! · −${CAJA_D}.`); cae(x.ob); }
       else if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
       if(x.t === 'choca') TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} se choca con ${rol(D.aj.P[x.b]).n} en sigilo: ¡lo descubre!`);
-      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} · −1${x.arr ? '' : ' y pierde el turno'}.`); cae(x.ob); }
+      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} ${x.arr ? '· −1' : 'y pierde el turno'}.`); cae(x.ob); }
       if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${x.rot || x.cj ? ` · rompe ${[x.rot && (x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'), x.cj && (x.cj.length > 1 ? x.cj.length + ' cajitas' : 'una cajita')].filter(Boolean).join(' y ')}` : ''}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');

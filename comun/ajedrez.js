@@ -376,8 +376,8 @@ const tablero = RAD => {
   function muerde(G, i, ev){
     const p = G.P[i], x = viva(p) && !quieta(p) && cepo(G, i, p.p); if(!x) return false;
     const l = G.sue.filter(y => y.t === 'cepo' && y.de === x.de); G.sue = G.sue.filter(y => !l.includes(y));
-    if(p.e !== G.turno) p.jugo = true;   // (lo trajeron con la Lengua: el que se queda sin turno es él)
-    p.v -= ITEMS.cepo.d; p.sig = 0; ev.push({t: 'cepo', p: i, e: x.e, zona: l.map(y => y.c), ob: [{i, d: ITEMS.cepo.d, m: p.v <= 0}]}); barrer(G, ev); return true;
+    const arr = p.e !== G.turno;   // lo trajeron con la Lengua: le hace el daño, pero no pierde su turno (dueño, 2026-12-27)
+    p.v -= ITEMS.cepo.d; p.sig = 0; ev.push({t: 'cepo', p: i, e: x.e, ...(arr ? {arr: 1} : {}), zona: l.map(y => y.c), ob: [{i, d: ITEMS.cepo.d, m: p.v <= 0}]}); barrer(G, ev); return true;
   }
   // Recorre esas casillas (o salta a la última). Si pisa un cepo o una cajita, frena ahí. Devuelve si pisó algo.
   function anda(G, i, l, salta, ev){
@@ -948,7 +948,7 @@ const tablero = RAD => {
       if(x.t === 'caja' && x.mala){ TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} abre la cajita… ¡y era una trampa! · −${CAJA_D}.`); cae(x.ob); }
       else if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
       if(x.t === 'choca') TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} se choca con ${rol(D.aj.P[x.b]).n} en sigilo: ¡lo descubre!`);
-      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} · −1 y pierde el turno.`); cae(x.ob); }
+      if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} · −1${x.arr ? '' : ' y pierde el turno'}.`); cae(x.ob); }
       if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${x.rot || x.cj ? ` · rompe ${[x.rot && (x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'), x.cj && (x.cj.length > 1 ? x.cj.length + ' cajitas' : 'una cajita')].filter(Boolean).join(' y ')}` : ''}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');

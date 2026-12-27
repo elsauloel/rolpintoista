@@ -61,3 +61,4 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .aj-cam-fila{gap:4px}.aj-cam{padding:6px 9px}@media(max-width:380px){.aj-cam{padding:6px 7px;font-size:14px}}
 .aj-mis.blancos .aj-acc{border-left-width:4px}.aj-mis.blancos .e0{border-left-color:#35b59a}.aj-mis.blancos .e1{border-left-color:#dc4a4f}.aj-mis.blancos .e2{border-left-color:#4a7fe0}.aj-mis.blancos .e3{border-left-color:#f0c93a}.aj-mis.blancos .e4{border-left-color:#a960d8}.aj-mis.blancos .e5{border-left-color:#f08838}
 .aj-mis .aj-acc small.mo{white-space:normal;line-height:1.1}
+.aj-equipos .aj-lado[data-aj-eq]{pointer-events:auto}.aj-mis{max-height:46vh;overflow-y:auto}.aj-mis .aj-acc small{white-space:normal;line-height:1.2}

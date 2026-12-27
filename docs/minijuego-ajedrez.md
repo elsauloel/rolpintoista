@@ -38,6 +38,8 @@ que sea ágil. Turno, tuki, tuki, tuki, tuki». Las fichitas, «como si fueran e
 demás detrás del ⚙. Sin mouse: el primer toque muestra y el segundo confirma (`ajDosToques`; caminar no pide, porque se puede volver atrás); dejar el dedo apoyado en una ficha dice qué hace; dos dedos que se abren o cierran acercan, los dos juntos para arriba o abajo cambian el picado y para los costados giran (dueño, 2026-12-26; `gesto`, `ajedrez-3d.js`: el gesto queda fijo hasta levantar un dedo), un dedo corre, «🎥 Cámara → Ver todo» vuelve.
 Es una excepción a «solo compu»: vale para la taberna, no para las demás herramientas.
 
+**El rol, al lado de la vida** (dueño, 2026-12-27; `ajPoniendo`): mientras se ponen los héroes y hasta la primera jugada, cada token muestra el emoji de su rol, para no tener que acercar la cámara.
+
 **Elegir al héroe desde el menú** (dueño, 2026-12-27; `ajLista`): en tu turno, tocar el panel de tu equipo abre un botón por cada héroe que puede jugar, con su vida y su consumible.
 
 **La cámara sigue al que le toca** (dueño, 2026-12-27; `enfoca`, `ajEnfoca`): al cambiar el turno encuadra suave a los héroes en pie de ese equipo, con dos casillas alrededor; respeta el giro y el ángulo de cada uno. Si algo de una jugada queda fuera de cuadro, se abre. Al rival en sigilo no lo delata. Se apaga en 🎥 Cámara. **Entre un equipo y el siguiente hay un respiro** (dueño, 2026-12-27): termina toda la animación, pasa medio segundo largo, y recién ahí se mueve la cámara; la compu espera a que llegue.
@@ -52,7 +54,7 @@ y con 5 (cuánto gana el equipo que lo lleva): Warrior 55 y 49 (era 62 y 52), As
 
 - **Warrior** 6 · 3 · al lado. *Pegar fuerte*: 4 al rival de al lado (espera 2); reemplaza al Remolino (dueño, 2026-12-27: «un punto de daño más, con el cooldown que te parezca pertinente»; con espera 1, 2 o 3 gana lo mismo, así que 2: rota con la Embestida y el Hachazo). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 2). También **sin nadie a quien pegarle**, para escapar o acercarse (dueño, 2026-12-27): corre hasta la casilla que elija de esa línea (`corre`); gasta la acción y el skill, y le queda caminar. **Rompe los obstáculos que cruza** (como la Bomba) y, si en el camino había un rival **en sigilo**, le pega a ese y lo descubre (`carrera`). La pantalla no avisa que hay alguien. Un cepo o una cajita la frenan.
 - **Asalto** 7 · 5 · al lado. *Sigilo*: el rival **no lo ve** (dueño, 2026-12-27; antes se veía transparente) y el próximo golpe es crítico, +2 (espera 2). Su casilla le parece libre: si va hacia ahí, se lo choca, frena antes, los dos quedan a la vista y elige de nuevo (`choque`, como el cepo). También lo descubren un golpe en área, un cepo o una cajita trampa; el veneno y el fuego, no. En la pantalla del rival, sus pasos no se muestran (`ajVelar`); la compu tampoco lo espía (`rivales`). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
-- **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 2). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
+- **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas, en su próximo turno, no pueden hacerle nada hostil a nadie más que a él (espera 2). **Lo que no es hostil, sí** (dueño, 2026-12-27): moverse, curar, dar envión, el Escudo, el Sigilo, invocar y los consumibles de ayuda. La Bola de fuego y la Bomba tienen que agarrar al que lo provocó; la Botella no se puede prender sobre otro rival. *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
 - **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
 - **Mago** 5 · 2 · hasta 3. *Bola de fuego*: a cualquier casilla que vea, hasta 4: 2 a los que estén ahí y al lado, también propios (espera 2). *Teletransporte*: hasta 4, en vez de caminar; no gasta la acción (confirmado por el dueño, 2026-12-26; el botón lo dice) (espera 2).
 - **Support** 8 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
@@ -85,8 +87,9 @@ La jugada que llega se anima **desde el tablero anterior** (`ajFalta`): antes se
 Uno por ficha, sin repetir en el equipo y a ciegas: el rival ve que lleva algo, no qué. Se usa **una vez**, en el turno de esa ficha, antes o después de moverse y **sin gastar el ataque** (`usar`; después sigue
 la misma ficha, `sigue`). Si cae sin usarlo, se pierde. Las invocaciones no llevan. Al elegir una ficha ya viene con uno al azar, para que nadie quede trabado. Se tiran por encima de los obstáculos.
 - 🍺 **Pota**: se cura 3, él solo (dueño: «una pota que cure a su propio personaje y listo»; antes era para todo el grupo). · 🧴 **Antídoto**: a él o a uno hasta a 2 (dueño, 2026-12-27; antes, al lado; al elegirlo se marcan todos los que tienen algo de eso, en naranja los que están lejos), saca veneno, raíces, silencio y provocación, y cura 2.
-- 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · ☥ **Ankh de Reencarnación** (antes, Pluma de fénix; el dueño: «históricamente lo que te resucita al morir es el Ankh»): se usa solo; la primera vez que caería, queda con 1.
+- 📯 **Cuerno de guerra**: él y los suyos hasta a 2 hacen 1 más en su próximo golpe. · ☥ **Ankh de Reencarnación** (antes, Pluma de fénix; el dueño: «históricamente lo que te resucita al morir es el Ankh»): se usa solo; la primera vez que caería, queda con 1 y **titilando**, igual que con la Poción de revivir (dueño, 2026-12-27): nada le hace daño hasta que se mueva o actúe; si pasó en su propia jugada, le dura hasta la próxima.
 - 💣 **Bomba**: hasta a 3; 1 en esa casilla y las de al lado, a propios y ajenos. Rompe los obstáculos (altos y bajos) y las cajitas de esa zona, con lo que tengan adentro (dueño, 2026-12-27); por eso se puede tirar aunque no agarre a ningún rival. **La Bomba y la Bola de fuego se tiran en cualquier casilla a su alcance, peguen o no** (dueño, 2026-12-27), salvo provocado: ahí la zona tiene que agarrar al que lo provocó. Si no agarra a ningún rival, pide el ✔ también con el mouse. Sirve además para pegarle por zona al que está en sigilo. El Remolino y Provocar salen de uno mismo: sin nadie cerca siguen apagados. · 🔥 **Botella incendiaria**: tres casillas, hasta a 3; 1 al que esté ahí al terminar esa ronda y la siguiente.
+- 🔥 **Botella incendiaria**: un muro de tres casillas; se elige el centro y se gira igual que el cepo (dueño, 2026-12-27; `muros`).
 - 🪤 **Cepo**: tres casillas **en triángulo** (la que se toca y dos más del lado de afuera; si ahí hay un rival, gira hasta que entre), hasta a 3 desde donde se llevó al héroe y donde no haya rivales. El primer rival que pise una pierde **el turno**, sin daño (dueño, 2026-12-27: «podríamos quitarle el punto de daño para balancear»): queda ahí, no actúa ni usa nada más, y su bicho tampoco juega; al que lo arrastran con la Lengua le saca 1, pero no pierde su turno, y **el cepo corta ahí el arrastre** (dueño).
   Antes de esconderlo **se gira** con ↺ ↻ sobre el tablero (o ← →) y se confirma con ✔ (`giros`; dueño, 2026-12-27). **El rival no se entera** (dueño): ni animación, ni crónica, ni casillas marcadas, y a esa ficha se la sigue viendo como que lleva el consumible (`escondido`). El que vuela no lo pisa.
 - ⚗️ **Poción de revivir** (`revive`; dueño: «una especie de poción que uno le arroja al cadáver»): hasta a 3 casillas; el caído se levanta donde quedó, con 1 de vida, sin consumible y con los skills listos, y juega
@@ -226,6 +229,10 @@ De dos a seis equipos en el mismo mapa, todos contra todos. En **la práctica** 
 - **Enter** solo confirma. **F** termina el turno, y pregunta antes (`ajTerminaEnter`). Para mirar, también en el turno del otro: **Q** Consumibles, **W** Cooldowns, **E** ¿Qué es?, **R** todo el tablero, **C** Crónica, **M** música (dueño, 2026-12-27).
 - **⌨️ Teclas**, arriba del mapa y solo en la compu: la lista completa (`AJ_TECLAS`). Una tecla nueva se suma también ahí.
 - **Teclas de los botones** (dueño, 2026-12-27; solo en la compu): **A** el ataque, **1** y **2** los skills, **3** el consumible (`AJ_TECLA`); cada botón muestra la suya. Es lo mismo que tocarlo; si está apagado, dice por qué.
+- En **¿Con quién jugás?** cada tarjeta dice qué consumible lleva, o «🎒 vacía» (dueño, 2026-12-27).
+- **🎭 Roles** (dueño, 2026-12-27; tecla **T**): muestra u oculta en plena partida el emoji del rol al lado de la vida; se acuerda (`ajVeRol`). Mientras se ponen los héroes se ve siempre.
+- **Elegir a quién desde los botones, en el teléfono** (dueño, 2026-12-27; `ajAQuien`, `ajMenuHtml`): con un solo blanco, tocar la acción lo marca y tocarla otra vez la confirma; con varios, un botón por cada uno. Vale para todo lo que elige a alguien.
+- **La caja que cae** (dueño, 2026-12-27; en `ajCola`): termina el turno, una pausa, la cámara va hasta ahí, cae, una pausa corta y sigue el próximo.
 - **Tab** (dueño, 2026-12-27; solo en la compu): en tu turno va eligiendo tus héroes que todavía pueden jugar, de izquierda a derecha; con Mayúsculas, al revés. Si el turno ya es de uno solo, no lo suelta ni le deshace los pasos.
 - **Cancelar con el botón derecho** (dueño, 2026-12-27; en la compu, y también Esc): deshace de a un paso (`ajCancela`): la placa, lo que espera el ✔, la skill o el consumible elegidos, los pasos y, por último, suelta al héroe. Lo que ya se jugó no vuelve atrás. Arrastrando con el derecho se gira la cámara.
 - **¿Qué hace esto?** (dueño, 2026-12-26: con la Poción de revivir no sabía a qué rango estar): en el teléfono, dejar el dedo apoyado en un botón abre su detalle, también si está apagado; o prender **❓ ¿Qué es?** (`ajQueEs`) y tocar un botón, un héroe o una casilla (`ajQueHay`). Mientras se lee, el tablero pinta de azul hasta dónde llega (`ajAlc`; en la compu, al pasar el mouse). El rango de los consumibles está siempre en el botón.
@@ -237,18 +244,20 @@ De dos a seis equipos en el mismo mapa, todos contra todos. En **la práctica** 
 
 ### Qué consumible le rinde a cada rol (dueño, 2026-12-27)
 
-85.000 partidas de la compu contra sí misma, con tres y con cinco fichas. El número es cuántas partidas de más o de menos gana de cada 100 contra llevar uno cualquiera (`RINDE`; ±1 más o menos es ruido).
+51.000 partidas de la compu contra sí misma, con tres y con cinco héroes, medidas de nuevo después de los cambios del cepo, la Poción de revivir, el Ankh y las vidas. El número es cuántas partidas de más o de menos gana de cada 100 contra llevar uno cualquiera (`RINDE`; ±1 más o menos es ruido).
 
-| Rol | Los mejores | Los peores |
+| Rol | Los mejores (con uno de estos viene cargado) | Los peores |
 |---|---|---|
-| Warrior | Pota +5, Ankh +4, Amuleto +3 | Gancho −6, Poción de revivir −3, Cepo −3 |
-| Tanque | Gancho +3, Pota +2, Cuerno +2, Bomba +2 | Botella −3 |
-| Asalto | Bomba +5, Amuleto +4, Ankh +3 | Gancho −7, Antídoto −3 |
-| Shooter | Ankh +4, Cuerno +3, Amuleto +3 | Gancho −10 |
-| Mago | Ankh +6, Cuerno +3 | Gancho −4, Antídoto −3, Poción de revivir −3 |
-| Support | Cuerno +4, Ankh +4 | Gancho −8, Antídoto −3 |
-| Debuffer | Pota +4, Bomba +3 | Gancho −6, Cepo −3 |
-| Summoner | Pota +4, Cuerno +3 | Gancho −6, Cepo −2 |
+| Warrior | Ankh +10, Pota +3, Amuleto +2 | Poción de revivir −5, Gancho −4 |
+| Asalto | Pota +4, Ankh +2, Poción de revivir +2, Cepo +2 | Gancho −8 |
+| Tanque | Poción de revivir +4, Gancho +3 | Ankh −4 |
+| Shooter | Ankh +5, Pota +4, Amuleto +2 | Gancho −8, Botella −4 |
+| Mago | Ankh +2, Bomba +2 | Botella −3 |
+| Support | Pota +4, Poción de revivir +3, Cuerno +2 | Botella −4, Gancho −3 |
+| Debuffer | Pota +6, Poción de revivir +4 | Gancho −8, Botella −3 |
+| Summoner | Pota +6, Poción de revivir +5, Bomba +2 | Gancho −9, Botella −4 |
+
+**Al poner un héroe ya viene cargado** (dueño, 2026-12-27: «que siempre vengan por default con alguno de esos ítems»): uno de los suyos, al azar, que nadie del equipo lleve (`buenos`, `itemDe`). Si se elige otro a mano, ese queda aunque se cambie de rol.
 
 Ojo: mide cómo los usa la compu. El Gancho, el Cepo y la Poción de revivir piden un plan, y una persona les puede sacar más.
 La compu lo usa al poner sus héroes en la práctica (`itemPara`): la Difícil elige lo mejor, la Normal acierta a medias y las fáciles agarran cualquiera. Solo con eso, jugando igual, se pasa de 48 a 62 de cada 100.

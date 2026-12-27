@@ -94,6 +94,7 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 Medido con la compu contra sí misma, clases y consumibles al azar (14.700 partidas de tres héroes, 1.700 de cinco). Cuántas de cada 100 gana el equipo que lleva cada uno:
 - **Roles, de a tres**: Mago 58, Warrior 55, Tanque 53, Shooter 51, Debuffer 48, Summoner 47, Support 44, Asalto 43. **De a cinco**, todos entre 47 y 52.
 - **Consumibles, de a tres**: Pota 55, Ankh 53, Revivir, Bomba y Cuerno 51, Cepo 50, Antídoto y Amuleto 49, Botella 47, Gancho 45.
-- **Propuesta**: Mago 5 → 4 de vida, Asalto 6 → 7, Support 7 → 8. Quedan en 53, 46 y 49 (de a cinco, todos entre 46 y 53).
+- ✅ **Decidido** (dueño, 2026-12-27): Asalto 6 → 7 de vida y Support 7 → 8; el Mago queda en 5 (con 4 lo mataría un Pegar fuerte). Quedan: Warrior 56, Tanque 50, Shooter 49, Mago 57, Support 48, Asalto 47, Debuffer 47, Summoner 44; de a cinco, todos entre 48 y 52.
+- **Mago, opciones sin decidir**: ataque a 2 casillas y Bola de fuego a 3 (52), o ataque de 1 de daño (51). Los consumibles no se tocan.
 - Descartado: +1 de daño al Support (60) o al Asalto (51, pero hunde al Support a 39); Bola de fuego o Teletransporte con más espera (no cambia nada); Envión con menos espera (42); Pota que cura 2 (cae a 46).
 - La compu no planea entradas y salidas ni se coordina: el Asalto, el Support y el Gancho probablemente rindan más en manos de personas. Si cambian los números, volver a medir `RINDE` y `CONTRA`.

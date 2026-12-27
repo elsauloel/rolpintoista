@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227zt').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227zu').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -91,6 +91,16 @@ function ajLlego(antes){
   ajCola();
   if(soyGM) reloj.en(anfitrion, 0);
 }
+// 🎥 La cámara sigue al que le toca (dueño, 2026-12-27): al cambiar el turno encuadra a los héroes en pie de ese equipo. Se apaga en 🎥 Cámara. Al rival en sigilo no lo delata.
+let ajSigueCam = true; try{ ajSigueCam = localStorage.getItem('ajCamSigue') !== '0'; }catch(_){}
+const ajCuadro = () => ajP().filter((p, i) => p.e === D.aj.turno && AJ.viva(p) && !ajOculto(i)).map(p => p.p);
+const ajEnfoca = () => { if(ajSigueCam && ajT && D.aj && AJ.enTablero(D)) ajT.enfoca(ajCuadro()); };
+// En una jugada, si algo de lo que pasa quedó fuera de cuadro, la cámara se abre para mostrarlo.
+function ajEnfocaJugada(ev){
+  if(!ajSigueCam || !AJ.enTablero(D) && D.fase !== 'fin') return; const s = new Set(), f = i => { const g = ajT.figuras[i]; if(g && !g.oculto) s.add(g.casilla); };
+  ev.forEach(x => { if(x.t === 'ronda' || x.t === 'corre') return; if(x.p >= 0) f(x.p); if(x.b >= 0) f(x.b); (x.ob || []).forEach(o => f(o.i)); (Array.isArray(x.c) ? x.c : [x.c]).concat(x.zona || []).forEach(c => { if(c >= 0) s.add(c); }); });
+  const l = [...s].filter(c => AJ.de(D).CEL.includes(c)); if(l.length) ajT.enfoca([...new Set([...ajT.figuras.filter(g => g && !g.oculto && !g.muerto).map(g => g.casilla).filter(c => c >= 0), ...l])], l);
+}
 async function ajCola(){
   if(ajCorre || !ajT || !D || !D.aj || !D.aj.ult || !ajVisto || ajVisto.n >= D.aj.ult.n) return;
   ajCorre = true; anim = {copa: 0, aj: true}; const mano = D.mano; let nuevo1 = null;
@@ -103,7 +113,7 @@ async function ajCola(){
       const ev = U.ev.filter(x => !(x.k === 'cepo' && !ajVeDe(x.e))); if(!ev.length) continue;   // el rival puso un cepo: acá no se ve nada
       ev.forEach(x => { if(x.t === 'queda' && x.igual && ajVeDe(x.e)) nuevo1 = {i: x.p, t: `🎁 Trae ${AJ.ITEMS[P[x.p].it].ico}, igual al suyo: la deja`}; if(x.t === 'caja' && !x.mala && ajVeDe(x.e)){ const it = P[x.p].nue || P[x.p].it; if(it) nuevo1 = {i: x.p, t: `🎁 ¡${AJ.ITEMS[it].ico} ${AJ.ITEMS[it].n}!`}; } });   // qué salió: lo ve solo su equipo
       const act = ev.find(x => x.p != null); ajT.apura(AJ.cuantosEq(D.aj) > 2 && ajPrac() && act && P[act.p].e ? .7 : 1);
-      await ajT.reproducir(ajVelar(ev, P), P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
+      const ver = ajVelar(ev, P); ajEnfocaJugada(ver); await ajT.reproducir(ver, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
         alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); if(nuevo && x.fuego > 1) MusicaAjedrez.efecto('fuego'); cartelFase(`RONDA ${x.n}${nuevo ? x.fuego > 1 ? ' · ¡EL FUEGO AVANZA!' : ' · ¡SE PRENDE FUEGO EL BORDE!' : ajFaltan3(D.aj)}`, nuevo ? 1900 : 1500); }});
     }
   }catch(e){ console.error(e); }
@@ -677,7 +687,7 @@ function ajReloj(){
   const e = $('#aj-reloj'), va = ajEs() && !ajCorre && !ajPPT.u && (AJ.enTablero(D) || AJ.ubicando(D)), con = ajEs() && AJ.conReloj(D), corre = va && con;
   if(con !== ajCon){ ajCon = con; if(con) ajDesde = Date.now(); }   // recién prendido en pleno turno: arranca entero
   // Un turno: desde que se terminó de ver la jugada anterior. Probar una casilla o usar un consumible no lo empieza de nuevo.
-  const turno = va ? D.mano + '|' + (D.paso - (D.aj.usos || 0)) : ''; if(turno && turno !== ajTurno){ ajTurno = turno; ajDesde = Date.now(); if(ajMeToca()) MusicaAjedrez.efecto('turno'); }
+  const turno = va ? D.mano + '|' + (D.paso - (D.aj.usos || 0)) : ''; if(turno && turno !== ajTurno){ ajTurno = turno; ajDesde = Date.now(); ajEnfoca(); if(ajMeToca()) MusicaAjedrez.efecto('turno'); }
   ajTurnoClave = corre ? turno : ''; ajAusente(va);
   const L = $('#tablero').classList, av = $('#aj-apuro');
   const cu = $('#aj-cuenta'); if(!corre){ cu.hidden = e.hidden = av.hidden = true; L.remove('aj-corre'); return; }
@@ -727,7 +737,8 @@ function ajAnfitrion(){
 }
 
 // 🎥 El botón de la cámara (dueño, 2026-12-27): abre los controles, y dice cómo se hace con el mouse o con los dedos.
-function ajCamara(si){ if(si !== false) ajTeclas(false); const c = $('#aj-cam-caja'), b = $('#aj-cam'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
+const ajCamSigue = () => { const b = $('#aj-cam-sigue'); b.classList.toggle('va', ajSigueCam); b.setAttribute('aria-pressed', ajSigueCam); b.textContent = `🎯 Seguir al que le toca: ${ajSigueCam ? 'sí' : 'no'}`; };
+function ajCamara(si){ ajCamSigue(); if(si !== false) ajTeclas(false); const c = $('#aj-cam-caja'), b = $('#aj-cam'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
   $('#aj-cam-nota').textContent = matchMedia('(pointer:coarse)').matches ? 'También con dos dedos, en cualquier momento: abrilos o cerralos para acercar o alejar, y giralos para girar el tablero; los dos juntos para arriba o para abajo, más o menos desde arriba.' : 'También con el mouse: la rueda acerca, arrastrar gira, y arrastrar apretando la rueda corre el mapa. Doble clic: ver todo.'; }
 // ⌨️ Las teclas, en la compu (dueño, 2026-12-27: «que haya algún lugar en el mapa para ver los hotkeys»). La lista sale de acá, y las teclas hacen lo que dice cada renglón.
 const AJ_TECLAS = [
@@ -747,7 +758,7 @@ function ajClic(ev){
   if(q.ajInvita) return dueloInvita(q.ajInvita);
   if(b.dataset.ajTraer != null) return abrirPlata('sentar');
   if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt); if(b.id === 'aj-ve-cd') return ajVerCd(!ajVeCd);
-  if(b.id === 'aj-teclas') return ajTeclas(); if(b.id === 'aj-cam'){ ajCamara(); return; } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
+  if(b.id === 'aj-teclas') return ajTeclas(); if(b.id === 'aj-cam'){ ajCamara(); return; } if(b.id === 'aj-cam-sigue'){ ajSigueCam = !ajSigueCam; try{ localStorage.setItem('ajCamSigue', ajSigueCam ? '1' : '0'); }catch(_){} ajCamSigue(); return ajSigueCam ? ajEnfoca() : ajT.camaraMueve('todo'); } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
   if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas)).then(avisar);
   if(q.ajFuego) return conMesa(M => AJ.ponerFuego(M, q.ajFuego)).then(avisar);
   if(q.ajPlata) return conMesa(M => AJ.configurar(M, {plata: q.ajPlata === '1'})).then(avisar);

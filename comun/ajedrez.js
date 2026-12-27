@@ -30,7 +30,7 @@ const tablero = RAD => {
     warrior: {n: 'Warrior', ico: '🪓', v: 6, m: 3, a: 3, r: 1, golpe: 'Hachazo', sk: [
       {t: 'fuerte', n: 'Pegar fuerte', ico: '💪', esp: 2, alc: 1, d: 4, txt: 'Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.'},
       {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie.'}]},
-    asalto: {n: 'Asalto', ico: '🗡️', v: 6, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
+    asalto: {n: 'Asalto', ico: '🗡️', v: 7, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
       {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +2. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 1, txt: '1 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
     tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 2, a: 2, r: 1, golpe: 'Escudazo', sk: [
@@ -42,7 +42,7 @@ const tablero = RAD => {
     mago: {n: 'Mago', ico: '🔥', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
       {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 a todos los que estén ahí y al lado, también a los propios.'},
       {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
-    support: {n: 'Support', ico: '✚', v: 7, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
+    support: {n: 'Support', ico: '✚', v: 8, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '🧪', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [

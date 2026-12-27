@@ -811,6 +811,18 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const t0 = performance.now(), paso1 = () => { if(yo !== camT) return; const k = Math.min(1, (performance.now() - t0) / 220), e = 1 - (1 - k) * (1 - k); ['a', 'inc', 'z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(paso1); }; paso1();
   }
   // Cuánto se puede alejar del centro: según lo acercado que esté, o `libre` (con la ruedita). Si quedó más afuera de lo que toca, al acercar o alejar vuelve de a poco, sin saltos.
+  // Encuadra esas casillas, con dos más alrededor, sin cambiar el giro ni el ángulo (dueño, 2026-12-27: que al cambiar el turno enfoque al equipo que le toca, «con el zoom necesario para que se vean todos los tokens»).
+  // `si`: solo cuando alguna de esas (`si`) quedó fuera de cuadro.
+  function enfoca(cs, si){
+    if(!cs.length || dedos.size || baja) return; const de = {...orb}, lim = LADO * .95, m = pos(A.CEL[0]).distanceTo(pos(A.CEL[1])) * 2, v = new T.Vector3();
+    const borde = (c, k) => { const p = pos(c), l = [[p.x, p.z]]; for(let i = 0; k && i < 6; i++) l.push([p.x + Math.cos(i * PI / 3) * k, p.z + Math.sin(i * PI / 3) * k]); return l.map(([x, z]) => { const q = Math.hypot(x, z), f = q > lim ? lim / q : 1; return [x * f, z * f]; }); };
+    const entra = (l, x) => { cam.updateMatrixWorld(); return l.every(([a, b]) => { v.set(a, ALTO, b).project(cam); return Math.abs(v.x) < x && v.y > -x && v.y < x - .04; }); };
+    if(si){ camara(); if(entra(si.flatMap(c => borde(c, 0)), .9)) return; }
+    const l = cs.flatMap(c => borde(c, m)), xs = l.map(q => q[0]), ys = l.map(q => q[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2; let a = null;
+    for(let z = Math.max(.5, cerca()); z < 1 && !a; z += .05){ const t = (1 - z) * LADO * 1.25, r = Math.hypot(cx, cy), f = r > t ? t / r : 1; Object.assign(orb, {z, x: cx * f, y: cy * f}); camara(); if(entra(l, .92)) a = {...orb}; }
+    a = a || {...de, z: 1, x: 0, y: 0}; Object.assign(orb, de); const yo = ++camT; if(manual || quieto){ Object.assign(orb, a); return; }
+    const t0 = performance.now(), va = () => { if(yo !== camT || baja || dedos.size) return; const k = Math.min(1, (performance.now() - t0) / 850), e = k * k * (3 - 2 * k); ['z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(va); }; va();
+  }
   function correr(dx, dy, libre){ const antes = Math.hypot(orb.x, orb.y), a = base + orb.a, k = 2 * orb.d * orb.z * Math.tan(cam.fov * PI / 360) / h, v = dy * k / Math.sin(orb.inc); orb.x -= dx * k * Math.cos(a) + Math.sin(a) * v; orb.y += dx * k * Math.sin(a) - Math.cos(a) * v; const t = Math.max(Math.max(0, 1 - orb.z) * LADO * 1.25, libre || antes * .9), q = Math.hypot(orb.x, orb.y); if(q > t){ orb.x *= t / q; orb.y *= t / q; } }
   // Qué gesto es, cuando ya se nota: 'angulo' (los dos dedos van para el mismo lado) o 'pinza'. Queda fijo hasta levantar un dedo, para que acercar no mueva el picado sin querer.
   const gesto = () => { const [p, q] = [...dedos.values()].map(d => [d.x - d.x0, d.y - d.y0]), a = Math.hypot(...p), b = Math.hypot(...q); if(Math.min(a, b) > 6) return (p[0] * q[0] + p[1] * q[1]) / (a * b) > .5 ? 'angulo' : 'pinza'; return Math.max(a, b) > 26 ? 'pinza' : ''; };
@@ -843,7 +855,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   L.addEventListener('pointercancel', () => { baja = null; L.style.cursor = ''; });
   L.addEventListener('mousedown', ev => { if(ev.button === 1) ev.preventDefault(); });   // (que no salga el desplazamiento del navegador)
   L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
-  L.addEventListener('wheel', ev => { ev.preventDefault(); const z = orb.z, R = L.getBoundingClientRect(); orb.z = Math.max(cerca(), Math.min(1.25, z * (ev.deltaY > 0 ? 1.08 : .925))); const k = 1 - z / orb.z; correr((ev.clientX - R.left - R.width / 2) * k, (ev.clientY - R.top - R.height / 2) * k); }, {passive: false});
+  L.addEventListener('wheel', ev => { ev.preventDefault(); camT++; const z = orb.z, R = L.getBoundingClientRect(); orb.z = Math.max(cerca(), Math.min(1.25, z * (ev.deltaY > 0 ? 1.08 : .925))); const k = 1 - z / orb.z; correr((ev.clientX - R.left - R.width / 2) * k, (ev.clientY - R.top - R.height / 2) * k); }, {passive: false});
   L.addEventListener('dblclick', ev => { if(ev.pointerType !== 'touch' && !dedos.t) centrar(); });
   const v3 = new T.Vector3();
   const proyecta = (e, p) => { v3.copy(p).project(cam); e.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`; };
@@ -885,6 +897,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {apura: k => { vel = vel0 * k; }, confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {apura: k => { vel = vel0 * k; }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

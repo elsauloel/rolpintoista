@@ -55,7 +55,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227x').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227y').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -464,7 +464,7 @@ function ajBarraHtml(){
   }
   if(G.paso !== 'jugar' || !ajSel || !ajEquipo(G.turno)) return '';
   const p = G.P[ajSel.i], R = AJ.TIPOS[p.rol], l = ajOpc(), seMovio = ajSel.at !== p.p || !!p.mov;
-  if(p.nue) return `<div class="aj-que siempre">🎁 Ya llevaba un consumible. ¿Con cuál se queda? Si lo cambia, el que tenía queda acá, en una cajita: la puede agarrar cualquiera.</div><div class="aj-accs aj-dos">${[p.it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 El de la cajita' : '🎒 El que tenía'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
+  if(p.nue) return `<div class="aj-que siempre">🎁 Ya llevaba un consumible. ¿Con cuál se queda? El otro queda acá, en la cajita: lo puede agarrar cualquiera.</div><div class="aj-accs aj-dos">${[p.it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 El de la cajita' : '🎒 El que tenía'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
   const bot = (t, ico, n, sub, no, det = '', fam = 'atq', esp = 0, alc = 0) => `<button type="button" class="aj-acc ${fam}${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}${!no && ajPideOk(t) ? ' ok' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} data-aj-det="${esc(det)}" data-aj-alc="${alc || ''}"><b>${ico}${ico ? ' ' : ''}${n}${esp ? ` <em>⏳ ${esp}</em>` : ''}</b><small>${no || (ajPideOk(t) ? '✔ tocá para confirmar' : sub)}</small></button>`, grupo = (n, fam, h) => `<div class="aj-grupo ${fam}"><span>${n}</span><div>${h}</div></div>`;   // ataque, skills y consumible, cada cosa en su grupo (dueño, 2026-12-27)
   const rgo = n => n > 1 ? `🏹 ${n}` : n ? '✊ al lado' : 'sobre sí', lejos = (n, t) => t && n > 1 && /^nadie/.test(t) ? `🏹 ${n} · ${t}` : t;   // apagado también dice hasta dónde llega (dueño, 2026-12-27)
   // El detalle que se abre al pasar el mouse (dueño, 2026-12-27: «rango, daño, cooldown, etc.»). `no`: por qué está apagado.
@@ -513,7 +513,7 @@ function ajQueEs(si){ ajExp = si == null ? !ajExp : si; const b = $('#aj-que-es'
 function ajQueHay(c){
   const G = D.aj, o = AJ.obstaculos(G)[c], hay = t => (G.sue || []).find(x => x.t === t && x.c === c), k = G.P.findIndex((p, i) => p.p === c && AJ.cadaver(G, i)), r = G.paso === 'jugar' ? G.ronda : 0;
   if(k >= 0) return [`💀 ${AJ.TIPOS[G.P[k].rol].n} caído`, `Quedan ${AJ.cadaver(G, k)} rondas para levantarlo con la Poción de revivir. Se le puede pasar por encima, pero nadie puede quedarse ahí.`];
-  const cj = hay('caja'); if(cj && cj.it) return (cj.ve || []).some(ajVeDe) ? [`🎁 Cajita con ${AJ.ITEMS[cj.it].ico} ${AJ.ITEMS[cj.it].n}`, `La dejó un héroe al cambiar su consumible. Se la lleva el que la pise, de cualquier equipo. ${AJ.ITEMS[cj.it].txt}`] : ['🎁 Cajita que dejó un héroe', 'Adentro está el consumible que cambió por otro. No es una trampa. Se la lleva el que la pise.'];
+  const cj = hay('caja'); if(cj && cj.it) return (cj.ve || []).some(ajVeDe) ? [`🎁 Cajita con ${AJ.ITEMS[cj.it].ico} ${AJ.ITEMS[cj.it].n}`, `Lo dejó un héroe, que se quedó con otro. Se la lleva el que la pise, de cualquier equipo. ${AJ.ITEMS[cj.it].txt}`] : ['🎁 Cajita que dejó un héroe', 'Adentro está el consumible que no se llevó. No es una trampa. Se la lleva el que la pise.'];
   if(cj) return ['🎁 Cajita', 'El héroe que la pisa frena ahí y se lleva un consumible al azar. Una de cada cinco es una trampa y saca 1. Las invocaciones no la abren.'];
   if(G.cae === c) return ['🎁 Acá cae una cajita', 'Cae cuando empiece la ronda que viene. Si ahí hay un héroe, es suya.'];
   const mio = hay('cepo'); if(mio && ajVeDe(mio.e)) return ['🪤 Cepo escondido', 'El primer rival que lo pise pierde 1 y frena ahí. El rival no sabe que está.'];

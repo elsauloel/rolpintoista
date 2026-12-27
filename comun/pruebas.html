@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227x"></script>
+<script src="tres-copas.js?v=ajedrez1227y"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227x"></script>
+<script src="ajedrez.js?v=ajedrez1227y"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17648,11 +17648,11 @@ prueba('♟️ 🎁 la cajita en paracaídas (dueño, 2026-12-27): se avisa una 
   // Ya llevaba uno: elige; si no elige, se queda con lo que tenía.
   const doble = () => { const h = G(['warrior', 0, 4, 6, {it: 'potas', v: 3}], ['mago', 1, 5, 1]); h.sue = [{t: 'caja', c: id(4, 5), h: 999}]; si(A.jugar(h, {i: 0, at: id(4, 5), via: '', t: '', b: -1, queda: true}), 'abre'); return h; };
   g = doble(); const nue = g.P[0].nue; cierto(nue && nue !== 'potas' && g.P[0].it === 'potas', 'los dos, hasta que elija'); no(A.jugar(g, {i: 0, usa: true, b: -1, at: id(4, 5)}), 'primero elige'); no(A.jugar(g, {i: 0, elige: 'nada'}), 'uno de los dos'); si(A.jugar(g, {i: 0, elige: nue}), 'elige'); igual([g.P[0].it, g.P[0].nue, g.sigue, g.turno], [nue, '', 0, 0], 'y sigue');
-  // El que cambia deja el suyo en una cajita (dueño, 2026-12-27): la agarra cualquiera, sin trampa; el que se queda con el suyo no deja nada.
+  // El que cambia deja el suyo en una cajita (dueño, 2026-12-27): la agarra cualquiera, sin trampa; el que se queda con el suyo deja el nuevo.
   igual(g.sue.map(x => [x.t, x.c, x.it, x.ve]), [['caja', id(4, 5), 'potas', [0]]], 'deja la Pota ahí'); g.P[0].p = id(3, 5); g.P[0].jugo = true; g.sigue = -1; g.turno = 1; g.P[1].p = id(5, 4); g.tr = 1; r = A.jugar(g, {i: 1, at: id(4, 5), via: '', t: '', b: -1, queda: true}); si(r, 'el rival la pisa'); igual([g.P[1].it, cajas(g).length, r.ev.some(x => x.mala)], ['potas', 0, false], 'y se la lleva, sin trampa');
-  g = doble(); si(A.jugar(g, {i: 0, elige: 'potas'}), 'se queda con el suyo'); igual(cajas(g).length, 0, 'no deja nada');
+  g = doble(); const otro = g.P[0].nue; si(A.jugar(g, {i: 0, elige: 'potas'}), 'se queda con el suyo'); igual([g.P[0].it, g.sue.map(x => [x.c, x.it])], ['potas', [[id(4, 5), otro]]], 'y deja el nuevo');
   g = G(['warrior', 0, 4, 6, {it: 'potas'}], ['mago', 1, 5, 1]); g.sue = [{t: 'caja', c: id(4, 5), h: 999, it: 'potas', ve: [1]}]; r = A.jugar(g, {i: 0, at: id(4, 5), via: '', t: '', b: -1, queda: true}); si(r, 'una igual'); igual([g.P[0].it, g.P[0].nue || '', g.sue[0].ve, r.ev.some(x => x.igual)], ['potas', '', [1, 0], true], 'la deja');
-  g = doble(); si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: '', b: -1}), 'termina sin elegir'); igual([g.P[0].it, g.P[0].nue], ['potas', ''], 'se queda con lo suyo');
+  g = doble(); si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: '', b: -1}), 'termina sin elegir'); igual([g.P[0].it, g.P[0].nue], ['potas', ''], 'se queda con lo suyo'); igual([cajas(g).length, !!g.sue[0].it], [1, true], 'y el nuevo queda ahí');
   g = doble(); igual(A.sugerir(g, 0).elige === 'potas' || A.sugerir(g, 0).elige === g.P[0].nue, true, 'la compu elige');
   // Las invocaciones no la abren ni se paran encima; y no se invoca encima.
   g = G(['summoner', 0, 5, 8], ['mago', 1, 5, 1]); g.P.push({...A.ficha('lobo', 0, id(4, 6)), inv: 0}); g.P[0].jugo = true; g.sigue = 2; g.sue = [{t: 'caja', c: id(4, 5), h: 999}]; igual(A.pasos(g, 2).has(id(4, 5)), false, 'el lobo no'); g.sigue = -1; g.P[0].jugo = false; g.sue[0].c = id(5, 7); cierto(!A.opciones(g, 0, id(5, 8)).some(o => o.c === id(5, 7)), 'ni se invoca encima');

@@ -1007,7 +1007,7 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-lado.e2 b,.aj-i-cab.e2 b{color:#8fb6ff}.aj-lado.e3 b,.aj-i-cab.e3 b{color:#f5d55e}.aj-lado.e4 b,.aj-i-cab.e4 b{color:#cf9ff5}.aj-lado.e5 b,.aj-i-cab.e5 b{color:#ffab6b}
 .aj-otros{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
 .aj-varios .aj-otros .aj-lado{display:flex;align-items:center;gap:6px;padding:3px 10px}.aj-varios .aj-otros .aj-lado b{font-size:15px}.aj-varios .aj-otros .aj-lado i{font-size:17px;margin-left:2px}
-.aj-lado.fuera{opacity:.45}.aj-lado.fuera b{text-decoration:line-through}
+.aj-lado[data-aj-mis]{pointer-events:auto;cursor:pointer}.aj-lado[data-aj-mis] b::after{content:" ▸";color:#ffe08a}.aj-mis{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:720px;margin:0 auto}.aj-mis .aj-acc{min-width:112px}.aj-mis .aj-acc.otro{opacity:.6}.aj-mis .aj-acc.no{min-width:46px}.aj-lado.fuera{opacity:.45}.aj-lado.fuera b{text-decoration:line-through}
 .aj-afuera{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;border-radius:14px;background:rgba(20,12,6,.9);border:1px solid var(--brass)}.aj-afuera b{font:700 21px/1.1 Grenze,serif;color:#ffe08a}
 /* Entre jugadores: quién va en cada equipo, y el dado para ver quién empieza */
 .aj-bandos.varios{flex-wrap:wrap;gap:8px}.aj-bandos.varios .aj-bando{flex:1 1 150px;max-width:210px}.aj-bando select{min-height:30px;padding:2px 6px;font-size:14px;max-width:130px}

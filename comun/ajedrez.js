@@ -134,26 +134,33 @@ const tablero = RAD => {
   Object.entries(MAPAS).forEach(([k, m]) => { const T = terreno[k] = {}; ['alto', 'bajo'].forEach(q => m[q].forEach(([c, f]) => { const y = f - CHICO, i = DE[(c + Math.max(-CHICO, -CHICO - y)) + ',' + y]; T[i] = q; T[espejo(i)] = q; })); });
   const T = G => G.ter || terreno[G.mapa] || {};
   // Los obstáculos de una partida (dueño, 2026-12-26: al azar, y «que no estén solo en la zona neutral, que estén en todo el mapa»). Iguales de los dos lados, para que sea justo;
-  // nunca más de dos pegados; a cada casilla libre se puede llegar, y tiene al menos dos salidas. El templo lleva siempre el altar en el centro.
-  function alAzar(mapa, rnd, n){   // (con tres equipos, iguales en los tres tercios; con seis, en los seis sextos; si no, de los dos lados)
-    const giros = n === 3 ? [0, 2, 4] : n === 6 ? [0, 1, 2, 3, 4, 5] : [0, 3], orb = i => giros.map(k => girada(i, k)), por2 = 2 / giros.length, llenas = t => n > 2 ? [...Array(n).keys()].some(e => zona(e, n).filter(c => t[c]).length > 2) : zona(0).filter(c => t[c]).length > 5 * CEL.length / 91;
-    const z = rnd || Math.random, medio = id(RAD, RAD), libre = (t, i) => !t[i];
-    for(let vez = 0; vez < 60; vez++){
+  // a cada casilla libre se puede llegar, y tiene al menos dos salidas. El templo lleva siempre el altar en el centro.
+  // Desparejos (dueño, 2026-12-27: «todos distribuidos muy homogéneamente… un poquito más caótico»): se amontonan alrededor de unos focos, hasta cuatro pegados, dejan claros, y unos pocos caen sueltos en
+  // cualquier lado. En los mapas grandes hay menos por casilla. `den` (`D.ajObs`): cuántos.
+  const OBSTACULOS = {no: {n: 'Sin obstáculos', k: 0, txt: 'Campo abierto: nada tapa el paso ni el tiro.'}, pocos: {n: 'Pocos', k: .5, txt: 'La mitad de lo normal.'}, normal: {n: 'Normal', k: 1, txt: 'Montoncitos y claros.'}, muchos: {n: 'Muchos', k: 1.6, txt: 'Bien cargado: hay dónde cubrirse en todos lados.'}};
+  const densidad = k => OBSTACULOS[k] ? k : 'normal';
+  function alAzar(mapa, rnd, n, den){   // (con tres equipos, iguales en los tres tercios; con seis, en los seis sextos; si no, de los dos lados)
+    const kd = OBSTACULOS[densidad(den)].k, tam = CEL.length / 91; if(!kd) return {};
+    const giros = n === 3 ? [0, 2, 4] : n === 6 ? [0, 1, 2, 3, 4, 5] : [0, 3], orb = i => giros.map(k => girada(i, k)), por2 = 2 / giros.length, llenas = t => n > 2 ? [...Array(n).keys()].some(e => zona(e, n).filter(c => t[c]).length > 2) : zona(0).filter(c => t[c]).length > 5 * tam;
+    const z = rnd || Math.random, medio = id(RAD, RAD), libre = (t, i) => !t[i], mas = Math.pow(tam, .72) * por2 * kd; let mejor = {}, falta = 1e9;
+    const monton = (t, c) => { const s = new Set([c]); s.forEach(x => VEC[x].forEach(v => { if(t[v]) s.add(v); })); return s.size; };
+    for(let vez = 0; vez < 40; vez++){
       const t = {}; if(mapa === 'templo' || z() < .4) t[medio] = 'bajo';
-      const mas = CEL.length / 91, pares = [...Array(Math.round((z() < .5 ? 5 : 4) * mas * por2)).fill('alto'), ...Array(Math.round((z() < .5 ? 4 : 3) * mas * por2)).fill('bajo')];   // (la misma proporción en cualquier tamaño)
-      const l = CEL.filter(i => i !== medio && orb(i).every(j => i <= j)).map(i => [z(), i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const pares = [...Array(Math.max(1, Math.round((z() < .5 ? 5 : 4) * mas))).fill('alto'), ...Array(Math.max(1, Math.round((z() < .5 ? 4 : 3) * mas))).fill('bajo')].map(q => [z(), q]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+      const uno = CEL.filter(i => i !== medio && orb(i).every(j => i <= j)), focos = Array.from({length: Math.max(2, Math.round(pares.length / 3.5))}, () => ({c: uno[Math.floor(z() * uno.length)], r: .6 + z() * 1.1}));
+      const l = uno.map(i => [z() < .22 ? z() * 1.6 : Math.min(...focos.map(f => Math.min(...orb(i).map(j => dist(j, f.c))) / f.r)) + z() * 1.1, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       for(const i of l){
         if(!pares.length) break;
         const o = orb(i); if(t[i]) continue;
         o.forEach(j => { t[j] = pares[0]; });
-        const cerca = c => VEC[c].filter(v => t[v]).length;
-        const mal = o.some(c => cerca(c) > 1 || VEC[c].some(v => t[v] && cerca(v) > 1)) || CEL.some(c => libre(t, c) && VEC[c].filter(v => libre(t, v)).length < 2) || llenas(t);
+        const mal = o.some(c => monton(t, c) > 4 || VEC[c].some(v => libre(t, v) && VEC[v].filter(w => libre(t, w)).length < 2)) || llenas(t);
         if(mal) o.forEach(j => { delete t[j]; }); else pares.shift();
       }
       const libres = CEL.filter(c => libre(t, c)), va = new Set([libres[0]]); va.forEach(c => VEC[c].forEach(v => { if(libre(t, v)) va.add(v); }));   // (al recorrer un Set, lo que se suma también se recorre)
-      if(!pares.length && va.size === libres.length) return t;
+      if(va.size !== libres.length || libres.some(c => VEC[c].filter(v => libre(t, v)).length < 2)) continue;
+      if(!pares.length) return t; if(pares.length < falta){ falta = pares.length; mejor = t; }
     }
-    return {...terreno[mapa]};
+    return mejor;
   }
   // 🔥 El incendio (dueño, 2026-12-26): el tablero se prende fuego desde afuera hacia adentro. Con tres fichas por lado, en la ronda 7; una ronda más tarde por cada ficha
   // que pase de tres. Después, un anillo más cada dos rondas. `fuego`: en qué ronda empieza; `limite`: cuántos anillos están prendidos en la ronda `r`.
@@ -787,7 +794,9 @@ const tablero = RAD => {
     return plata(D) || modo(D) === 'practica' ? {ok: true} : arrancar(D, rnd);   // (por plata, antes ponen; la práctica se configura ahí)
   }
   // El tablero de esta partida, según cuántas fichas van: se rehace si cambió la cantidad mientras se arma (`solo`: nada más que en ese caso).
-  function medir(D, rnd, solo){ const n = eqMesa(D), X = crudo(radioDe(cuantas(D), n)); if(solo && D.aj.ancho === X.ANCHO && cuantosEq(D.aj) === n) return; D.aj.ancho = X.ANCHO; if(n > 2) D.aj.n = n; else delete D.aj.n; D.aj.ter = X.alAzar(D.aj.mapa, rnd, n); }
+  function medir(D, rnd, solo){ const n = eqMesa(D), X = crudo(radioDe(cuantas(D), n)); if(solo && D.aj.ancho === X.ANCHO && cuantosEq(D.aj) === n) return; D.aj.ancho = X.ANCHO; if(n > 2) D.aj.n = n; else delete D.aj.n; D.aj.ter = X.alAzar(D.aj.mapa, rnd, n, D.ajObs); }
+  // 🪨 Cuántos obstáculos (dueño, 2026-12-27): se elige antes de empezar; se sortean de nuevo.
+  function ponerObstaculos(D, k){ if(jugando(D) && !armando(D)) return {error: 'Los obstáculos se eligen antes de empezar.'}; D.ajObs = densidad(k); if(armando(D)) medir(D); return {ok: true}; }
   function elegirMapa(D, k){
     if(k !== 'azar' && !MAPAS[k]) return mal('Ese escenario no existe.');
     if(jugando(D) && !armando(D)) return mal('La partida ya empezó.');
@@ -1010,7 +1019,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, tocaCaja, caja, quedarse, rinde, itemPara, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, rinde, itemPara, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

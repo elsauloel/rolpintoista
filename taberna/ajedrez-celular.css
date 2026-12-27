@@ -55,3 +55,5 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 /* con algo por confirmar entran los cuatro en el mismo renglón: consumible, ✔, ✕ y terminar */
 .aj-accs.pide .it.aj-acc,.aj-accs.pide .aj-acc.si,.aj-accs.pide .aj-acc.fin{flex-basis:22%}.aj-accs.pide .aj-acc.no{flex-basis:46px}.aj-mano+.aj-nota+.aj-accs{margin-top:6px}
 @media(orientation:landscape){.aj-lados{justify-content:flex-start}.aj-accs.pide .it.aj-acc,.aj-accs.pide .aj-acc.si,.aj-accs.pide .aj-acc.fin{flex-basis:0}.aj-grupo .aj-acc{overflow:hidden}.aj-grupo .aj-acc b{font-size:14px}.aj-equipos .aj-lado{display:flex;align-items:center;gap:8px;padding:2px 8px}}
+.aj-mis{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.aj-mis .aj-acc{min-width:0;min-height:52px;padding:6px 3px}.aj-mis .aj-acc b{font-size:15.5px;white-space:nowrap}.aj-mis .aj-acc small{font-size:12.5px;white-space:nowrap}.aj-mis .aj-acc.no{min-width:0;grid-column:3}.aj-equipos .aj-lado[data-aj-mis]{pointer-events:auto}
+@media(orientation:landscape){.aj-mis{max-width:none;display:flex;flex-wrap:nowrap}.aj-mis .aj-acc{min-height:44px;flex:1 1 0}}

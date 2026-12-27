@@ -38,7 +38,7 @@ al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qu
 
 ## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
 - **Warrior** 8 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 1). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 2).
-- **Asalto** 6 · 4 · al lado. *Sigilo*: no se lo puede elegir y el próximo golpe es crítico, +2 (espera 2). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
+- **Asalto** 6 · 4 · al lado. *Sigilo*: el rival **no lo ve** (dueño, 2026-12-27; antes se veía transparente) y el próximo golpe es crítico, +2 (espera 2). Su casilla le parece libre: si va hacia ahí, se lo choca, frena antes, los dos quedan a la vista y elige de nuevo (`choque`, como el cepo). También lo descubren un golpe en área, un cepo o una cajita trampa; el veneno y el fuego, no. En la pantalla del rival, sus pasos no se muestran (`ajVelar`); la compu tampoco lo espía (`rivales`). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
 - **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 2). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
 - **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
 - **Mago** 5 · 2 · hasta 3. *Bola de fuego*: a cualquier casilla que vea, hasta 4: 2 a los que estén ahí y al lado, también propios (espera 2). *Teletransporte*: hasta 4, en vez de caminar; no gasta la acción (confirmado por el dueño, 2026-12-26; el botón lo dice) (espera 2).
@@ -187,6 +187,8 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 - **Cómo está el héroe elegido** (dueño, 2026-12-27): encima de los botones, la vida, los estados y el consumible (`aj-nom`).
 - **Las cuentas regresivas** (dueño, 2026-12-27): el reloj, 3… 2… 1… en grande en el medio (`aj-cuenta`); el incendio, cuántas rondas faltan (`AJ.faltaFuego`, `ajMecha`), más intenso cuanto menos queda y con un salto cada vez que baja.
 - **El zoom** acerca más cuanto más grande es el tablero (`cerca`, `ajedrez-3d.js`), y con la rueda va hacia donde está el mouse.
+- Con el **Silencio** elegido se ven solos los cooldowns de los rivales a los que se lo puede tirar, y los de nadie más; al soltarlo, vuelve a como estaba el botón ⏳ (dueño, 2026-12-27; `ajCdVe`).
+- **Enter** confirma; si no hay nada para confirmar, pregunta si termina el turno (dueño, 2026-12-27; `ajTerminaEnter`).
 - **Teclas de los botones** (dueño, 2026-12-27; solo en la compu): **A** el ataque, **1** y **2** los skills, **3** el consumible (`AJ_TECLA`); cada botón muestra la suya. Es lo mismo que tocarlo; si está apagado, dice por qué.
 - **Tab** (dueño, 2026-12-27; solo en la compu): en tu turno va eligiendo tus héroes que todavía pueden jugar, de izquierda a derecha; con Mayúsculas, al revés. Si el turno ya es de uno solo, no lo suelta ni le deshace los pasos.
 - **Cancelar con el botón derecho** (dueño, 2026-12-27; en la compu, y también Esc): deshace de a un paso (`ajCancela`): la placa, lo que espera el ✔, la skill o el consumible elegidos, los pasos y, por último, suelta al héroe. Lo que ya se jugó no vuelve atrás. Arrastrando con el derecho se gira la cámara.

@@ -394,12 +394,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
   }
   // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
-  function sincronizar(P, {et, puede, at, cad} = {}){
+  function sincronizar(P, {et, puede, at, cad, oc} = {}){
     if(fichas.length > P.length || fichas.some((g, i) => P[i] && (g.rol !== P[i].rol))) limpiar();
     P.forEach((p, i) => {
       const g = fichas[i] || ponerFicha(p, i); g.rol = p.rol;
       const c = at && at.i === i ? at.c : p.p, muerto = !(p.v > 0) && !!cad && cad(i) > 0, tapado = muerto && P.some((q, j) => q.v > 0 && (at && at.i === j ? at.c : q.p) === c);
-      g.visible = p.v > 0 || muerto && !tapado; g.tapado = tapado; g.et.hidden = !(p.v > 0 || muerto);   // (si hay alguien parado encima, del caído se ve solo la calavera)
+      g.oculto = !!oc && oc(i);   // un rival en sigilo
+      g.visible = !g.oculto && (p.v > 0 || muerto && !tapado); g.tapado = tapado; g.et.hidden = g.oculto || !(p.v > 0 || muerto);   // (si hay alguien parado encima, del caído se ve solo la calavera)
       if(muerto || g.muerto){ g.casilla = c; reposo(g); tumba(g, muerto ? 1 : 0); g.muerto = muerto; }
       if(g.casilla !== c){ g.casilla = c; g.position.copy(pos(c, ALTO)); }
       if(g.et.dataset.h !== et(i)){ g.et.innerHTML = et(i); g.et.dataset.h = et(i); }
@@ -733,6 +734,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
         suena('pum', 420); await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
       else if(x.t === 'mov') await andar(x.p, x.c);
+      else if(x.t === 'corre'){ const g = fichas[x.p]; if(g){ g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); } }
+      else if(x.t === 'esconde'){ const g = fichas[x.p]; if(g){ g.et.hidden = true; await tw(260, t => velo(g, .34 * (1 - t))); g.oculto = true; g.visible = false; } }
+      else if(x.t === 'sale'){ const g = fichas[x.p]; if(g){ g.oculto = false; g.position.copy(pos(g.casilla, ALTO)); reposo(g); g.visible = true; velo(g, .05); g.et.innerHTML = et(x.p); g.et.dataset.h = ''; g.et.hidden = false; suena('humo'); humo(g.position.clone().setY(.3), 0x4a4654, 12, .5, 850, .7); await tw(300, t => velo(g, .05 + .95 * t)); } }
+      else if(x.t === 'choca'){ const g = fichas[x.p]; if(g){ if(g.casilla !== P[x.p].p) await andar(x.p, [P[x.p].p]); mirar(g, x.c); await espera(120); const a = g.position.clone(), b = pos(x.c, ALTO); suena('golpe', 90); numero(x.p, '¡Hay alguien!', 'crit'); await tw(260, t => { g.position.lerpVectors(a, b, .42 * seno(t)); }); g.position.copy(a); } }
       else if(x.t === 'salto') await saltar(x.p, x.c[0]);
       else if(x.t === 'hab'){
         if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }

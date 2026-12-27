@@ -276,6 +276,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(rotas.has(i) || !casillas[i]) return; rotas.add(i); capa.children.filter(g => g.isGroup && g.userData.i === i).forEach(g => capa.remove(g));
     const az = sembrar('rotos' + i), g = new T.Group(); g.position.copy(pos(i)).setY(ALTO); for(let n = 0; n < 7; n++){ const a = n * .9 + az() * .6, d = .12 + az() * .3, t = .06 + az() * .07; add(g, caja(t * 1.5, t * .7, t), M([0x6b5a48, 0x8a7a66, 0x4a3b2e][n % 3], {roughness: .95}), Math.cos(a) * d, t * .35, Math.sin(a) * d, az() * .3, az() * 6, az() * .3); }
     g.traverse(o => { o.userData.i = i; }); capa.add(g); }); }
+  // Los que se lleva puestos la Embestida: cada uno se rompe cuando el Warrior le pasa por encima. Devuelve qué hacer en cada cuadro.
+  const arrasa = (g, l) => { const q = [...(l || [])]; return () => { for(let k = q.length; k--;) if(g.position.distanceTo(pos(q[k], g.position.y)) < .75){ const c = q.splice(k, 1)[0], z = pos(c, .35); suena('rompe'); humo(z, 0x8a7a66, 8, .5, 900, .6); chispas(z, 0x9a8468, 14, 700); rotos([c]); } }; };
   let zonaVista = '';
   function zonas(f){ const v = mapaVisto + f; if(v === zonaVista) return; zonaVista = v; TINTE.forEach(z => z.l.forEach(i => casillas[i].material.color.copy(casillas[i].userData.k0).lerp(z.c, f))); }
   // 🔥 El incendio (dueño, 2026-12-26): los `n` anillos de afuera, prendidos. Cinco llamas por casilla, contra el borde para no tapar a la ficha; se dibujan todas juntas.
@@ -499,6 +501,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(['avispon'].includes(fichas[i].rol)) return; const o = fichas.find((f, j) => f && j !== i && f.casilla === c && f.visible && !f.muerto); if(!o) return;
     const q = pos(c, ALTO), d = new T.Vector3(b.z - a.z, 0, a.x - b.x).normalize().multiplyScalar(.62); tw(760, t => { const k = t < .3 ? su(t / .3) : t > .65 ? 1 - su((t - .65) / .35) : 1; if(o.casilla === c) o.position.set(q.x + d.x * k, o.position.y, q.z + d.z * k); });
   }
+  // La Embestida sin blanco: toma impulso y corre derecho hasta la última casilla.
+  async function cargar(i, l, rot){
+    const g = fichas[i], c = l[l.length - 1]; if(!g || quieto) return andar(i, l); mirar(g, c); const a = g.position.clone(), z = pos(c, ALTO), n = a.distanceTo(z), f = frente(g), pasa = arrasa(g, rot);
+    suena('hojas'); polvo(a.clone().addScaledVector(f, -.25)); await tw(190, t => { g.cu.rotation.x = .3 + .15 * seno(t); g.position.copy(a).addScaledVector(f, -.12 * seno(t)); });
+    g.casilla = c; suena('vuela'); let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t); pasa(); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
+    g.position.copy(z); polvo(z); await tw(200, t => { g.cu.rotation.x = .62 * (1 - su(t)); }); reposo(g);
+  }
   async function andar(i, camino){
     const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
     if(!l.length) return;
@@ -603,9 +612,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     async remolino(g, x, dan){ const y0 = g.gira; await tw(200, t => { g.cu.rotation.y = -.8 * su(t); g.arma.rotation.z = -1.35 * su(t); g.cu.scale.y = 1 - .1 * t; });
       const gira = tw(760, t => { g.rotation.y = g.gira = y0 + su(t) * PI * 6; g.position.y = ALTO + .14 * seno(t); g.arma.rotation.z = -1.35; }); [0, 2.1, 4.2].forEach(d => barrido(g, 0xfff0c0, 740, d, d + PI * 5, .52, .95)); await espera(260); onda(g.position, 0xfff0b0, 1.4, 450); await Promise.all([gira, dan()]); polvo(g.position); await tw(150, t => { g.arma.rotation.z = -1.35 * (1 - t); g.cu.rotation.y = -.8 * (1 - t); }); g.gira = y0; },
     // Rasca el piso como un toro, baja los cuernos y sale disparado.
-    async embestida(g, x, dan, b){ const a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
+    async embestida(g, x, dan, b){ const pasa = arrasa(g, x.rot), a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
       for(let k = 0; k < 2; k++){ polvo(a.clone().addScaledVector(f, -.25)); await tw(170, t => { g.cu.rotation.x = .3 + .15 * seno(t); g.position.copy(a).addScaledVector(f, -.12 * seno(t)); }); }
-      g.casilla = x.fin; let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t * t); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
+      g.casilla = x.fin; let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t * t); pasa(); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
       onda(b.position, 0xffd080, 1.1, 380); luzazo(pecho(x.b), 0xffd080, 24, 220); chispas(pecho(x.b), 0xffd080, 14, 480); const d = dan(); tw(380, t => { b.position.copy(q).addScaledVector(f, .28 * seno(t)).setY(ALTO + .22 * seno(t)); }); await Promise.all([d, tw(260, t => { g.cu.rotation.x = .62 * (1 - su(t)); })]); },
     // Revienta una bomba de humo a los pies y desaparece adentro.
     async sigilo(g){ await tw(170, t => { g.cu.scale.set(1 + .1 * t, 1 - .22 * t, 1 + .1 * t); g.arma.rotation.x = -1.2 * t; }); humo(g.position.clone().setY(.25), 0x4a4654, 12, .5, 950, .75); await espera(120); await tw(450, t => { g.cu.rotation.y = 2 * PI * su(t); velo(g, 1 - .66 * t); g.cu.scale.set(1.1 - .1 * t, .78 + .22 * t, 1.1 - .1 * t); g.arma.rotation.x = -1.2 * (1 - t); }); },
@@ -733,7 +742,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     for(const x of ev){
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
         suena('pum', 420); await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
-      else if(x.t === 'mov') await andar(x.p, x.c);
+      else if(x.t === 'mov') { await (x.carga ? cargar(x.p, x.c, x.rot) : andar(x.p, x.c)); rotos(x.rot || []); }
       else if(x.t === 'corre'){ const g = fichas[x.p]; if(g){ g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); } }
       else if(x.t === 'esconde'){ const g = fichas[x.p]; if(g){ g.et.hidden = true; await tw(260, t => velo(g, .34 * (1 - t))); g.oculto = true; g.visible = false; } }
       else if(x.t === 'sale'){ const g = fichas[x.p]; if(g){ g.oculto = false; g.position.copy(pos(g.casilla, ALTO)); reposo(g); g.visible = true; velo(g, .05); g.et.innerHTML = et(x.p); g.et.dataset.h = ''; g.et.hidden = false; suena('humo'); humo(g.position.clone().setY(.3), 0x4a4654, 12, .5, 850, .7); await tw(300, t => velo(g, .05 + .95 * t)); } }
@@ -741,7 +750,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'salto') await saltar(x.p, x.c[0]);
       else if(x.t === 'hab'){
         if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
-        await habilidad(x, alVida);
+        await habilidad(x, alVida); rotos(x.rot || []);
       }
       else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ suena('humo'); g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
       else if(x.t === 'item') await consumible(x, alVida);

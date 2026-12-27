@@ -39,16 +39,19 @@ al pasar el mouse se abre el detalle (`#aj-det`: daño, rango, cooldown y por qu
 
 **El tabernero puede cambiar lo suyo después del Listo**, mientras se arman los equipos (`reabrirGM`; dueño, 2026-12-27).
 
-## Las fichas (vida · pasos · alcance; el ataque de todas saca 2)
-- **Warrior** 8 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 1). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 2).
-- **Asalto** 6 · 4 · al lado. *Sigilo*: el rival **no lo ve** (dueño, 2026-12-27; antes se veía transparente) y el próximo golpe es crítico, +2 (espera 2). Su casilla le parece libre: si va hacia ahí, se lo choca, frena antes, los dos quedan a la vista y elige de nuevo (`choque`, como el cepo). También lo descubren un golpe en área, un cepo o una cajita trampa; el veneno y el fuego, no. En la pantalla del rival, sus pasos no se muestran (`ajVelar`); la compu tampoco lo espía (`rivales`). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
+## Las fichas (vida · pasos · alcance; el ataque saca 2, y el del Warrior 3)
+Ajuste del 2026-12-27 (lo sugirió el grupo, «para acentuar sus roles»; aprobado por el dueño): Warrior de 8 a 6 de vida y de 2 a 3 de daño, Asalto de 4 a 5 pasos, Summoner de 7 a 6 de vida y Support de 6 a 7. Simulado, con 3 héroes
+y con 5 (cuánto gana el equipo que lo lleva): Warrior 55 y 49 (era 62 y 52), Asalto 44 y 48, Summoner 47 y 48, Support 41 y 47 (era 37 y 45). El más fuerte pasa a ser el Mago, 59 y 52. La compu casi no aprovecha los pasos del Asalto.
+
+- **Warrior** 6 · 3 · al lado. *Remolino*: 2 a todos los rivales de al lado (espera 1). *Embestida*: corre en línea recta hasta 4 casillas y pega 3 (espera 2). También **sin nadie a quien pegarle**, para escapar o acercarse (dueño, 2026-12-27): corre hasta la casilla que elija de esa línea (`corre`); gasta la acción y el skill, y le queda caminar. **Rompe los obstáculos que cruza** (como la Bomba) y, si en el camino había un rival **en sigilo**, le pega a ese y lo descubre (`carrera`). La pantalla no avisa que hay alguien. Un cepo o una cajita la frenan.
+- **Asalto** 6 · 5 · al lado. *Sigilo*: el rival **no lo ve** (dueño, 2026-12-27; antes se veía transparente) y el próximo golpe es crítico, +2 (espera 2). Su casilla le parece libre: si va hacia ahí, se lo choca, frena antes, los dos quedan a la vista y elige de nuevo (`choque`, como el cepo). También lo descubren un golpe en área, un cepo o una cajita trampa; el veneno y el fuego, no. En la pantalla del rival, sus pasos no se muestran (`ajVelar`); la compu tampoco lo espía (`rivales`). *Daga envenenada*: 1 de daño y 1 de veneno por ronda, dos rondas (espera 2).
 - **Tanque** 11 · 2 · al lado. *Provocar*: los rivales a 2 casillas solo le pueden pegar a él (espera 2). *Escudo*: él y los de al lado reciben 1 menos por golpe (espera 2).
 - **Shooter** 5 · 2 · hasta 4. *Tiro cargado*: 3 de daño hasta 5 casillas, sin moverse (espera 2). *Salto*: hasta 3 casillas por encima de todo, y todavía dispara (espera 2).
 - **Mago** 5 · 2 · hasta 3. *Bola de fuego*: a cualquier casilla que vea, hasta 4: 2 a los que estén ahí y al lado, también propios (espera 2). *Teletransporte*: hasta 4, en vez de caminar; no gasta la acción (confirmado por el dueño, 2026-12-26; el botón lo dice) (espera 2).
-- **Support** 6 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
+- **Support** 7 · 3 · hasta 2. *Curar*: 3 de vida, hasta 3 (espera 2). *Envión*: un aliado que ya jugó vuelve a jugar, hasta 3 (espera 3).
 - **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). *Silencio*: 1 de daño y sin skills, hasta 4 (espera 2).
 
-- **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 7 · 2 · hasta 2. *Avispón*: aparece al lado (espera 2). *Wallnut*: la planta hasta a 3 (espera 2).
+- **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 6 · 2 · hasta 2. *Avispón*: aparece al lado (espera 2). *Wallnut*: la planta hasta a 3 (espera 2).
   - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Juega **en el
     mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo. Entre paréntesis, cuánto gana el equipo del Summoner con cada uno (450 partidas, tres por lado):
     - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1 (51 %).

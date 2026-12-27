@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227zr"></script>
+<script src="tres-copas.js?v=ajedrez1227zs"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227zr"></script>
+<script src="ajedrez.js?v=ajedrez1227zs"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17600,6 +17600,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     const ce = (c, e) => [{c, t: 'cepo', h: 999, e, de: 1}]; let h = G(['summoner', 0, 2, 5], ['mago', 1, 9, 5], ['tanque', 0, 0, 0]); h.P.push({...A.ficha('lobo', 0, id(2, 6)), inv: 0, jugo: true}); h.sue = ce(id(3, 5), 1); si(va(h, 0, '', {at: id(4, 5)}), 'el Summoner lo pisa'); igual([h.P[0].p, h.sigue, h.P[0].jugo], [id(3, 5), -1, true], 'su bicho tampoco juega');
     h = G(['asalto', 0, 2, 5], ['mago', 1, 9, 5], ['tanque', 0, 0, 0]); h.sue = ce(id(3, 5), 1); si(A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'sigilo', b: -1}), 'actúa'); igual(h.sigue, 0); si(va(h, 0, '', {at: id(4, 5)}), 'camina y lo pisa'); igual([h.sigue, h.P[0].jugo, h.P[0].sig], [-1, true, 0]);
     h = G(['sapo', 0, 2, 5], ['mago', 1, 5, 5], ['tanque', 1, 9, 5], ['summoner', 0, 0, 0]); h.P[0].inv = 3; h.sigue = 0; const tr = A.opciones(h, 0, h.P[0].p).find(o => o.t === 'lengua' && o.b === 1), v0 = h.P[1].v; h.sue = ce(tr.trae, 0); const le = A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'lengua', b: 1}); si(le, 'lo arrastra'); igual([h.P[1].p, h.P[1].v, h.P[1].jugo, le.ev.find(x => x.t === 'cepo').arr, h.sue.length], [tr.trae, v0 - 1, false, 1, 0], 'le hace el daño y conserva el turno');
+    // El cepo corta el arrastre: el de su equipo se ve de antemano; el escondido de otro equipo, no, pero lo frena igual.
+    const sapo = (e, x) => { const h = G(['sapo', 0, 2, 5], ['mago', 1, 5, 5], ['tanque', 1, 9, 5], ['summoner', 0, 0, 0], ['asalto', 2, 7, 3]); h.P[0].inv = 3; h.sigue = 0; h.sue = ce(id(4, 5), e); const o = A.opciones(h, 0, h.P[0].p).find(q => q.t === 'lengua' && q.b === 1); si(A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'lengua', b: 1}), 'lengua'); return [o.trae, h.P[1].p, h.P[1].v, h.sue.length]; };
+    igual([sapo(0), sapo(2), sapo(1)], [[id(4, 5), id(4, 5), 4, 0], [id(3, 5), id(4, 5), 4, 0], [id(3, 5), id(3, 5), 5, 1]], 'lo frena el cepo, salvo que sea del equipo del arrastrado');
+    h = G(['warrior', 0, 4, 5], ['tanque', 1, 5, 5]); const pf = va(h, 0, 'fuerte', {b: 1}); si(pf, 'pega fuerte'); igual([h.P[1].v, h.P[0].cd[0]], [7, 3], 'saca 4 y espera 2 rondas'); no(A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'remolino', b: -1}), 'el Remolino ya no está');
     h = G(['mago', 0, 2, 5, 'cepo'], ['tanque', 1, 9, 5]); const l = A.giros(h, 0, h.P[0].p, id(4, 5)); igual([l.length, new Set(l.map(x => x.zona.slice().sort().join())).size, A.usos(h, 0, h.P[0].p).find(o => o.c === id(4, 5)).zona.join() === l[0].zona.join()], [6, 6, true], 'seis formas, y la primera es la de siempre');
     const o = l[3]; si(usa(h, 0, {c: id(4, 5), g: o.g}), 'girado'); igual(h.sue.map(x => x.c), o.zona); h = G(['mago', 0, 2, 5, 'cepo'], ['tanque', 1, ...[[5, 5]][0]]); const m = A.giros(h, 0, h.P[0].p, id(4, 5)); igual([m.length, m.some(x => x.zona.includes(id(5, 5)))], [4, false], 'nunca abajo de un rival'); no(usa(h, 0, {c: id(4, 5), g: [0, 1, 2, 3, 4, 5].find(x => !m.some(y => y.g === x))}), 'así no entra'); }
   { // ✨ El levantado con la poción titila hasta que se mueve o actúa: nadie le puede hacer nada.
@@ -17634,7 +17638,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     let g = s(), z; cierto(A.oculto(g, 0, 1) && !A.oculto(g, 1, 1), 'lo ven solo los suyos'); cierto(A.pasos(g, 0).has(id(4, 5)), 'su casilla parece libre'); z = va(g, 0, 'ataque', {at: id(3, 5), b: 1}); no(z, 'no es blanco');
     z = va(g, 0, '', {at: id(5, 5)}); si(z, 'va para ahí'); igual([ts(z), g.P[0].p, g.P[1].sig, g.P[0].mov, g.turno, g.sigue], ['mov,choca', id(3, 5), 0, 1, 0, 0], 'choca, frena antes, lo descubre y sigue su turno'); si(va(g, 0, 'ataque', {b: 1}), 'y ahora le puede pegar');
     g = s(); g.P[0].p = id(3, 5); z = va(g, 0, '', {at: id(4, 5)}); igual([ts(z), g.P[0].p, g.P[1].sig], ['choca', id(3, 5), 0], 'al lado: ni se mueve');
-    g = s(); g.P[0].p = id(3, 5); const re = A.opciones(g, 0, id(3, 5)).find(o => o.t === 'remolino'); cierto(!!re, 'el Remolino se puede tirar a ciegas'); cierto(!A.opciones(g, 0, id(3, 5), true).some(o => o.t === 'remolino'), 'la compu no lo espía'); si(va(g, 0, 'remolino'), 'le pega'); igual(g.P[1].sig, 0, 'el golpe lo descubre');
+    g = s(); g.P[0].p = id(3, 5); cierto(!A.opciones(g, 0, id(3, 5)).some(o => o.t === 'fuerte'), 'Pegar fuerte no lo elige');
     g = s(['shooter', 0, 2, 4]); z = A.jugar(g, {i: 3, at: id(4, 5), via: 'salto', t: '', b: -1}); si(z, 'salta encima'); cierto(ts(z) === 'salto,choca' && g.P[3].p !== id(4, 5) && A.dist(g.P[3].p, id(4, 5)) === 1, 'cae al lado');
     g = s(['summoner', 0, 3, 5]); z = va(g, 3, 'wallnut', {c: id(4, 5)}); igual([ts(z), g.P.length, g.P[3].cd.join(), g.P[1].sig, g.sigue], ['choca', 4, '0,0', 0, 3], 'no la planta ni gasta el skill'); }
   // La Wallnut provoca a los rivales que tenga al lado al plantarla.

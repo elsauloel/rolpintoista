@@ -4,6 +4,9 @@
 import * as T from './lib/three.module.min.js';
 let A = Ajedrez;   // (con las casillas del tablero que se está viendo: lo cambia `mapa`)
 const M = (c, o = {}) => new T.MeshStandardMaterial({color: c, roughness: .65, ...o});
+// 🛡️ La burbuja del Escudo: el borde bien marcado y el centro casi transparente, para que se vea todo el tiempo que dura sin tapar al héroe (dueño, 2026-12-27: «si le queda es muy tenue»).
+const burbujaM = () => new T.ShaderMaterial({transparent: true, depthWrite: false, uniforms: {op: {value: 1}}, vertexShader: 'varying float b; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); b = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }',
+  fragmentShader: 'uniform float op; varying float b; void main(){ float r = pow(b, 2.2); gl_FragColor = vec4(mix(vec3(.25, .62, 1.), vec3(.86, .97, 1.), smoothstep(.55, 1., b)), (.2 + r * .8) * op); }'});
 const add = (p, g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.castShadow = o.receiveShadow = true; p.add(o); return o; };
 const cil = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), esf = a => new T.SphereGeometry(a, 20, 14), caja = (a, b, c) => new T.BoxGeometry(a, b, c),
   cono = (a, h, n = 24) => new T.ConeGeometry(a, h, n), tor = (a, b) => new T.TorusGeometry(a, b, 8, 28);
@@ -95,7 +98,7 @@ function figura(rol, e, bi){
   (FIG[rol] || FIG.warrior)(k);
   g.cu = cu; g.arma = arma; arma.p0 = arma.position.clone(); g.fase = Math.random() * 6; g.gira = e ? 0 : PI; g.rotation.y = g.gira;
   g.mats = []; g.traverse(o => { if(o.material && !g.mats.includes(o.material)) g.mats.push(o.material); }); g.mats.forEach(m => { m.userData.op = m.opacity; });   // (las alas del avispón ya son medio transparentes)
-  g.burbuja = add(g, esf(.62), new T.MeshStandardMaterial({color: 0x8fd0ff, transparent: true, opacity: .2, roughness: .1, depthWrite: false}), 0, .6, 0); g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
+  g.burbuja = add(g, esf(.62), burbujaM(), 0, .6, 0); g.burbuja.onBeforeRender = (_, __, ___, ____, m) => { m.uniforms.op.value = m.opacity * (.86 + .14 * Math.sin(performance.now() / 420)); }; g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
   g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
   return g;
 }
@@ -228,7 +231,7 @@ const SON = {
   golpe: {abejas: [['bzz', 280]], colmillos: [['grr', 100], ['muerde', 960]], burbujas: [['glu', 250], ['glu', 700]], avispon: [['bzz', 0]], lobo: [['grr', 120], ['muerde', 510]], sapo: [['lengua', 250]], warrior: [['tira', 260]], asalto: [['filo', 130]], tanque: [['tira', 180], ['metal', 370]],
     shooter: [['tiro', 350]], mago: [['chispa', 320]], support: [['brillo', 260]], debuffer: [['maldice', 260]]},
   hab: {invocar: [['envion', 0], ['enjambre', 540], ['bzz', 1690]], invocarLobo: [['envion', 0], ['hojas', 540], ['aullido', 1330]], invocarSapo: [['envion', 0], ['glu', 560], ['croac', 1560]], wallnut: [['tira', 380], ['rama', 900], ['brota', 1300]], lengua: [['lengua', 320], ['vuela', 780]],
-    remolino: [['vuela', 180], ['vuela', 480]], embestida: [['hojas', 60], ['hojas', 260], ['vuela', 480]], sigilo: [['humo', 160]], daga: [['tira', 130], ['filo', 480]], provocar: [['metal', 80], ['metal', 250], ['metal', 420], ['grr', 560]], escudo: [['escudo', 330]],
+    fuerte: [['tira', 320], ['hojas', 640]], embestida: [['hojas', 60], ['hojas', 260], ['vuela', 480]], sigilo: [['humo', 160]], daga: [['tira', 130], ['filo', 480]], provocar: [['metal', 80], ['metal', 250], ['metal', 420], ['grr', 560]], escudo: [['escudo', 330]],
     tiro: [['mecha', 220], ['tiro', 830]], bola: [['mecha', 60], ['fueguito', 560], ['boom', 1000]], curar: [['brillo', 240]], envion: [['envion', 150], ['envion', 480]], raices: [['hojas', 240], ['rama', 420]], silencio: [['maldice', 240], ['calla', 730]]},
   item: {potas: [['glu', 420]], antidoto: [['glu', 480]], cuerno: [['cuerno', 240]], bomba: [['tira', 100], ['mecha', 420], ['boom', 1040]], botella: [['tira', 100], ['vidrio', 700], ['fueguito', 740]], revive: [['tira', 100], ['vidrio', 790], ['sube', 940]], ojo: [['brillo', 300]], cepo: [['hojas', 480]], gancho: [['soga', 0], ['metal', 640], ['vuela', 760]]},
   salta: {mago: [['aparece', 60], ['aparece', 420]], shooter: [['salta', 140], ['pisoton', 710]]}
@@ -612,9 +615,14 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       const b = new T.Group(); S.add(b); b.position.copy(z); add(b, cil(.025, .04, .5, 8), M(0x6f9a3c), 0, .25, 0); [-1, 1].forEach(s => add(b, esf(.13), M(0x8fc04c), s * .14, .5, 0, 0, 0, s * .5).scale.set(1.2, .22, .6)); await tw(330, t => { b.scale.setScalar(.01 + su(t)); b.rotation.y = t * 4; }); await tw(260, t => { b.position.x = z.x + Math.sin(t * 60) * .035 * t; b.scale.set(1 + .2 * t, 1 - .5 * t, 1 + .2 * t); }); S.remove(b);
       onda(z, 0xcdb892, 1, 420); humo(z.clone().setY(.2), 0xb89868, 8, .42, 650, .6); hojas(z.clone().setY(.2), 12); v.visible = true; v.et.hidden = false; numero(x.n, '¡GRRR!', 'crit'); if(x.pv) x.pv.forEach(i => { numero(i, '😡', 'crit'); mirar(fichas[i], v.casilla); });
       await tw(300, t => { v.position.y = ALTO - .9 * (1 - t) + seno(t) * .75; v.cu.scale.set(.8 + .2 * t, 1.25 - .25 * t, .8 + .2 * t); }); polvo(z); await tw(330, t => { const k = Math.sin(t * PI * 3) * (1 - t); v.cu.scale.set(1 + .17 * k, 1 - .22 * k, 1 + .17 * k); }); },
-    // Dos vueltas y media con el hacha extendida, y las estelas alrededor.
-    async remolino(g, x, dan){ const y0 = g.gira; await tw(200, t => { g.cu.rotation.y = -.8 * su(t); g.arma.rotation.z = -1.35 * su(t); g.cu.scale.y = 1 - .1 * t; });
-      const gira = tw(760, t => { g.rotation.y = g.gira = y0 + su(t) * PI * 6; g.position.y = ALTO + .14 * seno(t); g.arma.rotation.z = -1.35; }); [0, 2.1, 4.2].forEach(d => barrido(g, 0xfff0c0, 740, d, d + PI * 5, .52, .95)); await espera(260); onda(g.position, 0xfff0b0, 1.4, 450); await Promise.all([gira, dan()]); polvo(g.position); await tw(150, t => { g.arma.rotation.z = -1.35 * (1 - t); g.cu.rotation.y = -.8 * (1 - t); }); g.gira = y0; },
+    // Pegar fuerte: se agacha, junta fuerza, pega un salto y baja el hacha con todo; el piso tiembla.
+    async fuerte(g, x, dan, b){ const a0 = g.position.clone(), z = a0.clone().lerp(b.position, .5), f = frente(g);
+      await tw(300, t => { g.arma.rotation.x = -2.3 * su(t); g.cu.rotation.x = -.35 * su(t); g.cu.scale.y = 1 - .2 * su(t); }); chispas(mano(g).setY(1.1), 0xffd070, 8, 300);
+      await tw(260, t => { g.position.lerpVectors(a0, z, t).setY(ALTO + seno(t * .85 + .1) * .95); g.cu.scale.y = .8 + .3 * t; });
+      await tw(100, t => { g.arma.rotation.x = -2.3 + 3.5 * t; g.cu.rotation.x = -.35 + .85 * t; g.position.y = ALTO + .43 * (1 - t); });
+      onda(b.position, 0xffb040, 1.5, 520); onda(b.position, 0xfff0c0, .8, 320); luzazo(pecho(x.b), 0xffa030, 50, 320); chispas(pecho(x.b), 0xffc050, 26, 620); polvo(z); polvo(b.position);
+      const q = b.position.clone(); tw(300, t => { if(!b.muerto) b.position.copy(q).addScaledVector(f, .16 * seno(t)); }); await Promise.all([dan(), espera(260)]);
+      await tw(280, t => { g.position.lerpVectors(z, a0, su(t)); g.arma.rotation.x = 1.2 * (1 - t); g.cu.rotation.x = .5 * (1 - t); g.cu.scale.y = 1.1 - .1 * t; }); },
     // Rasca el piso como un toro, baja los cuernos y sale disparado.
     async embestida(g, x, dan, b){ const pasa = arrasa(g, x.rot), a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
       for(let k = 0; k < 2; k++){ polvo(a.clone().addScaledVector(f, -.25)); await tw(170, t => { g.cu.rotation.x = .3 + .15 * seno(t); g.position.copy(a).addScaledVector(f, -.12 * seno(t)); }); }

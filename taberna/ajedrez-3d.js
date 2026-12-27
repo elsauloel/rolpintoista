@@ -788,7 +788,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'queda'){ suena(x.c != null ? 'pum' : 'tic'); if(x.c != null) onda(pos(x.c), 0xffd257, .8, 420); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
-      else if(x.t === 'ronda'){ (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); alRonda(x); await dormir((x.ven.length || x.borde.length ? 900 : 350) * vel); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
+      else if(x.t === 'ronda'){ (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); alRonda(x); await Promise.all([dormir((x.ven.length || x.borde.length ? 900 : 350) * vel), quemar(x.rot)]); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
     }
   }
 

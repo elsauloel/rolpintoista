@@ -363,6 +363,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     } suena('brillo', 240); luzazo(p.clone().setY(1), 0xffd257, 50, 700); if(f && f.visible){ const y = f.position.y; tw(520, t => { f.position.y = y + seno(t) * .55; }); }
     chispas(p.clone().setY(.5), 0xffd257, 26, 800); columna(p, 0xffe9a0, 760, .42); numero(x.p, '🎁 ¡Cajita!', 'crit'); if(k) await tw(460, t => { k.techo.position.y = .54 + t * 1.1; k.techo.rotation.set(t * 4, t * 3, 0); k.scale.setScalar(1.001 - t * t); }); if(g) S.remove(g); await espera(520); if(f && f.visible && !f.muerto){ reposo(f); f.position.copy(pos(f.casilla, ALTO)); }
   }
+  // 🎁 Las que se va a llevar si confirma (dueño, 2026-12-27: «que uno ya entienda que se va a seleccionar la cajita»): saltan, con un aro y un cartel encima.
+  const marcas = new Map();
+  function seLleva(l){
+    marcas.forEach((m, c) => { if(!l.includes(c) || !manchas.has('caja' + c)){ m.e.remove(); S.remove(m.aro); marcas.delete(c); const g = manchas.get('caja' + c), k = g && g.children[0]; if(k){ k.position.y = 0; k.scale.setScalar(1); } } });
+    l.forEach(c => { if(marcas.has(c) || !manchas.has('caja' + c)) return; const e = document.createElement('div'); e.className = 'aj-et aj-se-lleva'; e.innerHTML = '<span>🎁 ¡Se la lleva!</span>'; e.p = pos(c, .05); etiquetas.appendChild(e); const aro = new T.Mesh(tor(.46, .045), basic(0xffd94a)); aro.rotation.x = PI / 2; aro.position.copy(pos(c)).setY(.15); S.add(aro); marcas.set(c, {e, aro}); suena('tic'); });
+  }
+  const latir = s => marcas.forEach((m, c) => { const g = manchas.get('caja' + c), k = g && g.children[0]; m.e.hidden = !k; if(!k) return; const b = quieto ? .4 : Math.abs(Math.sin(s * 5)); k.position.y = b * .2; k.scale.setScalar(1.12); m.aro.scale.setScalar(1 + b * .12); m.aro.material.opacity = .65 + b * .35; });
   function suelo(l){
     const hay = new Set(l.map(x => x.t + x.c)); manchas.forEach((g, k) => { if(!hay.has(k)){ S.remove(g); manchas.delete(k); } });
     const antes = new Map(prendidas.map(q => [q.i, q])), t = ahora(); prendidas = l.filter(x => x.t === 'botella').map((x, k) => antes.get(x.c) || {i: x.c, p: pos(x.c), t: t + k * 90, negra: true});
@@ -529,8 +536,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     g.casilla = c; suena('vuela'); let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t); pasa(); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
     g.position.copy(z); polvo(z); await tw(200, t => { g.cu.rotation.x = .62 * (1 - su(t)); }); reposo(g);
   }
-  async function andar(i, camino){
-    const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
+  // `sigue`: hasta dónde va después de juntar una cajita de paso; el que la movió ya la tiene ahí.
+  async function andar(i, camino, sigue){
+    if(sigue != null && fichas[i].casilla === sigue) return; const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
     if(!l.length) return;
     mirar(g, l[0]); if(g.rol === 'avispon') suena('bzz', 0, .5); if(A1.antes) await A1.antes(g);
     for(const c of l){ const a = g.position.clone().setY(ALTO), b = pos(c, ALTO); mirar(g, c); haceLugar(i, c, a, b); g.casilla = c; if(g.rol === 'sapo') suena('salta', 110); await A1.paso(g, a, b, n++); if(!['avispon', 'mago', 'debuffer'].includes(g.rol)) suena(['tanque', 'sapo'].includes(g.rol) ? 'pisoton' : 'paso'); }
@@ -769,7 +777,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     for(const x of ev){
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
         suena('pum', 420); await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
-      else if(x.t === 'mov') { await (x.carga ? cargar(x.p, x.c, x.rot) : andar(x.p, x.c)); rotos(x.rot || []); }
+      else if(x.t === 'mov') { await (x.carga ? cargar(x.p, x.c, x.rot) : andar(x.p, x.c, x.va)); rotos(x.rot || []); }
       else if(x.t === 'corre'){ const g = fichas[x.p]; if(g){ g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); } }
       else if(x.t === 'esconde'){ const g = fichas[x.p]; if(g){ g.et.hidden = true; await tw(260, t => velo(g, .34 * (1 - t))); g.oculto = true; g.visible = false; } }
       else if(x.t === 'sale'){ const g = fichas[x.p]; if(g){ g.oculto = false; g.position.copy(pos(g.casilla, ALTO)); reposo(g); g.visible = true; velo(g, .05); g.et.innerHTML = et(x.p); g.et.dataset.h = ''; g.et.hidden = false; suena('humo'); humo(g.position.clone().setY(.3), 0x4a4654, 12, .5, 850, .7); await tw(300, t => velo(g, .05 + .95 * t)); } }
@@ -890,11 +898,11 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
     if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
-    manchas.forEach(g => { if(g.late) g.late(s); }); brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
+    manchas.forEach(g => { if(g.late) g.late(s); }); latir(s); brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
     if(ticEn >= 0){ if(fichas[ticEn]) proyecta(tic, v3.copy(fichas[ticEn].position).setY(ALTO).clone()); else confirma(-1); } else if(ticC >= 0 && !ticGira) proyecta(tic, pos(ticC, ALTO));
-    flota.forEach(e => proyecta(e, e.p));
+    flota.forEach(e => proyecta(e, e.p)); marcas.forEach(m => proyecta(m.e, m.e.p));
   }
   medir(); if(!manual) requestAnimationFrame(cuadro);
   // Un retrato de cada rol, para elegirlos.
@@ -907,6 +915,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, lleva: seLleva, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

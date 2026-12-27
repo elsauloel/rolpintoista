@@ -89,3 +89,11 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
   (y Enter queda solo para confirmar) · **C** la Crónica · **M** la música. Y el botón **⌨️ Teclas** arriba del mapa, con la lista completa.
 - [x] **A3** (hecho, 2026-12-27: la práctica, vos contra hasta cinco compus, y «Por equipos», entre jugadores; falta verlo con seis cuentas de verdad) · **más de dos equipos por mapa, hasta seis**, y que el tablero se agrande de forma razonable cuando hay más de dos (dueño, 2026-12-27) → [diseño](minijuego-ajedrez.md#-más-de-dos-equipos-dueño-2026-12-27).
 - [x] **A4** · ajustes que sugirieron los amigos, para acentuar los roles (dueño, 2026-12-27): menos vida al Summoner, más daño al Warrior, más movimiento al Asalto → hecho: la Embestida del Warrior también sirve para salir sin pegarle a nadie, rompe los obstáculos que cruza y le pega al que estaba en sigilo en el camino; Warrior 6 de vida y 3 de daño, Asalto 5 pasos, Summoner 6 de vida y, de paso, Support 7 de vida.
+
+## ♟️ Ajedrez: equilibrio de roles y consumibles (en debate, 2026-12-27)
+Medido con la compu contra sí misma, clases y consumibles al azar (14.700 partidas de tres héroes, 1.700 de cinco). Cuántas de cada 100 gana el equipo que lleva cada uno:
+- **Roles, de a tres**: Mago 58, Warrior 55, Tanque 53, Shooter 51, Debuffer 48, Summoner 47, Support 44, Asalto 43. **De a cinco**, todos entre 47 y 52.
+- **Consumibles, de a tres**: Pota 55, Ankh 53, Revivir, Bomba y Cuerno 51, Cepo 50, Antídoto y Amuleto 49, Botella 47, Gancho 45.
+- **Propuesta**: Mago 5 → 4 de vida, Asalto 6 → 7, Support 7 → 8. Quedan en 53, 46 y 49 (de a cinco, todos entre 46 y 53).
+- Descartado: +1 de daño al Support (60) o al Asalto (51, pero hunde al Support a 39); Bola de fuego o Teletransporte con más espera (no cambia nada); Envión con menos espera (42); Pota que cura 2 (cae a 46).
+- La compu no planea entradas y salidas ni se coordina: el Asalto, el Support y el Gancho probablemente rindan más en manos de personas. Si cambian los números, volver a medir `RINDE` y `CONTRA`.

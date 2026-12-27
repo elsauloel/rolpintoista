@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612321;
+const TABERNA_VER = 202612322;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -206,7 +206,7 @@ async function dueloAbrir(igual){
 const dueloInvitaHtml = () => '<div class="aj-invita"><b>📨 Invitá a alguien</b><span>Mandale el enlace: entra con su cuenta y se sienta solo.</span><div class="botones"><button type="button" class="prin" data-aj-invita="wa">Mandar por WhatsApp</button><button type="button" data-aj-invita="copia">🔗 Copiar el enlace</button></div></div>';
 async function dueloInvita(como){
   const url = dueloEnlace();
-  if(como === 'wa') return void window.open('https://wa.me/?text=' + encodeURIComponent('Te desafío a un duelo de Ajedrez Pintoísta ♟️ ' + url), '_blank', 'noopener');
+  if(como === 'wa') return void window.open('https://wa.me/?text=' + encodeURIComponent((AJ.modo(D) === 'equipos' ? 'Vení a jugar al Ajedrez Pintoísta ♟️ ' : 'Te desafío a un duelo de Ajedrez Pintoísta ♟️ ') + url), '_blank', 'noopener');
   try{ await navigator.clipboard.writeText(url); toast('🔗 Enlace copiado.'); }catch(_){ await Confirmar.texto('Copialo de acá:', {titulo: 'El enlace', icono: '🔗', valor: url, max: 300, no: 'Cerrar'}); }
 }
 (async function iniciar(){
@@ -815,7 +815,7 @@ function pintarQuienSoy(){
 }
 // Qué juego se está jugando, en el encabezado.
 function pintarSub(){
-  const t = SUELTA ? 'Práctica contra la compu.' : DUELO ? 'Duelo amistoso, cada uno desde su pantalla.' : `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? `Ajedrez Pintoísta: ${{casa: 'el grupo contra el tabernero', duelo: 'uno contra uno', equipos: 'dos equipos', practica: 'práctica contra la compu'}[AJ.modo(D)]}.` : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
+  const t = SUELTA ? 'Práctica contra la compu.' : DUELO ? 'Duelo amistoso, cada uno desde su pantalla.' : `${(fbPartida && fbPartida.nombre) || 'La partida'} · ${!D ? 'Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.' : ajEs() ? `Ajedrez Pintoísta: ${{casa: 'el grupo contra el tabernero', duelo: 'uno contra uno', equipos: `${['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis'][AJ.eqMesa(D)]} equipos`, practica: 'práctica contra la compu'}[AJ.modo(D)]}.` : saEs() ? 'Sanata: el tabernero dice cuánto sacó. ¿Le creen?' : 'Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.'}`;
   if($('#sub').textContent !== t) $('#sub').textContent = t;
 }
 function pintar(){ if(ajEs()){ pintarSub(); pintarQuienSoy(); ajPintar(); pintarPanel(); pintarGM(); pintarCronica(); return; } pintarSub(); pintarQuienSoy(); pintarSala(); ajustarEscala(); mezclaSiToca(); pintarPanel(); pintarGM(); pintarCronica(); pintarPillometro(); celebrarSiToca(); pintarPPT(); abrirLadoSiMeToca(); }

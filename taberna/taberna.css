@@ -1012,3 +1012,16 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-varios .aj-otros .aj-lado{display:flex;align-items:center;gap:6px;padding:3px 10px}.aj-varios .aj-otros .aj-lado b{font-size:15px}.aj-varios .aj-otros .aj-lado i{font-size:17px;margin-left:2px}
 .aj-lado.fuera{opacity:.45}.aj-lado.fuera b{text-decoration:line-through}
 .aj-afuera{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 14px;padding:10px 16px;border-radius:14px;background:rgba(20,12,6,.9);border:1px solid var(--brass)}.aj-afuera b{font:700 21px/1.1 Grenze,serif;color:#ffe08a}
+/* Entre jugadores: quién va en cada equipo, y el dado para ver quién empieza */
+.aj-bandos.varios{flex-wrap:wrap;gap:8px}.aj-bandos.varios .aj-bando{flex:1 1 150px;max-width:210px}.aj-bando select{min-height:30px;padding:2px 6px;font-size:14px;max-width:130px}
+.aj-bando.e2{border-color:#4a7fe0}.aj-bando.e2 b{color:#8fb6ff}.aj-bando.e3{border-color:#c79a10}.aj-bando.e3 b{color:#f5d55e}.aj-bando.e4{border-color:#a960d8}.aj-bando.e4 b{color:#cf9ff5}.aj-bando.e5{border-color:#f08838}.aj-bando.e5 b{color:#ffab6b}
+.aj-silla.e2{border-left:4px solid #4a7fe0}.aj-silla.e3{border-left:4px solid #f0c93a}.aj-silla.e4{border-left:4px solid #a960d8}.aj-silla.e5{border-left:4px solid #f08838}
+.aj-dados{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;margin:16px 0 10px;justify-items:center}
+.aj-tira{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:120px;transition:opacity .25s}.aj-tira small{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:118px}.aj-tira.no{opacity:.2}
+.aj-dado{--d:#16806f;position:relative;width:78px;height:78px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.45))}.aj-dado svg{display:block;width:100%;height:100%}
+.aj-dado .c1{fill:var(--d)}.aj-dado .c2{fill:rgba(255,255,255,.28)}.aj-dado .c3{fill:rgba(0,0,0,.28)}.aj-dado .c4{fill:rgba(255,255,255,.13)}.aj-dado .l{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linejoin:round}
+.aj-dado b{position:absolute;left:0;right:0;top:41%;text-align:center;font:700 24px/1 Grenze,serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+.aj-tira.e1 .aj-dado{--d:#b93440}.aj-tira.e2 .aj-dado{--d:#2f62d0}.aj-tira.e3 .aj-dado{--d:#b98a08}.aj-tira.e4 .aj-dado{--d:#8a3fbd}.aj-tira.e5 .aj-dado{--d:#dc6a1a}
+.aj-dado.rueda{animation:aj-rueda .5s linear infinite}@keyframes aj-rueda{0%{transform:translateY(0) rotate(0)}30%{transform:translateY(-13px) rotate(120deg)}65%{transform:translateY(2px) rotate(240deg)}100%{transform:rotate(360deg)}}
+.aj-tira.gana .aj-dado{filter:drop-shadow(0 0 5px #ffe08a) drop-shadow(0 0 12px rgba(255,200,80,.9));animation:aj-salta .45s ease-out}@keyframes aj-salta{40%{transform:scale(1.22)}}.aj-tira.gana small{color:#ffe08a;font-weight:700}
+@media(prefers-reduced-motion:reduce){.aj-dado.rueda,.aj-tira.gana .aj-dado{animation:none}}

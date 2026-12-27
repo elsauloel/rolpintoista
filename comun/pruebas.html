@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227zm"></script>
+<script src="tres-copas.js?v=ajedrez1227zn"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227zm"></script>
+<script src="ajedrez.js?v=ajedrez1227zn"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17727,6 +17727,21 @@ prueba('♟️ Ajedrez: más de dos equipos en la práctica (2026-12-27): zonas,
   D.aj.turno = 0; D.aj.P.forEach(p => { if(p.e === 3) p.v = 0; }); B.saltear(D); igual(D.aj.fuera, [3], 'avisa quién quedó afuera'); B.rendirse(D, 0); cierto(D.fase === 'fin' && D.aj.gana > 0 && D.aj.gana !== 3, 'si me rindo, gana la que venía mejor');
   // Al último del equipo que sigue le explota la cajita al empezar la ronda: le toca al que viene después.
   { const H = A.nuevaDe('taberna', [['mago', 'tanque'], ['mago', 'tanque'], ['mago', 'tanque']], sem(9)), Y = A.de(H); H.turno = 0; H.P.forEach(p => { p.jugo = true; if(p.e === 1){ p.v = p.rol === 'mago' ? 1 : 0; p.it = ''; } }); H.P.find(p => p.e === 0).jugo = false; H.ronda = 4; H.cj = 'normal'; H.tr = 1; H.cae = H.P.find(p => p.e === 1 && p.v).p; Y.pasar(H); igual([H.ronda, H.turno, A.enPie(H)], [5, 2, [0, 2]], 'no se traba'); }
+});
+prueba('♟️ Ajedrez: más de dos equipos entre jugadores (2026-12-27): quién va en cada uno, el dado de 20, la plata, el que se va y el último en pie', () => {
+  const A = Ajedrez, TC = TresCopas, sem = k => { let z = k; return () => (z = z * 16807 % 2147483647) / 2147483647; }, seq = l => () => (l.shift() - .5) / 20;
+  igual(A.dados(3, seq([4, 17, 9])), {t: [{d: [4, 17, 9]}], g: 1}, 'el más alto'); igual(A.dados(3, seq([20, 5, 20, 3, 11])), {t: [{d: [20, 5, 20]}, {d: [3, 0, 11]}], g: 2}, 'empatan: tiran de nuevo solo esos'); cierto(A.dados(4, () => .5).g === 0, 'nunca se cuelga');
+  const mesa = (n, o) => { const D = {...A.mesaNueva({}), ajModo: 'equipos', ajPlata: false, ...o}; for(let k = 0; k < n; k++) A.sentar(D, TC.silla({tipo: 'pj', uid: 'u' + k, fichaId: 'f' + k, n: 'J' + k, f: 20})); return D; }, L = D => D.sillas.map(s => A.lado(D, s));
+  const D = mesa(4); igual(L(D), [0, 1, 0, 1], 'de fábrica, dos'); A.configurar(D, {eq: 4}); igual([L(D), A.cuantas(D), A.minFichas(D), A.maxFichas(D)], [[0, 1, 2, 3], 3, 2, 4], 'cuatro: uno cada uno');
+  A.cambiarLado(D, D.sillas[3].id, 0); igual([L(D), A.puedeEmpezar(D).error], [[0, 1, 2, 0], 'Falta alguien en el equipo amarillo.'], 'uno vacío'); A.cambiarLado(D, D.sillas[3].id); igual(L(D)[3], 1, 'sin decir a cuál, al que sigue');
+  A.configurar(D, {eq: 3}); igual(L(D), [0, 1, 2, 0], 'se reparten de nuevo'); A.configurar(D, {eq: 6}); igual(A.puedeEmpezar(D).error, 'Para 6 equipos hacen falta al menos 6 sentados.', 'faltan'); A.configurar(D, {modo: 'duelo'}); A.configurar(D, {modo: 'equipos'}); igual(new Set(L(D)).size, 4, 'ida y vuelta al duelo');
+  const armada = (o, k) => { const D = mesa(3, {ajEq: 3, ajFichas: 2, ...o}); igual(A.nuevaMano(D, sem(k)).error, undefined, 'arranca'); const B = A.de(D); igual([D.aj.listo, D.aj.e2], [[false, false, false], []], 'listas vacías'); if(A.plata(D)) D.sillas.forEach(s => B.poner(D, s.id)); D.sillas.forEach((s, e) => { ['mago', 'tanque'].forEach(r => B.elegir(D, s.id, r)); if(e < 2){ B.listo(D, e); cierto(A.armando(D), 'espera a todos'); } }); B.listo(D, 2); return [D, B]; };
+  { const [D, B] = armada({ajPlata: true, ajMonto: 5}, 3); cierto(A.ubicando(D) && D.aj.turno === D.aj.dados.g && D.log.some(x => /Se tira el dado/.test(x)), 'el dado dice quién pone'); igual(D.pozo, 15, 'ponen los tres'); while(A.ubicando(D)) B.poneSola(D); igual(D.aj.turno, (D.aj.abre + 1) % 3, 'el que puso primero actúa último');
+    D.aj.P.forEach(p => { if(p.e === 0) p.v = 0; }); D.aj.turno = 1; B.saltear(D); igual([D.aj.fuera, D.fase], [[0], 'ajedrez'], 'uno afuera: siguen'); D.aj.P.forEach(p => { if(p.e === 1) p.v = 0; }); D.aj.turno = 2; B.saltear(D); igual([D.fase, D.aj.gana, D.premios, D.sillas.map(s => s.f)], ['fin', 2, [{id: D.sillas[2].id, gana: 10}], [15, 15, 30]], 'el último se lleva lo de los otros dos'); }
+  { const [D, B] = armada({}, 5); while(A.ubicando(D)) B.poneSola(D); const e = D.aj.turno, s = D.sillas.find(x => A.lado(D, x) === e); B.levantar(D, s.id); cierto(D.fase !== 'fin' && D.aj.turno === (e + 1) % 3 && !A.enPie(D.aj).includes(e), 'se va en su turno: queda afuera y sigue otro'); B.levantar(D, D.sillas.find(x => A.lado(D, x) === (e + 1) % 3).id); igual([D.fase, D.aj.gana], ['fin', (e + 2) % 3], 'queda uno: gana'); }
+  { const [D, B] = armada({}, 8), e = (D.aj.turno + 1) % 3; B.levantar(D, D.sillas.find(x => A.lado(D, x) === e).id); for(let k = 0; k < 9 && A.ubicando(D); k++){ cierto(D.aj.turno !== e, 'al que se fue no lo espera nadie'); B.poneSola(D); } cierto(A.enTablero(D) && !A.enPie(D.aj).includes(e) && D.aj.turno !== e, 'arranca sin él'); }
+  { const D = mesa(3, {ajEq: 3}); A.nuevaMano(D); A.de(D).levantar(D, D.sillas[1].id); igual([D.fase, D.sillas.length], ['espera', 2], 'se va mientras arman: se vuelve al principio'); }
+  { const D = mesa(3, {ajEq: 3, ajFichas: 2}); A.nuevaMano(D); A.de(D).apurar(D); cierto(A.ubicando(D) && [0, 1, 2].every(e => D.aj.mano[A.CLAVE[e]].length === 2), 'apurar completa a los tres'); igual(A.nombreE(D, 1), 'el equipo rojo', 'el nombre'); }
 });
 prueba('🤥 Sanata (T10, dueño, 2026-12-25): poner, anunciar, votar, tirar y cobrar', () => {
     const S = Sanata, dado = (...v) => () => (v.shift() - 0.5) / 6;

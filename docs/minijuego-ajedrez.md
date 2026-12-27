@@ -173,13 +173,16 @@ Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes jun
 
 ## 👥 Más de dos equipos (dueño, 2026-12-27)
 
-De dos a seis equipos en el mismo mapa, todos contra todos. **Paso 1, hecho: la práctica** (vos y hasta cinco compus, cada una por su lado; `D.ajEq`). Paso 2, falta: entre jugadores, en «Por equipos». Contra la casa y el Duelo siguen de a dos.
+De dos a seis equipos en el mismo mapa, todos contra todos. En **la práctica** (vos y hasta cinco compus, cada una por su lado) y en **Por equipos**, entre jugadores (`D.ajEq`). Contra la casa y el Duelo siguen de a dos.
 
 - **Colores**: verde (vos), rojo, azul, amarillo, violeta y naranja (`COLOR`). `G.n` = cuántos equipos (sin él, dos); `p.e` = de cuál es cada héroe; `CLAVE` = dónde esperan los de cada uno.
 - **Héroes de cada uno** (`TOPE`): con tres equipos, de 2 a 5; con cuatro, de 2 a 4; con cinco o seis, de 2 a 3.
 - **Tamaño del mapa**: un anillo más por cada héroe que pase de tres y por cada equipo que pase de dos (`radioDe`), hasta radio 10. Seis equipos de tres: radio 9, 271 casillas.
 - **Zonas**: un rincón cada uno, repartidos parejo por el borde (`rincon`, `zona(e, n)`), con dos obstáculos como mucho. Los obstáculos son iguales en los tres tercios (tres equipos), en los seis sextos (seis) o de los dos lados (cuatro y cinco).
-- **Cómo empieza**: no hay piedra, papel o tijera; se sortea quién pone el primer héroe, y ese actúa último. El turno da la vuelta siempre en el mismo orden; si a un equipo ya le jugaron todos, los suyos vuelven a jugar hasta que termine la ronda.
+- **Entre jugadores**: cada uno puede ser un equipo, o varios compartir uno (`silla.lado`, de 0 a 5). Al elegir cuántos equipos se reparten solos, parejo; cada uno puede cambiarse. Hace falta al menos uno por equipo (la mesa tiene seis sillas). También con el enlace del duelo, sin personaje: se cambia a «Por equipos». Por plata, todos ponen lo mismo y el último en pie se lleva lo de los demás.
+- **Si alguien se levanta** en plena partida y su equipo queda sin nadie, sus héroes caen y siguen los otros (`abandona`, `retira`); lo que puso sigue en juego. Mientras se arman los equipos, se vuelve al principio.
+- **La cámara**: cada uno ve su rincón adelante (`lado`, girado de a un sexto).
+- **Cómo empieza**: no hay piedra, papel o tijera; cada equipo tira **un dado de 20** (dueño, 2026-12-27): el más alto pone el primer héroe, y ese actúa último; si empatan arriba, esos tiran de nuevo (`dados`; la ventana, `ajTiraDados`: tocándola se saltea). El turno da la vuelta siempre en el mismo orden; si a un equipo ya le jugaron todos, los suyos vuelven a jugar hasta que termine la ronda.
 - **Quedar afuera**: el equipo sin héroes en pie se saltea (`fuera`: en qué orden). **Gana el último en pie.** Si el que queda afuera sos vos, podés mirar cómo termina o tocar «Terminar acá» (gana la que venía mejor).
 - **Incendio**: una ronda más tarde por cada equipo de más. Las cajitas caen fuera de las zonas y a distancia parecida de los que siguen en pie.
 - **La compu** no hace alianzas: le pega al que más le conviene. En sus turnos las animaciones van más rápido (`apura`).

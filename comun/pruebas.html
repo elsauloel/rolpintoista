@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227zw"></script>
+<script src="tres-copas.js?v=ajedrez1227zx"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227zw"></script>
+<script src="ajedrez.js?v=ajedrez1227zx"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17636,6 +17636,13 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   g = G(['warrior', 0, 5, 5], ['asalto', 1, 7, 5], ['mago', 1, 9, 5]); g.P[1].sig = 2; A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'embestida', b: 2}); igual([g.P[1].v, g.P[2].v], [4, 5], 'iba al mago y se cruzó con el asalto');
   g = G(['avispon', 1, 5, 5], ['mago', 0, 2, 5]); g.P.push(A.ficha('summoner', 1, id(9, 5))); g.P[0].inv = 2; g.turno = 1; g.sigue = 0; g.sue = [{c: id(4, 5), t: 'cepo', h: 999, e: 0, de: 1}]; si(va(g, 0, '', {at: id(4, 5)}), 'vuela'); igual([g.P[0].v, g.sue.length], [3, 1], 'no lo pisa');
   // Botella: 1 al terminar la ronda, dos veces.
+  { // 🔥 La madera y las plantas se queman con la Bola de fuego y la Botella; la piedra, los huesos y todo el templo, no (dueño, 2026-12-27).
+    const c = id(5, 5), mapaCon = (mapa, si) => { for(let k = 0; k < 40; k++){ const ter = {[c]: 'bajo', [id(0, 0)]: k % 2 ? 'alto' : 'bajo', [id(k % 5, 9)]: 'bajo'}, g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 9, 5]); Object.assign(g, {mapa, ter}); if(A.arde(g, c) === si) return g; } return null; };
+    igual([!!mapaCon('taberna', true), mapaCon('taberna', false), !!mapaCon('bosque', true), !!mapaCon('bosque', false), mapaCon('templo', true)], [true, null, true, true, null], 'qué arde en cada mapa');
+    let g = mapaCon('bosque', true); const r = va(g, 0, 'bola', {c: id(6, 5)}); si(r, 'bola'); igual([g.ter[c], g.rot.map(x => [x.c, x.t, x.q]), r.ev.find(x => x.k === 'bola').rot], [undefined, [[c, 'bajo', 1]], [c]], 'la bola lo quema');
+    g = mapaCon('bosque', false); const r2 = va(g, 0, 'bola', {c: id(6, 5)}); si(r2, 'bola'); igual([g.ter[c], r2.ev.find(x => x.k === 'bola').rot], ['bajo', undefined], 'la piedra queda');
+    g = mapaCon('bosque', true); si(usa(g, 0, {c}), 'botella encima'); igual([g.ter[c], g.sue.length, g.sue.some(x => x.c === c)], [undefined, 3, true], 'lo quema y ahí queda el fuego'); no(usa(mapaCon('bosque', false), 0, {c}), 'sobre la piedra, no');
+    g = mapaCon('taberna', true); const o = A.objetos('taberna', g.ter); g.rot = [{c, t: g.ter[c]}]; const t2 = {...g.ter}; delete t2[c]; g.ter = t2; igual(A.objetos('taberna', {...g.ter, [c]: 'bajo'}), o, 'romper uno no cambia los demás'); }
   { // 🔥 El muro de la botella también se gira (dueño, 2026-12-27): el centro es la casilla elegida.
     const m = () => G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5], ['mago', 1, 9, 5]); let h = m(); const l = A.giros(h, 0, h.P[0].p, id(5, 5)); igual([l.length, l.every(x => x.zona[0] === id(5, 5) && x.zona.length === 3), A.usos(h, 0, h.P[0].p).find(o => o.c === id(5, 5)).zona.slice().sort().join() === l[0].zona.slice().sort().join()], [3, true, true], 'tres direcciones, y la primera es la de siempre');
     si(usa(h, 0, {c: id(5, 5), g: l[1].g}), 'girado'); igual(h.sue.map(x => x.c), l[1].zona); no(usa(m(), 0, {c: id(5, 5), g: 5}), 'así no existe');

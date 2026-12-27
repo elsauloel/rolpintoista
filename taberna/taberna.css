@@ -1026,3 +1026,5 @@ body.con-ajedrez #cronica-flota{display:none}
 /* ✔ y ✕ también entre los botones */
 .aj-barra .aj-acc.si{background:linear-gradient(#2c9d6b,#1a6b46);border-color:#8df0bd;color:#fff}
 .aj-fila{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:6px}.aj-fila .aj-nom{margin:0}.aj-fila .pide>span,.aj-fila .pide small{display:none}.aj-fila .pide>div{display:flex;gap:5px}.aj-fila .aj-acc{min-height:34px;padding:3px 12px}
+/* La cruz del Support, y las invocaciones más chicas que los héroes en el panel del equipo. */
+.aj-cruz{color:#2fce6b;font-style:normal;text-shadow:1px 0 #000,-1px 0 #000,0 1px #000,0 -1px #000,1px 1px #000,-1px -1px #000,1px -1px #000,-1px 1px #000}.aj-lado i.inv{font-size:.68em}

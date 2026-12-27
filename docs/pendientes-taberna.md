@@ -87,3 +87,4 @@ Estado: `[ ]` en cola · `[~]` en curso · `[x]` hecha (con el resultado en una 
 - [~] **A1** · correr el mapa arrastrando con la ruedita apretada (compu) → programado y probado en la compu; falta ver los dos dedos del teléfono y subirlo.
 - [ ] **A2** · teclas (aprobadas por el dueño, 2026-12-27; solo en la compu): **Q** 🎒 Consumibles · **W** ⏳ Cooldowns · **E** ❓ ¿Qué es? · **R** ver todo el tablero · **F** terminar el turno
   (y Enter queda solo para confirmar) · **C** la Crónica · **M** la música.
+- [ ] **A3** · **más de dos equipos por mapa, hasta seis**, y que el tablero se agrande de forma razonable cuando hay más de dos (dueño, 2026-12-27) → en discusión.

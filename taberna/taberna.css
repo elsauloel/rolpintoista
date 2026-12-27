@@ -822,7 +822,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 /* ♟️ Ajedrez Pintoísta (2026-12-26): el tablero ocupa el lugar de la mesa; todo lo demás va encima */
 .sala[hidden],.tablero[hidden],.tablero [hidden]{display:none!important}
 .tablero{position:relative;width:100%;border-radius:18px;overflow:hidden;background:radial-gradient(80% 75% at 50% 45%,#4a3320 0,#24170d 60%,#140c07 100%);box-shadow:inset 0 0 60px rgba(0,0,0,.6);user-select:none}
-.aj-3d{position:absolute;inset:44px 0 96px}   /* (abajo queda lugar para las fichas que se ponen y los botones: que no tapen las filas de uno) */
+.aj-3d{position:absolute;inset:44px 0 124px}.aj-3d canvas{-webkit-mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(transparent,#000 26px,#000 calc(100% - 26px),transparent)}   /* (abajo queda lugar para las fichas que se ponen y los botones: que no tapen las filas de uno) */
 .aj-tic{position:absolute;left:0;top:0;display:flex;gap:5px;will-change:transform;pointer-events:none}
 .aj-tic button{pointer-events:auto;min-height:0;width:34px;height:34px;padding:0;border-radius:50%;font:700 18px/1 "Alegreya Sans",sans-serif;color:#fff;border:2px solid #d8ffe9;background:linear-gradient(#35b57c,#1c7a50);box-shadow:0 3px 10px rgba(0,0,0,.6)}
 .aj-tic .si{animation:aj-tic .3s ease-out}.aj-tic .no{width:26px;height:26px;align-self:flex-end;font-size:13px;border:1.5px solid #e8c98f;background:linear-gradient(#5a3a22,#38220f)}
@@ -846,20 +846,31 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-cadaver{padding:0 7px;border-radius:9px;background:rgba(15,9,5,.82);font:700 14px/19px "Alegreya Sans",sans-serif;color:#e6d9c4;text-shadow:0 1px 2px #000}
 .aj-est{font-size:15px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
 .aj-dano{font:700 23px/1 Grenze,serif;color:#fff;background:#c23424;border-radius:10px;padding:2px 9px 4px;box-shadow:0 0 0 2px #ffd9b0,0 4px 10px rgba(0,0,0,.5)}
-.aj-dano.cura{background:#2c8f4c}
+.aj-dano.lejos{background:#b8650c;font-size:17px}.aj-dano.cura{background:#2c8f4c}
 .aj-num{font:700 36px/1 Grenze,serif;color:#ffdf9a;text-shadow:0 0 5px #000,0 2px 5px #000;white-space:nowrap}
 .aj-num::before{content:"";display:block}
 .aj-num{animation:aj-sale 1.3s ease-out forwards}
 .aj-num.cura{color:#9dffb4}.aj-num.crit{font-size:26px;color:#ffe08a}
 @keyframes aj-sale{0%{opacity:0;margin-top:14px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-46px}}
 .aj-estado{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;max-width:min(60%,372px);width:max-content;padding:9px 20px;border-radius:999px;background:rgba(20,12,6,.88);border:1px solid #6b4a28;font-size:17px;color:var(--ivory);text-align:center;pointer-events:none}
-.aj-estado.con{border-radius:22px;padding:6px 20px 8px;line-height:1.25}.aj-quien{display:block;font:700 23px/1.1 Grenze,serif;color:#ffe08a}.aj-quien span{color:var(--ivory)}.aj-nom{display:none}
+.aj-estado.con{border-radius:22px;padding:6px 20px 8px;line-height:1.25}.aj-quien{display:block;font:700 23px/1.1 Grenze,serif;color:#ffe08a}.aj-quien span{color:var(--ivory)}.aj-nom{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 12px;width:max-content;max-width:100%;box-sizing:border-box;margin:0 auto 6px;padding:3px 16px 4px;border-radius:14px;background:rgba(15,9,5,.92);border:1px solid #6b4a28;font:600 15.5px/1.25 "Alegreya Sans",sans-serif;color:var(--ivory)}.aj-nom b{font:700 20px/1.15 Grenze,serif;color:#ffe08a}.aj-nom .hp{font-weight:800}.aj-nom .poca{color:#ff8d7a}.aj-nom .est{color:#ffcf8a}.aj-nom .nada{color:var(--muted);font-weight:500}
 .aj-estado.mio{border-color:#ffe08a;color:#ffe9b0;box-shadow:0 0 20px rgba(255,224,138,.35)}
 .aj-reloj{--q:360deg;position:absolute;left:50%;top:calc(62px + var(--mas,0px));transform:translateX(-50%);z-index:6;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 Grenze,serif;color:var(--ivory);background:radial-gradient(circle,#24170d 60%,transparent 62%),conic-gradient(var(--brass) var(--q),#3b2313 0);pointer-events:none}
 .aj-reloj.ya{font-size:22px;background:#3a120c;box-shadow:0 0 0 2px #ff5a3c}
 /* Faltan 10 segundos: el reloj crece y late, y el borde de la pantalla se va poniendo rojo. */
 .aj-reloj.poco{width:66px;height:66px;font-size:32px;animation:aj-late 1s ease-in-out infinite}
 .aj-apuro{position:absolute;left:50%;top:calc(136px + var(--mas,0px));transform:translateX(-50%);z-index:6;padding:5px 16px;border-radius:999px;background:#8f1f12;color:#fff1dc;font-weight:700;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(255,90,60,.6)}
+.aj-cuenta{position:absolute;left:50%;top:46%;z-index:8;pointer-events:none;font:700 230px/1 Grenze,serif;color:#ffe9b0;text-shadow:0 0 14px #ff5a1c,0 0 60px #ff3a0c,0 6px 0 #5a1208;animation:aj-golpe 1s cubic-bezier(.2,1.4,.4,1) both}.aj-cuenta[hidden]{display:none}.aj-cuenta.otro{font-size:130px;color:#ffc9b0;--op:.5}
+@keyframes aj-golpe{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}22%{transform:translate(-50%,-50%) scale(1);opacity:var(--op,.95)}70%{opacity:var(--op,.9)}100%{transform:translate(-50%,-50%) scale(.82);opacity:0}}
+/* 🔥 Lo que falta para el fuego: cuanto menos, más fuerte. */
+.aj-mecha{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-top:3px;color:#e9c9a0}.aj-mecha i{position:relative;display:grid;place-items:center;flex:none;min-width:34px;height:34px;border-radius:50%;font:700 21px/1 Grenze,serif;color:#fff1dc;background:#3a2414;border:1px solid #8a5a2c}
+.aj-ronda .aj-mecha small{max-width:104px;line-height:1.15;color:inherit}
+.aj-mecha.n4 i{background:#6b3210;border-color:#d07a2c}.aj-mecha.n3 i{background:#96400f;border-color:#ff9a3c;box-shadow:0 0 10px rgba(255,130,40,.55)}
+.aj-mecha.n2 i{background:#bd3a0c;border-color:#ffb04a;color:#fff;box-shadow:0 0 16px 2px rgba(255,100,30,.75);animation:aj-mecha 1.5s ease-in-out infinite}.aj-mecha.n2{color:#ffc08a}
+.aj-mecha.n1 i{min-width:42px;height:42px;font-size:28px;background:radial-gradient(circle,#ffb02e,#e0340a 70%);border-color:#ffe08a;color:#fff;text-shadow:0 1px 3px #7a1a00;box-shadow:0 0 22px 5px rgba(255,80,20,.9);animation:aj-mecha .75s ease-in-out infinite}.aj-mecha.n1{color:#ffd9a0;font-weight:700}
+.aj-ronda:has(.n1){border-color:#ff7a2c;background:rgba(58,18,8,.9)}
+@keyframes aj-mecha{50%{transform:scale(1.13);filter:brightness(1.25)}}
+@media(prefers-reduced-motion:reduce){.aj-mecha i{animation:none!important}.aj-cuenta{animation:none;transform:translate(-50%,-50%)}}
 .aj-apuro.ya{top:calc(114px + var(--mas,0px));background:rgba(40,16,8,.92);font-size:14px;font-weight:500;box-shadow:none}
 .tablero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 110px 20px #ff4a1c}
 .tablero.aj-corre::after{animation:aj-brasa 1s ease-in-out infinite}
@@ -878,7 +889,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-sentados{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:230px}
 .aj-silla{padding:6px 12px;border-radius:12px;background:rgba(20,12,6,.82);border:1px solid #4a3520;font-size:15px;display:flex;gap:10px;flex-wrap:wrap}
 .aj-silla.mia{border-color:#4fb3a0}.aj-silla b{font:700 17px/1.2 Grenze,serif}.aj-silla.pozo b{color:#ffe08a}
-.aj-info{position:absolute;left:14px;bottom:92px;z-index:7;width:290px;padding:12px 14px;border-radius:14px;background:rgba(20,12,6,.94);border:1px solid var(--brass);font-size:14.5px;line-height:1.35;pointer-events:none}
+.aj-info{position:absolute;left:14px;bottom:126px;z-index:7;width:290px;padding:12px 14px;border-radius:14px;background:rgba(20,12,6,.94);border:1px solid var(--brass);font-size:14.5px;line-height:1.35;pointer-events:none}
 .aj-i-cab{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}.aj-i-cab b{font:700 21px/1 Grenze,serif;color:#6fdcc4}.aj-i-cab.e1 b{color:#ff9490}.aj-i-cab span{color:var(--muted);font-size:13px}
 .aj-num4{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:14px}
 .aj-i-est{margin-top:5px;color:#ffe08a}.aj-i-sk{margin-top:7px}.aj-i-sk.espera{opacity:.6}.aj-i-sk i,.aj-sks i{color:var(--muted);font-style:normal}.aj-i-sk u{text-decoration:none;color:#ffb38a}

@@ -621,10 +621,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       rayo(boca, pecho(x.b), 0xffe060, 380, .12); rayo(boca, pecho(x.b), 0xffffff, 300, .05); luzazo(boca, 0xffe060, 45, 300); humo(boca, 0xe8e0d0, 8, .26, 850, .6); onda(b.position, 0xffe060, .9, 420); chispas(pecho(x.b), 0xffe060, 18, 560);
       const d = dan(0xffe060); await Promise.all([d, tw(480, t => { const k = seno(Math.sqrt(t)); g.position.copy(a0).addScaledVector(f, -.34 * k); g.cu.rotation.x = -.45 * k; g.arma.rotation.x = -.6 * k; g.cu.scale.y = .85 + .15 * t; })]); },
     // El orbe crece sobre el bastón, sale en arco y explota.
-    async bola(g, x, dan, b){ const o = new T.Mesh(esf(.2), basic(0xff9a30)), c = new T.Mesh(esf(.12), basic(0xfff0b0)); o.add(c); S.add(o); chispaLuz.color.set(0xff7a20); const a = g.position.clone().setY(1.75);
+    async bola(g, x, dan){ const o = new T.Mesh(esf(.2), basic(0xff9a30)), c = new T.Mesh(esf(.12), basic(0xfff0b0)); o.add(c); S.add(o); chispaLuz.color.set(0xff7a20); const a = g.position.clone().setY(1.75);
       await tw(560, t => { g.arma.position.y = .5 + .22 * su(t); g.position.y = ALTO + .14 * su(t); o.position.copy(a); o.scale.setScalar(.1 + su(t) + Math.sin(t * 40) * .05); chispaLuz.position.copy(o.position); chispaLuz.intensity = 18 * t; });
-      tw(180, t => { g.arma.rotation.x = .75 * seno(t); }); const z = pecho(x.b).setY(.4); let u = 0; await tw(470, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .9; chispaLuz.position.copy(o.position); if(t - u > .14){ u = t; humo(o.position.clone(), 0xff8a30, 2, .12, 380, .6); } }); S.remove(o);
-      luzazo(z, 0xff7a20, 60, 550); onda(b.position, 0xff7a20, 1.5, 560); onda(b.position, 0xffd060, 1, 420); humo(z, 0xff6a20, 9, .62, 650, .7); humo(z, 0x3a2a22, 7, .6, 1100, .45); chispas(z, 0xffa030, 26, 800); await dan(0xff7a20); await tw(180, t => { g.arma.position.y = .72 - .22 * t; g.position.y = ALTO + .14 * (1 - t); }); },
+      tw(180, t => { g.arma.rotation.x = .75 * seno(t); }); const z = pos(x.c, .4), piso = pos(x.c, ALTO); let u = 0; await tw(470, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .9; chispaLuz.position.copy(o.position); if(t - u > .14){ u = t; humo(o.position.clone(), 0xff8a30, 2, .12, 380, .6); } }); S.remove(o);
+      luzazo(z, 0xff7a20, 60, 550); onda(piso, 0xff7a20, 1.5, 560); onda(piso, 0xffd060, 1, 420); humo(z, 0xff6a20, 9, .62, 650, .7); humo(z, 0x3a2a22, 7, .6, 1100, .45); chispas(z, 0xffa030, 26, 800); await dan(0xff7a20); await tw(180, t => { g.arma.position.y = .72 - .22 * t; g.position.y = ALTO + .14 * (1 - t); }); },
     // Levanta el cetro, la aureola se abre y al aliado le suben cruces.
     async curar(g, x, dan){ await tw(260, t => { g.arma.position.y = .46 + .3 * su(t); g.position.y = ALTO + .16 * su(t); if(g.orbe) g.orbe.scale.setScalar(1 + .9 * su(t)); }); x.ob.forEach(o => { const f = fichas[o.i]; onda(f.position, 0x7dff9a, .9, 800); columna(f.position, 0x7dff9a, 800, .42, 2); cruces(f.position, 0xa8ffb8); luzazo(f.position.clone().setY(1), 0x7dff9a, 20, 800); tw(700, t => { f.cu.scale.setScalar(1 + .08 * seno(t)); }); }); await espera(350); await dan(); await espera(350);
       await tw(220, t => { g.arma.position.y = .76 - .3 * t; g.position.y = ALTO + .16 * (1 - t); if(g.orbe) g.orbe.scale.setScalar(1.9 - .9 * t); }); },
@@ -714,7 +714,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   async function habilidad(x, alVida){
     const g = fichas[x.p]; if(!g) return;
     const b = x.b >= 0 ? fichas[x.b] : null, dan = c => Promise.all(x.ob.map(o => recibe(o, alVida, c)));
-    if(b && b !== g){ mirar(g, b.casilla); await espera(170); }
+    if(b && b !== g){ mirar(g, b.casilla); await espera(170); } else if(x.k === 'bola'){ mirar(g, x.c); await espera(170); }
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
     suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'abejas' : g.rol]);
@@ -763,11 +763,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const L = r.domElement;
   // Con los dedos (el teléfono; dueño, 2026-12-27): dos dedos que se abren o se cierran acercan (y si giran, giran el tablero); los dos juntos para arriba o para abajo cambian el picado, y para los costados giran (dueño, 2026-12-26); con el tablero acercado, un dedo lo corre; dejar el dedo apoyado sobre una ficha muestra qué hace.
   const dedos = new Map(); let pinza = null;
+  // Hasta dónde acerca: cuanto más grande el tablero, más (dueño, 2026-12-27: con ocho héroes quedaba lejos).
+  const cerca = () => Math.min(.3, 1.5 / A.RAD);
   const centrar = () => { orb.a = 0; orb.inc = inc0; orb.z = 1; orb.x = orb.y = 0; };
   // Los botones de la cámara: cada toque la mueve un poquito, con una transición corta.
   let camT = 0;
   function camaraMueve(q){
-    const de = {...orb}, a = {...orb}; if(q === 'todo'){ a.a = 0; a.inc = inc0; a.z = 1; a.x = a.y = 0; } if(q === 'acerca') a.z = Math.max(.35, orb.z * .8); if(q === 'aleja') a.z = Math.min(1.25, orb.z * 1.25);
+    const de = {...orb}, a = {...orb}; if(q === 'todo'){ a.a = 0; a.inc = inc0; a.z = 1; a.x = a.y = 0; } if(q === 'acerca') a.z = Math.max(cerca(), orb.z * .8); if(q === 'aleja') a.z = Math.min(1.25, orb.z * 1.25);
     if(q === 'izq') a.a -= PI / 6; if(q === 'der') a.a += PI / 6; if(q === 'arriba') a.inc = Math.min(1.5, orb.inc + .16); if(q === 'abajo') a.inc = Math.max(.55, orb.inc - .16);
     const t = Math.max(0, 1 - a.z) * LADO * 1.25, r = Math.hypot(a.x, a.y); if(r > t){ a.x *= t / r; a.y *= t / r; } const yo = ++camT; if(manual){ Object.assign(orb, a); return; }
     const t0 = performance.now(), paso1 = () => { if(yo !== camT) return; const k = Math.min(1, (performance.now() - t0) / 220), e = 1 - (1 - k) * (1 - k); ['a', 'inc', 'z', 'x', 'y'].forEach(n => { orb[n] = de[n] + (a[n] - de[n]) * e; }); if(k < 1) requestAnimationFrame(paso1); }; paso1();
@@ -786,7 +788,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(pinza && dedos.size === 2){ const j = juntos(); if(baja) baja.mueve = baja.quieta = true;
       if(!pinza.tipo){ const t = gesto(); if(t) pinza = {...j, z: orb.z, tipo: t}; }
       else if(pinza.tipo === 'angulo'){ orb.inc = Math.max(.55, Math.min(1.5, orb.inc + (j.y - pinza.y) * .005)); orb.a -= (j.x - pinza.x) * .006; }
-      else { orb.z = Math.max(.35, Math.min(1.25, pinza.z * pinza.d / j.d)); orb.a += Math.atan2(Math.sin(j.g - pinza.g), Math.cos(j.g - pinza.g)); pinza.g = j.g; correr(j.x - pinza.x, j.y - pinza.y); }
+      else { orb.z = Math.max(cerca(), Math.min(1.25, pinza.z * pinza.d / j.d)); orb.a += Math.atan2(Math.sin(j.g - pinza.g), Math.cos(j.g - pinza.g)); pinza.g = j.g; correr(j.x - pinza.x, j.y - pinza.y); }
       pinza.x = j.x; pinza.y = j.y; }
     else if(baja && orb.z < .97 && !baja.largo){ if(Math.hypot(ev.clientX - baja.x, ev.clientY - baja.y) > 9) baja.mueve = true; baja.quieta = true; if(baja.mueve) correr(dx, dy); }
     if(baja && baja.quieta) ev.stopImmediatePropagation();
@@ -802,7 +804,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   L.addEventListener('pointerup', ev => { const b = baja; baja = null; if(b && !b.mueve && ev.button !== 2){ const q = donde(ev); alTocar(q, ev.pointerType === 'touch'); } });
   L.addEventListener('pointercancel', () => { baja = null; });
   L.addEventListener('pointerleave', () => { if(!baja && pasa){ pasa = ''; alPasar(null); } });
-  L.addEventListener('wheel', ev => { ev.preventDefault(); orb.z = Math.max(.5, Math.min(1.25, orb.z * (ev.deltaY > 0 ? 1.07 : .935))); }, {passive: false});
+  L.addEventListener('wheel', ev => { ev.preventDefault(); const z = orb.z, R = L.getBoundingClientRect(); orb.z = Math.max(cerca(), Math.min(1.25, z * (ev.deltaY > 0 ? 1.08 : .925))); const k = 1 - z / orb.z; correr((ev.clientX - R.left - R.width / 2) * k, (ev.clientY - R.top - R.height / 2) * k); }, {passive: false});
   L.addEventListener('dblclick', ev => { if(ev.pointerType !== 'touch' && !dedos.t) centrar(); });
   const v3 = new T.Vector3();
   const proyecta = (e, p) => { v3.copy(p).project(cam); e.style.transform = `translate(-50%,-100%) translate(${((v3.x + 1) / 2 * w).toFixed(1)}px,${((1 - v3.y) / 2 * h).toFixed(1)}px)`; };

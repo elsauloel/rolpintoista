@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612310;
+const TABERNA_VER = 202612311;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -254,11 +254,11 @@ function avisarVersion(v, M){
 }
 function cartelVersion(){
   if($('#aviso-version')) return;
-  const el = document.createElement('div');
-  el.id = 'aviso-version';
-  el.innerHTML = '🔄 Hay una versión nueva de la taberna. <button class="prin" type="button">Recargar</button>';
-  el.querySelector('button').onclick = () => location.reload();
-  document.body.appendChild(el);
+  // Un botón al lado de la Crónica (dueño, 2026-12-27: el cartel tapaba el encabezado del juego). La práctica no se guarda: antes de recargar, pregunta.
+  const el = document.createElement('button');
+  el.id = 'aviso-version'; el.type = 'button'; el.className = 'cajon-btn'; el.textContent = '🔄 Versión nueva'; el.title = 'Hay una versión nueva de la taberna: tocá para recargar la página';
+  el.onclick = async () => { if(mesaDoc && mesaDoc.local && TC.enJuego(D) && !AJ.armando(D) && !(await Confirmar.preguntar('Para usar la versión nueva hay que recargar, y la partida de práctica se pierde. También podés terminarla y recargar después.', {titulo: 'Versión nueva', si: 'Recargar'}))) return; location.reload(); };
+  $('#btn-cronica').before(el);
 }
 // ¿Se publicó algo más nuevo que lo que está abierto? (dueño, 2026-12-26: en el teléfono seguía la versión vieja, aun cerrando Chrome: al reabrir la pestaña usa la copia guardada.) Se mira al abrir y al volver a la pestaña:
 // se pide la página de verdad (y con eso se renueva la copia guardada) y se compara la marca `?v=` de este archivo. Recién abierta se recarga sola, una vez por versión; con algo empezado, avisa.

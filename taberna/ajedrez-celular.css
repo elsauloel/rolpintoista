@@ -4,7 +4,7 @@ html,body{overscroll-behavior:none}button{touch-action:manipulation}
 .cabecera{padding:6px 8px 6px 102px;gap:8px;min-height:58px;flex-wrap:nowrap}
 .cabecera h1{font-size:21px;white-space:nowrap;margin-right:auto}.cabecera .sub,.quien-soy,#vol-musica{display:none!important}
 .con-ajedrez .cabecera h1{display:none}.con-ajedrez .cabecera{justify-content:flex-start}
-.cabecera .cajon-btn{font-size:0;padding:8px 10px;min-height:40px;position:relative}.cabecera .cajon-btn::before{content:"📜";font-size:18px}.cabecera .cajon-btn b{position:absolute;top:-5px;right:-5px;font-size:11px}
+.cabecera .cajon-btn{font-size:0;padding:8px 10px;min-height:40px;position:relative}.cabecera .cajon-btn::before{content:"📜";font-size:18px}.cabecera #aviso-version::before{content:"🔄"}.cabecera .cajon-btn b{position:absolute;top:-5px;right:-5px;font-size:11px}
 .cabecera button{flex:none}
 main.band,body.sin-lado main.band{padding:0}
 .juego{display:flex!important;flex-direction:column;gap:0}

@@ -251,7 +251,7 @@ label{display:block;margin-top:8px}
 @keyframes latePorTirar{50%{box-shadow:0 0 10px rgba(212,170,90,.6)}}
 
 /* 🔄 Pestaña con una versión vieja (2026-12-19) */
-#aviso-version{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:90;display:flex;align-items:center;gap:12px;padding:10px 16px;background:#5a1d1d;border:2px solid #e0a040;border-radius:12px;color:var(--ivory);font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.6)}
+#aviso-version{background:#5a1d1d;border-color:#e0a040}#aviso-version:hover{background:#7a2a24}
 
 /* 📣 El anuncio de cada fase, grande en el centro de la mesa (2026-12-20) */
 .cartel-fase{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:80;pointer-events:none;white-space:nowrap;text-align:center;
@@ -853,7 +853,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-num.cura{color:#9dffb4}.aj-num.crit{font-size:26px;color:#ffe08a}
 @keyframes aj-sale{0%{opacity:0;margin-top:14px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-46px}}
 .aj-estado{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;max-width:min(60%,372px);width:max-content;padding:9px 20px;border-radius:999px;background:rgba(20,12,6,.88);border:1px solid #6b4a28;font-size:17px;color:var(--ivory);text-align:center;pointer-events:none}
-.aj-estado.con{border-radius:22px;padding:6px 20px 8px;line-height:1.25}.aj-quien{display:block;font:700 23px/1.1 Grenze,serif;color:#ffe08a}.aj-nom{display:none}
+.aj-estado.con{border-radius:22px;padding:6px 20px 8px;line-height:1.25}.aj-quien{display:block;font:700 23px/1.1 Grenze,serif;color:#ffe08a}.aj-quien span{color:var(--ivory)}.aj-nom{display:none}
 .aj-estado.mio{border-color:#ffe08a;color:#ffe9b0;box-shadow:0 0 20px rgba(255,224,138,.35)}
 .aj-reloj{--q:360deg;position:absolute;left:50%;top:calc(62px + var(--mas,0px));transform:translateX(-50%);z-index:6;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 Grenze,serif;color:var(--ivory);background:radial-gradient(circle,#24170d 60%,transparent 62%),conic-gradient(var(--brass) var(--q),#3b2313 0);pointer-events:none}
 .aj-reloj.ya{font-size:22px;background:#3a120c;box-shadow:0 0 0 2px #ff5a3c}

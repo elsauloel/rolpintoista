@@ -852,14 +852,15 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-num{animation:aj-sale 1.3s ease-out forwards}
 .aj-num.cura{color:#9dffb4}.aj-num.crit{font-size:26px;color:#ffe08a}
 @keyframes aj-sale{0%{opacity:0;margin-top:14px}15%{opacity:1}70%{opacity:1}100%{opacity:0;margin-top:-46px}}
-.aj-estado{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;max-width:min(60%,640px);width:max-content;padding:9px 20px;border-radius:999px;background:rgba(20,12,6,.88);border:1px solid #6b4a28;font-size:17px;color:var(--ivory);text-align:center;pointer-events:none}
+.aj-estado{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;max-width:min(60%,372px);width:max-content;padding:9px 20px;border-radius:999px;background:rgba(20,12,6,.88);border:1px solid #6b4a28;font-size:17px;color:var(--ivory);text-align:center;pointer-events:none}
+.aj-estado.con{border-radius:22px;padding:6px 20px 8px;line-height:1.25}.aj-quien{display:block;font:700 23px/1.1 Grenze,serif;color:#ffe08a}.aj-nom{display:none}
 .aj-estado.mio{border-color:#ffe08a;color:#ffe9b0;box-shadow:0 0 20px rgba(255,224,138,.35)}
-.aj-reloj{--q:360deg;position:absolute;left:50%;top:62px;transform:translateX(-50%);z-index:6;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 Grenze,serif;color:var(--ivory);background:radial-gradient(circle,#24170d 60%,transparent 62%),conic-gradient(var(--brass) var(--q),#3b2313 0);pointer-events:none}
+.aj-reloj{--q:360deg;position:absolute;left:50%;top:calc(62px + var(--mas,0px));transform:translateX(-50%);z-index:6;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 20px/1 Grenze,serif;color:var(--ivory);background:radial-gradient(circle,#24170d 60%,transparent 62%),conic-gradient(var(--brass) var(--q),#3b2313 0);pointer-events:none}
 .aj-reloj.ya{font-size:22px;background:#3a120c;box-shadow:0 0 0 2px #ff5a3c}
 /* Faltan 10 segundos: el reloj crece y late, y el borde de la pantalla se va poniendo rojo. */
 .aj-reloj.poco{width:66px;height:66px;font-size:32px;animation:aj-late 1s ease-in-out infinite}
-.aj-apuro{position:absolute;left:50%;top:136px;transform:translateX(-50%);z-index:6;padding:5px 16px;border-radius:999px;background:#8f1f12;color:#fff1dc;font-weight:700;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(255,90,60,.6)}
-.aj-apuro.ya{top:114px;background:rgba(40,16,8,.92);font-size:14px;font-weight:500;box-shadow:none}
+.aj-apuro{position:absolute;left:50%;top:calc(136px + var(--mas,0px));transform:translateX(-50%);z-index:6;padding:5px 16px;border-radius:999px;background:#8f1f12;color:#fff1dc;font-weight:700;font-size:17px;white-space:nowrap;pointer-events:none;box-shadow:0 0 18px rgba(255,90,60,.6)}
+.aj-apuro.ya{top:calc(114px + var(--mas,0px));background:rgba(40,16,8,.92);font-size:14px;font-weight:500;box-shadow:none}
 .tablero::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;box-shadow:inset 0 0 110px 20px #ff4a1c}
 .tablero.aj-corre::after{animation:aj-brasa 1s ease-in-out infinite}
 .tablero.aj-tarde::after{animation:aj-llama 2.3s ease-out}
@@ -873,7 +874,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-lado b{display:block;font:700 17px/1.1 Grenze,serif}.aj-lado.e0 b{color:#6fdcc4}.aj-lado.e1 b{color:#ff9490}
 .aj-lado.va{border-color:#ffe08a;box-shadow:0 0 14px rgba(255,224,138,.35)}
 .aj-lado span{display:block;max-width:152px}.aj-lado i{display:inline-block;font-style:normal;font-size:20px;margin-left:4px;pointer-events:auto}.aj-lado i.jugo{opacity:.4}.aj-lado i.cayo{opacity:.28;filter:grayscale(1);text-decoration:line-through}
-.aj-ronda b{font:700 20px/1 Grenze,serif;color:#ffe08a}.aj-ronda small{display:block;color:var(--muted);max-width:180px;font-size:13px}
+.aj-ronda b{font:700 20px/1 Grenze,serif;color:#ffe08a}.aj-ronda small{display:block;color:var(--muted);max-width:148px;font-size:13px}
 .aj-sentados{display:flex;flex-direction:column;gap:6px;align-items:flex-start;max-width:230px}
 .aj-silla{padding:6px 12px;border-radius:12px;background:rgba(20,12,6,.82);border:1px solid #4a3520;font-size:15px;display:flex;gap:10px;flex-wrap:wrap}
 .aj-silla.mia{border-color:#4fb3a0}.aj-silla b{font:700 17px/1.2 Grenze,serif}.aj-silla.pozo b{color:#ffe08a}
@@ -932,7 +933,7 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-por{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0 0}
 /* donde se elige uno entre varios, el elegido va en verde (dueño, 2026-12-26) */
 .aj-por .mini.va,.aj-por .mini.va:hover,.aj-por .mini.va:disabled,.aj-mapas .mini.va,.aj-mapas .mini.va:hover,.aj-mapas .mini.va:disabled,.aj-items .mini.va,.aj-items .mini.va:hover,.aj-items .mini.va:disabled,.aj-bichos .aj-bicho.va,.aj-bichos .aj-bicho.va:hover,.aj-bichos .aj-bicho.va:disabled{background:linear-gradient(#2f8a4c,#1f6637);border-color:#8ff0ac;box-shadow:0 0 14px rgba(110,230,150,.45);color:#fff;opacity:1}
-.aj-ausente{position:absolute;left:50%;top:70px;transform:translateX(-50%);z-index:7;max-width:min(56%,620px);width:max-content;margin-top:100px;padding:8px 18px;border-radius:14px;background:rgba(58,38,10,.95);border:1px solid #ffd36a;color:#ffe9b0;font-size:16px;font-weight:600;text-align:center;pointer-events:none}
+.aj-ausente{position:absolute;left:50%;top:calc(70px + var(--mas,0px));transform:translateX(-50%);z-index:7;max-width:min(56%,620px);width:max-content;margin-top:100px;padding:8px 18px;border-radius:14px;background:rgba(58,38,10,.95);border:1px solid #ffd36a;color:#ffe9b0;font-size:16px;font-weight:600;text-align:center;pointer-events:none}
 #aj-saltear.llama{border-color:#ffe08a;box-shadow:0 0 16px rgba(255,224,138,.6)}
 /* Los consumibles. */
 .aj-items{margin:10px 0;padding:10px 14px;border:1px solid #6b4a28;border-radius:14px;background:rgba(20,12,6,.6);text-align:center}

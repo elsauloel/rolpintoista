@@ -19,7 +19,8 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .caja-reglas{max-width:calc(100vw - 16px)!important;padding:16px!important}.reglas-pie{margin:12px -16px -16px;bottom:-16px;padding:9px 16px 11px}.reglas-pie button{flex:1;min-height:46px}
 /* lo que va encima del tablero */
 .aj-3d{inset:96px 0 128px}
-.aj-estado{top:6px;max-width:calc(100% - 16px);padding:6px 14px;font-size:15px;line-height:1.2}
+.aj-quien{display:none}.aj-nom{display:table;margin:0 auto 5px;padding:2px 14px 3px;border-radius:999px;background:rgba(15,9,5,.92);border:1px solid #6b4a28;font:700 18px/1.15 Grenze,serif;color:#ffe08a}
+.aj-estado,.aj-estado.con{border-radius:999px;top:6px;max-width:calc(100% - 16px);padding:6px 14px;font-size:15px;line-height:1.2}
 .aj-lados{left:8px;right:8px;top:48px;flex-direction:row;justify-content:space-between;align-items:flex-start;gap:6px}
 .aj-lado,.aj-ronda{padding:4px 9px;font-size:12.5px;text-align:center;border-radius:10px}.aj-lado span{font-size:15px;max-width:116px;line-height:1.15}.aj-ronda b{font-size:16px}.aj-ronda small{font-size:11px;line-height:1.1;max-width:120px}
 .aj-sentados{display:none}

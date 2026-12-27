@@ -171,6 +171,20 @@ Desde que se ve el tablero, un **fondo** de 24 s que se repite, muy por debajo d
 (una skill, una ficha o un ítem nuevo se suma ahí). El golpe, la cura, el amuleto y la caída salen solos en `recibe`. Fuera del tablero: la campanita cuando te toca, el tic de los últimos 5 segundos, la campana de «¡Tarde!», y ganar o perder.
 Cada vez salen con el tono y la fuerza un poquito distintos, y cuatro golpes juntos suenan una vez, para que no cansen. El cepo escondido no le suena al rival (no recibe la jugada).
 
+## 👥 Más de dos equipos (dueño, 2026-12-27)
+
+De dos a seis equipos en el mismo mapa, todos contra todos. **Paso 1, hecho: la práctica** (vos y hasta cinco compus, cada una por su lado; `D.ajEq`). Paso 2, falta: entre jugadores, en «Por equipos». Contra la casa y el Duelo siguen de a dos.
+
+- **Colores**: verde (vos), rojo, azul, amarillo, violeta y naranja (`COLOR`). `G.n` = cuántos equipos (sin él, dos); `p.e` = de cuál es cada héroe; `CLAVE` = dónde esperan los de cada uno.
+- **Héroes de cada uno** (`TOPE`): con tres equipos, de 2 a 5; con cuatro, de 2 a 4; con cinco o seis, de 2 a 3.
+- **Tamaño del mapa**: un anillo más por cada héroe que pase de tres y por cada equipo que pase de dos (`radioDe`), hasta radio 10. Seis equipos de tres: radio 9, 271 casillas.
+- **Zonas**: un rincón cada uno, repartidos parejo por el borde (`rincon`, `zona(e, n)`), con dos obstáculos como mucho. Los obstáculos son iguales en los tres tercios (tres equipos), en los seis sextos (seis) o de los dos lados (cuatro y cinco).
+- **Cómo empieza**: no hay piedra, papel o tijera; se sortea quién pone el primer héroe, y ese actúa último. El turno da la vuelta siempre en el mismo orden; si a un equipo ya le jugaron todos, los suyos vuelven a jugar hasta que termine la ronda.
+- **Quedar afuera**: el equipo sin héroes en pie se saltea (`fuera`: en qué orden). **Gana el último en pie.** Si el que queda afuera sos vos, podés mirar cómo termina o tocar «Terminar acá» (gana la que venía mejor).
+- **Incendio**: una ronda más tarde por cada equipo de más. Las cajitas caen fuera de las zonas y a distancia parecida de los que siguen en pie.
+- **La compu** no hace alianzas: le pega al que más le conviene. En sus turnos las animaciones van más rápido (`apura`).
+- **Medido** (miles de partidas simuladas): ningún lugar ni orden tiene ventaja clara. Duran de 6 rondas (tres equipos de dos) a 10 (seis de tres).
+
 ## 🤖 La práctica suelta y la dificultad (dueño, 2026-12-27)
 
 - **Desde el inicio del sitio**: «♟️ Practicar ajedrez», arriba de las partidas (`taberna.html?practica=1`). No hace falta partida ni GM, y no lee ni escribe nada en Firebase.

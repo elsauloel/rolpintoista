@@ -8,7 +8,7 @@ const add = (p, g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o 
 const cil = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), esf = a => new T.SphereGeometry(a, 20, 14), caja = (a, b, c) => new T.BoxGeometry(a, b, c),
   cono = (a, h, n = 24) => new T.ConeGeometry(a, h, n), tor = (a, b) => new T.TorusGeometry(a, b, 8, 28);
 const PI = Math.PI, su = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const EQ = [{b: 0x1f8f7c, t: 0x2fb59c, o: 0x135e52}, {b: 0xb0303c, t: 0xdc4a4f, o: 0x701c26}];
+const EQ = [{b: 0x1f8f7c, t: 0x2fb59c, o: 0x135e52}, {b: 0xb0303c, t: 0xdc4a4f, o: 0x701c26}, {b: 0x2a55b8, t: 0x4a7fe0, o: 0x1a3478}, {b: 0xc79a10, t: 0xf0c93a, o: 0x7d5f08}, {b: 0x7a35a8, t: 0xa960d8, o: 0x4a1c6a}, {b: 0xc85a12, t: 0xf08838, o: 0x7a3408}], TINTA = [0x00707e, 0xb00f1c, 0x0a5cff, 0xc99a00, 0x8f12c4, 0xd05500];   // verde, rojo, azul, amarillo, violeta, naranja
 
 // ---------- Las fichitas ----------
 // Para sumar un rol (las razas del GM): una función más acá. `k` trae las telas del equipo y ayudas; dibuja en `cu` (el cuerpo) y `arma`.
@@ -246,16 +246,17 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const ALTO = .08;
 
   // El tablero. Las casillas de salida van teñidas con el color de su equipo (fuerte mientras se ponen las fichas, apenas al jugar); las del medio, la zona neutral, sin teñir.
-  let LADO, TINTE;
-  function tamano(rad){ A = Ajedrez.para(rad); LADO = 1.04 * rad + 1.34; TINTE = [0, 1].map(e => ({c: new T.Color(e ? 0xb00f1c : 0x00707e), l: new Set(A.zona(e))}));
+  let LADO, TINTE, eqs = 2;   // `eqs`: cuántos equipos hay (con más de dos, cada uno sale de su rincón y mira para el centro)
+  const alCentro = p => { if(eqs === 2) return p.e ? 0 : PI; const q = pos(p.p); return Math.atan2(-q.x, -q.z); };
+  function tamano(rad){ A = Ajedrez.para(rad); LADO = 1.04 * rad + 1.34; TINTE = [...Array(eqs).keys()].map(e => ({c: new T.Color(TINTA[e]), l: new Set(A.zona(e, eqs))}));
     const k = LADO + 1.5; Object.assign(sol.shadow.camera, {left: -k, right: k, top: k, bottom: -k, far: 80}); sol.shadow.camera.updateProjectionMatrix(); sol.position.set(-6, 11, 4).multiplyScalar(k / 8); }
   tamano(5);
   const capa = new T.Group(); S.add(capa); let mapaVisto = '', casillas = {}, flotan = []; const rotas = new Set();
   // `semilla`: el número de la partida: qué objeto toca en cada obstáculo, para dónde mira y los detalles del piso. `ter`: dónde están (los de esta partida; si no, los de muestra).
   // (`mira`: lo que tiene cara mira para el lado del grupo.)
-  function mapa(k, semilla = 0, ter, rad = 5){
-    if(rad !== A.RAD){ tamano(rad); medir(); }
-    const T0 = ter || A.terreno[k], clave = rad + k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = []; rotas.clear();
+  function mapa(k, semilla = 0, ter, rad = 5, n = 2){
+    if(rad !== A.RAD || n !== eqs){ const era = A.RAD; eqs = n; tamano(rad); if(rad !== era) medir(); }
+    const T0 = ter || A.terreno[k], clave = rad + '/' + n + k + semilla + Object.entries(T0).join(); if(clave === mapaVisto) return; mapaVisto = clave; capa.traverse(o => { if(o.isMesh){ o.geometry.dispose(); o.material.dispose(); } }); capa.clear(); casillas = {}; flotan = []; rotas.clear();
     const [, borde, col] = PISO[k];
     add(capa, cil(LADO + .05, LADO + .25, .3, 6), M(borde, {roughness: .55}), 0, -.23, 0, 0, PI / 6);   // el hexágono grande, con las puntas a los costados
     add(capa, new T.TorusGeometry(LADO, .05, 8, 6), M(0xe0a93f, {metalness: .3, roughness: .4}), 0, -.07, 0, PI / 2);
@@ -393,11 +394,11 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
     const g = figura(p.rol, p.e, p.bi); g.bi = p.bi; g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
-    g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
+    g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.eq = p.e; g.gira = g.rotation.y = alCentro(p); g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
   }
   // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
   function sincronizar(P, {et, puede, at, cad, oc} = {}){
-    if(fichas.length > P.length || fichas.some((g, i) => P[i] && (g.rol !== P[i].rol))) limpiar();
+    if(fichas.length > P.length || fichas.some((g, i) => P[i] && (g.rol !== P[i].rol || g.eq !== P[i].e))) limpiar();
     P.forEach((p, i) => {
       const g = fichas[i] || ponerFicha(p, i); g.rol = p.rol;
       const c = at && at.i === i ? at.c : p.p, muerto = !(p.v > 0) && !!cad && cad(i) > 0, tapado = muerto && P.some((q, j) => q.v > 0 && (at && at.i === j ? at.c : q.p) === c);
@@ -410,7 +411,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     });
   }
   // ---- Animaciones: avanzan con los cuadros, pero terminan por reloj (una pestaña que no se mira no dibuja cuadros) ----
-  const vivas = new Set(), vel = quieto ? .35 : 1, suena = (q, ms = 0, v = 1) => sonar(q, ms * vel / 1000, v), suenan = l => (l || []).forEach(([q, ms]) => suena(q, ms));
+  let vel = quieto ? .35 : 1;   // (`apura`: con varias compus, sus turnos se muestran más rápido)
+  const vivas = new Set(), vel0 = quieto ? .35 : 1, suena = (q, ms = 0, v = 1) => sonar(q, ms * vel / 1000, v), suenan = l => (l || []).forEach(([q, ms]) => suena(q, ms));
   async function tw(ms, fn){ const a = {t0: ahora(), ms: ms * vel, fn}; vivas.add(a); await dormir(ms * vel); vivas.delete(a); fn(1); }
   const mirar = (g, c) => { const d = pos(c).sub(g.position); if(Math.hypot(d.x, d.z) > .05) g.gira = Math.atan2(d.x, d.z); };
   const basic = (c, o) => new T.MeshBasicMaterial({color: c, transparent: true, ...o});
@@ -749,7 +751,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'choca'){ const g = fichas[x.p]; if(g){ if(g.casilla !== P[x.p].p) await andar(x.p, [P[x.p].p]); mirar(g, x.c); await espera(120); const a = g.position.clone(), b = pos(x.c, ALTO); suena('golpe', 90); numero(x.p, '¡Hay alguien!', 'crit'); await tw(260, t => { g.position.lerpVectors(a, b, .42 * seno(t)); }); g.position.copy(a); } }
       else if(x.t === 'salto') await saltar(x.p, x.c[0]);
       else if(x.t === 'hab'){
-        if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = p.e ? 0 : PI; reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
+        if(x.n != null){ const p = P[x.n], g = fichas[x.n] || ponerFicha(p, x.n); g.rol = p.rol; g.casilla = x.c; g.position.copy(pos(x.c, ALTO)); g.muerto = false; g.scale.setScalar(1); g.rotation.z = 0; g.gira = g.rotation.y = alCentro({...p, p: x.c}); reposo(g); g.visible = false; g.et.hidden = true; g.et.innerHTML = et(x.n); g.et.dataset.h = ''; vestir(g, p, false); }
         await habilidad(x, alVida); rotos(x.rot || []);
       }
       else if(x.t === 'seva'){ const g = fichas[x.p]; if(g && g.visible){ suena('humo'); g.et.hidden = true; hojas(g.position.clone().setY(.3), 10, 600); humo(g.position.clone().setY(.4), 0xcdb892, 6, .3, 500, .45); await tw(340, t => { g.scale.setScalar(1.001 - su(t)); g.rotation.y = g.gira + t * 5; }); g.visible = false; g.scale.setScalar(1); } }
@@ -867,6 +869,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {apura: k => { vel = vel0 * k; }, confirma, camaraMueve, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: e => { base = e ? PI : 0; }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

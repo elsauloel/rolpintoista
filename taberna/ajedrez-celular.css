@@ -45,3 +45,9 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 @media(orientation:landscape){.aj-3d{inset:6px 0 54px}.aj-lados{top:6px;pointer-events:none}.aj-lados .aj-ronda{order:3;margin-left:auto;display:none}.aj-estado{max-width:56%}.aj-grupo .aj-acc{flex:1 1 0;min-height:44px}.aj-roles{grid-template-columns:repeat(4,minmax(0,1fr))!important}.aj-bichos>div{grid-template-columns:repeat(3,1fr)}.aj-info,.aj-info.der{right:auto;width:300px;top:44px}.aj-camara{right:8px;top:70px;z-index:12}.aj-cam-caja{width:330px}.aj-reloj{top:50px;left:8px}.aj-apuro,.aj-apuro.ya{top:50px}.aj-nom{margin-bottom:3px;padding:0 12px 1px}.aj-cuenta{font-size:130px}}
 .aj-sentate{margin:4px 0 10px;padding:8px 10px 10px;border:1px solid #7d5a2a;border-radius:12px;text-align:center}.aj-sentate h3{margin:0 0 6px}.aj-sentate .botones{justify-content:center;margin:0}.aj-sentate p{margin:6px 0 0}
 .aj-x{right:-6px}
+
+/* Más de dos equipos: los otros van en un renglón propio, solo con los dibujitos, y lo de abajo se corre */
+.aj-varios .aj-lados{flex-wrap:wrap}.aj-varios .aj-otros{order:3;flex:1 1 100%;flex-direction:row;justify-content:center;gap:4px}
+.aj-varios .aj-otros .aj-lado{padding:2px 6px;border-width:0 0 0 4px;border-radius:7px}.aj-varios .aj-otros .aj-lado b{display:none}.aj-varios .aj-otros .aj-lado i{font-size:13px;margin-left:1px}.aj-varios .aj-otros .aj-lado.va{box-shadow:0 0 0 1.5px #ffe08a}
+.aj-varios .aj-otros .e1{border-color:#dc4a4f}.aj-varios .aj-otros .e2{border-color:#4a7fe0}.aj-varios .aj-otros .e3{border-color:#f0c93a}.aj-varios .aj-otros .e4{border-color:#a960d8}.aj-varios .aj-otros .e5{border-color:#f08838}
+.aj-varios .aj-camara{top:142px}.aj-varios .aj-reloj{top:188px}.aj-varios .aj-apuro,.aj-varios .aj-apuro.ya{top:194px}.aj-varios .aj-info,.aj-varios .aj-info.der{top:200px}

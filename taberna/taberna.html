@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=ajedrez1227z">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1227za">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227z" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1227za" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
@@ -29,11 +29,11 @@
     <div class="sala" id="sala"><div class="mesa"></div><div class="centro" id="centro"></div><div class="cartel-fase" id="cartel-fase" hidden></div></div>
     <!-- ♟️ El tablero del ajedrez (2026-12-26): ocupa el lugar de la mesa cuando se juega a eso (ajedrez.js) -->
     <div class="tablero" id="tablero" hidden><div class="aj-3d" id="aj-3d"></div><div class="aj-estado" id="aj-estado"></div><div class="aj-reloj" id="aj-reloj" hidden></div><div class="aj-apuro" id="aj-apuro" hidden></div><div class="aj-ausente" id="aj-ausente" hidden></div><div class="aj-lados" id="aj-lados"></div>
-      <div class="aj-sentados" id="aj-sentados"></div><div class="aj-info" id="aj-info" hidden></div><div class="aj-camara" id="aj-camara" hidden><div class="aj-cam-fila"><button type="button" class="aj-cam" id="aj-ve-it" aria-pressed="false" title="Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre">🎒 Consumibles</button><button type="button" class="aj-cam" id="aj-ve-cd" aria-pressed="false" aria-label="Cooldowns" title="Muestra sobre cada héroe, de los dos equipos, sus dos skills: ✔ si está lista, o cuántas rondas le faltan">⏳<span class="aj-cam-n"> Cooldowns</span></button><button type="button" class="aj-cam" id="aj-que-es" aria-pressed="false" title="Prendelo y tocá lo que quieras: te lo explica">❓ ¿Qué es?</button><button type="button" class="aj-cam" id="aj-cam" aria-expanded="false" title="Acercar, alejar y girar el tablero">🎥 Cámara</button></div>
+      <div class="aj-info" id="aj-info" hidden></div><div class="aj-izq"><div class="aj-camara" id="aj-camara" hidden><div class="aj-cam-fila"><button type="button" class="aj-cam" id="aj-ve-it" aria-pressed="false" title="Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre">🎒 Consumibles</button><button type="button" class="aj-cam" id="aj-ve-cd" aria-pressed="false" aria-label="Cooldowns" title="Muestra sobre cada héroe, de los dos equipos, sus dos skills: ✔ si está lista, o cuántas rondas le faltan">⏳<span class="aj-cam-n"> Cooldowns</span></button><button type="button" class="aj-cam" id="aj-que-es" aria-pressed="false" title="Prendelo y tocá lo que quieras: te lo explica">❓ ¿Qué es?</button><button type="button" class="aj-cam" id="aj-cam" aria-expanded="false" title="Acercar, alejar y girar el tablero">🎥 Cámara</button></div>
         <div class="aj-cam-caja" id="aj-cam-caja" hidden><div><span>Zoom</span><button type="button" data-aj-cam="acerca" aria-label="Acercar" title="Acercar">＋</button><button type="button" data-aj-cam="aleja" aria-label="Alejar" title="Alejar">－</button></div>
           <div><span>Girar</span><button type="button" data-aj-cam="izq" aria-label="Girar a la izquierda" title="Girar a la izquierda">↺</button><button type="button" data-aj-cam="der" aria-label="Girar a la derecha" title="Girar a la derecha">↻</button></div>
           <div><span>Ángulo</span><button type="button" data-aj-cam="arriba" aria-label="Mirar más de arriba" title="Mirar más de arriba">▲</button><button type="button" data-aj-cam="abajo" aria-label="Mirar más de costado" title="Mirar más de costado">▼</button></div>
-          <button type="button" class="todo" data-aj-cam="todo">⤢ Ver todo el tablero</button><p id="aj-cam-nota"></p></div></div><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
+          <button type="button" class="todo" data-aj-cam="todo">⤢ Ver todo el tablero</button><p id="aj-cam-nota"></p></div></div><div class="aj-sentados" id="aj-sentados"></div></div><div class="aj-centro" id="aj-centro" hidden></div><div class="aj-barra" id="aj-barra" hidden></div></div>
     <div class="lado" id="lado">
       <button type="button" class="plegar" id="btn-plegar" title="Plegar el panel">›</button>
       <section class="panel" id="panel"><p class="chico">Entrando a la taberna…</p></section>
@@ -134,12 +134,12 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=duelo1226"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1227z"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1227za"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1227z"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1227za"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="musica-ajedrez.js?v=ajedrez1227z"></script>
-<script src="ajedrez.js?v=ajedrez1227z"></script>
-<script src="taberna.js?v=ajedrez1227z"></script>
+<script src="musica-ajedrez.js?v=ajedrez1227za"></script>
+<script src="ajedrez.js?v=ajedrez1227za"></script>
+<script src="taberna.js?v=ajedrez1227za"></script>
 </body>
 </html>

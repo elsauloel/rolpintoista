@@ -6,7 +6,7 @@
    - armar: cada uno pone plata y el grupo elige sus fichas (una por jugador, mínimo 3, sin repetir rol); el GM elige las suyas a ciegas.
    - ppt: piedra, papel o tijera entre el grupo y el tabernero: el que gana elige: poner la primera ficha o actuar primero (`decidir`).
    - ubicar: de a una, alternando y a la vista de todos, cada equipo pone sus fichas en su zona.
-   - jugar: una ficha por turno, alternando equipos; en cada ronda juega una vez cada una. Mover y después una sola cosa. Sin dados.
+   - jugar: una ficha por turno, alternando equipos; en cada ronda juega una vez cada una (y si un equipo tiene menos, las suyas repiten: `seguir`). Mover y después una sola cosa. Sin dados.
    Los roles son datos (`ROLES`): para sumar otros (las razas del GM, que vienen después) alcanza con agregarlos ahí y su acción en `opciones`/`aplicar`.
    El tablero: los obstáculos salen al azar en cada partida (`alAzar`; alto = tapa el paso y el tiro; bajo = tapa solo el paso). Los fijos de `MAPAS` quedan de muestra y para los ilustrados.
    Casilla = fila × ANCHO + columna. El tablero es un hexágono de 6 por lado (91 casillas, once filas de 6 a 11) con tres fichas, y un anillo más por cada ficha extra (dueño, 2026-12-27): girado media vuelta es igual.
@@ -172,7 +172,7 @@ const tablero = RAD => {
     const fr = ROLES[r].r > 1 ? (e ? SALIDA - 2 : F - SALIDA + 1) : (e ? SALIDA - 1 : F - SALIDA);
     return zona(e).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs((i / ANCHO | 0) - fr) * 3 + Math.abs(xy(i).x) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
   }
-  const vacia = (mapa, mano, turno) => ({mapa, ancho: ANCHO, P: [], mano, ronda: 0, turno, abre: turno, emp: 0, ult: {n: 0, ev: []}});
+  const vacia = (mapa, mano, turno) => ({mapa, ancho: ANCHO, P: [], mano, ronda: 0, turno, abre: turno, ult: {n: 0, ev: []}});
   // Pone una ficha del equipo al que le toca. Con la última arranca la ronda 1.
   function ubicar(G, r, i){
     const e = G.turno, m = G.mano[e ? 'gm' : 'el'], k = m.findIndex(x => x.rol === r);
@@ -180,7 +180,7 @@ const tablero = RAD => {
     if(!zona(e).includes(i) || ocupa(G, i) || T(G)[i]) return {error: 'Ponelo en una casilla libre de tu zona.'};
     G.P.push({...ficha(r, e, i, m[k].id), ...(m[k].it ? {it: m[k].it} : {}), ...(r === 'summoner' ? {bi: bichoDe({bi: m[k].bi})} : {})}); m.splice(k, 1);
     G.turno = 1 - e;
-    if(!G.mano.el.length && !G.mano.gm.length){ G.ronda = 1; G.emp = G.turno = quienEmpieza(G.abre); }
+    if(!G.mano.el.length && !G.mano.gm.length){ G.ronda = 1; G.turno = quienEmpieza(G.abre); }
     const ev = [{t: 'pone', p: G.P.length - 1}]; G.ult = {n: G.ult.n + 1, ev};
     return {ev};
   }
@@ -347,7 +347,7 @@ const tablero = RAD => {
     if(!p || !viva(p) || p.e !== G.turno) return 'No le toca a ese héroe.';
     if(G.sigue >= 0 && i !== G.sigue) return `Primero termina el turno del ${rol(G.P[G.sigue]).n}.`;
     if(quieta(p)) return 'La Wallnut no juega.';
-    if(p.jugo) return esInv(p) ? `El ${rol(p).n.toLowerCase()} juega justo después de su Summoner.` : 'Ese héroe ya jugó esta ronda.';
+    if(p.jugo) return esInv(p) ? `El ${rol(p).n.toLowerCase()} juega justo después de su Summoner.` : 'Ese héroe ya jugó: primero van los otros.';
     return '';
   }
   // 🪤 El cepo del otro equipo que hay en esa casilla. El que vuela no lo pisa.
@@ -481,12 +481,15 @@ const tablero = RAD => {
   }
   // -1 sigue · 0 gana el grupo · 1 gana el tabernero · 2 empate
   const gana = G => { const a = G.P.some(p => viva(p) && !esInv(p) && !p.e), b = G.P.some(p => viva(p) && !esInv(p) && p.e); return a && b ? -1 : a ? 0 : b ? 1 : 2; };
+  // Los equipos se alternan siempre, también de una ronda a la otra (dueño, 2026-12-27: «la alternancia de turnos debe seguir pasando entre equipo y equipo»). Si al que le toca ya le jugaron todos y al otro no,
+  // los suyos vuelven a quedar libres (`G.rep[e]`: ya dio la vuelta en esta ronda). La ronda termina cuando los dos dieron al menos una vuelta: dura lo que tarda el equipo más grande.
   function seguir(G, ev){
     if(gana(G) < 0){
+      const rep = G.rep || [false, false], dio = e => rep[e] || !libres(G, e).length, fin = dio(0) && dio(1);
       G.turno = 1 - G.turno;
-      if(!libres(G, G.turno).length) G.turno = 1 - G.turno;
-      if(!libres(G, G.turno).length){
-        G.ronda++;
+      if(!fin && !libres(G, G.turno).length){ G.P.forEach(p => { if(p.e === G.turno && !esInv(p)){ p.jugo = false; p.env = 0; } }); G.rep = rep.map((x, e) => x || e === G.turno); G.vuelve = G.ult.n + 1; }   // (`vuelve`: en qué jugada se liberaron, para avisarlo una vez)
+      if(fin){
+        G.ronda++; delete G.rep;
         const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
           p.jugo = esInv(p); p.env = 0; p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
@@ -496,7 +499,6 @@ const tablero = RAD => {
         });
         if(G.sue) G.sue = G.sue.filter(q => q.h >= G.ronda);
         ev.push(x); barrer(G, ev); if(gana(G) < 0) cajitas(G, x, ev);
-        G.emp = 1 - G.emp; G.turno = libres(G, G.emp).length ? G.emp : 1 - G.emp;
       }
     }
     G.ult = {n: G.ult.n + 1, ev};
@@ -876,7 +878,7 @@ const tablero = RAD => {
   function terminar(D, r){
     if(r.error) return r;
     if(D.aj.sigue >= 0 && (r.ev.some(x => ['item', 'cepo', 'caja', 'queda'].includes(x.t)) || D.aj.P[D.aj.sigue].hizo || D.aj.P[D.aj.sigue].mov) && D.aj.tarde === D.paso) D.aj.tarde++;   // (usar un consumible, moverse, o actuar antes de moverse, no termina el turno: el incendio no se adelanta dos veces)
-    D.paso++; anotar(D, r.ev);
+    D.paso++; anotar(D, r.ev); if(D.aj.vuelve === D.aj.ult.n && gana(D.aj) < 0) TC.log(D, `🔄 Ya jugaron todos los héroes ${deE(D, D.aj.turno)}: vuelven a jugar, hasta que termine la ronda.`);
     const g = gana(D.aj); if(g >= 0) cerrar(D, g);
     return {ok: true};
   }

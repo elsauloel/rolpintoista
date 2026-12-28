@@ -962,22 +962,28 @@ const tablero = RAD => {
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;
     if(g < 0){ D.aj.ppt = {a: '', b: '', ronda: P.ronda + 1}; D.aj.pptUlt = ult; TC.log(D, 'Empate: otra vez.'); return {ok: true}; }
     D.aj.pptUlt = ult; P.gana = g;
-    return modo(D) === 'practica' && g ? decidir(D, 1, ganoCompu(DIFICULTADES[dificultad(D)].duda, rnd || Math.random), rnd) : {ok: true};
+    return modo(D) === 'practica' && g ? decidir(D, 1, eligeCompu(D, rnd || Math.random), rnd) : {ok: true};
   }
   function aUbicar(D, abre, pptUlt, rnd){
     medir(D, rnd, true); const {mapa, ter} = D.aj, n = eqMesa(D);
     D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D), n)).vacia(mapa, cuantas(D), abre, n), ter: ter || null, pptUlt, fg: ritmo(D.ajFuego), cj: ritmoCajas(D.ajCajas)};
   }
-  // El que gana elige las dos cosas por separado (dueño, 2026-12-28): `{p, m}`, si pone los héroes 1º o 2º y si juega 1º o 2º. ('pone' es {p: 1, m: 2} y 'mueve', {p: 2, m: 1}: lo que había antes.)
-  // La compu elige lo que más gana, medido: poner y jugar segunda (65 % de a tres, 66 de a cuatro, 58 de a cinco). Las fáciles, al azar.
-  const como = q => q === 'pone' ? {p: 1, m: 2} : q === 'mueve' ? {p: 2, m: 1} : q && [1, 2].includes(q.p) && [1, 2].includes(q.m) ? {p: q.p, m: q.m} : null;
-  const ganoCompu = (duda, z) => duda > 9 ? {p: z() < .5 ? 1 : 2, m: z() < .5 ? 1 : 2} : {p: 2, m: 2};
-  const decide = D => enPPT(D) && D.aj.ppt.gana != null ? D.aj.ppt.gana : -1;
+  // Cómo empezar (dueño, 2026-12-28): el que gana elige **una** de las dos cosas y el otro equipo, la que queda. `{p}`: pone los héroes 1º o 2º; `{m}`: juega 1º o 2º, siempre desde el que elige.
+  // Lo que eligió el que ganó queda en `pptUlt.una` (p. ej. {m: 2}); con las dos, `pptUlt.que` = {p, m}, desde el que ganó. La compu elige lo que más gana, medido: jugar segunda y, si eso ya está decidido, poner segunda. Las fáciles, al azar.
+  const una = q => { const k = q && ['p', 'm'].filter(k => q[k] != null); return k && k.length === 1 && [1, 2].includes(q[k[0]]) ? {[k[0]]: q[k[0]]} : null; };
+  const eligeCompu = (D, z) => { const facil = DIFICULTADES[dificultad(D)].duda > 9, y = D.aj.pptUlt.una, k = y ? 'm' in y ? 'p' : 'm' : facil && z() < .5 ? 'p' : 'm'; return {[k]: facil && z() < .5 ? 1 : 2}; };
+  const decide = D => enPPT(D) && D.aj.ppt.gana != null ? D.aj.pptUlt.una ? 1 - D.aj.ppt.gana : D.aj.ppt.gana : -1;
   function decidir(D, e, que, rnd){
-    const g = decide(D), c = como(que); if(g < 0 || !c) return mal('Ahora no.');
-    if((e ? 1 : 0) !== g) return mal('Elige el que ganó.');
-    aUbicar(D, c.p === 1 ? g : 1 - g, {...D.aj.pptUlt, que: c}, rnd); D.aj.prim = c.m === 1 ? g : 1 - g; D.paso++;
-    TC.log(D, `Gana ${nombreE(D, g)}: elige poner ${c.p === 1 ? 'primero' : 'segundo'} y jugar ${c.m === 1 ? 'primero' : 'segundo'}.`);
+    const q = decide(D), c = una(que); if(q < 0 || !c) return mal('Ahora no.');
+    if((e ? 1 : 0) !== q) return mal('Elige el otro equipo.');
+    const g = D.aj.ppt.gana, y = D.aj.pptUlt.una, k = Object.keys(c)[0], dice = (e, k, v) => TC.log(D, `${nombreE(D, e)} elige ${k === 'p' ? 'poner' : 'jugar'} ${v === 1 ? 'primero' : 'segundo'}.`);
+    if(!y){
+      D.aj.pptUlt = {...D.aj.pptUlt, una: c}; D.paso++; dice(q, k, c[k]);
+      return modo(D) === 'practica' && !g ? decidir(D, 1, eligeCompu(D, rnd || Math.random), rnd) : {ok: true};
+    }
+    if(k in y) return mal('Eso ya lo eligió el otro equipo.');
+    const t = {...y, [k]: 3 - c[k]};
+    aUbicar(D, t.p === 1 ? g : 1 - g, {...D.aj.pptUlt, que: t}, rnd); D.aj.prim = t.m === 1 ? g : 1 - g; D.paso++; dice(q, k, c[k]);
     return {ok: true};
   }
   // De quién es el héroe que se pone: del que lo pone, hasta que tenga los suyos; después, del equipo; y si no queda lugar, del compañero al que le falta (lo pone por él).
@@ -1121,7 +1127,7 @@ const tablero = RAD => {
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
   return {sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
-    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, como, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
+    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);
 })();

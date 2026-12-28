@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228t').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228u').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -79,7 +79,7 @@ function ajLlego(antes){
   const G = D.aj, A = antes && antes.aj && antes.mano === D.mano ? antes.aj : null, clave = D.mano;
   if(AJ.armando(D) && !(A && A.paso === 'armar') && antes && AJ.plata(D)) cartelFase('¡HAGAN SUS APUESTAS!');
   if(AJ.enPPT(D) && !(A && A.paso === 'ppt') && antes) cartelFase('PIEDRA, PAPEL O TIJERA');
-  if(AJ.ubicando(D) && A && A.paso === 'ppt' && G.pptUlt && !ajPrac() && G.pptUlt.que && !(!ajMiro() && G.pptUlt.g === ajMiLado())) toast(`${ajMay(ajQuienes(G.pptUlt.g))} eligió ${ajComo(G.pptUlt.que)}.`);
+  if(AJ.ubicando(D) && A && A.paso === 'ppt' && G.pptUlt && G.pptUlt.que){ const q = G.pptUlt, o = 1 - q.g, k = 'm' in q.una ? 'p' : 'm'; if(ajMiro() || ajMiLado() !== o) toast(`${ajMay(ajQuienes(o))} eligió ${ajUna({[k]: 3 - q.que[k]})}.`); }   // (lo que quedaba lo eligió el otro equipo)
   const u = G && G.pptUlt, dd = G && G.dados, uc = u ? D.mano + '|' + u.n : dd ? D.mano + '|dado' : '';   // (entre más de dos equipos, el dado)
   if(uc !== ajPPT.visto){ if(antes && u) ajRevelar(u); else if(antes && dd && AJ.ubicando(D)) ajTiraDados(dd); ajPPT.visto = uc; }
   if(!G || !G.ult){ ajVisto = null; ajSel = null; if(ajT && !ajCorre) ajT.limpiar(); }
@@ -455,7 +455,7 @@ function ajEstadoTxt(){
     if(ajMias().some(s => !s.total)) return '🪙 Poné tu plata y arrancamos';
     const l = AJ.activos(D).filter(s => !s.total).map(s => s.n); return l.length ? `⏳ Falta que ponga${l.length > 1 ? 'n' : ''} ${yJunto(l)}` : '♟️ Ya está: empiecen';
   }
-  if(G.paso === 'ppt') return AJ.decide(D) < 0 ? '✊ Piedra, papel o tijera: el que gana elige cómo empezar' : AJ.decide(D) === yoE && !mira ? '✊ Ganaste: elegí cómo empezar' : `⏳ ${ajMay(ajQuienes(AJ.decide(D)))} elige cómo empezar`;
+  if(G.paso === 'ppt') return AJ.decide(D) < 0 ? '✊ Piedra, papel o tijera: el que gana elige cómo empezar' : AJ.decide(D) === yoE && !mira ? G.pptUlt.una ? '✊ Te toca elegir lo que queda' : '✊ Ganaste: elegí una de las dos cosas' : `⏳ ${ajMay(ajQuienes(AJ.decide(D)))} elige cómo empezar`;
   const mt = ajEquipo(G.turno), solo = G.turno && ajCasa() || ajSolo(G.turno);
   if(G.paso === 'ubicar') return mt ? `👇 ${solo ? 'Te' : 'Les'} toca: ${ajPone ? !ajPoListo() ? ajPo.paso === 'bi' ? 'elegí el bicho del Summoner' : `elegí el consumible del ${AJ.ROLES[ajPone].n}` : `poné al ${AJ.ROLES[ajPone].n} en una casilla dorada` : solo ? 'elegí un héroe' : 'elijan un héroe'}` : `⏳ Elige su héroe ${ajTurnoDe(G.turno)}`;
   if(ajAfuera()) return `👀 Mirando: juega ${ajTurnoDe(G.turno)}`;
@@ -596,12 +596,14 @@ function ajRevelar(u){
   setTimeout(() => { if(ajPPT.u === u){ ajPPT.fase = 'muestra'; ajPintarPPT(); } }, 1150);
   setTimeout(() => { if(ajPPT.u === u){ ajPPT.u = null; ajPintarPPT(); if(ajEs()) pintar(); } }, 3600);
 }
-// Cómo empezar (dueño, 2026-12-28: «son como variables distintas»): el que gana elige las dos cosas, si pone 1º o 2º y si juega 1º o 2º. Nada viene elegido.
-let ajEmp = {mano: -1, p: 0, m: 0};
-const ajComo = q => { const c = AJ.como(q) || {p: 1, m: 2}, o = n => n === 1 ? 'primero' : 'segundo'; return `poner ${o(c.p)} y jugar ${o(c.m)}`; };
-function ajDecideHtml(){
-  const s = ajEmp.mano === D.mano ? ajEmp : {p: 0, m: 0}, b = (k, v, tx) => `<button type="button" class="${s[k] === v ? 'va' : ''}" aria-pressed="${s[k] === v}" data-aj-decide="${k}:${v}"><b>${v === 1 ? 'Primero' : 'Segundo'}</b><small>${tx}</small></button>`;
-  return `<div class="aj-decide"><div class="q">♟️ ¿Ponés los héroes primero o segundo?</div><div class="dos">${b('p', 1, 'El rival elige viendo lo tuyo.')}${b('p', 2, 'Elegís viendo lo que puso el rival.')}</div><div class="q">⚔️ ¿Jugás primero o segundo?</div><div class="dos">${b('m', 1, 'Hacés la primera movida.')}${b('m', 2, 'El rival se acerca y vos le contestás.')}</div><button type="button" class="ok" data-aj-decide="ok:1" ${s.p && s.m ? '' : 'disabled'}>${s.p && s.m ? '✔ Listo' : 'Elegí las dos cosas'}</button></div>`;
+// Cómo empezar (dueño, 2026-12-28): el que gana elige una de las dos cosas, si pone 1º o 2º o si juega 1º o 2º, y el otro equipo elige la que queda. Nada viene elegido.
+let ajEmp = {de: '', k: '', v: 0};
+const ajEmpDe = () => D.mano + '|' + D.paso;
+const ajUna = q => { const k = Object.keys(q)[0]; return `${k === 'p' ? 'poner' : 'jugar'} ${q[k] === 1 ? 'primero' : 'segundo'}`; };
+function ajDecideHtml(y){
+  const s = ajEmp.de === ajEmpDe() ? ajEmp : {}, b = (k, v, tx) => { const va = s.k === k && s.v === v; return `<button type="button" class="${va ? 'va' : ''}" aria-pressed="${va}" data-aj-decide="${k}:${v}"><b>${v === 1 ? 'Primero' : 'Segundo'}</b><small>${tx}</small></button>`; };
+  const pone = `<div class="q">♟️ ¿Ponés los héroes primero o segundo?</div><div class="dos">${b('p', 1, 'El rival elige viendo lo tuyo.')}${b('p', 2, 'Elegís viendo lo que puso el rival.')}</div>`, juega = `<div class="q">⚔️ ¿Jugás primero o segundo?</div><div class="dos">${b('m', 1, 'Hacés la primera movida.')}${b('m', 2, 'El rival se acerca y vos le contestás.')}</div>`;
+  return `<div class="aj-decide">${y ? 'm' in y ? pone : juega : `${pone}<div class="o">o</div>${juega}<div class="nota">Elegís una sola: la otra la elige el rival.</div>`}<button type="button" class="ok" data-aj-decide="ok:1" ${s.k ? '' : 'disabled'}>${s.k ? '✔ Listo' : y ? 'Elegí' : 'Elegí una'}</button></div>`;
 }
 // 🎲 Quién pone el primer héroe, entre más de dos equipos (dueño, 2026-12-27: «que sea un dado… de 20»): cada uno tira el suyo, del color del equipo; si empatan arriba, esos tiran de nuevo. Tocando, se saltea.
 function ajTiraDados(dados){
@@ -622,21 +624,21 @@ function ajPintarPPT(){
   if(!ajPPT.u && !en){ if(f) f.remove(); return; }
   PPT.ventana.estilos();
   if(!f){ f = document.createElement('div'); f.id = 'aj-ppt'; f.className = 'ppt-fondo'; document.body.appendChild(f);
-    f.addEventListener('click', ev => { const b = ev.target.closest('[data-ppt-jugada]'); if(ajPPT.u && ajPPT.u.fin) return ajPPT.u.fin(); if(!D) return; const q = ev.target.closest('[data-aj-decide]'); if(q){ const [k, v] = q.dataset.ajDecide.split(':'); if(ajEmp.mano !== D.mano) ajEmp = {mano: D.mano, p: 0, m: 0}; if(k !== 'ok'){ ajEmp[k] = +v; return ajPintarPPT(); } const e = ajMiLado(), c = {p: ajEmp.p, m: ajEmp.m}; return conMesa(M => AJ.decidir(M, e, c)).then(avisar); } if(!b) return; const e = ajMiLado(), j = b.dataset.pptJugada; conMesa(M => AJ.elegirPPT(M, e, j)).then(avisar); }); }
+    f.addEventListener('click', ev => { const b = ev.target.closest('[data-ppt-jugada]'); if(ajPPT.u && ajPPT.u.fin) return ajPPT.u.fin(); if(!D) return; const q = ev.target.closest('[data-aj-decide]'); if(q){ const [k, v] = q.dataset.ajDecide.split(':'); if(k !== 'ok'){ ajEmp = {de: ajEmpDe(), k, v: +v}; return ajPintarPPT(); } if(ajEmp.de !== ajEmpDe()) return; const e = ajMiLado(), c = {[ajEmp.k]: ajEmp.v}; return conMesa(M => AJ.decidir(M, e, c)).then(avisar); } if(!b) return; const e = ajMiLado(), j = b.dataset.pptJugada; conMesa(M => AJ.elegirPPT(M, e, j)).then(avisar); }); }
   if(ajPPT.u && ajPPT.u.dados){ f.innerHTML = ajDadosHtml(ajPPT.u); return; }
   const yoE = ajMiro() ? -1 : ajMiLado(), N = [0, 1].map(k => esc(ajMay(ajQuienes(k)))), solo = yoE >= 0 && (yoE && ajCasa() || ajSolo(yoE)), rival = yoE < 0 ? 0 : 1 - yoE; let c;
   if(ajPPT.u){
     const u = ajPPT.u, agita = ajPPT.fase === 'agita', cara = (e, j) => PPT.ventana.caraHtml(N[e], j, agita, !agita && u.g === e);
-    c = `<div class="ppt-caras">${cara(0, u.a)}<div class="ppt-vs">contra</div>${cara(1, u.b)}</div><div class="ppt-banner ${agita ? '' : u.g < 0 ? 'empate' : u.g === yoE ? 'bien' : yoE < 0 ? '' : 'mal'}">${agita ? '¡Piedra, papel o tijera!' : u.g < 0 ? 'Empate: otra vez' : `Gana ${esc(ajQuienes(u.g))}${u.que ? ' y elige ' + ajComo(u.que) : ' y elige cómo empezar'}`}</div>`;
+    c = `<div class="ppt-caras">${cara(0, u.a)}<div class="ppt-vs">contra</div>${cara(1, u.b)}</div><div class="ppt-banner ${agita ? '' : u.g < 0 ? 'empate' : u.g === yoE ? 'bien' : yoE < 0 ? '' : 'mal'}">${agita ? '¡Piedra, papel o tijera!' : u.g < 0 ? 'Empate: otra vez' : `Gana ${esc(ajQuienes(u.g))}${u.una ? ' y elige ' + ajUna(u.una) : ' y elige cómo empezar'}`}</div>`;
   } else if(AJ.decide(D) >= 0){
-    const g = AJ.decide(D);
-    c = g === yoE ? `<div class="ppt-banner bien">${solo ? '¡Ganaste! Elegí' : '¡Ganaron! Elige por todos el primero que toca'}</div>${ajDecideHtml()}`
-      : `<div class="ppt-banner">Gana ${esc(ajQuienes(g))}</div><div class="ppt-estado">Está eligiendo si pone y si juega primero o segundo…</div>`;
+    const g = AJ.decide(D), y = G.pptUlt.una;
+    c = g === yoE ? `<div class="ppt-banner bien">${y ? `${esc(ajMay(ajQuienes(1 - g)))} ganó y eligió ${ajUna(y)}` : solo ? '¡Ganaste! Elegí una' : '¡Ganaron! Elige por todos el primero que toca'}</div>${ajDecideHtml(y)}`
+      : `<div class="ppt-banner">${y ? `${esc(ajMay(ajQuienes(1 - g)))} eligió ${ajUna(y)}` : `Gana ${esc(ajQuienes(g))}`}</div><div class="ppt-estado">${y ? `Ahora ${esc(ajQuienes(g))} elige si ${'m' in y ? 'pone' : 'juega'} primero o segundo…` : 'Está eligiendo cómo empezar…'}</div>`;
   } else {
     const P = G.ppt, mia = yoE < 0 ? '' : P[yoE ? 'b' : 'a'], otro = P[yoE === 1 ? 'a' : 'b'];
     c = `<div class="ppt-contra">${solo ? `Vos contra ${esc(ajQuienes(rival))}` : `${N[Math.max(0, yoE)]} contra ${esc(ajQuienes(yoE < 0 ? 1 : rival))}`}${P.ronda > 1 ? ` · ronda ${P.ronda}` : ''}</div>${yoE < 0 ? '' : PPT.ventana.triHtml(mia)}<div class="ppt-estado">${yoE < 0 ? 'Están eligiendo…' : mia ? `${solo ? 'Elegiste' : 'Eligieron'} ${PPT.JUGADAS[mia].nombre}. Esperando ${esc(AJ.aE(D, rival))}…` : `${solo ? 'Elegí.' : 'Elige por todos el primero que toca.'} ${ajPrac() ? '' : otro ? `${N[rival]} ya eligió.` : 'Nadie ve lo del otro hasta que eligen los dos.'}`}</div>`;
   }
-  f.innerHTML = `<div class="ppt-caja"><div class="ppt-cab"><b>✊ Piedra, papel o tijera</b></div><div class="ppt-motivo">♟️ El que gana elige cómo empezar</div>${c}</div>`;
+  f.innerHTML = `<div class="ppt-caja"><div class="ppt-cab"><b>✊ Piedra, papel o tijera</b></div><div class="ppt-motivo">♟️ El que gana elige una cosa, y el otro equipo la otra</div>${c}</div>`;
 }
 // Entre varios: mi equipo ya no tiene a nadie en pie, y los otros siguen.
 const ajAfuera = () => AJ.enTablero(D) && AJ.cuantosEq(D.aj) > 2 && !ajMiro() && !AJ.enPie(D.aj).includes(ajMiLado());

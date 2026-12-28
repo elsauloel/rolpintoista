@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228l').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228m').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -767,7 +767,7 @@ function ajPintarHud(){
   if(D.fase === 'espera') c = ajEsperaHtml();
   else if(G && G.paso === 'armar') c = ajArmarHtml();
   else if(G && G.paso === 'ubicar'){ if(ajEquipa && ajPone && ajMiTurno()) c = ajEquipaHtml(); else ajEquipa = false; }
-  else if(ajSeVioFin()){
+  else if(ajSeVioFin() && celebrando === D.mano && !ajFiesta){
     const g = G.gana, em = AJ.esEmpate(G), bien = !em && !ajMiro() && g === ajMiLado(), casa = ajCasa(), pr = D.premios.map(p => `${esc(nombreSilla(p.id))} <b>+${p.gana}</b>`).join(' · ');
     c = `<div class="aj-res ${em ? '' : ajMiro() || bien || casa && g === 0 ? 'bien' : 'mal'}">${em ? '🤝 Empate' : ajPrac() ? g ? `🤖 Ganó ${ajQuienes(g)}` : '🏆 ¡Ganaste!' : casa ? g ? '🍺 Ganó la casa' : '🏆 ¡Ganó el grupo!' : `🏆 ¡Ganó ${esc(ajQuienes(g))}!`}</div>${ajLibre() ? '' : `<div class="aj-tit">${pr || (em ? 'Cada uno recupera lo que puso.' : 'Pierden lo que pusieron.')}</div>`}`;
     if(D.liquidada && ajMando()){ const pe = AJ.puedeEmpezar(D);
@@ -786,13 +786,18 @@ function ajPintar(){
 }
 function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top + window.scrollY; t.style.height = (ajCel() ? Math.max(260, window.innerHeight - y) : Math.max(420, window.innerHeight - y - 14)) + 'px'; }
 window.addEventListener('resize', () => { if(ajEs()) ajMedir(); });
-async function ajCelebrar(){
-  if(celebrando === D.mano) return; celebrando = D.mano; celebrada = D.mano;
+// Primero el cartel grande; cuando se va, el resultado con la próxima partida (dueño, 2026-12-28). Si no hay cartel (perdiste, o empate), el resultado sale enseguida.
+let ajFiesta = null;
+function ajCelebrar(){
+  if(celebrando === D.mano) return; celebrando = D.mano; celebrada = D.mano; clearTimeout(ajFiesta); ajFiesta = null;
+  if(ajCartelFin()) ajFiesta = setTimeout(() => { ajFiesta = null; if(ajEs()) ajPintarHud(); }, 3600); else ajPintarHud();
+}
+function ajCartelFin(){
   const g = D.aj.gana, mira = ajMiro(), bien = mira || g === ajMiLado(); if(AJ.esEmpate(D.aj) || g == null) return;
   MusicaAjedrez.efecto(bien ? 'gana' : 'pierde', .5);   // (el tabernero festeja lo suyo)
   if(g && !AJ.dos(D)) return;
   const pr = D.premios.map(p => `${nombreSilla(p.id)} +${p.gana}`).join(' · ');
-  cartelGana(ajPrac() ? '¡GANASTE!' : `¡GANÓ ${ajQuienes(g).toUpperCase()}!`, pr ? (ajCasa() ? 'La casa paga: ' : 'Se reparten: ') + pr : ''); if(pr && !sinMovimiento()) setTimeout(lluviaMonedas, 600);
+  cartelGana(ajPrac() ? '¡GANASTE!' : `¡GANÓ ${ajQuienes(g).toUpperCase()}!`, pr ? (ajCasa() ? 'La casa paga: ' : 'Se reparten: ') + pr : ''); if(pr && !sinMovimiento()) setTimeout(lluviaMonedas, 600); return true;
 }
 
 // ---------- El reloj: 30 segundos por turno, o los que elija el GM (`D.ajSeg`) ----------

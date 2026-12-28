@@ -1049,3 +1049,4 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-centro .aj-cab span b{font:700 1em "Alegreya Sans",sans-serif;color:var(--ivory)}
 .aj-centro.espera .aj-pie{position:sticky;bottom:-18px;margin:14px -22px -18px;padding:10px 22px;background:#1c1109;border-top:1px solid #5b4127;z-index:2}
 .tablero.exp .aj-ronda{pointer-events:auto;cursor:help}.tablero.exp .aj-cam:not(#aj-que-es){border-style:dashed;border-color:#ffe08a}
+.aj-gato{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px #d9b8ff)}span.aj-gato{display:inline-block}

@@ -47,7 +47,7 @@ const tablero = RAD => {
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '💀', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
-      {t: 'maldicion', n: 'Maldición', ico: '🔮', esp: 2, alc: 4, d: 1, txt: '1 de daño. Por una ronda, hasta que el Debuffer termine su próximo turno, cada golpe que recibe le saca 1 más.'}]},
+      {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, d: 1, txt: '1 de daño. Por una ronda, hasta que el Debuffer termine su próximo turno, cada golpe que recibe le saca 1 más.'}]},
     summoner: {n: 'Summoner', ico: '🐝', v: 6, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga al lado. Una sola a la vez.'}]}
@@ -346,7 +346,7 @@ const tablero = RAD => {
     return CEL.filter(x => x !== p.p && dist(x, p.p) <= rol(p).sk[k].alc && !T(G)[x] && !llena(G, i, x) && !pisaCaido(G, x));
   }
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
-  // 🔮 La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
+  // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
   const gastaMal = (G, i) => G.P.forEach(q => { if(q.mal && q.malDe === i) q.mal--; });
   // Lo que tiene invocado la ficha `i` de ese tipo (su índice, o −1).
   const invocada = (G, i, r) => G.P.findIndex(q => q.inv === i && q.rol === r && viva(q));

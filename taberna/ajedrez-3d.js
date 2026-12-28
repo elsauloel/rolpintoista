@@ -103,7 +103,7 @@ function figura(rol, e, bi){
   g.cu = cu; g.arma = arma; arma.p0 = arma.position.clone(); g.fase = Math.random() * 6; g.gira = e ? 0 : PI; g.rotation.y = g.gira;
   g.mats = []; g.traverse(o => { if(o.material && !g.mats.includes(o.material)) g.mats.push(o.material); }); g.mats.forEach(m => { m.userData.op = m.opacity; });   // (las alas del avispón ya son medio transparentes)
   g.burbuja = add(g, esf(.62), burbujaM(), 0, .6, 0); g.burbuja.onBeforeRender = (_, __, ___, ____, m) => { m.uniforms.op.value = m.opacity * (.86 + .14 * Math.sin(performance.now() / 420)); m.uniforms.br.value = (performance.now() / 1000 + g.fase) % 3.4 * 3 - 1.3; }; g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
-  // 🔮 La Maldición: una calaverita violeta que le da vueltas mientras dura.
+  // 🐈‍⬛ La Maldición: una calaverita violeta que le da vueltas mientras dura.
   g.mal = new T.Group(); g.add(g.mal); g.mal.position.y = .95; { const c = calavera(g.mal, M(0xb58aff, {emissive: 0x6a35c8, emissiveIntensity: .75}), 1.35); c.position.z = .52; c.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + g.fase; g.mal.rotation.y = s * 1.9; c.position.y = .07 * Math.sin(s * 3); }; g.mal.traverse(o => { o.castShadow = o.receiveShadow = false; }); } g.mal.visible = false;
   g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
   return g;
@@ -699,7 +699,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     // La calavera suelta su sombra: una calaverita violeta que vuela, crece encima del rival y se le mete adentro. Después le queda dando vueltas (`g.mal`).
     async maldicion(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); g.boca.rotation.x = .75 * su(t); }); const o = new T.Group(), m = basic(0xb080ff); S.add(o); calavera(o, m, 1.5); const a = pecho(x.p).setY(.9), z = b.position.clone().setY(1.75); o.rotation.y = Math.atan2(cam.position.x - z.x, cam.position.z - z.z);
       let h = 0; await tw(520, t => { o.position.lerpVectors(a, z, su(t)); o.position.y += .25 * seno(t); o.scale.setScalar(.35 + 1.25 * t); if(t - h > .12){ h = t; humo(o.position.clone(), 0x7a4fc0, 2, .16, 420, .4); } }); tw(90, t => { g.boca.rotation.x = .75 * (1 - t); }); await tw(220, t => { o.scale.setScalar(1.6 + .35 * seno(t)); });
-      await tw(200, t => { o.position.y = 1.75 - .85 * t * t; o.scale.setScalar(1.6 * (1 - .6 * t)); }); S.remove(o); b.mal.visible = true; luzazo(b.position.clone().setY(.8), 0xb080ff, 18, 420); humo(b.position.clone().setY(.5), 0x8a5cd6, 8, .3, 650, .5); await dan(0xb080ff); await espera(200); numero(x.b, '🔮'); }
+      await tw(200, t => { o.position.y = 1.75 - .85 * t * t; o.scale.setScalar(1.6 * (1 - .6 * t)); }); S.remove(o); b.mal.visible = true; luzazo(b.position.clone().setY(.8), 0xb080ff, 18, 420); humo(b.position.clone().setY(.5), 0x8a5cd6, 8, .3, 650, .5); await dan(0xb080ff); await espera(200); numero(x.b, '🐈‍⬛', 'aj-gato'); }
   };
   // El ataque del Summoner cuando va con el lobo o con el sapo (con el avispón, las abejas de siempre).
   const CONCETRO = {

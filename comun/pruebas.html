@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228f"></script>
+<script src="tres-copas.js?v=ajedrez1228g"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228f"></script>
+<script src="ajedrez.js?v=ajedrez1228g"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17479,7 +17479,7 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
     igual(ops('debuffer').filter(o => o.t === 'maldicion').map(o => o.b), [0], 'la Maldición, solo al que lo provocó');
     const h = G(['tanque', 0, 0, 5], ['tanque', 1, 4, 5], ['mago', 0, 5, 5]); h.turno = 1; h.P[1].prov = 0; igual(A.opciones(h, 1, h.P[1].p).some(o => o.t === 'provocar'), false, 'provocar a otros es hostil');
   }
-  { // 🔮 La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): 1 de daño, y los golpes sacan 1 más hasta que él termina su próximo turno.
+  { // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): 1 de daño, y los golpes sacan 1 más hasta que él termina su próximo turno.
     const h = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5], ['warrior', 0, 4, 6], ['mago', 1, 0, 0]); h.ter = {}; const t = h.P[1], w = A.TIPOS.warrior.a, listo = () => { h.turno = 0; h.sigue = -1; h.P.forEach(p => { p.jugo = false; p.hizo = p.mov = 0; }); }, v0 = t.v;
     si(va(h, 0, 'maldicion', 1), 'maldice'); if(h.sigue === 0) si(va(h, 0, ''), 'y termina'); igual([v0 - t.v, t.mal, t.malDe], [1, 1, 0], 'saca 1 (ella misma no suma) y queda');
     listo(); let v = t.v; igual(A.efecto(h, A.opciones(h, 2, h.P[2].p).find(o => o.t === 'ataque' && o.b === 1))[0].d, w + 1, 'se ve antes de confirmar'); si(va(h, 2, 'ataque', 1), 'le pega el Warrior'); igual([v - t.v, t.mal], [w + 1, 1], 'uno más, y sigue maldito');

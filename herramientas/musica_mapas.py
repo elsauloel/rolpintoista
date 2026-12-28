@@ -1,7 +1,7 @@
-"""Un tema de pelea por mapa (propuesta 2026-12-28, todavía no está en el juego), en tres capas que se suman, con los instrumentos de musica_ajedrez.py y unos nuevos.
-Uso: python3 herramientas/musica_mapas.py <carpeta> taberna|bosque|templo (hacen falta numpy y ffmpeg)."""
+"""Los temas de cada mapa (dueño, 2026-12-28): la pelea, en tres capas que duran lo mismo y se suman, y tres propuestas de fuego. Con los instrumentos de musica_ajedrez.py y unos nuevos.
+Uso: python3 herramientas/musica_mapas.py <carpeta> <tema> [escuchar]   (temas: taberna, bosque, templo, fuego-taberna, fuego-bosque, fuego-templo; hacen falta numpy y ffmpeg)
+Sin «escuchar» deja los mp3 del juego (<mapa>1, 2 y 3, que van en taberna/musica/); con «escuchar», uno solo, como sonaría en la partida."""
 import sys, subprocess, numpy as np
-SALIDA = sys.argv[1]; QUE = sys.argv[2]
 from musica_ajedrez import *
 def vib(m, d, prof=.006, vel=5.4, tarda=.25): x = ej(d); return 2 * np.pi * np.cumsum(hz(m) * (1 + prof * np.sin(2 * np.pi * vel * x) * np.clip((x - tarda * .4) / tarda, 0, 1))) / R
 def bordes(d, a, b): x = ej(d); return np.minimum(1, x / a) * np.minimum(1, (d - x) / b).clip(0)
@@ -110,11 +110,90 @@ def templo():
         c.pon(sube(8 * s, 200, 3000), t + 24 * s, .1)
     return P, [.09, .075, .085]
 
-P, k = {'taberna': taberna, 'bosque': bosque, 'templo': templo}[QUE](); L = [p.cierra(v) for p, v in zip(P, k)]; n = P[0].n
-np.save(f'{SALIDA}/{QUE}.npy', np.stack(L).astype('f4'))
-# Para escuchar: entra una capa por vez, como en la partida, y termina con todo.
-def rampa(de): r = np.zeros(n); i = int(de * n); r[i:] = 1; j = int(.6 * R); r[i:i + j] = np.linspace(0, 1, len(r[i:i + j])); return r[:, None]
-e = {'taberna': (1 / 6, 1 / 2), 'bosque': (1 / 8, 1 / 2), 'templo': (1 / 7, 3 / 7)}[QUE]; x = L[0] + L[1] * rampa(e[0]) + L[2] * rampa(e[1]); f = int(1.8 * R); x[-f:] *= np.linspace(1, 0, f)[:, None]; tope = np.abs(x).max(); x *= min(1.6, .93 / tope)
-v = [round(float(np.sqrt((x[i:i + R * 4] ** 2).mean())), 3) for i in range(0, n, R * 4)]; print(QUE, 'dura', round(n / R, 1), 'pico', round(float(tope), 2), 'fuerza', v, 'capas', [round(float(np.sqrt((q ** 2).mean())), 3) for q in L])
-nom = {'taberna': 'Musica 1 - La taberna', 'bosque': 'Musica 2 - El bosque', 'templo': 'Musica 3 - El templo'}[QUE]
-subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(R), '-ac', '2', '-i', '-', '-b:a', '160k', f'{SALIDA}/{nom}.mp3'], input=(np.clip(x, -1, 1) * 32767).astype('<i2').tobytes(), check=True)
+
+# ---------- 🔥 Los fuegos (propuestas) ----------
+def fuego_taberna():   # el baile se desboca: el mismo violín, en menor y al galope
+    s = .128; C = 32 * s; p = Pista(11 * C)
+    A = {'Dm': (38, [62, 65, 69]), 'Gm': (43, [58, 62, 67]), 'C': (36, [60, 64, 67]), 'A': (45, [61, 64, 69]), 'Bb': (46, [58, 62, 65]), 'F': (41, [60, 65, 69])}
+    u = lambda l: [(m, 1) for m in l]
+    RA = u([62, 65, 69, 74, 69, 65, 70, 74, 70, 67, 69, 65, 67, 64, 65, 62, 60, 64, 67, 72, 67, 64, 69, 72, 73, 69, 76, 73, 74, 69, 64, 61]); RB = u([77, 76, 74, 69, 77, 76, 74, 69, 79, 77, 76, 74, 72, 70, 69, 67, 70, 74, 77, 82, 77, 74, 70, 74, 73, 76, 79, 76, 81, 79, 76, 73])
+    RC = [(81, 4), (79, 2), (77, 2), (76, 4), (72, 4), (74, 4), (77, 2), (79, 2), (76, 6), (73, 2)]
+    HA, HB, HC = ['Dm', 'Gm', 'C', 'A'], ['Dm', 'Gm', 'Bb', 'A'], ['F', 'C', 'Bb', 'A']
+    for q, (l, m) in enumerate(((HA, RA), (HA, RA), (HB, RB), (HB, RB), (HC, RC), (HC, RC), (HA, None), (HA, RA), (HB, RB), (HC, RC), (HB, RB))):
+        t = q * C; aire = m is None
+        for i, ac in enumerate(l):
+            g, n = A[ac]; y = t + i * 8 * s
+            for k in range(8):
+                p.pon(pandero(.06), y + k * s, .1 if k % 2 == 0 else .05, .35)
+                if aire: continue
+                p.pon(cuerda(g if k % 4 != 2 else g + 7, .5, 4.5), y + k * s, .28 if k % 4 == 0 else .13)
+                if k % 2: [p.pon(cuerda(z, .3, 8), y + k * s + j * .005, .11, -.35) for j, z in enumerate(n)]; p.pon(fuelle(n, s * .7), y + k * s, .11, -.25)
+            for k, f, v in ((0, 54, .5), (4, 54, .4), (2, 95, .24), (6, 95, .3), (7, 120, .16)):
+                if not aire or k == 0: p.pon(tambor(f, .45, .7), y + k * s, v, .15 if k % 4 else 0)
+            if not aire: p.pon(palma(), y + 2 * s, .12, .35); p.pon(palma(), y + 6 * s + .01, .15, -.35)
+            p.pon(coro([z - 12 for z in n], 8 * s + .1, .08, .12), y, .07 if not aire else .15)
+            if i % 2 == 0 and m is RC: p.pon(bronce([g, g + 12], 15 * s), y, .2)
+        for k in (0, 16): p.pon(campana(74, 1.6), t + k * s, .12 if not aire else .22, .2)
+        if m: toca(p, t, s, m, .2, violin, .15); toca(p, t, s, m, .07 if m is not RC else .1, flauta, -.35, 12 if m is not RC else 0)
+        if m is RC: arpegio(p, t, s, [A[l[i // 8]][1][(0, 2, 1, 2)[i % 4]] for i in range(32)], .12, 6)
+        if aire: [p.pon(violin(z, s * .8), t + k * s, .07 + .0045 * k, .15) for k, z in enumerate([62, 62, 65, 62] * 2 + [62, 62, 67, 62] * 2 + [64, 64, 67, 64] * 2 + [64, 69, 73, 76, 69, 73, 76, 81])]; [p.pon(palma(), t + k * s, .1 + .003 * k, .2) for k in range(2, 32, 4)]
+        if q in (1, 3, 6, 8): p.pon(sube(8 * s), t + 24 * s, .14)
+    return p
+def fuego_bosque():    # todo corre: la flauta sin aire, los troncos y los arcos
+    s = .137; C = 32 * s; p = Pista(10 * C)
+    A = {'Am': (45, [57, 60, 64]), 'F': (41, [53, 57, 60]), 'G': (43, [55, 59, 62]), 'E': (40, [56, 59, 64]), 'Dm': (38, [53, 57, 62]), 'C': (36, [55, 60, 64])}
+    m1 = [(81, 3), (79, 1), (76, 2), (72, 2), (77, 3), (76, 1), (72, 2), (69, 2), (74, 3), (76, 1), (79, 2), (83, 2), (80, 4), (76, 2), (71, 2)]; m2 = [(m, 1) for m in (69, 71, 72, 76, 72, 71, 69, 64, 65, 69, 72, 77, 76, 72, 69, 72, 67, 71, 74, 79, 77, 74, 71, 74, 68, 71, 76, 80, 83, 80, 76, 71)]
+    m3 = [(77, 4), (81, 4), (79, 4), (76, 4), (77, 2), (76, 2), (74, 2), (72, 2), (71, 4), (80, 4)]
+    H, K = ['Am', 'F', 'G', 'E'], ['Dm', 'C', 'Dm', 'E']
+    for q, (l, m) in enumerate(((H, None), (H, m1), (H, m2), (K, m3), (K, m3), (H, m1), (H, None), (H, m2), (K, m3), (H, m1))):
+        t = q * C; aire = q == 6
+        for i, ac in enumerate(l):
+            g, n = A[ac]; y = t + i * 8 * s; f = [n[0] + 12, n[1] + 12, n[2] + 12, n[1] + 12]
+            for k in range(8):
+                p.pon(arco(f[k % 4], s * .9), y + k * s, .15 if k % 4 == 0 else .1, -.35 if k % 2 else .35)
+                if not aire: p.pon(tronco((210, 330, 280, 380, 250, 330, 300, 420)[k]), y + k * s, .24 if k in (0, 3, 6) else .13, (k - 3.5) / 7); p.pon(ruido(.06, 3500, 9000) * bordes(.06, .01, .04), y + k * s, .1 if k % 2 else .05, .3)
+                if not aire: p.pon(arpa(n[(0, 1, 2, 1)[k % 4]] + (24 if k % 4 == 3 else 12), .7), y + k * s, .09, .4 if k % 2 else -.4)
+            for k in (0, 3, 6): p.pon(cuerda(g, .7, 3.6), y + k * s, .32 if k == 0 else .22)
+            for k, v, h in ((0, .5, 54), (3, .3, 70), (6, .4, 54), (7, .2, 96)):
+                if not aire or k in (0, 3): p.pon(tambor(h, .6, .55), y + k * s, v, .2 if k == 3 else 0)
+            p.pon(coro(n, 8 * s + .1, .08, .14), y, .08 if not aire else .16)
+            if i % 2 == 0 and not aire: p.pon(bronce([g, g + 7, g + 12], 7.6 * s), y, .24)
+        for k in (0, 16): p.pon(campana(76 if q % 2 else 69), t + k * s, .1 if not aire else .18, .2)
+        if m: toca(p, t, s, m, .24, flauta, .1); toca(p, t + .14, s, m, .05, flauta, -.6)
+        if m is m3 or q in (5, 9): toca(p, t, s, m, .1, violin, -.25, -12)
+        if q in (0, 4, 6): p.pon(sube(12 * s), t + 20 * s, .16)
+    return p
+def fuego_templo():    # el templo se viene abajo: tambores al doble, los monjes marcan el paso
+    s = .152; C = 32 * s; p = Pista(9 * C)
+    A = {'D': (38, [50, 57, 62]), 'Eb': (39, [51, 58, 63]), 'Cm': (36, [48, 55, 63]), 'Gm': (43, [50, 55, 58]), 'A': (45, [49, 52, 57])}
+    m1 = [(74, 3), (75, 1), (74, 2), (70, 2), (79, 3), (78, 1), (75, 4), (72, 2), (75, 2), (74, 2), (72, 2), (74, 6), (69, 2)]; m2 = [(81, 3), (82, 1), (81, 2), (78, 2), (79, 3), (78, 1), (75, 2), (74, 2), (75, 2), (79, 2), (82, 2), (79, 2), (81, 4), (78, 4)]; m3 = [(70, 2), (74, 2), (79, 4), (75, 2), (79, 2), (82, 4), (72, 2), (75, 2), (79, 4), (76, 2), (73, 2), (81, 4)]
+    H1, H2, H3 = ['D', 'Eb', 'Cm', 'D'], ['D', 'Gm', 'Eb', 'D'], ['Gm', 'Eb', 'Cm', 'A']
+    for q, (l, m) in enumerate(((H1, None), (H1, m1), (H2, m2), (H3, m3), (H1, m1), (H1, None), (H2, m2), (H3, m3), (H2, m2))):
+        t = q * C; aire = q == 5; p.pon(gong(4.), t, .4)
+        for i, ac in enumerate(l):
+            g, n = A[ac]; y = t + i * 8 * s; f = [n[0] + 12, n[0] + 12, n[1] + 12, n[0] + 12, n[0] + 13 if ac == 'D' else n[1] + 12, n[0] + 12, n[2] + 12, n[1] + 12]
+            for k in range(8):
+                if not aire: p.pon(arco(f[k], s * .9), y + k * s, .15 if k % 3 == 0 else .1, -.3 if k % 2 else .3)
+                p.pon(cuerda(g, .6, 4), y + k * s, .28 if k in (0, 3, 6) else .1)
+            for k, h, v in ((0, 46, .6), (1.5, 92, .22), (3, 52, .46), (4, 110, .2), (4.5, 92, .22), (6, 50, .5), (7, 92, .26), (7.5, 110, .22)):
+                if not aire or k in (0, 3, 6): p.pon(tambor(h, .8, .7), y + k * s, v, .3 if k % 3 else 0)
+            for k in (0, 2, 4, 6): p.pon(monjes(g if k != 6 else g + (1 if ac == 'D' else 0), 1.7 * s), y + k * s, .2 if not aire else .28, -.2)
+            p.pon(monjes(n[1], 8 * s + .15), y, .08, .4)
+            for k in (3, 6): p.pon(yunque(), y + k * s, .11, .3)
+            if i % 2 == 0: p.pon(bronce([g, g + 7, g + 12], 7.6 * s), y, .28)
+        for k in (0, 16): p.pon(campana(62, 2.4), t + k * s, .14 if not aire else .22, .2)
+        if m: toca(p, t, s, m, .22, duduk, .1); toca(p, t, s, m, .1, violin, -.25); toca(p, t + .2, s, m, .04, duduk, -.6)
+        if q in (0, 3, 5, 7): p.pon(sube(10 * s, 200, 4000), t + 22 * s, .16)
+    return p
+
+PELEAS = {'taberna': (taberna, (1 / 6, 1 / 2)), 'bosque': (bosque, (1 / 8, 1 / 2)), 'templo': (templo, (1 / 7, 3 / 7))}; FUEGOS = {'fuego-taberna': fuego_taberna, 'fuego-bosque': fuego_bosque, 'fuego-templo': fuego_templo}
+if __name__ == '__main__':
+    q, oir = sys.argv[2], sys.argv[-1] == 'escuchar'
+    if q in PELEAS: f, e = PELEAS[q]; P, k = f(); L = [p.cierra(v) for p, v in zip(P, k)]
+    else: e = (); L = [FUEGOS[q]().cierra(.17)]
+    n = len(L[0]); print(q, 'dura', n / R, 'pico', [round(float(np.abs(x).max()), 2) for x in L], 'fuerza', [round(float(np.sqrt((sum(L)[i:i + R * 4] ** 2).mean())), 3) for i in range(0, n, R * 4)])
+    if not oir: [mp3(f'{q}{i + 1}' if e else q, x, True) for i, x in enumerate(L)]
+    else:   # entra una capa por vez, como en la partida
+        x = L[0].copy()
+        for y, de in zip(L[1:], e): r = np.zeros(n); i = int(de * n); r[i:] = 1; j = int(.6 * R); r[i:i + j] = np.linspace(0, 1, j); x += y * r[:, None]
+        z = int(1.8 * R); x[-z:] *= np.linspace(1, 0, z)[:, None]; mp3(q + '-escuchar', x * min(1.6, .93 / np.abs(x).max()), False)

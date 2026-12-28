@@ -101,5 +101,5 @@ Medido con la compu contra sí misma, clases y consumibles al azar (14.700 parti
 
 ## 🎵 Una música por mapa y otro ambiente para la taberna (dueño, 2026-12-28)
 
-- **Música de cada mapa**: compuestas las tres (`herramientas/musica_mapas.py`: taberna, bosque y templo, 47–49 s, tres capas cada una). Al dueño le encantaron; falta que diga si van al juego, y si el fuego sigue siendo un tema solo para todos o uno por mapa.
-- **Ambiente de la taberna**: las voces y risas hechas con cuentas le suenan raras. Muestras con grabaciones reales de Freesound, todas CC0 (sin derechos): 376456 (tranquila), 390198 (animada), 870551 (llena), con el hogar 462916. Falta que elija; al ponerla, sacar también la risa y la risota sueltas.
+- ✅ **Música de cada mapa** y ✅ **ambiente real de la taberna** (la «llena de gente», con risas grabadas): en el juego.
+- **Un fuego por mapa**: hechas tres propuestas (`musica_mapas.py`, `fuego-taberna`, `fuego-bosque`, `fuego-templo`) para que el dueño las compare con el actual. Dijo que es muy probable que quede el mismo para todos; hasta que elija, sigue ese.

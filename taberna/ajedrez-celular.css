@@ -64,3 +64,4 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .aj-equipos .aj-lado[data-aj-eq]{pointer-events:auto}.aj-mis{max-height:46vh;overflow-y:auto}.aj-mis .aj-acc small{white-space:normal;line-height:1.2}
 .aj-accs.pide .aj-acc.sin{flex-basis:22%}
 .aj-sec h4 .aj-ayuda{width:32px;height:32px}.aj-sec .aj-por{gap:6px}.aj-sec .aj-por .mini{min-height:42px;font-size:15.5px}.aj-sec.mapas .mini{min-height:60px}.aj-sec.chicos .aj-por{gap:4px}.aj-sec.chicos .mini{font-size:14.5px}
+.aj-centro.equipa .aj-it-l{display:grid;grid-template-columns:1fr 1fr;gap:5px}.aj-centro.equipa .aj-it-l .mini{margin:0;padding:4px 5px;font-size:14px;line-height:1.15}.aj-centro.equipa .aj-sks{font-size:14px}

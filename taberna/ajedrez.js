@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228g').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228h').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -302,6 +302,7 @@ async function ajToca(q, dedo){
   if(AJ.ubicando(D)){
     if(!ajPone) return toast('Primero elegí abajo qué héroe ponés.');
     if(q.f >= 0 || !AJ.zona(G.turno, AJ.cuantosEq(G)).includes(q.c) || AJ.obstaculos(G)[q.c]) return toast('Ponelo en una casilla libre de tu zona (las doradas).');
+    if(!ajPoListo()){ ajEquipa = true; return ajPintarHud(); }
     if(!ajDosToques(q, dedo)) return; const r = ajPone, e = G.turno, o = {...ajPoAhora(), id: ajQuienPone()}; ajPone = ''; ajEquipa = false; return ajHace(M => AJ.poneFicha(M, e, r, q.c, o));
   }
   if(ajSel && ajP()[ajSel.i].nue && ajSel.i !== q.f && !ajPuede(q.f)) return toast('Primero elegí con cuál te quedás.');
@@ -444,7 +445,7 @@ function ajEstadoTxt(){
   }
   if(G.paso === 'ppt') return AJ.decide(D) < 0 ? '✊ Piedra, papel o tijera: el que gana elige cómo empezar' : AJ.decide(D) === yoE && !mira ? '✊ Ganaste: ¿ponés el primer héroe o hacés la primera movida?' : `⏳ ${ajMay(ajQuienes(AJ.decide(D)))} elige cómo empezar`;
   const mt = ajEquipo(G.turno), solo = G.turno && ajCasa() || ajSolo(G.turno);
-  if(G.paso === 'ubicar') return mt ? `👇 ${solo ? 'Te' : 'Les'} toca: ${ajPone ? `poné al ${AJ.ROLES[ajPone].n} en una casilla dorada` : solo ? 'elegí un héroe' : 'elijan un héroe'}` : `⏳ Elige su héroe ${ajTurnoDe(G.turno)}`;
+  if(G.paso === 'ubicar') return mt ? `👇 ${solo ? 'Te' : 'Les'} toca: ${ajPone ? !ajPoListo() ? ajPo.paso === 'bi' ? 'elegí el bicho del Summoner' : `elegí el consumible del ${AJ.ROLES[ajPone].n}` : `poné al ${AJ.ROLES[ajPone].n} en una casilla dorada` : solo ? 'elegí un héroe' : 'elijan un héroe'}` : `⏳ Elige su héroe ${ajTurnoDe(G.turno)}`;
   if(ajAfuera()) return `👀 Mirando: juega ${ajTurnoDe(G.turno)}`;
   if(!mt) return `⏳ Juega ${ajTurnoDe(G.turno)}`;
   if(!ajSel && G.sigue >= 0) return ajManejo(G.sigue) ? `👉 Ahora el ${ajBicho()}: tocalo para moverlo` : `⏳ Ahora el ${ajBicho()}: ${nombreSilla(AJ.maneja(D, G.sigue))}`;
@@ -467,31 +468,33 @@ function ajEstadoTxt(){
 const ajSkTxt = s => `<b>${s.ico} ${s.n}</b> ${s.txt} <i>${s.alc > 1 ? `🏹 ${s.alc} · ` : ''}${s.esp ? 'espera ' + s.esp : 'sin espera'}</i>`;
 const ajSkills = (r, bi) => `<span class="aj-sks">${AJ.ROLES[r].sk.map(s => bi ? AJ.skDe(bi, s) : s).map(s => `<span>${ajSkTxt(s)}</span>`).join('')}</span>`;
 // Con qué bicho va el Summoner: tres tarjetitas.
-const ajBichosHtml = (bi, e) => `<div class="aj-bichos"><b>¿Con quién va el Summoner?</b><div>${AJ.BICHOS.map(b => { const R = AJ.TIPOS[b]; return `<button type="button" class="aj-bicho${AJ.bichoDe({bi}) === b ? ' va' : ''}" data-aj-bicho="${b}">${ajT ? `<img src="${ajT.retrato(b, e)}" alt="">` : `<span class="aj-ico">${R.ico}</span>`}<span><b>${R.n}</b><small>❤️ ${R.v} · 👣 ${R.m} · ⚔️ ${R.a}</small><small>${R.txt}${R.sk.map(x => ` ${x.txt} 🏹 ${x.alc}`).join('')}</small></span></button>`; }).join('')}</div></div>`;
+const ajBichosHtml = (bi, e) => `<div class="aj-bichos"><b>¿Con quién va el Summoner?</b><div>${AJ.BICHOS.map(b => { const R = AJ.TIPOS[b]; return `<button type="button" class="aj-bicho${bi === b ? ' va' : ''}" data-aj-bicho="${b}">${ajT ? `<img src="${ajT.retrato(b, e)}" alt="">` : `<span class="aj-ico">${R.ico}</span>`}<span><b>${R.n}</b><small>❤️ ${R.v} · 👣 ${R.m} · ⚔️ ${R.a}</small><small>${R.txt}${R.sk.map(x => ` ${x.txt} 🏹 ${x.alc}`).join('')}</small></span></button>`; }).join('')}</div></div>`;
 const ajItRgo = t => t.solo ? 'se usa solo' : t.alc > 1 ? `🏹 ${t.alc}` : t.alc ? '✊ al lado' : 'sobre sí';   // hasta dónde llega, con los mismos signos que en la partida (dueño, 2026-12-27)
 // ---------- Elegir y poner un héroe (dueño, 2026-12-27: «el primero en poner un héroe pone el token, configura con lo que sea, y el siguiente, viendo un token, decide cuál pone») ----------
-// Con qué va el que se está por poner: arranca con un consumible al azar de los libres (`da`), que le queda al compañero si se elige el que lleva él.
 const ajPuse = () => AJ.puestos(D.aj, D.aj.turno);
-// Viene cargado con uno de los que le rinden a esa clase (`AJ.itemDe`); si ya eligió uno a mano, ese queda aunque cambie de clase.
-function ajPoAhora(){ const k = D.mano + '|' + D.aj.P.length, r = ajPone; if(ajPo.k !== k || (ajPo.r !== r && r)){ const it = r ? AJ.itemDe(r, ajPuse().map(p => p.it)) : AJ.itemLibre(ajPuse()), ya = ajPo.k === k && ajPo.mio; ajPo = {k, r, it: ya ? ajPo.it : it, da: it, bi: ajPo.k === k ? ajPo.bi : 'avispon', mio: ya}; } return {it: ajPo.it, da: ajPo.da, bi: ajPo.bi}; }
+// Con qué va el que se está por poner: arranca vacío, y hay que elegirlo sí o sí, de a un paso (dueño, 2026-12-28: «elegí el personaje, elegí el consumible»; el Summoner, antes, su bicho).
+// `da`: lo que le queda al compañero, si se elige el que lleva él. `paso`: 'bi' o 'it'. Cambiar de héroe empieza de nuevo.
+function ajPoAhora(){ const k = D.mano + '|' + D.aj.P.length, r = ajPone; if(ajPo.k !== k || ajPo.r !== r) ajPo = {k, r, it: '', da: '', bi: '', paso: r === 'summoner' ? 'bi' : 'it'}; return {it: ajPo.it, da: ajPo.da, bi: ajPo.bi}; }
+const ajPoListo = () => { const o = ajPoAhora(); return !!ajPone && !!o.it && (ajPone !== 'summoner' || !!o.bi); };
 // Cuál de mis sillas lo pone: una a la que le falte el suyo.
 const ajQuienPone = () => { const e = D.aj.turno, m = ajMias().filter(s => AJ.lado(D, s) === e); return e && ajCasa() || !m.length ? '' : (m.find(s => AJ.falta1(D, e, s.id)) || m[0]).id; };
 // De quién va a ser, si en el equipo son varios.
 function ajDeQuien(){ const e = D.aj.turno; if(e && ajCasa() || ajSolo(e)) return ''; const q = AJ.esDe(D, e, ajQuienPone()); return !q ? 'Este es del equipo.' : esMia(q) ? 'Este es el tuyo.' : `Ya pusiste lo tuyo: le toca a ${nombreSilla(q)}. Si no está, ponelo vos.`; }
-// La ficha completa del elegido: los skills, el bicho y el consumible.
+// La ficha del elegido, con lo que hay que elegir en este paso: el bicho (solo el Summoner) o el consumible.
 function ajEquipaHtml(){
-  const e = D.aj.turno, r = ajPone, R = AJ.ROLES[r], o = ajPoAhora(), I = AJ.ITEMS[o.it], otro = ajPuse().find(p => p.it === o.it);
-  return `<div class="aj-eq-cab">${ajT ? `<img src="${ajT.retrato(r, e, r === 'summoner' ? o.bi : '')}" alt="">` : ''}<div><b>${R.n}</b><span class="aj-num4"><span>❤️ ${R.v}</span><span>👣 ${R.m}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 ' + R.r : '✊ al lado'}</span></span></div></div>${ajSkills(r, r === 'summoner' ? o.bi : '')}
-    ${r === 'summoner' ? ajBichosHtml(o.bi, e) : ''}<div class="aj-items"><b>🎒 ¿Qué lleva?</b> <small>Se usa una vez, en su turno y sin gastar la acción. El rival no lo ve.</small>
-    <div class="aj-it-l">${Object.entries(AJ.ITEMS).map(([k, x]) => { const de = ajPuse().find(p => p.it === k); return `<button type="button" class="mini${k === o.it ? ' va' : de ? ' ocupa' : ''}" data-aj-item="${k}" title="${esc(x.txt)}">${x.ico} ${x.n} <em>${ajItRgo(x)}</em>${de ? ` <span>${AJ.ROLES[de.rol].n}</span>` : ''}</button>`; }).join('')}</div>
-    <p><b>${I.ico} ${I.n}</b> <em>${ajItRgo(I)}</em> ${I.txt}</p>${otro ? `<div class="aj-it-cambio">🔁 Lo lleva el ${AJ.ROLES[otro.rol].n}: se lo cambia por ${AJ.ITEMS[o.da].ico} <b>${AJ.ITEMS[o.da].n}</b>.</div>` : ''}</div>
-    <div class="aj-pie"><button type="button" class="prin" data-aj="equipado">✔ Listo, a ponerlo</button></div>`;
+  const e = D.aj.turno, r = ajPone, R = AJ.ROLES[r], o = ajPoAhora(), su = r === 'summoner', bi = ajPo.paso === 'bi', I = AJ.ITEMS[o.it], otro = o.it && ajPuse().find(p => p.it === o.it), van = AJ.buenos(r);
+  const items = () => `<div class="aj-items"><b>🎒 ¿Qué consumible lleva?</b> <small>Se usa una vez, en su turno y sin gastar la acción. El rival no lo ve. ⭐: le va bien a este héroe.</small>
+    <div class="aj-it-l">${Object.entries(AJ.ITEMS).map(([k, x]) => { const de = ajPuse().find(p => p.it === k); return `<button type="button" class="mini${k === o.it ? ' va' : de ? ' ocupa' : ''}" data-aj-item="${k}" aria-pressed="${k === o.it}" title="${esc(x.txt)}">${van.includes(k) ? '⭐ ' : ''}${x.ico} ${x.n} <em>${ajItRgo(x)}</em>${de ? ` <span>${AJ.ROLES[de.rol].n}</span>` : ''}</button>`; }).join('')}</div></div>`;
+  return `<div class="aj-eq-cab">${ajT ? `<img src="${ajT.retrato(r, e, su ? o.bi : '')}" alt="">` : ''}<div><b>${R.n}</b><span class="aj-num4"><span>❤️ ${R.v}</span><span>👣 ${R.m}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 ' + R.r : '✊ al lado'}</span></span></div></div>
+    <div class="aj-pasos">${[['Héroe'], ...(su ? [['Bicho', 'bi']] : []), ['Consumible', 'it'], ['Al tablero']].map(([n, k], i) => `<span class="${k === ajPo.paso ? 'va' : !i || k === 'bi' && o.bi ? 'ya' : ''}">${i + 1}. ${n}</span>`).join('')}</div>
+    ${ajSkills(r, su ? o.bi : '')}${bi ? ajBichosHtml(o.bi, e) : items()}
+    <div class="aj-pie">${bi ? '' : `<p class="aj-it-que">${I ? `<b>${I.ico} ${I.n}</b> <em>${ajItRgo(I)}</em> ${I.txt}` : 'Tocá uno para ver qué hace.'}</p>${otro ? `<div class="aj-it-cambio">🔁 Lo lleva el ${AJ.ROLES[otro.rol].n}: se lo cambia por ${AJ.ITEMS[o.da].ico} <b>${AJ.ITEMS[o.da].n}</b>.</div>` : ''}`}<button type="button" class="mini" data-aj="atras">‹ ${su && !bi ? 'Cambiar el bicho' : 'Elegir otro héroe'}</button>${bi ? '' : `<button type="button" class="prin" data-aj="equipado" ${I ? '' : 'disabled'}>${I ? '✔ Listo, a ponerlo' : 'Elegí un consumible'}</button>`}</div>`;
 }
 // Abajo, en el turno de poner: las ocho clases (apagadas, las que ya están en el equipo) y con qué va la elegida.
 function ajEligeHtml(){
-  const e = D.aj.turno, ya = ajPuse(), o = ajPoAhora(), R = ajPone && AJ.ROLES[ajPone], I = AJ.ITEMS[o.it], de = ajDeQuien();
+  const e = D.aj.turno, ya = ajPuse(), o = ajPoAhora(), R = ajPone && AJ.ROLES[ajPone], I = AJ.ITEMS[o.it], de = ajDeQuien(), listo = ajPoListo();
   return `<div class="aj-mano ocho">${Object.keys(AJ.ROLES).map(r => { const X = AJ.ROLES[r], no = ya.some(p => p.rol === r); return `<button type="button" class="aj-clase${r === ajPone ? ' va' : ''}" data-aj-poner="${r}" ${no ? 'disabled title="Ya está en el equipo"' : `title="❤️ ${X.v} · 👣 ${X.m} · ⚔️ ${X.a} · ${X.r > 1 ? '🏹 ' + X.r : 'al lado'}"`}>${ajT ? `<img src="${ajT.retrato(r, e, r === 'summoner' ? o.bi : '')}" alt="">` : `<span class="aj-ico">${X.ico}</span>`}<b>${X.n}</b></button>`; }).join('')}</div>
-    ${ajPendiente() ? `<div class="aj-accs">${ajOkHtml('ponerlo acá')}</div>` : `${R ? `<div class="aj-elegido"><span class="aj-num4"><b>${R.n}</b><span>❤️ ${R.v}</span><span>👣 ${R.m}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 ' + R.r : '✊ al lado'}</span></span><button type="button" class="mini" data-aj="equipar">🎒 ${I.ico} ${I.n}${ajPone === 'summoner' ? ` · ${AJ.TIPOS[o.bi].ico} ${AJ.TIPOS[o.bi].n}` : ''} · ver y cambiar</button></div>` : ''}<div class="aj-nota">${de ? esc(de) + ' ' : ''}${R ? 'Tocá una casilla dorada para ponerlo.' : 'Mirá lo que hay en el tablero y elegí cuál ponés.'}</div>`}`;
+    ${ajPendiente() ? `<div class="aj-accs">${ajOkHtml('ponerlo acá')}</div>` : `${R ? `<div class="aj-elegido"><span class="aj-num4"><b>${R.n}</b><span>❤️ ${R.v}</span><span>👣 ${R.m}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 ' + R.r : '✊ al lado'}</span></span><button type="button" class="mini" data-aj="equipar">${listo ? `🎒 ${I.ico} ${I.n}${ajPone === 'summoner' ? ` · ${AJ.TIPOS[o.bi].ico} ${AJ.TIPOS[o.bi].n}` : ''} · cambiar` : ajPo.paso === 'bi' ? '🐾 Elegí su bicho' : '🎒 Elegí su consumible'}</button></div>` : ''}<div class="aj-nota">${de ? esc(de) + ' ' : ''}${R ? listo ? 'Tocá una casilla dorada para ponerlo.' : 'Falta elegir con qué va.' : 'Mirá lo que hay en el tablero y elegí cuál ponés.'}</div>`}`;
 }
 function ajMapasHtml(){
   const v = AJ.armando(D) ? D.aj.mapa : D.ajMapa, l = Object.entries(AJ.MAPAS).map(([k, m]) => [`data-aj-mapa="${k}"`, `<i>${m.ico}</i>${ajMay(m.n.split(' ')[1])}`, v === k, false, m.dice]);
@@ -896,8 +899,9 @@ function ajClic(ev){
   if(q.ajMas){ const s = D.sillas.find(x => x.id === q.sid); ajMonto[s.id] = Math.max(1, Math.min(s.f, (ajMonto[s.id] || 1) + num(q.ajMas))); return ajPintarHud(); }
   if(q.ajPone){ const n = ajMonto[q.ajPone]; return conMesa(M => AJ.poner(M, q.ajPone, n)).then(avisar); }
   if(q.ajPor){ const k = num(q.ajPor); return k === AJ.por(D) ? null : conMesa(M => AJ.porJugador(M, k)).then(avisar); }
-  if(q.ajBicho || q.ajItem){ if(!ajMiTurno()) return; ajPoAhora(); if(q.ajBicho) ajPo.bi = q.ajBicho; else { ajPo.it = q.ajItem; ajPo.mio = true; } return ajPintarHud(); }
-  if(q.ajPoner){ ajPone = q.ajPoner; ajPintarTablero(); return ajPintarHud(); }
+  if(q.ajBicho || q.ajItem){ if(!ajMiTurno()) return; ajPoAhora(); if(q.ajBicho){ ajPo.bi = q.ajBicho; ajPo.paso = 'it'; ajPintarHud(); $('#aj-centro').scrollTop = 0; return; } const l = ajPuse(), de = l.find(p => p.it === q.ajItem); if(ajPo.it !== q.ajItem) ajPo.da = de ? AJ.itemDe(de.rol, l.map(p => p.it)) : ''; ajPo.it = q.ajItem; return ajPintarHud(); }
+  if(q.ajPoner){ ajPone = q.ajPoner; ajPoAhora(); ajEquipa = true; ajPintarTablero(); ajPintarHud(); $('#aj-centro').scrollTop = 0; return; }
+  if(q.aj === 'atras'){ ajPoAhora(); if(ajPone === 'summoner' && ajPo.paso === 'it') ajPo.paso = 'bi'; else { ajPone = ''; ajEquipa = false; ajPintarTablero(); } return ajPintarHud(); }
   if(q.aj === 'equipar' || q.aj === 'equipado'){ ajEquipa = q.aj === 'equipar'; return ajPintarHud(); }
   if(q.aj === 'listo') return conMesa(M => AJ.listo(M)).then(avisar);
   if(q.aj === 'volver') return conMesa(M => AJ.volver(M)).then(avisar);

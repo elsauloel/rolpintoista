@@ -102,7 +102,7 @@ const tablero = RAD => {
   // El que mejor le va a esa clase entre los que no estén usados (`duda`: cuánto se equivoca).
   const itemPara = (r, usados, duda, rnd) => { const z = rnd || Math.random; return Object.keys(ITEMS).filter(k => !usados.includes(k)).map(it => ({it, s: rinde(r, it) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].it; };
 
-  // Con cuál viene ya cargado cada héroe al ponerlo (dueño, 2026-12-27: «que siempre vengan por default con alguno de esos ítems… si son más de uno, alguno de esos al azar»): uno de los que mejor le rinden (`buenos`,
+  // Los que mejor le rinden a cada héroe: la pantalla los marca con ⭐. Quien pone uno elige sí o sí (dueño, 2026-12-28; antes venía cargado); `itemDe` es para los que pone la compu, o para el compañero al que le sacan el suyo: uno de esos al azar (`buenos`,
   // hasta cuatro) que nadie de su equipo lleve; si están todos tomados, el mejor de los que quedan.
   const buenos = r => Object.keys(ITEMS).filter(k => rinde(r, k) >= 2).sort((a, b) => rinde(r, b) - rinde(r, a)).slice(0, 4);
   const itemDe = (r, usados, rnd) => { const l = buenos(r).filter(k => !usados.includes(k)); return l.length ? l[Math.floor((rnd || Math.random)() * l.length)] : itemPara(r, usados, 0, rnd); };

@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228d"></script>
+<script src="tres-copas.js?v=ajedrez1228e"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228d"></script>
+<script src="ajedrez.js?v=ajedrez1228e"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17476,8 +17476,16 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
     const ops = (rol, extra) => { const h = G(['tanque', 0, 2, 5], [rol, 1, 4, 5, '', extra || {}], ['mago', 0, 5, 5], ['warrior', 1, 4, 6, '', {v: 2}], ['asalto', 1, 0, 0]); h.ter = {}; h.turno = 1; h.P[1].prov = 0; h.P[3].jugo = true; h.P[3].v = 2; return A.opciones(h, 1, h.P[1].p); };
     const s = ops('support'); igual([s.filter(o => o.t === 'ataque').map(o => o.b), s.some(o => o.t === 'curar' && o.b === 3), s.some(o => o.t === 'envion' && o.b === 3)], [[0], true, true], 'el Support cura y da envión');
     igual([ops('tanque').some(o => o.t === 'escudo'), ops('asalto').some(o => o.t === 'sigilo'), ops('summoner').some(o => o.t === 'invocar')], [true, true, true], 'escudo, sigilo, invocar');
-    igual(ops('debuffer').filter(o => o.t === 'silencio').map(o => o.b), [0], 'el Silencio, solo al que lo provocó');
+    igual(ops('debuffer').filter(o => o.t === 'maldicion').map(o => o.b), [0], 'la Maldición, solo al que lo provocó');
     const h = G(['tanque', 0, 0, 5], ['tanque', 1, 4, 5], ['mago', 0, 5, 5]); h.turno = 1; h.P[1].prov = 0; igual(A.opciones(h, 1, h.P[1].p).some(o => o.t === 'provocar'), false, 'provocar a otros es hostil');
+  }
+  { // 🔮 La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): 1 de daño, y los golpes sacan 1 más hasta que él termina su próximo turno.
+    const h = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5], ['warrior', 0, 4, 6], ['mago', 1, 0, 0]); h.ter = {}; const t = h.P[1], w = A.TIPOS.warrior.a, listo = () => { h.turno = 0; h.sigue = -1; h.P.forEach(p => { p.jugo = false; p.hizo = p.mov = 0; }); }, v0 = t.v;
+    si(va(h, 0, 'maldicion', 1), 'maldice'); if(h.sigue === 0) si(va(h, 0, ''), 'y termina'); igual([v0 - t.v, t.mal, t.malDe], [1, 1, 0], 'saca 1 (ella misma no suma) y queda');
+    listo(); let v = t.v; igual(A.efecto(h, A.opciones(h, 2, h.P[2].p).find(o => o.t === 'ataque' && o.b === 1))[0].d, w + 1, 'se ve antes de confirmar'); si(va(h, 2, 'ataque', 1), 'le pega el Warrior'); igual([v - t.v, t.mal], [w + 1, 1], 'uno más, y sigue maldito');
+    listo(); t.esc = 1; v = t.v; h.P[2].cd = [0, 0]; si(va(h, 2, 'ataque', 1), 'con escudo'); igual(v - t.v, w, 'se compensan'); t.esc = 0;
+    listo(); t.v = 8; v = 8; si(va(h, 0, 'ataque', 1), 'el Debuffer, en su turno siguiente'); if(h.sigue === 0) si(va(h, 0, ''), 'termina'); igual([v - t.v, t.mal], [A.TIPOS.debuffer.a + 1, 0], 'también aprovecha, y al terminar se va');
+    const k = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5]); k.ter = {}; k.P[1].mal = 1; k.P[1].malDe = 0; k.P[1].ven = 0; igual(A.pasar(k, [0]).error || k.P[1].mal, 0, 'si le pasan el turno, también se va');
   }
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 8, '3 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');
   // Termina y paga.
@@ -17580,7 +17588,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   g = G(['support', 0, 5, 5, 'potas'], ['mago', 0, 5, 6, '', {v: 1}], ['tanque', 1, 0, 0]); no(usa(g, 0), 'está sano'); g.P[0].v = 1; si(usa(g, 0), 'se la toma'); igual(g.P.map(p => p.v), [4, 1, 11], 'cura 3, solo a él');
   g = G(['warrior', 0, 4, 5, 'cuerno'], ['tanque', 1, 5, 5]); si(usa(g, 0), 'suena'); igual(A.opciones(g, 0, g.P[0].p).find(o => o.t === 'ataque').d, 4, 'se ve antes'); si(va(g, 0, 'ataque', {b: 1}), 'pega'); igual([g.P[1].v, g.P[0].cue], [7, 0], 'uno más, una vez');
   // Antídoto: solo si hace falta.
-  g = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 9, 5]); no(usa(g, 0, {b: 0}), 'está sano'); Object.assign(g.P[0], {ven: 2, raiz: 1, sil: 1, prov: 1, v: 1}); si(usa(g, 0, {b: 0}), 'se lo toma'); igual([g.P[0].ven, g.P[0].raiz, g.P[0].sil, g.P[0].prov, g.P[0].v], [0, 0, 0, -1, 3]);
+  g = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 9, 5]); no(usa(g, 0, {b: 0}), 'está sano'); Object.assign(g.P[0], {ven: 2, raiz: 1, mal: 1, prov: 1, v: 1}); si(usa(g, 0, {b: 0}), 'se lo toma'); igual([g.P[0].ven, g.P[0].raiz, g.P[0].mal, g.P[0].prov, g.P[0].v], [0, 0, 0, -1, 3]);
   g = G(['mago', 0, 4, 5, 'antidoto'], ['warrior', 0, 6, 5, '', {ven: 1}], ['asalto', 0, 7, 5, '', {ven: 1}], ['tanque', 1, 0, 0]); no(usa(g, 0, {b: 2}), 'a 3 no llega'); igual([0, 1, 2].map(j => A.enfermo(g, j)), [false, true, true]); si(usa(g, 0, {b: 1}), 'a 2, sí'); igual(g.P[1].ven, 0);
   { const g = G(['mago', 0, 4, 5], ['tanque', 1, 0, 0]); Object.assign(g, {fg: 'normal', fgIni: 4, apuro: 0, ronda: 1}); const f = []; for(; g.ronda < 7; g.ronda++) f.push(A.faltaFuego(g)); igual(f, [3, 2, 1, 2, 1, 2], 'cuánto falta para el fuego'); g.fg = 'no'; igual(A.faltaFuego(g), 0); }
   // Ankh: solo, y ese golpe no termina la partida.

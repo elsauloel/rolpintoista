@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228d').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228e').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -150,7 +150,7 @@ function ajVelar(ev, P){
 const ajT_et = (i, P) => { const e = document.querySelectorAll('#aj-3d .aj-et')[i]; if(e){ e.innerHTML = ajEtiqueta(i, P); e.dataset.h = ''; } };
 
 // ---------- El cartelito sobre cada ficha ----------
-const AJ_EST = [['ven', '🐍', 'Envenenado'], ['raiz', '🌿', 'Con raíces: no se mueve en su próximo turno'], ['sil', '🤐', 'En silencio: sin skills en su próximo turno'], ['esc', '🛡️', 'Con escudo: recibe 1 menos por golpe'], ['sig', '🥷', 'En sigilo: los rivales no lo ven'], ['cue', '📯', 'Con el Cuerno de guerra: 1 más de daño en su próximo golpe'], ['ojo', '🧿', 'Con el Amuleto: el próximo golpe no le hace nada'], ['tit', '✨', 'Titilando: nadie le puede hacer nada hasta que se mueva o actúe']];
+const AJ_EST = [['ven', '🐍', 'Envenenado'], ['raiz', '🌿', 'Con raíces: no se mueve en su próximo turno'], ['mal', '🔮', 'Con la Maldición: cada golpe que recibe le saca 1 más, hasta que termine el próximo turno del que se la echó'], ['esc', '🛡️', 'Con escudo: recibe 1 menos por golpe'], ['sig', '🥷', 'En sigilo: los rivales no lo ven'], ['cue', '📯', 'Con el Cuerno de guerra: 1 más de daño en su próximo golpe'], ['ojo', '🧿', 'Con el Amuleto: el próximo golpe no le hace nada'], ['tit', '✨', 'Titilando: nadie le puede hacer nada hasta que se mueva o actúe']];
 const ajEstados = p => AJ_EST.filter(([k]) => p[k]).map(([, ico, txt]) => [ico, txt]).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? [['😡', 'Provocado: lo hostil, solo contra el que lo provocó. Moverse, curar y ayudar, sí']] : []);
 // Quién la maneja, cortito (el primer nombre): la mesa quiere saber de quién es cada una (dueño, 2026-12-26).
 function ajDueno(i, p){
@@ -170,11 +170,9 @@ const AJ_ITN = {cuerno: 'Cuerno', ankh: 'Ankh', botella: 'Botella', revive: 'Rev
 const ajItChapa = p => !ajVeIt || AJ.esInv(p) || !ajVeDe(p.e) ? '' : p.it ? `<span class="aj-lleva">${AJ.ITEMS[p.it].ico} ${AJ_ITN[p.it] || AJ.ITEMS[p.it].n}</span>` : '<span class="aj-lleva nada">🎒 libre</span>';
 function ajVerItems(si){ if(si && ajCel() && ajVeCd) ajVerCd(false); ajVeIt = si;   // en el teléfono, de a uno: los dos juntos tapan el tablero
   try{ localStorage.setItem('ajVeItems', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
-// ⏳ Los dos skills de cada héroe, de los dos equipos, sobre su ficha (dueño, 2026-12-27): el emoji con un ✔ verde si lo puede usar, o las rondas que faltan. «–»: no le falta espera, pero hoy no puede (en silencio, o ya tiene ese bicho en el tablero).
+// ⏳ Los dos skills de cada héroe, de los dos equipos, sobre su ficha (dueño, 2026-12-27): el emoji con un ✔ verde si lo puede usar, o las rondas que faltan. «–»: no le falta espera, pero hoy no puede (ya tiene ese bicho en el tablero).
 let ajVeCd = false; try{ ajVeCd = localStorage.getItem('ajVeCooldowns') === '1'; }catch(_){}
-// Con el Silencio elegido se ven solos los de los rivales a los que se lo puede tirar, y de nadie más (dueño, 2026-12-27).
-const ajCdVe = i => ajSel && ajSel.arma === 'silencio' && !ajSel.salta && ajMiTurno() ? ajDe('silencio').some(o => o.b === i) : ajVeCd;
-const ajCdChapa = (i, p) => !ajCdVe(i) || AJ.esInv(p) ? '' : `<span class="aj-cds">${AJ.TIPOS[p.rol].sk.map(s => AJ.skDe(p.bi, s)).map((s, k) => { const n = p.cd[k], no = p.sil || s.t === 'invocar' && AJ.invocada(D.aj, i, AJ.bichoDe(p)) >= 0; return `<span class="${n ? 'falta' : no ? 'no' : 'ya'}">${s.ico}<b>${n ? '<i>⏳</i>' + n : no ? '–' : '✔'}</b></span>`; }).join('')}</span>`;
+const ajCdChapa = (i, p) => !ajVeCd || AJ.esInv(p) ? '' : `<span class="aj-cds">${AJ.TIPOS[p.rol].sk.map(s => AJ.skDe(p.bi, s)).map((s, k) => { const n = p.cd[k], no = s.t === 'invocar' && AJ.invocada(D.aj, i, AJ.bichoDe(p)) >= 0; return `<span class="${n ? 'falta' : no ? 'no' : 'ya'}">${s.ico}<b>${n ? '<i>⏳</i>' + n : no ? '–' : '✔'}</b></span>`; }).join('')}</span>`;
 function ajVerCd(si){ if(si && ajCel() && ajVeIt) ajVerItems(false); ajVeCd = si; try{ localStorage.setItem('ajVeCooldowns', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
 // Mientras se ponen los héroes, y hasta la primera jugada, el emoji del rol al lado de la vida (dueño, 2026-12-27: «para no tener que hacer zoom»).
 const ajPoniendo = () => { const G = D.aj; return AJ.ubicando(D) || (G.paso === 'jugar' && G.ronda === 1 && !(G.sigue >= 0) && !G.P.some(p => p.jugo)); };
@@ -220,8 +218,8 @@ const ajConLista = () => ajMiTurno() && AJ.enTablero(D) && !ajSel && !(D.aj.sigu
 let ajVeEq = -1;
 const ajVeEqVa = () => ajVeEq >= 0 && !ajPendiente() && !!D && !!D.aj && !!D.aj.P && AJ.enTablero(D) && ajVeEq < AJ.cuantosEq(D.aj);
 // Cada estado, corto y con lo que dura: en rondas los que cuentan rondas; 1 los que se van en su próximo turno; sin número, los que duran hasta que pase algo.
-const AJ_CORTO = {ven: 'Veneno', raiz: 'Raíces', sil: 'Silencio', esc: 'Escudo', sig: 'Sigilo', cue: 'Cuerno', ojo: 'Amuleto', tit: 'Titila'};
-const ajEstCortos = p => AJ_EST.filter(([k]) => p[k]).map(([k, ico]) => `${ico} ${AJ_CORTO[k]}${k === 'ven' || k === 'sig' ? ' · ' + p[k] : ['raiz', 'sil', 'esc'].includes(k) ? ' · 1' : ''}`).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? ['😡 Provocado · 1'] : []);
+const AJ_CORTO = {ven: 'Veneno', raiz: 'Raíces', mal: 'Maldición', esc: 'Escudo', sig: 'Sigilo', cue: 'Cuerno', ojo: 'Amuleto', tit: 'Titila'};
+const ajEstCortos = p => AJ_EST.filter(([k]) => p[k]).map(([k, ico]) => `${ico} ${AJ_CORTO[k]}${k === 'ven' || k === 'sig' ? ' · ' + p[k] : ['raiz', 'mal', 'esc'].includes(k) ? ' · 1' : ''}`).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? ['😡 Provocado · 1'] : []);
 function ajTarjeta(i, ver){
   const p = ajP()[i], R = AJ.TIPOS[p.rol], v = ajCorre && ajVida[i] != null ? Math.max(0, ajVida[i]) : p.v, inv = AJ.esInv(p), nom = `<b>${ajNombre(i)}</b>`;
   if(v <= 0){ const n = AJ.cadaver(D.aj, i); return `${nom}<small>${n ? `🪦 ${n} ronda${n > 1 ? 's' : ''} para levantarlo` : '🪦 ya no se levanta'}</small>`; }
@@ -646,7 +644,7 @@ function ajBarraHtml(){
   let h = grupo('Ataque', 'atq', bot('ataque', '', AJ.golpeDe(p), `⚔️ ${R.a + mas}${R.manada ? ` (${R.a + R.manada + mas} en manada)` : ''} · ${rgo(R.r)}`, p.hizo ? 'ya usó la acción' : pega ? '' : lejos(R.r, cerca), det(AJ.golpeDe(p), R.manada ? R.txt : 'El ataque de siempre.', {d: R.a, alc: R.r, esp: 0, no: p.hizo ? 'ya usó la acción' : pega ? '' : cerca}), 'atq', 0, R.r)), sk = '';
   R.sk.map(s => AJ.skDe(p.bi, s)).forEach((s, k) => {
     const hay = s.mueve ? AJ.saltos(G, ajSel.i).length : l.some(o => o.t === s.t), usa = ajSel.arma === s.t && ajSel.usa && hay;
-    const no = p.cd[k] ? `vuelve en la ronda ${G.ronda + p.cd[k]}` : p.sil ? 'en silencio 🤐' : p.hizo && !s.mueve ? 'ya usó la acción' : s.mueve ? (ajSel.via || seMovio ? 'ya usó el movimiento' : hay ? '' : 'no puede') : hay ? '' : s.t === 'invocar' ? (AJ.invocada(G, ajSel.i, AJ.bichoDe(p)) >= 0 ? 'ya tenés uno' : 'no hay lugar') : s.t === 'tiro' && (seMovio || p.gan) ? 'solo si no se movió' : s.t === 'bola' ? 'no llega al que lo provocó' : s.t === 'curar' ? 'nadie a quien curar' : s.t === 'envion' ? 'nadie que ya haya jugado' : s.t === 'fuerte' ? prov ? cerca : 'nadie al lado' : s.t === 'embestida' ? p.raiz ? 'con raíces' : 'no tiene lugar' : prov ? 'no llega al que lo provocó' : 'nadie a tiro';
+    const no = p.cd[k] ? `vuelve en la ronda ${G.ronda + p.cd[k]}` : p.hizo && !s.mueve ? 'ya usó la acción' : s.mueve ? (ajSel.via || seMovio ? 'ya usó el movimiento' : hay ? '' : 'no puede') : hay ? '' : s.t === 'invocar' ? (AJ.invocada(G, ajSel.i, AJ.bichoDe(p)) >= 0 ? 'ya tenés uno' : 'no hay lugar') : s.t === 'tiro' && (seMovio || p.gan) ? 'solo si no se movió' : s.t === 'bola' ? 'no llega al que lo provocó' : s.t === 'curar' ? 'nadie a quien curar' : s.t === 'envion' ? 'nadie que ya haya jugado' : s.t === 'fuerte' ? prov ? cerca : 'nadie al lado' : s.t === 'embestida' ? p.raiz ? 'con raíces' : 'no tiene lugar' : prov ? 'no llega al que lo provocó' : 'nadie a tiro';
     sk += bot(s.mueve ? 'salta' : s.t, s.ico, s.n, usa ? '✔ tocá para confirmar' : `${s.d ? `⚔️ ${s.d + mas} · ` : ''}${rgo(s.alc)}${s.mueve ? ' · no gasta la acción' : ''}`, lejos(s.alc, no), det(`${s.ico} ${s.n}`, s.txt, {d: s.d, alc: s.alc, esp: s.esp || 0, no, otra: s.mueve ? '👣 Es el movimiento del turno: <strong>no gasta la acción</strong>' : ''}), 'sk', s.esp, s.alc);
   });
   if(sk) h += grupo(R.sk.length > 1 ? 'Skills · ⏳ espera' : 'Skill', 'sk', sk);

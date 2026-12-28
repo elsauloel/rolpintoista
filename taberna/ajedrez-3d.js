@@ -103,6 +103,8 @@ function figura(rol, e, bi){
   g.cu = cu; g.arma = arma; arma.p0 = arma.position.clone(); g.fase = Math.random() * 6; g.gira = e ? 0 : PI; g.rotation.y = g.gira;
   g.mats = []; g.traverse(o => { if(o.material && !g.mats.includes(o.material)) g.mats.push(o.material); }); g.mats.forEach(m => { m.userData.op = m.opacity; });   // (las alas del avispón ya son medio transparentes)
   g.burbuja = add(g, esf(.62), burbujaM(), 0, .6, 0); g.burbuja.onBeforeRender = (_, __, ___, ____, m) => { m.uniforms.op.value = m.opacity * (.86 + .14 * Math.sin(performance.now() / 420)); m.uniforms.br.value = (performance.now() / 1000 + g.fase) % 3.4 * 3 - 1.3; }; g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
+  // 🔮 La Maldición: una calaverita violeta que le da vueltas mientras dura.
+  g.mal = new T.Group(); g.add(g.mal); g.mal.position.y = .95; { const c = calavera(g.mal, M(0xb58aff, {emissive: 0x6a35c8, emissiveIntensity: .75}), 1.35); c.position.z = .52; c.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + g.fase; g.mal.rotation.y = s * 1.9; c.position.y = .07 * Math.sin(s * 3); }; g.mal.traverse(o => { o.castShadow = o.receiveShadow = false; }); } g.mal.visible = false;
   g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
   return g;
 }
@@ -237,7 +239,7 @@ const SON = {
     shooter: [['tiro', 350]], mago: [['chispa', 320]], support: [['brillo', 260]], debuffer: [['maldice', 260]]},
   hab: {invocar: [['envion', 0], ['enjambre', 540], ['bzz', 1690]], invocarLobo: [['envion', 0], ['hojas', 540], ['aullido', 1330]], invocarSapo: [['envion', 0], ['glu', 560], ['croac', 1560]], wallnut: [['tira', 380], ['rama', 900], ['brota', 1300]], lengua: [['lengua', 320], ['vuela', 780]],
     fuerte: [['tira', 320], ['hojas', 640]], embestida: [['hojas', 60], ['hojas', 260], ['vuela', 480]], sigilo: [['humo', 160]], daga: [['tira', 130], ['filo', 480]], provocar: [['metal', 80], ['metal', 250], ['metal', 420], ['grr', 560]], escudo: [['escudo', 330]],
-    tiro: [['mecha', 220], ['tiro', 830]], bola: [['mecha', 60], ['fueguito', 560], ['boom', 1000]], curar: [['brillo', 240]], envion: [['envion', 150], ['envion', 480]], raices: [['hojas', 240], ['rama', 420]], silencio: [['maldice', 240], ['calla', 730]]},
+    tiro: [['mecha', 220], ['tiro', 830]], bola: [['mecha', 60], ['fueguito', 560], ['boom', 1000]], curar: [['brillo', 240]], envion: [['envion', 150], ['envion', 480]], raices: [['hojas', 240], ['rama', 420]], maldicion: [['maldice', 240], ['maldice', 980]]},
   item: {potas: [['glu', 420]], antidoto: [['glu', 480]], cuerno: [['cuerno', 240]], bomba: [['tira', 100], ['mecha', 420], ['boom', 1040]], botella: [['tira', 100], ['vidrio', 700], ['fueguito', 740]], revive: [['tira', 100], ['vidrio', 790], ['sube', 940]], ojo: [['brillo', 300]], cepo: [['hojas', 480]], gancho: [['soga', 0], ['metal', 640], ['vuela', 760]]},
   salta: {mago: [['aparece', 60], ['aparece', 420]], shooter: [['salta', 140], ['pisoton', 710]]}
 };
@@ -423,7 +425,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
     velo(g, p.sig ? .34 : 1); g.tit = !!p.tit;
-    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
+    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
@@ -694,9 +696,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     async raices(g, x, dan, b){ await tw(260, t => { g.arma.rotation.x = .7 * su(t); g.cu.rotation.x = .2 * t; g.boca.rotation.x = .75 * su(t); }); const a = g.position.clone(), n = Math.max(4, Math.round(a.distanceTo(b.position) * 4)), l = [];
       for(let k = 1; k < n; k++){ const p = a.clone().lerp(b.position, k / n), o = add(S, cono(.05, .32), M(k % 2 ? 0x4f8f35 : 0x6fae3a), p.x + (k % 2 ? .07 : -.07), 0, p.z, (k % 2 ? .35 : -.35), 0, (k % 3 - 1) * .4); l.push(o); tw(160, t => { o.scale.setScalar(su(t) + .01); o.position.y = .2 * su(t); }); await espera(42); }
       b.raices.visible = true; tw(320, t => { b.raices.scale.set(1.3 - .3 * t, su(t) + .01, 1.3 - .3 * t); }); humo(b.position.clone().setY(.2), 0x6fae3a, 6, .28, 600, .45); await dan(0x6fc04a); await tw(280, t => { l.forEach(o => o.scale.setScalar(1.01 - t)); g.arma.rotation.x = .7 * (1 - t); g.boca.rotation.x = .75 * (1 - t); g.cu.rotation.x = .2 * (1 - t); }); l.forEach(o => S.remove(o)); },
-    // Manda un aro violeta que se le cierra en la boca.
-    async silencio(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); g.boca.rotation.x = .75 * su(t); }); const l = [0, 1, 2].map(() => { const o = new T.Mesh(tor(.3, .035), basic(0xb080ff)); o.rotation.x = PI / 2; S.add(o); return o; }), a = pecho(x.p).setY(.9), z = b.position.clone().setY(.78);
-      await tw(480, t => l.forEach((o, i) => { const k = Math.max(0, Math.min(1, t * 1.35 - i * .16)); o.position.lerpVectors(a, z, su(k)); o.rotation.z = k * 6; o.scale.setScalar(.5 + k); o.material.opacity = k ? .95 : 0; })); numero(x.b, '🤐'); tw(90, t => { g.boca.rotation.x = .75 * (1 - t); }); luzazo(z, 0xb080ff, 18, 400); const d = dan(0xb080ff); await tw(360, t => l.forEach((o, i) => { o.position.y = z.y + (i - 1) * .13 * (1 - t); o.scale.setScalar(1.5 - .85 * su(t)); o.material.opacity = 1 - t * t; })); l.forEach(o => S.remove(o)); await d; }
+    // La calavera suelta su sombra: una calaverita violeta que vuela, crece encima del rival y se le mete adentro. Después le queda dando vueltas (`g.mal`).
+    async maldicion(g, x, dan, b){ await tw(260, t => { g.cu.rotation.y = 2 * PI * su(t); g.position.y = ALTO + .1 * seno(t); g.boca.rotation.x = .75 * su(t); }); const o = new T.Group(), m = basic(0xb080ff); S.add(o); calavera(o, m, 1.5); const a = pecho(x.p).setY(.9), z = b.position.clone().setY(1.75); o.rotation.y = Math.atan2(cam.position.x - z.x, cam.position.z - z.z);
+      let h = 0; await tw(520, t => { o.position.lerpVectors(a, z, su(t)); o.position.y += .25 * seno(t); o.scale.setScalar(.35 + 1.25 * t); if(t - h > .12){ h = t; humo(o.position.clone(), 0x7a4fc0, 2, .16, 420, .4); } }); tw(90, t => { g.boca.rotation.x = .75 * (1 - t); }); await tw(220, t => { o.scale.setScalar(1.6 + .35 * seno(t)); });
+      await tw(200, t => { o.position.y = 1.75 - .85 * t * t; o.scale.setScalar(1.6 * (1 - .6 * t)); }); S.remove(o); b.mal.visible = true; luzazo(b.position.clone().setY(.8), 0xb080ff, 18, 420); humo(b.position.clone().setY(.5), 0x8a5cd6, 8, .3, 650, .5); await dan(0xb080ff); await espera(200); numero(x.b, '🔮'); }
   };
   // El ataque del Summoner cuando va con el lobo o con el sapo (con el avispón, las abejas de siempre).
   const CONCETRO = {

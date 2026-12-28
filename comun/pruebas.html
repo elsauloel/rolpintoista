@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228q"></script>
+<script src="tres-copas.js?v=ajedrez1228r"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228q"></script>
+<script src="ajedrez.js?v=ajedrez1228r"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17721,6 +17721,7 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   // Apurar: los que no pusieron plata no juegan. Amistoso, va derecho.
   D = mesa(2, {ajModo: 'duelo', ajPlata: false}); A.nuevaMano(D); cierto(A.enPPT(D), 'derecho al piedra, papel o tijera'); D = mesa(3, {ajModo: 'equipos', ajMonto: 5}); A.nuevaMano(D); A.poner(D, D.sillas[0].id); no(A.apurar(D), 'de un lado no puso nadie'); A.poner(D, D.sillas[1].id); si(A.apurar(D), 'apura'); igual([A.enPPT(D), A.activos(D).length], [true, 2], 'el tercero mira');
   // La práctica: la compu elige y juega sola hasta el final.
+  { const cu = {}; ['piedra', 'papel', 'tijera'].forEach(j => [0, .49, .5, .99].forEach(r => { const Q = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Q); A.listo(Q); A.elegirPPT(Q, 0, j, () => r); const u = Q.aj.pptUlt; cierto(u.b !== j && u.g >= 0, 'contra la compu no hay empate: ' + j); cu[j + u.g] = (cu[j + u.g] || 0) + 1; })); igual(Object.values(cu), [2, 2, 2, 2, 2, 2], 'mitad y mitad'); }
   D = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(D); si(A.configurar(D, {fichas: 4}), 'cuatro'); cierto(A.armando(D), 'se configura'); si(A.listo(D), 'empieza'); for(let k = 0; k < 20 && A.enPPT(D); k++) A.decide(D) < 0 ? A.elegirPPT(D, 0, 'papel') : A.decidir(D, 0, 'pone'); while(A.ubicando(D)) A.poneSola(D);
   // El que viene cargado (dueño, 2026-12-27): siempre uno de los que le rinden, al azar, y sin repetir en el equipo.
   Object.keys(A.ROLES).forEach(r => { const b = A.buenos(r); cierto(b.length > 1 && b.length < 5 && b.every(k => A.rinde(r, k) >= 2), 'buenos de ' + r); igual([A.itemDe(r, [], () => 0), A.itemDe(r, [], () => .99), A.itemDe(r, b.slice(1), Math.random)], [b[0], b[b.length - 1], b[0]]); cierto(!b.includes(A.itemDe(r, b, Math.random)), 'si están todos tomados, otro'); });

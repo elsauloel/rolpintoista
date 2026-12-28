@@ -956,7 +956,7 @@ const tablero = RAD => {
     const P = D.aj.ppt, l = e ? 'b' : 'a';
     if(P.gana != null) return mal('Ya hay un ganador.');
     if(P[l]) return mal(e ? 'Ya elegiste.' : 'Tu equipo ya eligió.');
-    P[l] = j; if(modo(D) === 'practica') P.b = Object.keys(VENCE)[Math.floor((rnd || Math.random)() * 3)];
+    P[l] = j; if(modo(D) === 'practica') P.b = Object.keys(VENCE).filter(x => x !== j)[Math.floor((rnd || Math.random)() * 2)];   // (la compu elige una de las otras dos, mitad y mitad: así nunca empatan; dueño, 2026-12-28)
     if(!P.a || !P.b) return {ok: true};
     const g = P.a === P.b ? -1 : VENCE[P.a] === P.b ? 0 : 1;
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;

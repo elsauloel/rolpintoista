@@ -98,3 +98,8 @@ Medido con la compu contra sí misma, clases y consumibles al azar (14.700 parti
 - ✅ **El Mago y el Summoner quedan como están** (dueño, 2026-12-27). Si jugando el Mago se pasa: ataque a 2 casillas y Bola de fuego a 3 (52), o ataque de 1 de daño (51). Los consumibles no se tocan.
 - Descartado: +1 de daño al Support (60) o al Asalto (51, pero hunde al Support a 39); Bola de fuego o Teletransporte con más espera (no cambia nada); Envión con menos espera (42); Pota que cura 2 (cae a 46).
 - La compu no planea entradas y salidas ni se coordina: el Asalto, el Support y el Gancho probablemente rindan más en manos de personas. Si cambian los números, volver a medir `RINDE` y `CONTRA`.
+
+## 🎵 Una música por mapa y otro ambiente para la taberna (dueño, 2026-12-28)
+
+- **Música de cada mapa**: compuestas las tres (`herramientas/musica_mapas.py`: taberna, bosque y templo, 47–49 s, tres capas cada una). Al dueño le encantaron; falta que diga si van al juego, y si el fuego sigue siendo un tema solo para todos o uno por mapa.
+- **Ambiente de la taberna**: las voces y risas hechas con cuentas le suenan raras. Muestras con grabaciones reales de Freesound, todas CC0 (sin derechos): 376456 (tranquila), 390198 (animada), 870551 (llena), con el hogar 462916. Falta que elija; al ponerla, sacar también la risa y la risota sueltas.

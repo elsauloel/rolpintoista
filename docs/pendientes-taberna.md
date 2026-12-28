@@ -104,3 +104,12 @@ Medido con la compu contra sí misma, clases y consumibles al azar (14.700 parti
 - ✅ **Música de cada mapa** y el ambiente de la taberna con un pub grabado (después se cambió: ver abajo).
 - ✅ **Un fuego por mapa**: el dueño eligió los tres nuevos; están en el juego.
 - ✅ **Ambiente de la taberna, otra vez**: el grabado le hacía mucho ruido; de tres digitales eligió el 2, el murmullo suave. Está en el juego.
+
+## ⚖️ ¿Qué conviene al ganar el piedra, papel o tijera? (estudio, 2026-12-28)
+
+Compu contra compu, separando las dos cosas (poner primero o segundo × mover primero o segundo). Gana el que **mueve primero y pone segundo**:
+- **3 héroes: 78 %** (7072 partidas); 4: 65 % (4048); 5: 46 % (2675); 8: 52 % (457). Con la compu difícil, de a tres, 58 % (195 partidas).
+- **Poner** segundo da solo unos 3 puntos con 3 o 4 héroes, y nada con 5.
+- **Por qué**: el Mago en su primer turno se teletransporta (4) y tira la Bola de fuego (4, más el de al lado): pega en el 98 % de las partidas de a tres, unos 5 puntos de vida. Sin Mago, el que mueve primero gana 45 %. Separar a los héroes baja el 78 a 67; ponerlos al fondo, no alcanza.
+- **Arreglos medidos** (gana el que mueve primero, con 3 / 4 / 5): la Bola arranca en espera, 44 / 39 / 42; el Teletransporte arranca en espera, 34 / 40 / 39; en la ronda 1 la Bola saca 1, 44 / 49 / 32; todos los skills en espera, 69 / 63. El más parejo entre tamaños: la Bola en espera (propuesto).
+- La compu, cuando gana, elige poner primero (normal y difícil): hoy es la mala con 3 y 4. Corregirlo cuando se decida el arreglo. **Espera al dueño.**

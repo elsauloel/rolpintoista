@@ -101,6 +101,6 @@ Medido con la compu contra sí misma, clases y consumibles al azar (14.700 parti
 
 ## 🎵 Una música por mapa y otro ambiente para la taberna (dueño, 2026-12-28)
 
-- ✅ **Música de cada mapa** y ✅ **ambiente real de la taberna** (la «llena de gente», con risas grabadas): en el juego.
+- ✅ **Música de cada mapa** y el ambiente de la taberna con un pub grabado (después se cambió: ver abajo).
 - ✅ **Un fuego por mapa**: el dueño eligió los tres nuevos; están en el juego.
-- **Ambiente de la taberna, otra vez**: al dueño el grabado le hace mucho ruido; quiere uno «claramente digital». Tres opciones para que elija (`herramientas/ambiente_taberna_opciones.py`): 1 videojuego (A), 2 murmullo suave (B), 3 sin voces (C). Hasta que elija, sigue el grabado; al cambiarlo, sacar también `herramientas/sonidos/`.
+- ✅ **Ambiente de la taberna, otra vez**: el grabado le hacía mucho ruido; de tres digitales eligió el 2, el murmullo suave. Está en el juego.

@@ -1,4 +1,4 @@
-"""El sonido de ambiente del ajedrez, uno por escenario (dueño, 2026-12-26), hecho con cuentas, salvo la gente de la taberna, que son grabaciones libres (herramientas/sonidos/). Lo toca taberna/musica-ajedrez.js (`ambiente`).
+"""El sonido de ambiente del ajedrez, uno por escenario (dueño, 2026-12-26), todo hecho con cuentas (sin muestras de nadie). Lo toca taberna/musica-ajedrez.js (`ambiente`).
 Cada mp3 trae un FONDO de 24 s que se repite sin que se note el empalme (con un pedacito de más, como los temas) y, atrás, los sonidos SUELTOS, que el juego tira de a uno, cada tanto y al azar:
 así no se repite siempre igual. ambiente.json: {mapa: {nombre: [desde, dura]}}.
 Uso: python3 herramientas/ambiente_ajedrez.py taberna/musica [mapa]   (con un mapa, rehace solo ese; con otra carpeta y `muestra` al final deja además un wav por escenario, como sonaría 24 s)"""
@@ -20,15 +20,26 @@ def pio(l):   # un canto: [(de, a, dura, silencio)]
     return np.concatenate(o)
 def gota(f): x = ej(.12); return np.sin(2 * np.pi * np.cumsum(f * (1 + .55 * x / .12)) / R) * env(.12, .002, 30)
 
-def graba(n, canales=1):   # una grabación de herramientas/sonidos/ (CC0: ver el LEEME de ahí)
-    x = np.frombuffer(subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(pathlib.Path(__file__).with_name('sonidos') / f'{n}.mp3'), '-ac', str(canales), '-ar', str(R), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, 'f4').astype(float)
-    return x if canales == 1 else x.reshape(-1, 2)
-def taberna():   # un pub lleno de verdad (dueño, 2026-12-28: las voces y risas hechas con cuentas «son un poco creepy»); las risas sueltas, también grabadas
-    x = graba('taberna-llena', 2); k = int(1.6 * R); q = np.sqrt(np.linspace(0, 1, k))[:, None]; o = x[:N].copy(); o[:k] = x[:k] * q + x[N:N + k] * q[::-1]   # (el final se funde con el principio)
-    real = lambda n: lambda: lejos(filtra(graba(n), 150, 3200), .35, .8)
-    return o, {'brindis': (lambda: lejos(suma((0, metal(.5, 93)), (.03, metal(.45, 97) * .8), (.05, palo(.7))), .25, .7), .5), 'jarra': (lambda: lejos(suma((0, tambor(120, .25, .9)), (.01, palo(1.))), .3, .6), .55), 'risa': (real('risa'), .4), 'risota': (real('risota'), .4), 'risas': (real('risas'), .36), 'carcajada': (real('carcajada'), .36),
-        'silla': (lambda: lejos(cruje(.7, 46, 85), .3, .6), .4), 'puerta': (lambda: lejos(suma((0, cruje(1.2, 28, 60)), (1.25, tambor(75, .4, .8))), .3, .8), .42),
-        'monedas': (lambda: lejos(suma(*[(i * .07 + rng.uniform(0, .03), metal(.25, 100 + int(rng.integers(0, 9))) * rng.uniform(.4, 1)) for i in range(5)]), .25, .5), .3), 'lena': (lambda: lejos(suma((0, palo(1.2)), (.06, ruido(.4, 200, 2500) * env(.4, .004, 9) * .6), *[(.1 + i * .05, palo(.5)) for i in range(5)]), .25, .6), .5)}
+def bordes(d, a, b): x = ej(d); return np.minimum(1, x / a) * np.minimum(1, (d - x) / b).clip(0)
+def mmm(m, d, m2=None):   # una sílaba redonda, como de flauta tapada
+    x = ej(d); p = np.cumsum(hz(np.linspace(m, m if m2 is None else m2, len(x)))) / R; return (np.sin(2 * np.pi * p) + .28 * np.sin(4 * np.pi * p) + .12 * np.sin(6 * np.pi * p)) / 1.3 * bordes(d, .02, .05)
+def tararea(o, voces, esc, v):   # la gente conversa sin palabras: frases cortas, algunas en pregunta
+    for b, pan in voces:
+        t = rng.uniform(0, 3); fin = t + LARGO - 1.2; g = v * rng.uniform(.6, 1)
+        while t < fin:
+            n = int(rng.integers(4, 10)); sube = rng.random() < .4; k = int(rng.integers(0, 3))
+            for i in range(n):
+                k = int(np.clip(k + rng.integers(-2, 3), 0, len(esc) - 1)); m = b + esc[k] + (3 if sube and i == n - 1 else 0); d = rng.uniform(.12, .26); pone(o, mmm(m, d, m + rng.uniform(-1.2, .6)), t, g * rng.uniform(.6, 1), pan); t += d * rng.uniform(.95, 1.4)
+            t += rng.uniform(.7, 2.8)
+def taberna():   # un murmullo suave, claramente digital (dueño, 2026-12-28: eligió la 2 de tres; el pub grabado le hacía «mucho ruido» y las voces de antes eran «creepy»)
+    o = np.zeros((N, 2)); br = vuelta(70, 380, .6)
+    for c, f in ((0, .3), (1, 2.1)): o[:, c] += br * ola(3, .6, f) * .0096   # el hogar: casi sin soplido (tapaba todo), con chispas
+    for t in np.sort(rng.uniform(0, LARGO, 90)): pone(o, np.sin(2 * np.pi * rng.uniform(900, 2600) * ej(.02)) * env(.02, .0004, rng.uniform(150, 300)), t, rng.uniform(.15, 1) ** 2 * .24, rng.uniform(.1, .7))
+    v = np.zeros((N, 2)); tararea(v, [(45, -.8), (50, .6), (53, -.3), (57, .3), (48, .8), (60, -.6), (43, 0)], [0, 2, 3, 5, 7], .32); v = np.stack([filtra(v[:, c], 140, 900) for c in (0, 1)], 1); o += (v + sum(np.roll(v[:, ::-1], int(d * R), 0) * g for d, g in ((.05, .5), (.11, .35), (.23, .2)))) * .8
+    ja = lambda b, n, paso: lambda: lejos(suma(*[(i * paso, mmm(b + 5 - i * .8, .1, b + 3 - i * .8) * (1 - i / n * .5)) for i in range(n)]), .4, .8)
+    return o, {'brindis': (lambda: lejos(suma((0, metal(.5, 93)), (.03, metal(.45, 97) * .8), (.05, palo(.7))), .25, .7), .5), 'jarra': (lambda: lejos(suma((0, tambor(120, .25, .9)), (.01, palo(1.))), .3, .6), .55), 'risa': (ja(58, 5, .15), .32), 'risota': (ja(51, 4, .18), .32),
+        'laud': (lambda: lejos(suma(*[(i * .18, cuerda(m, .5, 5)) for i, m in enumerate((62, 66, 69, 67))]), .4, .9), .32), 'puerta': (lambda: lejos(suma((0, cruje(1.2, 28, 60)), (1.25, tambor(75, .4, .8))), .3, .8), .42),
+        'monedas': (lambda: lejos(suma(*[(i * .07 + rng.uniform(0, .03), metal(.25, 100 + int(rng.integers(0, 9))) * rng.uniform(.4, 1)) for i in range(5)]), .25, .5), .3), 'lena': (lambda: lejos(suma((0, palo(1.2)), *[(.08 + i * .05, palo(.5)) for i in range(5)]), .25, .6), .45)}
 def bosque():
     o = np.zeros((N, 2)); g = vuelta(130, 1500, .8)
     for c, f in ((0, .4), (1, 1.5)): o[:, c] += g * ola(2, .25, f) * .5 + vuelta(1300, 7000, .6) * ola(3, .12, f + .4) ** 1.5 * .5   # el viento y las hojas
@@ -48,6 +59,7 @@ def templo():
 J = pathlib.Path(SALIDA) / 'ambiente.json'; D = json.loads(J.read_text()) if J.exists() else {}; solo = [q for q in ('taberna', 'bosque', 'templo') if q in sys.argv]
 for q, f in (('taberna', taberna), ('bosque', bosque), ('templo', templo)):
     if solo and q not in solo: continue
+    rng = np.random.default_rng(8 if q == 'taberna' else 29)   # (cada uno con su azar: rehacer uno no cambia a los otros)
     o, S = f(); o *= .05 / np.sqrt((o ** 2).mean()); o = np.tanh(o * 1.5) / 1.5   # (el fondo va bajito: la música y las jugadas, siempre por arriba)
     m = int(AIRE * R); e = np.concatenate([o[-m:], o, o[:int(.5 * R)]]); l = [e, np.zeros((int(.2 * R), 2))]; t = sum(map(len, l)) / R; D[q] = {}; M = o.copy(); cuando = 1.5
     for n, (g, v) in S.items():

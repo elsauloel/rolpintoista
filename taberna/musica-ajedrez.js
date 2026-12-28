@@ -9,7 +9,7 @@
    🎵 calla la música, 🔊 los efectos, y la barrita es el volumen de los dos. En el teléfono, cualquiera de los dos botones abre un menú con el volumen de cada uno y para silenciarlo (`menu`; dueño, 2026-12-28). Todo eso es de cada uno (localStorage). Los navegadores no dejan sonar nada hasta el primer clic.
    ========================================================= */
 const MusicaAjedrez = (() => {
-  const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, 'fuego-taberna': 45.056, 'fuego-bosque': 43.84, 'fuego-templo': 43.776}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '2', toco = [], CLAVE = 'taberna-musica';
+  const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, 'fuego-taberna': 45.056, 'fuego-bosque': 43.84, 'fuego-templo': 43.776}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '3', toco = [], CLAVE = 'taberna-musica';
   const PELEAS = ['taberna', 'bosque', 'templo'], deMapa = m => PELEAS.includes(m) ? m : PELEAS[0], temas = (t, m) => t === 'pelea' ? [1, 2, 3].map(i => deMapa(m) + i) : [t === 'fuego' ? 'fuego-' + deMapa(m) : t], dura = (t, m) => DURA[t === 'pelea' ? deMapa(m) : temas(t, m)[0]];
   let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){} if(pref.vm == null) pref.vm = pref.v; if(pref.ve == null) pref.ve = pref.v;   // (cada uno con su volumen; antes era uno solo, `v`)
   let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false;

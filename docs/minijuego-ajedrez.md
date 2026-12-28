@@ -178,8 +178,8 @@ Qué va en cada momento lo dice `Ajedrez.musica(D)`; la toca `taberna/musica-aje
 ### El ambiente de cada escenario (2026-12-26)
 
 Desde que se ve el tablero, un **fondo** de 24 s que se repite, muy por debajo de la música, y cada 5 a 14 s un **sonido suelto** al azar (de cualquier lado, más cerca o más lejos, sin repetir los dos últimos), para que no canse.
-- 🍺 taberna: un pub lleno **grabado de verdad**, con hogar a leña, y cuatro risas grabadas (dueño, 2026-12-28: las hechas con cuentas eran «un poco creepy»; `herramientas/sonidos/`, todas CC0); un brindis, una silla, monedas, la puerta. 🌲 bosque: viento y hojas; pájaros, un carpintero, un cucú, una ramita. 🏛️ templo: aire y viento por las grietas; gotas, piedritas, una losa, alas, una campanita.
-- Va con el 🔊 (no con la música). `MusicaAjedrez.ambiente(mapa)`; los demás sonidos, hechos con cuentas: `herramientas/ambiente_ajedrez.py` → `taberna/musica/ambiente-*.mp3` y `ambiente.json`. Si se rehacen, subir `VER_AMB`.
+- 🍺 taberna: un murmullo suave y **claramente digital**, como si la gente tarareara bajito, y las chispas del hogar; un brindis, una jarra, dos risas de las mismas voces, un laúd, monedas, la puerta (dueño, 2026-12-28: probamos un pub grabado y le hacía mucho ruido). 🌲 bosque: viento y hojas; pájaros, un carpintero, un cucú, una ramita. 🏛️ templo: aire y viento por las grietas; gotas, piedritas, una losa, alas, una campanita.
+- Va con el 🔊 (no con la música). `MusicaAjedrez.ambiente(mapa)`; los sonidos, hechos con cuentas: `herramientas/ambiente_ajedrez.py` → `taberna/musica/ambiente-*.mp3` y `ambiente.json`. Si se rehacen, subir `VER_AMB`.
 
 ## 🔊 Los sonidos (2026-12-26)
 

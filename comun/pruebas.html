@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228i"></script>
+<script src="tres-copas.js?v=ajedrez1228j"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228i"></script>
+<script src="ajedrez.js?v=ajedrez1228j"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17526,7 +17526,15 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   let g = G(['summoner', 0, 4, 5], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0]);
   no(va(g, 0, 'invocar', {c: id(7, 5)}), 'solo al lado'); const r1 = va(g, 0, 'invocar', {c: id(5, 5)}); si(r1, 'invoca'); igual([g.P[3].rol, g.P[3].inv, g.P[3].v, g.turno], ['avispon', 0, 3, 1], 'aparece, y el turno pasa: recién invocado no juega');
   cierto(r1.ev.some(x => x.n === 3 && x.c === id(5, 5)), 'la pantalla sabe cuál es'); no(va(g, 3, 'ataque', {b: 1}), 'no es su turno');
-  va(g, 1, ''); g.turno = 0; g.P[0].jugo = false; no(va(g, 3, ''), 'primero el Summoner'); si(va(g, 0, ''), 'juega el Summoner'); igual([g.sigue, g.turno, A.libres(g, 0)], [3, 0, [3]], 'y sigue el avispón, en el mismo turno');
+  { // El bicho juega de regalo una vez por ronda, en cualquier turno de los suyos, antes o después del héroe (dueño, 2026-12-28).
+    const q = () => { const h = G(['summoner', 0, 4, 5], ['warrior', 0, 0, 9], ['mago', 0, 1, 9], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0], ['asalto', 1, 1, 0]); h.fg = h.cj = 'no'; h.P.push({...A.ficha('avispon', 0, id(5, 5)), inv: 0}); return h; };
+    let h = q(); si(va(h, 1, ''), 'juega el Warrior, no el Summoner'); igual([h.turno, h.hecho, A.libres(h, 0)], [0, 1, [6]], 'el turno queda abierto para el avispón'); no(va(h, 2, ''), 'otro héroe, no'); si(va(h, 6, 'ataque', {at: id(7, 5), b: 3}), 'pica'); igual([h.turno, h.hecho, h.P[3].v], [1, undefined, 10], 'y ahí pasa el turno');
+    va(h, 3, ''); si(va(h, 2, ''), 'el turno siguiente'); igual(h.turno, 1, 'una vez por ronda'); no(va(h, 6, ''), 'ya jugó');
+    h = q(); si(va(h, 6, '', {at: id(6, 5)}), 'primero el avispón'); igual([h.turno, h.hecho, A.libres(h, 0)], [0, undefined, [0, 1, 2]], 'y falta un héroe'); si(va(h, 0, ''), 'el héroe'); igual(h.turno, 1, 'y pasa');
+    h = q(); no(A.jugar(h, {guarda: true}), 'sin héroe no se termina'); va(h, 1, ''); si(A.jugar(h, {guarda: true}), 'lo guarda'); igual([h.turno, h.P[6].jugo], [1, false]); va(h, 3, ''); va(h, 0, ''); igual(A.libres(h, 0), [6], 'y lo tiene en el turno siguiente'); A.jugar(h, {guarda: true}); va(h, 4, ''); va(h, 2, ''); A.jugar(h, {guarda: true}); va(h, 5, ''); igual([h.ronda, h.P[6].jugo], [2, false], 'no se juntan dos: otra ronda');
+    h = q(); si(va(h, 0, ''), 'el Summoner'); igual([h.turno, h.P[6].jugo], [0, false], 'lo mismo con él'); h = q(); const z = A.sugerir(h, 0); cierto(z && !z.guarda, 'la compu arranca con algo'); va(h, 1, ''); h.P[3].p = id(5, 0); igual(A.sugerir(h, 0).guarda, true, 'sin a quién pegarle, lo guarda');
+  }
+  va(g, 1, ''); g.turno = 0; g.P[0].jugo = false; delete g.hecho; si(va(g, 0, ''), 'juega el Summoner'); igual([g.hecho, g.turno, A.libres(g, 0)], [1, 0, [3]], 'y queda el avispón');
   g.ter = {[id(6, 5)]: 'alto'}; cierto(!A.pasos(g, 3).has(id(6, 5)) && A.pasos(g, 3).has(id(7, 5)), 'pasa por encima, pero no se queda arriba'); igual(A.camino(g, 3, id(7, 5)).length, 3, 'en línea recta');
   si(va(g, 3, 'ataque', {at: id(7, 5), b: 1}), 'pica'); igual([g.P[1].v, g.turno, g.sigue], [10, 1, -1], 'saca 1 y ahora sí pasa el turno');
   // La Wallnut: tapa el tiro de los dos, una sola a la vez, y cualquier golpe la rompe.
@@ -17557,7 +17565,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   g = G(['mago', 0, 4, 5], ['warrior', 1, 0, 0]); igual(A.fuego(g), 7);
   const M = {...A.mesaNueva(), fase: 'ajedrez', paso: 9, aj: {...g, paso: 'jugar'}}; si(A.tiempo(M), 'se pasa'); igual([A.fuego(M.aj), M.aj.turno, M.paso, M.aj.P[0].jugo], [6, 0, 9, false], 'una ronda antes, y no pierde el turno'); no(A.tiempo(M), 'una sola vez por turno'); M.paso++; si(A.tiempo(M), 'en el siguiente, otra vez');
   si(A.saltear(M), 'el GM puede hacerlo pasar'); igual([M.aj.turno, A.fuego(M.aj)], [1, 5], 'y eso no adelanta nada');
-  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P.push({...A.ficha('avispon', 0, id(4, 4)), inv: 0, jugo: true}); va(g, 0, ''); A.pasar(g); igual(g.turno, 1, 'también se puede pasar el del avispón');
+  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P.push({...A.ficha('avispon', 0, id(4, 4)), inv: 0}); va(g, 0, ''); A.pasar(g); igual(g.turno, 1, 'también se puede pasar el del avispón');
   { const H = G(['mago', 0, 4, 5], ['warrior', 1, 0, 0]), N = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, aj: {...H, paso: 'jugar'}}, F = N.aj, li = r => A.limite(F, r);   // apagarlo y cambiarle el ritmo
     igual(A.ponerFuego(N, 'no').ok, true); F.ronda = 20; igual([li(20), li(99), N.ajFuego], [0, 0, 'no'], 'apagado, nunca'); igual([!!A.tiempo(N).error, F.apuro || 0, A.conReloj(N), N.ajReloj], [true, 0, false, true], 'sin incendio no hay reloj');
     A.ponerFuego(N, 'rapido'); igual([A.conReloj(N), A.conReloj({...N, ajReloj: false})], [true, false], 'al prenderlo vuelve, si estaba'); igual([li(20), li(21), li(23)], [0, 1, 2], 'prenderlo tarde: desde la ronda que viene, de a un anillo'); F.ronda = 23; A.ponerFuego(N, 'tranqui'); igual(li(23), 2, 'si ya hay fuego, sigue como iba'); A.ponerFuego(N, 'no'); igual(li(23), 0, 'y se puede apagar');
@@ -17622,7 +17630,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   { const h = G(['warrior', 0, 1, 5, 'cepo'], ['asalto', 1, 6, 5]), z = usa(h, 0, {at: id(3, 5), c: id(5, 5)}); si(z, 'al lado del rival, y después de caminar'); const zo = z.ev.find(x => x.t === 'item').zona; igual([h.P[0].p, h.P[0].mov, z.ev.map(x => x.t).join(), zo.length, zo.includes(id(6, 5)), h.sue.length], [id(3, 5), 1, 'mov,item', 3, false, 3]); }
   const ps = va(g, 1, 'ataque', {at: id(4, 5), b: 2}); si(ps, 'lo pisa'); igual([g.P[1].p, g.P[1].v, g.P[2].v, g.sigue, g.sue.length, A.escondido(g, 0)], [id(4, 5), 7, 11, -1, 0, false], 'frena ahí, sin llegar a pegar, y pierde el turno'); igual([g.turno, g.P[1].jugo || g.ronda > 1], [0, true]); igual(ps.ev.map(x => x.t).join(), 'mov,cepo'); no(va(g, 1, 'sigilo'), 'ya no hace nada');
   { // El que pisa un cepo pierde el turno, también si ya había actuado o si trae un bicho; con la Lengua, al arrastrado solo le hace el daño. Y el cepo se puede girar (dueño, 2026-12-27).
-    const ce = (c, e) => [{c, t: 'cepo', h: 999, e, de: 1}]; let h = G(['summoner', 0, 2, 5], ['mago', 1, 9, 5], ['tanque', 0, 0, 0]); h.P.push({...A.ficha('lobo', 0, id(2, 6)), inv: 0, jugo: true}); h.sue = ce(id(3, 5), 1); si(va(h, 0, '', {at: id(4, 5)}), 'el Summoner lo pisa'); igual([h.P[0].p, h.sigue, h.P[0].jugo], [id(3, 5), -1, true], 'su bicho tampoco juega');
+    const ce = (c, e) => [{c, t: 'cepo', h: 999, e, de: 1}]; let h = G(['summoner', 0, 2, 5], ['mago', 1, 9, 5], ['tanque', 0, 0, 0]); h.P.push({...A.ficha('lobo', 0, id(2, 6)), inv: 0}); h.sue = ce(id(3, 5), 1); si(va(h, 0, '', {at: id(4, 5)}), 'el Summoner lo pisa'); igual([h.P[0].p, h.sigue, h.P[0].jugo, A.libres(h, 0)], [id(3, 5), -1, true, [3]], 'pierde el turno él; el bicho puede jugar');
     h = G(['asalto', 0, 2, 5], ['mago', 1, 9, 5], ['tanque', 0, 0, 0]); h.sue = ce(id(3, 5), 1); si(A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'sigilo', b: -1}), 'actúa'); igual(h.sigue, 0); si(va(h, 0, '', {at: id(4, 5)}), 'camina y lo pisa'); igual([h.sigue, h.P[0].jugo, h.P[0].sig], [-1, true, 0]);
     h = G(['sapo', 0, 2, 5], ['mago', 1, 5, 5], ['tanque', 1, 9, 5], ['summoner', 0, 0, 0]); h.P[0].inv = 3; h.sigue = 0; const tr = A.opciones(h, 0, h.P[0].p).find(o => o.t === 'lengua' && o.b === 1), v0 = h.P[1].v; h.sue = ce(tr.trae, 0); const le = A.jugar(h, {i: 0, at: h.P[0].p, via: '', t: 'lengua', b: 1}); si(le, 'lo arrastra'); igual([h.P[1].p, h.P[1].v, h.P[1].jugo, le.ev.find(x => x.t === 'cepo').arr, h.sue.length], [tr.trae, v0 - 1, false, 1, 0], 'le hace el daño y conserva el turno');
     // El cepo corta el arrastre: el de su equipo se ve de antemano; el escondido de otro equipo, no, pero lo frena igual.

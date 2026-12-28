@@ -61,8 +61,8 @@ y con 5 (cuánto gana el equipo que lo lleva): Warrior 55 y 49 (era 62 y 52), As
 - **Debuffer** 7 · 3 · hasta 3. *Raíces*: 1 de daño y no se mueve, hasta 3 (espera 2). 🐈‍⬛ *Maldición* (dueño, 2026-12-28; antes, Silencio, que casi no se notaba): 1 de daño, hasta 4 (espera 2), y cada golpe que recibe le saca 1 más hasta que el Debuffer termine su próximo turno (`mal`, `malDe`). Cuentan ataques, skills y Bomba; el veneno, el fuego y la caja trampa, no. No se suma con otra Maldición; el escudo la compensa; la saca el Agua bendita. Mientras dura, una calaverita violeta le da vueltas. En las manos lleva una **calavera** que abre la mandíbula al atacar (dueño, 2026-12-27; antes, un caldero que no se entendía).
 
 - **Summoner** (T14, dueño, 2026-12-26: «que todas las clases tengan su equivalente») 6 · 2 · hasta 2. *Avispón*: aparece al lado (espera 2). *Wallnut*: la planta hasta a 3 (espera 2).
-  - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Juega **en el
-    mismo turno, después del Summoner** (`G.sigue`), desde el turno siguiente al que lo invoca. Uno solo. Entre paréntesis, cuánto gana el equipo del Summoner con cada uno (450 partidas, tres por lado):
+  - **El bicho se elige junto con el Summoner** (dueño, 2026-12-26: «que estén todos disponibles y que al momento de elegirlo… ¿con cuál invocación querés ir?»): `BICHOS`, en la ficha `bi`. Desde el 2026-12-28 **no depende del turno del
+    Summoner** (dueño: «que tengan un lugar de acción libre»): juega **de regalo una vez por ronda**, en cualquier turno de su equipo, antes o después del héroe, desde el turno siguiente al que lo invoca (`rec`). Cuando el héroe terminó y el bicho todavía puede jugar, el turno queda abierto (`G.hecho`, `termino`): o juega, o se guarda (`{guarda: true}`). Si a los del equipo les toca repetir, él también. Uno solo. Entre paréntesis, cuánto gana el equipo del Summoner con cada uno (450 partidas, tres por lado):
     - 🐝 **Avispón** 3 · 3 volando (pasa por encima de todo, termina en una casilla libre) · pica 1 (51 %).
     - 🐺 **Lobo** 4 · 3 · muerde 1, o 2 **en manada**: si el rival tiene al lado a otra ficha de su equipo (53 %).
     - 🐸 **Sapo** 4 · 2 · 1 al lado, o la **lengua** hasta 3, sin espera: no saca vida, pero trae al rival 2 casillas, hasta quedar al lado o hasta que algo lo frene (48 %).
@@ -70,7 +70,7 @@ y con 5 (cuánto gana el equipo que lo lleva): Warrior 55 y 49 (era 62 y 52), As
     lobo; un sapito en una hoja y *Burbujas* con el sapo. Los cuernitos quedan en los tres. Es solo la figura y la animación: los números son los mismos.
   - 🥜 **Wallnut**: 1 de vida (dueño: «el hecho de que lo tengan que atacar ya es en sí mismo un beneficio»). Tapa el paso **y el tiro** de los dos equipos hasta que la rompan. Una sola: la nueva reemplaza a la anterior.
     **Al plantarla provoca a los rivales que tenga al lado** (idea del dueño, 2026-12-26): en su próximo turno solo le pueden pegar a ella. Medido, tres por lado: 49 → 53 de cada 100.
-  - En el tablero, la barra del bicho está apagada hasta que actúa el Summoner; si lo tocan antes, un cartelito dice «Primero actúa el Summoner» (dueño, 2026-12-26).
+  - En «¿Con quién jugás?» lleva «➕ juega de regalo». Después del héroe queda elegido solo, y «Terminar turno» lo guarda; en el último turno de la ronda dice «Última chance de la ronda». La compu lo usa si tiene a quién pegarle (o traer), y si no lo guarda.
   - Ninguna cuenta para ganar ni para el incendio, el fuego las quema y se van si cae el Summoner. En las reglas son `INVOCA` (no se eligen) y en `G.P` llevan `inv`.
   - Con 5 de vida, el equipo del Summoner ganaba 36 de cada 100; con 7, 49 (tres por lado) y 46 (cuatro).
 

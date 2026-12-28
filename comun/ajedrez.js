@@ -162,7 +162,7 @@ const tablero = RAD => {
   // a cada casilla libre se puede llegar, y tiene al menos dos salidas. El templo lleva siempre el altar en el centro.
   // Desparejos (dueño, 2026-12-27: «todos distribuidos muy homogéneamente… un poquito más caótico»): se amontonan alrededor de unos focos, hasta cuatro pegados, dejan claros, y unos pocos caen sueltos en
   // cualquier lado. En los mapas grandes hay menos por casilla. `den` (`D.ajObs`): cuántos.
-  const OBSTACULOS = {no: {n: 'Sin obstáculos', k: 0, txt: 'Campo abierto: nada tapa el paso ni el tiro.'}, pocos: {n: 'Pocos', k: .5, txt: 'La mitad de lo normal.'}, normal: {n: 'Normal', k: 1, txt: 'Montoncitos y claros.'}, muchos: {n: 'Muchos', k: 1.6, txt: 'Bien cargado: hay dónde cubrirse en todos lados.'}};
+  const OBSTACULOS = {no: {n: 'Sin obstáculos', k: 0, txt: 'Campo abierto: nada tapa el paso ni el tiro.'}, pocos: {n: 'Pocos', k: .5, txt: 'La mitad de lo normal.'}, normal: {n: 'Normal', k: 1, txt: 'Algunos grupos de cosas y lugar para pasar.'}, muchos: {n: 'Muchos', k: 1.6, txt: 'Bien cargado: hay dónde cubrirse en todos lados.'}};
   const densidad = k => OBSTACULOS[k] ? k : 'normal';
   function alAzar(mapa, rnd, n, den){   // (con tres equipos, iguales en los tres tercios; con seis, en los seis sextos; si no, de los dos lados)
     const kd = OBSTACULOS[densidad(den)].k, tam = CEL.length / 91; if(!kd) return {};

@@ -1041,3 +1041,10 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-blanco{display:flex;gap:6px;justify-content:center;align-items:stretch;margin:0 auto 6px;max-width:560px}.aj-blanco .aj-acc.si{flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:6px 12px;text-align:left;border-left-width:6px}
 .aj-blanco i{font:600 13px/1.2 "Alegreya Sans",sans-serif;color:#d9ffe9;grid-column:1}.aj-blanco .aj-acc.si b{font-size:19px;grid-column:1}.aj-blanco .aj-acc.si small{font-size:14.5px;color:#fff;grid-column:1}.aj-blanco strong{grid-column:2;grid-row:1/4;font:700 17px/1 Grenze,serif;color:#fff}.aj-blanco .aj-acc.no{min-width:48px}
 .aj-blanco .aj-acc.e0{border-left-color:#35b59a}.aj-blanco .aj-acc.e1{border-left-color:#ff5a5f}.aj-blanco .aj-acc.e2{border-left-color:#6a9af5}.aj-blanco .aj-acc.e3{border-left-color:#f0c93a}.aj-blanco .aj-acc.e4{border-left-color:#b87ae6}.aj-blanco .aj-acc.e5{border-left-color:#f08838}
+/* El menú para armar la partida, por secciones (dueño, 2026-12-28) */
+.aj-secs{max-width:560px;margin:16px auto 0;text-align:left}.aj-secs>h3{margin:0 0 2px;font:700 20px/1.2 Grenze,serif;color:var(--brass)}
+.aj-sec{padding:11px 0 12px}.aj-sec+.aj-sec{border-top:2px dotted rgba(214,170,90,.38)}.aj-sec h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font:700 17px/1.2 "Alegreya Sans",sans-serif;color:var(--ivory)}.aj-sec h4 .aj-ayuda{margin:0;width:26px;height:26px}
+.aj-sec .aj-explica{max-width:none;margin:0 0 9px}.aj-sec .aj-por{display:grid;grid-template-columns:repeat(var(--col),minmax(0,1fr));gap:7px;margin:0}.aj-sec .aj-por .mini{min-width:0;min-height:40px;padding:4px 3px;line-height:1.1}
+.aj-sec p{margin:8px 0 0;font-size:15px;line-height:1.3;color:#d9c49c}.aj-sec p b{color:var(--ivory)}.aj-sec.mapas .mini{min-height:58px}.aj-sec.mapas .mini i{display:block;font:22px/1.2 sans-serif}.aj-por.suelto{margin:0 0 10px}
+.aj-centro .aj-cab span b{font:700 1em "Alegreya Sans",sans-serif;color:var(--ivory)}
+.aj-centro.espera .aj-pie{position:sticky;bottom:-18px;margin:14px -22px -18px;padding:10px 22px;background:#1c1109;border-top:1px solid #5b4127;z-index:2}

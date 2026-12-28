@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228b').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228c').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -496,15 +496,21 @@ function ajEligeHtml(){
     ${ajPendiente() ? `<div class="aj-accs">${ajOkHtml('ponerlo acá')}</div>` : `${R ? `<div class="aj-elegido"><span class="aj-num4"><b>${R.n}</b><span>❤️ ${R.v}</span><span>👣 ${R.m}</span><span>⚔️ ${R.a}</span><span>${R.r > 1 ? '🏹 ' + R.r : '✊ al lado'}</span></span><button type="button" class="mini" data-aj="equipar">🎒 ${I.ico} ${I.n}${ajPone === 'summoner' ? ` · ${AJ.TIPOS[o.bi].ico} ${AJ.TIPOS[o.bi].n}` : ''} · ver y cambiar</button></div>` : ''}<div class="aj-nota">${de ? esc(de) + ' ' : ''}${R ? 'Tocá una casilla dorada para ponerlo.' : 'Mirá lo que hay en el tablero y elegí cuál ponés.'}</div>`}`;
 }
 function ajMapasHtml(){
-  const v = AJ.armando(D) ? D.aj.mapa : D.ajMapa;
-  return `<div class="aj-mapas">${Object.entries(AJ.MAPAS).map(([k, m]) => `<button type="button" class="mini${v === k ? ' va' : ''}" data-aj-mapa="${k}" title="${esc(m.dice)}">${m.ico} ${m.n}</button>`).join('')}${AJ.armando(D) ? '' : `<button type="button" class="mini${v === 'azar' ? ' va' : ''}" data-aj-mapa="azar">🎲 Al azar</button>`}</div>`;
+  const v = AJ.armando(D) ? D.aj.mapa : D.ajMapa, l = Object.entries(AJ.MAPAS).map(([k, m]) => [`data-aj-mapa="${k}"`, `<i>${m.ico}</i>${ajMay(m.n.split(' ')[1])}`, v === k, false, m.dice]);
+  if(!AJ.armando(D)) l.push(['data-aj-mapa="azar"', '<i>🎲</i>Al azar', v === 'azar', false, 'Se sortea al empezar']);
+  return ajBotones('🗺️ Mapa', l, 'mapa', {dice: AJ.MAPAS[v] ? `<b>${AJ.MAPAS[v].n}:</b> ${ajMin(AJ.MAPAS[v].dice.replace(/ \((.*?)\)/g, '').replace('; ', ', '))}.` : 'Se sortea entre los tres.', clase: 'mapas'});
 }
 // Uno o dos héroes por jugador, contra la casa.
-const ajPorHtml = () => `<div class="aj-por"><span>Héroes por jugador</span>${[1, 2].map(k => `<button type="button" class="mini${AJ.por(D) === k ? ' va' : ''}" data-aj-por="${k}" ${k === 2 && !AJ.puedenDos(D) ? 'disabled title="Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores"' : ''}>${k === 1 ? 'Uno' : 'Dos'}</button>`).join('')}</div>`;
+const ajPorHtml = () => ajBotones('♟️ Héroes por jugador', [1, 2].map(k => [`data-aj-por="${k}"`, k === 1 ? 'Uno' : 'Dos', AJ.por(D) === k, k === 2 && !AJ.puedenDos(D), k === 2 && !AJ.puedenDos(D) ? 'Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores' : '']), 'her');
 // ---------- Cómo se juega: quién contra quién, si es por plata y dónde (T16, dueño, 2026-12-26) ----------
 // El «?» (dueño, 2026-12-27: «para que alguien que lo juega por primera vez entienda»): abre y cierra la explicación, abajo de los botones. Uno a la vez.
 let ajAyuda = '';
 const AJ_AYUDA = {
+  dif: () => `🤖 <b>Qué tan bien juega la compu.</b> ${Object.values(AJ.DIFICULTADES).map(x => `<br><b>${x.n}:</b> ${ajMin(x.txt)}`).join('')}`,
+  mapa: () => `🗺️ <b>Dónde se juega.</b> Las reglas son las mismas en los tres: cambia lo que hay en el camino.${Object.values(AJ.MAPAS).map(x => `<br><b>${x.ico} ${x.n}:</b> ${ajMin(x.dice)}.`).join('')}<br>En la taberna se puede quemar todo; en el bosque, los árboles y las plantas; en el templo, nada.`,
+  her: () => `♟️ <b>Cuántos héroes maneja ${ajCasa() ? 'cada jugador' : 'cada equipo'}.</b> Se eligen al empezar, entre ocho, y cada uno hace algo distinto. En cada turno juega uno solo. Con más héroes la partida es más larga y el tablero más grande. Para aprender, tres.`,
+  modo: () => `⚔️ <b>Quién juega contra quién.</b>${(DUELO ? ['duelo', 'equipos'] : ['casa', 'duelo', 'equipos']).map(x => `<br><b>${AJ.MODOS[x].ico} ${AJ.MODOS[x].n}:</b> ${ajMin(AJ.MODOS[x].txt)}`).join('')}`,
+  plata: () => '🪙 <b>Si se juega por monedas del personaje.</b> Amistoso: nadie pone nada. Por plata: se pone antes de empezar, y se la llevan los que ganan.',
   fuego: () => `🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro, para que la partida no se haga eterna: cada dos rondas avanza un anillo. El que empieza la ronda parado en el fuego pierde 2 de vida. ${AJ.ritmo(D.ajFuego) === 'no' ? 'Está apagado: se juega sin apuro.' : `${AJ.FUEGOS[AJ.ritmo(D.ajFuego)].n}: ${ajFuegoTxt(AJ.ritmo(D.ajFuego)).toLowerCase()}.`} Una ronda es cuando ya jugaron todos los héroes.`,
   reloj: () => '⏱ <b>Cuánto tiempo hay para cada turno.</b> Si se acaba no se pierde el turno: se sigue jugando, pero el incendio se adelanta una ronda. Por eso, con el incendio apagado no hay reloj. Para aprender, mejor sin reloj.',
   eq: () => `👥 <b>Cuántos equipos hay en el mapa.</b> Con más de dos, es todos contra todos: ${ajPrac() ? 'vos y cada compu, por su lado' : 'cada equipo por su lado, y cada uno puede ser de una sola persona'}. Gana el último en pie. El turno da la vuelta siempre en el mismo orden, y el mapa se agranda con cada equipo. Hasta ${AJ.TOPE[AJ.eqMesa(D)]} héroes cada uno con ${AJ.eqMesa(D)} equipos.`,
@@ -512,23 +518,29 @@ const AJ_AYUDA = {
   cajas: () => '🎁 <b>Caen en paracaídas</b> en el medio del tablero: la primera en la ronda 3. Pocas: una cada tres rondas. Normal: cada dos. Muchas: todas las rondas. Una ronda antes se ve la sombra donde va a caer. El héroe que la pisa, aunque sea de paso, se lleva un consumible al azar, y lo puede usar en ese mismo turno. Pero ojo: una de cada cinco es una <b>caja trampa</b>, que no trae nada y saca 1 de vida.'
 };
 const ajPregunta = k => k ? `<button type="button" class="aj-ayuda${ajAyuda === k ? ' va' : ''}" data-aj-ayuda="${k}" aria-expanded="${ajAyuda === k}" aria-label="Qué es">?</button>` : '', ajExplica = k => k && ajAyuda === k ? `<div class="aj-explica">${AJ_AYUDA[k]()}</div>` : '';
-const ajBotones = (tit, l, ay) => `<div class="aj-por"><span>${tit}${ajPregunta(ay)}</span>${l.map(([at, txt, va, no, ayuda]) => `<button type="button" class="mini${va ? ' va' : ''}" ${at} ${no ? 'disabled' : ''} title="${esc(ayuda || '')}">${txt}</button>`).join('')}</div>${ajExplica(ay)}`;
-const ajFichasHtml = () => { const m = AJ.minFichas(D), v = AJ.cuantas(D); return ajBotones(AJ.eqMesa(D) > 2 ? ajPrac() ? 'Héroes de cada uno' : 'Héroes por equipo' : ajPrac() ? 'Héroes' : 'Héroes por lado', Array.from({length: AJ.maxFichas(D) - (AJ.eqMesa(D) > 2 ? 1 : 2)}, (_, k) => k + (AJ.eqMesa(D) > 2 ? 2 : 3)).map(k => [`data-aj-fichas="${k}"`, k, v === k, k < m, k < m ? 'Son más jugadores que eso' : ''])); };
+const ajMin = s => s.charAt(0).toLowerCase() + s.slice(1);
+// Una sección del menú (dueño, 2026-12-28: «más ordenado, pensándolo en alguien que nunca jugó»): el título con su «?», los botones en fila pareja y, abajo, qué quiere decir lo que está elegido. Entre una y otra, una línea de puntos.
+// l: [atributo, texto, elegido, apagado, ayuda]. o: {dice: qué quiere decir, col: cuántos por renglón}
+const ajBotones = (tit, l, ay, o = {}) => `<section class="aj-sec ${o.clase || ''}"><h4>${tit}${ajPregunta(ay)}</h4>${ajExplica(ay)}<div class="aj-por" style="--col:${o.col || l.length}">${l.map(([at, txt, va, no, ayuda]) => `<button type="button" class="mini${va ? ' va' : ''}" ${at} aria-pressed="${!!va}" ${no ? 'disabled' : ''} title="${esc(ayuda || '')}">${txt}</button>`).join('')}</div>${o.dice ? `<p>${o.dice}</p>` : ''}</section>`;
+const ajGrupo = (tit, ...l) => `<div class="aj-secs"><h3>${tit}</h3>${l.join('')}</div>`;
+const ajFichasHtml = () => { const m = AJ.minFichas(D), v = AJ.cuantas(D), n = AJ.eqMesa(D); return ajBotones(n > 2 || !ajPrac() ? '♟️ Héroes por equipo' : '♟️ Héroes', Array.from({length: AJ.maxFichas(D) - (n > 2 ? 1 : 2)}, (_, k) => k + (n > 2 ? 2 : 3)).map(k => [`data-aj-fichas="${k}"`, k, v === k, k < m, k < m ? 'Son más jugadores que eso' : '']), 'her', {dice: `${v} de cada equipo. Los elegís después, al ponerlos en el tablero.`}); };
 // Cuántos equipos (dueño, 2026-12-27: «hasta 6»): vos y una compu por cada uno de más, todos contra todos.
-const ajEqHtml = () => ajBotones('👥 Equipos', Array.from({length: AJ.EQMAX - 1}, (_, k) => k + 2).map(k => [`data-aj-eq="${k}"`, k, AJ.eqMesa(D) === k, false, !ajPrac() ? k === 2 ? 'Dos bandos' : `${k} equipos, todos contra todos` : k === 2 ? 'Vos contra una compu' : `Vos contra ${k - 1} compus`]), 'eq');
+const ajEqDice = k => !ajPrac() ? k === 2 ? 'Dos bandos.' : `${k} equipos, todos contra todos.` : k === 2 ? 'Vos contra una compu.' : `Vos contra ${k - 1} compus, todos contra todos.`;
+const ajEqHtml = () => ajBotones('👥 Equipos', Array.from({length: AJ.EQMAX - 1}, (_, k) => k + 2).map(k => [`data-aj-eq="${k}"`, k, AJ.eqMesa(D) === k, false, ajEqDice(k)]), 'eq', {dice: ajEqDice(AJ.eqMesa(D))});
 const ajFuegoTxt = k => k === 'no' ? AJ.FUEGOS.no.txt : `Con tres héroes por lado, el borde se prende en la ronda ${AJ.FUEGOS[k].desde}; una más tarde por cada héroe extra`;
-const ajFuegoHtml = () => ajBotones('🔥 Incendio', Object.keys(AJ.FUEGOS).map(k => [`data-aj-fuego="${k}"`, AJ.FUEGOS[k].n, AJ.ritmo(D.ajFuego) === k, false, ajFuegoTxt(k)]), 'fuego');
-const ajObsHtml = () => ajBotones('🪨 Obstáculos', Object.entries(AJ.OBSTACULOS).map(([k, x]) => [`data-aj-obs="${k}"`, x.n, AJ.densidad(D.ajObs) === k, false, x.txt]), 'obs');
-const ajCajasHtml = () => ajBotones('🎁 Cajitas', Object.entries(AJ.CAJAS).map(([k, x]) => [`data-aj-cajas="${k}"`, x.n, AJ.ritmoCajas(D.ajCajas) === k, false, x.txt]), 'cajas');
+const ajFuegoHtml = () => { const v = AJ.ritmo(D.ajFuego); return ajBotones('🔥 Incendio', Object.keys(AJ.FUEGOS).map(k => [`data-aj-fuego="${k}"`, AJ.FUEGOS[k].n, v === k, false, ajFuegoTxt(k)]), 'fuego', {dice: v === 'no' ? 'El tablero no se quema: se juega hasta que cae un equipo.' : `El borde se prende en la ronda ${AJ.FUEGOS[v].desde + Math.max(0, AJ.cuantas(D) - 3) + AJ.eqMesa(D) - 2}, y el fuego avanza hacia el medio.`}); };
+const ajObsHtml = () => ajBotones('🪨 Obstáculos', Object.entries(AJ.OBSTACULOS).map(([k, x]) => [`data-aj-obs="${k}"`, k === 'no' ? 'Ninguno' : x.n, AJ.densidad(D.ajObs) === k, false, x.txt]), 'obs', {dice: AJ.OBSTACULOS[AJ.densidad(D.ajObs)].txt});
+const ajCajasHtml = () => ajBotones('🎁 Cajitas sorpresa', Object.entries(AJ.CAJAS).map(([k, x]) => [`data-aj-cajas="${k}"`, k === 'no' ? 'Ninguna' : x.n, AJ.ritmoCajas(D.ajCajas) === k, false, x.txt]), 'cajas', {dice: {no: 'No cae ninguna.', pocas: 'Cae una cada tres rondas.', normal: 'Cae una cada dos rondas.', muchas: 'Cae una en cada ronda.'}[AJ.ritmoCajas(D.ajCajas)]});
 // Lo de la práctica (dueño, 2026-12-27: «el jugador elige toda la configuración»): la dificultad y el reloj.
-const ajDifHtml = () => ajBotones('🤖 La compu', Object.entries(AJ.DIFICULTADES).map(([k, x]) => [`data-aj-dif="${k}"`, x.n, AJ.dificultad(D) === k, false, x.txt])) + `<div class="aj-dif-txt">${AJ.DIFICULTADES[AJ.dificultad(D)].txt}</div>`;
-const ajTiempoHtml = () => { const no = AJ.ritmo(D.ajFuego) === 'no'; return ajBotones('⏱ Reloj', [['data-aj-tiempo="0"', 'Sin reloj', !AJ.conReloj(D)], ...AJ.SEGUNDOS.map(n => [`data-aj-tiempo="${n}"`, n + ' s', AJ.conReloj(D) && AJ.segundos(D) === n, no, no ? 'Sin incendio no hay reloj' : 'Si se acaba, el incendio se adelanta una ronda'])], 'reloj'); };
+const ajDifHtml = () => { const v = AJ.DIFICULTADES[AJ.dificultad(D)]; return ajBotones('🤖 Dificultad de la compu', Object.entries(AJ.DIFICULTADES).map(([k, x]) => [`data-aj-dif="${k}"`, x.n, AJ.dificultad(D) === k, false, x.txt]), 'dif', {dice: `<b>${v.n}:</b> ${ajMin(v.txt)}`}); };
+const ajTiempoHtml = () => { const no = AJ.ritmo(D.ajFuego) === 'no', r = AJ.conReloj(D); return ajBotones('⏱ Reloj por turno', [['data-aj-tiempo="0"', 'Sin', !r, false, 'Sin reloj'], ...AJ.SEGUNDOS.map(n => [`data-aj-tiempo="${n}"`, n + ' s', r && AJ.segundos(D) === n, no, no ? 'Sin incendio no hay reloj' : 'Si se acaba, el incendio se adelanta una ronda'])], 'reloj', {clase: 'chicos', dice: no ? 'Con el incendio apagado no hay reloj.' : r ? `${AJ.segundos(D)} segundos. Si se acaban, el incendio se adelanta una ronda.` : 'Sin reloj: cada uno piensa lo que quiera.'}); };
 const ajComoTxt = () => ajPrac() ? AJ.MODOS.practica.txt : `${AJ.MODOS[AJ.modo(D)].txt} ${ajLibre() ? 'Amistoso: nadie pone plata.' : ajCasa() ? 'Cada uno pone lo que quiere, y la casa otro tanto.' : `Cada uno pone ${AJ.monto(D)}: los que ganan se reparten lo de los que pierden.`}`;
 function ajLadosHtml(){   // quién está de cada lado, antes de empezar
   const l = D.sillas.filter(s => !s.sale), m = ajMando();
   if(AJ.eqMesa(D) > 2) return `<div class="aj-bandos varios">${Array.from({length: AJ.eqMesa(D)}, (_, e) => `<div class="aj-bando e${e}"><b>${AJ.COLOR[e].ico} ${ajMay(AJ.COLOR[e].m)}</b>${l.filter(s => AJ.lado(D, s) === e).map(s => `<span>${esc(s.n)}${m || esMia(s.id) ? ` <select data-aj-lado-a="${esc(s.id)}" aria-label="En qué equipo va ${esc(s.n)}">${Array.from({length: AJ.eqMesa(D)}, (_, x) => `<option value="${x}"${x === e ? ' selected' : ''}>${AJ.COLOR[x].ico} ${ajMay(AJ.COLOR[x].m)}</option>`).join('')}</select>` : ''}</span>`).join('') || '<span class="aj-vacio">falta alguien</span>'}</div>`).join('')}</div>`;
   return `<div class="aj-bandos">${[0, 1].map(e => `<div class="aj-bando e${e}"><b>${AJ.modo(D) === 'duelo' ? e ? 'Del otro' : 'De un lado' : ajMay(ajQuienes(e))}</b>${l.filter(s => AJ.lado(D, s) === e).map(s => `<span>${esc(s.n)}${m || esMia(s.id) ? ` <button type="button" class="mini" data-aj-lado="${esc(s.id)}" title="Pasar al otro lado">⇄</button>` : ''}</span>`).join('') || '<span class="aj-vacio">falta alguien</span>'}</div>`).join('<i>contra</i>')}</div>`;
 }
+const ajTableroYReglas = () => ajGrupo('El tablero', ajMapasHtml(), ajObsHtml()) + ajGrupo('Lo que pasa durante la partida', ajFuegoHtml(), ajTiempoHtml(), ajCajasHtml());
 function ajEsperaHtml(){
   const m = ajMando(), k = AJ.modo(D), pe = AJ.puedeEmpezar(D);
   let h = `<div class="aj-cab"><b>♟️ Ajedrez Pintoísta</b><span>${ajComoTxt()}</span></div>`;
@@ -536,12 +548,12 @@ function ajEsperaHtml(){
   const sen = ajCel() || DUELO ? ajSentarHtml(misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id))).replace('id="btn-sentar"', 'data-aj-traer') : ''; if(sen) h += `<div class="aj-sentate">${sen}</div>`;
   if(DUELO && mios().length && !(k === 'duelo' && D.sillas.filter(s => !s.sale).length >= 2)) h += dueloInvitaHtml();
   if(m){
-    h += ajBotones('¿Quién contra quién?', (DUELO ? ['duelo', 'equipos'] : ['casa', 'duelo', 'equipos']).map(x => [`data-aj-modo="${x}"`, `${AJ.MODOS[x].ico} ${AJ.MODOS[x].n}`, x === k, false, AJ.MODOS[x].txt]))
-      + (DUELO ? '' : ajBotones('¿Por plata?', [['data-aj-plata="0"', '🤝 Amistoso', ajLibre()], ['data-aj-plata="1"', '🪙 Por plata', !ajLibre()]]));
-    if(!ajLibre() && AJ.dos(D)) h += `<div class="aj-por"><span>Cada uno pone</span><button type="button" class="mini" data-aj-cada="-5">−5</button><button type="button" class="mini" data-aj-cada="-1">−</button><b class="aj-monto">${AJ.monto(D)}</b><button type="button" class="mini" data-aj-cada="1">+</button><button type="button" class="mini" data-aj-cada="5">+5</button></div>`;
-    if(ajCasa()) h += ajPorHtml();
-    if(AJ.dos(D)) h += (k === 'equipos' ? ajEqHtml() : '') + ajFichasHtml();
-    h += ajFuegoHtml() + ajTiempoHtml() + ajCajasHtml() + `<div class="aj-tit">¿Dónde se juega?</div>${ajMapasHtml()}` + ajObsHtml();
+    let q = ajBotones('⚔️ ¿Quién contra quién?', (DUELO ? ['duelo', 'equipos'] : ['casa', 'duelo', 'equipos']).map(x => [`data-aj-modo="${x}"`, `${AJ.MODOS[x].ico} ${AJ.MODOS[x].n}`, x === k, false, AJ.MODOS[x].txt]), 'modo', {dice: AJ.MODOS[k].txt})
+      + (DUELO ? '' : ajBotones('🪙 ¿Por plata?', [['data-aj-plata="0"', '🤝 Amistoso', ajLibre()], ['data-aj-plata="1"', '🪙 Por plata', !ajLibre()]], 'plata'));
+    if(!ajLibre() && AJ.dos(D)) q += `<div class="aj-por suelto"><span>Cada uno pone</span><button type="button" class="mini" data-aj-cada="-5">−5</button><button type="button" class="mini" data-aj-cada="-1">−</button><b class="aj-monto">${AJ.monto(D)}</b><button type="button" class="mini" data-aj-cada="1">+</button><button type="button" class="mini" data-aj-cada="5">+5</button></div>`;
+    if(ajCasa()) q += ajPorHtml();
+    if(AJ.dos(D)) q += (k === 'equipos' ? ajEqHtml() : '') + ajFichasHtml();
+    h += ajGrupo('Quiénes juegan', q) + ajTableroYReglas();
   }
   if(AJ.dos(D)) h += ajLadosHtml();
   if(!D.sillas.length && !sen) h += `<div class="aj-tit">${soyGM && ajCasa() ? 'Los jugadores se sientan desde el 🍺 del mapa.' : 'Siéntense desde el panel de la derecha.'}</div>`;
@@ -552,14 +564,14 @@ function ajEsperaHtml(){
 // Antes de empezar: la plata de cada uno o, en la práctica, cómo se juega. Los héroes se eligen después, al ponerlos.
 function ajArmarHtml(){
   const G = D.aj, n = AJ.cuantas(D), ms = ajMias(), casa = ajCasa();
-  let h = `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
+  let h = ajPrac() ? `<div class="aj-cab"><b>🤖 Contra la compu</b><span>¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.</span></div>` : `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
   h += (AJ.plata(D) ? ms.filter(s => !s.total) : []).map(s => { if(!casa) return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<button type="button" class="prin" data-aj-pone="${esc(s.id)}">🪙 Poner ${AJ.monto(D)}</button><small>Todos ponen lo mismo. Tenés ${s.f} en la mesa.</small></div>`;
     const v = Math.max(1, Math.min(s.f, ajMonto[s.id] || Math.min(5, s.f))); ajMonto[s.id] = v;
     return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<span>¿Cuánto ponés?</span><button type="button" class="mini" data-aj-mas="-1" data-sid="${esc(s.id)}">−</button><b class="aj-monto">${v}</b><button type="button" class="mini" data-aj-mas="1" data-sid="${esc(s.id)}">+</button>
       <input type="range" min="1" max="${s.f}" value="${v}" data-aj-barra="${esc(s.id)}" aria-label="Cuánto ponés"><button type="button" class="prin" data-aj-pone="${esc(s.id)}">🪙 Poner ${v}</button><small>La casa pone otro tanto.</small></div>`; }).join('');
-  if(ajPrac()) h += ajDifHtml() + ajMapasHtml() + ajObsHtml() + ajEqHtml() + ajFichasHtml() + ajFuegoHtml() + ajTiempoHtml() + ajCajasHtml();
+  if(ajPrac()) h += ajGrupo('Quiénes juegan', ajDifHtml(), ajEqHtml(), ajFichasHtml()) + ajTableroYReglas();
   const l = AJ.plata(D) ? AJ.activos(D).filter(s => !s.total) : [];
-  h += `<div class="aj-nota">Los héroes se eligen después, de a uno: cada uno pone el suyo viendo lo que ya está en el tablero.</div>`;
+  if(!ajPrac()) h += `<div class="aj-nota">Los héroes se eligen después, de a uno: cada uno pone el suyo viendo lo que ya está en el tablero.</div>`;
   h += l.length ? `<div class="aj-tit">${ms.some(s => !s.total) ? 'Cuando pongan todos, arranca.' : `Falta que ponga${l.length > 1 ? 'n' : ''} ${esc(yJunto(l.map(s => s.n)))}.`}</div>` : `<div class="aj-pie"><button type="button" class="prin" data-aj="listo">♟️ Empezar la partida</button></div>`;
   return h;
 }

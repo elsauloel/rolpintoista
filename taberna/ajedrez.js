@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228j').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228k').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -122,6 +122,8 @@ async function ajCola(){
     }
     // Un respiro entre un equipo y el siguiente (dueño, 2026-12-27: «que haya un poquito de pausa entre turno y turno… que no se superpongan»): recién cuando todo quedó quieto se mueve la cámara.
     if(de >= 0 && ajEs() && AJ.enTablero(D) && D.aj.turno !== de){ await ajT.calma(); if(ajVisto.n >= D.aj.ult.n) await dormir(cayo ? 350 : AJ.cuantosEq(D.aj) > 2 ? 500 : 700); }
+    // La jugada que termina la partida: hasta que todo quedó quieto y una pausa más, no aparece el resultado (dueño, 2026-12-28).
+    if(ajEs() && D.fase === 'fin' && ajVisto.n >= D.aj.ult.n){ await ajT.calma(); await dormir(700); }
   }catch(e){ console.error(e); }
   ajCorre = false; anim = null; if(D && D.aj && D.aj.ult && ajVisto && ajVisto.n < D.aj.ult.n && ajEs()) return ajCola(); if(nuevo1 && ajEs()) ajAvisaFicha(nuevo1.i, nuevo1.t);
   if(ajEs()) pintar();
@@ -377,6 +379,8 @@ function ajSinc(){
 }
 // Hay una jugada recién llegada que todavía no se animó: el tablero espera (si no, salta al resultado y el que cae desaparece antes del golpe).
 const ajFalta = () => !!(ajVisto && ajVisto.mano === D.mano && ajVisto.n > 0 && D.aj.ult && ajVisto.n < D.aj.ult.n);
+// ¿Ya se vio cómo terminó? El resultado y el festejo esperan a la última jugada entera (dueño, 2026-12-28).
+const ajSeVioFin = () => !!D && D.fase === 'fin' && !ajCorre && !anim && !(ajT && ajFalta());
 let ajAvispon = -1;   // el paso en el que ya se eligió solo (si lo sueltan con ✕, no insiste)
 function ajPintarTablero(){
   if(!ajT || !ajEs()) return;
@@ -763,7 +767,7 @@ function ajPintarHud(){
   if(D.fase === 'espera') c = ajEsperaHtml();
   else if(G && G.paso === 'armar') c = ajArmarHtml();
   else if(G && G.paso === 'ubicar'){ if(ajEquipa && ajPone && ajMiTurno()) c = ajEquipaHtml(); else ajEquipa = false; }
-  else if(D.fase === 'fin' && !ajCorre && !anim){
+  else if(ajSeVioFin()){
     const g = G.gana, em = AJ.esEmpate(G), bien = !em && !ajMiro() && g === ajMiLado(), casa = ajCasa(), pr = D.premios.map(p => `${esc(nombreSilla(p.id))} <b>+${p.gana}</b>`).join(' · ');
     c = `<div class="aj-res ${em ? '' : ajMiro() || bien || casa && g === 0 ? 'bien' : 'mal'}">${em ? '🤝 Empate' : ajPrac() ? g ? `🤖 Ganó ${ajQuienes(g)}` : '🏆 ¡Ganaste!' : casa ? g ? '🍺 Ganó la casa' : '🏆 ¡Ganó el grupo!' : `🏆 ¡Ganó ${esc(ajQuienes(g))}!`}</div>${ajLibre() ? '' : `<div class="aj-tit">${pr || (em ? 'Cada uno recupera lo que puso.' : 'Pierden lo que pusieron.')}</div>`}`;
     if(D.liquidada && ajMando()){ const pe = AJ.puedeEmpezar(D);
@@ -778,7 +782,7 @@ function ajPintar(){
   ajModo(); if(!ajEs()) return;
   if(!ajCorre && !(D.aj && ajFalta())) MusicaAjedrez.pone(AJ.musica(D));   // (con la jugada ya mostrada: si no, la música se adelanta)
   MusicaAjedrez.ambiente(D.aj && !AJ.armando(D) ? D.aj.mapa : '');   // desde que se ve el tablero (antes, solo la música)
-  ajMedir(); ajPintarTablero(); ajPintarHud(); ajPintarPPT(); if(D.fase === 'fin' && !ajCorre && !anim) ajCelebrar();
+  ajMedir(); ajPintarTablero(); ajPintarHud(); ajPintarPPT(); if(ajSeVioFin()) ajCelebrar();
 }
 function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top + window.scrollY; t.style.height = (ajCel() ? Math.max(260, window.innerHeight - y) : Math.max(420, window.innerHeight - y - 14)) + 'px'; }
 window.addEventListener('resize', () => { if(ajEs()) ajMedir(); });
@@ -1029,7 +1033,7 @@ function ajEnganchar(){ const t = $('#tablero'); t.addEventListener('click', ajC
 function ajPanelHtml(){
   const G = D.aj;
   if(D.fase === 'espera') return `<h2>${AJ.MODOS[AJ.modo(D)].ico} ${AJ.MODOS[AJ.modo(D)].n}</h2><p>${ajComoTxt()} ${ajCasa() ? 'Son mínimo tres héroes, entre todos, y el tabernero pone la misma cantidad. ' : AJ.eqMesa(D) > 2 ? 'Todos los equipos llevan los mismos héroes, y es todos contra todos. ' : 'Los dos lados llevan los mismos héroes. '}${AJ.eqMesa(D) > 2 ? 'Gana el último en pie.' : 'Gana el que voltea a todos los del otro.'}</p>`;
-  if(D.fase === 'fin') return `<h2>Partida terminada</h2>${!anim && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
+  if(D.fase === 'fin') return `<h2>Partida terminada</h2>${ajSeVioFin() && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
   if(G.paso === 'armar') return `<h2>Antes de empezar</h2><p class="chico">${AJ.cuantas(D)} héroes por ${AJ.eqMesa(D) > 2 ? 'equipo' : 'lado'}, sin repetir dentro del equipo. Se eligen de a uno, al ponerlos, viendo lo que ya pusieron los demás.</p>`;
   return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: tiene un movimiento y una acción (un ataque o un skill), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. El bicho del Summoner juega de regalo una vez por ronda, en el turno tuyo que quieras, antes o después del héroe. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando, se acerca con la rueda y se corre arrastrando con la rueda apretada. Tab pasa de un héroe tuyo a otro, A es el ataque, 1 y 2 los skills, 3 el consumible, y el botón derecho cancela, de a un paso.'}</p>`;
 }

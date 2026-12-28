@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228c').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228d').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -661,14 +661,15 @@ function ajBarraHtml(){
 }
 // El cartelito de los botones: uno solo, arriba del botón que está bajo el mouse. En el teléfono no hace falta (la acción elegida ya se explica encima de los botones).
 let ajDet = null;
-function ajDetalle(b, fijo){
-  if(b && !(b.dataset.ajDet || '')) b = null;
+function ajDetalle(b, fijo, h){   // `h`: el texto, si no lo trae el botón
+  if(b && !(h = h || b.dataset.ajDet)) b = null;
   const n = b && ajSel ? num(b.dataset.ajAlc) : 0; if((ajAlc ? ajAlc.n : 0) !== n){ ajAlc = n ? {n} : null; if(ajEs() && !ajCorre) ajPintarTablero(); }
   if(!b){ if(ajDet) ajDet.hidden = true; return; }
   if(!ajDet){ ajDet = document.createElement('div'); ajDet.id = 'aj-det'; document.body.appendChild(ajDet); }
   if(!ajDet.onclick) ajDet.onclick = ev => { if(ev.target.closest('.aj-x')) ajDetalle(null); };
-  if(ajDet.hidden || ajDet.dataset.h !== b.dataset.ajDet || !!fijo !== ajDet.classList.contains('fija')){ ajDet.innerHTML = (fijo ? AJ_X : '') + ajCruz(b.dataset.ajDet); ajDet.dataset.h = b.dataset.ajDet; ajDet.classList.toggle('fija', !!fijo); ajDet.hidden = false; }
-  const r = b.getBoundingClientRect(), w = ajDet.offsetWidth; ajDet.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; ajDet.style.top = Math.max(20, r.top - ajDet.offsetHeight - 10) + 'px';
+  if(ajDet.hidden || ajDet.dataset.h !== h || !!fijo !== ajDet.classList.contains('fija')){ ajDet.innerHTML = (fijo ? AJ_X : '') + ajCruz(h); ajDet.dataset.h = h; ajDet.classList.toggle('fija', !!fijo); ajDet.hidden = false; }
+  const r = b.getBoundingClientRect(), w = ajDet.offsetWidth; ajDet.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; const al = ajDet.offsetHeight, fila = b.closest('.aj-cam-fila'), ar = fila ? 0 : r.top - al - 10, ab = (fila || b).getBoundingClientRect().bottom + 10; ajDet.style.top = (ar < 20 && ab + al < innerHeight - 8 ? ab : Math.max(20, ar)) + 'px';   // (arriba del botón; los de arriba de la pantalla, abajo)
+  const la = !ajCel() && b.closest('#aj-lados'); if(la){ ajDet.style.left = la.getBoundingClientRect().left - w - 22 + 'px'; ajDet.style.top = r.top + 'px'; }   // (los equipos, en la compu: al costado, para no tapar a los de abajo)
 }
 ['pointermove', 'pointerdown', 'wheel'].forEach(t => document.addEventListener(t, ev => { if(ajDet && !ajDet.hidden && ajDet.classList.contains('fija') && (t === 'pointermove' || ev.target.closest && ev.target.closest('#aj-det'))) return; if(t === 'pointermove' && ev.pointerType !== 'touch'){ const e = document.elementFromPoint(ev.clientX, ev.clientY); ajDetalle(e && e.closest('[data-aj-det]')); } else ajDetalle(null); }, {capture: true, passive: true}));
 document.addEventListener('mouseleave', () => { if(!ajDet || !ajDet.classList.contains('fija')) ajDetalle(null); });
@@ -682,7 +683,23 @@ document.addEventListener('pointerdown', ev => {
 document.addEventListener('pointermove', ev => { if(ajDedo && !ajDedo.ya && Math.hypot(ev.clientX - ajDedo.x, ev.clientY - ajDedo.y) > 12){ clearTimeout(ajDedo.t); ajDedo = null; } }, {passive: true});
 ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if(!ajDedo) return; if(ajExp && !ajDedo.ya) ajDetalle(ajDedo.b, true); if(ajDedo.ya || ajExp) ajNoClic = Date.now() + 500; clearTimeout(ajDedo.t); ajDedo = null; }, {passive: true}));
 document.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('#aj-barra')) ev.preventDefault(); });
-function ajQueEs(si){ ajExp = si == null ? !ajExp : si; const b = $('#aj-que-es'); b.classList.toggle('va', ajExp); b.setAttribute('aria-pressed', ajExp); ajSoltarPend(); ajEncima = ajFija = null; ajDetalle(null); if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
+// Los botones de alrededor del tablero, también (dueño, 2026-12-28): con «¿Qué es?» prendido, tocarlos explica para qué son, y no los usa.
+const AJ_BOT = {
+  '#aj-ve-it': ['🎒 Consumibles', 'Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre. Los rivales no lo ven, y vos no ves los de ellos. Se prende y se apaga.'],
+  '#aj-ve-cd': ['⏳ Cooldowns', 'Después de usar un skill hay que esperar unas rondas para repetirlo. Esto muestra, sobre cada héroe de todos los equipos, sus skills: ✔ si está listo, o cuántas rondas le faltan. Sirve para saber qué te pueden hacer. Se prende y se apaga.'],
+  '#aj-ve-rol': ['🎭 Roles', 'Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Support… Se prende y se apaga.'],
+  '#aj-cam': ['🎥 Cámara', 'Abre los botones para acercar, alejar y girar el tablero, y para elegir si la cámara sigue sola al equipo que le toca.'],
+  '#aj-teclas': ['⌨️ Teclas', 'La lista de teclas para jugar más rápido.'],
+  '#btn-musica': ['🎵 Música', 'La prende y la apaga, solo para vos.'], '#btn-efectos': ['🔊 Sonidos', 'Prende y apaga los golpes, los pasos y el fuego, solo para vos.'],
+  '#btn-cronica': ['📜 Crónica', 'Todo lo que fue pasando en la partida, renglón por renglón. Sirve si te perdiste una jugada.'], '#btn-reglas': ['? Reglas', 'Cómo se juega, de principio a fin.'],
+  '.aj-lado': ['👥 El equipo', 'Cada dibujo es un héroe: apagado, ya jugó en esta ronda; tachado, cayó. El recuadro brillante es el del equipo que está jugando. Al tocarlo se abren las tarjetas de sus héroes, con la vida y los estados.'],
+  '.aj-ronda': ['La ronda', 'Una ronda termina cuando jugaron todos los héroes. Al lado del fuego, cuánto falta para que el incendio empiece o avance.'],
+};
+document.addEventListener('click', ev => {
+  if(!ajExp || !ev.target.closest) return; const k = Object.keys(AJ_BOT).find(x => ev.target.closest(x)); if(!k) return;
+  ev.stopPropagation(); ev.preventDefault(); if(ajFija || ajMira) ajCierraPlaca(); ajDetalle(ev.target.closest(k), true, `<b>${AJ_BOT[k][0]}</b><p>${AJ_BOT[k][1]}</p>`);
+}, true);
+function ajQueEs(si){ ajExp = si == null ? !ajExp : si; const b = $('#aj-que-es'); b.classList.toggle('va', ajExp); b.setAttribute('aria-pressed', ajExp); $('#tablero').classList.toggle('exp', ajExp); ajSoltarPend(); ajEncima = ajFija = null; ajDetalle(null); if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
 // Qué hay en una casilla (con «¿Qué es?»): [título, explicación].
 function ajQueHay(c){
   const G = D.aj, o = AJ.obstaculos(G)[c], hay = t => (G.sue || []).find(x => x.t === t && x.c === c), k = G.P.findIndex((p, i) => p.p === c && AJ.cadaver(G, i)), r = G.paso === 'jugar' ? G.ronda : 0;

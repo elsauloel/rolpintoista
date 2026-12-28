@@ -1048,3 +1048,4 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-sec p{margin:8px 0 0;font-size:15px;line-height:1.3;color:#d9c49c}.aj-sec p b{color:var(--ivory)}.aj-sec.mapas .mini{min-height:58px}.aj-sec.mapas .mini i{display:block;font:22px/1.2 sans-serif}.aj-por.suelto{margin:0 0 10px}
 .aj-centro .aj-cab span b{font:700 1em "Alegreya Sans",sans-serif;color:var(--ivory)}
 .aj-centro.espera .aj-pie{position:sticky;bottom:-18px;margin:14px -22px -18px;padding:10px 22px;background:#1c1109;border-top:1px solid #5b4127;z-index:2}
+.tablero.exp .aj-ronda{pointer-events:auto;cursor:help}.tablero.exp .aj-cam:not(#aj-que-es){border-style:dashed;border-color:#ffe08a}

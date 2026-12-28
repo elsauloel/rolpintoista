@@ -916,7 +916,8 @@ button.sa-d.elegir.no{opacity:.4;animation:none;cursor:default}
 .aj-acc.sk.va{background:linear-gradient(#6a52bd,#3e2f7c);border-color:#ffe08a}.aj-acc.it.va{background:linear-gradient(#a55c19,#6a390f);border-color:#ffe08a}
 @media(max-width:1450px){.aj-accs,.aj-grupo>div{gap:5px}.aj-grupo .aj-acc{padding:7px 8px 6px}.aj-grupo .aj-acc b{font-size:15.5px}.aj-grupo .aj-acc small{font-size:12.5px}}
 .aj-acc em{display:inline-block;margin-left:3px;padding:1px 6px 2px;border-radius:8px;background:rgba(0,0,0,.38);font:700 13px/1.1 "Alegreya Sans",sans-serif;color:#fff;vertical-align:2px}
-.aj-items .mini.ocupa{border-color:#ffe08a;border-style:dashed}.aj-items .mini.ocupa span{color:#ffe08a}
+/* el que ya lleva un compañero: naranja, para verlo de un vistazo (dueño, 2026-12-28); el verde es el que se está eligiendo */
+.aj-items .mini.ocupa,.aj-items .mini.ocupa:hover{border-color:#ffc27a;border-style:dashed;background:linear-gradient(#c0631a,#8a410c);color:#fff}.aj-items .mini.ocupa span{color:#ffe9b0;font-weight:700}
 .aj-it-cambio{margin:8px auto 0;padding:7px 12px;border-radius:10px;background:rgba(255,224,138,.12);border:1px solid #8a6a35;font-size:15px;max-width:520px}
 .aj-decide{display:grid;gap:10px;margin:12px 0 4px}.aj-decide button{padding:12px 14px;border-radius:12px;border:1px solid #4a5878;background:#26304a;color:#fff;cursor:pointer;text-align:left;font:inherit}.aj-decide button:hover{border-color:#6fdcc4;background:#2d3a5a}.aj-decide b{display:block;font-size:16px}.aj-decide small{color:#c9d2e3;font-size:13.5px}
 .aj-dif-txt{text-align:center;color:var(--muted);font-size:14.5px;margin:5px 0 2px}
@@ -1051,4 +1052,4 @@ body.con-ajedrez #cronica-flota{display:none}
 .tablero.exp .aj-ronda{pointer-events:auto;cursor:help}.tablero.exp .aj-cam:not(#aj-que-es){border-style:dashed;border-color:#ffe08a}
 .aj-gato{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px #d9b8ff)}span.aj-gato{display:inline-block}
 .aj-pasos{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}.aj-pasos span{padding:3px 11px;border-radius:12px;border:1px solid #5b4127;color:var(--muted);font-size:14px}.aj-pasos .ya{color:#8ff0ac;border-color:#2f8a4c}.aj-pasos .va{background:#ffe08a;border-color:#ffe08a;color:#2a1a0e;font-weight:700}
-.aj-pie .aj-it-que,.aj-pie .aj-it-cambio{flex:1 0 100%;margin:0 0 4px;font-size:15px;line-height:1.3;text-align:center}.aj-it-que b{color:#ffe08a}.aj-it-que em{display:inline-block;padding:0 7px 1px;border-radius:9px;background:rgba(0,0,0,.38);color:#ffd9a0;font-style:normal;font-size:13.5px}
+.aj-pie .aj-it-que,.aj-pie .aj-it-cambio{flex:1 0 100%;max-width:none;margin:0 0 4px;font-size:15px;line-height:1.3;text-align:center}.aj-it-que b{color:#ffe08a}.aj-it-que em{display:inline-block;padding:0 7px 1px;border-radius:9px;background:rgba(0,0,0,.38);color:#ffd9a0;font-style:normal;font-size:13.5px}

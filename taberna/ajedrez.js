@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228a').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228b').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -250,10 +250,18 @@ function ajListaHtml(){
 function ajAQuien(t){ const l = ajDe(t).filter(o => !ajPropia(o)); return l.length && l.every(o => o.b >= 0) ? l : []; }
 const ajMenuVa = () => !!ajSel && !!ajSel.menu && ajSel.menu === ajSel.arma && !ajSel.salta && ajAQuien(ajSel.arma).length > 1;
 const ajTocado = o => o.c != null ? {f: -1, c: o.c} : {f: o.b, c: ajP()[o.b].p};
+// Cómo queda ese blanco: la vida de ahora y la de después (🪦 si cae).
+function ajQuedaria(o){ const q = ajP()[o.b], x = AJ.efecto(D.aj, o).find(y => y.i === o.b); return `❤️ ${q.v}${o.it === 'revive' || !x || !x.d ? '' : x.m ? ' → 🪦' : ` → ${q.v - x.d}`}`; }
+// A quién se le va a hacer, cuando ya está marcado y falta confirmar (dueño, 2026-12-28: «aunque haya un solo objetivo, que me muestre la tarjeta, para tener súper claro a quién estoy atacando»). Tocar la tarjeta confirma.
+function ajBlancoPend(){ if(!ajPendiente() || !ajSel || ajSel.salta || !D.aj.P || D.aj.paso !== 'jugar') return null; const c = ajPend.q.c; return ajArmadas().find(o => o.b >= 0 && ajTocado(o).c === c) || null; }
+function ajBlancoHtml(o, que){
+  const q = ajP()[o.b], est = ajEstCortos(q);
+  return `<div class="aj-blanco pide"><button type="button" class="aj-acc si e${q.e}" data-aj-acc="si"><i>${que} a</i><b>${ajNombre(o.b)}</b><small>${ajQuedaria(o)}${est.length ? ` · ${est.join(' · ')}` : ''}</small><strong>✔ Confirmar</strong></button><button type="button" class="aj-acc no" data-aj-acc="no" aria-label="Cancelar" title="Cancelar"><b>✕</b></button></div>`;
+}
 function ajMenuHtml(){
   const pd = ajPendiente() ? ajPend.q.c : -1;
-  return `<div class="aj-que siempre">¿A quién?</div><div class="aj-mis blancos">${ajAQuien(ajSel.arma).map(o => { const q = ajP()[o.b], x = AJ.efecto(D.aj, o).find(y => y.i === o.b), va = ajTocado(o).c === pd, d = o.it === 'revive' || !x || !x.d ? '' : x.m ? ' → 🪦' : ` → ${q.v - x.d}`;
-    return `<button type="button" class="aj-acc e${q.e}${va ? ' va ok' : ''}" data-aj-blanco="${o.b}"><b>${ajNombre(o.b)}</b><small>${va ? '✔ confirmar' : `❤️ ${q.v}${d}`}</small></button>`; }).join('')}<button type="button" class="aj-acc no" data-aj="blancos" aria-label="Cerrar">✕</button></div>`;
+  return `<div class="aj-que siempre">¿A quién?</div><div class="aj-mis blancos">${ajAQuien(ajSel.arma).map(o => { const q = ajP()[o.b], va = ajTocado(o).c === pd;
+    return `<button type="button" class="aj-acc e${q.e}${va ? ' va ok' : ''}" data-aj-blanco="${o.b}"><b>${ajNombre(o.b)}</b><small>${va ? '✔ confirmar' : ajQuedaria(o)}</small></button>`; }).join('')}<button type="button" class="aj-acc no" data-aj="blancos" aria-label="Cerrar">✕</button></div>`;
 }
 // 🎁 El camino de lo que está por confirmar (o de la casilla que está bajo el mouse) y las cajitas que junta.
 function ajRecorre(){
@@ -634,10 +642,10 @@ function ajBarraHtml(){
     const lej = !us.length && ajLejos().length, noIt = I.solo ? '🎒 se usa solo' : us.length || lej ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'no llega al que lo provocó', cepo: 'no entra en ningún lado', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede';
     h += grupo('Consumible', 'it', bot('item', I.ico, I.n, usa ? '✔ tocá para confirmar' : lej ? `${rgo(I.alc)} · están lejos` : `${I.alc ? rgo(I.alc) + ' · ' : ''}no gasta la acción`, noIt && I.alc ? `${rgo(I.alc)} · ${noIt}` : noIt, det(`${I.ico} ${I.n}`, I.txt, {d: 0, alc: I.alc, otra: '🎒 Se usa una sola vez y no gasta la acción', no: I.solo ? '' : noIt}), 'it', 0, I.alc)); }
   const pide = ajFaltaOk(), sPide = pide && (ajPendiente() || ajUsando()) && (ajSel.salta ? R.sk.find(s => s.mueve) : R.sk.map(s => AJ.skDe(p.bi, s)).find(s => s.t === ajSel.arma));
-  const okH = !pide ? '' : ajDudaVa() ? ajCajaOk() : ajOkHtml(!ajPendiente() && !ajUsando() ? ajRecorre().cj.length ? 'moverse y 🎁 juntar la cajita' : 'el movimiento' : sPide ? `${sPide.ico} ${sPide.n}` : ajSel.arma === 'item' ? `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}` : AJ.golpeDe(p)), cel = ajCel(); if(cel) h += okH;   // (en la compu va al lado del nombre: entre los botones no entraba en un renglón)
+  const okH = !pide ? '' : ajDudaVa() ? ajCajaOk() : ajOkHtml(!ajPendiente() && !ajUsando() ? ajRecorre().cj.length ? 'moverse y 🎁 juntar la cajita' : 'el movimiento' : sPide ? `${sPide.ico} ${sPide.n}` : ajSel.arma === 'item' ? `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}` : AJ.golpeDe(p)), cel = ajCel(), bp = pide && ajBlancoPend(), bpH = bp ? ajBlancoHtml(bp, sPide ? `${sPide.ico} ${sPide.n}` : ajSel.arma === 'item' ? `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}` : `⚔️ ${AJ.golpeDe(p)}`) : ''; if(cel && !bp) h += okH;   // (en la compu va al lado del nombre: entre los botones no entraba en un renglón)
   h += `<div class="aj-grupo fin"><span>Terminar</span><div><button type="button" class="aj-acc fin" data-aj-acc="nada" data-aj-det="Termina el turno de este héroe, sin hacer nada más."><b>🏁 Terminar turno</b><small>${p.hizo && p.mov ? 'sin usar el consumible' : p.hizo ? ajSel.at === p.p ? 'sin usar el movimiento' : 'y quedarse acá' : seMovio ? 'sin usar la acción' : 'sin usar nada más'}</small></button>${pide || p.hizo || p.mov ? '' : '<button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button>'}</div></div>`;
   const s0 = R.sk.map(s => AJ.skDe(p.bi, s)).find(s => ajSel.salta ? s.mueve : s.t === ajSel.arma), que = ajSel.arma === 'item' && p.it ? AJ.ITEMS[p.it].txt : s0 ? s0.txt : '';   // en el teléfono no hay cartelito al pasar por encima
-  return `${cel || !pide ? nom : `<div class="aj-fila">${nom}${okH}</div>`}${que ? `<div class="aj-que">${que}</div>` : ''}<div class="aj-accs${pide ? ' pide' : ''}">${h}</div>`;
+  return `${bp ? nom + bpH : cel || !pide ? nom : `<div class="aj-fila">${nom}${okH}</div>`}${que ? `<div class="aj-que">${que}</div>` : ''}<div class="aj-accs${pide && !bp ? ' pide' : ''}">${h}</div>`;
 }
 // El cartelito de los botones: uno solo, arriba del botón que está bajo el mouse. En el teléfono no hace falta (la acción elegida ya se explica encima de los botones).
 let ajDet = null;

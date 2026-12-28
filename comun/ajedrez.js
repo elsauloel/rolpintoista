@@ -40,7 +40,7 @@ const tablero = RAD => {
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
-      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 a todos los que estén ahí y al lado, también a los propios. Quema lo que haya de madera y las plantas.'},
+      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 a todos los que estén ahí y al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas.'},
       {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 8, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
@@ -80,7 +80,7 @@ const tablero = RAD => {
     cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
-    botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Quema lo que haya de madera y las plantas. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
+    botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
     revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hasta que se mueva o actúe queda titilando: nadie le puede hacer nada. Hay 3 rondas para usarla.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
     cepo: {n: 'Cepo', ico: '🪤', alc: 3, txt: 'Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. El rival no se entera de que está.'},
@@ -499,9 +499,8 @@ const tablero = RAD => {
     if(it === 'antidoto') Object.assign(G.P[a.b], {ven: 0, raiz: 0, sil: 0, prov: -1});
     let ch = -1; if(it === 'gancho'){ ch = ahi(G, j.i, a.fin); if(ch >= 0){ const y = cerca(G, j.i, a.c); a.fin = y == null ? p.p : y; } p.p = a.fin; p.gan = 1; }
     if(it === 'botella') G.sue = (G.sue || []).filter(x => !(x.t === it && a.zona.includes(x.c))).concat(a.zona.map(c => ({c, t: it, h: G.ronda + 1})));
-    // La bomba también rompe los obstáculos y las cajitas de su zona (dueño, 2026-12-27).
-    const rot = it === 'bomba' ? rompe(G, a.zona) : it === 'botella' ? quema(G, a.zona) : [], cj = it === 'bomba' ? a.zona.filter(c => caja(G, c)) : [];
-    if(cj.length) G.sue = G.sue.filter(x => !(x.t === 'caja' && cj.includes(x.c)));
+    // La bomba también rompe los obstáculos y las cajitas de su zona (dueño, 2026-12-27); la botella las quema.
+    const rot = it === 'bomba' ? rompe(G, a.zona) : it === 'botella' ? quema(G, a.zona) : [], cj = it === 'bomba' || it === 'botella' ? sacaCajas(G, a.zona) : [];
     if(it === 'cepo') G.sue = (G.sue || []).concat(a.zona.map(c => ({c, t: it, h: 999, e: p.e, de: j.i, ...(c === a.c ? {m: 1} : {})})));
     ev.push({t: 'item', k: it, p: j.i, ...(it === 'cepo' ? {e: p.e} : {}), b: a.b, ob: ef, ...(a.c != null ? {c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.zona ? {zona: a.zona} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {})});
     if(ch >= 0) choque(G, j.i, ch, ev);
@@ -510,6 +509,8 @@ const tablero = RAD => {
   }
   // Rompe los obstáculos de esas casillas. `rot`: los rotos de la partida, para dibujar el mismo mapa sin ellos. `ter` se copia: la compu, al pensar, lo comparte con la partida.
   function rompe(G, l){ const r = l.filter(c => T(G)[c]); if(r.length){ const t = {...T(G)}; G.rot = (G.rot || []).concat(r.map(c => ({c, t: t[c]}))); r.forEach(c => { delete t[c]; }); G.ter = t; } return r; }
+  // Las cajitas de esas casillas se pierden, con lo que tengan adentro: la Bomba, la Bola de fuego (dueño, 2026-12-28) y la Botella.
+  const sacaCajas = (G, l) => { const r = l.filter(c => caja(G, c)); if(r.length) G.sue = G.sue.filter(x => !(x.t === 'caja' && r.includes(x.c))); return r; };
   const quema = (G, l) => { const r = rompe(G, l.filter(c => arde(G, c))); if(r.length) G.rot = G.rot.map(x => r.includes(x.c) ? {...x, q: 1} : x); return r; };   // (`q`: quedan cenizas)
   // Por dónde pasa la Embestida de verdad: rompe obstáculos, frena en un cepo (`fr`) y se lleva puesto al que estaba en sigilo (`h`; dueño, 2026-12-27).
   function carrera(G, i, at, fin){
@@ -562,7 +563,7 @@ const tablero = RAD => {
       if(a.trae != null) G.P[a.b].p = a.trae;
       golpear(G, ef);
       const o = a.ob.map(x => G.P[x]);
-      if(a.t === 'bola') rot = quema(G, a.zona);
+      const cj = a.t === 'bola' ? sacaCajas(G, a.zona) : []; if(a.t === 'bola') rot = quema(G, a.zona);
       if(a.t === 'sigilo') p.sig = 2;
       else if(a.t === 'daga'){ if(!ef[0].ojo) o[0].ven = 2; }
       else if(a.t === 'raices') o[0].raiz = 1;
@@ -575,7 +576,7 @@ const tablero = RAD => {
         if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) === 1){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los de al lado (dueño, 2026-12-26)
       }
       if(a.des) G.P[a.b].sig = 0;
-      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
+      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
       if(a.trae != null){ muerde(G, a.b, ev); abre(G, a.b, ev); }
     }
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
@@ -980,7 +981,7 @@ const tablero = RAD => {
   const quien = (D, p) => `${rol(p).n} ${deE(D, p.e)}`;
   function anotar(D, ev){
     ev.forEach(x => {
-      const rompio = x => x.rot ? ` · ${x.k === 'bola' ? 'quema' : 'rompe'} ${x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'}` : '';
+      const rompio = x => x.rot || x.cj ? ` · ${['bola', 'botella'].includes(x.k) ? 'quema' : 'rompe'} ${[x.rot && (x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'), x.cj && (x.cj.length > 1 ? x.cj.length + ' cajitas' : 'una cajita')].filter(Boolean).join(' y ')}` : '';
       const cae = o => { o.filter(y => y.ojo).forEach(y => TC.log(D, `🧿 El Amuleto protege al ${rol(D.aj.P[y.i]).n}: no le hace nada.`)); o.filter(y => y.tit).forEach(y => TC.log(D, `✨ ${rol(D.aj.P[y.i]).n} está titilando: no le hace nada.`)); cae0(o); }, cae0 = o => o.filter(y => y.m && !ev.some(z => z.t === 'ankh' && z.p === y.i)).forEach(y => TC.log(D, quieta(D.aj.P[y.i]) ? '🥜 Se rompe la Wallnut.' : `🪦 Cae: ${quien(D, D.aj.P[y.i])}.`));
       if(x.t === 'mov' && x.carga) TC.log(D, `${quien(D, D.aj.P[x.p])}: Embestida, sin pegarle a nadie${rompio(x)}.`);
       if(x.t === 'pasa') TC.log(D, `⏩ Pasa ${quien(D, D.aj.P[x.p])}.`);
@@ -993,7 +994,7 @@ const tablero = RAD => {
       else if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
       if(x.t === 'choca') TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} se choca con ${rol(D.aj.P[x.b]).n} en sigilo: ¡lo descubre!`);
       if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} ${x.arr ? '· −1' : 'y pierde el turno'}.`); cae(x.ob); }
-      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${x.rot || x.cj ? ` · ${x.k === 'botella' ? 'quema' : 'rompe'} ${[x.rot && (x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'), x.cj && (x.cj.length > 1 ? x.cj.length + ' cajitas' : 'una cajita')].filter(Boolean).join(' y ')}` : ''}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
+      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${rompio(x)}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda' && x.rot) TC.log(D, `🔥 El incendio quema ${x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'}.`);
       if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');

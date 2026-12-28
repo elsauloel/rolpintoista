@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1227zza').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228a').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -263,6 +263,8 @@ function ajRecorre(){
   else if(q && q.f < 0 && !ajDonde().size && !ajCorre && ajSel.at === p.p){ if(ajSel.salta) l = AJ.saltos(G, i).includes(q.c) ? [p.p, q.c] : []; else if(AJ.pasos(G, i).has(q.c)) l = AJ.camino(G, i, q.c); }
   const cj = AJ.cajasDe(G, i, l); return cj.length ? {l, cj} : no;
 }
+// ¿Hay que preguntar? Pasa por una cajita y también puede llegar sin tocarla (dueño, 2026-12-28).
+const ajDuda = () => !!ajSel && !ajSel.via && ajSel.at !== ajP()[ajSel.i].p && ajSel.sin == null && !!ajSel.cam && AJ.cajasDe(D.aj, ajSel.i, ajSel.cam).length > 0 && !!AJ.sinCajas(D.aj, ajSel.i, ajSel.at), ajDudaVa = () => ajDuda() && !ajPendiente() && !ajUsando();
 function ajElegirFicha(i){
   ajVeEq = -1;
   ajSel = {i, at: ajP()[i].p, via: '', arma: 'ataque', salta: false, paso: D.paso};
@@ -272,7 +274,7 @@ function ajElegirFicha(i){
 function ajLenguaSola(){ if(ajSel.arma === 'ataque' && !ajOpc().some(o => o.t === 'ataque') && ajOpc().some(o => o.t === 'lengua')) ajSel.arma = 'lengua'; }
 async function ajMoverA(c, via){
   const de = AJ.camino(D.aj, ajSel.i, c);
-  Object.assign(ajSel, {at: c, via, cam: via ? [ajSel.at, c] : de, salta: false, menu: ''}); if(ajSel.arma === 'lengua') ajSel.arma = 'ataque'; ajLenguaSola(); const i = ajSel.i, paso = D.paso;
+  Object.assign(ajSel, {at: c, via, sin: null, cam: via ? [ajSel.at, c] : de, salta: false, menu: ''}); if(ajSel.arma === 'lengua') ajSel.arma = 'ataque'; ajLenguaSola(); const i = ajSel.i, paso = D.paso;
   ajPintarHud();
   ajCorre = true; ajPintarTablero(); try{ await (via ? ajT.saltar(i, c) : ajT.andar(i, de)); }finally{ ajCorre = false; }
   if(!D || D.paso !== paso){ ajSel = null; pintar(); return ajCola(); }
@@ -348,9 +350,14 @@ async function ajHace(fn){
   if(ajManda) return; ajManda = true; const paso = D.paso; ajPintarHud(); ajPintarTablero();
   try{ const r = await conMesa(M => M.paso !== paso ? {error: 'La partida cambió: mirá de nuevo.'} : fn(M)); avisar(r); if(!r || r.error){ ajSel = null; } }finally{ ajManda = false; if(ajEs() && !ajCorre) pintar(); }
 }
-function ajConfirmar(o){
-  const {i, at, via} = ajSel, e = D.aj.turno;
-  return ajHace(M => AJ.mover(M, e, {i, at, via, t: o ? o.t : '', ...(o ? {espera: true} : {}), ...(o && o.it ? {usa: true} : {}), ...(o && o.g != null ? {g: o.g} : {}), b: o ? o.b : -1, ...(o && o.c != null ? {c: o.c} : {})}));
+async function ajConfirmar(o){
+  // Va a hacer algo sin haber contestado lo de la cajita: se lo pregunta acá.
+  if(ajDuda()){
+    const paso = D.paso, s = ajSel, r = await Confirmar.elegir(`Le queda${ajP()[s.i].v > 1 ? 'n' : ''} ${ajP()[s.i].v} de vida${ajTrampa() ? ', y puede ser una trampa (saca 1)' : '. La dejó un héroe: no es una trampa'}.`, {icono: '🎁', titulo: '¿Junta la cajita de paso?', opciones: [{valor: 'si', texto: '🎁 Juntarla'}, {valor: 'no', texto: '↪ No juntarla', detalle: 'Va por otro lado'}], no: 'Cancelar'});
+    if(!r || !D || D.paso !== paso || ajSel !== s) return; s.sin = r === 'no';
+  }
+  const {i, at, via, sin} = ajSel, e = D.aj.turno;
+  return ajHace(M => AJ.mover(M, e, {i, at, via, ...(sin ? {sin} : {}), t: o ? o.t : '', ...(o ? {espera: true} : {}), ...(o && o.it ? {usa: true} : {}), ...(o && o.g != null ? {g: o.g} : {}), b: o ? o.b : -1, ...(o && o.c != null ? {c: o.c} : {})}));
 }
 
 // ---------- El tablero ----------
@@ -398,7 +405,7 @@ function ajPintarTablero(){
   // Hasta dónde se mueve el rival que se tocó: solo eso. Si quedó marcado como blanco (en el teléfono espera el ✔), además del rojo.
   const pq = ajPendiente() && ajPend.q, mi = ajCorre ? -1 : ajMirado() >= 0 ? ajMirado() : pq && pq.f >= 0 && G.paso === 'jugar' && G.P[pq.f].e !== G.turno && ajSel && !ajDonde().size ? pq.f : -1;
   if(mi >= 0){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408 && !(pq && luz[c] === 0xf02008)) delete luz[c]; }); AJ.pasos(G, mi).forEach((_, c) => { if(c !== G.P[mi].p && !luz[c]) luz[c] = 0xffc400; }); }
-  { const r = mi >= 0 ? {l: [], cj: []} : ajRecorre(); if(!ajSel || !ajSel.salta) r.l.slice(1).forEach(c => { if(luz[c] !== 0xf02008) luz[c] = 0xffe9a8; }); r.cj.forEach(c => { luz[c] = 0xffb400; }); ajT.lleva(r.cj); }   // por dónde pasa, si junta una cajita
+  { const r = mi >= 0 ? {l: [], cj: []} : ajRecorre(); if(!ajSel || !ajSel.salta) r.l.slice(1).forEach(c => { if(luz[c] !== 0xf02008) luz[c] = 0xffe9a8; }); r.cj.forEach(c => { luz[c] = 0xffb400; }); ajT.lleva(r.cj, ajDudaVa() ? '🎁 ¿La junta?' : '🎁 ¡Se la lleva!'); ajT.duda(!ajCorre && ajDudaVa()); }   // por dónde pasa, si junta una cajita
   ajT.pintarLuces(luz); ajT.blancos(bla); ajT.elegir(ajSel ? ajSel.i : -1); const pd = ajPendiente() && ajMiTurno() ? ajPend.q : null; if(pd) ajT.confirma(ajGiros().length ? -1 : pd.f, pd.c, ajGiros().length > 0); else ajT.confirma(ajSel && !ajCorre && !ajManda && ajMiTurno() && G.paso === 'jugar' && (ajSel.at !== G.P[ajSel.i].p || ajUsando()) ? ajSel.i : -1);
 }
 
@@ -438,7 +445,7 @@ function ajEstadoTxt(){
   if(!ajSel && solo) return '👉 Te toca: elegí uno de tus héroes';
   if(!ajSel){ const l = G.P.map((p, i) => i).filter(ajPuede), le = `Le toca ${AJ.aE(D, G.turno)}`;
     return l.some(ajManejo) ? `👉 Mové ${[l.some(i => esMia(G.P[i].de)) && (l.filter(i => esMia(G.P[i].de)).length > 1 ? 'uno de los tuyos' : 'el tuyo'), l.some(i => ajManejo(i) && !esMia(G.P[i].de)) && 'el del equipo'].filter(Boolean).join(' o ')}${ajFaltan() ? `, o juega ${ajFaltan()}` : ''}` : `⏳ ${le}: ${ajFaltan()}`; }
-  if(ajSel.at !== G.P[ajSel.i].p && !ajUsando() && ajRecorre().cj.length) return '🎁 Se lleva la cajita: ✔ para confirmar, ✕ para volver';
+  if(ajSel.at !== G.P[ajSel.i].p && !ajUsando() && ajRecorre().cj.length) return ajDudaVa() ? '🎁 ¿Junta la cajita o va por otro lado?' : '🎁 Se lleva la cajita: ✔ para confirmar, ✕ para volver';
   if(G.P[ajSel.i].nue) return '🎁 Elegí con cuál te quedás';
   if(ajSel.salta) return '👆 Tocá adónde va';
   if(ajUsando() && ajSel.arma !== 'item') return '✔ para usarlo, ✕ para no';
@@ -627,7 +634,7 @@ function ajBarraHtml(){
     const lej = !us.length && ajLejos().length, noIt = I.solo ? '🎒 se usa solo' : us.length || lej ? '' : {potas: 'está sano', antidoto: 'nadie que lo necesite', bomba: 'no llega al que lo provocó', cepo: 'no entra en ningún lado', ojo: 'ya lo tienen', revive: AJ.quedaCaido(G, p.e) ? 'el caído está lejos' : 'ningún caído a tiempo', gancho: p.raiz ? 'con raíces' : 'nada de qué colgarse'}[p.it] || 'no se puede';
     h += grupo('Consumible', 'it', bot('item', I.ico, I.n, usa ? '✔ tocá para confirmar' : lej ? `${rgo(I.alc)} · están lejos` : `${I.alc ? rgo(I.alc) + ' · ' : ''}no gasta la acción`, noIt && I.alc ? `${rgo(I.alc)} · ${noIt}` : noIt, det(`${I.ico} ${I.n}`, I.txt, {d: 0, alc: I.alc, otra: '🎒 Se usa una sola vez y no gasta la acción', no: I.solo ? '' : noIt}), 'it', 0, I.alc)); }
   const pide = ajFaltaOk(), sPide = pide && (ajPendiente() || ajUsando()) && (ajSel.salta ? R.sk.find(s => s.mueve) : R.sk.map(s => AJ.skDe(p.bi, s)).find(s => s.t === ajSel.arma));
-  const okH = !pide ? '' : ajOkHtml(!ajPendiente() && !ajUsando() ? ajRecorre().cj.length ? 'moverse y 🎁 juntar la cajita' : 'el movimiento' : sPide ? `${sPide.ico} ${sPide.n}` : ajSel.arma === 'item' ? `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}` : AJ.golpeDe(p)), cel = ajCel(); if(cel) h += okH;   // (en la compu va al lado del nombre: entre los botones no entraba en un renglón)
+  const okH = !pide ? '' : ajDudaVa() ? ajCajaOk() : ajOkHtml(!ajPendiente() && !ajUsando() ? ajRecorre().cj.length ? 'moverse y 🎁 juntar la cajita' : 'el movimiento' : sPide ? `${sPide.ico} ${sPide.n}` : ajSel.arma === 'item' ? `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}` : AJ.golpeDe(p)), cel = ajCel(); if(cel) h += okH;   // (en la compu va al lado del nombre: entre los botones no entraba en un renglón)
   h += `<div class="aj-grupo fin"><span>Terminar</span><div><button type="button" class="aj-acc fin" data-aj-acc="nada" data-aj-det="Termina el turno de este héroe, sin hacer nada más."><b>🏁 Terminar turno</b><small>${p.hizo && p.mov ? 'sin usar el consumible' : p.hizo ? ajSel.at === p.p ? 'sin usar el movimiento' : 'y quedarse acá' : seMovio ? 'sin usar la acción' : 'sin usar nada más'}</small></button>${pide || p.hizo || p.mov ? '' : '<button type="button" class="aj-acc no" data-aj-acc="volver" title="Volver atrás (Esc)"><b>✕</b></button>'}</div></div>`;
   const s0 = R.sk.map(s => AJ.skDe(p.bi, s)).find(s => ajSel.salta ? s.mueve : s.t === ajSel.arma), que = ajSel.arma === 'item' && p.it ? AJ.ITEMS[p.it].txt : s0 ? s0.txt : '';   // en el teléfono no hay cartelito al pasar por encima
   return `${cel || !pide ? nom : `<div class="aj-fila">${nom}${okH}</div>`}${que ? `<div class="aj-que">${que}</div>` : ''}<div class="aj-accs${pide ? ' pide' : ''}">${h}</div>`;
@@ -871,19 +878,23 @@ const ajUsando = () => ajSel && ajSel.usa && !ajSel.salta ? ajDe(ajSel.arma).fin
 // ¿Hay algo por confirmar? El ✔ y el ✕ están sobre el tablero y también abajo, entre los botones (dueño, 2026-12-27: «hay veces que es más fácil tocar el menú»).
 const ajFaltaOk = () => ajPendiente() || !!ajSel && (ajSel.at !== ajP()[ajSel.i].p || !!ajUsando());
 const ajOkHtml = que => `<div class="aj-grupo pide"><span>Confirmar</span><div><button type="button" class="aj-acc si" data-aj-acc="si"><b>✔ Confirmar</b><small>${que}</small></button><button type="button" class="aj-acc no" data-aj-acc="no" aria-label="Cancelar" title="Cancelar"><b>✕</b></button></div></div>`;
-const ajPideOk = t => !!ajSel && t !== 'si' && t !== 'no' && (ajPendiente() ? t === (ajSel.salta ? 'salta' : ajSel.arma) : t === ajSel.arma && !!ajUsando());
+// (La que dejó un héroe nunca es una trampa.)
+const ajTrampa = () => AJ.cajasDe(D.aj, ajSel.i, ajSel.cam).some(c => !AJ.caja(D.aj, c).it);
+const ajCajaOk = () => `<div class="aj-grupo pide"><span>¿Junta la cajita?</span><div><button type="button" class="aj-acc si" data-aj-acc="si"><b>🎁 Juntarla</b><small>${ajTrampa() ? 'puede ser trampa: −1' : 'no es una trampa'}</small></button><button type="button" class="aj-acc sin" data-aj-acc="sin"><b>↪ No juntarla</b><small>va por otro lado</small></button><button type="button" class="aj-acc no" data-aj-acc="no" aria-label="Cancelar" title="Cancelar"><b>✕</b></button></div></div>`;
+const ajPideOk = t => !!ajSel && t !== 'si' && t !== 'sin' && t !== 'no' && (ajPendiente() ? t === (ajSel.salta ? 'salta' : ajSel.arma) : t === ajSel.arma && !!ajUsando());
 let ajElegidoA = 0;   // cuándo se eligió: un doble toque sin querer no confirma
 function ajAccion(t){
   if(!t) return; if(t === 'girai' || t === 'girad') return ajGira(t === 'girai' ? 1 : -1); if(t === 'nada?') return ajTerminaEnter();
   if(ajPideOk(t)){ if(Date.now() - ajElegidoA < 350) return; t = 'si'; }
   if(ajPendiente() && (t === 'si' || t === 'no')){ const q = ajPend.q; if(t === 'si') return ajToca(q, true); ajSoltarPend(); ajPintarTablero(); return ajPintarHud(); }
   if(!ajSel || !ajMiTurno()) return; if(ajP()[ajSel.i].nue) return toast('Primero elegí con cuál te quedás.');
+  if(t === 'sin'){ if(!ajDudaVa()) return; ajSel.sin = true; t = 'queda'; }   // va por el otro lado
   // El ✔ y el ✕ de la ficha: lo que se está por usar; si no, la casilla.
   const us = ajUsando(); if(t === 'si'){ if(us) return ajConfirmar(us); t = 'queda'; }
   if(t === 'no'){ if(us){ ajSel.arma = 'ataque'; ajSel.usa = false; ajLenguaSola(); ajPintarTablero(); return ajPintarHud(); } t = 'volver'; }
   if(t === 'nada') return ajConfirmar(null);
   // El ✔: se queda en esa casilla. Si todavía no actuó, le sigue tocando; si ya actuó, con esto terminó.
-  if(t === 'queda'){ const {i, at, via} = ajSel, e = D.aj.turno; return ajHace(M => AJ.mover(M, e, {i, at, via, t: '', b: -1, queda: true, espera: true})); }
+  if(t === 'queda'){ const {i, at, via, sin} = ajSel, e = D.aj.turno; return ajHace(M => AJ.mover(M, e, {i, at, via, ...(sin ? {sin} : {}), t: '', b: -1, queda: true, espera: true})); }
   if(t === 'volver'){ const i = ajSel.i; ajDeshacer(); if(ajP()[i].hizo) ajElegirFicha(i); ajPintarTablero(); return ajPintarHud(); }
   const bl = ajCel() ? ajAQuien(t) : [];
   if(bl.length){ ajSoltarPend(); ajElegidoA = Date.now(); Object.assign(ajSel, {arma: t, salta: false, usa: false, menu: bl.length > 1 ? t : ''}); if(bl.length === 1) return ajToca(ajTocado(bl[0]), true); ajPintarTablero(); return ajPintarHud(); }

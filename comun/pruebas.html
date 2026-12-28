@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1227zza"></script>
+<script src="tres-copas.js?v=ajedrez1228a"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1227zza"></script>
+<script src="ajedrez.js?v=ajedrez1228a"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17725,6 +17725,9 @@ prueba('♟️ 🎁 la cajita en paracaídas (dueño, 2026-12-27): se avisa una 
     let h = con({}, x), r = A.jugar(h, {i: 0, at, via: '', t: '', b: -1, queda: true}); si(r, 'pasa'); igual([h.P[0].p, cajas(h).length, !!A.ITEMS[h.P[0].it], h.sigue, r.ev.filter(z => z.t === 'mov').map(z => [z.c, z.va])], [at, 0, true, 0, [[[id(4, 6), x], at], [[x, at], undefined]]], 'la junta y sigue hasta donde iba');
     igual(A.camino(con({}, x, y), 0, at).length, 4, 'con movimiento de sobra, junta las dos'); igual(A.camino(con({it: 'potas'}, x, y), 0, at).length, 3, 'si ya lleva algo, una');
     const lejos = A.CEL.find(c => A.dist(c, id(4, 6)) === 1 && A.dist(c, at) === 3); igual(A.camino(con({}, lejos), 0, x), [id(4, 6), lejos, id(4, 6), x], 'va y vuelve'); igual(A.camino(con({}, lejos), 0, at).length, 3, 'si no le alcanza, derecho');
+    // También puede esquivarla, si hay otro camino (dueño, 2026-12-28).
+    igual(A.sinCajas(con({}, x), 0, at), [id(4, 6), y, at], 'por el otro lado'); igual([A.sinCajas(con({}, x, y), 0, x), A.sinCajas(con({}, x), 0, x)], [null, null], 'si termina en la cajita, no');
+    h = con({v: 1}, x); h.tr = 1; si(A.jugar(h, {i: 0, at, via: '', t: '', b: -1, queda: true, sin: true}), 'la esquiva'); igual([h.P[0].p, h.P[0].v, cajas(h)], [at, 1, [x]], 'llega sano y la cajita queda'); no(A.jugar(con({}, x), {i: 0, at: x, via: '', t: '', b: -1, sin: true}), 'no hay otro camino');
     // Ya llevaba uno: sigue, y elige al llegar; el otro queda donde estaba la cajita.
     h = con({it: 'potas'}, x); r = A.jugar(h, {i: 0, at, via: '', t: '', b: -1, queda: true}); si(r, 'pasa con uno'); const nue = h.P[0].nue; cierto(nue && h.P[0].p === at, 'elige allá'); si(A.jugar(h, {i: 0, elige: nue}), 'elige'); igual([h.P[0].it, h.sue.map(z => [z.c, z.it]), 'nueC' in h.P[0]], [nue, [[x, 'potas']], false], 'el suyo quedó atrás');
     // Caminar y pegar de una: la junta y pega igual. Con uno en la mano y sin `espera`, igual le queda elegir.

@@ -365,10 +365,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   // 🎁 Las que se va a llevar si confirma (dueño, 2026-12-27: «que uno ya entienda que se va a seleccionar la cajita»): saltan, con un aro y un cartel encima.
   const marcas = new Map();
-  function seLleva(l){
+  function seLleva(l, txt){
     marcas.forEach((m, c) => { if(!l.includes(c) || !manchas.has('caja' + c)){ m.e.remove(); S.remove(m.aro); marcas.delete(c); const g = manchas.get('caja' + c), k = g && g.children[0]; if(k){ k.position.y = 0; k.scale.setScalar(1); } } });
-    l.forEach(c => { if(marcas.has(c) || !manchas.has('caja' + c)) return; const e = document.createElement('div'); e.className = 'aj-et aj-se-lleva'; e.innerHTML = '<span>🎁 ¡Se la lleva!</span>'; e.p = pos(c, .05); etiquetas.appendChild(e); const aro = new T.Mesh(tor(.46, .045), basic(0xffd94a)); aro.rotation.x = PI / 2; aro.position.copy(pos(c)).setY(.15); S.add(aro); marcas.set(c, {e, aro}); suena('tic'); });
+    l.forEach(c => { if(marcas.has(c) || !manchas.has('caja' + c)) return; const e = document.createElement('div'); e.className = 'aj-et aj-se-lleva'; e.appendChild(document.createElement('span')); e.p = pos(c, .05); etiquetas.appendChild(e); const aro = new T.Mesh(tor(.46, .045), basic(0xffd94a)); aro.rotation.x = PI / 2; aro.position.copy(pos(c)).setY(.15); S.add(aro); marcas.set(c, {e, aro}); suena('tic'); });
+    marcas.forEach(m => { m.e.firstChild.textContent = txt; });
   }
+  // ¿Junta la cajita o la esquiva?: el ✔ sobre la ficha pasa a ser 🎁, y al lado aparece ↪.
+  function duda(si){ if(tic.classList.contains('duda') === si) return; tic.classList.toggle('duda', si); const b = tic.querySelector('.si'); b.textContent = si ? '🎁' : '✔'; b.setAttribute('aria-label', si ? 'Juntar la cajita' : 'Confirmar'); }
   const latir = s => marcas.forEach((m, c) => { const g = manchas.get('caja' + c), k = g && g.children[0]; m.e.hidden = !k; if(!k) return; const b = quieto ? .4 : Math.abs(Math.sin(s * 5)); k.position.y = b * .2; k.scale.setScalar(1.12); m.aro.scale.setScalar(1 + b * .12); m.aro.material.opacity = .65 + b * .35; });
   function suelo(l){
     const hay = new Set(l.map(x => x.t + x.c)); manchas.forEach((g, k) => { if(!hay.has(k)){ S.remove(g); manchas.delete(k); } });
@@ -407,7 +410,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const etiquetas = document.createElement('div'); etiquetas.className = 'aj-etiquetas'; caja0.appendChild(etiquetas);
   // El ✔ y el ✕ sobre la ficha que se acaba de mover (dueño, 2026-12-27): se confirma ahí mismo, sin ir a buscar el menú.
   const tic = document.createElement('div'); tic.className = 'aj-tic'; tic.hidden = true; let ticEn = -1, ticC = -1, ticGira = false;
-  tic.innerHTML = '<button type="button" class="gi" data-aj-acc="girai" aria-label="Girar a la izquierda">↺</button><button type="button" class="gi" data-aj-acc="girad" aria-label="Girar a la derecha">↻</button><button type="button" class="si" data-aj-acc="si" aria-label="Confirmar">✔</button><button type="button" class="no" data-aj-acc="no" aria-label="Cancelar">✕</button>'; caja0.appendChild(tic);
+  tic.innerHTML = '<button type="button" class="gi" data-aj-acc="girai" aria-label="Girar a la izquierda">↺</button><button type="button" class="gi" data-aj-acc="girad" aria-label="Girar a la derecha">↻</button><button type="button" class="si" data-aj-acc="si" aria-label="Confirmar">✔</button><button type="button" class="sin" data-aj-acc="sin" aria-label="No juntar la cajita">↪</button><button type="button" class="no" data-aj-acc="no" aria-label="Cancelar">✕</button>'; caja0.appendChild(tic);
   function confirma(i, c = -1, gira = false){ if(gira && !(ticGira && ticC === c)) tic.classList.toggle('arriba', v3.copy(pos(c, ALTO)).project(cam).y < -.1); ticGira = gira; tic.classList.toggle('gira', gira); if(gira) tic.style.transform = '';   // (el cepo: un comando fijo en el borde que no lo tapa)
     ticEn = i; ticC = i < 0 ? c : -1; tic.hidden = ticEn < 0 && ticC < 0; }   // sobre la ficha `i`, o sobre la casilla `c`   // (el ✔ solo confirma la casilla: el turno se termina con el botón de abajo)
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
@@ -915,6 +918,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, lleva: seLleva, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, lleva: seLleva, duda, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

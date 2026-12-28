@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228e"></script>
+<script src="tres-copas.js?v=ajedrez1228f"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228e"></script>
+<script src="ajedrez.js?v=ajedrez1228f"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17587,7 +17587,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   // La Pota: se cura él solo, sin pasarse. El cuerno: él y los suyos hasta a 2.
   g = G(['support', 0, 5, 5, 'potas'], ['mago', 0, 5, 6, '', {v: 1}], ['tanque', 1, 0, 0]); no(usa(g, 0), 'está sano'); g.P[0].v = 1; si(usa(g, 0), 'se la toma'); igual(g.P.map(p => p.v), [4, 1, 11], 'cura 3, solo a él');
   g = G(['warrior', 0, 4, 5, 'cuerno'], ['tanque', 1, 5, 5]); si(usa(g, 0), 'suena'); igual(A.opciones(g, 0, g.P[0].p).find(o => o.t === 'ataque').d, 4, 'se ve antes'); si(va(g, 0, 'ataque', {b: 1}), 'pega'); igual([g.P[1].v, g.P[0].cue], [7, 0], 'uno más, una vez');
-  // Antídoto: solo si hace falta.
+  // 💧 Agua bendita (antes, Antídoto): a los suyos, solo si hace falta; a un rival le rompe lo bueno (dueño, 2026-12-28).
+  { const h = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 6, 5, '', {esc: 1, ojo: 1}], ['warrior', 1, 4, 7], ['asalto', 1, 5, 6, '', {esc: 1, sig: 2}]), v = h.P[1].v; no(usa(h, 0, {b: 2}), 'no tiene nada que romperle'); no(usa(h, 0, {b: 3}), 'en sigilo no se lo ve'); const x = si(usa(h, 0, {b: 1}), 'le rompe todo');
+    igual([h.P[1].esc, h.P[1].ojo, h.P[1].v, h.P[0].it], [0, 0, v, ''], 'sin sacarle vida');
+    const k = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 8, 5, '', {esc: 1}], ['warrior', 1, 5, 5]); no(usa(k, 0, {b: 1}), 'lejos no llega'); k.P[1].p = A.id(6, 5); k.P[0].prov = 2; no(usa(k, 0, {b: 1}), 'provocado, solo al que lo provocó'); }
   g = G(['mago', 0, 4, 5, 'antidoto'], ['tanque', 1, 9, 5]); no(usa(g, 0, {b: 0}), 'está sano'); Object.assign(g.P[0], {ven: 2, raiz: 1, mal: 1, prov: 1, v: 1}); si(usa(g, 0, {b: 0}), 'se lo toma'); igual([g.P[0].ven, g.P[0].raiz, g.P[0].mal, g.P[0].prov, g.P[0].v], [0, 0, 0, -1, 3]);
   g = G(['mago', 0, 4, 5, 'antidoto'], ['warrior', 0, 6, 5, '', {ven: 1}], ['asalto', 0, 7, 5, '', {ven: 1}], ['tanque', 1, 0, 0]); no(usa(g, 0, {b: 2}), 'a 3 no llega'); igual([0, 1, 2].map(j => A.enfermo(g, j)), [false, true, true]); si(usa(g, 0, {b: 1}), 'a 2, sí'); igual(g.P[1].ven, 0);
   { const g = G(['mago', 0, 4, 5], ['tanque', 1, 0, 0]); Object.assign(g, {fg: 'normal', fgIni: 4, apuro: 0, ronda: 1}); const f = []; for(; g.ronda < 7; g.ronda++) f.push(A.faltaFuego(g)); igual(f, [3, 2, 1, 2, 1, 2], 'cuánto falta para el fuego'); g.fg = 'no'; igual(A.faltaFuego(g), 0); }

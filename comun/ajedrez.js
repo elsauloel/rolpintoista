@@ -76,7 +76,7 @@ const tablero = RAD => {
   // acción (`usar`), antes o después de moverse. Si la ficha cae sin usarlo, se pierde. Son más de ocho porque puede haber ocho fichas por lado. `alc`: a cuántas casillas.
   const ITEMS = {   // (`ojo` es el Amuleto: primero se llamó Ojo turco)
     potas: {n: 'Pota', ico: '🍺', cura: 3, txt: 'Se la toma él y se cura 3.'},
-    antidoto: {n: 'Antídoto', ico: '🧴', alc: 2, cura: 2, txt: 'A él o a un aliado hasta a 2 casillas: le saca veneno, raíces, maldición y provocación, y le cura 2.'},
+    antidoto: {n: 'Agua bendita', ico: '💧', alc: 2, cura: 2, txt: 'Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, y le cura 2. A un rival: le rompe el escudo, el amuleto y el cuerno.'},
     cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
@@ -90,7 +90,7 @@ const tablero = RAD => {
   const ANKH = 1;
   // Qué consumible le rinde a cada rol (dueño, 2026-12-27): cuántas partidas de más o de menos gana, de cada 100, contra llevar uno cualquiera. Medido con la compu jugando contra sí misma (51.000 partidas de
   // tres y de cinco fichas); en el orden de `ITEMS`. Si cambian los números de una ficha o de un consumible, hay que volver a medir.
-  const RINDE = {   // pota, antídoto, cuerno, ankh, bomba, botella, revivir, amuleto, cepo, gancho
+  const RINDE = {   // pota, agua bendita, cuerno, ankh, bomba, botella, revivir, amuleto, cepo, gancho
     warrior: [3, -2, -1, 10, 0, -1, -5, 2, -1, -4], tanque: [0, -2, 1, -4, 1, -2, 4, -2, 0, 3], asalto: [4, -2, 0, 2, 1, -2, 2, 1, 2, -8], shooter: [4, 1, 0, 5, 0, -4, 0, 2, 0, -8],
     mago: [0, 0, 1, 2, 2, -3, -1, -1, 0, 0], support: [4, -1, 2, -2, 1, -4, 3, 1, -1, -3], debuffer: [6, -2, 1, 0, 1, -3, 4, 0, 0, -8], summoner: [6, 0, 0, 1, 2, -4, 5, -1, 0, -9]
   };
@@ -393,7 +393,7 @@ const tablero = RAD => {
     return out;
   }
   // Qué le haría a cada uno (para mostrarlo antes de confirmar): [{i, d, m}] (d negativo = cura · m = cae).
-  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d)) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
+  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d)) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
   // El que cae queda tirado en su casilla (se le puede pasar por encima; quedarse ahí, no: `pisaCaido`). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
   const CADAVER = 3;
   const cadaver = (G, i) => { const p = G.P[i]; return !p || viva(p) || esInv(p) || anillo(p.p) < limite(G, G.ronda) ? 0 : Math.max(0, Math.min(CADAVER, CADAVER + 1 + (p.cae || G.ronda) - G.ronda)); };
@@ -419,7 +419,8 @@ const tablero = RAD => {
   }
   const giros = (G, i, at, c) => { if(G.P[i].it === 'botella') return muros(G, i, at, c); const v = cepoVale(G, i, at), l = [0, 1, 2, 3, 4, 5].map(g => ({g, zona: [c, paso1(c, g), paso1(c, (g + 1) % 6)]})).filter(x => x.zona.every(y => y != null && !T(G)[y]) && v(x.zona)), z = triangulo(G, at, c, v), n = l.findIndex(x => z && x.zona.join() === z.join()); return n < 0 ? [] : l.slice(n).concat(l.slice(0, n)); };
   // Cómo puede usar su consumible la ficha `i` parada en `at`: como `opciones`, con t 'item', `it`, y `zona` (las casillas que toca) o `fin` (dónde queda con el Gancho; `c` es de qué se cuelga).
-  // Lo que saca el Antídoto: ¿tiene algo de eso?
+  // 💧 El Agua bendita (dueño, 2026-12-28; antes, Antídoto; adentro sigue siendo `antidoto`): a los suyos les saca lo malo y a los rivales les rompe lo bueno. Qué le rompería a cada uno (el sigilo no: no se lo ve; titilando no se le puede hacer nada).
+  const bueno = (G, j) => { const q = G.P[j]; return q.sig || q.tit ? [] : ['esc', 'ojo', 'cue'].filter(k => q[k]); };
   const enfermo = (G, j) => { const q = G.P[j]; return !!(q.ven || q.raiz || q.mal || q.prov >= 0 && viva(G.P[q.prov])); };
   function usos(G, i, at){
     const p = G.P[i], it = p.it, I = ITEMS[it]; if(!I || I.solo) return [];
@@ -428,6 +429,7 @@ const tablero = RAD => {
     if(it === 'potas' && falta(i)) uno({ob: [i], cura: I.cura});
     if(it === 'cuerno') uno({ob: ami.filter(j => dist(at, pos(j)) <= I.alc)});
     if(it === 'antidoto') ami.forEach(j => { const q = G.P[j]; if(dist(at, pos(j)) <= I.alc && (falta(j) || enfermo(G, j))) uno({b: j, ob: [j], cura: I.cura}); });
+    if(it === 'antidoto') riv.forEach(j => { const l = dist(at, pos(j)) <= I.alc && !(p.prov >= 0 && viva(G.P[p.prov]) && p.prov !== j) ? bueno(G, j) : []; if(l.length) uno({b: j, ob: [j], saca: l}); });
     if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(!(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, d: I.d, zona: [c, ...VEC[c]]}); });
     if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
@@ -497,7 +499,7 @@ const tablero = RAD => {
     if(it === 'ojo') G.P[a.b].ojo = 1;
     if(it === 'revive'){ const q = G.P[a.b]; Object.assign(q, {...ficha(q.rol, q.e, q.p, q.de), v: ANKH, jugo: true, cd: q.cd.map(() => 0), it: '', uso: q.uso || '', cae: 0, ojo: 0, cue: 0, env: 0, mov: 0, gan: 0, hizo: 0, tit: 1}); G.P.forEach(x => { if(x.prov === a.b) x.prov = -1; }); }   // (titila hasta que se mueva o actúe; dueño, 2026-12-27. El que él había provocado queda libre)
     if(it === 'cuerno') a.ob.forEach(x => { G.P[x].cue = 1; });
-    if(it === 'antidoto') Object.assign(G.P[a.b], {ven: 0, raiz: 0, mal: 0, prov: -1});
+    if(it === 'antidoto') Object.assign(G.P[a.b], a.saca ? Object.fromEntries(a.saca.map(k => [k, 0])) : {ven: 0, raiz: 0, mal: 0, prov: -1});
     let ch = -1; if(it === 'gancho'){ ch = ahi(G, j.i, a.fin); if(ch >= 0){ const y = cerca(G, j.i, a.c); a.fin = y == null ? p.p : y; } p.p = a.fin; p.gan = 1; }
     if(it === 'botella') G.sue = (G.sue || []).filter(x => !(x.t === it && a.zona.includes(x.c))).concat(a.zona.map(c => ({c, t: it, h: G.ronda + 1})));
     // La bomba también rompe los obstáculos y las cajitas de su zona (dueño, 2026-12-27); la botella las quema.
@@ -702,6 +704,7 @@ const tablero = RAD => {
     if(u.it === 'revive') return 1 + valor(G.P[u.b]) * .1 + Math.min(...riv.map(q => dist(q.p, u.c))) * .05 - (anillo(u.c) < limite(G, G.ronda + 1) || sucio(G, u.c, 'botella') ? 3 : 0);
     if(u.it === 'potas') return efecto(G, u).reduce((s, x) => s - x.d, 0) - 2.9 + tarde;
     if(u.it === 'cuerno') return o.filter(q => !q.jugo && riv.some(r => alcanza(q, r.p))).length - (ami.length > 2 && !tarde ? 2.5 : 1.5);
+    if(u.it === 'antidoto' && u.saca){ const q = o[0], pegan = ami.filter(z => z !== p && !z.jugo && alcanza(z, q.p)).length + (p.hizo ? 0 : alcanza(p, q.p) ? 1 : 0); return (q.ojo && pegan ? 1.8 + pegan * .3 : 0) + (q.esc ? Math.min(3, pegan) * .6 : 0) + (q.cue && !q.jugo ? 1 : 0) - 1.7 + tarde * .5; }
     if(u.it === 'antidoto') return (o[0].raiz && !o[0].jugo ? 2 : 0) + (o[0].mal ? 1.5 : 0) + (o[0].ven || 0) * 1.5 + (o[0].v < rol(o[0]).v ? 1 : 0) - 2.4 + tarde;
     if(u.it === 'bomba') return efecto(G, u).reduce((s, x) => { const q = G.P[x.i], k = q.e === p.e ? -1.4 : 1; return s + (quieta(q) ? .5 * k : k * (x.d * 1.5 + (x.m ? 3 : 0))); }, 0) - 2.9 + tarde;
     if(u.it === 'botella') return u.zona.reduce((s, c) => { const q = viv.find(z => z.p === c); return s + (!q ? 0 : (q.e === p.e ? -2 : 1) * (q.jugo ? 1.6 : .5)); }, 0) - 1.5;
@@ -996,7 +999,7 @@ const tablero = RAD => {
       else if(x.t === 'caja') TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} abre la cajita: se lleva un consumible.`);
       if(x.t === 'choca') TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} se choca con ${rol(D.aj.P[x.b]).n} en sigilo: ¡lo descubre!`);
       if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} ${x.arr ? '· −1' : 'y pierde el turno'}.`); cae(x.ob); }
-      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${rompio(x)}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
+      if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d).map(y => `${rol(D.aj.P[y.i]).n} ${y.d > 0 ? '−' + y.d : '+' + -y.d}`); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${x.ob[0] && x.ob[0].saca ? ` y le rompe ${x.ob[0].saca.map(k => ({esc: 'el escudo', ojo: 'el amuleto', cue: 'el cuerno'})[k]).join(' y ')}` : ''}${a.length ? ` · ${a.join(', ')}` : ''}${rompio(x)}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda' && x.rot) TC.log(D, `🔥 El incendio quema ${x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'}.`);
       if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');
@@ -1099,7 +1102,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1};
   }
-  return {sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

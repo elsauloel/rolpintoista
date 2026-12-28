@@ -1,5 +1,6 @@
 """Un tema de pelea por mapa (propuesta 2026-12-28, todavía no está en el juego), en tres capas que se suman, con los instrumentos de musica_ajedrez.py y unos nuevos.
 Uso: python3 herramientas/musica_mapas.py <carpeta> taberna|bosque|templo (hacen falta numpy y ffmpeg)."""
+import sys, subprocess, numpy as np
 SALIDA = sys.argv[1]; QUE = sys.argv[2]
 from musica_ajedrez import *
 def vib(m, d, prof=.006, vel=5.4, tarda=.25): x = ej(d); return 2 * np.pi * np.cumsum(hz(m) * (1 + prof * np.sin(2 * np.pi * vel * x) * np.clip((x - tarda * .4) / tarda, 0, 1))) / R

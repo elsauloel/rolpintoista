@@ -112,4 +112,5 @@ Compu contra compu, separando las dos cosas (poner primero o segundo × mover pr
 - **Poner** segundo da solo unos 3 puntos con 3 o 4 héroes, y nada con 5.
 - **Por qué**: el Mago en su primer turno se teletransporta (4) y tira la Bola de fuego (4, más el de al lado): pega en el 98 % de las partidas de a tres, unos 5 puntos de vida. Sin Mago, el que mueve primero gana 45 %. Separar a los héroes baja el 78 a 67; ponerlos al fondo, no alcanza.
 - **Arreglos medidos** (gana el que mueve primero, con 3 / 4 / 5): la Bola arranca en espera, 44 / 39 / 42; el Teletransporte arranca en espera, 34 / 40 / 39; en la ronda 1 la Bola saca 1, 44 / 49 / 32; todos los skills en espera, 69 / 63. El más parejo entre tamaños: la Bola en espera (propuesto).
-- La compu, cuando gana, elige poner primero (normal y difícil): hoy es la mala con 3 y 4. Corregirlo cuando se decida el arreglo. **Espera al dueño.**
+- La compu, cuando gana, elige poner primero (normal y difícil): hoy es la mala con 3 y 4. Con el arreglo pasa a ser la buena: queda como está.
+- ✅ **Decidido** (dueño, 2026-12-28): la Bola de fuego arranca en espera, se usa desde la ronda 2. Y el que gana elige las dos cosas por separado. Con eso, de a dos: poner y jugar segundo gana 65 / 66 / 58 (3, 4 y 5 héroes); poner primero y jugar segundo, 58 / 60 / 59; jugar primero, entre 34 y 42.

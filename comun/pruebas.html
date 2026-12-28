@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1228r"></script>
+<script src="tres-copas.js?v=ajedrez1228t"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1228r"></script>
+<script src="ajedrez.js?v=ajedrez1228t"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17721,6 +17721,10 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   // Apurar: los que no pusieron plata no juegan. Amistoso, va derecho.
   D = mesa(2, {ajModo: 'duelo', ajPlata: false}); A.nuevaMano(D); cierto(A.enPPT(D), 'derecho al piedra, papel o tijera'); D = mesa(3, {ajModo: 'equipos', ajMonto: 5}); A.nuevaMano(D); A.poner(D, D.sillas[0].id); no(A.apurar(D), 'de un lado no puso nadie'); A.poner(D, D.sillas[1].id); si(A.apurar(D), 'apura'); igual([A.enPPT(D), A.activos(D).length], [true, 2], 'el tercero mira');
   // La práctica: la compu elige y juega sola hasta el final.
+  { const Q = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Q); A.listo(Q); while(A.enPPT(Q)) A.decide(Q) < 0 ? A.elegirPPT(Q, 0, 'papel') : A.decidir(Q, 0, 'mueve'); let puse = false; while(A.ubicando(Q)) if(Q.aj.turno === 0 && !puse){ puse = true; si(A.poneFicha(Q, 0, 'mago', A.dondePoner(Q.aj, 0, 'mago')), 'el mago'); } else A.poneSola(Q);
+    const k = Q.aj.P.findIndex(p => p.rol === 'mago' && p.e === 0), otros = Q.aj.P.filter(p => p.rol !== 'mago'); igual(Q.aj.P[k].cd, [1, 0], 'la Bola de fuego arranca en espera, el Teletransporte no'); cierto(otros.every(p => p.cd.every(c => c === 0)), 'los demás, listos'); const G1 = structuredClone(Q.aj); for(let z = 0; z < 60 && G1.ronda === 1; z++) A.pasar(G1); igual([G1.ronda, G1.P[k].cd[0]], [2, 0], 'en la ronda 2 ya está'); }
+  [[1, 1], [1, 2], [2, 1], [2, 2]].forEach(([p, m]) => { const Q = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Q); A.listo(Q); A.elegirPPT(Q, 0, 'papel', () => 0); si(A.decidir(Q, 0, {p, m}), 'elige las dos cosas'); igual(Q.aj.turno, p - 1, 'pone ' + p); while(A.ubicando(Q)) A.poneSola(Q); igual(Q.aj.turno, m - 1, 'juega ' + m); });
+  { const Q = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Q); A.listo(Q); A.elegirPPT(Q, 0, 'papel', () => 0); no(A.decidir(Q, 0, {p: 1}), 'faltan las dos'); const R = mesa(1, {ajModo: 'practica', ajPlata: false, ajDif: 'normal'}, 0); A.nuevaMano(R); A.listo(R); A.elegirPPT(R, 0, 'papel', () => .9); igual([R.aj.pptUlt.que, R.aj.prim], [{p: 2, m: 2}, 0], 'la compu, segunda en las dos'); }
   { const cu = {}; ['piedra', 'papel', 'tijera'].forEach(j => [0, .49, .5, .99].forEach(r => { const Q = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(Q); A.listo(Q); A.elegirPPT(Q, 0, j, () => r); const u = Q.aj.pptUlt; cierto(u.b !== j && u.g >= 0, 'contra la compu no hay empate: ' + j); cu[j + u.g] = (cu[j + u.g] || 0) + 1; })); igual(Object.values(cu), [2, 2, 2, 2, 2, 2], 'mitad y mitad'); }
   D = mesa(1, {ajModo: 'practica', ajPlata: false}, 0); A.nuevaMano(D); si(A.configurar(D, {fichas: 4}), 'cuatro'); cierto(A.armando(D), 'se configura'); si(A.listo(D), 'empieza'); for(let k = 0; k < 20 && A.enPPT(D); k++) A.decide(D) < 0 ? A.elegirPPT(D, 0, 'papel') : A.decidir(D, 0, 'pone'); while(A.ubicando(D)) A.poneSola(D);
   // El que viene cargado (dueño, 2026-12-27): siempre uno de los que le rinden, al azar, y sin repetir en el equipo.

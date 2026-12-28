@@ -40,7 +40,7 @@ const tablero = RAD => {
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
-      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 a todos los que estén ahí y al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas.'},
+      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, ini: 1, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 a todos los que estén ahí y al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas. Arranca en espera: se usa desde la ronda 2.'},
       {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 8, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
@@ -234,7 +234,7 @@ const tablero = RAD => {
     const y = o.it && S.find(p => p.it === o.it); if(y) y.it = ITEMS[o.da] && o.da !== o.it && !S.some(p => p.it === o.da) ? o.da : itemLibre(S);   // (se los cambian)
     G.P.push({...ficha(r, e, i, o.id || ''), ...(o.it ? {it: o.it} : {}), ...(r === 'summoner' ? {bi: bichoDe({bi: o.bi})} : {})});
     G.turno = (e + 1) % n;
-    if(losEq(n).every(x => puestos(G, x).length >= G.cada)){ G.ronda = 1; G.turno = quienEmpieza(G.abre, n); }
+    if(losEq(n).every(x => puestos(G, x).length >= G.cada)){ G.ronda = 1; G.turno = G.prim != null ? G.prim : quienEmpieza(G.abre, n); G.P.forEach(p => { p.cd = TIPOS[p.rol].sk.map(s => s.ini || 0); }); }   // (`ini`: el skill arranca en espera, esas rondas. La Bola de fuego: dueño, 2026-12-28, porque con ella el que movía primero, de a tres, ganaba el 78 %)
     const ev = [{t: 'pone', p: G.P.length - 1}]; G.ult = {n: G.ult.n + 1, ev};
     return {ev};
   }
@@ -962,19 +962,22 @@ const tablero = RAD => {
     const ult = {n: P.ronda, a: P.a, b: P.b, g}; D.paso++;
     if(g < 0){ D.aj.ppt = {a: '', b: '', ronda: P.ronda + 1}; D.aj.pptUlt = ult; TC.log(D, 'Empate: otra vez.'); return {ok: true}; }
     D.aj.pptUlt = ult; P.gana = g;
-    return modo(D) === 'practica' && g ? decidir(D, 1, DIFICULTADES[dificultad(D)].duda > 9 && (rnd || Math.random)() < .5 ? 'mueve' : 'pone', rnd) : {ok: true};
+    return modo(D) === 'practica' && g ? decidir(D, 1, ganoCompu(DIFICULTADES[dificultad(D)].duda, rnd || Math.random), rnd) : {ok: true};
   }
   function aUbicar(D, abre, pptUlt, rnd){
     medir(D, rnd, true); const {mapa, ter} = D.aj, n = eqMesa(D);
     D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D), n)).vacia(mapa, cuantas(D), abre, n), ter: ter || null, pptUlt, fg: ritmo(D.ajFuego), cj: ritmoCajas(D.ajCajas)};
   }
-  // El que gana elige (dueño, 2026-12-27): 'pone' la primera ficha (y actúa segundo) o 'mueve' primero (y el otro equipo pone la primera ficha). La compu prefiere actuar segunda: es una ventaja chica.
+  // El que gana elige las dos cosas por separado (dueño, 2026-12-28): `{p, m}`, si pone los héroes 1º o 2º y si juega 1º o 2º. ('pone' es {p: 1, m: 2} y 'mueve', {p: 2, m: 1}: lo que había antes.)
+  // La compu elige lo que más gana, medido: poner y jugar segunda (65 % de a tres, 66 de a cuatro, 58 de a cinco). Las fáciles, al azar.
+  const como = q => q === 'pone' ? {p: 1, m: 2} : q === 'mueve' ? {p: 2, m: 1} : q && [1, 2].includes(q.p) && [1, 2].includes(q.m) ? {p: q.p, m: q.m} : null;
+  const ganoCompu = (duda, z) => duda > 9 ? {p: z() < .5 ? 1 : 2, m: z() < .5 ? 1 : 2} : {p: 2, m: 2};
   const decide = D => enPPT(D) && D.aj.ppt.gana != null ? D.aj.ppt.gana : -1;
   function decidir(D, e, que, rnd){
-    const g = decide(D); if(g < 0 || !['pone', 'mueve'].includes(que)) return mal('Ahora no.');
+    const g = decide(D), c = como(que); if(g < 0 || !c) return mal('Ahora no.');
     if((e ? 1 : 0) !== g) return mal('Elige el que ganó.');
-    aUbicar(D, que === 'pone' ? g : 1 - g, {...D.aj.pptUlt, que}, rnd); D.paso++;
-    TC.log(D, que === 'pone' ? `Gana ${nombreE(D, g)}: pone el primer héroe, y actúa segundo.` : `Gana ${nombreE(D, g)}: actúa primero. El primer héroe lo pone el otro equipo.`);
+    aUbicar(D, c.p === 1 ? g : 1 - g, {...D.aj.pptUlt, que: c}, rnd); D.aj.prim = c.m === 1 ? g : 1 - g; D.paso++;
+    TC.log(D, `Gana ${nombreE(D, g)}: elige poner ${c.p === 1 ? 'primero' : 'segundo'} y jugar ${c.m === 1 ? 'primero' : 'segundo'}.`);
     return {ok: true};
   }
   // De quién es el héroe que se pone: del que lo pone, hasta que tenga los suyos; después, del equipo; y si no queda lugar, del compañero al que le falta (lo pone por él).
@@ -1118,7 +1121,7 @@ const tablero = RAD => {
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
   return {sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
-    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
+    es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, como, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);
 })();

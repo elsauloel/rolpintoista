@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228h').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228i').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -212,7 +212,7 @@ function ajBlancos(){
   return m;
 }
 // 👆 Elegir con quién jugar desde el menú (dueño, 2026-12-27): en tu turno, tocar el panel de tu equipo abre un botón por cada héroe que puede actuar, en vez de tener que acertarle al token.
-let ajLista = '';   // el paso en que se abrió (al pasar el turno, se cierra)
+let ajAbrio = '', ajLista = '';   // el paso en que se abrió (al pasar el turno, se cierra)
 const ajConLista = () => ajMiTurno() && AJ.enTablero(D) && !ajSel && !(D.aj.sigue >= 0), ajListaVa = () => ajConLista() && ajLista === D.mano + '|' + D.paso;
 // 🪪 Las tarjetas de un equipo (dueño, 2026-12-27): tocar el panel de cualquiera muestra a los suyos: la vida, los estados con lo que les queda, los skills, el consumible y si ya jugó. De un rival se sabe si lleva algo, no qué.
 let ajVeEq = -1;
@@ -380,6 +380,11 @@ function ajPintarTablero(){
   const G = D.aj;
   // El turno del bicho: queda elegido solo, para no gastar un clic.
   if(!ajSel && ajMiTurno() && G.paso === 'jugar' && G.sigue >= 0 && ajAvispon !== D.paso && ajManejo(G.sigue)){ ajAvispon = D.paso; ajElegirFicha(G.sigue); }
+  // Al empezar el turno se abre solo «¿Con quién jugás?»; si hay uno solo para elegir, ya queda elegido (dueño, 2026-12-28). Una vez por turno: si se cierra, queda cerrado.
+  if(ajConLista() && G.paso === 'jugar' && ajAbrio !== D.mano + '|' + D.paso){
+    ajAbrio = D.mano + '|' + D.paso; const l = ajP().map((_, i) => i).filter(ajPuede), m = l.filter(i => ajManejo(i));
+    if(l.length === 1 && m.length){ ajElegirFicha(l[0]); if(ajSigueCam) ajT.enfoca(ajCuadro(), [ajP()[l[0]].p]); } else if(m.length) ajLista = ajAbrio;
+  }
   ajT.mapa(G ? G.mapa : AJ.MAPAS[D.ajMapa] ? D.ajMapa : 'taberna', D.mano, G && {...AJ.obstaculos(G), ...Object.fromEntries((G.rot || []).map(x => [x.c, x.t]))}, AJ.RAD, G && G.P ? AJ.cuantosEq(G) : AJ.eqMesa(D));   // (con los que rompió la bomba, para que los demás no cambien de lugar; `rotos` los saca)
   ajT.zonas(G && G.P && G.paso !== 'ubicar' ? .1 : .62); ajT.lado(ajMiLado(), G && G.P ? AJ.cuantosEq(G) : AJ.eqMesa(D));
   const luz = {}, bla = {}, quieto = !ajCorre && !(G && G.P && ajFalta());

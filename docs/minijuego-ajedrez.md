@@ -172,7 +172,7 @@ Qué va en cada momento lo dice `Ajedrez.musica(D)`; la toca `taberna/musica-aje
 
 - **Menú** (76 s, la del tráiler estirada): mientras se eligen las fichas. Al empezar la partida, el **final del tráiler**.
 - **Pelea, una por mapa** (dueño, 2026-12-28; `herramientas/musica_mapas.py`, 47–49 s): 🍺 un baile de taberna con violín y concertina, 🌲 flauta, arpa y troncos, 🏛️ tambores hondos, monjes y una caña. Cada una en tres capas que suenan juntas y se suman: 1 al principio; 2 desde la ronda 3 o con el primer caído; 3 con un tercio de las fichas caídas, o si a un equipo le queda una sola (y ya cayó alguien).
-- **Fuego** (47 s), más rápida, con un golpe de entrada, cuando se prende el borde. Al terminar la partida, silencio.
+- **Fuego, también uno por mapa** (dueño, 2026-12-28; 44–45 s): el violín al galope, la flauta sin aire, los tambores al doble. Más rápida, con un golpe de entrada, cuando se prende el borde. Al terminar la partida, silencio.
 - Arriba a la derecha: 🎵 silencia la música, 🔊 los sonidos, y la barrita es el volumen de los dos. Todo es **solo para esa persona** (se guarda en el navegador). Con la pestaña tapada se pausa. No suena hasta el primer clic (regla de los navegadores).
 
 ### El ambiente de cada escenario (2026-12-26)

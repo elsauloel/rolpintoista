@@ -102,4 +102,4 @@ Medido con la compu contra sí misma, clases y consumibles al azar (14.700 parti
 ## 🎵 Una música por mapa y otro ambiente para la taberna (dueño, 2026-12-28)
 
 - ✅ **Música de cada mapa** y ✅ **ambiente real de la taberna** (la «llena de gente», con risas grabadas): en el juego.
-- **Un fuego por mapa**: hechas tres propuestas (`musica_mapas.py`, `fuego-taberna`, `fuego-bosque`, `fuego-templo`) para que el dueño las compare con el actual. Dijo que es muy probable que quede el mismo para todos; hasta que elija, sigue ese.
+- ✅ **Un fuego por mapa**: el dueño eligió los tres nuevos; están en el juego.

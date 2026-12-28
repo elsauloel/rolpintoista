@@ -1,7 +1,7 @@
 /* =========================================================
    🎵 LA MÚSICA Y LOS SONIDOS DEL AJEDREZ (dueño, 2026-12-26). Qué va en cada momento lo dice `Ajedrez.musica(D)`; acá solo se toca:
    · menú (la del tráiler, estirada) mientras se eligen las fichas · al empezar la partida, el final de ese tema
-   · la pelea, una por mapa (herramientas/musica_mapas.py), en tres capas que van juntas y se suman (`nivel`) · el fuego, otra más urgente, con su golpe de entrada.
+   · la pelea, una por mapa (herramientas/musica_mapas.py), en tres capas que van juntas y se suman (`nivel`) · el fuego, también una por mapa, más urgente, con su golpe de entrada.
    Los demás mp3 (taberna/musica/) los arma herramientas/musica_ajedrez.py. Los que se repiten llevan un pedacito de más, que es su propio principio:
    se repite desde AIRE hasta AIRE + lo que dura, y no se nota el empalme.
    Los efectos (`efecto(cuál, dentro de cuántos segundos, qué tan fuerte)`) van todos en efectos.mp3 (herramientas/efectos_ajedrez.py); cada vez salen un poquito distintos, para que no cansen.
@@ -9,8 +9,8 @@
    🎵 calla la música, 🔊 los efectos, y la barrita es el volumen de los dos. Todo eso es de cada uno (localStorage). Los navegadores no dejan sonar nada hasta el primer clic.
    ========================================================= */
 const MusicaAjedrez = (() => {
-  const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, fuego: 47.36}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '2', toco = [], CLAVE = 'taberna-musica';
-  const PELEAS = ['taberna', 'bosque', 'templo'], deMapa = m => PELEAS.includes(m) ? m : PELEAS[0], temas = (t, m) => t === 'pelea' ? [1, 2, 3].map(i => deMapa(m) + i) : [t], dura = (t, m) => DURA[t === 'pelea' ? deMapa(m) : t];
+  const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, 'fuego-taberna': 45.056, 'fuego-bosque': 43.84, 'fuego-templo': 43.776}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '2', toco = [], CLAVE = 'taberna-musica';
+  const PELEAS = ['taberna', 'bosque', 'templo'], deMapa = m => PELEAS.includes(m) ? m : PELEAS[0], temas = (t, m) => t === 'pelea' ? [1, 2, 3].map(i => deMapa(m) + i) : [t === 'fuego' ? 'fuego-' + deMapa(m) : t], dura = (t, m) => DURA[t === 'pelea' ? deMapa(m) : temas(t, m)[0]];
   let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){}
   let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false;
   const cache = new Map();
@@ -31,7 +31,7 @@ const MusicaAjedrez = (() => {
   const capa = (i, nivel) => i < nivel ? .8 : 0;
   async function va(){
     if(!ctx || pref.no) return;
-    const q = quiere; if(suena && suena.t === q.t && (q.t !== 'pelea' || suena.mapa === deMapa(q.mapa))){ if(q.t === 'pelea') suena.voces.forEach((x, i) => x.g.gain.setTargetAtTime(capa(i, q.nivel), Math.max(ctx.currentTime, suena.desde), .7)); return; }
+    const q = quiere; if(suena && suena.t === q.t && (q.t === 'menu' || suena.mapa === deMapa(q.mapa))){ if(q.t === 'pelea') suena.voces.forEach((x, i) => x.g.gain.setTargetAtTime(capa(i, q.nivel), Math.max(ctx.currentTime, suena.desde), .7)); return; }
     const yo = ++turno, antes = suena;
     if(!q.t){ if(antes) calla(antes, ctx.currentTime, 2.4); suena = null; return; }
     const entra = antes && antes.t === 'menu' && q.t === 'pelea' ? 'empieza' : antes && antes.t === 'pelea' && q.t === 'fuego' ? 'prende' : '';
@@ -42,10 +42,10 @@ const MusicaAjedrez = (() => {
     const golpe = e && voz(e, ya, 1), voces = b.map((x, i) => voz(x, ya + espera, q.t === 'pelea' ? capa(i, quiere.nivel) : .85, dura(q.t, q.mapa)));
     suena = {t: q.t, mapa: deMapa(q.mapa), desde: ya + espera, voces: golpe ? [...voces, golpe] : voces}; if(golpe) suena.voces = voces, golpe.s.onended = () => golpe.g.disconnect();
     // Lo que viene después se va bajando desde ahora, para que entre justo.
-    (q.t === 'menu' ? ['empieza'] : q.t === 'pelea' ? ['prende', 'fuego'] : []).forEach(n => trae(n).catch(() => {})); prepara();
+    (q.t === 'menu' ? ['empieza'] : q.t === 'pelea' ? ['prende', ...temas('fuego', q.mapa)] : []).forEach(n => trae(n).catch(() => {})); prepara();
   }
   // La pelea del mapa elegido se baja desde el menú; las de los otros mapas se sueltan (ocupan bastante memoria en un teléfono).
-  function prepara(){ if(!ctx || pref.no || !quiere.mapa || !['menu', 'pelea'].includes(quiere.t)) return; const l = temas('pelea', quiere.mapa); [...cache.keys()].forEach(k => { if(/^(taberna|bosque|templo)\d$/.test(k) && !l.includes(k)) cache.delete(k); }); l.forEach(n => trae(n).catch(() => {})); }
+  function prepara(){ if(!ctx || pref.no || !quiere.mapa || !['menu', 'pelea'].includes(quiere.t)) return; const l = temas('pelea', quiere.mapa); [...cache.keys()].forEach(k => { if(/^(taberna|bosque|templo)\d$/.test(k) && !l.includes(k) || k.startsWith('fuego-') && k !== temas('fuego', quiere.mapa)[0]) cache.delete(k); }); l.forEach(n => trae(n).catch(() => {})); }
   function pone(m){ if(m.t === quiere.t && m.nivel === quiere.nivel && (m.mapa || '') === quiere.mapa && (suena || !m.t)) return; const otro = (m.mapa || '') !== quiere.mapa; quiere = {t: m.t || '', nivel: m.nivel || 0, mapa: m.mapa || ''}; va(); if(otro) prepara(); }
   // Los efectos: se bajan una vez, todos juntos. Si no llegaron, o la pestaña está tapada, no suenan (nunca después).
   function traeEfectos(){ if(!efectos && ctx){ efectos = {ya: null, ult: {}}; const q = efectos; Promise.all([fetch('musica/efectos.json?v=' + VER_EF).then(r => r.json()), fetch('musica/efectos.mp3?v=' + VER_EF).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => { q.ya = {d, b}; }).catch(() => { efectos = null; }); } }

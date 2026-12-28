@@ -977,7 +977,8 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-musica button{position:relative}
 .aj-musica button.no{filter:grayscale(1);opacity:.6}
 .aj-musica button.no::after{content:'';position:absolute;left:5px;right:5px;top:calc(50% - 1px);height:2px;background:#ff8a6a;transform:rotate(-45deg)}
-.aj-musica.no input{opacity:.35}
+.aj-musica.no #vol-musica{opacity:.35}
+.aj-vol{display:none}   /* (el menú de volumen es del teléfono: ajedrez-celular.css) */
 /* Los modos del ajedrez (T16): cómo se juega y quién va de cada lado */
 .aj-centro.espera{max-width:620px;width:min(620px,94%)}.aj-por{flex-wrap:wrap}.aj-por .aj-monto{font-size:24px}
 .aj-bandos{display:flex;gap:12px;align-items:stretch;justify-content:center;margin:12px 0 0}.aj-bandos>i{align-self:center;color:var(--muted)}

@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228o').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1228p').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -706,7 +706,7 @@ const AJ_BOT = {
   '#aj-ve-rol': ['🎭 Roles', 'Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Support… Se prende y se apaga.'],
   '#aj-cam': ['🎥 Cámara', 'Abre los botones para acercar, alejar y girar el tablero, y para elegir si la cámara sigue sola al equipo que le toca.'],
   '#aj-teclas': ['⌨️ Teclas', 'La lista de teclas para jugar más rápido.'],
-  '#btn-musica': ['🎵 Música', 'La prende y la apaga, solo para vos.'], '#btn-efectos': ['🔊 Sonidos', 'Prende y apaga los golpes, los pasos y el fuego, solo para vos.'],
+  '#btn-musica': ['🎵 Música', 'Sirve para silenciarla o cambiarle el volumen, solo para vos.'], '#btn-efectos': ['🔊 Sonidos', 'Los golpes, los pasos y el ambiente del lugar: sirve para silenciarlos o cambiarles el volumen, solo para vos.'],
   '#btn-cronica': ['📜 Crónica', 'Todo lo que fue pasando en la partida, renglón por renglón. Sirve si te perdiste una jugada.'], '#btn-reglas': ['? Reglas', 'Cómo se juega, de principio a fin.'],
   '.aj-lado': ['👥 El equipo', 'Cada dibujo es un héroe: apagado, ya jugó en esta ronda; tachado, cayó. El recuadro brillante es el del equipo que está jugando. Al tocarlo se abren las tarjetas de sus héroes, con la vida y los estados.'],
   '.aj-ronda': ['La ronda', 'Una ronda termina cuando jugaron todos los héroes. Al lado del fuego, cuánto falta para que el incendio empiece o avance.'],

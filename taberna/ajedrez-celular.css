@@ -67,3 +67,8 @@ body.con-ajedrez .solapa,body.con-ajedrez.sin-lado .solapa{display:block;top:9px
 .aj-centro.equipa .aj-it-l{display:grid;grid-template-columns:1fr 1fr;gap:5px}.aj-centro.equipa .aj-it-l .mini{margin:0;padding:4px 5px;font-size:14px;line-height:1.15}.aj-centro.equipa .aj-sks{font-size:14px}
 .aj-centro.equipa{overflow-x:hidden}.aj-centro.equipa .aj-pie{margin-left:-8px;margin-right:-8px}
 html:has(body.con-ajedrez),body.con-ajedrez{min-height:0;overscroll-behavior:none}   /* (sin esto la página mide lo que la pantalla sin la barra del navegador, y se corre) */
+/* 🎵🔊 El menú de volumen (dueño, 2026-12-28): se abre con cualquiera de los dos botones */
+.aj-vol:not([hidden]){display:grid;gap:12px;position:fixed;z-index:70;top:62px;left:8px;right:8px;max-width:400px;padding:14px;border:1px solid var(--brass);border-radius:14px;background:rgba(20,12,6,.98);box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.aj-vol>div{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding-bottom:12px;border-bottom:1px dashed #5b4127}.aj-vol b{font:700 19px/1.1 Grenze,serif}.aj-vol small{color:var(--muted);font-size:14px;text-align:center}
+.aj-musica .aj-vol button{width:auto;height:auto;min-height:42px;padding:0 14px;border-radius:12px;font-size:15px}.aj-musica .aj-vol .no button{border-color:#8ff0ac;background:linear-gradient(#2f8a4c,#1f6637);color:#fff}
+.aj-musica .aj-vol input{width:100%;height:36px}.aj-vol i{font-style:normal;font-size:15px;text-align:right;min-width:74px;color:#ffe9b0}.aj-vol .no i{color:#ff9d80}.aj-vol .no input{opacity:.5}

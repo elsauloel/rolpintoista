@@ -6,21 +6,21 @@
    se repite desde AIRE hasta AIRE + lo que dura, y no se nota el empalme.
    Los efectos (`efecto(cuál, dentro de cuántos segundos, qué tan fuerte)`) van todos en efectos.mp3 (herramientas/efectos_ajedrez.py); cada vez salen un poquito distintos, para que no cansen.
    El ambiente (`ambiente(mapa)`): el fondo de ese lugar, muy bajito, y cada tanto uno de sus sonidos sueltos, al azar (herramientas/ambiente_ajedrez.py). Va con el 🔊.
-   🎵 calla la música, 🔊 los efectos, y la barrita es el volumen de los dos. Todo eso es de cada uno (localStorage). Los navegadores no dejan sonar nada hasta el primer clic.
+   🎵 calla la música, 🔊 los efectos, y la barrita es el volumen de los dos. En el teléfono, cualquiera de los dos botones abre un menú con el volumen de cada uno y para silenciarlo (`menu`; dueño, 2026-12-28). Todo eso es de cada uno (localStorage). Los navegadores no dejan sonar nada hasta el primer clic.
    ========================================================= */
 const MusicaAjedrez = (() => {
   const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, 'fuego-taberna': 45.056, 'fuego-bosque': 43.84, 'fuego-templo': 43.776}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '2', toco = [], CLAVE = 'taberna-musica';
   const PELEAS = ['taberna', 'bosque', 'templo'], deMapa = m => PELEAS.includes(m) ? m : PELEAS[0], temas = (t, m) => t === 'pelea' ? [1, 2, 3].map(i => deMapa(m) + i) : [t === 'fuego' ? 'fuego-' + deMapa(m) : t], dura = (t, m) => DURA[t === 'pelea' ? deMapa(m) : temas(t, m)[0]];
-  let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){}
+  let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){} if(pref.vm == null) pref.vm = pref.v; if(pref.ve == null) pref.ve = pref.v;   // (cada uno con su volumen; antes era uno solo, `v`)
   let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false;
   const cache = new Map();
   const trae = n => { if(!cache.has(n)) cache.set(n, fetch(`musica/${n}.mp3?v=${VER}`).then(r => { if(!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { cache.delete(n); throw e; })); return cache.get(n); };
-  const mudo = () => pref.no && pref.sinEf, fuerza = () => (pref.v / 100) ** 1.6;   // (el oído no es parejo: así la barra se siente pareja)
+  const mudo = () => pref.no && pref.sinEf, fuerza = v => (v / 100) ** 1.6, gMus = () => pref.no ? 0 : fuerza(pref.vm), gEf = () => pref.sinEf ? 0 : fuerza(pref.ve);   // (el oído no es parejo: así la barra se siente pareja)
   function arranca(){
     if(ctx || !(window.AudioContext || window.webkitAudioContext)) return !!ctx;
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); maestro = ctx.createGain(); maestro.gain.value = fuerza();
+    ctx = new (window.AudioContext || window.webkitAudioContext)(); maestro = ctx.createGain(); maestro.gain.value = 1;
     const tope = ctx.createDynamicsCompressor(); tope.threshold.value = -5; tope.ratio.value = 14; tope.attack.value = .003; tope.release.value = .2; maestro.connect(tope); tope.connect(ctx.destination);
-    canal = ctx.createGain(); canal.gain.value = pref.no ? 0 : 1; canal.connect(maestro); canalEf = ctx.createGain(); canalEf.gain.value = pref.sinEf ? 0 : 1; canalEf.connect(maestro); return true;
+    canal = ctx.createGain(); canal.gain.value = gMus(); canal.connect(maestro); canalEf = ctx.createGain(); canalEf.gain.value = gEf(); canalEf.connect(maestro); return true;
   }
   function voz(buf, cuando, vol, dura){
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(canal);
@@ -74,13 +74,21 @@ const MusicaAjedrez = (() => {
   // Con la pestaña tapada o en silencio, se pausa donde estaba.
   function pausa(){ if(!ctx) return; if(document.hidden || mudo()){ if(ctx.state === 'running') ctx.suspend(); } else if(tocaron) ctx.resume().then(() => { va(); vaAmb(); }).catch(() => {}); }
   function guarda(){ try{ localStorage.setItem(CLAVE, JSON.stringify(pref)); }catch(_){} pinta(); }
-  function aplica(){ guarda(); if(!ctx){ if(!mudo()) primero(); return; } canal.gain.setTargetAtTime(pref.no ? 0 : 1, ctx.currentTime, .06); canalEf.gain.setTargetAtTime(pref.sinEf ? 0 : 1, ctx.currentTime, .06); maestro.gain.setTargetAtTime(fuerza(), ctx.currentTime, .05); if(mudo()) setTimeout(pausa, 350); else pausa(); }
-  const silencia = no => { pref.no = no; aplica(); }, silenciaEf = no => { pref.sinEf = no; aplica(); if(!no) setTimeout(() => efecto('turno'), 150); };
-  function volumen(v){ pref.v = Math.max(5, Math.min(100, +v || 0)); if(mudo()) pref.no = pref.sinEf = false; aplica(); }
-  function pinta(){ const c = document.getElementById('aj-musica'); if(!c) return; const p = (id, no, q) => { const b = c.querySelector(id); b.classList.toggle('no', no); b.title = `${no ? 'Poner' : 'Silenciar'} ${q} (solo para vos)`; b.setAttribute('aria-pressed', no); }; p('#btn-musica', pref.no, 'la música'); p('#btn-efectos', pref.sinEf, 'los sonidos'); c.classList.toggle('no', mudo()); c.querySelector('input').value = pref.v; }
+  function aplica(){ guarda(); if(!ctx){ if(!mudo()) primero(); return; } canal.gain.setTargetAtTime(gMus(), ctx.currentTime, .06); canalEf.gain.setTargetAtTime(gEf(), ctx.currentTime, .06); if(mudo()) setTimeout(pausa, 350); else pausa(); }
+  const silencia = no => { pref.no = no; if(!no && !pref.vm) pref.vm = 60; aplica(); }, silenciaEf = no => { pref.sinEf = no; if(!no && !pref.ve) pref.ve = 60; aplica(); if(!no) setTimeout(() => efecto('turno'), 150); };
+  function volumen(v){ pref.v = pref.vm = pref.ve = Math.max(5, Math.min(100, +v || 0)); if(mudo()) pref.no = pref.sinEf = false; aplica(); }
+  // El menú del teléfono: el volumen de uno solo (en cero, queda silenciado).
+  function volumenDe(q, v){ v = Math.max(0, Math.min(100, +v || 0)); if(q === 'musica'){ pref.vm = v; pref.no = !v; } else { pref.ve = v; pref.sinEf = !v; } aplica(); }
+  function menu(si){ const m = document.getElementById('aj-vol'); if(m) m.hidden = si == null ? !m.hidden : !si; }
+  function pinta(){ const c = document.getElementById('aj-musica'); if(!c) return; const p = (id, no, q) => { const b = c.querySelector(id); b.classList.toggle('no', no); b.title = `${no ? 'Poner' : 'Silenciar'} ${q} (solo para vos)`; b.setAttribute('aria-pressed', no); }; p('#btn-musica', pref.no, 'la música'); p('#btn-efectos', pref.sinEf, 'los sonidos'); c.classList.toggle('no', mudo()); c.querySelector('#vol-musica').value = Math.max(pref.vm, pref.ve);
+    c.querySelectorAll('[data-vol]').forEach(f => { const mus = f.dataset.vol === 'musica', no = mus ? pref.no : pref.sinEf, v = mus ? pref.vm : pref.ve; f.classList.toggle('no', no); f.querySelector('input').value = no ? 0 : v; f.querySelector('i').textContent = no ? mus ? 'Silenciada' : 'Silenciados' : v + '%'; f.querySelector('button').textContent = no ? '🔈 Activar' : '🔇 Silenciar'; }); }
   function primero(){ tocaron = true; if(mudo() || !arranca()) return; traeEfectos(); if(ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); va(); vaAmb(); }
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if(!tocaron || ctx && ctx.state !== 'running') primero(); }, true));
   document.addEventListener('visibilitychange', pausa);
-  const c = document.getElementById('aj-musica'); if(c){ c.querySelector('#btn-musica').addEventListener('click', () => silencia(!pref.no)); c.querySelector('#btn-efectos').addEventListener('click', () => silenciaEf(!pref.sinEf)); c.querySelector('input').addEventListener('input', ev => volumen(ev.target.value)); pinta(); }
-  return {pone, ambiente, suelto, efecto, silencia, silenciaEf, volumen, sonaron: () => toco.splice(0), estado: () => ({pref: {...pref}, quiere, suena: suena && suena.t, mapa: suena && suena.mapa, bajadas: [...cache.keys()], capas: suena && suena.voces.map(x => +x.g.gain.value.toFixed(2)), ctx: ctx && ctx.state, ambiente: amb && {q: amb.q, vol: +amb.g.gain.value.toFixed(2)}}), mide: () => { const a = ctx.createAnalyser(); a.fftSize = 32768; maestro.connect(a); return () => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }; }};
+  const c = document.getElementById('aj-musica'); if(c){ 
+    const cel = () => ajCel();
+    c.querySelector('#btn-musica').addEventListener('click', () => cel() ? menu() : silencia(!pref.no)); c.querySelector('#btn-efectos').addEventListener('click', () => cel() ? menu() : silenciaEf(!pref.sinEf)); c.querySelector('#vol-musica').addEventListener('input', ev => volumen(ev.target.value));
+    c.querySelectorAll('[data-vol]').forEach(f => { const q = f.dataset.vol, i = f.querySelector('input'); i.addEventListener('input', () => volumenDe(q, i.value)); if(q === 'efectos') i.addEventListener('change', () => efecto('turno')); f.querySelector('button').addEventListener('click', () => q === 'musica' ? silencia(!pref.no) : silenciaEf(!pref.sinEf)); });
+    document.addEventListener('pointerdown', ev => { if(!c.contains(ev.target)) menu(false); }, true); pinta(); }
+  return {pone, ambiente, suelto, efecto, silencia, silenciaEf, volumen, volumenDe, menu, sonaron: () => toco.splice(0), estado: () => ({pref: {...pref}, quiere, suena: suena && suena.t, mapa: suena && suena.mapa, bajadas: [...cache.keys()], capas: suena && suena.voces.map(x => +x.g.gain.value.toFixed(2)), ctx: ctx && ctx.state, ambiente: amb && {q: amb.q, vol: +amb.g.gain.value.toFixed(2)}}), mide: () => { const a = ctx.createAnalyser(); a.fftSize = 32768; maestro.connect(a); return () => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((s, x) => s + x * x, 0) / d.length); }; }};
 })();

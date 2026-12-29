@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="taberna.css?v=ajedrez1229b">
+<link rel="stylesheet" href="taberna.css?v=ajedrez1229c">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1229b" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="ajedrez-celular.css?v=ajedrez1229c" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
 </head>
 <body>
 <!-- 🍺 La taberna (2026-12-18, dueño): el minijuego «Tres copas» con DDE reales. Se abre desde el 🍺 del borde izquierdo del mapa.
@@ -68,12 +68,12 @@
     </div>
     <div id="reglas-aj" hidden>
       <h2>Cómo se juega al Ajedrez Pintoísta</h2>
-      <p>De dos a seis equipos, en un tablero. Gana el último que queda con héroes en pie.</p>
+      <p>De dos a ocho equipos, en un tablero. Gana el último que queda con héroes en pie.</p>
       <ul class="reglas">
         <li>🍺 <b>Contra la casa</b>: el grupo contra el tabernero (el GM).</li>
         <li>⚔️ <b>Duelo</b>: uno contra uno, con tres, cuatro o cinco héroes cada uno.</li>
-        <li>👥 <b>Por equipos</b>: los jugadores, en dos bandos o en más: hasta seis equipos, todos contra todos, y cada uno puede ser de una sola persona. Todos llevan los mismos héroes: el que está solo maneja más. El mapa se agranda con cada equipo.</li>
-        <li>🤖 <b>Práctica</b>: vos solo contra la compu, en tu pantalla y sin plata. También contra varias compus a la vez, hasta seis equipos en el mapa: cada uno por su lado, y gana el último en pie.</li>
+        <li>👥 <b>Por equipos</b>: los jugadores, en dos bandos (uno contra uno, dos contra dos, tres contra tres…) o en más: hasta ocho equipos, todos contra todos. Cada equipo puede ser de una persona o de varias, y dentro de un equipo no se repite ningún héroe. Si es amistoso, a los equipos que queden vacíos los maneja la compu. Todos llevan los mismos héroes: el que está solo maneja más. El mapa se agranda con cada equipo.</li>
+        <li>🤖 <b>Práctica</b>: vos solo contra la compu, en tu pantalla y sin plata. También contra varias compus a la vez, hasta ocho equipos en el mapa: cada uno por su lado, y gana el último en pie.</li>
         <li>🤝 <b>Amistoso</b>: nadie pone nada, y entre jugadores se puede jugar sin el GM. 🪙 <b>Por plata entre jugadores</b>: todos ponen lo mismo, los que ganan recuperan lo suyo y se reparten lo de los que pierden (si no da justo, lo que sobra es del que se sentó primero). Empate: cada uno recupera lo suyo. Paga la pantalla del GM, así que tiene que estar conectado.</li>
       </ul>
       <ol class="reglas">
@@ -82,7 +82,7 @@
         <li><b>Piedra, papel o tijera</b>: hay dos cosas para decidir: quién pone sus héroes primero y quién juega primero. El que gana elige <b>una</b> de las dos, la que quiera, y el otro equipo elige la que queda. Después, <b>uno cada uno, eligiéndolo en el momento</b>: mirás lo que ya está en el tablero, decidís con qué héroe contestás, le elegís el consumible (el rival no lo ve) y lo ponés en tu zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. Con más de dos equipos, en vez de piedra, papel o tijera <b>cada uno tira un dado de 20</b>: el más alto pone el primer héroe y actúa último, y se sigue en ronda.</li>
         <li>Se juega <b>un héroe por turno</b>, un equipo y después el otro. Cada jugador maneja el suyo; el del equipo se lo turnan, una ronda cada uno. En cada ronda juega una vez cada uno, y los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda.</li>
         <li>En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado un héroe. Arriba se ve a quiénes les toca.</li>
-        <li>En su turno el héroe tiene <b>un movimiento y una acción</b>, en el orden que quieras. La acción es un ataque o un skill; pegar y retirarse también vale. Caminando se puede pasar por la casilla de un aliado, pero no quedarse ahí; los rivales cortan el paso. El Teletransporte del Mago y el Salto del Shooter son su movimiento de ese turno: no gastan la acción. El Tiro cargado del Shooter y la Embestida del Warrior gastan las dos cosas: solo si ese turno no se movió. Cuando ya gastó las dos, el turno se cierra solo, salvo que le quede un consumible para usar. Con el reloj prendido hay 30 segundos (el tabernero puede cambiarlo): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).</li>
+        <li>En su turno el héroe tiene <b>un movimiento y una acción</b>, en el orden que quieras. La acción es un ataque o un skill; pegar y retirarse también vale. Caminando se puede pasar por la casilla de un aliado, pero no quedarse ahí; los rivales cortan el paso. El Teletransporte del Mago y el Salto del Shooter son su movimiento de ese turno: no gastan la acción. El Tiro cargado del Shooter gasta las dos cosas: solo si ese turno no se movió. La Embestida del Warrior es su movimiento: si pega, gasta también la acción; si solo corre, no. Cuando ya gastó las dos, el turno se cierra solo, salvo que le quede un consumible para usar. Con el reloj prendido hay 30 segundos (el tabernero puede cambiarlo): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).</li>
         <li>🐝 El <b>Summoner</b> viene con un bicho a elección, que <b>juega de regalo una vez por ronda</b>, en el turno tuyo que quieras, antes o después del héroe que elijas (si recién lo invocaste, desde tu turno siguiente): el <b>avispón</b> vuela, el <b>lobo</b> muerde más fuerte en manada y el <b>sapo</b> trae a los rivales con la lengua. Además planta una Wallnut, que tapa el paso y los tiros y, al plantarla, provoca a los rivales que tenga hasta a 2 casillas. No cuentan para ganar y se van si él cae.</li>
         <li>🪦 <b>El que cae queda tirado</b> en su casilla. Se le puede pasar por encima, pero nadie puede quedarse ahí. La lápida dice cuántas rondas quedan para levantarlo con la Poción de revivir; después desaparece. Si antes llega el fuego, se quema.</li>
         <li>🎒 <b>Cada héroe lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de ese héroe, antes o después de moverse y <b>sin gastar la acción ni el movimiento</b>. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.</li>
@@ -136,12 +136,12 @@
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/menu-sitio.js?v=duelo1226"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1229b"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1229c"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1229b"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1229c"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="musica-ajedrez.js?v=ajedrez1229b"></script>
-<script src="ajedrez.js?v=ajedrez1229b"></script>
-<script src="taberna.js?v=ajedrez1229b"></script>
+<script src="musica-ajedrez.js?v=ajedrez1229c"></script>
+<script src="ajedrez.js?v=ajedrez1229c"></script>
+<script src="taberna.js?v=ajedrez1229c"></script>
 </body>
 </html>

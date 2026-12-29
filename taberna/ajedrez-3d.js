@@ -11,7 +11,7 @@ const add = (p, g, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const o 
 const cil = (a, b, h, n = 24) => new T.CylinderGeometry(a, b, h, n), esf = a => new T.SphereGeometry(a, 20, 14), caja = (a, b, c) => new T.BoxGeometry(a, b, c),
   cono = (a, h, n = 24) => new T.ConeGeometry(a, h, n), tor = (a, b) => new T.TorusGeometry(a, b, 8, 28);
 const PI = Math.PI, su = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
-const EQ = [{b: 0x1f8f7c, t: 0x2fb59c, o: 0x135e52}, {b: 0xb0303c, t: 0xdc4a4f, o: 0x701c26}, {b: 0x2a55b8, t: 0x4a7fe0, o: 0x1a3478}, {b: 0xc79a10, t: 0xf0c93a, o: 0x7d5f08}, {b: 0x7a35a8, t: 0xa960d8, o: 0x4a1c6a}, {b: 0xc85a12, t: 0xf08838, o: 0x7a3408}], TINTA = [0x00707e, 0xb00f1c, 0x0a5cff, 0xc99a00, 0x8f12c4, 0xd05500];   // verde, rojo, azul, amarillo, violeta, naranja
+const EQ = [{b: 0x1f8f7c, t: 0x2fb59c, o: 0x135e52}, {b: 0xb0303c, t: 0xdc4a4f, o: 0x701c26}, {b: 0x2a55b8, t: 0x4a7fe0, o: 0x1a3478}, {b: 0xc79a10, t: 0xf0c93a, o: 0x7d5f08}, {b: 0x7a35a8, t: 0xa960d8, o: 0x4a1c6a}, {b: 0xc85a12, t: 0xf08838, o: 0x7a3408}, {b: 0xb9bcc4, t: 0xf4f4f8, o: 0x767a86}, {b: 0x24262e, t: 0x4a4e5c, o: 0x0c0d12}], TINTA = [0x00707e, 0xb00f1c, 0x0a5cff, 0xc99a00, 0x8f12c4, 0xd05500, 0xf2f2f6, 0x15161c];   // verde, rojo, azul, amarillo, violeta, naranja, blanco, negro
 
 // ---------- Las fichitas ----------
 // Para sumar un rol (las razas del GM): una función más acá. `k` trae las telas del equipo y ayudas; dibuja en `cu` (el cuerpo) y `arma`.

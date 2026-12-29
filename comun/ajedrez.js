@@ -97,7 +97,7 @@ const tablero = RAD => {
   const rinde = (r, it) => RINDE[r][Object.keys(ITEMS).indexOf(it)];
   // Reparte los consumibles entre esos roles, sin repetir: primero la pareja que más rinde. `duda`: cuánto se equivoca. Devuelve {rol: consumible}.
   // Cuántas más de 50 de cada 100 gana un equipo con esa clase contra uno que tenga la otra (en el orden de `ROLES`; 25.000 partidas de la compu contra sí misma, 2026-12-27).
-  const CONTRA = {warrior: [0, 11, 1, 5, -7, 10, 4, 6], asalto: [-11, 0, -8, -3, -15, 1, -5, -3], tanque: [-1, 8, 0, 4, -8, 9, 3, 5], shooter: [-5, 3, -4, 0, -11, 5, 0, 1], mago: [7, 15, 8, 11, 0, 15, 9, 15], support: [-10, -1, -9, -5, -15, 0, -5, -4], debuffer: [-4, 5, -3, 0, -9, 5, 0, 2], summoner: [-6, 3, -5, -1, -15, 4, -2, 0]};
+  const CONTRA = {warrior: [0, 4, 8, 13, 13, 12, 11, 6], asalto: [-4, 0, 4, 8, 10, 7, 6, 3], tanque: [-8, -4, 0, 3, 5, 2, 0, -3], shooter: [-13, -8, -3, 0, 3, -1, -2, -7], mago: [-13, -10, -5, -3, 0, -2, -5, -7], support: [-12, -7, -2, 1, 2, 0, -1, -6], debuffer: [-11, -6, 0, 2, 5, 1, 0, -5], summoner: [-6, -3, 3, 7, 7, 6, 5, 0]};   // (medido de nuevo el 2026-12-29: 20.000 partidas de la compu contra sí misma)
   const contra = (r, l) => l.reduce((s, q) => s + CONTRA[r][Object.keys(ROLES).indexOf(q)], 0);
   // El que mejor le va a esa clase entre los que no estén usados (`duda`: cuánto se equivoca).
   const itemPara = (r, usados, duda, rnd) => { const z = rnd || Math.random; return Object.keys(ITEMS).filter(k => !usados.includes(k)).map(it => ({it, s: rinde(r, it) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].it; };
@@ -218,10 +218,12 @@ const tablero = RAD => {
     const fr = ROLES[r].r > 1 ? (e ? SALIDA - 2 : F - SALIDA + 1) : (e ? SALIDA - 1 : F - SALIDA);
     return zona(e).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs((i / ANCHO | 0) - fr) * 3 + Math.abs(xy(i).x) + pg(i) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
   }
-  // Con qué clase contesta la compu: la que mejor va contra los que ya pusieron los rivales (`CONTRA`), más o menos según cuánto duda.
-  function eligeRol(G, e, duda, z){
-    const S = puestos(G, e), R = G.P.filter(p => p.e !== e && !esInv(p)), l = Object.keys(ROLES).filter(r => !S.some(p => p.rol === r));
-    return l.map(r => ({r, s: contra(r, R.map(p => p.rol)) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].r;
+  // Con qué clase contesta la compu. Va variando (dueño, 2026-12-29: «que pruebe variantes distintas»; antes elegía siempre al Mago): al azar, con una ayudita para las que mejor van contra las que ya pusieron los rivales
+  // (`CONTRA`; cuánto pesa el azar es `varia`, en `DIFICULTADES`), y siempre con al menos uno de cerca y uno de lejos.
+  function eligeRol(G, e, varia, z){
+    const S = puestos(G, e), R = G.P.filter(p => p.e !== e && !esInv(p)), lejos = r => ROLES[r].r > 1, falta = [true, false].filter(x => !S.some(p => lejos(p.rol) === x)), justo = falta.length === 1 && G.cada - S.length === 1;
+    const l = Object.keys(ROLES).filter(r => !S.some(p => p.rol === r) && (!justo || lejos(r) === falta[0]));
+    return l.map(r => ({r, s: contra(r, R.map(p => p.rol)) / Math.max(1, R.length) + (z() * 2 - 1) * varia})).sort((a, b) => b.s - a.s)[0].r;
   }
   const vacia = (mapa, cada, turno, n) => ({mapa, ancho: ANCHO, ...(n > 2 ? {n} : {}), P: [], cada, ronda: 0, turno, abre: turno, ult: {n: 0, ev: []}});
   const puestos = (G, e) => G.P.filter(p => p.e === e && !esInv(p));
@@ -411,8 +413,10 @@ const tablero = RAD => {
   const quedaCaido = (G, e) => G.P.some((q, i) => q.e === e && cadaver(G, i));
   const golpear = (G, ef) => ef.forEach(x => { G.P[x.i].v -= x.d; if(x.d > 0) G.P[x.i].sig = 0; if(x.ojo) G.P[x.i].ojo = 0; });
   // Si cae el Summoner, se va con él todo lo que invocó.
-  const barrer = (G, ev) => { G.P.forEach((p, i) => { if(!viva(p) && p.it === 'ankh'){ p.v = ANKH; p.it = ''; p.uso = 'ankh'; p.tit = 1; ev.push({t: 'ankh', p: i, d: ANKH}); } }); barrer0(G, ev); pasaNue(G); };   // (primero, el que tenía el Ankh)
-  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(!viva(q) && !esInv(q) && !q.cae) q.cae = G.ronda; if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; ev.push({t: 'seva', p: i}); } });
+  // ☠️ Morir limpia todo (dueño, 2026-12-29: «morir debe limpiar todo estado»), lo malo y lo bueno, también si lo levanta el Ankh. Los que había provocado quedan libres.
+  const limpia = (G, i) => { const p = G.P[i]; Object.assign(p, {ven: 0, raiz: 0, mal: 0, esc: 0, sig: 0, prov: -1}); ['cue', 'ojo'].forEach(k => { if(p[k]) p[k] = 0; }); ['malJ', 'malV', 'tit'].forEach(k => delete p[k]); G.P.forEach(q => { if(q.prov === i) q.prov = -1; }); };
+  const barrer = (G, ev) => { G.P.forEach((p, i) => { if(!viva(p) && p.it === 'ankh'){ limpia(G, i); p.v = ANKH; p.it = ''; p.uso = 'ankh'; p.tit = 1; ev.push({t: 'ankh', p: i, d: ANKH}); } }); barrer0(G, ev); pasaNue(G); };   // (primero, el que tenía el Ankh)
+  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(!viva(q) && !esInv(q) && !q.cae){ q.cae = G.ronda; limpia(G, i); } if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; ev.push({t: 'seva', p: i}); } });
   // Tres casillas atravesadas a la tirada: la elegida y las dos de los costados (la botella).
   function pared(G, at, c){
     const a = xy(at), b = xy(c), dx = b.x - a.x, dz = b.z - a.z, l = [0, 1, 2].map(d => { const u = paso1(c, d), w = paso1(c, d + 3), q = xy(u != null ? u : w), s = Math.abs((q.x - b.x) * dx + (q.z - b.z) * dz); return {s, l: [u, w]}; }).sort((x, y) => x.s - y.s)[0].l;
@@ -718,7 +722,7 @@ const tablero = RAD => {
         s += .6 + (nm(c) - nm(q.p)) * 2 + (rol(q).r > 1 ? 1.6 : -1) + (arde(c) - arde(q.p)) * 5;
       }
       if(a.t === 'sigilo') s += 4 + (Math.min(...riv.map(q => dist(at, q.p))) <= 5 ? 1.5 : 0);
-      if(a.t === 'daga') s += o[0].ven || o[0].ojo ? 0 : Math.min(2, Math.max(0, o[0].v - o[0].d)) * 2.4;
+      if(a.t === 'daga') s += o[0].ven || o[0].ojo ? 0 : Math.min(2, Math.max(0, o[0].v - pega(o[0], a.d))) * 2.4;
       if(a.t === 'raices') s += o[0].jugo ? 1 : ['warrior', 'tanque', 'asalto'].includes(o[0].rol) ? 4 : 2;
       if(a.t === 'maldicion' && !o[0].mal) s += Math.min(4, G.P.filter(z => viva(z) && z.e === p.e && z !== p && !quieta(z) && dist(z.p, o[0].p) <= rol(z).m + rol(z).r).length * 1.6) + (G.P.some(z => viva(z) && z.e === p.e && dist(z === p ? at : z.p, o[0].p) <= rol(o[0]).m + rol(o[0]).r + 1) ? 3.6 : 1.1) + (esInv(o[0]) ? -2 : .6);   // (los que le pueden pegar mientras dura, y si le puede pegar él a alguno)
       if(a.t === 'provocar') o.forEach(q => { s += q.jugo ? .8 : 2.6; });
@@ -773,8 +777,8 @@ const tablero = RAD => {
   const DIFICULTADES = {
     muyfacil: {n: 'Muy fácil', txt: 'Se distrae seguido y casi no usa sus consumibles.', azar: .5, ruido: 6, sinIt: true, duda: 99},
     facil: {n: 'Fácil', txt: 'Juega bien de a ratos: duda y se equivoca.', azar: .4, ruido: 5, duda: 99},
-    normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3, duda: 6},
-    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900, duda: 1}
+    normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3, duda: 6, varia: 90},
+    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900, duda: 1, varia: 40}
   };
   const dificultad = D => DIFICULTADES[D.ajDif] ? D.ajDif : 'normal';
   const copiaG = G => ({...G, P: G.P.map(p => ({...p, cd: [...p.cd]})), sue: (G.sue || []).slice(), ult: {n: 0, ev: []}});
@@ -1033,7 +1037,7 @@ const tablero = RAD => {
   }
   function poneSola(D, rnd){
     if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
-    const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
+    const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du === 99 ? 999 : DIFICULTADES[dificultad(D)].varia, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
     return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: (du === 99 ? itemDe(r, puestos(D.aj, e).map(p => p.it), z) : itemPara(r, puestos(D.aj, e).map(p => p.it), du, z)), bi: BICHOS[Math.floor(z() * 3)]});
   }
   const quien = (D, p) => `${rol(p).n} ${deE(D, p.e)}`;

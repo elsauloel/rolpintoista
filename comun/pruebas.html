@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229r"></script>
+<script src="tres-copas.js?v=ajedrez1229s"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229r"></script>
+<script src="ajedrez.js?v=ajedrez1229s"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17666,12 +17666,8 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   // La Bola de fuego deja el piso prendido hasta el final de la ronda (dueño, 2026-12-29): el que siga ahí cuando se apaga pierde 1; después no queda nada.
   { const g = G(['mago', 0, 3, 5], ['tanque', 1, 6, 5], ['warrior', 1, 7, 5], ['shooter', 0, 1, 1]), id = A.id; g.ter = {}; g.tr = 0; const b = va(g, 0, 'bola', {c: id(6, 5)}); si(b, 'la tira'); igual([g.P[1].v, g.P[2].v, g.sue.filter(x => x.t === 'brasa').length, b.ev.find(x => x.k === 'bola').br.length], [9, 5, 7, 7], 'pega y quedan siete');
     if(g.sigue === 0) si(va(g, 0, ''), 'termina'); const q = A.jugar(g, {i: 2, at: id(9, 5), via: '', t: ''}); si(q, 'el Warrior se corre'); g.P.forEach(p => { p.jugo = true; }); g.P[3].jugo = false; g.turno = 0; g.sigue = -1; delete g.hecho; const r0 = g.ronda; si(va(g, 3, ''), 'el último'); igual([g.ronda, g.P[1].v, g.P[2].v, g.sue.some(x => x.t === 'brasa')], [r0 + 1, 8, 5, false], 'el que se quedó pierde 1, el que se corrió no, y se apaga'); }
-  // 🐝 Después de picar, el Avispón se puede alejar 2 aunque ya se haya movido (dueño, 2026-12-29).
-  { const id = A.id, m = rol => { const g = G(['summoner', 0, 0, 9], ['tanque', 1, 6, 5], ['mago', 1, 9, 9 - 4]); g.ter = {}; g.sue = []; g.P.push({...A.ficha(rol, 0, id(2, 5)), inv: 0}); g.P[0].jugo = true; g.turno = 0; g.sigue = 3; return g; }, lejos = g => Math.max(...[...A.pasos(g, 3).keys()].map(c => A.dist(c, g.P[3].p)));
-    let g = m('avispon'); g.P[3].p = id(1, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'va y pica'); igual([g.P[1].v, g.sigue, lejos(g)], [10, 3, 2], 'puede alejarse 2'); igual(A.opciones(g, 3, g.P[3].p).some(o => o.t === 'ataque') && !A.jugar(structuredClone(g), {i: 3, at: g.P[3].p, via: '', t: 'ataque', b: 1}).error, false, 'pero no pica otra vez'); no(A.jugar(g, {i: 3, at: id(2, 5), via: '', t: ''}), 'más lejos, no'); si(A.jugar(g, {i: 3, at: id(3, 5), via: '', t: ''}), 'se aleja'); igual([g.P[3].p, g.P[3].zafa, g.sigue === 3], [id(3, 5), 0, false], 'y termina');
-    g = m('avispon'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: '', b: -1, queda: true}), 'primero se mueve'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'y después pica'); igual([g.sigue, lejos(g)], [3, 2], 'también');
-    g = m('avispon'); g.P[3].p = id(5, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'pica sin moverse'); igual(lejos(g), 4, 'le queda su movimiento entero');
-    g = m('lobo'); g.P[3].p = id(3, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'el lobo'); igual(g.sigue === 3, false, 'no'); }
+  // 🐝 El Avispón que ya se movió, pica y termina: moverse 2 más después de picar duró un día (dueño, 2026-12-29).
+  { const id = A.id, g = G(['summoner', 0, 0, 9], ['tanque', 1, 6, 5]); g.ter = {}; g.sue = []; g.P.push({...A.ficha('avispon', 0, id(2, 5)), inv: 0}); g.P[0].jugo = true; g.turno = 0; g.sigue = 2; si(A.jugar(g, {i: 2, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'va y pica'); igual([g.P[1].v, g.sigue === 2], [10, false], 'y termina'); }
   // 💚 El Curar del Support también saca todo lo malo (dueño, 2026-12-29), aunque esté con toda la vida.
   { const m = x => { const g = G(['support', 0, 4, 5], ['warrior', 0, 5, 5], ['tanque', 1, 9, 5]); g.ter = {}; Object.assign(g.P[1], x); return g; }, hay = g => A.opciones(g, 0, g.P[0].p).filter(o => o.t === 'curar').map(o => o.b);
     igual(hay(m({})), [], 'sano y sin nada, no'); const g = m({ven: 2, mal: 2, malDe: 2, malJ: 1, raiz: 1, prov: 2, esc: 1, cue: 1}); igual(hay(g), [1], 'sano pero con males, sí'); igual(A.efecto(g, A.opciones(g, 0, g.P[0].p).find(o => o.t === 'curar'))[0].sana, ['ven', 'raiz', 'mal', 'prov']); si(va(g, 0, 'curar', {b: 1}), 'cura'); const p = g.P[1]; igual([p.v, p.ven, p.mal, p.raiz, p.prov, 'malJ' in p, p.esc, p.cue], [6, 0, 0, 0, -1, false, 1, 1], 'le saca lo malo y le deja lo bueno');
@@ -17715,7 +17711,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     g = mapaCon('bosque', true); si(usa(g, 0, {c}), 'botella encima'); igual([g.ter[c], g.sue.length, g.sue.some(x => x.c === c)], [undefined, 3, true], 'lo quema y ahí queda el fuego'); no(usa(mapaCon('bosque', false), 0, {c}), 'sobre la piedra, no');
     for(const m of ['taberna', 'bosque', 'templo']){ g = mapaCon(m, m === 'taberna'); g.P[0].it = 'bomba'; const b = usa(g, 0, {c: id(6, 5)}); si(b, 'bomba'); igual([g.ter[c], b.ev.find(x => x.k === 'bomba').rot], [undefined, [c]], 'la bomba rompe cualquier cosa: ' + m); }
     for(const [m, si0, q] of [['bosque', true, [undefined, [c]]], ['bosque', false, ['bajo', undefined]]]){ g = mapaCon(m, si0); Object.assign(g, {ter: {...g.ter}, fg: 'normal', fgIni: 1, ronda: 6, apuro: 0}); while(A.anillo(c) >= A.limite(g, g.ronda + 1) && g.ronda < 40) g.ronda++; g.P.forEach(p => { p.jugo = true; p.v = 11; }); g.P[0].jugo = false; if(g.ronda < 40){ const z = A.pasar(g), x = g.ult.ev.concat((z && z.ev) || []).find(y => y.t === 'ronda'); igual([g.ter[c], (x.rot || []).includes(c) ? [c] : undefined], q, 'el incendio, ' + (si0 ? 'lo quema' : 'a la piedra no')); } else cierto(false, 'no llegó el fuego'); }
-    igual(['avispon', 'lobo', 'sapo'].map(bi => A.icoDe({rol: 'summoner', bi})).concat(A.icoDe({rol: 'mago'})), ['🐝', '🐺', '🐸', '🧙'], 'el Summoner lleva la cara de su bicho');
+    igual(['avispon', 'lobo', 'sapo'].map(bi => A.icoDe({rol: 'summoner', bi})).concat(A.icoDe({rol: 'mago'})), ['🦌', '🦌', '🦌', '🧙'], 'el Summoner lleva el ciervo, venga con quien venga');
     g = mapaCon('taberna', true); const o = A.objetos('taberna', g.ter); g.rot = [{c, t: g.ter[c]}]; const t2 = {...g.ter}; delete t2[c]; g.ter = t2; igual(A.objetos('taberna', {...g.ter, [c]: 'bajo'}), o, 'romper uno no cambia los demás'); }
   { // 🔥 El muro de la botella también se gira (dueño, 2026-12-27): el centro es la casilla elegida.
     const m = () => G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5], ['mago', 1, 9, 5]); let h = m(); const l = A.giros(h, 0, h.P[0].p, id(5, 5)); igual([l.length, l.every(x => x.zona[0] === id(5, 5) && x.zona.length === 3), A.usos(h, 0, h.P[0].p).find(o => o.c === id(5, 5)).zona.slice().sort().join() === l[0].zona.slice().sort().join()], [3, true, true], 'tres direcciones, y la primera es la de siempre');

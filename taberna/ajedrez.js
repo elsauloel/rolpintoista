@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229m').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229n').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -471,7 +471,7 @@ function ajEstadoTxt(){
   if(!ajSel){ const l = G.P.map((p, i) => i).filter(ajPuede), le = `Le toca ${AJ.aE(D, G.turno)}`;
     return l.some(ajManejo) ? `👉 Mové ${[l.some(i => esMia(G.P[i].de)) && (l.filter(i => esMia(G.P[i].de)).length > 1 ? 'uno de los tuyos' : 'el tuyo'), l.some(i => ajManejo(i) && !esMia(G.P[i].de)) && 'el del equipo'].filter(Boolean).join(' o ')}${ajFaltan() ? `, o juega ${ajFaltan()}` : ''}` : `⏳ ${le}: ${ajFaltan()}`; }
   if(ajSel.at !== G.P[ajSel.i].p && !ajUsando() && ajRecorre().cj.length) return ajDudaVa() ? '🎁 ¿Junta la cajita o va por otro lado?' : '🎁 Se lleva la cajita: ✔ para confirmar, ✕ para volver';
-  if(G.P[ajSel.i].nue) return '🎁 Elegí con cuál te quedás';
+  if(G.P[ajSel.i].nue) return '🎁 ¿Juntás la cajita?';
   if(ajSel.salta) return '👆 Tocá adónde va';
   if(ajUsando() && ajSel.arma !== 'item') return '✔ para usarlo, ✕ para no';
   if(ajSel.arma === 'item' && ajArmadas().length){ const it = G.P[ajSel.i].it; return ajDonde().size ? `👆 ${{bomba: 'Tocá dónde cae la bomba', botella: 'Tocá dónde se rompe la botella', cepo: 'Tocá dónde escondés el cepo: ocupa tres casillas juntas', revive: 'Tocá al caído que querés levantar', gancho: 'Tocá de qué se cuelga: un obstáculo o un rival'}[it]}` : it === 'antidoto' || it === 'ojo' ? it === 'antidoto' ? '👆 Tocá a quién se la tira' : '👆 Tocá a quién se lo da' : '✔ para usarlo, ✕ para no'; }
@@ -664,7 +664,7 @@ function ajBarraHtml(){
   // Cómo está (dueño, 2026-12-27): la vida, los estados y el consumible.
   const mx = R.v, nom = `<div class="aj-nom"><b>${ajNombre(ajSel.i)}</b><span class="hp${p.v <= mx * .35 ? ' poca' : ''}">❤️ ${p.v}/${mx}</span>${ajEstados(p).map(([ico, t]) => `<span class="est" title="${esc(t)}">${ico} ${esc(t.split(':')[0])}</span>`).join('')}${AJ.esInv(p) ? '' : p.it ? `<span class="con">🎒 ${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}</span>` : '<span class="con nada">🎒 sin consumible</span>'}</div>`;
   if(ajMenuVa()) return nom + ajMenuHtml();
-  if(p.nue) return `${nom}<div class="aj-que siempre">🎁 ${AJ.esInv(p) ? 'El Summoner ya' : 'Ya'} llevaba un consumible. ¿Con cuál se queda? El otro queda en la cajita, donde estaba: lo puede agarrar cualquiera.</div><div class="aj-accs aj-dos">${[G.P[AJ.destino(G, ajSel.i)].it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 El de la cajita' : '🎒 El que tenía'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
+  if(p.nue) return `${nom}<div class="aj-que siempre">🎁 ${AJ.esInv(p) ? 'El Summoner ya' : 'Ya'} llevaba un consumible. ¿Junta la cajita? Si se lleva el nuevo, el que tenía cae en una casilla de al lado, y lo puede agarrar cualquiera.</div><div class="aj-accs aj-dos">${[G.P[AJ.destino(G, ajSel.i)].it, p.nue].map((k, n) => `<button type="button" class="aj-acc it" data-aj-queda="${k}"><i>${n ? '🎁 Juntar la cajita' : '🎒 No, sigue con el suyo'}</i><b>${AJ.ITEMS[k].ico} ${AJ.ITEMS[k].n}</b><small>${AJ.ITEMS[k].txt}</small></button>`).join('')}</div>`;
   const bot = (t, ico, n, sub, no, det = '', fam = 'atq', esp = 0, alc = 0, cd = 0) => `<button type="button" class="aj-acc ${fam}${cd ? ' cd' : ''}${!no && ajSel.arma === t && !ajSel.salta || (ajSel.salta && t === 'salta') ? ' va' : ''}${!no && ajPideOk(t) ? ' ok' : ''}" data-aj-acc="${t}" ${no ? 'disabled' : ''} data-aj-det="${esc(det)}" data-aj-alc="${alc || ''}"><b>${ico}${ico ? ' ' : ''}${n}${esp ? ` <em>⏳ ${esp}</em>` : ''}</b><small>${no || (ajPideOk(t) ? '✔ tocá para confirmar' : sub)}</small></button>`, grupo = (n, fam, h) => `<div class="aj-grupo ${fam}"><span>${n}</span><div>${h}</div></div>`;   // ataque, skills y consumible, cada cosa en su grupo (dueño, 2026-12-27)
   const rgo = n => n > 1 ? `🏹 ${n}` : n ? '✊ al lado' : 'sobre sí', lejos = (n, t) => t && n > 1 && /^nadie/.test(t) ? `🏹 ${n} · ${t}` : t;   // apagado también dice hasta dónde llega (dueño, 2026-12-27)
   // El detalle que se abre al pasar el mouse (dueño, 2026-12-27: «rango, daño, cooldown, etc.»). `no`: por qué está apagado.

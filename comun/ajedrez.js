@@ -317,9 +317,14 @@ const tablero = RAD => {
   // Tenía uno y encontró otro: con cuál se queda. No gasta nada del turno. Lo que no se lleva queda ahí mismo, en una cajita, para el que la pise después (dueño, 2026-12-27); también si termina el turno sin elegir.
   // (Queda donde estaba la cajita, aunque la haya juntado de paso: `nueC`.)
   const suelta = (G, p, it) => { const c = p.nueC >= 0 ? p.nueC : p.p; if(it && !caja(G, c)) G.sue = (G.sue || []).concat({c, t: 'caja', h: 999, it, ve: [p.e]}); p.nue = ''; delete p.nueC; };
-  function quedarse(G, i, it){
+  // Si se lleva el nuevo, el suyo cae en una casilla libre de alrededor, al azar (dueño, 2026-12-29); si no hay ninguna, a sus pies. Antes quedaba siempre donde estaba la cajita.
+  function alLado(G, i, rnd){
+    const p = G.P[i], libre = c => !T(G)[c] && !caja(G, c) && c !== G.cae && anillo(c) >= limite(G, G.ronda) && !pisaCaido(G, c) && !G.P.some(q => viva(q) && q.p === c), l = VEC[p.p].filter(libre);
+    return l.length ? l[Math.floor((rnd || Math.random)() * l.length)] : !caja(G, p.p) ? p.p : p.nueC >= 0 ? p.nueC : p.p;
+  }
+  function quedarse(G, i, it, rnd){
     const p = G.P[i], q = dest(G, p), no = noToca(G, i); if(no) return {error: no}; if(!p.nue || it !== q.it && it !== p.nue) return {error: 'No hay nada que elegir.'};
-    const c = p.nueC >= 0 ? p.nueC : p.p, ev = [{t: 'queda', p: i, e: p.e, c}]; suelta(G, p, it === q.it ? p.nue : q.it); q.it = it; if(c !== p.p) abre(G, i, ev); if(!viva(p)) return sigueElla(G, i, ev); if(p.hizo) return sigueOCierra(G, i, ev); G.ult = {n: G.ult.n + 1, ev}; return {ev, sigue: true};
+    const c0 = p.nueC >= 0 ? p.nueC : p.p, c = it === q.it ? c0 : alLado(G, i, rnd), ev = [{t: 'queda', p: i, e: p.e, c, ...(it === q.it ? {} : {tira: 1})}]; p.nueC = c; suelta(G, p, it === q.it ? p.nue : q.it); q.it = it; if(c0 !== p.p) abre(G, i, ev); if(!viva(p)) return sigueElla(G, i, ev); if(p.hizo) return sigueOCierra(G, i, ev); G.ult = {n: G.ult.n + 1, ev}; return {ev, sigue: true};
   }
   // Hay un caído en esa casilla: se le pasa por encima, pero nadie se puede quedar ahí, ni los suyos (dueño, 2026-12-26). Por eso tampoco salta un cepo que haya quedado debajo.
   const pisaCaido = (G, c) => G.P.some((q, j) => q.p === c && cadaver(G, j));
@@ -1053,7 +1058,7 @@ const tablero = RAD => {
       if(x.t === 'mov' && x.carga) TC.log(D, `${quien(D, D.aj.P[x.p])}: Embestida, sin pegarle a nadie${rompio(x)}.`);
       if(x.t === 'pasa') TC.log(D, `⏩ Pasa ${quien(D, D.aj.P[x.p])}.`);
       if(x.t === 'ankh') TC.log(D, `☥ ${quien(D, D.aj.P[x.p])} caía, y el Ankh lo deja con ${x.d}.`);
-      if(x.t === 'queda' && x.c != null) TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} elige un consumible y deja el otro en la cajita.`);
+      if(x.t === 'queda' && x.c != null) TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} ${x.tira ? 'se lleva el de la cajita, y el que tenía cae al lado' : 'se queda con el que tenía y deja la cajita'}.`);
       if(x.t === 'queda' && x.igual) TC.log(D, `🎁 ${quien(D, D.aj.P[x.p])} mira la cajita y la deja donde estaba.`);
       if(x.t === 'sombra') TC.log(D, '🎁 Se ve una sombra en el piso: la ronda que viene cae una cajita.');
       if(x.t === 'cae') TC.log(D, '🎁 ¡Cae una cajita en paracaídas!');

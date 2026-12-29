@@ -24,14 +24,14 @@ const Ajedrez = (() => {
     Object.keys(X).forEach(k => { if(typeof X[k] === 'function') X[k] = (o, ...a) => crudo(o && typeof o === 'object' && radio(o) || r)[k](o, ...a); }); return Object.assign(X, {para, de: D => para(radio(D) || CHICO), radioDe}); };
 const tablero = RAD => {
   const TC = typeof TresCopas !== 'undefined' ? TresCopas : require('./tres-copas.js');
-  const MIN = 3, TURNO_S = 30, CRITICO = 2, NUEZ = 2, BORDE = 2;
+  const MIN = 3, TURNO_S = 30, CRITICO = 1, NUEZ = 2, BORDE = 2;
   // v vida · m pasos · a daño · r alcance del ataque. De cada skill: esp = rondas de espera · alc = a qué distancia (0 = sobre sí) · d = daño.
   const ROLES = {
     warrior: {n: 'Warrior', ico: '🪓', v: 6, m: 3, a: 3, r: 1, golpe: 'Hachazo', sk: [
       {t: 'fuerte', n: 'Pegar fuerte', ico: '💪', esp: 2, alc: 1, d: 4, txt: 'Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.'},
       {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Es su movimiento: si pega, gasta también la acción; si solo corre, puede hacer su ataque, pero no Pegar fuerte.'}]},
     asalto: {n: 'Asalto', ico: '🗡️', v: 7, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
-      {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +2. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
+      {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +1. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 2, txt: '2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
     tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 2, a: 2, r: 1, golpe: 'Escudazo', sk: [
       {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
@@ -40,7 +40,7 @@ const tablero = RAD => {
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
-      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas.'},
+      {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas. El piso queda prendido hasta el final de la ronda: el que siga ahí cuando se apaga pierde 1.'},
       {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 8, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida.'},
@@ -57,7 +57,7 @@ const tablero = RAD => {
   const INVOCA = {
     avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.'},
-    sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, tira: 2, txt: 'Agarra a un rival y lo trae 2 casillas. No hace daño.'}], txt: 'De lejos, usa la lengua.'},
+    sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };
   const TIPOS = {...ROLES, ...INVOCA}, BICHOS = ['avispon', 'lobo', 'sapo'], bichoDe = p => BICHOS.includes(p.bi) ? p.bi : 'avispon';
@@ -209,8 +209,8 @@ const tablero = RAD => {
   const cuantosEq = G => (G && G.n) || 2, losEq = n => [...Array(n).keys()], esEmpate = G => G.gana === EMPATE || G.gana === 2 && cuantosEq(G) === 2;
   const viva = p => p.v > 0, rol = p => TIPOS[p.rol], esInv = p => p.inv != null, quieta = p => !!rol(p).quieta;
   const ocupa = (G, i) => G.P.find(p => viva(p) && p.p === i);
-  // Lo que dejan en el piso los consumibles: `G.sue` = [{c, t: 'botella' | 'cepo', h}] (h: hasta qué ronda; el cepo lleva además `e`, de qué equipo es, `de`, quién lo puso, y `m` en la del medio).
-  const sucio = (G, c, t) => (G.sue || []).some(x => x.c === c && x.t === t);
+  // Lo que dejan en el piso los consumibles, y la Bola de fuego (`brasa`; dueño, 2026-12-29): `G.sue` = [{c, t: 'botella' | 'brasa' | 'cepo', h}] (h: hasta qué ronda; el cepo lleva además `e`, de qué equipo es, `de`, quién lo puso, y `m` en la del medio).
+  const sucio = (G, c, t) => (G.sue || []).some(x => x.c === c && x.t === t), prendida = (G, c) => sucio(G, c, 'botella') || sucio(G, c, 'brasa');
   const ve = (G, a, b) => [1, -1].some(m => !linea(a, b, m).some(x => T(G)[x] === 'alto' || G.P.some(q => q.p === x && viva(q) && quieta(q))));
   const ficha = (r, e, p, de) => ({rol: r, e, p, de: de || '', v: TIPOS[r].v, cd: TIPOS[r].sk.map(() => 0), jugo: false, raiz: 0, mal: 0, prov: -1, esc: 0, sig: 0, ven: 0});
   // Dónde conviene ponerla (la compu, o si se acaba el tiempo): los que pegan de cerca adelante, el resto atrás; cerca del medio.
@@ -387,7 +387,7 @@ const tablero = RAD => {
       if(s.crea){ if(s.crea === 'wallnut' || invocada(G, i, bichoDe(p)) < 0) CEL.forEach(c => { if(c !== at && dist(at, c) <= s.alc && !T(G)[c] && !V.some(j => pos(j) === c) && !pisaCaido(G, c) && !caja(G, c)) out.push({t: s.t, k, b: -1, ob: [], c}); }); }
       else if(s.t === 'lengua') riv.forEach(j => {   // trae al rival hacia él, hasta quedar al lado o hasta que algo lo frene
         if(!blanco(j) || quieta(G.P[j]) || dist(at, pos(j)) < 2 || !llega(j, s.alc)) return; const x = arrastra(G, at, pos(j), s.tira, c => V.some(q => pos(q) === c), c => { const z = cepo(G, j, c); return z && z.e === p.e; });   // (solo los cepos suyos: los de otro no los ve)
-        if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], trae: x});
+        if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, trae: x});
       });
       else if(s.t === 'embestida'){
         if(!p.raiz && !p.mov && at === p.p) for(let d = 0; d < 6; d++){ let x = at, fondo = null; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null) break;   // (los obstáculos los rompe al pasar; dueño, 2026-12-27)
@@ -596,7 +596,7 @@ const tablero = RAD => {
       if(a.trae != null) G.P[a.b].p = a.trae;
       golpear(G, ef);
       const o = a.ob.map(x => G.P[x]);
-      const cj = a.t === 'bola' ? sacaCajas(G, a.zona) : []; if(a.t === 'bola') rot = quema(G, a.zona);
+      const cj = a.t === 'bola' ? sacaCajas(G, a.zona) : []; let br = []; if(a.t === 'bola'){ rot = quema(G, a.zona); br = a.zona.filter(c => !T(G)[c]); G.sue = (G.sue || []).filter(x => !(x.t === 'brasa' && br.includes(x.c))).concat(br.map(c => ({c, t: 'brasa', h: G.ronda}))); }
       if(a.t === 'fuerte') p.emb = 1;
       if(a.t === 'sigilo') p.sig = 2;
       else if(a.t === 'daga'){ if(!ef[0].ojo) o[0].ven = 2; }
@@ -610,8 +610,8 @@ const tablero = RAD => {
         if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) <= NUEZ){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los que tenga hasta a 2 (dueño, 2026-12-29; antes, al lado)
       }
       if(a.des) G.P[a.b].sig = 0;
-      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c, zona: a.zona} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
-      if(a.trae != null){ muerde(G, a.b, ev); abre(G, a.b, ev); }
+      ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(br.length ? {br} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c, zona: a.zona} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
+      if(a.trae != null && viva(G.P[a.b])){ muerde(G, a.b, ev); abre(G, a.b, ev); }
     }
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
@@ -675,7 +675,7 @@ const tablero = RAD => {
           if(p.tit){ if(p.ven) p.ven--; return; }   // (titilando: ni el veneno ni el fuego)
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); }
           if(viva(p) && anillo(p.p) < l){ const d = Math.min(p.v, BORDE); p.v -= d; x.borde.push({i, d, m: p.v <= 0}); }
-          else if(viva(p) && sucio(G, p.p, 'botella')){ p.v--; x.borde.push({i, d: 1, m: p.v <= 0}); }
+          else if(viva(p) && prendida(G, p.p)){ p.v--; x.borde.push({i, d: 1, m: p.v <= 0}); }
         });
         if(G.sue) G.sue = G.sue.filter(q => q.h >= G.ronda);
         if(l){ const r = quema(G, CEL.filter(c => anillo(c) < l)); if(r.length) x.rot = r; }   // el incendio también quema los obstáculos (dueño, 2026-12-27)
@@ -710,7 +710,7 @@ const tablero = RAD => {
     s -= riv.filter(q => dist(f, q.p) <= rol(q).m + rol(q).r).length * (p.v <= 3 ? 1.1 : .3) * (p.rol === 'tanque' ? .2 : 1) * (esc ? .1 : 1);
     if(abreCaja(G, i)){ const x = caja(G, f), l = cajasEn(G, p); if(x && l.includes(f)) s += bonoCaja(G, p, x); else if(l.length) s -= Math.min(4, Math.min(...l.map(c => dist(f, c)))) * (dest(G, p).it ? .1 : .25); }   // 🎁
     s -= JUNTOS * juntos(G, i, f);
-    if(anillo(f) < limite(G, G.ronda + 1)) s -= 4; else if(sucio(G, f, 'botella')) s -= 2;
+    if(anillo(f) < limite(G, G.ronda + 1)) s -= 4; else if(prendida(G, f)) s -= 2;
     return s;
   }
   // `mejor`: lo que vale el mejor lugar al que podría irse después, si actúa sin moverse.
@@ -724,6 +724,7 @@ const tablero = RAD => {
         const c = a.trae, q = o[0], arde = x => anillo(x) < limite(G, G.ronda + 1), mios = G.P.filter(z => viva(z) && z.e === p.e && !quieta(z) && z !== p), nm = x => mios.filter(z => !z.jugo && dist(z.p, x) <= rol(z).m + rol(z).r).length;
         s += .6 + (nm(c) - nm(q.p)) * 2 + (rol(q).r > 1 ? 1.6 : -1) + (arde(c) - arde(q.p)) * 5;
       }
+      if(a.t === 'bola') a.zona.forEach(c => { const q = G.P.find((z, k) => viva(z) && !quieta(z) && (k === i ? at : z.p) === c); if(q) s += (q.e === p.e ? -1.3 : 1) * (q.jugo || q === p || q.raiz ? 2.7 : .5); });   // (el que ya jugó no se puede correr: se va a quemar)
       if(a.t === 'sigilo') s += 4 + (Math.min(...riv.map(q => dist(at, q.p))) <= 5 ? 1.5 : 0);
       if(a.t === 'daga') s += o[0].ven || o[0].ojo ? 0 : Math.min(2, Math.max(0, o[0].v - pega(o[0], a.d))) * 2.4;
       if(a.t === 'raices') s += o[0].jugo ? 1 : ['warrior', 'tanque', 'asalto'].includes(o[0].rol) ? 4 : 2;
@@ -742,7 +743,7 @@ const tablero = RAD => {
   function vale(G, i, u){
     const p = G.P[i], riv = rivales(G, p.e), viv = G.P.filter(q => viva(q) && !quieta(q) && (q.e === p.e || !q.sig)); u = {...u, ob: u.ob.filter(x => seVe(G, p.e, x))}; const ami = viv.filter(q => q.e === p.e), o = u.ob.map(x => G.P[x]), tarde = G.ronda >= 5 ? 1.5 : 0;
     const alcanza = (q, x) => dist(q.p, x) <= rol(q).m + rol(q).r;
-    if(u.it === 'revive') return 1 + valor(G.P[u.b]) * .1 + Math.min(...riv.map(q => dist(q.p, u.c))) * .05 - (anillo(u.c) < limite(G, G.ronda + 1) || sucio(G, u.c, 'botella') ? 3 : 0);
+    if(u.it === 'revive') return 1 + valor(G.P[u.b]) * .1 + Math.min(...riv.map(q => dist(q.p, u.c))) * .05 - (anillo(u.c) < limite(G, G.ronda + 1) || prendida(G, u.c) ? 3 : 0);
     if(u.it === 'potas') return efecto(G, u).reduce((s, x) => s - x.d, 0) - 2.9 + tarde;
     if(u.it === 'cuerno') return o.filter(q => !q.jugo && riv.some(r => alcanza(q, r.p))).length - (ami.length > 2 && !tarde ? 2.5 : 1.5);
     if(u.it === 'antidoto' && u.saca){ const q = o[0], pegan = ami.filter(z => z !== p && !z.jugo && alcanza(z, q.p)).length + (p.hizo ? 0 : alcanza(p, q.p) ? 1 : 0); return (q.ojo && pegan ? 1.8 + pegan * .3 : 0) + (q.esc ? Math.min(3, pegan) * .6 : 0) + (q.cue && !q.jugo ? 1 : 0) - 1.7 + tarde * .5; }

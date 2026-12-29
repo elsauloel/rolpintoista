@@ -102,6 +102,9 @@ const tablero = RAD => {
   // El que mejor le va a esa clase entre los que no estén usados (`duda`: cuánto se equivoca).
   const itemPara = (r, usados, duda, rnd) => { const z = rnd || Math.random; return Object.keys(ITEMS).filter(k => !usados.includes(k)).map(it => ({it, s: rinde(r, it) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].it; };
 
+  // 💧 El Agua bendita que lleva la compu (dueño, 2026-12-29): si un rival ya puso al Debuffer, cada héroe suyo tiene esta chance de llevarla (una por equipo), y más si además está el Tanque o el Asalto: muchos estados para sacar.
+  const conAgua = (G, e) => { const hay = r => G.P.some(p => p.e !== e && p.rol === r); return hay('debuffer') ? .25 + (hay('tanque') ? .15 : 0) + (hay('asalto') ? .15 : 0) : 0; };
+
   // Los que mejor le rinden a cada héroe: la pantalla los marca con ⭐. Quien pone uno elige sí o sí (dueño, 2026-12-28; antes venía cargado); `itemDe` es para los que pone la compu, o para el compañero al que le sacan el suyo: uno de esos al azar (`buenos`,
   // hasta cuatro) que nadie de su equipo lleve; si están todos tomados, el mejor de los que quedan.
   const buenos = r => Object.keys(ITEMS).filter(k => rinde(r, k) >= 2).sort((a, b) => rinde(r, b) - rinde(r, a)).slice(0, 4);
@@ -1038,7 +1041,8 @@ const tablero = RAD => {
   function poneSola(D, rnd){
     if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
     const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du === 99 ? 999 : DIFICULTADES[dificultad(D)].varia, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
-    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: (du === 99 ? itemDe(r, puestos(D.aj, e).map(p => p.it), z) : itemPara(r, puestos(D.aj, e).map(p => p.it), du, z)), bi: BICHOS[Math.floor(z() * 3)]});
+    const us = puestos(D.aj, e).map(p => p.it);
+    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: du === 99 ? itemDe(r, us, z) : !us.includes('antidoto') && z() < conAgua(D.aj, e) ? 'antidoto' : itemPara(r, us, du, z), bi: BICHOS[Math.floor(z() * 3)]});
   }
   const quien = (D, p) => `${rol(p).n} ${deE(D, p.e)}`;
   function anotar(D, ev){
@@ -1160,7 +1164,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

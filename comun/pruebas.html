@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229k"></script>
+<script src="tres-copas.js?v=ajedrez1229l"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229k"></script>
+<script src="ajedrez.js?v=ajedrez1229l"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17762,6 +17762,7 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
   // El que viene cargado (dueño, 2026-12-27): siempre uno de los que le rinden, al azar, y sin repetir en el equipo.
   Object.keys(A.ROLES).forEach(r => { const b = A.buenos(r); cierto(b.length > 1 && b.length < 5 && b.every(k => A.rinde(r, k) >= 2), 'buenos de ' + r); igual([A.itemDe(r, [], () => 0), A.itemDe(r, [], () => .99), A.itemDe(r, b.slice(1), Math.random)], [b[0], b[b.length - 1], b[0]]); cierto(!b.includes(A.itemDe(r, b, Math.random)), 'si están todos tomados, otro'); });
   { const R = Object.keys(A.ROLES); igual([A.itemPara('warrior', [], 0), A.itemPara('warrior', ['ankh'], 0) !== 'ankh'], ['ankh', true], 'al Warrior, el Ankh, si está libre'); { const g = {P: [{e: 0, rol: 'mago'}, {e: 1, rol: 'tanque'}]}, r = A.eligeRol(g, 1, 0, Math.random); cierto(r !== 'tanque' && A.ROLES[r], 'la compu contesta con una clase libre'); }
+    { const c = (...l) => A.conAgua({P: l.map(rol => ({e: 0, rol})).concat({e: 1, rol: 'debuffer'})}, 1); igual([c('tanque', 'asalto'), c('debuffer'), c('debuffer', 'tanque'), c('debuffer', 'asalto', 'tanque')].map(x => Math.round(x * 100)), [0, 25, 40, 55], 'más Agua bendita si el rival tiene al Debuffer'); }
     { let sm = 11; const z = () => (sm = sm * 16807 % 2147483647) / 2147483647, c = {}; let mal = 0; for(let k = 0; k < 400; k++){ const g = {cada: 3, P: [{e: 0, rol: 'warrior'}]}; for(let i = 0; i < 3; i++) g.P.push({e: 1, rol: A.eligeRol(g, 1, A.DIFICULTADES.normal.varia, z)}); const l = g.P.slice(1).map(p => p.rol); l.forEach(r => c[r] = (c[r] || 0) + 1); if(new Set(l).size < 3 || new Set(l.map(r => A.ROLES[r].r > 1)).size < 2) mal++; }
       igual(mal, 0, 'siempre algo de cerca y algo de lejos, sin repetir'); cierto(Object.keys(A.ROLES).every(r => c[r] > 80 && c[r] < 240), 'va variando: ' + JSON.stringify(c)); } cierto(R.every(r => Object.keys(A.ITEMS).every(i => Number.isFinite(A.rinde(r, i)))), 'todos medidos'); }
   { const g = {mapa: 'taberna', ter: {}, abre: 1, P: [A.ficha('summoner', 0, A.id(5, 8)), A.ficha('mago', 0, A.id(1, 9)), A.ficha('tanque', 1, A.id(4, 1))], ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}, sigue: -1}; g.P[0].bi = 'lobo'; const c = [...A.pasos(g, 0).keys()].find(x => x !== g.P[0].p);

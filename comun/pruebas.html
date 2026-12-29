@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229o"></script>
+<script src="tres-copas.js?v=ajedrez1229p"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229o"></script>
+<script src="ajedrez.js?v=ajedrez1229p"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17672,6 +17672,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     g = m('avispon'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: '', b: -1, queda: true}), 'primero se mueve'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'y después pica'); igual([g.sigue, lejos(g)], [3, 2], 'también');
     g = m('avispon'); g.P[3].p = id(5, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'pica sin moverse'); igual(lejos(g), 4, 'le queda su movimiento entero');
     g = m('lobo'); g.P[3].p = id(3, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'el lobo'); igual(g.sigue === 3, false, 'no'); }
+  // 💚 El Curar del Support también saca todo lo malo (dueño, 2026-12-29), aunque esté con toda la vida.
+  { const m = x => { const g = G(['support', 0, 4, 5], ['warrior', 0, 5, 5], ['tanque', 1, 9, 5]); g.ter = {}; Object.assign(g.P[1], x); return g; }, hay = g => A.opciones(g, 0, g.P[0].p).filter(o => o.t === 'curar').map(o => o.b);
+    igual(hay(m({})), [], 'sano y sin nada, no'); const g = m({ven: 2, mal: 2, malDe: 2, malJ: 1, raiz: 1, prov: 2, esc: 1, cue: 1}); igual(hay(g), [1], 'sano pero con males, sí'); igual(A.efecto(g, A.opciones(g, 0, g.P[0].p).find(o => o.t === 'curar'))[0].sana, ['ven', 'raiz', 'mal', 'prov']); si(va(g, 0, 'curar', {b: 1}), 'cura'); const p = g.P[1]; igual([p.v, p.ven, p.mal, p.raiz, p.prov, 'malJ' in p, p.esc, p.cue], [6, 0, 0, 0, -1, false, 1, 1], 'le saca lo malo y le deja lo bueno');
+    const h = m({}); Object.assign(h.P[0], {v: 4, raiz: 1}); si(va(h, 0, 'curar', {b: 0}), 'a él mismo'); igual([h.P[0].v, h.P[0].raiz], [7, 0], 'también'); }
   // Si se lleva el de la cajita, el que tenía cae en una casilla libre de alrededor, al azar; sin ninguna libre, a sus pies (dueño, 2026-12-29).
   { const m = () => { const g = G(['mago', 0, 5, 5, 'potas'], ['tanque', 0, 6, 5], ['warrior', 1, 1, 1]); g.ter = {}; g.sue = []; g.P[0].nue = 'bomba'; g.P[0].nueC = g.P[0].p; g.sigue = 0; g.turno = 0; return g; }, c0 = A.id(5, 5), de = new Set();
     for(let k = 0; k < 60; k++){ const g = m(), l = A.CEL.filter(c => A.dist(c, c0) === 1); g.ter = {[l.find(c => c !== g.P[1].p)]: 'bajo'}; const r = A.quedarse(g, 0, 'bomba'); si(r, 'lo cambia'); const x = g.sue[0]; cierto(g.sue.length === 1 && x.it === 'potas' && A.dist(x.c, c0) === 1 && x.c !== g.P[1].p && !g.ter[x.c] && r.ev[0].tira, 'cae al lado, en una libre'); de.add(x.c); }

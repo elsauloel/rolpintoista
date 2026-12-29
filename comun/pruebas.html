@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229n"></script>
+<script src="tres-copas.js?v=ajedrez1229o"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229n"></script>
+<script src="ajedrez.js?v=ajedrez1229o"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17666,6 +17666,12 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   // La Bola de fuego deja el piso prendido hasta el final de la ronda (dueño, 2026-12-29): el que siga ahí cuando se apaga pierde 1; después no queda nada.
   { const g = G(['mago', 0, 3, 5], ['tanque', 1, 6, 5], ['warrior', 1, 7, 5], ['shooter', 0, 1, 1]), id = A.id; g.ter = {}; g.tr = 0; const b = va(g, 0, 'bola', {c: id(6, 5)}); si(b, 'la tira'); igual([g.P[1].v, g.P[2].v, g.sue.filter(x => x.t === 'brasa').length, b.ev.find(x => x.k === 'bola').br.length], [9, 5, 7, 7], 'pega y quedan siete');
     if(g.sigue === 0) si(va(g, 0, ''), 'termina'); const q = A.jugar(g, {i: 2, at: id(9, 5), via: '', t: ''}); si(q, 'el Warrior se corre'); g.P.forEach(p => { p.jugo = true; }); g.P[3].jugo = false; g.turno = 0; g.sigue = -1; delete g.hecho; const r0 = g.ronda; si(va(g, 3, ''), 'el último'); igual([g.ronda, g.P[1].v, g.P[2].v, g.sue.some(x => x.t === 'brasa')], [r0 + 1, 8, 5, false], 'el que se quedó pierde 1, el que se corrió no, y se apaga'); }
+  // 🐝 Después de picar, el Avispón se puede alejar 2 aunque ya se haya movido (dueño, 2026-12-29).
+  { const id = A.id, m = rol => { const g = G(['summoner', 0, 0, 9], ['tanque', 1, 6, 5], ['mago', 1, 9, 9 - 4]); g.ter = {}; g.sue = []; g.P.push({...A.ficha(rol, 0, id(2, 5)), inv: 0}); g.P[0].jugo = true; g.turno = 0; g.sigue = 3; return g; }, lejos = g => Math.max(...[...A.pasos(g, 3).keys()].map(c => A.dist(c, g.P[3].p)));
+    let g = m('avispon'); g.P[3].p = id(1, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'va y pica'); igual([g.P[1].v, g.sigue, lejos(g)], [10, 3, 2], 'puede alejarse 2'); igual(A.opciones(g, 3, g.P[3].p).some(o => o.t === 'ataque') && !A.jugar(structuredClone(g), {i: 3, at: g.P[3].p, via: '', t: 'ataque', b: 1}).error, false, 'pero no pica otra vez'); no(A.jugar(g, {i: 3, at: id(2, 5), via: '', t: ''}), 'más lejos, no'); si(A.jugar(g, {i: 3, at: id(3, 5), via: '', t: ''}), 'se aleja'); igual([g.P[3].p, g.P[3].zafa, g.sigue === 3], [id(3, 5), 0, false], 'y termina');
+    g = m('avispon'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: '', b: -1, queda: true}), 'primero se mueve'); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'y después pica'); igual([g.sigue, lejos(g)], [3, 2], 'también');
+    g = m('avispon'); g.P[3].p = id(5, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'pica sin moverse'); igual(lejos(g), 4, 'le queda su movimiento entero');
+    g = m('lobo'); g.P[3].p = id(3, 5); si(A.jugar(g, {i: 3, at: id(5, 5), via: '', t: 'ataque', b: 1}), 'el lobo'); igual(g.sigue === 3, false, 'no'); }
   // Si se lleva el de la cajita, el que tenía cae en una casilla libre de alrededor, al azar; sin ninguna libre, a sus pies (dueño, 2026-12-29).
   { const m = () => { const g = G(['mago', 0, 5, 5, 'potas'], ['tanque', 0, 6, 5], ['warrior', 1, 1, 1]); g.ter = {}; g.sue = []; g.P[0].nue = 'bomba'; g.P[0].nueC = g.P[0].p; g.sigue = 0; g.turno = 0; return g; }, c0 = A.id(5, 5), de = new Set();
     for(let k = 0; k < 60; k++){ const g = m(), l = A.CEL.filter(c => A.dist(c, c0) === 1); g.ter = {[l.find(c => c !== g.P[1].p)]: 'bajo'}; const r = A.quedarse(g, 0, 'bomba'); si(r, 'lo cambia'); const x = g.sue[0]; cierto(g.sue.length === 1 && x.it === 'potas' && A.dist(x.c, c0) === 1 && x.c !== g.P[1].p && !g.ter[x.c] && r.ev[0].tira, 'cae al lado, en una libre'); de.add(x.c); }

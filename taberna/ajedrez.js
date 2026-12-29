@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229n').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229o').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -478,9 +478,9 @@ function ajEstadoTxt(){
   if(ajMarcaLejos().length && !ajArmadas().length) return '🧴 Los marcados lo necesitan, pero están lejos: acercate';
   if(ajSel.arma === 'embestida' && ajDonde().size) return `👆 Tocá ${ajArmadas().some(o => o.b >= 0) ? 'al rival que embiste, o ' : ''}hasta dónde corre (violeta)${G.P[ajSel.i].hizo ? '' : ': si no pega, le queda el ataque'}`;
   if(ajDonde().size) return `👆 Tocá dónde ${ajSel.arma === 'bola' ? 'cae la Bola de fuego: 2 ahí, 1 a los de al lado, y queda prendido' : ajSel.arma === 'wallnut' ? 'plantás la nuez' : 'aparece el ' + AJ.TIPOS[AJ.bichoDe(G.P[ajSel.i])].n.toLowerCase()}`;
-  if(AJ.esInv(G.P[ajSel.i]) && ajSel.at === G.P[ajSel.i].p) return `👆 Ahora el ${ajBicho()}: tocá una casilla verde, o a ${ajSel.arma === 'lengua' ? 'quién traés con la lengua' : 'quién le pega'}`;
+  if(AJ.esInv(G.P[ajSel.i]) && !G.P[ajSel.i].hizo && ajSel.at === G.P[ajSel.i].p) return `👆 Ahora el ${ajBicho()}: tocá una casilla verde, o a ${ajSel.arma === 'lengua' ? 'quién traés con la lengua' : 'quién le pega'}`;
   if(G.P[ajSel.i].hizo && G.P[ajSel.i].mov) return `🎒 Te queda ${AJ.ITEMS[G.P[ajSel.i].it] ? AJ.ITEMS[G.P[ajSel.i].it].n : 'el consumible'}: usalo, o terminá el turno`;
-  if(G.P[ajSel.i].hizo) return ajSel.at === G.P[ajSel.i].p ? '👣 Ya usó la acción: te queda el movimiento' : '✔ para quedarte ahí, ✕ para volver';
+  if(G.P[ajSel.i].hizo) return ajSel.at === G.P[ajSel.i].p ? G.P[ajSel.i].zafa ? `🐝 ¡Picó! Puede moverse hasta ${G.P[ajSel.i].zafa} más` : '👣 Ya usó la acción: te queda el movimiento' : '✔ para quedarte ahí, ✕ para volver';
   return ajArmadas().some(o => !ajPropia(o)) ? `👆 Tocá el blanco${G.P[ajSel.i].mov ? '' : ', o una casilla verde para moverte'}` : ajSel.at === G.P[ajSel.i].p && !G.P[ajSel.i].mov ? '👣 Tocá una casilla verde para moverte' : G.P[ajSel.i].mov ? 'Ya usó el movimiento: te queda la acción' : '✔ para quedarte ahí, ✕ para volver';
 }
 const ajSkTxt = s => `<b>${s.ico} ${s.n}</b> ${s.txt} <i>${s.alc > 1 ? `🏹 ${s.alc} · ` : ''}${s.esp ? 'espera ' + s.esp : 'sin espera'}</i>`;
@@ -997,7 +997,7 @@ const ajGuarda = () => { const e = D.aj.turno; ajDeshacer(); return ajHace(M => 
 async function ajTerminaEnter(){
   if(!ajMiTurno() || document.querySelector('.cfj-fondo')) return; const paso = D.paso, i = ajSel.i, p = ajP()[i], inv = AJ.esInv(p);
   if(inv && !D.aj.hecho && !p.hizo && !p.mov && ajSel.at === p.p) return toast('Todavía falta que juegue un héroe.');
-  const falta = p.hizo && p.mov ? 'Ya se movió y usó la acción' : p.hizo ? 'Todavía le queda el movimiento' : p.mov ? 'Todavía le queda la acción' : 'Todavía no se movió ni usó la acción';
+  const falta = p.hizo && p.mov ? 'Ya se movió y usó la acción' : p.hizo ? p.zafa ? 'Todavía puede moverse' : 'Todavía le queda el movimiento' : p.mov ? 'Todavía le queda la acción' : 'Todavía no se movió ni usó la acción';
   if(!(await Confirmar.preguntar(`${falta}${p.it && !AJ.ITEMS[p.it].solo ? '. También tiene un consumible' : ''}.`, {icono: '🏁', titulo: inv && !D.aj.hecho ? `¿Listo el ${ajNomBicho(i)}?` : `¿Terminar el turno del ${AJ.TIPOS[p.rol].n}?`, si: inv && !D.aj.hecho ? 'Listo' : 'Terminar turno', no: 'Seguir jugando'})) || !D || D.paso !== paso || !ajSel || ajSel.i !== i) return;
   ajAccion('nada');
 }

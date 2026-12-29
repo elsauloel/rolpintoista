@@ -384,10 +384,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   // 🎁 Las que se va a llevar si confirma (dueño, 2026-12-27: «que uno ya entienda que se va a seleccionar la cajita»): saltan, con un aro y un cartel encima.
   const marcas = new Map();
-  function seLleva(l, txt){
+  function seLleva(l, txt, arriba){
     marcas.forEach((m, c) => { if(!l.includes(c) || !manchas.has('caja' + c)){ m.e.remove(); S.remove(m.aro); marcas.delete(c); const g = manchas.get('caja' + c), k = g && g.children[0]; if(k){ k.position.y = 0; k.scale.setScalar(1); } } });
     l.forEach(c => { if(marcas.has(c) || !manchas.has('caja' + c)) return; const e = document.createElement('div'); e.className = 'aj-et aj-se-lleva'; e.appendChild(document.createElement('span')); e.p = pos(c, .05); etiquetas.appendChild(e); const aro = new T.Mesh(tor(.46, .045), basic(0xffd94a)); aro.rotation.x = PI / 2; aro.position.copy(pos(c)).setY(.15); S.add(aro); marcas.set(c, {e, aro}); suena('tic'); });
-    marcas.forEach(m => { m.e.firstChild.textContent = txt; });
+    marcas.forEach(m => { m.e.firstChild.textContent = txt; m.e.p.y = arriba ? 2.7 : .05; });
   }
   // ¿Junta la cajita o la esquiva?: el ✔ sobre la ficha pasa a ser 🎁, y al lado aparece ↪.
   function duda(si){ if(tic.classList.contains('duda') === si) return; tic.classList.toggle('duda', si); const b = tic.querySelector('.si'); b.textContent = si ? '🎁' : '✔'; b.setAttribute('aria-label', si ? 'Juntar la cajita' : 'Confirmar'); }
@@ -695,8 +695,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     // El orbe crece sobre el bastón, sale en arco y explota.
     async bola(g, x, dan){ const o = new T.Mesh(esf(.2), basic(0xff9a30)), c = new T.Mesh(esf(.12), basic(0xfff0b0)); o.add(c); S.add(o); chispaLuz.color.set(0xff7a20); const a = g.position.clone().setY(1.75);
       await tw(560, t => { g.arma.position.y = .5 + .22 * su(t); g.position.y = ALTO + .14 * su(t); o.position.copy(a); o.scale.setScalar(.1 + su(t) + Math.sin(t * 40) * .05); chispaLuz.position.copy(o.position); chispaLuz.intensity = 18 * t; });
-      tw(180, t => { g.arma.rotation.x = .75 * seno(t); }); const z = pos(x.c, .4), piso = pos(x.c, ALTO); if(x.zona && x.zona.length === 3){ z.set(0, .4, 0); x.zona.forEach(c => { const q = pos(c, 0); z.x += q.x / 3; z.z += q.z / 3; }); piso.x = z.x; piso.z = z.z; }   /* explota en el medio del triángulo */ let u = 0; await tw(470, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .9; chispaLuz.position.copy(o.position); if(t - u > .14){ u = t; humo(o.position.clone(), 0xff8a30, 2, .12, 380, .6); } }); S.remove(o);
-      luzazo(z, 0xff7a20, 60, 550); onda(piso, 0xff7a20, 1.15, 560); (x.zona || []).forEach(c => humo(pos(c, .3), 0xff7a20, 4, .4, 700, .6)); onda(piso, 0xffd060, 1, 420); humo(z, 0xff6a20, 9, .62, 650, .7); humo(z, 0x3a2a22, 7, .6, 1100, .45); chispas(z, 0xffa030, 26, 800); await Promise.all([dan(0xff7a20), quemar(x.rot), quemaCajas(x.cj)]); await tw(180, t => { g.arma.position.y = .72 - .22 * t; g.position.y = ALTO + .14 * (1 - t); }); },
+      tw(180, t => { g.arma.rotation.x = .75 * seno(t); }); const z = pos(x.c, .4), piso = pos(x.c, ALTO); let u = 0; await tw(470, t => { o.position.lerpVectors(a, z, t); o.position.y += seno(t) * .9; chispaLuz.position.copy(o.position); if(t - u > .14){ u = t; humo(o.position.clone(), 0xff8a30, 2, .12, 380, .6); } }); S.remove(o);
+      luzazo(z, 0xff7a20, 60, 550); onda(piso, 0xff7a20, 1.5, 560); (x.zona || []).slice(1).forEach(c => humo(pos(c, .25), 0xff8a30, 2, .3, 600, .5)); onda(piso, 0xffd060, 1, 420); humo(z, 0xff6a20, 9, .62, 650, .7); humo(z, 0x3a2a22, 7, .6, 1100, .45); chispas(z, 0xffa030, 26, 800); await Promise.all([dan(0xff7a20), quemar(x.rot), quemaCajas(x.cj)]); await tw(180, t => { g.arma.position.y = .72 - .22 * t; g.position.y = ALTO + .14 * (1 - t); }); },
     // Levanta el cetro, la aureola se abre y al aliado le suben cruces.
     async curar(g, x, dan){ await tw(260, t => { g.arma.position.y = .46 + .3 * su(t); g.position.y = ALTO + .16 * su(t); if(g.orbe) g.orbe.scale.setScalar(1 + .9 * su(t)); }); x.ob.forEach(o => { const f = fichas[o.i]; onda(f.position, 0x7dff9a, .9, 800); columna(f.position, 0x7dff9a, 800, .42, 2); cruces(f.position, 0xa8ffb8); luzazo(f.position.clone().setY(1), 0x7dff9a, 20, 800); tw(700, t => { f.cu.scale.setScalar(1 + .08 * seno(t)); }); }); await espera(350); await dan(); await espera(350);
       await tw(220, t => { g.arma.position.y = .76 - .3 * t; g.position.y = ALTO + .16 * (1 - t); if(g.orbe) g.orbe.scale.setScalar(1.9 - .9 * t); }); },

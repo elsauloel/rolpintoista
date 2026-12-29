@@ -105,6 +105,8 @@ function figura(rol, e, bi){
   g.burbuja = add(g, esf(.62), burbujaM(), 0, .6, 0); g.burbuja.onBeforeRender = (_, __, ___, ____, m) => { m.uniforms.op.value = m.opacity * (.86 + .14 * Math.sin(performance.now() / 420)); m.uniforms.br.value = (performance.now() / 1000 + g.fase) % 3.4 * 3 - 1.3; }; g.burbuja.castShadow = g.burbuja.receiveShadow = false; g.burbuja.visible = false;
   // 🐈‍⬛ La Maldición: una calaverita violeta que le da vueltas mientras dura.
   g.mal = new T.Group(); g.add(g.mal); g.mal.position.y = .95; { const c = calavera(g.mal, M(0xb58aff, {emissive: 0x6a35c8, emissiveIntensity: .75}), 1.35); c.position.z = .52; c.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + g.fase; g.mal.rotation.y = s * 1.9; c.position.y = .07 * Math.sin(s * 3); }; g.mal.traverse(o => { o.castShadow = o.receiveShadow = false; }); } g.mal.visible = false;
+  // 🐍 El veneno: una viborita verde que le da vueltas ondulando mientras dura (dueño, 2026-12-29). Más abajo que la calavera y para el otro lado: con las dos, se ven las dos.
+  g.ven = viborita(g); g.ven.visible = false;
   g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
   return g;
 }
@@ -129,6 +131,15 @@ const copa = (g, r, x, y, z, c, az) => { const o = add(g, new T.IcosahedronGeome
 const columna = (g, h, p, az, y = .12) => { add(g, caja(.72, .12, .72), p, 0, .06, 0); add(g, cil(.24, .27, h, 10), p, 0, y + h / 2, 0); };
 const musgo = (g, az, y = .13, r = .28) => { const a = az(0, 6.3); add(g, esf(az(.09, .14)), M(uno([0x5d8a3e, 0x6f9a48], az)), Math.cos(a) * r, y, Math.sin(a) * r).scale.y = .5; };
 const HUESO = 0xe6dcc0;
+const viborita = g => {
+  const o = new T.Group(), N = 22, m = [M(0x8dff20, {emissive: 0x3f9a08, emissiveIntensity: .75}), M(0x2f8f1c, {emissive: 0x145a08, emissiveIntensity: .7})], l = []; g.add(o); o.position.y = .5;
+  const cab = new T.Group(); o.add(cab); add(cab, esf(.075), m[0]).scale.set(.95, .72, 1.25); [-.045, .045].forEach(x => { add(cab, esf(.022), M(0xfff27a, {emissive: 0xffc800, emissiveIntensity: .8}), x, .04, .045); add(cab, esf(.011), M(0x101010), x * 1.1, .046, .062); });
+  const len = new T.Group(); cab.add(len); len.position.z = .09; add(len, cil(.007, .007, .07, 5), new T.MeshBasicMaterial({color: 0xff3048}), 0, 0, .03, PI / 2); [-1, 1].forEach(s => add(len, cil(.006, .006, .04, 5), new T.MeshBasicMaterial({color: 0xff3048}), s * .012, 0, .078, PI / 2, 0, -s * .5));
+  for(let i = 0; i < N; i++) l.push(add(o, esf(.062 * (i < 3 ? .85 + i * .06 : 1 - Math.pow(i / N, 2.2) * .85)), m[i % 4 < 2 ? 0 : 1]));
+  const en = (a, s, v) => { const r = .53 + .045 * Math.sin(a * 5 + s * 5); return v.set(Math.sin(a) * r, .085 * Math.sin(a * 3 + s * 4.2), Math.cos(a) * r); }, p = new T.Vector3(), q = new T.Vector3();
+  cab.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + (g.fase || 0), a = -s * 1.7; l.forEach((b, i) => en(a + .13 + i * .115, s, b.position)); en(a, s, cab.position); en(a - .12, s, p); cab.rotation.set(0, Math.atan2(p.x - cab.position.x, p.z - cab.position.z), 0); cab.rotation.x = -Math.atan2(p.y - cab.position.y, .065) * .7; cab.rotation.order = 'YXZ'; len.visible = s % 1.3 < .35; };
+  o.traverse(x => { x.castShadow = x.receiveShadow = x.frustumCulled = false; }); return o;
+};
 const calavera = (g, m, e = 1) => { const o = new T.Group(); g.add(o); o.scale.setScalar(e); add(o, esf(.11), m, 0, .03, 0).scale.set(1, .95, 1.08); add(o, caja(.1, .07, .07), m, 0, -.06, .06); [-.042, .042].forEach(x => add(o, esf(.032), M(0x201812), x, .025, .095)); add(o, cono(.014, .03, 4), M(0x201812), 0, -.02, .115); return o; };
 // (El orden importa: `ARDE`, en comun/ajedrez.js, dice cuáles se queman.)
 const OBS = {
@@ -425,7 +436,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
     velo(g, p.sig ? .34 : 1); g.tit = !!p.tit;
-    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
+    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.ven.visible = !!p.ven; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
@@ -667,7 +678,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     // Le salta por encima, lo apuñala por la espalda y vuelve.
     async daga(g, x, dan, b){ const a = g.position.clone(), f = frente(g), z = b.position.clone().addScaledVector(f, .5), y0 = g.gira; await tw(130, t => { g.cu.scale.y = 1 - .18 * t; });
       await tw(330, t => { g.position.lerpVectors(a, z, t).setY(ALTO + seno(t) * 1.25); vuelta(g, 2 * PI * su(t)); }); g.rotation.y = g.gira = y0 + PI; reposo(g);
-      await tw(110, t => { g.arma.rotation.x = -1.2 * seno(t); g.cu.rotation.x = .5 * seno(t); }); humo(pecho(x.b), 0x8dff20, 7, .26, 800, .5); numero(x.b, '🐍'); const d = dan(0x8dff20); await espera(170);
+      await tw(110, t => { g.arma.rotation.x = -1.2 * seno(t); g.cu.rotation.x = .5 * seno(t); }); humo(pecho(x.b), 0x8dff20, 7, .26, 800, .5); numero(x.b, '🐍'); if(!(x.ob[0] || {}).ojo) b.ven.visible = true; const d = dan(0x8dff20); await espera(170);
       await Promise.all([d, tw(310, t => { g.position.lerpVectors(z, a, t).setY(ALTO + seno(t) * 1.05); vuelta(g, 2 * PI * su(t)); })]); g.gira = y0; },
     // Golpea el escudo tres veces, se agranda y los llama.
     async provocar(g, x){ for(let k = 0; k < 3; k++){ await tw(170, t => { g.arma.position.z = .34 + .16 * seno(t); g.cu.rotation.x = -.18 * seno(t); g.cu.scale.setScalar(1 + .05 * k + .05 * seno(t)); g.position.y = ALTO + .06 * seno(t); }); onda(g.position, k % 2 ? 0xff8a4a : 0xff4a3a, 1 + k * .75, 520); }
@@ -726,7 +737,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       await tw(260, t => l.forEach(({j}) => { j.rotation.z = -1.2 * su(t); })); l.forEach(({f}) => { chispas(f.position.clone().setY(1.2), 0xffd36a, 10, 600); cruces(f.position, 0xffe59a); tw(700, t => { f.cu.scale.setScalar(1 + .09 * seno(t)); }); }); await dan(); await tw(260, t => l.forEach(({j}) => j.scale.setScalar(2.1 * (1.001 - t)))); l.forEach(({j}) => S.remove(j)); },
     async antidoto(g, x, dan, b){ const f = b || g, o = frasco(0x8fd8ff), rompe = (x.ob[0] || {}).saca; await arriba(f, o, 1.75); await tw(280, t => { o.rotation.z = -2.1 * su(t); }); const p = f.position.clone(); [0, 1, 2, 3, 4].forEach(i => dormir(i * 70).then(() => vuela(p.clone().setY(1.6), p.clone().setY(.7), 0xbfeaff, {tam: .05, arco: 0, ms: 230}))); await espera(300); onda(p, 0xbfeaff, .9, 700);
       if(rompe){ numero(x.b, rompe.map(k => ({esc: '🛡️', ojo: '🧿', cue: '📯'})[k]).join('') + '✕'); suena('vidrio'); const bu = f.burbuja; if(rompe.includes('esc')) tw(220, t => bu.scale.setScalar(1 + .45 * t)).then(() => { bu.visible = false; bu.scale.setScalar(1); }); chispas(p.clone().setY(.8), 0xbfe6ff, 16, 600, true); await espera(420); }
-      else { cruces(p, 0xa8ffb8); hojas(p.clone().setY(.4), 8); f.raices.visible = f.mal.visible = false; await dan(); } await tw(220, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
+      else { cruces(p, 0xa8ffb8); hojas(p.clone().setY(.4), 8); f.raices.visible = f.mal.visible = f.ven.visible = false; await dan(); } await tw(220, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
     // Lo levanta y suena tres veces: las ondas les llegan a los suyos.
     async cuerno(g, x){ const o = new T.Group(); add(o, cono(.17, .5, 14), M(0xf0dfb8), 0, 0, 0, -PI / 2); add(o, tor(.17, .025), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, 0, .25); const f = frente(g); S.add(o); await tw(260, t => { o.position.copy(g.position).addScaledVector(f, .45).setY(.7 + .5 * su(t)); o.rotation.set(-.35 * su(t), g.gira, 0); g.cu.rotation.x = -.25 * su(t); }); numero(x.p, '¡TUUU!', 'crit');
       for(let k = 0; k < 3; k++){ onda(g.position, 0xffd060, 1.6 + k * .7, 620); await tw(210, t => { o.scale.setScalar(1 + .18 * seno(t)); g.cu.scale.setScalar(1 + .05 * seno(t)); }); } x.ob.forEach(q => { const h = fichas[q.i]; numero(q.i, '⚔️ +1', 'cura'); columna(h.position, 0xffc040, 600, .4, 1.8); tw(500, t => { h.position.y = ALTO + seno(t) * .18; }); }); await espera(560); await tw(180, t => o.scale.setScalar(1.001 - t)); S.remove(o); },

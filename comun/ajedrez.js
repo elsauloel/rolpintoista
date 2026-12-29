@@ -29,7 +29,7 @@ const tablero = RAD => {
   const ROLES = {
     warrior: {n: 'Warrior', ico: '🪓', v: 6, m: 3, a: 3, r: 1, golpe: 'Hachazo', sk: [
       {t: 'fuerte', n: 'Pegar fuerte', ico: '💪', esp: 2, alc: 1, d: 4, txt: 'Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.'},
-      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Es su movimiento: si pega, gasta también la acción; si solo corre, puede hacer su ataque, pero no Pegar fuerte.'}]},
+      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.'}]},
     asalto: {n: 'Asalto', ico: '🗡️', v: 7, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
       {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +1. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 2, txt: '2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
@@ -397,7 +397,7 @@ const tablero = RAD => {
         if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, trae: x});
       });
       else if(s.t === 'embestida'){
-        if(!p.raiz && !p.mov && at === p.p) for(let d = 0; d < 6; d++){ let x = at, fondo = null; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null) break;   // (los obstáculos los rompe al pasar; dueño, 2026-12-27)
+        if(!p.raiz && (!p.hizo || !p.mov && at === p.p)) for(let d = 0; d < 6; d++){ let x = at, fondo = null; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null) break;   // (los obstáculos los rompe al pasar; dueño, 2026-12-27)
           const j = V.find(q => q !== i && G.P[q].p === y); if(j != null){ if(n > 1 && G.P[j].e !== p.e && blanco(j) && !pisaCaido(G, x)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, fin: x}); break; } x = y;
           // Sin nadie a quien pegarle también corre, para acercarse o escapar (dueño, 2026-12-27): hasta la casilla que elija de esa línea. (La compu, solo hasta el final.)
           if(n < s.alc && !pisaCaido(G, x)){ const o = {t: s.t, k, b: -1, ob: [], c: x, fin: x, corre: 1}; if(!util) out.push(o); else fondo = o; } } if(fondo) out.push(fondo); }
@@ -595,6 +595,7 @@ const tablero = RAD => {
     const ef = a ? efecto(G, a) : [], quieta0 = at === de0 && !p.mov;
     if(!p.hizo) p.esc = 0;
     if(a && a.corre){   // la Embestida sin blanco: corre. Se gasta aunque frene antes (un cepo, uno en sigilo)
+      if(!quieta0 && !p.hizo) p.hizo = 1;   // si ya se había movido, correr le cuesta la acción (dueño, 2026-12-29: «moverme y embestir, pero no embestir y moverme»)
       p.cd[a.k] = rol(p).sk[a.k].esp + 1; const n = ev.length; anda(G, j.i, rec.l, false, ev, true); Object.assign(ev[n], {carga: 1, ...(rot.length ? {rot} : {})});
       barrer(G, ev); p.mov = p.emb = 1; return p.hizo ? sigueOCierra(G, j.i, ev) : sigueElla(G, j.i, ev);   // si no pega, es solo el movimiento: le queda el ataque (dueño, 2026-12-29)
     } else if(a){

@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229q"></script>
+<script src="tres-copas.js?v=ajedrez1229r"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229q"></script>
+<script src="ajedrez.js?v=ajedrez1229r"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17693,7 +17693,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     igual([o.zona.length, o.ob.slice().sort(), o.cen, A.giros(x, 0, x.P[0].p, c).length], [7, [1, 2, 3], 2, 0], 'una flor'); si(va(x, 0, 'bola', {c}), 'la tira'); igual([x.P.map(p => p.v), x.P[0].cd[0]], [[5, 10, 3, 5], 3], '2 en el centro, 1 a los demás, propios también');
     x = m(); x.P[0].cue = 1; x.P[3].esc = 1; si(va(x, 0, 'bola', {c})); igual(x.P.map(p => p.v), [5, 9, 2, 5], 'con el cuerno, 3 y 2; el escudo saca 1'); }
   g = G(['warrior', 0, 5, 5, 'botella'], ['mago', 1, 8, 5]); em = A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'embestida', b: 1, espera: true}); si(em, 'embiste con un consumible encima'); igual([g.sigue, g.P[0].hizo, A.pasos(g, 0).size, A.opciones(g, 0, g.P[0].p).length], [0, 1, 1, 0], 'le queda solo el consumible');
-  g = G(['warrior', 0, 5, 5], ['mago', 1, 9, 5]); igual(A.opciones(g, 0, id(6, 5)).some(o => o.t === 'embestida'), false, 'después de caminar, no'); A.jugar(g, {i: 0, at: id(6, 5), via: '', t: '', b: -1, queda: true}); igual([g.sigue, eo(g, 0).length], [0, 0], 'ni con el movimiento ya confirmado');
+  g = G(['warrior', 0, 5, 5], ['mago', 1, 9, 5]); igual(A.opciones(g, 0, id(6, 5)).some(o => o.t === 'embestida' && o.b === 1), true, 'después de caminar, sí (dueño, 2026-12-29)'); A.jugar(g, {i: 0, at: id(6, 5), via: '', t: '', b: -1, queda: true}); igual([g.sigue, eo(g, 0).some(o => o.b === 1)], [0, true], 'también con el movimiento ya confirmado');
+  { const h = structuredClone(g); si(A.jugar(h, {i: 0, at: id(6, 5), via: '', t: 'embestida', b: 1}), 'se movió y embiste'); igual([h.P[0].p, h.P[1].v, h.P[0].jugo], [id(8, 5), 2, true], 'le pega y termina'); }
+  { const h = structuredClone(g); si(A.jugar(h, {i: 0, at: id(6, 5), via: '', t: 'embestida', b: -1, c: id(6, 3)}), 'se movió y corre'); igual([h.P[0].p, h.P[0].jugo], [id(6, 3), true], 'si ya se había movido, correr le cuesta la acción'); }
+  { const h = G(['warrior', 0, 5, 5], ['mago', 1, 9, 5]); si(A.jugar(h, {i: 0, at: id(6, 5), via: '', t: 'embestida', b: 1}), 'todo junto'); igual([h.P[0].p, h.P[1].v, h.P[0].jugo], [id(8, 5), 2, true], 'también'); }
   g = G(['warrior', 1, 5, 5], ['mago', 0, 0, 0]); g.turno = 1; g.sue = [{c: id(7, 5), t: 'cepo', h: 999, e: 0, de: 1}]; em = A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'embestida', b: -1, c: id(9, 5)}); igual([g.P[0].p, g.P[0].v, g.P[0].cd[1]], [id(7, 5), 6, 3], 'un cepo la frena, y se gasta igual'); g = G(['warrior', 0, 5, 5], ['mago', 1, 0, 0]); g.P[0].raiz = 1; igual(eo(g, 0).length, 0, 'con raíces no');
   // Rompe los obstáculos que cruza, y al que estaba en sigilo en el camino le pega (dueño, 2026-12-27).
   const corr = (x, c) => A.jugar(x, {i: 0, at: x.P[0].p, via: '', t: 'embestida', b: -1, c});

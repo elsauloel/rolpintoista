@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612357;
+const TABERNA_VER = 202612358;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -199,7 +199,7 @@ async function dueloLlega(){
 }
 async function dueloAbrir(igual){
   if(mesaDoc && !igual) return;
-  const M = {...AJ.mesaNueva({ajModo: 'duelo', ajPlata: false, ajAbre: yo}), ver: TABERNA_VER}; AJ.sentar(M, dueloSilla());
+  const M = {...AJ.mesaNueva({ajMapa: mapaNuevo(), ajModo: 'duelo', ajPlata: false, ajAbre: yo}), ver: TABERNA_VER}; AJ.sentar(M, dueloSilla());
   try{ await col().add({tipo: 'taberna', icono: '♟️', titulo: juegoNombre('ajedrez'), estado: 'abierta', resultado: 'Mesa abierta', datos: M, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()}); }
   catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo abrir la mesa')); }
 }
@@ -278,10 +278,12 @@ document.addEventListener('visibilitychange', () => { if(!document.hidden) mirar
 addEventListener('pageshow', ev => { if(ev.persisted) mirarVersion(false); });
 // 🤖 La práctica del ajedrez (T16, 2026-12-26): una mesa que vive solo en esta pantalla (`mesaDoc.local`), sin Firebase: no ocupa la mesa de todos. `mesaReal`: la que haya abierta mientras tanto.
 let mesaReal = null;
+// El mapa que viene marcado al abrir: al azar, y nunca el mismo que la vez anterior en este aparato (dueño, 2026-12-28).
+function mapaNuevo(){ let u = ''; try{ u = localStorage.getItem('ajMapaUltimo') || ''; }catch(_){} const m = AJ.mapaAlAzar(u); try{ localStorage.setItem('ajMapaUltimo', m); }catch(_){} return m; }
 function cambiarDeMesa(doc){ D = null; ajVisto = null; ajSel = null; ajPPT.visto = ''; ajPPT.u = null; ajTurno = ''; ajAvispon = -1; ajPone = ''; celebrando = celebrada = -1; llegoMesa(doc); }
 function abrirPractica(){
   if(mesaDoc && mesaDoc.local) return; mesaReal = mesaDoc;
-  const M = {...AJ.mesaNueva({ajModo: 'practica', ajPlata: false, ajReloj: false, log: ['Una partida de práctica contra la compu.']}), ver: TABERNA_VER};
+  const M = {...AJ.mesaNueva({ajMapa: mapaNuevo(), ajModo: 'practica', ajPlata: false, ajReloj: false, log: ['Una partida de práctica contra la compu.']}), ver: TABERNA_VER};
   AJ.sentar(M, TC.silla({tipo: 'pj', uid: yo, n: (misFichas[0] || {}).nombre || 'Vos', f: 0})); AJ.nuevaMano(M);
   cambiarDeMesa({id: 'practica', local: true, data: {datos: M, creadoPor: yo}});
 }
@@ -2267,7 +2269,7 @@ async function abrirMesa(juego){
   if(mesaDoc) return toast('Ya hay una mesa abierta.');
   try{
     await col().add({tipo: 'taberna', icono: '🍺', titulo: juegoNombre(juego), estado: 'abierta', resultado: 'Mesa abierta',
-      datos: {...(juego === 'ajedrez' ? AJ.mesaNueva(soyGM ? {} : {ajModo: 'duelo', ajPlata: false, ajAbre: yo}) : juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
+      datos: {...(juego === 'ajedrez' ? AJ.mesaNueva(soyGM ? {ajMapa: mapaNuevo()} : {ajMapa: mapaNuevo(), ajModo: 'duelo', ajPlata: false, ajAbre: yo}) : juego === 'sanata' ? SA.mesaNueva() : TC.mesaNueva({aMano: true})), ver: TABERNA_VER}, creadoPor: yo, creado: firebase.firestore.FieldValue.serverTimestamp()});
   }catch(e){ console.error(e); toast(porQueNo(e, 'No se pudo abrir la mesa')); }
 }
 let editandoSilla = '';

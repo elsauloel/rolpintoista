@@ -813,7 +813,9 @@ const tablero = RAD => {
   const por = (D, e) => modo(D) === 'casa' ? D.ajPor === 2 && puedenDos(D) ? 2 : 1 : Math.floor(cuantas(D) / Math.max(1, delLado(D, e || 0).length));
   const delEquipo = (D, e) => cuantas(D) - (modo(D) === 'casa' ? activos(D).length : delLado(D, e || 0).length) * por(D, e);
   const nombre = (D, i) => (D.sillas.find(s => s.id === i) || {}).n || 'Alguien';
-  function mesaNueva(o){ return {...TC.mesaNueva({aMano: true, ante: 1}), juego: 'ajedrez', aj: null, ajMapa: 'taberna', ajReloj: true, ajSeg: TURNO_S, ajModo: 'casa', ajPlata: true, ajMonto: 5, ajFichas: MIN, log: ['El tablero está sobre la mesa.'], ...o}; }
+  // El mapa que viene marcado: uno al azar cada vez (dueño, 2026-12-28), y al terminar una partida, otro que el que se jugó.
+  const mapaAlAzar = (no, rnd) => { const l = Object.keys(MAPAS).filter(k => k !== no); return l[Math.floor((rnd || Math.random)() * l.length)]; };
+  function mesaNueva(o){ return {...TC.mesaNueva({aMano: true, ante: 1}), juego: 'ajedrez', aj: null, ajMapa: mapaAlAzar(), ajReloj: true, ajSeg: TURNO_S, ajModo: 'casa', ajPlata: true, ajMonto: 5, ajFichas: MIN, log: ['El tablero está sobre la mesa.'], ...o}; }
   // Sentarse: entre jugadores, del lado que tenga menos (los personajes de una misma persona van juntos).
   function sentar(D, s){
     if(modo(D) === 'duelo'){ if(D.sillas.filter(x => !x.sale).length >= 2) return mal('Es un duelo y ya están los dos: podés mirar.'); if(D.sillas.some(x => x.uid === s.uid)) return mal('En un duelo va un personaje por persona.'); }
@@ -884,8 +886,7 @@ const tablero = RAD => {
     Object.assign(D, {mano: D.mano + 1, paso: D.paso + 1, fase: 'ajedrez', liquidada: false, mostrar: false, ganan: [], premios: [], pagos: [], pozo: 0, pozoFin: 0, turno: -1, pideMano: []});
     acomodar(D);
     D.sillas.forEach(s => { if(s.casa) s.f = Math.max(s.f, monto(D)); s.juega = !plata(D) || s.f >= 1; s.fuera = false; s.fIni = s.f; s.puesto = 0; s.total = 0; });
-    const ks = Object.keys(MAPAS);
-    D.aj = {paso: 'armar', mapa: MAPAS[D.ajMapa] ? D.ajMapa : ks[Math.floor((rnd || Math.random)() * ks.length)]};
+    D.aj = {paso: 'armar', mapa: MAPAS[D.ajMapa] ? D.ajMapa : mapaAlAzar('', rnd)};
     medir(D, rnd);
     TC.log(D, `— Partida ${D.mano}: ${MAPAS[D.aj.mapa].n} —`);
     return plata(D) || modo(D) === 'practica' ? {ok: true} : arrancar(D, rnd);   // (por plata, antes ponen; la práctica se configura ahí)
@@ -1071,7 +1072,7 @@ const tablero = RAD => {
   // (si no da justo, la moneda que sobra es del que se sentó antes). Amistoso: no hay nada que pagar.
   function cerrar(D, g){
     const ps = juegan(D).filter(s => s.total), em = esEmpate({gana: g, n: D.aj.n}), gan = juegan(D).filter(s => lado(D, s) === g && !em);
-    D.aj.paso = 'fin'; D.aj.gana = g; D.fase = 'fin'; D.liquidada = !plata(D); D.pozoFin = D.pozo; D.pozo = 0; D.paso++; D.premios = [];
+    D.ajMapa = mapaAlAzar(D.aj.mapa); D.aj.paso = 'fin'; D.aj.gana = g; D.fase = 'fin'; D.liquidada = !plata(D); D.pozoFin = D.pozo; D.pozo = 0; D.paso++; D.premios = [];
     if(em) ps.forEach(s => { s.f += s.total; });
     else if(dos(D)){ const w = ps.filter(s => lado(D, s) === g), l = ps.filter(s => lado(D, s) !== g).reduce((n, s) => n + s.total, 0); w.forEach((s, k) => { const x = Math.floor(l / w.length) + (k < l % w.length ? 1 : 0); s.f += s.total + x; D.premios.push({id: s.id, gana: x}); }); }
     else if(g === 0) ps.forEach(s => { s.f += s.total * 2; D.premios.push({id: s.id, gana: s.total}); });
@@ -1126,7 +1127,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {mapaAlAzar, sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

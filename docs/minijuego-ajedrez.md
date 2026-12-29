@@ -282,3 +282,4 @@ En la página de inicio, con o sin sesión: **🤖 Contra la compu** (`taberna.h
 - El que invita pone su nombre, queda sentado y manda el enlace (`?duelo=<uid>`) por WhatsApp o copiándolo. El invitado entra con su cuenta (`index.html?duelo=…` lo devuelve solo al duelo), pone su nombre y se sienta solo.
 - Siempre amistoso; duelo o por equipos. Un tercero con el enlace mira. Volver a tocar «Contra un amigo» con una mesa abierta pregunta si se vuelve a esa o se empieza de cero.
 - Código: `DUELO`, `dueloEntrar`, `dueloLlega`, `dueloAbrir`, `dueloInvita` en `taberna/taberna.js`.
+- **El mapa que viene marcado** (dueño, 2026-12-28): uno al azar cada vez que se abre el menú de una mesa nueva, sin repetir el de la vez anterior en ese aparato (`mapaNuevo`), y, al terminar una partida, uno distinto del que se jugó (`mapaAlAzar`). Se puede cambiar, como siempre.

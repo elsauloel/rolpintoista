@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229a"></script>
+<script src="tres-copas.js?v=ajedrez1229b"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229a"></script>
+<script src="ajedrez.js?v=ajedrez1229b"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17691,7 +17691,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     g = s(['shooter', 0, 2, 4]); z = A.jugar(g, {i: 3, at: id(4, 5), via: 'salto', t: '', b: -1}); si(z, 'salta encima'); cierto(ts(z) === 'salto,choca' && g.P[3].p !== id(4, 5) && A.dist(g.P[3].p, id(4, 5)) === 1, 'cae al lado');
     g = s(['summoner', 0, 3, 5]); z = va(g, 3, 'wallnut', {c: id(4, 5)}); igual([ts(z), g.P.length, g.P[3].cd.join(), g.P[1].sig, g.sigue], ['choca', 4, '0,0', 0, 3], 'no la planta ni gasta el skill'); }
   // La Wallnut provoca a los rivales que tenga al lado al plantarla.
-  g = G(['summoner', 0, 4, 5], ['warrior', 1, 6, 5], ['mago', 1, 8, 5], ['tanque', 0, 5, 6]); const nz = va(g, 0, 'wallnut', {c: id(5, 5)}), w = g.P.length - 1; igual([nz.ev[0].pv, g.P[1].prov, g.P[2].prov, g.P[3].prov], [[1], w, -1, -1], 'solo al rival de al lado'); igual([...new Set(A.opciones(g, 1, g.P[1].p).filter(o => o.t === 'ataque').map(o => o.b))], [w], 'y solo le puede pegar a la nuez');
+  g = G(['summoner', 0, 4, 5], ['warrior', 1, 6, 5], ['mago', 1, 8, 5], ['tanque', 0, 5, 6], ['asalto', 1, 7, 5]); const nz = va(g, 0, 'wallnut', {c: id(5, 5)}), w = g.P.length - 1; igual([nz.ev[0].pv, g.P[1].prov, g.P[2].prov, g.P[3].prov], [[1, 4], w, -1, -1], 'a los rivales hasta a 2 (el mago está a 3)'); igual([...new Set(A.opciones(g, 1, g.P[1].p).filter(o => o.t === 'ataque').map(o => o.b))], [w], 'y solo le puede pegar a la nuez');
   const M = {...A.mesaNueva(), fase: 'espera', mano: 0, ajPor: 2, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q}))}; A.nuevaMano(M); M.sillas.forEach(s => A.poner(M, s.id, 1));
   A.elegirPPT(M, 0, 'papel'); A.elegirPPT(M, 1, 'piedra'); A.decidir(M, 0, {p: 1}); A.decidir(M, 1, {m: 1}); si(A.poneFicha(M, 0, 'mago', A.dondePoner(M.aj, 0, 'mago'), {id: 'a'}), 'el mago'); while(A.ubicando(M)) A.poneSola(M); [0, 1].forEach(e => igual(new Set(M.aj.P.filter(p => p.e === e).map(p => p.it)).size, 4, 'cada uno con uno distinto')); igual(['a', 'b'].map(q => M.aj.P.filter(p => p.de === q).length), [2, 2], 'dos de cada uno');
   // Usarlo no adelanta el incendio dos veces en el mismo turno.

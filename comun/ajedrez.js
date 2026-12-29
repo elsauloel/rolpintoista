@@ -24,7 +24,7 @@ const Ajedrez = (() => {
     Object.keys(X).forEach(k => { if(typeof X[k] === 'function') X[k] = (o, ...a) => crudo(o && typeof o === 'object' && radio(o) || r)[k](o, ...a); }); return Object.assign(X, {para, de: D => para(radio(D) || CHICO), radioDe}); };
 const tablero = RAD => {
   const TC = typeof TresCopas !== 'undefined' ? TresCopas : require('./tres-copas.js');
-  const MIN = 3, TURNO_S = 30, CRITICO = 2, BORDE = 2;
+  const MIN = 3, TURNO_S = 30, CRITICO = 2, NUEZ = 2, BORDE = 2;
   // v vida · m pasos · a daño · r alcance del ataque. De cada skill: esp = rondas de espera · alc = a qué distancia (0 = sobre sí) · d = daño.
   const ROLES = {
     warrior: {n: 'Warrior', ico: '🪓', v: 6, m: 3, a: 3, r: 1, golpe: 'Hachazo', sk: [
@@ -50,7 +50,7 @@ const tablero = RAD => {
       {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, d: 1, txt: '1 de daño. Por una ronda, hasta que el Debuffer termine su próximo turno, cada golpe que recibe le saca 1 más.'}]},
     summoner: {n: 'Summoner', ico: '🐝', v: 6, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
-      {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga al lado. Una sola a la vez.'}]}
+      {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.'}]}
   };
   // Lo que invoca el Summoner (dueño, 2026-12-26): la Wallnut siempre, y uno de los tres bichos, que se elige junto con él (`BICHOS`; en la ficha, `bi`). No se eligen como ficha, no cuentan para ganar ni para el incendio, y se van si él cae. En `G.P` llevan `inv`: el índice de su Summoner.
   // El bicho no gasta turnos (dueño, 2026-12-28: «no atado al turno del Summoner»): una vez por ronda juega de regalo en cualquier turno de su equipo, antes o después del héroe. `G.sigue`: la ficha que quedó a mitad de su jugada; `G.hecho`: el héroe de este turno ya jugó y falta decidir si juega un bicho. La Wallnut no juega nunca (`quieta`).
@@ -586,7 +586,7 @@ const tablero = RAD => {
       if(a.c != null && !a.zona){   // aparece la invocación, en el lugar de la anterior si la había
         const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i, rec: 1}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
         if(n >= 0){ if(viva(G.P[n])) ev.push({t: 'seva', p: n}); G.P[n] = x; } else n = G.P.push(x) - 1;
-        if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) === 1){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los de al lado (dueño, 2026-12-26)
+        if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) <= NUEZ){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los que tenga hasta a 2 (dueño, 2026-12-29; antes, al lado)
       }
       if(a.des) G.P[a.b].sig = 0;
       ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
@@ -691,7 +691,7 @@ const tablero = RAD => {
     if(a){
       if(a.d) efecto(G, a).forEach(x => { const q = G.P[x.i], sg = q.e === p.e ? -1.3 : 1; s += sg * ((x.ojo ? 2 : 0) + x.d * 3 + (x.m ? 6 + valor(q) : 0) + (rol(q).v - q.v + x.d) * .3); });
       if(a.t === 'invocar') s += 7 - Math.min(...riv.map(q => dist(a.c, q.p))) * .35;
-      if(a.t === 'wallnut'){ let n = 0; riv.forEach(q => { if(rol(q).r > 1) G.P.forEach(z => { if(viva(z) && z.e === p.e && !quieta(z)){ const w = z === p ? at : z.p; if(dist(q.p, w) > 1 && dist(q.p, w) <= rol(q).r + 1 && ve(G, q.p, w) && [1, -1].every(m => linea(q.p, w, m).some(k => k === a.c || T(G)[k] === 'alto'))) n += z.v <= 3 ? 1.6 : 1; } }); }); s += n * 1.7; const c = riv.filter(q => dist(q.p, a.c) === 1); s += c.reduce((t, q) => t + (q.jugo ? .4 : .9), c.some(q => !q.jugo) ? 1.6 : c.length ? .6 : 0); }
+      if(a.t === 'wallnut'){ let n = 0; riv.forEach(q => { if(rol(q).r > 1) G.P.forEach(z => { if(viva(z) && z.e === p.e && !quieta(z)){ const w = z === p ? at : z.p; if(dist(q.p, w) > 1 && dist(q.p, w) <= rol(q).r + 1 && ve(G, q.p, w) && [1, -1].every(m => linea(q.p, w, m).some(k => k === a.c || T(G)[k] === 'alto'))) n += z.v <= 3 ? 1.6 : 1; } }); }); s += n * 1.7; const c = riv.filter(q => dist(q.p, a.c) <= NUEZ); s += c.reduce((t, q) => t + (q.jugo ? .4 : .9), c.some(q => !q.jugo) ? 1.6 : c.length ? .6 : 0); }
       if(a.t === 'lengua'){   // traerlo adonde le lleguen los suyos, o meterlo en el fuego
         const c = a.trae, q = o[0], arde = x => anillo(x) < limite(G, G.ronda + 1), mios = G.P.filter(z => viva(z) && z.e === p.e && !quieta(z) && z !== p), nm = x => mios.filter(z => !z.jugo && dist(z.p, x) <= rol(z).m + rol(z).r).length;
         s += .6 + (nm(c) - nm(q.p)) * 2 + (rol(q).r > 1 ? 1.6 : -1) + (arde(c) - arde(q.p)) * 5;
@@ -1127,7 +1127,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {mapaAlAzar, sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {NUEZ, mapaAlAzar, sinCajas, cajasDe, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, quedarse, bueno, rinde, itemPara, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229i"></script>
+<script src="tres-copas.js?v=ajedrez1229j"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229i"></script>
+<script src="ajedrez.js?v=ajedrez1229j"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17479,12 +17479,14 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
     igual(ops('debuffer').filter(o => o.t === 'maldicion').map(o => o.b), [0], 'la Maldición, solo al que lo provocó');
     const h = G(['tanque', 0, 0, 5], ['tanque', 1, 4, 5], ['mago', 0, 5, 5]); h.turno = 1; h.P[1].prov = 0; igual(A.opciones(h, 1, h.P[1].p).some(o => o.t === 'provocar'), false, 'provocar a otros es hostil');
   }
-  { // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): 1 de daño, y los golpes sacan 1 más hasta que él termina su próximo turno.
+  { // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): los golpes sacan 1 más hasta que él termina su próximo turno. Desde el 2026-12-29 no saca nada al echarla, y el maldito pega 1 menos.
     const h = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5], ['warrior', 0, 4, 6], ['mago', 1, 0, 0]); h.ter = {}; const t = h.P[1], w = A.TIPOS.warrior.a, listo = () => { h.turno = 0; h.sigue = -1; h.P.forEach(p => { p.jugo = false; p.hizo = p.mov = 0; }); }, v0 = t.v;
-    si(va(h, 0, 'maldicion', 1), 'maldice'); if(h.sigue === 0) si(va(h, 0, ''), 'y termina'); igual([v0 - t.v, t.mal, t.malDe], [1, 1, 0], 'saca 1 (ella misma no suma) y queda');
+    si(va(h, 0, 'maldicion', 1), 'maldice'); if(h.sigue === 0) si(va(h, 0, ''), 'y termina'); igual([v0 - t.v, t.mal, t.malDe], [0, 1, 0], 'no saca nada y queda');
     listo(); let v = t.v; igual(A.efecto(h, A.opciones(h, 2, h.P[2].p).find(o => o.t === 'ataque' && o.b === 1))[0].d, w + 1, 'se ve antes de confirmar'); si(va(h, 2, 'ataque', 1), 'le pega el Warrior'); igual([v - t.v, t.mal], [w + 1, 1], 'uno más, y sigue maldito');
     listo(); t.esc = 1; v = t.v; h.P[2].cd = [0, 0]; si(va(h, 2, 'ataque', 1), 'con escudo'); igual(v - t.v, w, 'se compensan'); t.esc = 0;
-    listo(); t.v = 8; v = 8; si(va(h, 0, 'ataque', 1), 'el Debuffer, en su turno siguiente'); if(h.sigue === 0) si(va(h, 0, ''), 'termina'); igual([v - t.v, t.mal], [A.TIPOS.debuffer.a + 1, 0], 'también aprovecha, y al terminar se va');
+    listo(); t.v = 8; v = 8; si(va(h, 0, 'ataque', 1), 'el Debuffer, en su turno siguiente'); if(h.sigue === 0) si(va(h, 0, ''), 'termina'); igual([v - t.v, t.mal], [A.TIPOS.debuffer.a + 1, 1], 'también aprovecha; el maldito todavía no jugó, así que le queda');
+    const at = (g, i, b) => A.efecto(g, A.opciones(g, i, g.P[i].p).find(o => o.t === 'ataque' && o.b === b))[0].d; h.P[1].p = A.id(3, 5); h.turno = 1; h.sigue = -1; t.jugo = false; igual(at(h, 1, 0), A.TIPOS.tanque.a - 1, 'pega 1 menos'); v = h.P[0].v; si(va(h, 1, 'ataque', 0), 'pega el maldito'); if(h.sigue === 1) si(va(h, 1, ''), 'termina'); igual([v - h.P[0].v, t.mal, 'malJ' in t], [A.TIPOS.tanque.a - 1, 0, false], 'y al terminar su turno se va');
+    const m = G(['debuffer', 0, 2, 5], ['asalto', 1, 3, 5]); m.ter = {}; m.P[1].mal = 1; m.P[1].malDe = 0; igual([at(m, 1, 0), at(Object.assign(m, {P: m.P.map((p, i) => i ? {...p, cue: 1} : p)}), 1, 0)], [A.TIPOS.asalto.a - 1, A.TIPOS.asalto.a], 'el Cuerno lo compensa');
     const k = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5]); k.ter = {}; k.P[1].mal = 1; k.P[1].malDe = 0; k.P[1].ven = 0; igual(A.pasar(k, [0]).error || k.P[1].mal, 0, 'si le pasan el turno, también se va');
   }
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 8, '3 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');

@@ -47,7 +47,7 @@ const tablero = RAD => {
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '💀', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
-      {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, d: 1, txt: '1 de daño. Por una ronda, hasta que el Debuffer termine su próximo turno, cada golpe que recibe le saca 1 más.'}]},
+      {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, txt: 'No hace daño. Por una ronda, hasta que el Debuffer termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.'}]},
     summoner: {n: 'Summoner', ico: '🐝', v: 6, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.'}]}
@@ -354,13 +354,16 @@ const tablero = RAD => {
   }
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
   // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
-  const gastaMal = (G, i) => G.P.forEach(q => { if(q.mal && q.malDe === i) q.mal--; });
+  // Además, el maldito pega 1 menos, y echarla ya no saca 1 (dueño, 2026-12-29). Para que eso siempre le toque, no se va hasta que el maldito haya jugado un turno (`malJ`: todavía no jugó; `malV`: ya venció y espera eso).
+  const vence = q => { if(q.malJ && !quieta(q)) q.malV = 1; else { q.mal = 0; delete q.malJ; delete q.malV; } };
+  const gastaMal = (G, i) => { const p = G.P[i]; if(p.mal){ delete p.malJ; if(p.malV) vence(p); } G.P.forEach(q => { if(q.mal && q.malDe === i && !q.malV){ if(q.mal > 1) q.mal--; else vence(q); } }); };
   // Lo que tiene invocado la ficha `i` de ese tipo (su índice, o −1).
   const invocada = (G, i, r) => G.P.findIndex(q => q.inv === i && q.rol === r && viva(q));
   // Todo lo que puede hacer la ficha `i` parada en `at`. {t, k (qué skill; -1 el ataque), b (el blanco), ob (a quiénes les toca), d (daño), fin (dónde queda), c (la casilla donde invoca)}
   // `util`: para la compu, las áreas solo donde agarran a un rival que se ve.
   const opciones = (G, i, at, util) => { const h = G.P[i].hizo; if(h && G.P[i].rol !== 'warrior') return []; const l = opciones0(G, i, at, util).filter(o => !h || o.corre);   // (con la acción gastada, el Warrior todavía puede correr con la Embestida, sin pegar; dueño, 2026-12-29)
-    return G.P[i].cue ? l.map(o => o.d ? {...o, d: o.d + 1} : o) : l; };   // (con el Cuerno de guerra, 1 más)
+    const mas = masPega(G.P[i]); return mas ? l.map(o => o.d ? {...o, d: Math.max(0, o.d + mas)} : o) : l; };
+  const masPega = p => (p.cue ? 1 : 0) - (p.mal ? 1 : 0);   // (con el Cuerno de guerra, 1 más; maldito, 1 menos)
   const arrastra = (G, at, x, tira, hay, para) => { for(let n = 0; n < tira && dist(x, at) > 1; n++){ const y = VEC[x].filter(c => dist(c, at) < dist(x, at) && !T(G)[c] && !hay(c) && !pisaCaido(G, c)).sort((a, b) => a - b)[0]; if(y == null) break; x = y; if(para && para(x)) break; } return x; };   // (`para`: un cepo corta el arrastre ahí; dueño, 2026-12-27)
   function opciones0(G, i, at, util){
     const p = G.P[i], R = rol(p), out = [], N = G.P.map((_, j) => j).filter(j => viva(G.P[j]));
@@ -396,7 +399,7 @@ const tablero = RAD => {
         const o = N.filter(q => dist(pos(q), c) <= 1); if(prov < 0 || o.includes(prov)) out.push({t: s.t, k, b: -1, ob: o, d: s.d, c, cen: o.find(q => pos(q) === c) ?? -1, zona: [c, ...VEC[c]]}); });   // (`cen`: al que le da de lleno; a los demás, 1 menos; dueño, 2026-12-29)
       else if(s.t === 'curar') ami.forEach(j => { if(G.P[j].v < rol(G.P[j]).v && (j === i || llega(j, s.alc))) uno(j); });
       else if(s.t === 'envion') ami.forEach(j => { if(j !== i && G.P[j].jugo && G.P[j].rol !== 'support' && !esInv(G.P[j]) && dist(at, pos(j)) <= s.alc) uno(j); });
-      else riv.forEach(j => { if(blanco(j) && llega(j, s.alc)) uno(j, s.d + mas); });   // daga, raíces, maldición, Pegar fuerte
+      else riv.forEach(j => { if(blanco(j) && llega(j, s.alc)) uno(j, s.d ? s.d + mas : 0); });   // daga, raíces, maldición, Pegar fuerte
     });
     return out;
   }
@@ -566,7 +569,7 @@ const tablero = RAD => {
       rec = carrera(G, j.i, at, a.fin);
       if(rec.fr && !a.corre && !rec.rot.length){ anda(G, j.i, rec.l, false, ev); p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }   // la frenó un cepo antes de llegar al rival: no la gasta
       rot = rompe(G, rec.rot);
-      a = rec.h >= 0 ? {t: a.t, k: a.k, b: rec.h, ob: [rec.h], d: rol(p).sk[a.k].d + (p.cue ? 1 : 0), fin: rec.l[rec.l.length - 1], des: 1} : rec.fr ? {...a, b: -1, ob: [], corre: 1} : a;
+      a = rec.h >= 0 ? {t: a.t, k: a.k, b: rec.h, ob: [rec.h], d: Math.max(0, rol(p).sk[a.k].d + masPega(p)), fin: rec.l[rec.l.length - 1], des: 1} : rec.fr ? {...a, b: -1, ob: [], corre: 1} : a;
     }
     if(a && a.c != null && !a.zona && !a.corre && ahi(G, j.i, a.c) >= 0){ choque(G, j.i, ahi(G, j.i, a.c), ev); if(at !== de0){ p.mov = 1; p.esc = 0; } return sigueElla(G, j.i, ev); }   // quiso invocar justo donde había uno escondido
     if(a && a.trae != null){ const x = arrastra(G, at, G.P[a.b].p, rol(p).sk[a.k].tira, c => G.P.some(q => viva(q) && q.p === c), c => cepo(G, a.b, c)); a = {...a, trae: x === G.P[a.b].p ? null : x}; }
@@ -591,7 +594,7 @@ const tablero = RAD => {
       if(a.t === 'sigilo') p.sig = 2;
       else if(a.t === 'daga'){ if(!ef[0].ojo) o[0].ven = 2; }
       else if(a.t === 'raices') o[0].raiz = 1;
-      else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; }
+      else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; o[0].malJ = 1; delete o[0].malV; }
       else if(a.t === 'provocar') o.forEach(q => { q.prov = j.i; });
       let n = -1, pv = [];
       if(a.c != null && !a.zona){   // aparece la invocación, en el lugar de la anterior si la había
@@ -660,7 +663,7 @@ const tablero = RAD => {
         G.ronda++; delete G.rep;
         const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
-          p.jugo = quieta(p); p.env = 0; if(p.mal && !viva(G.P[p.malDe])) p.mal = 0;   // (cayó el que la echó: hasta el final de la ronda)
+          p.jugo = quieta(p); p.env = 0; if(p.mal && !viva(G.P[p.malDe])) vence(p);   // (cayó el que la echó: hasta el final de la ronda)
           p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
           if(p.tit){ if(p.ven) p.ven--; return; }   // (titilando: ni el veneno ni el fuego)
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); }
@@ -717,7 +720,7 @@ const tablero = RAD => {
       if(a.t === 'sigilo') s += 4 + (Math.min(...riv.map(q => dist(at, q.p))) <= 5 ? 1.5 : 0);
       if(a.t === 'daga') s += o[0].ven || o[0].ojo ? 0 : Math.min(2, Math.max(0, o[0].v - o[0].d)) * 2.4;
       if(a.t === 'raices') s += o[0].jugo ? 1 : ['warrior', 'tanque', 'asalto'].includes(o[0].rol) ? 4 : 2;
-      if(a.t === 'maldicion' && !o[0].mal) s += Math.min(4, G.P.filter(z => viva(z) && z.e === p.e && z !== p && !quieta(z) && dist(z.p, o[0].p) <= rol(z).m + rol(z).r).length * 1.6) + (esInv(o[0]) ? -2 : .6);   // (los que le pueden pegar mientras dura)
+      if(a.t === 'maldicion' && !o[0].mal) s += Math.min(4, G.P.filter(z => viva(z) && z.e === p.e && z !== p && !quieta(z) && dist(z.p, o[0].p) <= rol(z).m + rol(z).r).length * 1.6) + (G.P.some(z => viva(z) && z.e === p.e && dist(z === p ? at : z.p, o[0].p) <= rol(o[0]).m + rol(o[0]).r + 1) ? 3.6 : 1.1) + (esInv(o[0]) ? -2 : .6);   // (los que le pueden pegar mientras dura, y si le puede pegar él a alguno)
       if(a.t === 'provocar') o.forEach(q => { s += q.jugo ? .8 : 2.6; });
       if(a.t === 'escudo') s += o.length * 1.5 - 1 + (riv.some(q => !q.jugo && dist(q.p, at) <= 4) ? 1 : -2);
       if(a.t === 'curar') s += Math.min(CURA, rol(o[0]).v - o[0].v) * 2.6;

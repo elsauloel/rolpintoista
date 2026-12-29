@@ -211,11 +211,12 @@ const tablero = RAD => {
   const ve = (G, a, b) => [1, -1].some(m => !linea(a, b, m).some(x => T(G)[x] === 'alto' || G.P.some(q => q.p === x && viva(q) && quieta(q))));
   const ficha = (r, e, p, de) => ({rol: r, e, p, de: de || '', v: TIPOS[r].v, cd: TIPOS[r].sk.map(() => 0), jugo: false, raiz: 0, mal: 0, prov: -1, esc: 0, sig: 0, ven: 0});
   // Dónde conviene ponerla (la compu, o si se acaba el tiempo): los que pegan de cerca adelante, el resto atrás; cerca del medio.
-  function dondePoner(G, e, r, rnd){
-    const n = cuantosEq(G);
-    if(n > 2){ const q = rincon(e, n), h = ROLES[r].r > 1 ? 0 : HONDO; return zona(e, n).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs(anillo(i) - h) * 3 + dist(i, q) * .5 + (rnd || Math.random)() * 2})).sort((a, b) => a.s - b.s)[0].i; }
+  // `sep`: enfrente hay un Mago, así que no los pone pegados (dueño, 2026-12-29).
+  function dondePoner(G, e, r, rnd, sep){
+    const n = cuantosEq(G), k = G.cada > 4 ? 1 : 4, pg = i => sep && hayMago(G, e) ? G.P.reduce((s, p) => s + (p.e === e && viva(p) ? dist(p.p, i) === 1 ? k : dist(p.p, i) === 2 ? k * .35 : 0 : 0), 0) : 0;   // (con cinco o más, apenas: desparramarlos demás le hacía perder)
+    if(n > 2){ const q = rincon(e, n), h = ROLES[r].r > 1 ? 0 : HONDO; return zona(e, n).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs(anillo(i) - h) * 3 + dist(i, q) * .5 + pg(i) + (rnd || Math.random)() * 2})).sort((a, b) => a.s - b.s)[0].i; }
     const fr = ROLES[r].r > 1 ? (e ? SALIDA - 2 : F - SALIDA + 1) : (e ? SALIDA - 1 : F - SALIDA);
-    return zona(e).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs((i / ANCHO | 0) - fr) * 3 + Math.abs(xy(i).x) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
+    return zona(e).filter(i => !ocupa(G, i) && !T(G)[i]).map(i => ({i, s: Math.abs((i / ANCHO | 0) - fr) * 3 + Math.abs(xy(i).x) + pg(i) + (rnd || Math.random)() * 2.5})).sort((a, b) => a.s - b.s)[0].i;
   }
   // Con qué clase contesta la compu: la que mejor va contra los que ya pusieron los rivales (`CONTRA`), más o menos según cuánto duda.
   function eligeRol(G, e, duda, z){
@@ -687,11 +688,18 @@ const tablero = RAD => {
   // `por`: el camino hasta ahí, si junta una cajita al pasar.
   const bonoCaja = (G, p, x) => p.v <= CAJA_D && p.it !== 'ankh' && !(x.it && x.ve.includes(p.e)) ? -2 : dest(G, p).it ? .9 : 2.1;
   const dePaso = (G, i, por) => { if(!por) return 0; const p = G.P[i], l = cajasEn(G, p), c = cajasDe(G, i, por).find(x => x !== por[por.length - 1] && l.includes(x)); return c == null ? 0 : bonoCaja(G, p, caja(G, c)); };
+  // ☄️ Con un Mago enfrente, la compu no amontona a los suyos (dueño, 2026-12-29): cuántos compañeros agarraría la misma Bola de fuego si se queda en `f`. Solo si la puede tirar pronto y llega. Las fáciles no se fijan (`G.bobo`).
+  const JUNTOS = 1.2, hayMago = (G, e) => G.P.some(q => q.e !== e && q.rol === 'mago' && viva(q));
+  function juntos(G, i, f){
+    const p = G.P[i]; if(G.bobo || !G.P.some(q => q.e !== p.e && q.rol === 'mago' && viva(q) && q.cd[0] <= 1 && !oculto(G, p.e, G.P.indexOf(q)) && dist(q.p, f) <= 9)) return 0;
+    return G.P.reduce((s, q, j) => { if(j === i || q.e !== p.e || !viva(q) || quieta(q)) return s; const d = dist(q.p, f); return s + (d === 1 ? 1 : d === 2 ? .35 : 0) * (esInv(q) || esInv(p) ? .4 : 1); }, 0);
+  }
   function lugar(G, i, f, esc){
     const p = G.P[i], riv = rivales(G, p.e), r = rol(p).r, d = Math.min(...riv.map(q => dist(f, q.p))); let s = 0;
     s -= Math.abs(d - r) * (d > r ? .5 : .35);
     s -= riv.filter(q => dist(f, q.p) <= rol(q).m + rol(q).r).length * (p.v <= 3 ? 1.1 : .3) * (p.rol === 'tanque' ? .2 : 1) * (esc ? .1 : 1);
     if(abreCaja(G, i)){ const x = caja(G, f), l = cajasEn(G, p); if(x && l.includes(f)) s += bonoCaja(G, p, x); else if(l.length) s -= Math.min(4, Math.min(...l.map(c => dist(f, c)))) * (dest(G, p).it ? .1 : .25); }   // 🎁
+    s -= JUNTOS * juntos(G, i, f);
     if(anillo(f) < limite(G, G.ronda + 1)) s -= 4; else if(sucio(G, f, 'botella')) s -= 2;
     return s;
   }
@@ -777,7 +785,7 @@ const tablero = RAD => {
   // Va pensando de a un cachito (un `yield` por partida imaginada), para no trabar la pantalla. Lo que devuelve es la jugada, como `sugerir`.
   function* pensar(G, nivel, rnd){
     const N = DIFICULTADES[nivel] || DIFICULTADES.normal, e = G.turno; rnd = rnd || Math.random;
-    if(!N.ramas) return sugerir(G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
+    if(!N.ramas) return sugerir(N.azar ? {...G, bobo: 1} : G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
     if(libres(G, e).some(i => G.P[i].nue)) return sugerir(G, 0, rnd); const V = sinSecretos(G, e), l = [], n = {}; sugerir(V, 0, rnd, null, l); l.sort((a, b) => b.s - a.s);
     const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= 2; }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
     let vivos = cand; if(vivos.length < 2) return cand[0] ? cand[0].j : sugerir(G, .3, rnd);
@@ -1023,7 +1031,7 @@ const tablero = RAD => {
   function poneSola(D, rnd){
     if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
     const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
-    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd), {id: s && dos(D) || s && !e ? s.id : '', it: (du === 99 ? itemDe(r, puestos(D.aj, e).map(p => p.it), z) : itemPara(r, puestos(D.aj, e).map(p => p.it), du, z)), bi: BICHOS[Math.floor(z() * 3)]});
+    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: (du === 99 ? itemDe(r, puestos(D.aj, e).map(p => p.it), z) : itemPara(r, puestos(D.aj, e).map(p => p.it), du, z)), bi: BICHOS[Math.floor(z() * 3)]});
   }
   const quien = (D, p) => `${rol(p).n} ${deE(D, p.e)}`;
   function anotar(D, ev){

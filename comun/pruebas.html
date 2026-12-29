@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229h"></script>
+<script src="tres-copas.js?v=ajedrez1229i"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229h"></script>
+<script src="ajedrez.js?v=ajedrez1229i"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17661,6 +17661,10 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   g = G(['warrior', 0, 5, 5], ['mago', 1, 8, 6], ['tanque', 1, 0, 0]); corr0(g, id(8, 5)); si(va(g, 0, 'ataque', {b: 1}), 'corre y pega'); igual([g.P[1].v, g.turno], [2, 1], 'y ahí termina');
   g = G(['warrior', 0, 5, 5], ['mago', 1, 6, 5], ['tanque', 1, 1, 5]); si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'ataque', b: 1}), 'pega primero'); igual([eo(g, 0).length > 0, eo(g, 0).every(o => o.corre), A.opciones(g, 0, g.P[0].p).every(o => o.t === 'embestida')], [true, true, true], 'después solo puede correr'); corr0(g, id(5, 4)); igual([g.P[0].p, g.turno], [id(5, 4), 1], 'corre y termina');
   g = G(['warrior', 0, 5, 5], ['mago', 1, 8, 6], ['tanque', 1, 0, 0]); corr0(g, id(8, 5)); igual(A.opciones(g, 0, g.P[0].p).map(o => o.t), ['ataque'], 'después de embestir, Pegar fuerte no'); g = G(['warrior', 0, 5, 5], ['mago', 1, 6, 5], ['tanque', 1, 0, 0]); si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'fuerte', b: 1}), 'pega fuerte'); igual([g.P[0].hizo, eo(g, 0).length], [1, 0], 'ni al revés'); A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: '', b: -1}); igual(g.P[0].emb, 0, 'y se olvida al terminar');
+  // Con un Mago enfrente, la compu no los pone juntos (dueño, 2026-12-29).
+  { let sm = 7; const rn = () => (sm = sm * 16807 % 2147483647) / 2147483647, cu = (rol, sep) => { let n = 0; for(let k = 0; k < 60; k++){ const g = {...A.vacia('bosque', 3, 0), ter: {}}; A.ubicar(g, rol, A.dondePoner(g, 0, rol, rn), {}); g.P.push(...['tanque', 'warrior', 'shooter'].reduce((l, r) => { const h = {...g, P: g.P.concat(l)}; return l.concat(A.ficha(r, 1, A.dondePoner(h, 1, r, rn, sep))); }, [])); const m = g.P.slice(1); m.forEach((p, i) => m.forEach((q, j) => { if(j > i && A.dist(p.p, q.p) === 1) n++; })); } return n; };
+    const con = cu('mago', true), sin = cu('mago', false), otro = cu('shooter', true); cierto(con * 3 < sin && con * 3 < otro, `los separa solo si hay Mago: ${con}, ${sin}, ${otro}`);
+    const g = G(['tanque', 1, 6, 5], ['support', 1, 9, 9], ['mago', 0, 2, 5]); g.ter = {}; const cerca = bobo => { let n = 0; for(let k = 0; k < 40; k++){ const h = structuredClone(g); h.turno = 1; h.P[0].jugo = true; h.P[1].p = id(8, 5); if(bobo) h.bobo = 1; const j = A.sugerir(h, .3, rn); n += j && A.dist(j.at, h.P[0].p) === 1 ? 1 : 0; } return n; }; cierto(cerca(false) <= cerca(true), 'ni se amontona al moverse'); }
   // La Bola de fuego: 2 en el centro y 1 alrededor (dueño, 2026-12-29).
   { const m = () => { const x = G(['mago', 0, 3, 5], ['tanque', 0, 5, 5], ['mago', 1, 6, 5], ['warrior', 1, 7, 5]); x.ter = {}; return x; }, c = id(6, 5); let x = m(); const o = A.opciones(x, 0, x.P[0].p).find(o => o.t === 'bola' && o.c === c);
     igual([o.zona.length, o.ob.slice().sort(), o.cen, A.giros(x, 0, x.P[0].p, c).length], [7, [1, 2, 3], 2, 0], 'una flor'); si(va(x, 0, 'bola', {c}), 'la tira'); igual([x.P.map(p => p.v), x.P[0].cd[0]], [[5, 10, 3, 5], 3], '2 en el centro, 1 a los demás, propios también');

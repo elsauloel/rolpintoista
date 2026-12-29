@@ -151,9 +151,9 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1229e"></script>
+<script src="tres-copas.js?v=ajedrez1229f"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1229e"></script>
+<script src="ajedrez.js?v=ajedrez1229f"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17533,6 +17533,15 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
     h = q(); si(va(h, 6, '', {at: id(6, 5)}), 'primero el avispón'); igual([h.turno, h.hecho, A.libres(h, 0)], [0, undefined, [0, 1, 2]], 'y falta un héroe'); si(va(h, 0, ''), 'el héroe'); igual(h.turno, 1, 'y pasa');
     h = q(); no(A.jugar(h, {guarda: true}), 'sin héroe no se termina'); va(h, 1, ''); si(A.jugar(h, {guarda: true}), 'lo guarda'); igual([h.turno, h.P[6].jugo], [1, false]); va(h, 3, ''); va(h, 0, ''); igual(A.libres(h, 0), [6], 'y lo tiene en el turno siguiente'); A.jugar(h, {guarda: true}); va(h, 4, ''); va(h, 2, ''); A.jugar(h, {guarda: true}); va(h, 5, ''); igual([h.ronda, h.P[6].jugo], [2, false], 'no se juntan dos: otra ronda');
     h = q(); si(va(h, 0, ''), 'el Summoner'); igual([h.turno, h.P[6].jugo], [0, false], 'lo mismo con él'); h = q(); const z = A.sugerir(h, 0); cierto(z && !z.guarda, 'la compu arranca con algo'); va(h, 1, ''); h.P[3].p = id(5, 0); h.P.forEach(p => { if(p.e === 1) p.p = [id(5, 0), id(4, 0), id(3, 0)][h.P.filter(q => q.e === 1).indexOf(p)] ?? p.p; if(p.inv >= 0 && p.e === 0) p.p = id(5, 9); }); igual([A.INVOCA.avispon.m, A.sugerir(h, 0).guarda], [4, true], 'sin a quién pegarle (llega hasta a 5), lo guarda');
+    // 🎁 El Avispón junta las cajitas para su Summoner (dueño, 2026-12-29).
+    { const m = (it, x, o = {}) => { const g = q(); g.P[0].it = it; g.P[6].p = id(5, 5); g.P[3].p = id(9, 5); g.ter = {}; g.tr = 0; g.sue = [{t: 'caja', c: id(6, 5), h: 999, ...x}]; Object.assign(g.P[6], o); return g; }, ir = (g, c, o = {}) => A.jugar(g, {i: 6, at: c, via: '', t: '', b: -1, queda: true, ...o});
+      let g = m('', {it: 'bomba', ve: [0]}); g.ter = {[id(7, 5)]: 'alto'}; const c = id(8, 5); let r = ir(g, c); si(r, 'vuela por encima'); igual([g.P[6].p, g.P[6].it || '', g.P[0].it, g.sue.length, r.ev.find(z => z.t === 'caja').d, r.ev.find(z => z.t === 'caja').da], [c, '', 'bomba', 0, 0, 1], 'es del Summoner'); cierto(A.opciones(g, 6, c).some(z => z.t === 'ataque' && z.b === 3), 'y todavía puede picar');
+      g = m('', {it: 'bomba', ve: [0]}); si(ir(g, id(6, 5)), 'termina ahí'); igual([g.P[6].p, g.P[0].it], [id(6, 5), 'bomba']);
+      g = m('potas', {it: 'bomba', ve: [0]}); si(ir(g, c)); igual([g.P[0].it, g.P[6].nue], ['potas', 'bomba'], 'hay que elegir'); si(A.jugar(g, {i: 6, elige: 'bomba'})); igual([g.P[0].it, g.P[6].nue, g.sue.map(z => [z.c, z.it])], ['bomba', '', [[id(6, 5), 'potas']]], 'la otra queda donde estaba');
+      g = m('potas', {it: 'bomba', ve: [0]}); ir(g, c); A.pasar(g); igual([g.P[0].it, g.P[6].nue, g.sue[0].it], ['potas', '', 'bomba'], 'sin elegir, sigue con la suya');
+      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 6, ''], 'la trampa la sufre él');
+      g = m('', {}); const s = A.sinCajas(g, 6, c); cierto(s && !s.includes(id(6, 5)), 'la puede esquivar'); g.P[4].p = id(6, 5); igual(A.cajasDe(g, 6, [id(5, 5), id(6, 5), id(7, 5)]), [], 'no la saca de abajo de otro');
+      g = m('', {it: 'bomba', ve: [0]}); g.P[6].rol = 'lobo'; igual([A.pasos(g, 6).has(id(6, 5)), A.cajasDe(g, 6, [id(5, 5), id(6, 5)]).length], [false, 0], 'el Lobo no'); }
   }
   va(g, 1, ''); g.turno = 0; g.P[0].jugo = false; delete g.hecho; si(va(g, 0, ''), 'juega el Summoner'); igual([g.hecho, g.turno, A.libres(g, 0)], [1, 0, [3]], 'y queda el avispón');
   g.ter = {[id(6, 5)]: 'alto'}; cierto(!A.pasos(g, 3).has(id(6, 5)) && A.pasos(g, 3).has(id(7, 5)), 'pasa por encima, pero no se queda arriba'); igual(A.camino(g, 3, id(7, 5)).length, 3, 'en línea recta');

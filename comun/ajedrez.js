@@ -29,7 +29,7 @@ const tablero = RAD => {
   const ROLES = {
     warrior: {n: 'Warrior', ico: '🪓', v: 6, m: 3, a: 3, r: 1, golpe: 'Hachazo', sk: [
       {t: 'fuerte', n: 'Pegar fuerte', ico: '💪', esp: 2, alc: 1, d: 4, txt: 'Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.'},
-      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie.'}]},
+      {t: 'embestida', n: 'Embestida', ico: '🐂', esp: 2, alc: 5, d: 3, txt: 'Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Gasta la acción y también el movimiento: solo si no se movió.'}]},
     asalto: {n: 'Asalto', ico: '🗡️', v: 7, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
       {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +2. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 1, txt: '1 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
@@ -374,7 +374,7 @@ const tablero = RAD => {
         if(x !== pos(j)) out.push({t: s.t, k, b: j, ob: [j], trae: x});
       });
       else if(s.t === 'embestida'){
-        if(!p.raiz) for(let d = 0; d < 6; d++){ let x = at, fondo = null; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null) break;   // (los obstáculos los rompe al pasar; dueño, 2026-12-27)
+        if(!p.raiz && !p.mov && at === p.p) for(let d = 0; d < 6; d++){ let x = at, fondo = null; for(let n = 1; n <= s.alc; n++){ const y = paso1(x, d); if(y == null) break;   // (los obstáculos los rompe al pasar; dueño, 2026-12-27)
           const j = V.find(q => q !== i && G.P[q].p === y); if(j != null){ if(n > 1 && G.P[j].e !== p.e && blanco(j) && !pisaCaido(G, x)) out.push({t: s.t, k, b: j, ob: [j], d: s.d, fin: x}); break; } x = y;
           // Sin nadie a quien pegarle también corre, para acercarse o escapar (dueño, 2026-12-27): hasta la casilla que elija de esa línea. (La compu, solo hasta el final.)
           if(n < s.alc && !pisaCaido(G, x)){ const o = {t: s.t, k, b: -1, ob: [], c: x, fin: x, corre: 1}; if(!util) out.push(o); else fondo = o; } } if(fondo) out.push(fondo); }
@@ -595,8 +595,8 @@ const tablero = RAD => {
     if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev); if(rec && !a.corre) recoge(G, j.i, rec.l, ev);
-    // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó · 3 con el Tiro cargado). El Tiro cargado es quieto: cierra el turno.
-    if(a && quieta0 && a.t !== 'tiro' && viva(p) && gana(G) < 0 && (pasos(G, j.i).size > 1 || saltos(G, j.i).length)){ p.hizo = a.t === 'invocar' ? 2 : 1; return sigueElla(G, j.i, ev); }
+    // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó · 3 con el Tiro cargado). El Tiro cargado es quieto y la Embestida ya es el movimiento (dueño, 2026-12-28): cierran el turno.
+    if(a && quieta0 && !['tiro', 'embestida'].includes(a.t) && viva(p) && gana(G) < 0 && (pasos(G, j.i).size > 1 || saltos(G, j.i).length)){ p.hizo = a.t === 'invocar' ? 2 : 1; return sigueElla(G, j.i, ev); }
     // Ya gastó el movimiento y la acción, pero le queda un consumible que puede usar (o elegir): el turno sigue abierto (dueño, 2026-12-26). Lo pide la pantalla con `espera`; la compu no, porque ya lo pensó antes.
     if((j.espera || p.nue || abrio) && (a || at !== de0) && viva(p) && gana(G) < 0){ const h = a ? a.t === 'invocar' ? 2 : a.t === 'tiro' ? 3 : 1 : p.hizo, era = [p.hizo, p.mov]; p.hizo = h; p.mov = 1; if(leQueda(G, j.i)) return sigueElla(G, j.i, ev); [p.hizo, p.mov] = era; }
     return cierra(G, j.i, ev);
@@ -969,9 +969,9 @@ const tablero = RAD => {
     D.aj = {paso: 'ubicar', ...crudo(radioDe(cuantas(D), n)).vacia(mapa, cuantas(D), abre, n), ter: ter || null, pptUlt, fg: ritmo(D.ajFuego), cj: ritmoCajas(D.ajCajas)};
   }
   // Cómo empezar (dueño, 2026-12-28): el que gana elige **una** de las dos cosas y el otro equipo, la que queda. `{p}`: pone los héroes 1º o 2º; `{m}`: juega 1º o 2º, siempre desde el que elige.
-  // Lo que eligió el que ganó queda en `pptUlt.una` (p. ej. {m: 2}); con las dos, `pptUlt.que` = {p, m}, desde el que ganó. La compu elige lo que más gana, medido: jugar segunda y, si eso ya está decidido, poner segunda. Las fáciles, al azar.
+  // Lo que eligió el que ganó queda en `pptUlt.una` (p. ej. {m: 2}); con las dos, `pptUlt.que` = {p, m}, desde el que ganó. La compu elige lo que más gana, medido: jugar segunda con 3 o 4 héroes y primera con 5 o más y, si eso ya está decidido, poner segunda. Las fáciles, al azar.
   const una = q => { const k = q && ['p', 'm'].filter(k => q[k] != null); return k && k.length === 1 && [1, 2].includes(q[k[0]]) ? {[k[0]]: q[k[0]]} : null; };
-  const eligeCompu = (D, z) => { const facil = DIFICULTADES[dificultad(D)].duda > 9, y = D.aj.pptUlt.una, k = y ? 'm' in y ? 'p' : 'm' : facil && z() < .5 ? 'p' : 'm'; return {[k]: facil && z() < .5 ? 1 : 2}; };
+  const eligeCompu = (D, z) => { const facil = DIFICULTADES[dificultad(D)].duda > 9, y = D.aj.pptUlt.una, k = y ? 'm' in y ? 'p' : 'm' : facil && z() < .5 ? 'p' : 'm'; return {[k]: facil ? z() < .5 ? 1 : 2 : k === 'm' && cuantas(D) > 4 ? 1 : 2}; };
   const decide = D => enPPT(D) && D.aj.ppt.gana != null ? D.aj.pptUlt.una ? 1 - D.aj.ppt.gana : D.aj.ppt.gana : -1;
   function decidir(D, e, que, rnd){
     const q = decide(D), c = una(que); if(q < 0 || !c) return mal('Ahora no.');

@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612361;
+const TABERNA_VER = 202612362;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -1765,12 +1765,12 @@ function pintarPanel0(){
   if(ajEs()){ h += ajSentarHtml(libres);
     if(!ajPrac() && !yoSillas.length && !soyGM) h += '<p class="chico"><button type="button" class="mini" id="btn-practicar">🤖 Practicar contra la compu mientras tanto</button></p>';
     if(ajPrac() && mesaReal) h += '<div class="priv">🍺 Hay una mesa abierta. <button class="mini" id="btn-ir-mesa">Ir a la mesa</button></div>'; }
-  else if(libres.length && D.sillas.length < TC.maxSillas(D)){
+  else if(libres.length && D.sillas.length < TC.MAX_SILLAS){
     h += `<h3>Sentarse a la mesa</h3>
       <div class="botones"><button class="prin" id="btn-sentar">🪑 Sentarme</button></div>
       <p class="chico">Elegís con cuánta plata de tu ficha entrás.</p>`;
   } else if(!yoSillas.length && !misFichas.length && !soyGM) h += '<p class="chico">No tenés personajes en esta partida.</p>';
-  else if(!yoSillas.length && D.sillas.length >= TC.maxSillas(D)) h += '<p class="chico">La mesa está llena (6 sillas).</p>';
+  else if(!yoSillas.length && D.sillas.length >= TC.MAX_SILLAS) h += '<p class="chico">La mesa está llena (6 sillas).</p>';
   p.innerHTML = h;
   conectarPanel();
 }

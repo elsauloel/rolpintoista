@@ -16,7 +16,7 @@ const TresCopas = (() => {
   const COPA = ['Primera copa', 'Segunda copa', 'Tercera copa'];
   const DADO = ['d20', 'd12', 'd6'];
   const CASA = 1;
-  const MAX_SILLAS = 6, maxSillas = D => D && D.juego === 'ajedrez' ? 8 : MAX_SILLAS;   // (en el ajedrez, hasta ocho equipos: dueño, 2026-12-29)
+  const MAX_SILLAS = 6;
   const LOG_MAX = 40;
   // Lo que se espera de cada dado contando «invita la casa» (promedio + promedio / caras).
   const ESPERADO = CARAS.map(c => (c + 1) / 2 * (1 + 1 / c));
@@ -379,7 +379,7 @@ const TresCopas = (() => {
   }
   // Sentarse: si hay una mano en juego, espera a la próxima (juega: false).
   function sentar(D, s){
-    if(D.sillas.length >= maxSillas(D)) return {error: `La mesa está llena (${maxSillas(D)} sillas).`};
+    if(D.sillas.length >= MAX_SILLAS) return {error: 'La mesa está llena (6 sillas).'};
     if(s.tipo === 'pj' && D.sillas.some(x => x.tipo === 'pj' && x.id === s.id)) return {error: 'Ese personaje ya está sentado.'};
     D.sillas.push(s);
     log(D, s.tipo === 'parro' ? `${s.n} se sienta a la mesa con ${s.f} monedas.` : `${s.n} se sienta a la mesa con ${s.f} doblones.`);
@@ -1286,7 +1286,7 @@ const TresCopas = (() => {
     log(D, '🎲 El tabernero mezcla los lugares.');
     return {ok: true};
   }
-  return {enJuego, CARAS, COPA, DADO, CASA, MAX_SILLAS, maxSillas, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
+  return {enJuego, CARAS, COPA, DADO, CASA, MAX_SILLAS, ESPERADO, PERSONAS, NOMBRES_PARRO, mesaNueva, silla, sentar, levantar, puedeEmpezar, manoNueva, accion, efectivo,
     suma, vivos, porTirar, tirarDado, faltaExtra, juegan, repartir, deltas, fuerza, decidir, nombreParro, log,
     PPT, sabe, vistoPor, ultimaJugadaTxt, opcionesPlata, vecinos, kEspiar, puedeMana, espiar, volverATirar, maxRobo, robar, manaParro, TIC_COMUN, GESTOS_LIBRES, GESTO_SLOT_MS, FREC_GESTOS, gestoLibre, gestosPensando, ADIOS, despedida, iniciarMana, cancelarMana, tirarMana, retirarMana, tituloPillo, PILLO_MAX, apuestaMano, puedeSortear, iniciarSorteo, anteBase, anteParro, tirarSorteo, elegirPPT, anteMax, abrirMano, revisarSorteo, editarParro, moverSilla, cambiarFondo, mezclarSillas, PERS_DE, GESTOS_DE, FRASES_DE, chanceMana, vecinosDe, irseSolos, ticSegun, ticPara, ticsDe, avivadaSugerida};
 })();

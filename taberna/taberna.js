@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612362;
+const TABERNA_VER = 202612363;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -604,12 +604,12 @@ async function celebrar(mano){
   if(ws.length && !sinMovimiento()) setTimeout(lluviaMonedas, 900);
   await Promise.all(viajes);
 }
-function cartelGana(titulo, sub){
+function cartelGana(titulo, sub, mal){   // `mal`: el de «¡Perdiste!» del ajedrez (dueño, 2026-12-29)
   let el = $('#cartel-gana');
   if(!el){ el = document.createElement('div'); el.id = 'cartel-gana'; document.body.appendChild(el); }
   el.className = ''; void el.offsetWidth;
-  el.innerHTML = `<div class="cg-brillo"></div><div class="cg-copa">🏆</div><div class="cg-tit">${esc(titulo)}</div><div class="cg-sub">${esc(sub)}</div>`;
-  el.className = 'cartel-gana';
+  el.innerHTML = `<div class="cg-brillo"></div><div class="cg-copa">${mal ? '🏳️' : '🏆'}</div><div class="cg-tit">${esc(titulo)}</div><div class="cg-sub">${esc(sub)}</div>`;
+  el.className = 'cartel-gana' + (mal ? ' mal' : '');
   clearTimeout(cartelGana.t); cartelGana.t = setTimeout(() => { el.className = ''; }, 3600);
 }
 // El montículo (unas monedas apiladas) viaja del centro a la tarjeta, en arco.

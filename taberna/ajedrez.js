@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229p').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1229q').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -188,7 +188,7 @@ function ajEtiqueta(i, P){
   if(v <= 0 && !AJ.viva(p)){ const n = AJ.cadaver(D.aj, i); return n ? `<span class="aj-cadaver" title="Se lo puede levantar">🪦 ${n}</span>` : ''; }   // las rondas que quedan para levantarlo
   const est = ajEstados(p).map(x => x[0]).join('');
   const du = ajDueno(i, p), mia = !ajPrac() && ajManejo(i);
-  return ajCruz(`${ajItChapa(p)}${ajCdChapa(i, p)}${ajGlobo && ajGlobo.i === i ? `<span class="aj-globo">${esc(ajGlobo.t)}</span>` : ''}${ob ? `<span class="aj-dano${ob.d < 0 || ob.sana ? ' cura' : ''}">${ob.prov || ajSel && ajSel.arma === 'provocar' && !ob.tit ? '😡' : ajSel && ajSel.arma === 'maldicion' && !ob.tit ? '🐈‍⬛' : ob.saca ? ob.saca.map(k => AJ_EST.find(y => y[0] === k)[1] + '✕').join(' ') : ob.tit ? '✨' : ob.ojo ? '🧿' : ob.m ? '🪦' : ob.sana ? (ob.d ? '+' + -ob.d + ' ' : '') + ob.sana.map(ajIcoMal).join('') + '✕' : ob.d ? (ob.d > 0 ? '−' + ob.d : '+' + -ob.d) : '🎯'}</span>` : ''}${!ob && ajMarcaLejos().includes(i) ? '<span class="aj-dano lejos">lejos</span>' : ''}${est ? `<span class="aj-est">${est}</span>` : ''}${ajRolVa() && !AJ.esInv(p) ? `<span class="aj-fv"><span class="aj-rolico">${AJ.icoDe(p)}</span>` : ''}<span class="aj-vida${ajBarraClase(i, p)}"><i style="width:${Math.round(v / mx * 100)}%"></i><b>${v}</b></span>${ajRolVa() && !AJ.esInv(p) ? '</span>' : ''}${du ? `<span class="aj-dueno${mia ? ' mia' : ''}">${esc(du)}</span>` : ''}`);
+  return ajCruz(`${ajItChapa(p)}${ajCdChapa(i, p)}${ajGlobo && ajGlobo.i === i ? `<span class="aj-globo">${esc(ajGlobo.t)}</span>` : ''}${ob ? `<span class="aj-dano${ob.d < 0 || ob.sana || !(ob.d > 0) && !ob.prov && ajSel && ['envion', 'escudo', 'sigilo', 'item'].includes(ajSel.arma) && p.e === D.aj.turno ? ' cura' : ''}">${ob.prov ? '😡' : ajIcoAcc()}${ob.prov ? '' : ob.saca ? ' ' + ob.saca.map(k => AJ_EST.find(y => y[0] === k)[1] + '✕').join(' ') : ob.tit ? ' ✨' : ob.ojo ? ' 🧿' : ob.m ? ' 🪦' : ob.sana ? ' ' + (ob.d ? '+' + -ob.d + ' ' : '') + ob.sana.map(ajIcoMal).join('') + '✕' : ob.d ? (ob.d > 0 ? ' −' + ob.d : ' +' + -ob.d) : ''}</span>` : ''}${!ob && ajMarcaLejos().includes(i) ? '<span class="aj-dano lejos">lejos</span>' : ''}${est ? `<span class="aj-est">${est}</span>` : ''}${ajRolVa() && !AJ.esInv(p) ? `<span class="aj-fv"><span class="aj-rolico">${AJ.icoDe(p)}</span>` : ''}<span class="aj-vida${ajBarraClase(i, p)}"><i style="width:${Math.round(v / mx * 100)}%"></i><b>${v}</b></span>${ajRolVa() && !AJ.esInv(p) ? '</span>' : ''}${du ? `<span class="aj-dueno${mia ? ' mia' : ''}">${esc(du)}</span>` : ''}`);
 }
 
 // ---------- La jugada que se está armando ----------
@@ -209,6 +209,11 @@ const ajDonde = () => new Map(ajArmadas().filter(o => o.c != null).map(o => [o.c
 // A quiénes les pega lo que está elegido: Map ficha → {d, m}. Con un área, los del blanco que está bajo el mouse.
 // 🥜 A quiénes provocaría la Wallnut plantada en esa casilla (dueño, 2026-12-29: que se vea antes de confirmar).
 const ajProvocaria = c => ajP().map((_, k) => k).filter(k => { const z = ajP()[k]; return AJ.viva(z) && !ajOculto(k) && z.e !== ajP()[ajSel.i].e && !AJ.quieta(z) && !z.tit && AJ.dist(z.p, c) <= AJ.NUEZ; });
+// El emoji de lo que está por hacer: va en el cartelito de cada blanco (dueño, 2026-12-29).
+function ajIcoAcc(){
+  if(!ajSel || !ajSel.arma) return '🎯'; if(ajSel.arma === 'ataque') return '⚔️';
+  const p = ajP()[ajSel.i], x = ajSel.arma === 'item' ? AJ.ITEMS[p.it] : AJ.TIPOS[p.rol].sk.find(s => s.t === ajSel.arma); return x && x.ico || '🎯';
+}
 function ajBlancos(){
   const m = new Map(); if(!ajSel || ajCorre || !D.aj || D.aj.paso !== 'jugar') return m;
   const l = ajArmadas(), cual = ajEncima && l.find(o => o.b >= 0 && o.b === ajEncima.f || o.c != null && o.c === ajEncima.c);

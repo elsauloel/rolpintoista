@@ -80,6 +80,8 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 
 ## 🪦 Los caídos (dueño, 2026-12-26)
 
+**El cartelito de cada blanco** (dueño, 2026-12-29) lleva siempre el emoji de lo que se está por hacer (`ajIcoAcc`) y, al lado, lo que le hace: ⚔️ −2, 🌿 −1, ⏩, 🐈‍⬛, 💧 🛡️✕. Verde lo bueno para los propios.
+
 **Los emojis de los roles** (dueño, 2026-12-27): Warrior 🪓, Asalto 🗡️, Tanque 🛡️, Shooter 🎯, Mago 🧙, Support ✚ (la letra pintada de verde con borde negro: `ajCruz`), Debuffer 💀 y Summoner, la cara del bicho con el que vino: 🐝, 🐺 o 🐸 (`icoDe`). Los caídos llevan 🪦 para no confundirse con el Debuffer; los bichos no muestran emoji de rol sobre el tablero.
 
 

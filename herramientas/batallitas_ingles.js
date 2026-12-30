@@ -69,7 +69,7 @@ for(const f of ['index.html', 'jugar.html']){
   const alt = '<link rel="alternate" hreflang="es" href="https://jugarbatallitas.pages.dev/"><link rel="alternate" hreflang="en" href="https://jugarbatallitas.pages.dev/en/">\n</head>';
   const boton = (h, n) => f === 'index.html' ? h.replace('</head>', alt).replace('<section class="tapa">', `<button type="button" class="idioma" onclick="_idioma()" lang="${n ? 'es' : 'en'}" title="${n ? 'Ver en español' : 'Switch to English'}"><i>🌐</i><span>${n ? 'Español' : 'English'}</span></button>\n<section class="tapa">`)
     : h.replace('<div class="botones reglas-pie">', `<div class="botones reglas-pie"><button type="button" class="aj-idioma" onclick="_idioma(1)">🌐 ${n ? 'Español' : 'English'}</button>`);
-  fs.writeFileSync(path.join(D, 'en', f), boton(cab(vuelve(en), 1), 1)); fs.writeFileSync(path.join(D, f), boton(cab(vuelve(t), 0), 0));
+  fs.writeFileSync(path.join(D, 'en', f), boton(cab(vuelve(en).replace(/'img\//g, "'../img/"), 1), 1)); fs.writeFileSync(path.join(D, f), boton(cab(vuelve(t), 0), 0));
 }
 if(process.argv.includes('--anota')) fs.writeFileSync(path.join(__dirname, 'batallitas-en-no.txt'), [...new Set([...NO, ...[...faltan.keys()].map(k => k.replace(/\n/g, ' '))])].filter(Boolean).sort().join('\n') + '\n');
 else for(const [k, f] of faltan) console.log('⚠ falta traducir en', f, '→', k.slice(0, 160).replace(/\n/g, ' '));

@@ -1,5 +1,5 @@
 out/
-lista.txt
+lista*.txt
 mezcla.*
 *.mp4
 __pycache__/

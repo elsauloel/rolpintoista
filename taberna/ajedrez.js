@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230k').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230l').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -93,7 +93,7 @@ function ajLlego(antes){
 }
 // 🎥 La cámara sigue al que le toca (dueño, 2026-12-27): al cambiar el turno encuadra a los héroes en pie de ese equipo. Se apaga en 🎥 Cámara. Al rival en sigilo no lo delata.
 let ajSigueCam = true; try{ ajSigueCam = localStorage.getItem('ajCamSigue') !== '0'; }catch(_){}
-const ajCuadro = () => ajP().filter((p, i) => p.e === D.aj.turno && AJ.viva(p) && !ajOculto(i)).map(p => p.p);
+const ajCuadro = () => ajGuia.va() ? ajGuia.cuadro() : ajP().filter((p, i) => p.e === D.aj.turno && AJ.viva(p) && !ajOculto(i)).map(p => p.p);
 const ajEnfoca = () => { if(ajSigueCam && ajT && D.aj && AJ.enTablero(D)) ajT.enfoca(ajCuadro()); };
 // En una jugada, si algo de lo que pasa quedó fuera de cuadro, la cámara se abre para mostrarlo.
 function ajEnfocaJugada(ev){
@@ -307,6 +307,7 @@ function ajSirve(f){
   const p = ajP()[f]; if(ajDonde().size && ajSel.arma !== 'embestida') return false; return ajArmadas().some(o => o.b === f) || (ajPuede(f) && !(ajSel && ajSel.i === f));
 }
 async function ajToca(q, dedo){
+  q = ajGuia.toque(q); if(ajGuia.frena('toque', q)) return;   // 🎓 en el tutorial, solo lo que toca
   const miraba = ajMirado(); ajMira = null; if(ajFija){ ajFija = null; ajInfo(); }
   if(ajExp){ ajSoltarPend(); ajFija = ajEncima = q && {...q, exp: true}; if(q && q.f >= 0 && AJ.enTablero(D)) ajMira = {i: q.f, paso: D.paso}; ajPintarTablero(); return ajInfo(); }
   if(miraba >= 0){ ajPintarTablero(); ajPintarHud(); }
@@ -787,6 +788,7 @@ function ajPintarHud(){
   if(D.fase === 'espera') c = ajEsperaHtml();
   else if(G && G.paso === 'armar') c = ajArmarHtml();
   else if(G && G.paso === 'ubicar'){ if(ajEquipa && ajPone && ajMiTurno()) c = ajEquipaHtml(); else ajEquipa = false; }
+  else if(ajSeVioFin() && celebrando === D.mano && !ajFiesta && ajGuia.va()) c = ajGuia.finHtml();
   else if(ajSeVioFin() && celebrando === D.mano && !ajFiesta){
     const g = G.gana, em = AJ.esEmpate(G), bien = !em && !ajMiro() && g === ajMiLado(), casa = ajCasa(), pr = D.premios.map(p => `${esc(nombreSilla(p.id))} <b>+${p.gana}</b>`).join(' · ');
     c = `<div class="aj-res ${em ? '' : ajMiro() || bien || casa && g === 0 ? 'bien' : 'mal'}">${em ? '🤝 Empate' : ajPrac() ? g ? `🤖 Ganó ${ajQuienes(g)}` : '🏆 ¡Ganaste!' : casa ? g ? '🍺 Ganó la casa' : '🏆 ¡Ganó el grupo!' : `🏆 ¡Ganó ${esc(ajQuienes(g))}!`}</div>${ajLibre() ? '' : `<div class="aj-tit">${pr || (em ? 'Cada uno recupera lo que puso.' : 'Pierden lo que pusieron.')}</div>`}`;
@@ -891,8 +893,8 @@ function ajAusente(va){
 }
 setInterval(() => { if(typeof D !== 'undefined' && D && ajEs()){ ajReloj(); ajPracJuega(); const c = $('#aj-camara'); c.hidden = !(ajT && D.aj && D.aj.P); if(c.hidden){ ajCamara(false); ajTeclas(false); if(ajExp) ajQueEs(false); } } }, 300);
 // En la práctica, la compu juega sola las suyas, con un respiro para que se llegue a ver.
-const ajEspera = () => AJ.ubicando(D) ? AJ.eqMesa(D) > 2 ? 250 : 500 : D.aj.sigue >= 0 ? 300 : ajSigueCam ? 1050 : AJ.eqMesa(D) > 2 ? 500 : 900;   // (que la cámara termine de llegar)
-function ajPracJuega(){ if(ajCompuVa() && ajT && !ajCorre && !ajManda && !ajPPT.u && !ajFalta() && (AJ.enTablero(D) || AJ.ubicando(D)) && Date.now() - ajDesde > ajEspera() + ajCompuTardo()) AJ.ubicando(D) ? ajCompuJuega() : ajCompuPiensa(); }
+const ajEspera = () => ajGuia.va() ? ajGuia.espera() : AJ.ubicando(D) ? AJ.eqMesa(D) > 2 ? 250 : 500 : D.aj.sigue >= 0 ? 300 : ajSigueCam ? 1050 : AJ.eqMesa(D) > 2 ? 500 : 900;   // (que la cámara termine de llegar)
+function ajPracJuega(){ if(ajCompuVa() && ajT && !ajCorre && !ajManda && !ajPPT.u && !ajFalta() && (AJ.enTablero(D) || AJ.ubicando(D)) && Date.now() - ajDesde > ajEspera() + ajCompuTardo()) AJ.ubicando(D) ? ajCompuJuega() : ajGuia.va() ? ajGuia.rojo() : ajCompuPiensa(); }
 let ajAvisa = false;
 function ajAnfitrion(){
   if(!ajLleva1()) return; ajReloj();
@@ -914,9 +916,10 @@ function ajTeclas(si){ const c = $('#aj-teclas-caja'), b = $('#aj-teclas'), va =
 // ---------- Clics ----------
 function ajClic(ev){
   if(ev.target.closest('[data-plata]')) return clicPlata(ev);
+  if(ajGuia.va() && ev.target.closest('#aj-guia,a')) return; if(ev.target.closest('[data-aj-eq],[data-aj-mis]') && ajGuia.frena('boton', ev.target)) return;
   { const q = ev.target.closest('[data-aj-eq]'); if(q && D && D.aj && AJ.enTablero(D)){ const e = +q.dataset.ajEq; ajSoltarPend(); ajLista = ''; if(ajFija || ajMira) ajCierraPlaca(); ajVeEq = ajVeEq === e ? -1 : e; return ajPintarHud(); } const v = ev.target.closest('[data-aj-ver]'); if(v && ajVeEqVa()) return ajVerHeroe(+v.dataset.ajVer); }
   if(ev.target.closest('[data-aj-mis],[data-aj="lista"]')){ ajVeEq = -1; if(!ajConLista()) return; ajLista = ajListaVa() ? '' : D.mano + '|' + D.paso; if(ajFija || ajMira) ajCierraPlaca(); return ajPintarHud(); }
-  const b = ev.target.closest('button'); if(!b || !D || b.disabled) return;
+  const b = ev.target.closest('button'); if(!b || !D || b.disabled) return; if(ajGuia.frena('boton', b)) return;
   if(b.dataset.ajHeroe){ const i = +b.dataset.ajHeroe, p = ajP()[i]; if(!p || !ajConLista() || !ajPuede(i)) return; if(ajSigueCam) ajT.enfoca(ajCuadro(), [p.p]); return ajToca({f: i, c: p.p}); }
   if(b.dataset.ajBlanco){ const o = ajMenuVa() && ajMiTurno() && ajAQuien(ajSel.arma).find(x => x.b === +b.dataset.ajBlanco); if(!o) return; const q = ajTocado(o); if(ajPendiente() && ajPend.q.c === q.c && Date.now() - ajElegidoA < 350) return; ajElegidoA = Date.now(); return ajToca(q, true); }
   if(b.dataset.aj === 'blancos'){ if(!ajSel) return; ajSoltarPend(); ajSel.menu = ''; ajSel.arma = 'ataque'; ajPintarTablero(); return ajPintarHud(); }
@@ -967,7 +970,7 @@ const ajCajaOk = () => `<div class="aj-grupo pide"><span>¿Junta la cajita?</spa
 const ajPideOk = t => !!ajSel && t !== 'si' && t !== 'sin' && t !== 'no' && (ajPendiente() ? t === (ajSel.salta ? 'salta' : ajSel.arma) : t === ajSel.arma && !!ajUsando());
 let ajElegidoA = 0;   // cuándo se eligió: un doble toque sin querer no confirma
 function ajAccion(t){
-  if(!t) return; if(t === 'girai' || t === 'girad') return ajGira(t === 'girai' ? 1 : -1); if(t === 'nada?') return ajTerminaEnter();
+  if(!t || ajGuia.frena('acc', t === 'nada?' ? 'nada' : t)) return; if(t === 'girai' || t === 'girad') return ajGira(t === 'girai' ? 1 : -1); if(t === 'nada?') return ajTerminaEnter();
   if(ajPideOk(t)){ if(Date.now() - ajElegidoA < 350) return; t = 'si'; }
   if(ajPendiente() && (t === 'si' || t === 'no')){ const q = ajPend.q; if(t === 'si') return ajToca(q, true); ajSoltarPend(); ajPintarTablero(); return ajPintarHud(); }
   if(!ajSel || !ajMiTurno()) return; if(ajP()[ajSel.i].nue) return toast('Primero elegí con cuál te quedás.');
@@ -1025,7 +1028,7 @@ document.addEventListener('keydown', ev => {
   if(ev.key !== 'Tab' || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || !AJ.enTablero(D) || !ajMiTurno() || !ajT || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
   if(document.querySelector('.cfj-fondo') || !$('#velo-reglas').hidden || !$('#cronica').hidden) return;   // (con algo abierto, el Tab de siempre)
   const l = ajP().map((p, i) => i).filter(i => ajPuede(i) && ajManejo(i)).sort((a, b) => ajT.pantalla(ajP()[a].p).x - ajT.pantalla(ajP()[b].p).x || a - b); if(!l.length) return;
-  ev.preventDefault(); if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  ev.preventDefault(); if(ajGuia.frena('tecla')) return; if(document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const k = ajSel ? l.indexOf(ajSel.i) : -1, i = l[k < 0 ? ev.shiftKey ? l.length - 1 : 0 : (k + (ev.shiftKey ? l.length - 1 : 1)) % l.length];
   if(ajSel && ajSel.i === i) return;   // es el único: no se le deshace nada
   ajMira = null; ajFija = null; ajDeshacer(); ajElegirFicha(i); ajPintarTablero(); ajPintarHud(); ajInfo();
@@ -1033,7 +1036,7 @@ document.addEventListener('keydown', ev => {
 // ✕ con el botón derecho, en la compu (dueño, 2026-12-27), o con Esc: deshace de a un paso, de lo último a lo primero. La placa abierta, lo que espera el ✔, la skill o el consumible elegidos, los pasos dados y, por último, suelta al héroe.
 function ajCancela(){
   if(!ajEs() || ajCorre || ajManda) return;
-  if(ajFija || ajMira) return ajCierraPlaca();
+  if(ajFija || ajMira) return ajCierraPlaca(); if(ajGuia.frena('tecla')) return;
   if(ajVeEqVa()){ ajVeEq = -1; if(ajFija || ajMira) ajCierraPlaca(); return ajPintarHud(); }
   if(ajListaVa()){ ajLista = ''; return ajPintarHud(); }
   if(ajExp) return ajQueEs(false);

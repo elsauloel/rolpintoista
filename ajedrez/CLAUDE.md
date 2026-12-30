@@ -22,4 +22,5 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 - **El sitio público va aparte y sin rastros del rol** (dueño, 2026-12-30: «que sea un proyecto en sí mismo»): tiene su repositorio propio y privado, `batallitas` (al lado de este), y Cloudflare Pages publica su carpeta `sitio` en cada push a `main`.
   **Al cambiar el juego**: `bash herramientas/publicar_batallitas.sh`, y commit y push allá también. Ese armado saca los comentarios y no copia nada si queda algo que nombre a la campaña.
   La dirección de esta carpeta en GitHub Pages es solo para probar: no se comparte.
-- Falta: partida guiada para el que nunca jugó; y que el consumible del rival y el que está en sigilo no viajen a la pantalla del otro (hoy un tramposo con conocimientos los podría leer: entre amigos no importa).
+- 🎓 **Aprender a jugar** (dueño, 2026-12-30): `jugar.html?practica=1&tutorial=1`, desde la portada. A quien toca «Jugar contra la compu» por primera vez se le ofrece (`#primera`; no, si ya jugó en ese aparato: `localStorage` `ajAprendio`, `ajMapaUltimo` o `dueloNombre`). El código: `taberna/ajedrez-tutorial.js` y `comun/ajedrez-tutorial.js`.
+- Falta: que el consumible del rival y el que está en sigilo no viajen a la pantalla del otro (hoy un tramposo con conocimientos los podría leer: entre amigos no importa).

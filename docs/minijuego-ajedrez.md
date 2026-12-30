@@ -294,5 +294,13 @@ En la página de inicio, con o sin sesión: **🤖 Contra la compu** (`taberna.h
 - **El mapa que viene marcado** (dueño, 2026-12-28): uno al azar cada vez que se abre el menú de una mesa nueva, sin repetir el de la vez anterior en ese aparato (`mapaNuevo`), y, al terminar una partida, uno distinto del que se jugó (`mapaAlAzar`). Se puede cambiar, como siempre.
 - **El veneno se ve** (dueño, 2026-12-29): una viborita verde le da vueltas al envenenado, ondulando, mientras le dura (`viborita`, `g.ven`), como la calavera de la Maldición. El **Amuleto** también (dueño, 2026-12-30; `amuleto`, `g.amu`): el ojito azul gira del lado opuesto a la calavera, hasta que para el golpe o se lo rompen.
 
+## 🎓 Aprender a jugar (2026-12-30)
+Decidido con el dueño: **una pelea corta, no una explicación**. Un cartelito de una frase dice qué hacer y brilla lo que hay que tocar; tocar otra cosa no hace nada; se puede saltear siempre.
+- **Primero, la cámara** (pedido suyo): girar, acercar, mover, ángulo y alejar, cada uno haciéndolo (con los dedos o con el mouse, según el aparato). «Siguiente» pasa el que no sale.
+- **Los seis turnos**: moverse y pegar · atacar de lejos · curar · la cajita · la habilidad y su espera · el fuego, y el último rival se voltea sin ayuda. Warrior, Mago y Support contra Shooter, Tanque y Asalto, en el bosque, siempre igual.
+- **Afuera a propósito**: elegir los héroes, el Summoner, los estados.
+- El rival juega lo escrito (`RIVAL`) y, al final, un Tanque sencillo que le pega al que más vida tiene. Las reglas son las de verdad: **si cambian los números de esos seis héroes, la prueba de `comun/pruebas.html` avisa si la cuenta deja de cerrar**.
+- Datos: `comun/ajedrez-tutorial.js`. Pantalla: `taberna/ajedrez-tutorial.js`. También anda en la taberna: `taberna.html?practica=1&tutorial=1`.
+
 ## Su propio sitio, sin registro (2026-12-30)
 Ver [`ajedrez/CLAUDE.md`](../ajedrez/CLAUDE.md): portada, salas por enlace con cuenta anónima, Firebase aparte. El juego es este mismo.

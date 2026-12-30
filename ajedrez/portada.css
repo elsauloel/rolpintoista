@@ -50,3 +50,6 @@ figure{margin:0}.mapas img{border-radius:10px;border:1px solid #5b4127}figcaptio
   section h2{margin:58px 0 22px}.pasos,.mapas{grid-template-columns:1fr;gap:24px}.heroes{grid-template-columns:1fr 1fr;gap:28px 16px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* 🎓 ¿Primera vez? */
+.primera{box-sizing:border-box;width:min(440px,calc(100% - 32px));margin:auto;padding:28px 26px 26px;border:2px solid var(--oro);border-radius:18px;background:#20140c;color:var(--marfil);text-align:center}.primera::backdrop{background:rgba(10,6,3,.8)}
+.primera h2{margin:0 0 8px;font-size:32px}.primera p{margin:0 0 20px;font-size:20px;line-height:1.35}.primera .botones{flex-direction:column}.primera .cerrar{width:38px;height:38px;font-size:16px;border-width:1px}

@@ -151,9 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1230k"></script>
+<script src="tres-copas.js?v=ajedrez1230l"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1230k"></script>
+<script src="ajedrez.js?v=ajedrez1230l"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1230l"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17864,6 +17865,18 @@ prueba('♟️ Ajedrez: más de dos equipos en la práctica (2026-12-27): zonas,
   D.aj.turno = 0; D.aj.P.forEach(p => { if(p.e === 3) p.v = 0; }); B.saltear(D); igual(D.aj.fuera, [3], 'avisa quién quedó afuera'); B.rendirse(D, 0); cierto(D.fase === 'fin' && D.aj.gana > 0 && D.aj.gana !== 3, 'si me rindo, gana la que venía mejor');
   // Al último del equipo que sigue le explota la cajita al empezar la ronda: le toca al que viene después.
   { const H = A.nuevaDe('taberna', [['mago', 'tanque'], ['mago', 'tanque'], ['mago', 'tanque']], sem(9)), Y = A.de(H); H.turno = 0; H.P.forEach(p => { p.jugo = true; if(p.e === 1){ p.v = p.rol === 'mago' ? 1 : 0; p.it = ''; } }); H.P.find(p => p.e === 0).jugo = false; H.ronda = 4; H.cj = 'normal'; H.tr = 1; H.cae = H.P.find(p => p.e === 1 && p.v).p; Y.pasar(H); igual([H.ronda, H.turno, A.enPie(H)], [5, 2, [0, 2]], 'no se traba'); }
+});
+prueba('♟️ Ajedrez: la pelea para aprender (2026-12-30): cada paso se puede hacer, las cuentas cierran y se gana', () => {
+  const X = AjedrezTutorial, A = X.AJ, G = X.escena(), v = () => G.P.map(p => p.v).join(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ': ' + r.error); };
+  let g = 0; const rival = () => { while(G.turno === 1 && A.gana(G) < 0){ const nueva = !(G.sigue >= 0); G.guion = g; hace(X.rival(G), 'rival ' + g); if(nueva) g++; } }, vidas = [];
+  X.PASOS.forEach((s, n) => {
+    if(s.libre) return; const p = G.P[s.i], b = s.b == null ? -1 : s.b, it = s.t === 'item';
+    if(s.fin) hace({i: s.i, at: p.p, t: '', b: -1}, 'terminar'); else hace({i: s.i, at: s.at == null ? p.p : s.at, t: it ? '' : s.t || '', b, espera: true, ...(it ? {usa: true} : {}), ...(s.t === 'bola' ? {c: G.P[b].p} : {}), ...(s.t ? {} : {queda: true})}, 'paso ' + n);
+    if(s.cierra && G.sigue === s.i) hace({i: s.i, at: G.P[s.i].p, t: '', b: -1}, 'cierra'); rival(); vidas.push(v());
+  });
+  igual(vidas, ['4,5,8,2,6,2', '4,5,8,0,6,2', '4,2,8,0,6,2', '4,5,8,0,6,2', '4,5,8,0,6,2', '6,3,8,0,6,2', '6,3,8,0,5,0'], 'las vidas, paso a paso');
+  igual([G.ronda, G.turno, A.limite(G, 3)], [2, 0, 1], 'llega a la ronda 2, y en la 3 se prende el borde');
+  let k = 0; while(A.gana(G) < 0 && k++ < 30){ hace(A.sugerir(G, 0), 'libre'); rival(); } igual([A.gana(G), G.ronda >= 3], [0, true], 'se gana, y se llega a ver el fuego');
 });
 prueba('♟️ Ajedrez: hasta seis equipos, y los vacíos los maneja la compu (2026-12-29)', () => {
   const A = Ajedrez, TC = TresCopas, sem = k => { let z = k; return () => (z = z * 16807 % 2147483647) / 2147483647; };

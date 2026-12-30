@@ -31,7 +31,7 @@ cambia('Entrando a la taberna…', 'Preparando el tablero…')
 cambia('<script src="../comun/sesion.js"></script>', f'<script src="sesion.js?v={ver}"></script>')
 cambia('</head>', f'<link rel="stylesheet" href="jugar.css?v={ver}">\n</head>')
 for f in ('taberna.css', 'ajedrez-celular.css'): cambia(f'href="{f}', f'href="../taberna/{f}')
-for f in ('sanata.js', 'musica-ajedrez.js', 'ajedrez.js', 'taberna.js'): cambia(f'src="{f}', f'src="../taberna/{f}')
+for f in ('sanata.js', 'musica-ajedrez.js', 'ajedrez.js', 'ajedrez-tutorial.js', 'taberna.js'): cambia(f'src="{f}', f'src="../taberna/{f}')
 (R / 'ajedrez/jugar.html').write_text(h, encoding='utf-8')
 p = R / 'ajedrez/index.html'
 if p.exists(): p.write_text(re.sub(r'\?v=[\w.-]+', '?v=' + ver, p.read_text(encoding='utf-8')), encoding='utf-8')

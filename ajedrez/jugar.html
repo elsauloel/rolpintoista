@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../taberna/taberna.css?v=ajedrez1230k">
+<link rel="stylesheet" href="../taberna/taberna.css?v=ajedrez1230l">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="../taberna/ajedrez-celular.css?v=ajedrez1230k" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
-<link rel="stylesheet" href="jugar.css?v=ajedrez1230k">
+<link rel="stylesheet" href="../taberna/ajedrez-celular.css?v=ajedrez1230l" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="jugar.css?v=ajedrez1230l">
 </head>
 <body>
 <a class="sitio-inicio" href="./" title="Volver al inicio" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a>
@@ -72,7 +72,7 @@
         <li>🪦 <b>El que cae queda tirado</b> en su casilla. Se le puede pasar por encima, pero nadie puede quedarse ahí. La lápida dice cuántas rondas quedan para levantarlo con la Poción de revivir; después desaparece. Si antes llega el fuego, se quema.</li>
         <li>🎒 <b>Cada héroe lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de ese héroe, antes o después de moverse y <b>sin gastar la acción ni el movimiento</b>. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.</li>
         <li>🎁 <b>Cajitas en paracaídas</b>: desde la ronda 3 cae una en la zona neutral, cada dos rondas (se puede elegir más seguido o menos). Una ronda antes se ve la <b>sombra</b> donde va a caer. El héroe que la pisa se lleva un consumible al azar, <b>aunque sea de paso</b>: no frena, y si hay un camino que pasa por la cajita, va por ahí; si también se puede llegar sin tocarla, te pregunta si la juntás o no. Lo puede usar en ese mismo turno; el otro equipo ve que la abrió, pero no qué salió. Si ya llevaba uno, elige con cuál se queda: <b>el otro cae en una casilla libre de al lado</b>, en su cajita, y se lo lleva el próximo que la pise, de cualquier equipo. Las invocaciones no la abren, salvo el <b>avispón</b>: la junta volando y lo que trae va directo a su Summoner (si es trampa, el daño es para el avispón). Si nadie va, queda ahí hasta que se la come el fuego. Una de cada cinco es una <b>caja trampa</b>: no trae nada y saca 1 de vida, y no se sabe hasta abrirla. Se pueden apagar.</li>
-        <li><b>No hay dados</b>: el daño es fijo y se ve antes de confirmar.</li>
+        <li>El <b>daño es fijo</b> y se ve antes de confirmar.</li>
         <li>Cada skill tiene su <b>espera</b>: cuántas rondas hay que aguantar para volver a usarlo.</li>
         <li>Lo alto (barriles, árboles, columnas) tapa el paso y el tiro; lo bajo (mesas, troncos, escombros), solo el paso. Los héroes no tapan el tiro.</li>
         <li>🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro: con tres héroes por lado, desde la ronda 7, y una ronda más tarde por cada héroe extra. Cada dos rondas avanza un anillo. Al empezar la ronda, el que está parado en el fuego pierde 2. Se puede <b>apagar</b>, o elegir que empiece más tarde (ronda 10) o más temprano (ronda 5), también en plena partida.</li>
@@ -92,15 +92,17 @@
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore-compat.js"></script>
 <script src="../comun/confirmar.js?v=desinv1222"></script>
-<script src="sesion.js?v=ajedrez1230k"></script>
+<script src="sesion.js?v=ajedrez1230l"></script>
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1230k"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1230l"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1230k"></script>
-<script src="../taberna/sanata.js?v=ajedrez1230k"></script>
-<script src="../taberna/musica-ajedrez.js?v=ajedrez1230k"></script>
-<script src="../taberna/ajedrez.js?v=ajedrez1230k"></script>
-<script src="../taberna/taberna.js?v=ajedrez1230k"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1230l"></script>
+<script src="../comun/ajedrez-tutorial.js?v=ajedrez1230l"></script>
+<script src="../taberna/sanata.js?v=ajedrez1230l"></script>
+<script src="../taberna/musica-ajedrez.js?v=ajedrez1230l"></script>
+<script src="../taberna/ajedrez.js?v=ajedrez1230l"></script>
+<script src="../taberna/ajedrez-tutorial.js?v=ajedrez1230l"></script>
+<script src="../taberna/taberna.js?v=ajedrez1230l"></script>
 </body>
 </html>

@@ -127,4 +127,4 @@ Compu contra compu, separando las dos cosas (poner primero o segundo × mover pr
   también: 39, y con el Summoner en 8 de vida en lugar de eso: **51**; arrancar con el bicho en el tablero no ayuda (31, y 39 pegando 1 más). **Los bichos actúan todos juntos al final de la ronda** (el dueño: «un turno de regalo, pero que eso no implique 2 turnos seguidos»): **52**.
   → Hecha (2026-12-30): los bichos juegan todos al final de la ronda, sin tocar números.
 - [x] **AJ2** · un tráiler nuevo (2026-12-30): vertical, 45 s, una sola partida contada con suspenso («Te queda uno»). El guion y todo lo que lo arma, en `herramientas/trailer/` (`film.html`: las 12 tomas, jugadas reales filmadas cuadro por cuadro; `son.py`: música y efectos; `armar.sh`).
-- [ ] **AJ3** · el tutorial o partida guiada, para el que nunca jugó.
+- [x] **AJ3** · el tutorial o partida guiada, para el que nunca jugó. (2026-12-30: primero la cámara, después una pelea de seis turnos; `docs/minijuego-ajedrez.md`, «Aprender a jugar».)

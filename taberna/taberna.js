@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612388;
+const TABERNA_VER = 202612389;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -231,7 +231,7 @@ async function dueloInvita(como){
   $('#btn-reglas-cerrar').onclick = $('#btn-reglas-x').onclick = () => { $('#velo-reglas').hidden = true; };
   $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
-  if(SUELTA){ document.title = SITIO ? AJ_NOMBRE : 'Practicar ajedrez'; document.body.classList.add('suelta'); abrirPractica(); }
+  if(SUELTA){ document.title = SITIO ? AJ_NOMBRE : 'Practicar ajedrez'; document.body.classList.add('suelta'); if(ajGuia.PIDE) ajGuia.abrir(); else abrirPractica(); }
   else { if(!DUELO) fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', yo).onSnapshot(snap => {
     misFichas = snap.docs.map(d => ({id: d.id, nombre: (d.data() || {}).nombre || 'Personaje'})).sort((a, b) => a.nombre.localeCompare(b.nombre));
     pintarPanel();
@@ -292,7 +292,7 @@ function abrirPractica(){
 }
 async function salirPractica(){
   if(!mesaDoc || !mesaDoc.local) return;
-  if(TC.enJuego(D) && !AJ.armando(D) && !(await Confirmar.preguntar('La partida de práctica se pierde.', {titulo: 'Salir de la práctica', si: 'Salir'}))) return;
+  if(TC.enJuego(D) && !AJ.armando(D) && !ajGuia.va() && !(await Confirmar.preguntar('La partida de práctica se pierde.', {titulo: 'Salir de la práctica', si: 'Salir'}))) return;
   if(SUELTA) return location.assign(INICIO);
   if(mesaDoc && mesaDoc.local) cambiarDeMesa(mesaReal);
 }

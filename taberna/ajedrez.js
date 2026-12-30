@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231a').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231b').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -536,6 +536,18 @@ function ajCartelPone(){
   const sigue = () => { if(!va()){ ajCartelVa = false; e.hidden = true; return; } const G = D.aj, T = $('#tablero').getBoundingClientRect(), l = AJ.zona(G.turno, AJ.cuantosEq(G)).filter(c => !AJ.obstaculos(G)[c] && !G.P.some(p => p.p === c)).map(c => ajT.pantalla(c)); if(l.length){ const w = e.offsetWidth / 2 + 6, x = l.reduce((s, q) => s + q.x, 0) / l.length - T.left, y = Math.min(...l.map(q => q.y)) - T.top; e.style.transform = `translate(${Math.max(w, Math.min(T.width - w, x)).toFixed(0)}px,${Math.max(e.offsetHeight + 60, y - 14).toFixed(0)}px) translate(-50%,-100%)`; } requestAnimationFrame(sigue); };
   sigue();
 }
+// Al elegir un héroe, la fila de los héroes sube deslizándose para dejarles lugar a sus datos y al ítem, y el botón del ítem late tres veces, para que se note que ahí se cambia (dueño, 2026-12-30: subía «en un solo fotograma»).
+// Se llama antes de pintar los botones; lo que devuelve, después.
+let ajLatio = '';
+function ajDesliza(){
+  const fila = () => $('#aj-barra .aj-mano.ocho'), f0 = fila(), y0 = f0 ? f0.getBoundingClientRect().top : null;
+  return () => {
+    const f = fila(), quien = f && ajPone ? D.mano + '|' + D.aj.P.length + '|' + ajPone : '', nuevo = quien && quien !== ajLatio; if(!f){ return; } ajLatio = quien; if(sinMovimiento() || !f.animate) return;
+    const dy = y0 == null ? 0 : y0 - f.getBoundingClientRect().top;
+    if(Math.abs(dy) > 2) [...$('#aj-barra').children].forEach(x => { if(x.matches('.aj-elegido,.aj-accs')) x.animate([{opacity: 0, transform: 'translateY(34px)'}, {opacity: 1, transform: 'none'}], {duration: 460, easing: 'cubic-bezier(.22,.8,.3,1)'}); else x.animate([{transform: `translateY(${dy}px)`}, {transform: 'none'}], {duration: 460, easing: 'cubic-bezier(.22,.8,.3,1)'}); });
+    const it = nuevo && $('#aj-barra [data-aj=equipar]'); if(it) it.animate([{transform: 'scale(1)'}, {transform: 'scale(1.16)'}, {transform: 'scale(1)'}], {duration: 620, iterations: 3, easing: 'ease-in-out', delay: Math.abs(dy) > 2 ? 200 : 0});
+  };
+}
 function ajEligeHtml(){
   const e = D.aj.turno, ya = ajPuse(), o = ajPoAhora(), R = ajPone && AJ.ROLES[ajPone], I = AJ.ITEMS[o.it], de = ajDeQuien(), listo = ajPoListo();
   return `<div class="aj-mano ocho">${Object.keys(AJ.ROLES).map(r => { const X = AJ.ROLES[r], no = ya.some(p => p.rol === r); return `<button type="button" class="aj-clase${r === ajPone ? ' va' : ''}" data-aj-poner="${r}" ${no ? 'disabled title="Ya está en el equipo"' : `title="❤️ ${X.v} · 👣 ${X.m} · ⚔️ ${X.a} · ${X.r > 1 ? '🏹 ' + X.r : 'al lado'}"`}>${ajT ? `<img src="${ajT.retrato(r, e, r === 'summoner' ? o.bi : '')}" alt="">` : `<span class="aj-ico">${X.ico}</span>`}<b>${X.n}</b></button>`; }).join('')}</div>
@@ -805,7 +817,7 @@ function ajPintarHud(){
   ajMechaBaja(G);
   // Los sentados, con lo suyo.
   ajHtml('#aj-sentados', ajPrac() ? '' : D.sillas.map(s => `<div class="aj-silla${esMia(s.id) ? ' mia' : ''}${AJ.dos(D) ? ' e' + AJ.lado(D, s) : ''}"><b>${esc(s.n)}</b>${s.total && s.juega && D.fase !== 'espera' ? `<span title="Lo que puso en esta partida">🪙 ${s.total}</span>` : ''}${(esMia(s.id) || soyGM) && !ajLibre() && !s.casa ? `<span title="Lo que tiene en la mesa">💰 ${enMesaVe(s)}</span>` : ''}</div>`).join('') + (D.pozo ? `<div class="aj-silla pozo">En juego <b>${D.pozo}</b></div>` : ''));
-  ajHtml('#aj-barra', barra + (abajo ? `<div class="aj-equipos">${Array.from({length: nE}, (_, k) => lado((yo0 + k) % nE)).join('')}</div>` : '')).classList.toggle('mira', !!abajo);
+  const desliza = ajDesliza(); ajHtml('#aj-barra', barra + (abajo ? `<div class="aj-equipos">${Array.from({length: nE}, (_, k) => lado((yo0 + k) % nE)).join('')}</div>` : '')).classList.toggle('mira', !!abajo); desliza();
   // El centro: armar, el resultado y la próxima.
   let c = '';
   if(D.fase === 'espera') c = ajEsperaHtml();

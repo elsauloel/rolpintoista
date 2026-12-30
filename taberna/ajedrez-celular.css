@@ -78,3 +78,6 @@ html:has(body.con-ajedrez),body.con-ajedrez{min-height:0;overscroll-behavior:non
 .aj-guia-cab em{padding:0 6px;font-size:12.5px}.aj-guia .sig{min-height:38px;margin-top:6px}
 .guia-her .aj-camara{top:calc(var(--guia,80px) + 14px)}.guia-her .aj-info,.guia-her .aj-info.der{top:calc(var(--guia,80px) + 62px)}
 @media(max-width:380px){.aj-clase b{font-size:10.5px}}
+/* Los avisos, arriba del tablero: abajo tapaban los botones (el del ítem, justo al elegir el héroe; dueño, 2026-12-30). Y los datos del héroe, siempre en su renglón: según el largo del ítem, la fila de los héroes subía y bajaba al cambiar. */
+.con-ajedrez .toast{top:212px;bottom:auto;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;text-align:center}
+.aj-elegido{width:100%;box-sizing:border-box}.aj-elegido .aj-num4{flex:1 0 100%;justify-content:center}

@@ -49,7 +49,7 @@ const AjedrezTutorial = (() => {
   const RIVAL2 = [{i: AS, at: en(6, 7), t: 'daga', b: 0}, {i: TI, at: en(2, 5)}, {i: TQ}];
   // ---------- 🪤 La tercera: los trucos (dueño, 2026-12-30: «las que quedaron afuera, en un tercer episodio») ----------
   // Primero se pone un héroe, con la pantalla de verdad (`escenaPoner`: el Summoner, con el sapo y la Botella; ahí se ven los tres bichos). Después, una ronda de dos contra dos: la Botella · la Wallnut · el cepo · el sapo trae al Tanque al fuego.
-  const PONE = {rol: 'summoner', bi: 'sapo', it: 'botella', c: en(5, 9)};
+  const PONE = {rol: 'summoner', bi: 'sapo', it: 'botella', c: en(5, 9), trae: {bi: 'lobo', it: 'potas'}};   // `trae`: con qué viene (se le cambian los dos)
   const escenaPoner = () => ({...AJ.vacia('bosque', 3, 0), paso: 'ubicar', ter: Object.fromEntries([[en(1, 5), 'alto'], [en(8, 6), 'alto'], [en(5, 5), 'bajo'], [en(3, 3), 'bajo']]), P: [{...AJ.ficha('tanque', 1, en(4, 2)), it: 'ankh'}], fg: 'no', cj: 'no', sue: [], ult: {n: 1, ev: []}});
   const TA = 2, AA = 3, SAPO = 4, NUEZ = en(5, 4), MURO = en(5, 6), CEPO = en(8, 6);
   function escena3(){

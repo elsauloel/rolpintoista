@@ -30,8 +30,9 @@ const ajGuia = (() => {
   function poner(){
     const P = X.PONE, o = ajPone && ajPoAhora(); if(S.pon > 1 || !ajQuieto() || !AJ.ubicando(D)) return null;
     if(ajPone !== P.rol) return {k: 'a', txt: 'Antes de jugar se ponen los héroes, <b>uno vos y uno el rival</b>: mirás lo que puso y le respondés. Tocá al <b>Summoner</b>.', b: [`[data-aj-poner="${P.rol}"]`]};
-    if(!ajEquipa && !ajPoListo()) return {k: 'a', txt: 'Falta elegir con qué va. Tocá ahí.', b: ['[data-aj="equipar"]']};
-    if(ajPo.paso === 'bi') return {k: 'a', txt: 'Va con uno de estos tres bichos, toda la partida. Elegí el <b>Sapo</b>.', b: [`[data-aj-bicho="${P.bi}"]`]};
+    if(!ajEquipa && o.bi !== P.bi) return {k: 'a', txt: 'Ya viene con un bicho y un consumible, y se los podés cambiar. Tocá <b>Más bichos</b>.', b: ['[data-aj="equiparbi"]']};
+    if(!ajEquipa && o.it !== P.it) return {k: 'a', txt: 'Ahora el consumible. Tocá <b>Más ítems</b>.', b: ['[data-aj="equipar"]']};
+    if(ajPo.paso === 'bi') return {k: 'a', txt: 'Va con uno de estos tres, toda la partida. Elegí el <b>Sapo</b>.', b: [`[data-aj-bicho="${P.bi}"]`]};
     if(o.it !== P.it) return {k: 'a', txt: 'Cada héroe lleva <b>un consumible</b>. Tocalos para ver qué hacen, y quedate con la <b>Botella incendiaria</b>.', b: [`[data-aj-item="${P.it}"]`]};
     if(ajEquipa) return {k: 'a', txt: 'La ⭐ marca los que mejor le van. <b>Listo</b>.', b: ['[data-aj="equipado"]']};
     if(ajPendiente()) return {k: 'ok', txt: 'Confirmá con el <b>✔</b>.', c: ajPend.q.c, b: ['[data-aj-acc="si"]']};

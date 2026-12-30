@@ -406,7 +406,10 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   // Luces sobre las casillas: {casilla: color}
   const luzG = cil(.5, .5, .02, 6), luces = new Map();
-  function pintarLuces(m){
+  // `late`: brillan en olas (dónde se puede poner un héroe; dueño, 2026-12-30: «que los hexágonos tengan un mini brillo»).
+  let lateLuz = false;
+  function pintarLuces(m, late){
+    if(lateLuz && !late) luces.forEach(o => { o.material.opacity = .72; o.material.emissiveIntensity = .3; o.position.y = .092; }); lateLuz = !!late;
     luces.forEach((o, i) => { if(!(i in m)){ S.remove(o); o.material.dispose(); luces.delete(i); } });
     Object.entries(m).forEach(([i, c]) => { let o = luces.get(i); if(!o){ const p = pos(+i); o = new T.Mesh(luzG, new T.MeshStandardMaterial({transparent: true, opacity: .72, emissiveIntensity: .3})); o.position.set(p.x, .092, p.z); S.add(o); luces.set(i, o); } o.material.color.set(c); o.material.emissive.set(c); });
   }
@@ -926,6 +929,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(caja0.clientWidth !== w || caja0.clientHeight !== h) medir();
     vivas.forEach(a => a.fn(Math.min(1, (t - a.t0) / a.ms) || 0));
     const s = t / 1000;
+    if(lateLuz) luces.forEach(o => { const k = quieto ? .6 : .5 + .5 * Math.sin(s * 3.4 - (o.position.x + o.position.z) * .85); o.material.emissiveIntensity = .12 + .75 * k; o.material.opacity = .62 + .34 * k; o.position.y = .092 + .035 * k; });
     fichas.forEach((g, i) => { if(!g.visible || g.muerto) return; const b = quieto ? 0 : Math.sin(s * 2.4 + g.fase); if(!vivas.size) g.cu.scale.set(1 - b * .012, 1 + b * .02, 1 - b * .012); if(g.orbe) g.orbe.rotation.y = s * 2; if(g.cola && !vivas.size) g.cola.rotation.y = Math.sin(s * 5 + g.fase) * .35; if(g.papada && !vivas.size){ const u = Math.pow(Math.max(0, Math.sin(s * 1.7 + g.fase)), 3); g.papada.scale.set(1.3 + .3 * u, .75 + .4 * u, .8 + .35 * u); } if(g.vuela) g.vuela.position.y = .62 + Math.sin(s * 3 + g.fase) * .04; if(g.alas) g.alas.forEach(w => { w.rotation.z = w.lado * (.35 + Math.sin(s * 40) * .45); });
       let d = g.gira - g.rotation.y; while(d > PI) d -= 2 * PI; while(d < -PI) d += 2 * PI; g.rotation.y += d * Math.min(1, dt / 90); });
     fichas.forEach(g => { if(g.tit && !g.muerto) velo(g, quieto ? .55 : Math.sin(s * 9) > 0 ? .95 : .3); });   // ✨ recién levantado: titila (dueño, 2026-12-27)

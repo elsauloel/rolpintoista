@@ -11,10 +11,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../taberna/taberna.css?v=ajedrez1230q">
+<link rel="stylesheet" href="../taberna/taberna.css?v=ajedrez1230r">
 <!-- 📱 Solo en el teléfono (dueño, 2026-12-27): el ajedrez a pantalla completa. La compu no la usa. -->
-<link rel="stylesheet" href="../taberna/ajedrez-celular.css?v=ajedrez1230q" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
-<link rel="stylesheet" href="jugar.css?v=ajedrez1230q">
+<link rel="stylesheet" href="../taberna/ajedrez-celular.css?v=ajedrez1230r" media="(max-width:820px),(max-height:520px) and (pointer:coarse)">
+<link rel="stylesheet" href="jugar.css?v=ajedrez1230r">
 </head>
 <body>
 <a class="sitio-inicio" href="./" title="Volver al inicio" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a>
@@ -64,7 +64,7 @@
         <li>🤖 <b>Práctica</b>: vos solo contra la compu, en tu pantalla. También contra varias compus a la vez, hasta seis equipos en el mapa: cada uno por su lado, y gana el último en pie.</li>
       </ul>
       <ol class="reglas">
-        <li><b>Piedra, papel o tijera</b>: hay dos cosas para decidir: quién pone sus héroes primero y quién juega primero. El que gana elige <b>una</b> de las dos, la que quiera, y el otro equipo elige la que queda. Después, <b>uno cada uno, eligiéndolo en el momento</b>: mirás lo que ya está en el tablero, decidís con qué héroe contestás, le elegís el consumible (el rival no lo ve) y lo ponés en tu zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. Con más de dos equipos, en vez de piedra, papel o tijera <b>cada uno tira un dado de 20</b>: el más alto pone el primer héroe y actúa último, y se sigue en ronda.</li>
+        <li><b>Piedra, papel o tijera</b>: hay dos cosas para decidir: quién pone sus héroes primero y quién juega primero. El que gana elige <b>una</b> de las dos, la que quiera, y el otro equipo elige la que queda. Después, <b>uno cada uno, eligiéndolo en el momento</b>: mirás lo que ya está en el tablero, decidís con qué héroe contestás, si querés le cambiás el consumible con el que viene (el rival no lo ve) y lo ponés en tu zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. Con más de dos equipos, en vez de piedra, papel o tijera <b>cada uno tira un dado de 20</b>: el más alto pone el primer héroe y actúa último, y se sigue en ronda.</li>
         <li>Se juega <b>un héroe por turno</b>, un equipo y después el otro. Cada jugador maneja el suyo; el del equipo se lo turnan, una ronda cada uno. En cada ronda juega una vez cada uno, y los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda.</li>
         <li>En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado un héroe. Arriba se ve a quiénes les toca.</li>
         <li>En su turno el héroe tiene <b>un movimiento y una acción</b>, en el orden que quieras. La acción es un ataque o un skill; pegar y retirarse también vale. Caminando se puede pasar por la casilla de un aliado, pero no quedarse ahí; los rivales cortan el paso. El Teletransporte del Mago y el Salto del Shooter son su movimiento de ese turno: no gastan la acción. El Tiro cargado del Shooter gasta las dos cosas: solo si ese turno no se movió. El Warrior puede caminar y después embestir, pero no al revés: después de la Embestida ya no se mueve. Si pega, gasta también la acción; si solo corre y no había caminado, le queda el ataque (Pegar fuerte, no: es una cosa o la otra). Cuando ya gastó las dos, el turno se cierra solo, salvo que le quede un consumible para usar. Con el reloj prendido hay 30 segundos (se puede cambiar): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).</li>
@@ -92,17 +92,17 @@
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore-compat.js"></script>
 <script src="../comun/confirmar.js?v=desinv1222"></script>
-<script src="sesion.js?v=ajedrez1230q"></script>
+<script src="sesion.js?v=ajedrez1230r"></script>
 <script src="../comun/ppt.js?v=tab1220"></script>
 <script src="../comun/dados3d.js?v=20261112sind2"></script>
-<script src="../comun/tres-copas.js?v=ajedrez1230q"></script>
+<script src="../comun/tres-copas.js?v=ajedrez1230r"></script>
 <script src="../comun/sanata.js?v=ajedrez1226d"></script>
-<script src="../comun/ajedrez.js?v=ajedrez1230q"></script>
-<script src="../comun/ajedrez-tutorial.js?v=ajedrez1230q"></script>
-<script src="../taberna/sanata.js?v=ajedrez1230q"></script>
-<script src="../taberna/musica-ajedrez.js?v=ajedrez1230q"></script>
-<script src="../taberna/ajedrez.js?v=ajedrez1230q"></script>
-<script src="../taberna/ajedrez-tutorial.js?v=ajedrez1230q"></script>
-<script src="../taberna/taberna.js?v=ajedrez1230q"></script>
+<script src="../comun/ajedrez.js?v=ajedrez1230r"></script>
+<script src="../comun/ajedrez-tutorial.js?v=ajedrez1230r"></script>
+<script src="../taberna/sanata.js?v=ajedrez1230r"></script>
+<script src="../taberna/musica-ajedrez.js?v=ajedrez1230r"></script>
+<script src="../taberna/ajedrez.js?v=ajedrez1230r"></script>
+<script src="../taberna/ajedrez-tutorial.js?v=ajedrez1230r"></script>
+<script src="../taberna/taberna.js?v=ajedrez1230r"></script>
 </body>
 </html>

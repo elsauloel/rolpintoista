@@ -16,6 +16,13 @@ h1{font-size:clamp(54px,8vw,104px);letter-spacing:-.01em}
 a:focus-visible,button:focus-visible{outline:3px solid var(--marfil);outline-offset:3px}
 .prin{background:var(--oro);color:#241405}.seg{background:rgba(22,15,10,.7);color:var(--oro)}
 .seg[aria-disabled]{border-color:#6d5a3c;color:var(--gris)}
+.botones .verlo{background:none;border-color:transparent;color:var(--marfil);gap:.35em}.verlo span{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.trailer{border:0;padding:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;background:none;place-items:center}.trailer[open]{display:grid}.trailer::backdrop{background:rgba(10,6,3,.93)}
+.cine{position:relative;height:min(94vh,calc(94vw*16/9));height:min(94svh,calc(94vw*16/9));aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:2px solid var(--oro);background:#000}
+.cine video{display:block;width:100%;height:100%;object-fit:cover}
+.cerrar{position:absolute;top:10px;right:10px;width:46px;height:46px;border-radius:50%;border:2px solid var(--oro);background:rgba(22,15,10,.88);color:var(--oro);font-size:20px;line-height:1;cursor:pointer}
+.fin{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:rgba(10,6,3,.94)}.fin[hidden]{display:none}
+.fin>*{display:grid;place-items:center;width:min(290px,84%);min-height:56px;padding:10px 18px;border-radius:12px;border:2px solid var(--oro);font:700 21px/1.1 Grenze,Georgia,serif;text-decoration:none;cursor:pointer}
 .nota{margin:16px 0 0;color:var(--gris);font-size:17px}
 .nota button{font:inherit;color:var(--oro);background:none;border:0;padding:6px;text-decoration:underline;cursor:pointer}
 .musica{position:fixed;z-index:5;top:14px;right:16px;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 18px 6px 14px;border-radius:23px;border:2px solid var(--oro);background:rgba(22,15,10,.88);color:var(--oro);font:700 19px/1 Grenze,Georgia,serif;cursor:pointer}

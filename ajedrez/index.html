@@ -16,7 +16,7 @@
 <link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portada.css?v=ajedrez1230j">
+<link rel="stylesheet" href="portada.css?v=ajedrez1230k">
 </head>
 <body>
 <button type="button" class="musica no" id="musica" aria-pressed="false" title="Poner la música"><i>🎵</i><span>Música</span></button>
@@ -27,6 +27,7 @@
     <div class="botones">
       <a class="prin" href="jugar.html?practica=1">🤖 Jugar contra la compu</a>
       <a class="seg" id="invitar" href="jugar.html?sala=nuevo">📨 Invitar a un amigo</a>
+      <a class="verlo" id="ver-trailer" href="img/trailer.mp4?v=ajedrez1230k">🎬 <span>Ver el tráiler</span></a>
     </div>
     <p class="nota" id="nota">Gratis y sin registrarse, en la compu o en el teléfono.</p>
     <p class="nota" id="volver" hidden></p>
@@ -75,13 +76,30 @@
   let sonaba = false; const suenaMus = () => { const e = MusicaAjedrez.estado(); return e.ctx === 'running' && !e.pref.no; };
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { sonaba = suenaMus(); }, true));
 </script>
-<script src="../taberna/musica-ajedrez.js?v=ajedrez1230j"></script>
+<script src="../taberna/musica-ajedrez.js?v=ajedrez1230k"></script>
 <script>{
   const b = document.querySelector('#musica'), pinta = () => { const si = suenaMus(); b.classList.toggle('no', !si); b.setAttribute('aria-pressed', si); b.title = si ? 'Apagar la música' : 'Poner la música'; };
   MusicaAjedrez.pone({t: 'menu'}); b.addEventListener('click', () => { MusicaAjedrez.silencia(sonaba); sonaba = !sonaba; });
   ['pointerup', 'click', 'keyup', 'visibilitychange'].forEach(t => document.addEventListener(t, () => [30, 300, 900].forEach(m => setTimeout(pinta, m)))); setInterval(pinta, 1500);
 }</script>
-<script src="sesion.js?v=ajedrez1230j"></script>
+<dialog class="trailer" id="trailer" aria-label="Tráiler de Batallitas">
+  <div class="cine">
+    <video playsinline controls controlslist="nodownload noremoteplayback" disablepictureinpicture preload="none"></video>
+    <div class="fin" hidden><a class="prin" href="jugar.html?practica=1">🤖 Jugar contra la compu</a><button type="button" class="seg" id="otra-vez">↻ Ver de nuevo</button></div>
+    <button type="button" class="cerrar" aria-label="Cerrar el tráiler">✕</button>
+  </div>
+</dialog>
+<script>{
+  // 🎬 El tráiler (dueño, 2026-12-30): el video se baja recién al tocar. Mientras está abierto, la música de la portada se calla.
+  const d = document.querySelector('#trailer'), v = d.querySelector('video'), fin = d.querySelector('.fin'), a = document.querySelector('#ver-trailer');
+  const arranca = () => { fin.hidden = true; v.controls = true; v.currentTime = 0; v.play().catch(() => {}); };   // (si el navegador no lo deja arrancar solo, quedan los controles)
+  a.addEventListener('click', ev => { if(ev.ctrlKey || ev.metaKey || !d.showModal) return; ev.preventDefault(); if(!v.src){ v.poster = 'img/trailer.webp'; v.src = a.href; } MusicaAjedrez.pone({t: ''}); d.showModal(); arranca(); });
+  v.addEventListener('ended', () => { fin.hidden = false; v.controls = false; fin.querySelector('a').focus(); });
+  d.querySelector('#otra-vez').addEventListener('click', arranca); d.querySelector('.cerrar').addEventListener('click', () => d.close());
+  d.addEventListener('click', ev => { if(ev.target === d) d.close(); });
+  d.addEventListener('close', () => { v.pause(); MusicaAjedrez.pone({t: 'menu'}); });
+}</script>
+<script src="sesion.js?v=ajedrez1230k"></script>
 <script>
   const $ = s => document.querySelector(s);
   if(!FB_CONFIG){ const b = $('#invitar'); b.removeAttribute('href'); b.setAttribute('aria-disabled', 'true'); b.textContent = '📨 Invitar a un amigo: muy pronto'; }

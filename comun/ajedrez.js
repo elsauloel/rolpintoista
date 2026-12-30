@@ -1061,6 +1061,14 @@ const tablero = RAD => {
     if(dos(D) && eqMesa(D) > 2 && D.fase !== 'fin'){ if(ubicando(D) && !compu(D, D.aj.turno) && !delLado(D, D.aj.turno).length) return poneSola(D); if(enTablero(D)) losEq(eqMesa(D)).filter(x => !compu(D, x) && !delLado(D, x).length).forEach(x => abandona(D, x)); }   // (un equipo del que se levantaron todos: se terminan de poner solos, y al empezar quedan afuera)
     return {ok: true};
   }
+  // Cambiarle el consumible a uno que ya está puesto, mientras se arma el equipo y es su turno (dueño, 2026-12-30: «en ningún momento me dio la opción de cambiar de opinión»). No gasta el turno.
+  // Si lo llevaba un compañero, a él le queda `da` (o, si no vale, el que deja este).
+  function cambiaItem(D, e, i, it, da){
+    if(!ubicando(D) || D.aj.turno !== e) return mal('Se cambia en tu turno de poner.');
+    const S = puestos(D.aj, e), p = D.aj.P[i]; if(!p || !S.includes(p) || !ITEMS[it]) return mal('Eso no se puede cambiar.');
+    const y = S.find(q => q !== p && q.it === it); if(y) y.it = ITEMS[da] && da !== it && !S.some(q => q !== p && q !== y && q.it === da) ? da : p.it;
+    p.it = it; return {ok: true};
+  }
   function poneSola(D, rnd){
     if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
     const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du === 99 ? 999 : DIFICULTADES[dificultad(D)].varia, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
@@ -1187,7 +1195,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {sigiloPrimero, yaUso, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {sigiloPrimero, yaUso, cambiaItem, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

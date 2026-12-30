@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1230x"></script>
+<script src="tres-copas.js?v=ajedrez1230y"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1230x"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1230x"></script>
+<script src="ajedrez.js?v=ajedrez1230y"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1230y"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17596,6 +17596,9 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   no(usa(g, 0, {c: id(9, 5)}), 'no llega'); si(usa(g, 0, {at: id(4, 5), c: id(5, 5)}), 'camina y tira'); igual([g.P[2].v, g.P[0].v, g.P[1].v, g.P[0].p, g.turno, g.sigue], [10, 4, 4, id(4, 5), 0, 0], 'toca a los que tiene al lado, suyos también, y sigue su turno');
   no(va(g, 1, 'ataque', {b: 2}), 'primero termina esa ficha'); no(usa(g, 0, {c: id(5, 5)}), 'una sola vez'); no(va(g, 0, '', {at: id(3, 5)}), 'ya caminó'); no(va(g, 0, 'tiro', {b: 2}), 'el tiro cargado, sin moverse'); si(va(g, 0, 'ataque', {b: 2}), 'y ataca'); igual([g.P[2].v, g.turno, g.sigue, !!g.P[0].mov], [8, 1, -1, false]);
   { const g = G(['shooter', 0, 3, 5, 'bomba'], ['mago', 0, 5, 6], ['tanque', 1, 5, 5], ['warrior', 1, 6, 5]); si(usa(g, 0, {at: id(4, 4), c: id(5, 5)}), 'al medio'); igual([g.P[2].v, g.P[3].v, g.P[1].v], [9, 5, 4], 'la bomba: 2 en el centro y 1 alrededor'); }
+  // Cambiarle el consumible a uno ya puesto, mientras se arma el equipo: el compañero se queda con lo que se elija o, si no vale, con el que este deja.
+  { const D = {juego: 'ajedrez', fase: 'ajedrez', sillas: [], aj: {paso: 'ubicar', turno: 0, cada: 3, P: [{rol: 'mago', e: 0, it: 'potas'}, {rol: 'tanque', e: 0, it: 'bomba'}, {rol: 'asalto', e: 0, it: 'cepo'}, {rol: 'mago', e: 1, it: 'ankh'}]}}, v = () => D.aj.P.map(p => p.it);
+    cierto(A.cambiaItem(D, 0, 0, 'bomba', 'ojo').ok, 'cambia'); igual(v(), ['bomba', 'ojo', 'cepo', 'ankh'], 'el otro, con lo elegido'); A.cambiaItem(D, 0, 0, 'ojo', 'cepo'); igual(v(), ['ojo', 'bomba', 'cepo', 'ankh'], 'si no vale, se los cambian'); cierto(!!A.cambiaItem(D, 0, 3, 'bomba').error && !!A.cambiaItem(D, 1, 3, 'bomba').error, 'solo lo propio y en su turno'); }
   // Uno por ronda cada héroe (dueño, 2026-12-30): el que junta después de usar el suyo queda para la próxima.
   { const g = G(['shooter', 0, 3, 5, 'bomba'], ['mago', 0, 1, 5, 'potas'], ['tanque', 1, 5, 5], ['warrior', 1, 0, 0]); g.P[1].v = 2; si(usa(g, 0, {c: id(5, 5)}), 'usa la suya'); g.P[0].it = 'ojo'; igual([A.usos(g, 0, id(3, 5)).length, A.yaUso(g, g.P[0]), A.yaUso(g, g.P[1])], [0, true, false], 'el otro no'); no(usa(g, 0, {b: 0}), 'ya usó uno'); g.ronda++; cierto(A.usos(g, 0, id(3, 5)).length > 0, 'en la ronda siguiente, sí'); }
   // La bomba rompe obstáculos y cajitas, aunque no agarre a nadie; no toca el resto ni el mapa de muestra.

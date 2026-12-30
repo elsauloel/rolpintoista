@@ -82,7 +82,7 @@ primero gana algo más de la mitad (con cuatro o más, la mitad), y son unas 20 
 
 **El cartelito de cada blanco** (dueño, 2026-12-29) lleva siempre el emoji de lo que se está por hacer (`ajIcoAcc`) y, al lado, lo que le hace: ⚔️ −2, 🌿 −1, ⏩, 🐈‍⬛, 💧 🛡️✕. Verde lo bueno para los propios.
 
-**Los emojis de los roles** (dueño, 2026-12-27): Warrior 🪓, Asalto 🗡️, Tanque 🛡️, Shooter 🎯, Mago 🧙, Support ✚ (la letra pintada de verde con borde negro: `ajCruz`), Debuffer 💀 y Summoner 🦌 (`icoDe`; dueño, 2026-12-29: antes llevaba la cara de su bicho, 🐝, 🐺 o 🐸, y se confundían). Los caídos llevan 🪦 para no confundirse con el Debuffer; los bichos no muestran emoji de rol sobre el tablero.
+**Los emojis de los roles** (dueño, 2026-12-27): Warrior 🪓, Asalto 🗡️, Tanque 🛡️, Shooter 🎯, Mago 🧙, Support ✚ (la letra pintada de verde con borde negro: `ajCruz`), Debuffer 💀 y Summoner, un dibujo propio: el encapuchado con ramitas y hojas de su figura (`taberna/summoner.svg`, dueño, 2026-12-30; en el código es 🦌 y `ajCruz` lo cambia por el dibujo) (`icoDe`; dueño, 2026-12-29: antes llevaba la cara de su bicho, 🐝, 🐺 o 🐸, y se confundían). Los caídos llevan 🪦 para no confundirse con el Debuffer; los bichos no muestran emoji de rol sobre el tablero.
 
 
 El que cae **queda tirado** en su casilla, gris, con una calavera que dice cuántas rondas quedan para levantarlo (`cadaver`, `CADAVER = 3`, contando desde la ronda siguiente; en la ficha, `cae`).

@@ -100,7 +100,8 @@ const ajGuia = (() => {
     {n: '❓', b: '#aj-que-es', t: '<b>❓</b> es para preguntar. Tocalo.', d: 'Ahora tocá <b>lo que quieras</b>: un héroe, un árbol, la cajita, o los botones de arriba. Te cuenta qué es.', ya: () => ajExp, todo: 1, fuera: () => { if(ajExp) ajQueEs(false); ajCierraPlaca(); }},
     {n: '👣', f: X.TI, t: 'Para saber hasta dónde llega un rival, tocalo. Probá con el <b>Shooter</b>.', d: 'Las casillas marcadas son hasta donde camina en un turno. Si estás cerca, ¡ojo!', ya: () => ajMirado() === X.TI, fuera: () => ajCierraPlaca()},
     {n: '👥', b: '[data-aj-eq="1"]', t: 'Tocá el equipo rival.', d: 'La vida de cada uno, si está envenenado o maldito, qué habilidades tiene listas y si lleva algo.', ya: () => ajVeEqVa(), deja: '[data-aj-eq],[data-aj-ver]', fuera: () => { ajVeEq = -1; ajCierraPlaca(); }},
-    {n: '🎥', b: '#aj-cam', t: 'Si te perdés con la cámara, <b>🎥</b>. Tocalo.', d: 'Acercar, girar y ver todo, con botones. Y podés elegir si la cámara sigue sola al que le toca.', ya: () => !$('#aj-cam-caja').hidden, deja: '[data-aj-cam]', fuera: () => { ajCamara(false); ajEnfoca(); }},
+    {n: '⤢', b: '#aj-todo', entra: () => { ajT.camaraMueve('acerca'); setTimeout(() => va() && ajT.camaraMueve('acerca'), 280); }, t: '¿Te acercaste y te perdiste? <b>⤢</b> te muestra todo el mapa. Tocalo.', d: 'Un toque, y ves todo de nuevo.', ya: () => S.toco},
+    {n: '🎥', b: '#aj-cam', t: '<b>🎥</b> tiene el resto de la cámara. Tocalo.', d: 'Acercar, girar y cambiar el ángulo, con botones. Y podés elegir si la cámara sigue sola al que le toca.', ya: () => !$('#aj-cam-caja').hidden, deja: '[data-aj-cam]', fuera: () => { ajCamara(false); ajEnfoca(); }},
     TACTIL ? {n: '👇', t: 'En tu turno, dejá <b>el dedo apretado</b> en un botón de abajo y te cuenta qué hace, sin usarlo.'}
       : {n: '⌨️', b: '#aj-teclas', t: 'Con el teclado vas más rápido. Tocá <b>Teclas</b>.', d: 'Cada cosa tiene la suya: la <b>A</b> ataca, <b>1</b> y <b>2</b> son las habilidades, y el <b>botón derecho</b> cancela.', ya: () => !$('#aj-teclas-caja').hidden, fuera: () => ajTeclas(false)},
     {n: '📜', b: '#btn-cronica', b2: '#btn-reglas', t: 'Arriba de todo: <b>📜</b> es todo lo que fue pasando, por si te perdiste algo, y <b>?</b>, las reglas completas.'}
@@ -108,10 +109,10 @@ const ajGuia = (() => {
   const her = () => HERR[S.her];
   function herPermite(que, x){
     const s = her(); if(que === 'tecla') return false; if(que === 'toque'){ if(s.todo && S.hv) return true; if(s.f != null && x && (x.f === s.f || x.c === D.aj.P[s.f].p)) return true; llama(); return false; }
-    const bien = !!x && !!x.closest && !!(x.closest('[data-aj-x]') || s.b && !S.hv && x.closest(s.b) || S.hv && s.deja && x.closest(s.deja)); if(!bien) llama(); return !!bien;
+    const bien = !!x && !!x.closest && !!(x.closest('[data-aj-x]') || s.b && !S.hv && x.closest(s.b) || S.hv && s.deja && x.closest(s.deja)); if(s.b && x && x.closest && x.closest(s.b)) S.toco = true; if(!bien) llama(); return !!bien;
   }
   function herTic(){
-    if(!ajQuieto()) return; const s = her(); if(ajLista){ ajLista = ''; ajPintarHud(); }   // (el «¿Con quién jugás?» espera a que empiece la ronda)
+    if(!ajQuieto()) return; const s = her(); if(ajLista){ ajLista = ''; ajPintarHud(); } if(s.entra && S.entro !== S.her){ S.entro = S.her; S.toco = false; s.entra(); }   // (el «¿Con quién jugás?» espera a que empiece la ronda)
     if(!S.hv && s.ya && s.ya()){ S.hv = true; const k = {'#aj-ve-it': 'ajVeItems', '#aj-ve-cd': 'ajVeCooldowns', '#aj-ve-rol': 'ajVeRoles'}[s.b]; if(k) guarda(k, () => {}); }
     const c = s.f != null ? D.aj.P[s.f].p : null; brilla(S.hv ? null : s.f != null ? {k: 'b', f: s.f, c, b: []} : {k: 'a', b: [s.b, s.b2].filter(Boolean)});
     cartel(S.hv ? s.d : s.t);

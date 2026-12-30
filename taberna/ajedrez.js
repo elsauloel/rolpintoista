@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230n').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230o').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -722,6 +722,7 @@ document.addEventListener('pointermove', ev => { if(ajDedo && !ajDedo.ya && Math
 document.addEventListener('contextmenu', ev => { if(ev.target.closest && ev.target.closest('#aj-barra')) ev.preventDefault(); });
 // Los botones de alrededor del tablero, también (dueño, 2026-12-28): con «¿Qué es?» prendido, tocarlos explica para qué son, y no los usa.
 const AJ_BOT = {
+  '#aj-todo': ['⤢ Ver todo', 'De un toque, la cámara vuelve a mostrar el tablero entero. Es el mismo que está adentro de 🎥 Cámara.'],
   '#aj-ve-it': ['🎒 Consumibles', 'Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre. Los rivales no lo ven, y vos no ves los de ellos. Se prende y se apaga.'],
   '#aj-ve-cd': ['⏳ Cooldowns', 'Después de usar un skill hay que esperar unas rondas para repetirlo. Esto muestra, sobre cada héroe de todos los equipos, sus skills: ✔ si está listo, o cuántas rondas le faltan. Sirve para saber qué te pueden hacer. Se prende y se apaga.'],
   '#aj-ve-rol': ['🎭 Roles', 'Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Support… Se prende y se apaga.'],

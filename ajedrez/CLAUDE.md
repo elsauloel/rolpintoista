@@ -8,6 +8,7 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 | Archivo | Qué es |
 |---|---|
 | `index.html`, `portada.css`, `img/` | La portada: jugar contra la compu, invitar a un amigo. `./?s=<código>` (el enlace que se comparte) va derecho a la mesa |
+| (en la portada) 🎵 | El botón de música (dueño, 2026-12-30): suena el tema del menú desde el primer toque; usa `taberna/musica-ajedrez.js` y la misma preferencia que el juego |
 | `jugar.html` | El juego. **No se edita a mano**: lo arma `herramientas/armar_ajedrez.py` desde `taberna/taberna.html` (saca lo que es de la campaña: `data-campana`, los otros dos juegos y el ☰) |
 | `jugar.css` | El ⌂, los avisos sin mesa y los cuadros con los colores del juego |
 | `sesion.js` | Reemplaza a `comun/sesion.js`: cuenta **anónima** por navegador y salas por código. Define `AJ_SITIO`, que en `taberna.js` es `SITIO` |

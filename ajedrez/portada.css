@@ -18,6 +18,9 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--marfil);outline-off
 .seg[aria-disabled]{border-color:#6d5a3c;color:var(--gris)}
 .nota{margin:16px 0 0;color:var(--gris);font-size:17px}
 .nota button{font:inherit;color:var(--oro);background:none;border:0;padding:6px;text-decoration:underline;cursor:pointer}
+.musica{position:fixed;z-index:5;top:14px;right:16px;display:flex;align-items:center;gap:8px;min-height:46px;padding:6px 18px 6px 14px;border-radius:23px;border:2px solid var(--oro);background:rgba(22,15,10,.88);color:var(--oro);font:700 19px/1 Grenze,Georgia,serif;cursor:pointer}
+.musica i{position:relative;font-style:normal}.musica:hover{background:var(--madera)}.musica.no{color:var(--gris);border-color:#8a6d3e}
+.musica.no i{filter:grayscale(1)}.musica.no i::after{content:"";position:absolute;left:-3px;right:-3px;top:calc(50% - 1px);height:3px;border-radius:2px;background:#ff8a6a;transform:rotate(-45deg)}
 main{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,40px) 90px}
 section h2{font-size:clamp(36px,4.4vw,52px);margin:84px 0 28px}
 .pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
@@ -35,6 +38,7 @@ figure{margin:0}.mapas img{border-radius:10px;border:1px solid #5b4127}figcaptio
   .tapa{display:block;min-height:0;background:none}
   .tapa::before{position:static;display:block;height:min(42svh,330px);background:linear-gradient(transparent 62%,var(--fondo)),url(img/compartir.jpg) 38% 40%/auto 118% no-repeat}
   .tapa-txt{box-sizing:border-box;width:100%;padding:0 20px 34px;margin-top:-26px}
+  .musica{top:10px;right:10px}
   h1{font-size:clamp(46px,14vw,64px)}.lema{margin:12px 0 20px}.botones{flex-direction:column}
   section h2{margin:58px 0 22px}.pasos,.mapas{grid-template-columns:1fr;gap:24px}.heroes{grid-template-columns:1fr 1fr;gap:28px 16px}
 }

@@ -1062,7 +1062,7 @@ body.con-ajedrez #cronica-flota{display:none}
 .tablero.exp .aj-ronda{pointer-events:auto;cursor:help}.tablero.exp .aj-cam:not(#aj-que-es){border-style:dashed;border-color:#ffe08a}
 .aj-gato{filter:drop-shadow(0 0 .8px #fff) drop-shadow(0 0 .8px #fff) drop-shadow(0 0 2px #d9b8ff)}span.aj-gato{display:inline-block}
 /* 🦌 El Summoner: el encapuchado de las ramitas, dibujado a partir de su figura (dueño, 2026-12-30). */
-.aj-sum{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;background:url(summoner.svg?v=ajedrez1230o) center/contain no-repeat}
+.aj-sum{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;background:url(summoner.svg?v=ajedrez1230p) center/contain no-repeat}
 .aj-pasos{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:8px 0}.aj-pasos span{padding:3px 11px;border-radius:12px;border:1px solid #5b4127;color:var(--muted);font-size:14px}.aj-pasos .ya{color:#8ff0ac;border-color:#2f8a4c}.aj-pasos .va{background:#ffe08a;border-color:#ffe08a;color:#2a1a0e;font-weight:700}
 .aj-pie .aj-it-que,.aj-pie .aj-it-cambio{flex:1 0 100%;max-width:none;margin:0 0 4px;font-size:15px;line-height:1.3;text-align:center}.aj-it-que b{color:#ffe08a}.aj-it-que em{display:inline-block;padding:0 7px 1px;border-radius:9px;background:rgba(0,0,0,.38);color:#ffd9a0;font-style:normal;font-size:13.5px}
 
@@ -1082,7 +1082,7 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-guia-fin{flex-wrap:wrap;gap:10px}.aj-guia-fin .boton{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:6px 20px;border-radius:11px;border:1px solid var(--brass);background:#3b2313;color:var(--ivory);font:700 19px/1.1 Grenze,serif;text-decoration:none}.aj-guia-fin .boton.prin{background:var(--brass);color:#2a1709}
 @media(prefers-reduced-motion:reduce){.aj-guia,.aj-guia p,.aj-foco i,.aj-foco b{animation:none!important}}
 .aj-tuto .lado,.aj-tuto .plegar,.aj-tuto .solapa,.guia-firme:not(.guia-her) .aj-lados,.guia-firme:not(.guia-ok) .aj-tic{display:none!important}
-.guia-firme:not(.guia-her) .aj-barra .aj-acc:not(.guia-si){opacity:.38;filter:saturate(.5)}.guia-firme .aj-tic button:not(.si){display:none}
+.guia-firme:not(.guia-her) .aj-barra .aj-acc:not(.guia-si){opacity:.38;filter:saturate(.5)}.guia-firme .aj-tic button:not(.si):not(.gi){display:none}
 .guia-cam .aj-barra{display:none}.aj-guia-cab span.cam{flex-wrap:wrap;gap:4px 5px}.aj-guia-cab em{padding:1px 8px;border-radius:9px;background:#3b2918;color:#bfa986;font:500 13.5px/1.5 "Alegreya Sans",sans-serif}.aj-guia-cab em.va{background:#ffe08a;color:#2a1709;font-weight:700}.aj-guia-cab em.ya{background:#1f6b3a;color:#dfffe9}
 .aj-guia .sig{min-height:36px;margin-top:8px;padding:4px 16px;font-size:16px}.aj-guia .sig[hidden],.aj-gesto[hidden]{display:none}
 .aj-gesto{position:absolute;left:50%;top:56%;z-index:15;pointer-events:none;width:0;height:0}
@@ -1103,3 +1103,5 @@ body.con-ajedrez #cronica-flota{display:none}
 .aj-foco.sube b{top:calc(100% + 6px);rotate:180deg}
 @media(min-width:900px){.guia-her .aj-izq{max-width:calc(50% - 275px)}.guia-her .aj-cam-caja.aj-teclas-caja{top:calc(var(--guia,80px) + 10px);max-height:calc(100vh - 330px)}}
 #aj-todo{font-size:21px;line-height:1}@media(hover:hover) and (pointer:fine) and (min-width:821px){#aj-todo::before{content:"R"}}
+/* 🪤 Los trucos: poner un héroe, con el cartel arriba */
+.guia-pon .aj-centro.equipa{top:calc(var(--guia,80px) + 20px);transform:translateX(-50%);max-height:calc(100% - var(--guia,80px) - 28px)}.guia-pon .aj-mano .aj-clase:not(.guia-si),.guia-pon .aj-azar,.guia-pon .aj-bicho:not(.guia-si),.guia-pon [data-aj="atras"]{opacity:.5}

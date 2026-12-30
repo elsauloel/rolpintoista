@@ -47,12 +47,30 @@ const AjedrezTutorial = (() => {
     {n: 4, listo: 1}
   ];
   const RIVAL2 = [{i: AS, at: en(6, 7), t: 'daga', b: 0}, {i: TI, at: en(2, 5)}, {i: TQ}];
-  const parte = dos => dos ? {escena: escena2, PASOS: PASOS2, TOTAL: 4} : {escena, PASOS, TOTAL};
+  // ---------- 🪤 La tercera: los trucos (dueño, 2026-12-30: «las que quedaron afuera, en un tercer episodio») ----------
+  // Primero se pone un héroe, con la pantalla de verdad (`escenaPoner`: el Summoner, con el sapo y la Botella; ahí se ven los tres bichos). Después, una ronda de dos contra dos: la Botella · la Wallnut · el cepo · el sapo trae al Tanque al fuego.
+  const PONE = {rol: 'summoner', bi: 'sapo', it: 'botella', c: en(5, 9)};
+  const escenaPoner = () => ({...AJ.vacia('bosque', 3, 0), paso: 'ubicar', ter: Object.fromEntries([[en(1, 5), 'alto'], [en(8, 6), 'alto'], [en(5, 5), 'bajo'], [en(3, 3), 'bajo']]), P: [{...AJ.ficha('tanque', 1, en(4, 2)), it: 'ankh'}], fg: 'no', cj: 'no', sue: [], ult: {n: 1, ev: []}});
+  const TA = 2, AA = 3, SAPO = 4, NUEZ = en(5, 4), MURO = en(5, 6), CEPO = en(8, 6);
+  function escena3(){
+    const P = [['summoner', 0, en(6, 7)], ['mago', 0, en(7, 7)], ['tanque', 1, en(3, 2)], ['asalto', 1, en(8, 3)]].map(([r, e, p]) => ({...AJ.ficha(r, e, p), it: ''})); P[0].bi = 'sapo'; P[0].it = 'botella'; P[0].cd = [1, 0]; P[1].it = 'cepo'; P[TA].v = 7;
+    P.push({...AJ.ficha('sapo', 0, en(5, 7)), inv: 0});
+    return {...AJ.vacia('bosque', 3, 0), paso: 'jugar', ronda: 3, prim: 0, P, ter: Object.fromEntries([...[en(1, 6), en(6, 2), en(2, 9)].map(c => [c, 'alto']), ...[en(2, 4), en(8, 5)].map(c => [c, 'bajo'])]), pptUlt: null, fg: 'no', cj: 'no', sue: [], mas: 2, ult: {n: 1, ev: []}};
+  }
+  const PASOS3 = [
+    {n: 2, i: 0, t: 'item', donde: MURO, h: 'Ahora, una ronda. El Tanque se viene: tocá a tu <b>Summoner</b>.', a: 'Tocá la <b>Botella incendiaria</b>.', b_: 'Prende un muro de tres casillas. Tocá la que brilla.', ok: 'Con <b>↺ ↻</b> lo girás. Cuando te guste, confirmá con el <b>✔</b>.'},
+    {n: 2, i: 0, t: 'wallnut', donde: NUEZ, cierra: 1, a: '¡Fuego! Y todavía tiene la acción: tocá <b>Wallnut</b>.', b_: 'Es una nuez que tapa el paso y los tiros. Plantala delante del <b>Tanque</b>.', ok: 'Provoca a los rivales que tenga hasta a 2 casillas. Confirmá con el <b>✔</b>.', rojo: 'El Tanque quedó <b>provocado</b>: solo puede atacar a la nuez.'},
+    {n: 3, i: 1, t: 'item', donde: CEPO, cierra: 1, h: 'La nuez se comió el golpe. Tocá al <b>Mago</b>.', a: 'La nuez se comió el golpe. Te queda el <b>Mago</b>, y el Asalto lo busca: tocá el <b>Cepo</b>.', b_: 'Es una trampa. Ponela en el camino: tocá la casilla que brilla.', ok: 'Tapa tres casillas, y también se gira. Confirmá con el <b>✔</b>.', rojo: 'El rival no la ve…'},
+    {n: 4, i: SAPO, t: 'lengua', b: TA, cierra: 1, h: '¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora juega tu <b>Sapo</b>: tocalo.', a: '¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora juega tu Sapo: tocá <b>Lengua</b>.', b_: '¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora tu Sapo: su lengua trae a un rival 2 casillas. Tocá al <b>Tanque</b>.', ok: 'Lo va a dejar <b>en el fuego</b>. Confirmá con el <b>✔</b>.', rojo: '🔥 ¡La lengua, y encima se quema! <b>Los trucos se combinan.</b>'},
+    {n: 4, listo: 1}
+  ];
+  const RIVAL3 = [{i: TA, at: en(4, 4), t: 'ataque', b: 5}, {i: AA, at: CEPO}];
+  const parte = n => n === 3 ? {escena: escena3, PASOS: PASOS3, TOTAL: 4} : n === 2 ? {escena: escena2, PASOS: PASOS2, TOTAL: 4} : {escena, PASOS, TOTAL};
   // Lo que contesta el rival: lo escrito mientras se enseña; después, un Tanque sencillo (camina hacia el más cercano y pega, sin Provocar ni Escudo: son cosas que todavía no se explicaron).
   const RIVAL = [{i: SH, t: 'ataque', b: W}, {i: A, at: en(3, 7), t: 'ataque', b: M}, {i: T, at: en(3, 6)}, {i: A, t: 'ataque', b: M}];
   function rival(G){
     if(G.sigue >= 0) return {i: G.sigue, at: G.P[G.sigue].p, via: '', t: '', b: -1};   // (pegó sin moverse: ahí se queda)
-    const j = (G.mas ? RIVAL2 : RIVAL)[G.guion || 0];   // (`guion`: cuántas lleva)
+    const j = [RIVAL, RIVAL2, RIVAL3][G.mas || 0][G.guion || 0];   // (`guion`: cuántas lleva)
     if(j) return {at: G.P[j.i].p, via: '', t: '', b: -1, ...j};
     const i = AJ.libres(G, 1)[0], l = AJ.limite(G, G.ronda + 1), mios = G.P.map((p, k) => k).filter(k => !G.P[k].e && AJ.viva(G.P[k])), cel = [...AJ.pasos(G, i).keys()];
     const v = c => { const d = Math.min(...mios.map(k => AJ.dist(c, G.P[k].p))); return (d === 1 ? 0 : d) + (AJ.anillo(c) < l ? 20 : 0) + ((G.sue || []).some(x => x.t === 'brasa' && x.c === c) ? 6 : 0); };
@@ -61,6 +79,6 @@ const AjedrezTutorial = (() => {
   }
   // La juega en la mesa.
   function contesta(D){ const nueva = !(D.aj.sigue >= 0), r = J.mover(D, 1, rival(D.aj)); if(!r.error && nueva) D.aj.guion = (D.aj.guion || 0) + 1; return r; }
-  return {AJ, contesta, parte, TI, TQ, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
+  return {AJ, contesta, parte, escenaPoner, PONE, TI, TQ, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
 })();
 if(typeof module !== 'undefined') module.exports = AjedrezTutorial;

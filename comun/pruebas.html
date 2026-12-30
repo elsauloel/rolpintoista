@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1230o"></script>
+<script src="tres-copas.js?v=ajedrez1230p"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1230o"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1230o"></script>
+<script src="ajedrez.js?v=ajedrez1230p"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1230p"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17867,7 +17867,7 @@ prueba('♟️ Ajedrez: más de dos equipos en la práctica (2026-12-27): zonas,
   { const H = A.nuevaDe('taberna', [['mago', 'tanque'], ['mago', 'tanque'], ['mago', 'tanque']], sem(9)), Y = A.de(H); H.turno = 0; H.P.forEach(p => { p.jugo = true; if(p.e === 1){ p.v = p.rol === 'mago' ? 1 : 0; p.it = ''; } }); H.P.find(p => p.e === 0).jugo = false; H.ronda = 4; H.cj = 'normal'; H.tr = 1; H.cae = H.P.find(p => p.e === 1 && p.v).p; Y.pasar(H); igual([H.ronda, H.turno, A.enPie(H)], [5, 2, [0, 2]], 'no se traba'); }
 });
 prueba('♟️ Ajedrez: las herramientas, la segunda parte para aprender (2026-12-30): la ronda se puede hacer tal cual', () => {
-  const X = AjedrezTutorial, A = X.AJ, T = X.parte(true), G = T.escena(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ': ' + r.error); }; let g = 0; const v = [];
+  const X = AjedrezTutorial, A = X.AJ, T = X.parte(2), G = T.escena(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ': ' + r.error); }; let g = 0; const v = [];
   T.PASOS.forEach((s, n) => {
     if(s.listo) return; const p = G.P[s.i], it = s.t === 'item'; if(s.i === 6) igual([G.bic.i, G.turno], [6, 0], 'al final de la ronda le toca al lobo');
     hace({i: s.i, at: s.at == null ? p.p : s.at, t: it ? '' : s.t || '', b: s.b == null ? -1 : s.b, espera: true, ...(it ? {usa: true} : {}), ...(s.donde != null ? {c: s.donde} : {}), ...(s.t ? {} : {queda: true})}, 'paso ' + n);
@@ -17875,6 +17875,19 @@ prueba('♟️ Ajedrez: las herramientas, la segunda parte para aprender (2026-1
     while(G.turno === 1){ const nueva = !(G.sigue >= 0); G.guion = g; hace(X.rival(G), 'rival ' + g); if(nueva) g++; } v.push([G.P[0].v, +!!G.P[0].ven, G.P[3].v].join());
   });
   igual(v, ['6,0,11', '6,0,7', '4,1,7', '6,0,7', '6,0,7', '6,0,6'], 'el Warrior (vida y veneno) y el Tanque, paso a paso'); igual([G.ronda, G.P[6].rol], [5, 'lobo'], 'termina la ronda');
+});
+prueba('♟️ Ajedrez: los trucos, la tercera parte para aprender (2026-12-30): sale igual gire como gire el muro y el cepo', () => {
+  const X = AjedrezTutorial, A = X.AJ, T = X.parte(3), E = X.escenaPoner(), U = A.ubicar(E, X.PONE.rol, X.PONE.c, {it: X.PONE.it, bi: X.PONE.bi}); if(U && U.error) throw Error('poner: ' + U.error); igual(E.P.length, 2, 'se pone el Summoner');
+  for(let gi = 0; gi < 18; gi++){
+    const G = T.escena(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ' (' + gi + '): ' + r.error); }; let g = 0;
+    T.PASOS.forEach((s, n) => {
+      if(s.listo) return; const it = s.t === 'item', gs = it ? A.giros(G, s.i, G.P[s.i].p, s.donde) : []; if(it && !gs.length) throw Error('no entra en el paso ' + n);
+      hace({i: s.i, at: G.P[s.i].p, t: it ? '' : s.t, b: s.b == null ? -1 : s.b, espera: true, ...(it ? {usa: true, g: gs[(n ? gi % 6 : gi / 6 | 0) % gs.length].g} : {}), ...(s.donde != null ? {c: s.donde} : {})}, 'paso ' + n);
+      if(s.cierra && G.sigue === s.i) hace({i: s.i, at: G.P[s.i].p, t: '', b: -1}, 'cierra');
+      if(n < 3) while(G.turno === 1){ const nueva = !(G.sigue >= 0); G.guion = g; hace(X.rival(G), 'rival ' + g); if(nueva) g++; }
+    });
+    igual([G.ronda, G.P[2].v, A.viva(G.P[5]), G.P[3].v], [4, 5, false, 7], 'el Tanque: la lengua y el fuego (' + gi + ')');
+  }
 });
 prueba('♟️ Ajedrez: elegir al azar (2026-12-30): mira el tablero, sale cualquier consumible y no repite', () => {
   const A = Ajedrez.para(5), G = A.vacia('bosque', 3, 1); G.P = [{e: 0, rol: 'debuffer', it: 'potas', p: 80, v: 5}, {e: 1, rol: 'mago', it: 'ankh', p: 10, v: 5}];

@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230o').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230p').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -592,7 +592,7 @@ function ajEsperaHtml(){
 // Antes de empezar: la plata de cada uno o, en la práctica, cómo se juega. Los héroes se eligen después, al ponerlos.
 function ajArmarHtml(){
   const G = D.aj, n = AJ.cuantas(D), ms = ajMias(), casa = ajCasa();
-  let h = ajPrac() ? `<div class="aj-cab"><b>🤖 Contra la compu</b><span>¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.</span><a class="aj-apr" href="?practica=1&amp;tutorial=1">🎓 Aprender a jugar</a> <a class="aj-apr" href="?practica=1&amp;tutorial=2">🧰 Las herramientas</a></div>` : `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
+  let h = ajPrac() ? `<div class="aj-cab"><b>🤖 Contra la compu</b><span>¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.</span><a class="aj-apr" href="?practica=1&amp;tutorial=1">🎓 Aprender a jugar</a> <a class="aj-apr" href="?practica=1&amp;tutorial=2">🧰 Las herramientas</a> <a class="aj-apr" href="?practica=1&amp;tutorial=3">🪤 Los trucos</a></div>` : `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
   h += (AJ.plata(D) ? ms.filter(s => !s.total) : []).map(s => { if(!casa) return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<button type="button" class="prin" data-aj-pone="${esc(s.id)}">🪙 Poner ${AJ.monto(D)}</button><small>Todos ponen lo mismo. Tenés ${s.f} en la mesa.</small></div>`;
     const v = Math.max(1, Math.min(s.f, ajMonto[s.id] || Math.min(5, s.f))); ajMonto[s.id] = v;
     return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<span>¿Cuánto ponés?</span><button type="button" class="mini" data-aj-mas="-1" data-sid="${esc(s.id)}">−</button><b class="aj-monto">${v}</b><button type="button" class="mini" data-aj-mas="1" data-sid="${esc(s.id)}">+</button>
@@ -809,7 +809,7 @@ function ajPintar(){
   ajMedir(); ajPintarTablero(); ajPintarHud(); ajPintarPPT(); if(ajSeVioFin()) ajCelebrar();
 }
 function ajMedir(){ const t = $('#tablero'), y = t.getBoundingClientRect().top + window.scrollY; t.style.height = (ajCel() ? Math.max(260, window.innerHeight - y) : Math.max(420, window.innerHeight - y - 14)) + 'px'; }
-window.addEventListener('resize', () => { if(ajEs()) ajMedir(); });
+window.addEventListener('resize', () => { if(typeof D !== 'undefined' && ajEs()) ajMedir(); });
 // Primero el cartel grande; cuando se va, el resultado con la próxima partida (dueño, 2026-12-28). El que pierde también tiene el suyo (dueño, 2026-12-29). Sin cartel (empate), el resultado sale enseguida.
 let ajFiesta = null;
 function ajCelebrar(){
@@ -896,7 +896,7 @@ function ajAusente(va){
 setInterval(() => { if(typeof D !== 'undefined' && D && ajEs()){ ajReloj(); ajPracJuega(); const c = $('#aj-camara'); c.hidden = !(ajT && D.aj && D.aj.P); if(c.hidden){ ajCamara(false); ajTeclas(false); if(ajExp) ajQueEs(false); } } }, 300);
 // En la práctica, la compu juega sola las suyas, con un respiro para que se llegue a ver.
 const ajEspera = () => ajGuia.va() ? ajGuia.espera() : AJ.ubicando(D) ? AJ.eqMesa(D) > 2 ? 250 : 500 : D.aj.sigue >= 0 ? 300 : ajSigueCam ? 1050 : AJ.eqMesa(D) > 2 ? 500 : 900;   // (que la cámara termine de llegar)
-function ajPracJuega(){ if(ajCompuVa() && ajT && !ajCorre && !ajManda && !ajPPT.u && !ajFalta() && (AJ.enTablero(D) || AJ.ubicando(D)) && Date.now() - ajDesde > ajEspera() + ajCompuTardo()) AJ.ubicando(D) ? ajCompuJuega() : ajGuia.va() ? ajGuia.rojo() : ajCompuPiensa(); }
+function ajPracJuega(){ if(ajCompuVa() && ajT && !ajCorre && !ajManda && !ajPPT.u && !ajFalta() && (AJ.enTablero(D) || AJ.ubicando(D)) && Date.now() - ajDesde > ajEspera() + ajCompuTardo()) AJ.ubicando(D) ? ajGuia.va() || ajCompuJuega() : ajGuia.va() ? ajGuia.rojo() : ajCompuPiensa(); }
 let ajAvisa = false;
 function ajAnfitrion(){
   if(!ajLleva1()) return; ajReloj();

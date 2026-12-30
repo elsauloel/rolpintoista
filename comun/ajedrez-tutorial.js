@@ -28,11 +28,31 @@ const AjedrezTutorial = (() => {
     {n: 6, libre: 1}
   ];
   const TOTAL = 6;
+  // ---------- 🧰 La segunda parte: las herramientas (dueño, 2026-12-30) ----------
+  // Primero los botones (eso es de la pantalla: `HERR` en taberna/ajedrez-tutorial.js) y después una ronda entera, con lo que la pelea no enseña: el consumible no gasta la acción · los estados y cómo se sacan · invocar · el bicho juega al final de la ronda.
+  // Vos: Warrior (con el Cuerno), Support y Summoner (con el lobo). Enfrente: Tanque, Asalto y Shooter. Sin incendio, y termina ahí: no hace falta ganarla.
+  const TQ = 3, AS = 4, TI = 5, LOBO = 6;
+  function escena2(){
+    const P = [['warrior', 0, en(4, 6)], ['support', 0, en(5, 9)], ['summoner', 0, en(3, 8)], ['tanque', 1, en(4, 5)], ['asalto', 1, en(7, 4)], ['shooter', 1, en(2, 3)]].map(([r, e, p]) => ({...AJ.ficha(r, e, p), it: ''}));
+    P[0].it = 'cuerno'; P[1].it = 'potas'; P[2].it = 'bomba'; P[2].bi = 'lobo'; P[TQ].it = 'ankh'; P[TI].it = 'cepo'; P[0].cd = [0, 1]; P[TQ].cd = [2, 0]; P[TI].cd = [1, 0];
+    return {...AJ.vacia('bosque', 3, 0), paso: 'jugar', ronda: 4, prim: 0, P, ter: Object.fromEntries([...[en(0, 5), en(3, 1), en(8, 5), en(2, 9)].map(c => [c, 'alto']), ...[en(8, 3), en(5, 2), en(1, 7)].map(c => [c, 'bajo'])]), pptUlt: null, fg: 'no', cj: 'no', sue: [{c: en(7, 7), t: 'caja', h: 999, it: 'potas', ve: []}], mas: 1, ult: {n: 1, ev: []}};
+  }
+  const PASOS2 = [
+    {n: 1, i: 0, t: 'item', h: 'Ahora, un turno completo. Tocá al <b>Warrior</b>.', a: 'Los consumibles <b>no gastan la acción</b> ni el movimiento. Tocá el <b>Cuerno de guerra</b>.', ok: 'Él y los que tenga cerca van a pegar 1 más. Confirmá con el <b>✔</b>.'},
+    {n: 1, i: 0, t: 'ataque', b: TQ, b_: 'Todavía tiene la acción. Tocá al <b>Tanque</b>: con el Cuerno le saca 4, no 3.', ok: 'Le saca 4 en vez de 3. Confirmá con el <b>✔</b>.'},
+    {n: 1, i: 0, at: en(5, 7), cierra: 1, c: 'Y le queda el movimiento: el orden lo elegís vos. <b>Alejate</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: '¡Todo eso, en un turno! Ahora viene el <b>Asalto</b>…'},
+    {n: 2, i: 1, t: 'curar', b: 0, cierra: 1, h: 'Lo envenenó: pierde 1 por ronda. Tocá al <b>Support</b>.', a: '<b>Curar</b> también saca lo malo: veneno, raíces, maldición. Tocalo.', b_: 'Tocá al <b>Warrior</b>.', ok: 'Se cura, y chau veneno. Confirmá con el <b>✔</b>.', rojo: 'También lo saca el <b>Agua bendita</b>, que es un consumible.'},
+    {n: 3, i: 2, t: 'invocar', donde: en(4, 7), cierra: 1, h: 'Te queda el <b>Summoner</b>. Tocalo.', a: 'Te queda el <b>Summoner</b>, que trae un bicho. Tocá <b>Lobo</b>.', b_: 'Elegí dónde aparece: la casilla que brilla.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Cuando jugaron todos los héroes, <b>al final de la ronda juegan los bichos</b>.'},
+    {n: 4, i: LOBO, t: 'ataque', b: TQ, at: en(4, 6), ronda: 5, h: 'Le toca a tu <b>Lobo</b>. Tocalo.', c: 'Le toca a tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.', b_: 'Tocá al <b>Tanque</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Así juega un bicho: <b>una vez por ronda</b>, sin gastarte el turno.'},
+    {n: 4, listo: 1}
+  ];
+  const RIVAL2 = [{i: AS, at: en(6, 7), t: 'daga', b: 0}, {i: TI, at: en(2, 5)}, {i: TQ}];
+  const parte = dos => dos ? {escena: escena2, PASOS: PASOS2, TOTAL: 4} : {escena, PASOS, TOTAL};
   // Lo que contesta el rival: lo escrito mientras se enseña; después, un Tanque sencillo (camina hacia el más cercano y pega, sin Provocar ni Escudo: son cosas que todavía no se explicaron).
   const RIVAL = [{i: SH, t: 'ataque', b: W}, {i: A, at: en(3, 7), t: 'ataque', b: M}, {i: T, at: en(3, 6)}, {i: A, t: 'ataque', b: M}];
   function rival(G){
     if(G.sigue >= 0) return {i: G.sigue, at: G.P[G.sigue].p, via: '', t: '', b: -1};   // (pegó sin moverse: ahí se queda)
-    const j = RIVAL[G.guion || 0];   // (`guion`: cuántas lleva)
+    const j = (G.mas ? RIVAL2 : RIVAL)[G.guion || 0];   // (`guion`: cuántas lleva)
     if(j) return {at: G.P[j.i].p, via: '', t: '', b: -1, ...j};
     const i = AJ.libres(G, 1)[0], l = AJ.limite(G, G.ronda + 1), mios = G.P.map((p, k) => k).filter(k => !G.P[k].e && AJ.viva(G.P[k])), cel = [...AJ.pasos(G, i).keys()];
     const v = c => { const d = Math.min(...mios.map(k => AJ.dist(c, G.P[k].p))); return (d === 1 ? 0 : d) + (AJ.anillo(c) < l ? 20 : 0) + ((G.sue || []).some(x => x.t === 'brasa' && x.c === c) ? 6 : 0); };
@@ -41,6 +61,6 @@ const AjedrezTutorial = (() => {
   }
   // La juega en la mesa.
   function contesta(D){ const nueva = !(D.aj.sigue >= 0), r = J.mover(D, 1, rival(D.aj)); if(!r.error && nueva) D.aj.guion = (D.aj.guion || 0) + 1; return r; }
-  return {AJ, contesta, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
+  return {AJ, contesta, parte, TI, TQ, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
 })();
 if(typeof module !== 'undefined') module.exports = AjedrezTutorial;

@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230m').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230n').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -592,7 +592,7 @@ function ajEsperaHtml(){
 // Antes de empezar: la plata de cada uno o, en la práctica, cómo se juega. Los héroes se eligen después, al ponerlos.
 function ajArmarHtml(){
   const G = D.aj, n = AJ.cuantas(D), ms = ajMias(), casa = ajCasa();
-  let h = ajPrac() ? `<div class="aj-cab"><b>🤖 Contra la compu</b><span>¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.</span><a class="aj-apr" href="?practica=1&amp;tutorial=1">🎓 Aprender a jugar</a></div>` : `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
+  let h = ajPrac() ? `<div class="aj-cab"><b>🤖 Contra la compu</b><span>¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.</span><a class="aj-apr" href="?practica=1&amp;tutorial=1">🎓 Aprender a jugar</a> <a class="aj-apr" href="?practica=1&amp;tutorial=2">🧰 Las herramientas</a></div>` : `<div class="aj-cab"><b>${AJ.MAPAS[G.mapa].ico} ${AJ.MAPAS[G.mapa].n}</b><span>${AJ.eqMesa(D) > 2 ? `${AJ.eqMesa(D)} equipos de ${n} héroes, todos contra todos` : `${n} héroes por lado`} · ${AJ.MAPAS[G.mapa].dice}</span></div>`;
   h += (AJ.plata(D) ? ms.filter(s => !s.total) : []).map(s => { if(!casa) return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<button type="button" class="prin" data-aj-pone="${esc(s.id)}">🪙 Poner ${AJ.monto(D)}</button><small>Todos ponen lo mismo. Tenés ${s.f} en la mesa.</small></div>`;
     const v = Math.max(1, Math.min(s.f, ajMonto[s.id] || Math.min(5, s.f))); ajMonto[s.id] = v;
     return `<div class="aj-pone">${ms.length > 1 ? `<b>${esc(s.n)}</b>` : ''}<span>¿Cuánto ponés?</span><button type="button" class="mini" data-aj-mas="-1" data-sid="${esc(s.id)}">−</button><b class="aj-monto">${v}</b><button type="button" class="mini" data-aj-mas="1" data-sid="${esc(s.id)}">+</button>
@@ -789,7 +789,7 @@ function ajPintarHud(){
   if(D.fase === 'espera') c = ajEsperaHtml();
   else if(G && G.paso === 'armar') c = ajArmarHtml();
   else if(G && G.paso === 'ubicar'){ if(ajEquipa && ajPone && ajMiTurno()) c = ajEquipaHtml(); else ajEquipa = false; }
-  else if(ajSeVioFin() && celebrando === D.mano && !ajFiesta && ajGuia.va()) c = ajGuia.finHtml();
+  else if(ajGuia.termino() || ajSeVioFin() && celebrando === D.mano && !ajFiesta && ajGuia.va()) c = ajGuia.finHtml();
   else if(ajSeVioFin() && celebrando === D.mano && !ajFiesta){
     const g = G.gana, em = AJ.esEmpate(G), bien = !em && !ajMiro() && g === ajMiLado(), casa = ajCasa(), pr = D.premios.map(p => `${esc(nombreSilla(p.id))} <b>+${p.gana}</b>`).join(' · ');
     c = `<div class="aj-res ${em ? '' : ajMiro() || bien || casa && g === 0 ? 'bien' : 'mal'}">${em ? '🤝 Empate' : ajPrac() ? g ? `🤖 Ganó ${ajQuienes(g)}` : '🏆 ¡Ganaste!' : casa ? g ? '🍺 Ganó la casa' : '🏆 ¡Ganó el grupo!' : `🏆 ¡Ganó ${esc(ajQuienes(g))}!`}</div>${ajLibre() ? '' : `<div class="aj-tit">${pr || (em ? 'Cada uno recupera lo que puso.' : 'Pierden lo que pusieron.')}</div>`}`;
@@ -1022,7 +1022,7 @@ document.addEventListener('keydown', ev => {
   const k = ev.key.toLowerCase(); if(!'qwertfcm'.includes(k) || k.length > 1 || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
   if(document.querySelector('.cfj-fondo') || !$('#velo-reglas').hidden) return; if(k === 'm') return $('#btn-musica').click(); if(k === 'c') return $('#btn-cronica').click();
   if(!$('#cronica').hidden || $('#aj-camara').hidden) return;
-  if(k === 'f'){ if(!ajMiTurno() || !AJ.enTablero(D)) return; if(!ajSel) return toast('Primero elegí un héroe: tocalo, o con Tab.'); ev.preventDefault(); return ajAccion('nada?'); }
+  if(k === 'f'){ if(ajGuia.va() && ajGuia.estado.her >= 0 || !ajMiTurno() || !AJ.enTablero(D)) return; if(!ajSel) return toast('Primero elegí un héroe: tocalo, o con Tab.'); ev.preventDefault(); return ajAccion('nada?'); }
   if(k === 'r') return ajT.camaraMueve('todo'); $({q: '#aj-ve-it', w: '#aj-ve-cd', e: '#aj-que-es', t: '#aj-ve-rol'}[k]).click();
 });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('#aj-teclas-caja').hidden) ajTeclas(false); });

@@ -2,32 +2,33 @@
    🎓 APRENDER A JUGAR: la pantalla (dueño, 2026-12-30). Una pelea corta y armada (los datos: comun/ajedrez-tutorial.js), con el juego de verdad.
    Un cartelito dice qué hacer y brilla lo que hay que tocar. Mientras enseña, lo demás no hace nada: el brillo salta de nuevo. El último rival se voltea sin ayuda.
    Se entra con jugar.html?practica=1&tutorial=1 (o taberna.html?…). No guarda en qué paso iba: qué falta se mira siempre en la partida (`toca`), así no se puede desfasar.
+   🧰 La segunda parte (`tutorial=2`; dueño, 2026-12-30: «seguir explorando herramientas»): los botones, uno por uno (`HERR`), y una ronda con lo que quedó afuera (`X.parte(true)`).
    Los enganches en ajedrez.js: `ajGuia.frena(…)` antes de cada toque, `ajGuia.rojo()` en el turno del rival, `ajGuia.finHtml()` al terminar.
    ========================================================= */
 const ajGuia = (() => {
-  const X = AjedrezTutorial, PIDE = new URLSearchParams(location.search).get('tutorial') === '1';
-  const S = {va: false, k: 0, rojo: '', aviso: '', paso: 0, fuego: false, sale: false, cam: -1};
-  const va = () => S.va && !!D && !!mesaDoc && mesaDoc.id === 'tutorial', paso = () => X.PASOS[S.k], libre = () => !!paso().libre;
+  const X = AjedrezTutorial, CUAL = new URLSearchParams(location.search).get('tutorial'), PIDE = CUAL === '1' || CUAL === '2', DOS = CUAL === '2', {PASOS, TOTAL, escena} = X.parte(DOS);
+  const S = {va: false, k: 0, rojo: '', aviso: '', paso: 0, fuego: false, sale: false, cam: -1, her: -1, hv: false};
+  const va = () => S.va && !!D && !!mesaDoc && mesaDoc.id === 'tutorial', paso = () => PASOS[S.k], libre = () => !!paso().libre;
   function abrir(){
-    const M = {...AJ.mesaNueva({ajMapa: 'bosque', ajModo: 'practica', ajPlata: false, ajReloj: false, ajCajas: 'no', log: ['Una pelea corta para aprender.']}), ver: TABERNA_VER};
-    AJ.sentar(M, TC.silla({tipo: 'pj', uid: yo, n: 'Vos', f: 0})); AJ.nuevaMano(M); M.aj = X.escena(); M.aj.P.forEach(p => { if(!p.e) p.de = M.sillas[0].id; });
-    Object.assign(S, {va: true, k: 0, rojo: '', aviso: '', paso: M.paso, fuego: false, cam: /[?&]camara=0/.test(location.search) ? -1 : 0}); mesaReal = null; ajVeRol = true;
+    const M = {...AJ.mesaNueva({ajMapa: 'bosque', ajModo: 'practica', ajPlata: false, ajReloj: false, ajCajas: 'no', log: [DOS ? 'Las herramientas, una por una.' : 'Una pelea corta para aprender.']}), ver: TABERNA_VER};
+    AJ.sentar(M, TC.silla({tipo: 'pj', uid: yo, n: 'Vos', f: 0})); AJ.nuevaMano(M); M.aj = escena(); M.aj.P.forEach(p => { if(!p.e) p.de = M.sillas[0].id; });
+    Object.assign(S, {va: true, k: 0, rojo: '', aviso: '', paso: M.paso, fuego: false, cam: DOS || /[?&]camara=0/.test(location.search) ? -1 : 0, her: DOS && !/[?&]botones=0/.test(location.search) ? 0 : -1, hv: false}); mesaReal = null; ajVeRol = S.her < 0; if(DOS) ajVeIt = ajVeCd = false;
     cambiarDeMesa({id: 'tutorial', local: true, data: {datos: M, creadoPor: yo}}); document.body.classList.add('aj-tuto', 'sin-lado');
   }
   // ¿Ya se hizo lo de ese paso?
   function hecho(s){
-    const p = D.aj.P[s.i], ya = p.jugo || p.hizo; if(s.libre) return false;
+    const p = D.aj.P[s.i], ya = p.jugo || p.hizo; if(s.libre || s.listo) return false; if(s.ronda) return D.aj.ronda >= s.ronda;
     return s.fin ? !!p.jugo : s.t === 'item' ? !p.it : s.t === 'bola' ? p.cd[0] > 0 : s.t ? !!ya : p.p === s.at;
   }
   function avanza(){
-    while(!libre() && hecho(paso())){ const s = paso(); S.rojo = s.rojo || ''; S.k++; if(s.cierra) S.cierra = s.i; if(libre()) S.aviso = 'Queda solo el <b>Tanque</b>, y ya sabés todo lo que hace falta. Este lo pensás vos: <b>¡volteálo!</b>'; }
+    while(!libre() && !paso().listo && hecho(paso())){ const s = paso(); S.rojo = s.rojo || ''; S.k++; if(s.cierra) S.cierra = s.i; if(libre()) S.aviso = 'Queda solo el <b>Tanque</b>, y ya sabés todo lo que hace falta. Este lo pensás vos: <b>¡volteálo!</b>'; }
     if(libre() && !S.fuego && AJ.limite(D.aj, D.aj.ronda) > 0){ S.fuego = true; S.aviso = '🔥 <b>¡Se prendió fuego el borde!</b> Al que quede ahí le saca 2 por ronda, y cada dos rondas avanza hacia el centro.'; }
     if(libre() && S.paso !== D.paso && D.aj.turno === 0 && ajQuieto()) S.paso = D.paso;
   }
   const ajQuieto = () => !ajCorre && !ajManda && !ajFalta() && !!ajT;
   // Qué hay que tocar ahora: {k, txt, f: el héroe, c: la casilla, b: [los botones]}. `null`: nada (juega el rival, o se está moviendo algo).
   function toca(){
-    if(!va() || S.cam >= 0 || libre() || !AJ.enTablero(D) || !ajMiTurno() || !ajQuieto() || S.cierra != null) return null;
+    if(!va() || S.cam >= 0 || S.her >= 0 || libre() || paso().listo || !AJ.enTablero(D) || !ajMiTurno() || !ajQuieto() || S.cierra != null) return null;
     const s = paso(), G = D.aj, p = G.P[s.i], acc = t => `[data-aj-acc="${t}"]`;
     if(!ajSel || ajSel.i !== s.i) return {k: 'h', txt: s.h, f: s.i, c: p.p, b: [`[data-aj-heroe="${s.i}"]`]};
     if(s.at != null && p.p !== s.at){
@@ -37,11 +38,12 @@ const ajGuia = (() => {
     if(s.fin) return {k: 'f', txt: s.f, b: [acc('nada')]};
     if(ajPendiente() || ajUsando()) return {k: 'ok', txt: s.ok, c: ajPendiente() ? ajPend.q.c : -9, b: [acc('si'), acc(s.t)], brilla: 1};
     if(s.t !== 'ataque' && (ajSel.arma !== s.t || ajSel.salta)) return {k: 'a', txt: s.a, b: [acc(s.t)]};
+    if(s.donde != null) return {k: 'b', txt: s.b_, c: s.donde, b: []};
     return {k: 'b', txt: s.b_, f: s.b, c: G.P[s.b].p, b: [`[data-aj-blanco="${s.b}"]`, ...(s.t === 'ataque' ? [acc('ataque')] : [])], brilla: 1};
   }
   // ¿No es lo que toca? Entonces no pasa nada, y lo que hay que tocar brilla de nuevo. `que`: 'toque' (del tablero), 'boton' o 'tecla'.
   function frena(que, x){
-    if(!va() || libre() || D.fase === 'fin') return false; const t = toca(); let bien = false;
+    if(!va() || libre() || D.fase === 'fin') return false; if(S.her >= 0) return !herPermite(que, x); const t = toca(); let bien = false;
     if(t && que === 'toque') bien = !!x && (x.f >= 0 && x.f === t.f || x.c === t.c);
     if(t && que === 'boton') bien = t.b.some(q => x.matches(q)) || x.matches('.gi');
     if(t && que === 'acc') bien = t.b.some(q => q.includes(`"${x}"`));
@@ -56,7 +58,7 @@ const ajGuia = (() => {
   function llama(){ [$('#aj-guia'), ...focos].forEach(e => { if(!e || e.hidden) return; e.classList.remove('salta'); void e.offsetWidth; e.classList.add('salta'); }); }
   // El turno del rival. Espera a que se lea lo que dice el cartel.
   const espera = () => D.aj.sigue >= 0 ? 300 : S.rojo ? 1900 : 1000;
-  function rojo(){ const paso = D.paso; ajHace(M => M.paso !== paso ? {error: ''} : X.contesta(M), true); }
+  function rojo(){ if(paso().listo) return; const paso1 = D.paso; ajHace(M => M.paso !== paso1 ? {error: ''} : X.contesta(M), true); }
   // La cámara: siempre los que están en pie de los dos lados (y la cajita).
   const cuadro = () => S.cam >= 0 ? [] : ajP().filter((p, i) => AJ.viva(p) && !ajOculto(i)).map(p => p.p).concat(D.aj.ronda === 2 && !libre() ? (D.aj.sue || []).filter(x => x.t === 'caja').map(x => x.c) : []);
 
@@ -87,23 +89,52 @@ const ajGuia = (() => {
   }
   function sigueCam(){ base = null; listo = 0; if(++S.cam < CAMARA.length) return; S.cam = -1; if(gesto) gesto.hidden = true; ajT.camaraMueve('todo'); setTimeout(() => { if(va()) ajEnfoca(); }, 300); }
 
+  // ---------- 🧰 Los botones, uno por uno (la segunda parte) ----------
+  // `b`: el botón que hay que tocar (brilla). `t`: qué dice antes, y `d`, cuando ya se tocó (`ya`). Sin `ya`: solo se lee. `deja`: qué más se puede tocar ya abierto. `fuera`: cómo queda todo al pasar al que sigue.
+  const antes = {}; if(DOS) try{ ['ajVeItems', 'ajVeCooldowns', 'ajVeRoles'].forEach(k => antes[k] = localStorage.getItem(k)); }catch(_){}
+  const guarda = (k, f) => { f(); try{ antes[k] == null ? localStorage.removeItem(k) : localStorage.setItem(k, antes[k]); }catch(_){} };   // (lo que tenía prendido en sus partidas queda como estaba)
+  const HERR = [
+    {n: '🎒', b: '#aj-ve-it', t: 'Estos botones te muestran cosas. La <b>🎒</b>, qué consumible lleva cada uno de los tuyos. Tocala.', d: 'Ahí está, arriba de cada uno. Lo del rival no se ve, y él no ve lo tuyo.', ya: () => ajVeIt, fuera: () => guarda('ajVeItems', () => ajVerItems(false))},
+    {n: '⏳', b: '#aj-ve-cd', t: 'Las habilidades tienen espera. <b>⏳</b> te dice cuánto les falta. Tocalo.', d: '<b>✔</b> está lista; con un número, le faltan esas rondas. También ves las del rival: sirve para saber qué te puede hacer.', ya: () => ajVeCd, fuera: () => guarda('ajVeCooldowns', () => ajVerCd(false))},
+    {n: '🎭', b: '#aj-ve-rol', t: '<b>🎭</b> te ayuda a reconocer a cada héroe. Tocalo.', d: 'Un dibujito al lado de la vida: el hacha es el Warrior; el escudo, el Tanque; el de los cuernitos, el Summoner…', ya: () => ajVeRol, fuera: () => guarda('ajVeRoles', () => ajVerRol(true))},
+    {n: '❓', b: '#aj-que-es', t: '<b>❓</b> es para preguntar. Tocalo.', d: 'Ahora tocá <b>lo que quieras</b>: un héroe, un árbol, la cajita, o los botones de arriba. Te cuenta qué es.', ya: () => ajExp, todo: 1, fuera: () => { if(ajExp) ajQueEs(false); ajCierraPlaca(); }},
+    {n: '👣', f: X.TI, t: 'Para saber hasta dónde llega un rival, tocalo. Probá con el <b>Shooter</b>.', d: 'Las casillas marcadas son hasta donde camina en un turno. Si estás cerca, ¡ojo!', ya: () => ajMirado() === X.TI, fuera: () => ajCierraPlaca()},
+    {n: '👥', b: '[data-aj-eq="1"]', t: 'Tocá el equipo rival.', d: 'La vida de cada uno, si está envenenado o maldito, qué habilidades tiene listas y si lleva algo.', ya: () => ajVeEqVa(), deja: '[data-aj-eq],[data-aj-ver]', fuera: () => { ajVeEq = -1; ajCierraPlaca(); }},
+    {n: '🎥', b: '#aj-cam', t: 'Si te perdés con la cámara, <b>🎥</b>. Tocalo.', d: 'Acercar, girar y ver todo, con botones. Y podés elegir si la cámara sigue sola al que le toca.', ya: () => !$('#aj-cam-caja').hidden, deja: '[data-aj-cam]', fuera: () => { ajCamara(false); ajEnfoca(); }},
+    TACTIL ? {n: '👇', t: 'En tu turno, dejá <b>el dedo apretado</b> en un botón de abajo y te cuenta qué hace, sin usarlo.'}
+      : {n: '⌨️', b: '#aj-teclas', t: 'Con el teclado vas más rápido. Tocá <b>Teclas</b>.', d: 'Cada cosa tiene la suya: la <b>A</b> ataca, <b>1</b> y <b>2</b> son las habilidades, y el <b>botón derecho</b> cancela.', ya: () => !$('#aj-teclas-caja').hidden, fuera: () => ajTeclas(false)},
+    {n: '📜', b: '#btn-cronica', b2: '#btn-reglas', t: 'Arriba de todo: <b>📜</b> es todo lo que fue pasando, por si te perdiste algo, y <b>?</b>, las reglas completas.'}
+  ];
+  const her = () => HERR[S.her];
+  function herPermite(que, x){
+    const s = her(); if(que === 'tecla') return false; if(que === 'toque'){ if(s.todo && S.hv) return true; if(s.f != null && x && (x.f === s.f || x.c === D.aj.P[s.f].p)) return true; llama(); return false; }
+    const bien = !!x && !!x.closest && !!(x.closest('[data-aj-x]') || s.b && !S.hv && x.closest(s.b) || S.hv && s.deja && x.closest(s.deja)); if(!bien) llama(); return !!bien;
+  }
+  function herTic(){
+    if(!ajQuieto()) return; const s = her(); if(ajLista){ ajLista = ''; ajPintarHud(); }   // (el «¿Con quién jugás?» espera a que empiece la ronda)
+    if(!S.hv && s.ya && s.ya()){ S.hv = true; const k = {'#aj-ve-it': 'ajVeItems', '#aj-ve-cd': 'ajVeCooldowns', '#aj-ve-rol': 'ajVeRoles'}[s.b]; if(k) guarda(k, () => {}); }
+    const c = s.f != null ? D.aj.P[s.f].p : null; brilla(S.hv ? null : s.f != null ? {k: 'b', f: s.f, c, b: []} : {k: 'a', b: [s.b, s.b2].filter(Boolean)});
+    cartel(S.hv ? s.d : s.t);
+  }
+  function sigueHer(){ const s = her(); S.hv = false; if(++S.her >= HERR.length){ S.her = -1; $('#tablero').classList.remove('guia-her'); ajVeRol = true; } if(s.fuera) s.fuera(); if(S.her < 0){ ajAbrio = ''; ajPintarTablero(); ajPintarHud(); setTimeout(() => { if(va()) ajEnfoca(); }, 200); } }
+
   // ---------- El cartel y lo que brilla ----------
   const focos = [];
   function foco(n){ if(!focos[n]){ const e = focos[n] = document.createElement('div'); e.className = 'aj-foco'; e.innerHTML = '<i></i><b>👇</b>'; e.hidden = true; document.body.appendChild(e); } return focos[n]; }
   const visible = e => { const r = e.getBoundingClientRect(); return !e.disabled && r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight; };
   function brilla(t){
     const l = []; $('#tablero').classList.toggle('guia-firme', !libre() && D.fase !== 'fin'); $('#tablero').classList.toggle('guia-ok', !!t && t.k === 'ok'); if(t){
-      const cel = ajCel(), bot = t.b.map(q => [...document.querySelectorAll('#tablero ' + q)].filter(visible)).find(x => x.length) || [];
+      const cel = ajCel(), de = q => [...document.querySelectorAll(q.startsWith('#btn') ? q : '#tablero ' + q)].filter(visible), bot = (S.her >= 0 ? t.b.map(de).flat() : t.b.map(de).find(x => x.length)) || [];
       if((t.k === 'h' || t.k === 'c' || t.k === 'b') && t.c >= 0){ const v = X.AJ.CEL.filter(c => X.AJ.dist(c, t.c) === 1).map(c => ajT.pantalla(c)), o = ajT.pantalla(t.c), w = Math.max(...v.map(q => Math.abs(q.x - o.x))) * 1.12, h = Math.max(...v.map(q => Math.abs(q.y - o.y))) * 1.12; l.push({x: o.x - w / 2, y: o.y - h / 2, w, h, alto: t.f >= 0 ? w * 1.15 : w * .1, piso: 1}); }
-      bot.forEach(b => b.classList.add('guia-si')); if(bot.length){ const enFicha = bot.find(b => b.closest('.aj-tic')), b = t.k === 'ok' && !cel && enFicha || bot.find(b => b.closest('#aj-barra')) || bot[0]; if(t.k !== 'b' || b.dataset.ajBlanco){ const r = b.getBoundingClientRect(); l.push({x: r.left - 4, y: r.top - 4, w: r.width + 8, h: r.height + 8, alto: 0}); } }
+      bot.forEach(b => b.classList.add('guia-si')); if(S.her >= 0) bot.forEach(b => { const r = b.getBoundingClientRect(); l.push({x: r.left - 4, y: r.top - 4, w: r.width + 8, h: r.height + 8, alto: 0, sube: r.top < innerHeight / 2}); }); else if(bot.length){ const enFicha = bot.find(b => b.closest('.aj-tic')), b = t.k === 'ok' && !cel && enFicha || bot.find(b => b.closest('#aj-barra')) || bot[0]; if(t.k !== 'b' || b.dataset.ajBlanco){ const r = b.getBoundingClientRect(); l.push({x: r.left - 4, y: r.top - 4, w: r.width + 8, h: r.height + 8, alto: 0}); } }
     }
-    for(let n = 0; n < Math.max(l.length, focos.length); n++){ const e = foco(n), q = l[n]; e.hidden = !q; if(!q) continue; e.classList.toggle('piso', !!q.piso); e.style.cssText = `transform:translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px);width:${q.w.toFixed(1)}px;height:${q.h.toFixed(1)}px;--alto:${q.alto.toFixed(0)}px`; }
+    for(let n = 0; n < Math.max(l.length, focos.length); n++){ const e = foco(n), q = l[n]; e.hidden = !q; if(!q) continue; e.classList.toggle('piso', !!q.piso); e.classList.toggle('sube', !!q.sube); e.style.cssText = `transform:translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px);width:${q.w.toFixed(1)}px;height:${q.h.toFixed(1)}px;--alto:${q.alto.toFixed(0)}px`; }
   }
   function cartel(txt){
-    let e = $('#aj-guia'); if(!e){ e = document.createElement('div'); e.id = 'aj-guia'; e.className = 'aj-guia'; e.setAttribute('role', 'status'); e.innerHTML = '<div class="aj-guia-cab"><span></span><button type="button">Saltear</button></div><p></p><button type="button" class="sig" hidden>Siguiente ›</button>'; e.querySelector('.sig').onclick = () => { if(S.cam >= 0) sigueCam(); }; e.querySelector('button').onclick = () => salir('?practica=1'); $('#tablero').appendChild(e); }
+    let e = $('#aj-guia'); if(!e){ e = document.createElement('div'); e.id = 'aj-guia'; e.className = 'aj-guia'; e.setAttribute('role', 'status'); e.innerHTML = '<div class="aj-guia-cab"><span></span><button type="button">Saltear</button></div><p></p><button type="button" class="sig" hidden>Siguiente ›</button>'; e.querySelector('.sig').onclick = () => { if(S.cam >= 0) sigueCam(); else if(S.her >= 0) sigueHer(); }; e.querySelector('button').onclick = () => salir('?practica=1'); $('#tablero').appendChild(e); }
     e.hidden = !txt; $('#tablero').classList.toggle('con-guia', !!txt); if(!txt) return;
-    const cam = S.cam >= 0, n = cam ? 'c' + S.cam + (listo ? 'x' : '') : (S.rojo && S.k ? X.PASOS[S.k - 1] : paso()).n, p = e.querySelector('p'), cab = cam ? CAMARA.map((q, k) => `<em class="${k < S.cam || k === S.cam && listo ? 'ya' : k === S.cam ? 'va' : ''}">${k < S.cam || k === S.cam && listo ? '✔ ' : ''}${q.n}</em>`).join('') : Array.from({length: X.TOTAL}, (_, k) => `<i class="${k + 1 < n ? 'ya' : k + 1 === n ? 'va' : ''}"></i>`).join(''), sp = e.querySelector('span');
-    if(sp.dataset.n !== String(n)){ sp.dataset.n = n; sp.innerHTML = cab; sp.setAttribute('aria-label', cam ? `La cámara: ${CAMARA[S.cam].n}` : `Turno ${n} de ${X.TOTAL}`); sp.classList.toggle('cam', cam); e.querySelector('.sig').hidden = !cam; } if(p.dataset.t !== txt){ p.dataset.t = txt; p.innerHTML = txt; e.classList.remove('nuevo'); void e.offsetWidth; e.classList.add('nuevo'); }
+    const cam = S.cam >= 0, hr = S.her >= 0, n = cam ? 'c' + S.cam + (listo ? 'x' : '') : hr ? 'h' + S.her + (S.hv ? 'x' : '') : (S.rojo && S.k ? PASOS[S.k - 1] : paso()).n, p = e.querySelector('p'), cab = cam ? CAMARA.map((q, k) => `<em class="${k < S.cam || k === S.cam && listo ? 'ya' : k === S.cam ? 'va' : ''}">${k < S.cam || k === S.cam && listo ? '✔ ' : ''}${q.n}</em>`).join('') : hr ? HERR.map((q, k) => `<em class="${k < S.her ? 'ya' : k === S.her ? 'va' : ''}">${q.n}</em>`).join('') : Array.from({length: TOTAL}, (_, k) => `<i class="${k + 1 < n ? 'ya' : k + 1 === n ? 'va' : ''}"></i>`).join(''), sp = e.querySelector('span');
+    if(sp.dataset.n !== String(n)){ sp.dataset.n = n; sp.innerHTML = cab; sp.setAttribute('aria-label', cam ? `La cámara: ${CAMARA[S.cam].n}` : hr ? `Botón ${S.her + 1} de ${HERR.length}` : `Turno ${n} de ${TOTAL}`); sp.classList.toggle('cam', cam || hr); e.querySelector('.sig').hidden = !cam && !hr; } if(p.dataset.t !== txt){ p.dataset.t = txt; p.innerHTML = txt; e.classList.remove('nuevo'); void e.offsetWidth; e.classList.add('nuevo'); }
     $('#tablero').style.setProperty('--guia', e.offsetHeight + 'px');
   }
   let ult = '';
@@ -111,7 +142,9 @@ const ajGuia = (() => {
     if(!S.va) return; requestAnimationFrame(tic); if(!va() || !D.aj || !D.aj.P){ return; }
     if(D.fase === 'fin'){ cartel(''); brilla(null); return; }
     $('#tablero').classList.toggle('guia-cam', S.cam >= 0); if(S.cam >= 0){ camaraTic(); $('#tablero').classList.add('guia-firme'); if(S.cam >= 0) cartel(CAMARA[S.cam].txt); return; }
+    $('#tablero').classList.toggle('guia-her', S.her >= 0); if(S.her >= 0) return herTic();
     avanza();
+    if(paso().listo){ brilla(null); if(!S.fin && ajQuieto()){ S.fin = Date.now(); } if(S.fin && Date.now() - S.fin > 3200){ cartel(''); if(!S.vio){ S.vio = true; ajPintarHud(); } } else cartel(S.rojo); return; }
     // Termina el turno solo, cuando lo que queda (caminar) no enseña nada nuevo.
     if(S.cierra != null && ajQuieto()){ const i = S.cierra, G = D.aj; S.cierra = null; if(G.turno === 0 && G.sigue === i) ajHace(M => AJ.mover(M, 0, {i, at: M.aj.P[i].p, via: '', t: '', b: -1}), true); }
     const t = toca(); if(t) S.rojo = ''; brilla(t);
@@ -119,10 +152,12 @@ const ajGuia = (() => {
     cartel(S.rojo && !(libre() && D.aj.turno === 0 && ajQuieto()) ? S.rojo : libre() ? (S.rojo = '', S.aviso) : t ? t.txt : ult); if(t) ult = t.txt;
   }
   function salir(a){ S.sale = true; location.assign(a); }
-  // Al terminar: los dos caminos.
+  // Al terminar: jugar, o seguir con las herramientas (dueño, 2026-12-30).
+  const termino = () => va() && !!S.vio;
   function finHtml(){
     const gano = D.aj.gana === 0, dos = SITIO ? '<a class="boton" href="?sala=nuevo">⚔️ Jugar contra un amigo</a>' : `<a class="boton" href="${INICIO}">Volver al inicio</a>`;
-    return `<div class="aj-res bien">${gano ? '🎓 ¡Ya sabés jugar!' : '🎓 Casi casi'}</div><div class="aj-tit">${gano ? 'Hay ocho héroes, tres lugares y un montón de objetos para descubrir. El resto está en el <b>?</b>, arriba.' : 'El Tanque aguantó. Con lo que ya sabés, la próxima cae.'}</div><div class="aj-pie aj-guia-fin">${gano ? '' : '<a class="boton prin" href="?practica=1&tutorial=1&camara=0">↻ Probar de nuevo</a>'}<a class="boton${gano ? ' prin' : ''}" href="?practica=1">🤖 Jugar contra la compu</a>${gano ? dos : ''}</div>`;
+    if(DOS) return `<div class="aj-res bien">🧰 ¡Ya sabés usar todo!</div><div class="aj-tit">Lo que falta se descubre jugando. Cualquier duda, tocá <b>❓</b> en plena partida.</div><div class="aj-pie aj-guia-fin"><a class="boton prin" href="?practica=1">🤖 Jugar contra la compu</a>${dos}</div>`;
+    return `<div class="aj-res bien">${gano ? '🎓 ¡Ya sabés jugar!' : '🎓 Casi casi'}</div><div class="aj-tit">${gano ? 'Hay ocho héroes, tres lugares y un montón de objetos para descubrir. Jugá y descubrilos por tu cuenta, o seguí con las herramientas: qué hace cada botón, los consumibles y los bichos.' : 'El Tanque aguantó. Con lo que ya sabés, la próxima cae.'}</div><div class="aj-pie aj-guia-fin">${gano ? '' : '<a class="boton prin" href="?practica=1&tutorial=1&camara=0">↻ Probar de nuevo</a>'}<a class="boton${gano ? ' prin' : ''}" href="?practica=1">🤖 Jugar contra la compu</a>${gano ? dos + '<a class="boton" href="?practica=1&tutorial=2">🧰 Seguir con las herramientas</a>' : ''}</div>`;
   }
-  return {PIDE, va, abrir: () => { abrir(); tic(); }, toque, frena, rojo, espera, cuadro, finHtml, toca, estado: S};
+  return {PIDE, va, abrir: () => { abrir(); tic(); }, toque, frena, rojo, espera, cuadro, finHtml, termino, toca, estado: S};
 })();

@@ -63,7 +63,7 @@ const tablero = RAD => {
   };
   const TIPOS = {...ROLES, ...INVOCA}, BICHOS = ['avispon', 'lobo', 'sapo'], bichoDe = p => BICHOS.includes(p.bi) ? p.bi : 'avispon';
   // Un skill como lo tiene esa ficha: el de invocar lleva el nombre y lo que hace su bicho. `bi`: cuál.
-  const skDe = (bi, s) => { if(s.t !== 'invocar') return s; const b = INVOCA[bichoDe({bi})]; return {...s, n: b.n, ico: b.ico, txt: `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${b.sk.map(x => ' ' + x.txt).join('')} Juega al final de cada ronda. Uno solo a la vez.`}; };
+  const skDe = (bi, s) => { if(s.t !== 'invocar') return s; const b = INVOCA[bichoDe({bi})]; return {...s, n: b.n, ico: b.ico, txt: `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${b.sk.map(x => ' ' + x.txt).join('')} Juega al final de cada ronda, desde la siguiente. Uno solo a la vez.`}; };
   // El emoji de un héroe: el de su rol. El Summoner, el ciervo (dueño, 2026-12-29; antes, la cara de su bicho, y se confundían).
   const icoDe = p => TIPOS[p.rol].ico;
   const CURA = 3;
@@ -484,7 +484,7 @@ const tablero = RAD => {
     if(!p || !viva(p) || p.e !== G.turno) return 'No le toca a ese héroe.';
     if(G.sigue >= 0 && i !== G.sigue) return `Primero termina el turno del ${rol(G.P[G.sigue]).n}.`;
     if(quieta(p)) return 'La Wallnut no juega.';
-    if(esInv(p) && !(G.bic && G.bic.i === i)) return G.bic ? `El ${rol(p).n.toLowerCase()} no juega ahora.` : 'Las invocaciones juegan al final de la ronda.';
+    if(esInv(p) && !(G.bic && G.bic.i === i)) return nuevo(G, p) ? `El ${rol(p).n.toLowerCase()} recién llegó: juega desde la ronda que viene.` : G.bic ? `El ${rol(p).n.toLowerCase()} no juega ahora.` : 'Las invocaciones juegan al final de la ronda.';
     if(G.bic && !esInv(p)) return 'Ahora juegan las invocaciones.';
     if(p.jugo) return 'Ese héroe ya jugó: primero van los otros.';
     return '';
@@ -622,7 +622,7 @@ const tablero = RAD => {
       else if(a.t === 'provocar') o.forEach(q => { q.prov = j.i; });
       let n = -1, pv = [];
       if(a.c != null && !a.zona){   // aparece la invocación, en el lugar de la anterior si la había
-        const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
+        const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i, nac: G.ronda}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
         if(n >= 0){ if(viva(G.P[n])) ev.push({t: 'seva', p: n}); G.P[n] = x; } else n = G.P.push(x) - 1;
         if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) <= NUEZ){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los que tenga hasta a 2 (dueño, 2026-12-29; antes, al lado)
       }
@@ -654,7 +654,9 @@ const tablero = RAD => {
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
   // Los héroes que todavía no jugaron en la ronda, y los bichos de un equipo que juegan al final.
   const quedan = (G, e) => G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
-  const bichos = (G, e) => G.P.map((_, i) => i).filter(i => { const p = G.P[i]; return viva(p) && esInv(p) && !quieta(p) && (e == null || p.e === e) && !(G.bic && G.bic.ya.includes(i)); });
+  // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció.
+  const nuevo = (G, p) => p.nac === G.ronda && esInv(p) && !quieta(p);
+  const bichos = (G, e) => G.P.map((_, i) => i).filter(i => { const p = G.P[i]; return viva(p) && esInv(p) && !quieta(p) && !nuevo(G, p) && (e == null || p.e === e) && !(G.bic && G.bic.ya.includes(i)); });
   // Las que pueden jugar ahora: la que quedó a mitad de su jugada, la invocación a la que le toca, o los héroes.
   const libres = (G, e) => G.sigue >= 0 ? (G.P[G.sigue].e === e ? [G.sigue] : []) : G.bic ? (e === G.turno ? [G.bic.i] : []) : quedan(G, e);
   // Alguien no contesta y el GM hace pasar el turno: pasa una ficha que no jugó (la que menos se pierde).
@@ -1196,7 +1198,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {sigiloPrimero, yaUso, cambiaItem, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {nuevo, sigiloPrimero, yaUso, cambiaItem, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

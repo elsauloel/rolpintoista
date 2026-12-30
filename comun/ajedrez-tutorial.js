@@ -42,8 +42,8 @@ const AjedrezTutorial = (() => {
     {n: 1, i: 0, t: 'ataque', b: TQ, b_: 'Todavía tiene la acción. Tocá al <b>Tanque</b>: con el Cuerno le saca 4, no 3.', ok: 'Le saca 4 en vez de 3. Confirmá con el <b>✔</b>.'},
     {n: 1, i: 0, at: en(5, 7), cierra: 1, c: 'Y le queda el movimiento: el orden lo elegís vos. <b>Alejate</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: '¡Todo eso, en un turno! Ahora viene el <b>Asalto</b>…'},
     {n: 2, i: 1, t: 'curar', b: 0, cierra: 1, h: 'Lo envenenó: pierde 1 por ronda. Tocá al <b>Support</b>.', a: '<b>Curar</b> también saca lo malo: veneno, raíces, maldición. Tocalo.', b_: 'Tocá al <b>Warrior</b>.', ok: 'Se cura, y chau veneno. Confirmá con el <b>✔</b>.', rojo: 'También lo saca el <b>Agua bendita</b>, que es un consumible.'},
-    {n: 3, i: 2, t: 'invocar', donde: en(4, 7), cierra: 1, h: 'Te queda el <b>Summoner</b>. Tocalo.', a: 'Te queda el <b>Summoner</b>, que trae un bicho. Tocá <b>Lobo</b>.', b_: 'Elegí dónde aparece: la casilla que brilla.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Cuando jugaron todos los héroes, <b>al final de la ronda juegan los bichos</b>.'},
-    {n: 4, i: LOBO, t: 'ataque', b: TQ, at: en(4, 6), ronda: 5, h: 'Le toca a tu <b>Lobo</b>. Tocalo.', c: 'Le toca a tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.', b_: 'Tocá al <b>Tanque</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Así juega un bicho: <b>una vez por ronda</b>, sin gastarte el turno.'},
+    {n: 3, i: 2, t: 'invocar', donde: en(4, 7), cierra: 1, h: 'Te queda el <b>Summoner</b>. Tocalo.', a: 'Te queda el <b>Summoner</b>, que trae un bicho. Tocá <b>Lobo</b>.', b_: 'Elegí dónde aparece: la casilla que brilla.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Los bichos juegan <b>al final de la ronda</b>. El recién invocado espera a la siguiente: vamos hasta ahí.'},
+    {n: 4, i: LOBO, t: 'ataque', b: TQ, at: en(4, 6), ronda: 6, h: 'Le toca a tu <b>Lobo</b>. Tocalo.', c: 'Le toca a tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.', b_: 'Tocá al <b>Tanque</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'Así juega un bicho: <b>una vez por ronda</b>, sin gastarte el turno.'},
     {n: 4, listo: 1}
   ];
   const RIVAL2 = [{i: AS, at: en(6, 7), t: 'daga', b: 0}, {i: TI, at: en(2, 5)}, {i: TQ}];
@@ -78,7 +78,9 @@ const AjedrezTutorial = (() => {
     return {i, at, via: '', t: o ? 'ataque' : '', b: o ? o.b : -1};
   }
   // La juega en la mesa.
-  function contesta(D){ const nueva = !(D.aj.sigue >= 0), r = J.mover(D, 1, rival(D.aj)); if(!r.error && nueva) D.aj.guion = (D.aj.guion || 0) + 1; return r; }
-  return {AJ, contesta, parte, escenaPoner, PONE, TI, TQ, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
+  // El recién invocado no juega esa ronda (dueño, 2026-12-30): en la segunda parte, para que el lobo se use igual, se adelanta hasta el final de la siguiente.
+  function adelanta(G){ if(G.mas !== 1 || G.ronda !== 5 || G.salto || !(G.P[LOBO] && AJ.viva(G.P[LOBO]))) return; G.salto = 1; G.P.forEach((p, i) => { p.jugo = i !== LOBO; }); G.turno = 0; G.bic = {va: 0, ya: [LOBO], i: LOBO}; G.ult.ev = [...G.ult.ev, {t: 'bichos'}]; }
+  function contesta(D){ const nueva = !(D.aj.sigue >= 0), r = J.mover(D, 1, rival(D.aj)); if(!r.error && nueva) D.aj.guion = (D.aj.guion || 0) + 1; if(!r.error) adelanta(D.aj); return r; }
+  return {AJ, contesta, adelanta, parte, escenaPoner, PONE, TI, TQ, escena, PASOS, TOTAL, RIVAL, rival, W, M, S, SH, T, A, CAJA};
 })();
 if(typeof module !== 'undefined') module.exports = AjedrezTutorial;

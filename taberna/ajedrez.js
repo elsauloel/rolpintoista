@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231d').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231e').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -238,7 +238,7 @@ function ajTarjeta(i, ver){
   if(v <= 0){ const n = AJ.cadaver(D.aj, i); return `${nom}<small>${n ? `🪦 ${n} ronda${n > 1 ? 's' : ''} para levantarlo` : '🪦 ya no se levanta'}</small>`; }
   const sk = R.sk.map(s => AJ.skDe(p.bi, s)).map((s, k) => `<span class="${p.cd[k] ? 'falta' : 'ya'}">${s.ico}${p.cd[k] ? '⏳' + p.cd[k] : '✔'}</span>`).join(' '), mo = (c, x) => `<small class="mo${c}">${x}</small>`, escondido = p.uso && AJ.escondido(D.aj, i);
   const it = inv ? '' : ajVeDe(p.e) ? p.it ? mo('', `${AJ.ITEMS[p.it].ico} ${AJ.ITEMS[p.it].n}`) : mo(' nada', '🎒 vacía') : p.it || escondido ? mo('', '🎒 lleva algo') : mo(' nada', p.uso ? `🎒 vacía · usó ${AJ.ITEMS[p.uso].ico}` : '🎒 vacía');
-  return `${nom}<small>❤️ ${v}/${R.v}${ver && !AJ.quieta(p) ? inv ? ' · juega al final de la ronda' : p.jugo ? ' · ya jugó' : ' · no jugó' : ''}</small>${ajEstCortos(p).map(x => `<small class="es">${x}</small>`).join('')}${sk ? `<small class="cds">${sk}</small>` : ''}${it}`;
+  return `${nom}<small>❤️ ${v}/${R.v}${ver && !AJ.quieta(p) ? inv ? AJ.nuevo(D.aj, p) ? ' · recién llegó: juega la ronda que viene' : ' · juega al final de la ronda' : p.jugo ? ' · ya jugó' : ' · no jugó' : ''}</small>${ajEstCortos(p).map(x => `<small class="es">${x}</small>`).join('')}${sk ? `<small class="cds">${sk}</small>` : ''}${it}`;
 }
 function ajVeEqHtml(){
   const e = ajVeEq, G = D.aj, l = G.P.map((p, i) => i).filter(i => G.P[i].e === e && !(AJ.esInv(G.P[i]) && !AJ.viva(G.P[i]))), fl = (d, t, n) => `<button type="button" class="mini" data-aj-eq="${ajOtroEq(d)}" aria-label="${n}" title="${n}">${t}</button>`;
@@ -342,9 +342,9 @@ async function ajToca(q, dedo){
     if(ajPuede(q.f)){ if(!ajSel || ajSel.i !== q.f){
       if(!ajManejo(q.f)){ const paso = D.paso, quien = nombreSilla(AJ.maneja(D, q.f)); if(!(await Confirmar.preguntar(p.de && p.de === AJ.maneja(D, q.f) ? `Es el héroe de ${quien}.` : `Es el héroe del equipo, y esta ronda lo maneja ${quien}.`, {titulo: `¿Movés vos al ${AJ.TIPOS[p.rol].n}?`, si: 'Lo muevo yo'})) || !D || D.paso !== paso) return; }
  ajDeshacer(); ajElegirFicha(q.f); ajPintarTablero(); ajPintarHud(); } return; }
-    if(p.e === G.turno && AJ.esInv(p) && !AJ.quieta(p) && G.sigue < 0) return ajAvisaFicha(q.f, 'Juega al final de la ronda');
+    if(p.e === G.turno && AJ.esInv(p) && !AJ.quieta(p) && G.sigue < 0) return ajAvisaFicha(q.f, AJ.nuevo(G, p) ? 'Recién llegó: juega la ronda que viene' : 'Juega al final de la ronda');
     if(p.e === G.turno && G.sigue >= 0 && !AJ.quieta(p)) return ajAvisaFicha(G.sigue, 'Ahora actúa este');
-    if(p.e === G.turno && G.bic && !AJ.quieta(p)) return ajAvisaFicha(G.bic.i, 'Ahora juega este');
+    if(p.e === G.turno && G.bic && !AJ.quieta(p) && !AJ.nuevo(G, p)) return ajAvisaFicha(G.bic.i, 'Ahora juega este');
     if(p.e === G.turno && p.jugo) return ajAvisaFicha(q.f, 'Ya jugó: primero van los otros');
     if(p.e === G.turno && !(ajSel && AJ.quieta(p))) return toast(AJ.quieta(p) ? 'La Wallnut no juega: tapa el paso y los tiros.' : G.sigue >= 0 ? `Primero juega el ${ajBicho()}: terminá su turno.` : AJ.repite(D, q.f) ? `Nadie repite hasta que todos jueguen una: falta ${ajFaltan()}.` : 'Ese ya jugó esta ronda.');
     // Un rival al que ahora no se le puede hacer nada: hasta dónde se mueve (y, si hay uno elegido, por qué no).
@@ -1111,7 +1111,7 @@ function ajPanelHtml(){
   if(D.fase === 'espera') return `<h2>${AJ.MODOS[AJ.modo(D)].ico} ${AJ.MODOS[AJ.modo(D)].n}</h2><p>${ajComoTxt()} ${ajCasa() ? 'Son mínimo tres héroes, entre todos, y el tabernero pone la misma cantidad. ' : AJ.eqMesa(D) > 2 ? 'Todos los equipos llevan los mismos héroes, y es todos contra todos. ' : 'Los dos lados llevan los mismos héroes. '}${AJ.eqMesa(D) > 2 ? 'Gana el último en pie.' : 'Gana el que voltea a todos los del otro.'}</p>`;
   if(D.fase === 'fin') return `<h2>Partida terminada</h2>${ajSeVioFin() && !D.liquidada ? '<p class="chico">El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)</p>' : ''}`;
   if(G.paso === 'armar') return `<h2>Antes de empezar</h2><p class="chico">${AJ.cuantas(D)} héroes por ${AJ.eqMesa(D) > 2 ? 'equipo' : 'lado'}, sin repetir dentro del equipo. Se eligen de a uno, al ponerlos, viendo lo que ya pusieron los demás.</p>`;
-  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: tiene un movimiento y una acción (un ataque o un skill), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. Los bichos de los Summoners juegan todos al final de la ronda. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando, se acerca con la rueda y se corre arrastrando con la rueda apretada. Tab pasa de un héroe tuyo a otro, A es el ataque, 1 y 2 los skills, 3 el consumible, y el botón derecho cancela, de a un paso.'}</p>`;
+  return `<h2>${esc(ajEstadoTxt().replace(/^[^\p{L}¿¡]+/u, ''))}</h2><p class="chico">Un héroe por turno: tiene un movimiento y una acción (un ataque o un skill), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. Los bichos de los Summoners juegan todos al final de la ronda; el recién invocado, desde la siguiente. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. ${ajCel() ? 'Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.' : 'Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando, se acerca con la rueda y se corre arrastrando con la rueda apretada. Tab pasa de un héroe tuyo a otro, A es el ataque, 1 y 2 los skills, 3 el consumible, y el botón derecho cancela, de a un paso.'}</p>`;
 }
 // Sentarse: por plata, con el cartel de siempre; amistoso, directo. El GM también puede sentarse, entre jugadores.
 function ajSentarHtml(libres){

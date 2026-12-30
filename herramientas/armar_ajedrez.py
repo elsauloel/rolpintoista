@@ -2,7 +2,7 @@
 Uso, desde la raíz del repo:
   python3 herramientas/armar_ajedrez.py            → rehace ajedrez/jugar.html a partir de taberna/taberna.html (hay que correrlo cada vez que cambia esa página o las marcas ?v=)
   python3 herramientas/armar_ajedrez.py --suelto D dominio.com → además deja en D el sitio completo, listo para subir a su propio dominio (la portada queda en la raíz)"""
-import re, shutil, sys
+import re, shutil, subprocess, sys
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent
 h = (R / 'taberna/taberna.html').read_text(encoding='utf-8')
@@ -47,4 +47,12 @@ if '--suelto' in sys.argv:
     dom = sys.argv[sys.argv.index('--suelto') + 2]; i = D / 'index.html'
     i.write_text(i.read_text(encoding='utf-8').replace('<meta name="robots" content="noindex">\n', '').replace('content="img/compartir.jpg"', f'content="https://{dom}/img/compartir.jpg"'), encoding='utf-8')
     for c in ('lib', 'musica'): shutil.copytree(R / 'taberna' / c, D / 'taberna' / c)
+    # Que no quede rastro de la campaña (dueño, 2026-12-30: «compartir este jueguito sin que la gente llegue al proyecto de rol»): el código va sin comentarios (esbuild; no toca los nombres) y al final se revisa.
+    fs = [x for x in D.rglob('*') if x.suffix in ('.js', '.css') and '.min.' not in x.name]
+    for x in fs: subprocess.run(['npx', '--yes', 'esbuild@0.25.0', str(x), '--minify-whitespace', '--charset=utf8', '--legal-comments=none', '--allow-overwrite', f'--outfile={x}', '--log-level=error'], check=True)
+    for x in D.glob('*.html'): x.write_text(re.sub(r'<!--.*?-->\n?', '', x.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')
+    malo = re.compile(r'rol[ -]?pinto[ií]sta|github|elsaulo|firebase/firestore', re.I)
+    for x in D.rglob('*'):
+        if x.suffix in ('.html', '.js', '.css', '.json', '.svg'):
+            for m in malo.finditer(x.read_text(encoding='utf-8')): print('⚠ rastro en', x.relative_to(D), '→', x.read_text(encoding='utf-8')[max(0, m.start() - 50):m.end() + 40].replace('\n', ' '))
     print(D, round(sum(x.stat().st_size for x in D.rglob('*') if x.is_file()) / 1e6, 1), 'MB')

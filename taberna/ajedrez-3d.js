@@ -563,6 +563,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   // `sigue`: hasta dónde va después de juntar una cajita de paso; el que la movió ya la tiene ahí.
   async function andar(i, camino, sigue){
+    if(!fichas[i]) return;   // (ya no está: jugadas que llegaron muy pegadas)
     if(sigue != null && fichas[i].casilla === sigue) return; const g = fichas[i], A1 = ANDA[g.rol] || ANDA.warrior, va = camino.indexOf(g.casilla), l = va >= 0 ? camino.slice(va + 1) : camino.slice(-1); let n = 0;   // el que la movió ya la vio caminar: al confirmar no se repite (dueño, 2026-12-27). Si pisó un cepo a mitad de camino, vuelve hasta ahí
     if(!l.length) return;
     mirar(g, l[0]); if(g.rol === 'avispon') suena('bzz', 0, .5); if(A1.antes) await A1.antes(g);

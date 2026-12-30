@@ -15,6 +15,7 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 - `FB_CONFIG` en null: se juega solo contra la compu y el botón de invitar dice «muy pronto». Al pegar el `firebaseConfig` del proyecto nuevo se prende solo.
 - Salas: `salas/<código de 8 letras>` con `miembros/<uid>` y `momentos/<id>` (la mesa, como en la taberna). No se pueden listar; adentro solo escriben los que entraron. Cada navegador borra las que creó hace más de un día cuando arma otra.
 - Arranca en «Por equipos» de dos: si nadie entra por el enlace, ese lugar lo juega la compu. Sin reloj de entrada.
-- Dominio propio: `python3 herramientas/armar_ajedrez.py --suelto <carpeta vacía> <dominio>` deja el sitio completo (unos 12 MB, casi todo música, que se baja recién al usarla) para subirlo a Cloudflare Pages. En el dominio de Firebase
-  Authentication hay que sumar ese dominio a los autorizados.
+- **El sitio público va aparte y sin rastros del rol** (dueño, 2026-12-30: «compartir este jueguito sin que la gente llegue al proyecto de rol»): se publica en Cloudflare Pages, conectado a este repo, rama `nueva-version`, con
+  `python3 herramientas/armar_ajedrez.py --suelto dist ajedrezpintoista.pages.dev` como comando y `dist` como carpeta. Cada push publica los dos. Ese armado saca los comentarios y avisa («⚠ rastro en…») si algo nombra a la campaña.
+  La dirección de esta carpeta en GitHub Pages es solo para probar: no se comparte. Cuando ande la otra, que salte a la nueva.
 - Falta: partida guiada para el que nunca jugó; y que el consumible del rival y el que está en sigilo no viajen a la pantalla del otro (hoy un tramposo con conocimientos los podría leer: entre amigos no importa).

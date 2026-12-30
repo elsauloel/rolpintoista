@@ -117,3 +117,10 @@ Compu contra compu, separando las dos cosas (poner primero o segundo × mover pr
 - **Con la Embestida gastando las dos cosas** (dueño, 2026-12-28), poner 1º y jugar 2º / poner 2º y jugar 2º gana: con 3 héroes, 55 / 61; con 4, 48 / 60; con 5, 43 / 43; con 6, 31 / 40; con 8, 36 / 43 (260 partidas). O sea que con 5 o más conviene jugar primero, y así lo elige la compu.
 
 - ✅ **☄️ Bola de fuego: flor, 2 en el centro y 1 alrededor, sin espera al principio** (dueño, 2026-12-29; unas horas antes había elegido el triángulo de 2). Medido con la compu contra sí misma: cuánto gana el equipo con Mago si el otro no lo lleva (3 / 4 / 5 héroes). Hoy, en flor de 2 y desde la ronda 2: 47 / 48 / 60. Sin espera, en flor de 2: 61 / 67 / 56. En flor de 1: 40 / 46 / 48. **En triángulo de 2 (la forma del cepo): 52 / 52 / 50.** Cuánto gana el que tiene Mago y además juega primero: hoy 51 / 43 / 57 · flor de 2: 69 / 69 / 57 · flor de 1: 41 / 44 / 49 · triángulo: 60 / 59 / 50.
+
+## Después de la puesta online del Ajedrez (dueño, 2026-12-30), en este orden
+
+- [ ] **AJ1** · «que las invocaciones tengan un turno gratis genera situaciones raras, dos turnos seguidos del mismo equipo por ejemplo. Me gustaría probar si teniendo su propio turno cambia mucho la calidad del personaje»: simular el Summoner
+  con el bicho jugando su propio turno (como un héroe más en la rueda) contra lo de hoy (de regalo), con 3, 4 y 5 héroes y los tres bichos; pasarle los números antes de tocar la regla.
+- [ ] **AJ2** · un tráiler nuevo: primero charlar cómo sería.
+- [ ] **AJ3** · el tutorial o partida guiada, para el que nunca jugó.

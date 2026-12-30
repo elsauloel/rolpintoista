@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1230l"></script>
+<script src="tres-copas.js?v=ajedrez1230m"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1230l"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1230l"></script>
+<script src="ajedrez.js?v=ajedrez1230m"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1230m"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17865,6 +17865,13 @@ prueba('♟️ Ajedrez: más de dos equipos en la práctica (2026-12-27): zonas,
   D.aj.turno = 0; D.aj.P.forEach(p => { if(p.e === 3) p.v = 0; }); B.saltear(D); igual(D.aj.fuera, [3], 'avisa quién quedó afuera'); B.rendirse(D, 0); cierto(D.fase === 'fin' && D.aj.gana > 0 && D.aj.gana !== 3, 'si me rindo, gana la que venía mejor');
   // Al último del equipo que sigue le explota la cajita al empezar la ronda: le toca al que viene después.
   { const H = A.nuevaDe('taberna', [['mago', 'tanque'], ['mago', 'tanque'], ['mago', 'tanque']], sem(9)), Y = A.de(H); H.turno = 0; H.P.forEach(p => { p.jugo = true; if(p.e === 1){ p.v = p.rol === 'mago' ? 1 : 0; p.it = ''; } }); H.P.find(p => p.e === 0).jugo = false; H.ronda = 4; H.cj = 'normal'; H.tr = 1; H.cae = H.P.find(p => p.e === 1 && p.v).p; Y.pasar(H); igual([H.ronda, H.turno, A.enPie(H)], [5, 2, [0, 2]], 'no se traba'); }
+});
+prueba('♟️ Ajedrez: elegir al azar (2026-12-30): mira el tablero, sale cualquier consumible y no repite', () => {
+  const A = Ajedrez.para(5), G = A.vacia('bosque', 3, 1); G.P = [{e: 0, rol: 'debuffer', it: 'potas', p: 80, v: 5}, {e: 1, rol: 'mago', it: 'ankh', p: 10, v: 5}];
+  const it = {}, ro = {}; for(let k = 0; k < 4000; k++){ const x = A.heroeAlAzar(G, 1, 'tanque'); it[x.it] = (it[x.it] || 0) + 1; ro[x.r] = (ro[x.r] || 0) + 1; cierto(x.r === 'summoner' ? A.BICHOS.includes(x.bi) : !x.bi, 'bicho'); }
+  cierto(!it.ankh && !ro.mago && !ro.tanque, 'ni el que ya lleva el compañero, ni el héroe repetido, ni el que salió recién'); igual(Object.keys(it).length, Object.keys(A.ITEMS).length - 1, 'todos los demás consumibles pueden salir'); igual(Object.keys(ro).length, 6, 'y todos los demás héroes');
+  cierto(it.antidoto > it.gancho * 2, 'contra un Debuffer, el Agua bendita sale más');
+  const n = {}; for(let k = 0; k < 4000; k++){ const i = A.itemAlAzar(A.vacia('bosque', 3, 1), 1, 'warrior', []); n[i] = (n[i] || 0) + 1; } cierto(n.ankh > n.revive * 2 && n.ankh < 1800 && n.revive > 40, 'el que mejor le rinde sale más, pero no siempre');
 });
 prueba('♟️ Ajedrez: la pelea para aprender (2026-12-30): cada paso se puede hacer, las cuentas cierran y se gana', () => {
   const X = AjedrezTutorial, A = X.AJ, G = X.escena(), v = () => G.P.map(p => p.v).join(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ': ' + r.error); };

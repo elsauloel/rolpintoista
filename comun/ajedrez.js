@@ -111,6 +111,17 @@ const tablero = RAD => {
   const buenos = r => Object.keys(ITEMS).filter(k => rinde(r, k) >= 2).sort((a, b) => rinde(r, b) - rinde(r, a)).slice(0, 4);
   const itemDe = (r, usados, rnd) => { const l = buenos(r).filter(k => !usados.includes(k)); return l.length ? l[Math.floor((rnd || Math.random)() * l.length)] : itemPara(r, usados, 0, rnd); };
 
+  // 🎲 «Al azar» para el que juega (dueño, 2026-12-30): el héroe, mirando lo que ya hay en el tablero como la compu (`eligeRol`); el consumible, más seguido los que le rinden, pero puede salir cualquiera que no lleve otro del equipo (para probarlos todos).
+  const itemAlAzar = (G, e, r, usados, rnd) => {
+    const z = rnd || Math.random, l = Object.keys(ITEMS).filter(k => !usados.includes(k)), p = k => Math.exp(rinde(r, k) / 8) + (k === 'antidoto' ? conAgua(G, e) * 6 : 0); if(!l.length) return itemDe(r, usados, z);
+    let x = z() * l.reduce((s, k) => s + p(k), 0); return l.find(k => (x -= p(k)) < 0) || l[l.length - 1];
+  };
+  // `sin`: el héroe que salió recién, para que al volver a tocar salga otro.
+  function heroeAlAzar(G, e, sin, rnd){
+    const z = rnd || Math.random; let r = eligeRol(G, e, 40, z); for(let k = 0; k < 20 && r === sin; k++) r = eligeRol(G, e, 40, z);
+    return {r, it: itemAlAzar(G, e, r, puestos(G, e).map(p => p.it), z), bi: r === 'summoner' ? BICHOS[Math.floor(z() * 3)] : ''};
+  }
+
   // ---------- El tablero ----------
   // Las filas de salida crecen con el tablero, para que el medio no quede larguísimo: 3 con radio 5, 4 con 6 y 7, 5 con 8 y 9, 6 con 10 (en el medio quedan 5, 5, 7, 7, 9 y 9).
   const F = 2 * RAD + 1, ANCHO = F, SALIDA = 3 + Math.ceil((RAD - CHICO) / 2), W = f => ANCHO - Math.abs(f - RAD), id = (c, f) => f * ANCHO + c, CEL = [];
@@ -1169,7 +1180,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

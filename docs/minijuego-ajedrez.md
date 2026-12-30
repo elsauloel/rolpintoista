@@ -294,6 +294,9 @@ En la página de inicio, con o sin sesión: **🤖 Contra la compu** (`taberna.h
 - **El mapa que viene marcado** (dueño, 2026-12-28): uno al azar cada vez que se abre el menú de una mesa nueva, sin repetir el de la vez anterior en ese aparato (`mapaNuevo`), y, al terminar una partida, uno distinto del que se jugó (`mapaAlAzar`). Se puede cambiar, como siempre.
 - **El veneno se ve** (dueño, 2026-12-29): una viborita verde le da vueltas al envenenado, ondulando, mientras le dura (`viborita`, `g.ven`), como la calavera de la Maldición. El **Amuleto** también (dueño, 2026-12-30; `amuleto`, `g.amu`): el ojito azul gira del lado opuesto a la calavera, hasta que para el golpe o se lo rompen.
 
+## 🎲 Elegir al azar (2026-12-30)
+Idea de un amigo del dueño, al poner cada héroe: «🎲 Elegir uno al azar» elige el héroe mirando lo que ya hay en el tablero (`eligeRol`, la misma cabeza que la compu) y le carga un consumible: más seguido los que le rinden (`RINDE`), pero puede salir cualquiera, para probarlos (`heroeAlAzar`, `itemAlAzar`). Se puede volver a tocar, cambiar el consumible, y el lugar lo elige el jugador. En la lista de consumibles también hay un 🎲. Los equipos prearmados quedaron afuera: el azar por héroe contesta a lo que pone el rival.
+
 ## 🎓 Aprender a jugar (2026-12-30)
 Decidido con el dueño: **una pelea corta, no una explicación**. Un cartelito de una frase dice qué hacer y brilla lo que hay que tocar; tocar otra cosa no hace nada; se puede saltear siempre.
 - **Primero, la cámara** (pedido suyo): girar, acercar, mover, ángulo y alejar, cada uno haciéndolo (con los dedos o con el mouse, según el aparato). «Siguiente» pasa el que no sale.

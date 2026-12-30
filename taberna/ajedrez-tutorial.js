@@ -12,7 +12,7 @@ const ajGuia = (() => {
     const M = {...AJ.mesaNueva({ajMapa: 'bosque', ajModo: 'practica', ajPlata: false, ajReloj: false, ajCajas: 'no', log: ['Una pelea corta para aprender.']}), ver: TABERNA_VER};
     AJ.sentar(M, TC.silla({tipo: 'pj', uid: yo, n: 'Vos', f: 0})); AJ.nuevaMano(M); M.aj = X.escena(); M.aj.P.forEach(p => { if(!p.e) p.de = M.sillas[0].id; });
     Object.assign(S, {va: true, k: 0, rojo: '', aviso: '', paso: M.paso, fuego: false, cam: /[?&]camara=0/.test(location.search) ? -1 : 0}); mesaReal = null; ajVeRol = true;
-    cambiarDeMesa({id: 'tutorial', local: true, data: {datos: M, creadoPor: yo}}); document.body.classList.add('aj-tuto', 'sin-lado'); try{ localStorage.setItem('ajAprendio', '1'); }catch(_){}
+    cambiarDeMesa({id: 'tutorial', local: true, data: {datos: M, creadoPor: yo}}); document.body.classList.add('aj-tuto', 'sin-lado');
   }
   // ¿Ya se hizo lo de ese paso?
   function hecho(s){
@@ -121,7 +121,7 @@ const ajGuia = (() => {
   function salir(a){ S.sale = true; location.assign(a); }
   // Al terminar: los dos caminos.
   function finHtml(){
-    const gano = D.aj.gana === 0, dos = SITIO ? '<a class="boton" href="?sala=nuevo">📨 Invitar a un amigo</a>' : `<a class="boton" href="${INICIO}">Volver al inicio</a>`;
+    const gano = D.aj.gana === 0, dos = SITIO ? '<a class="boton" href="?sala=nuevo">⚔️ Jugar contra un amigo</a>' : `<a class="boton" href="${INICIO}">Volver al inicio</a>`;
     return `<div class="aj-res bien">${gano ? '🎓 ¡Ya sabés jugar!' : '🎓 Casi casi'}</div><div class="aj-tit">${gano ? 'Hay ocho héroes, tres lugares y un montón de objetos para descubrir. El resto está en el <b>?</b>, arriba.' : 'El Tanque aguantó. Con lo que ya sabés, la próxima cae.'}</div><div class="aj-pie aj-guia-fin">${gano ? '' : '<a class="boton prin" href="?practica=1&tutorial=1&camara=0">↻ Probar de nuevo</a>'}<a class="boton${gano ? ' prin' : ''}" href="?practica=1">🤖 Jugar contra la compu</a>${gano ? dos : ''}</div>`;
   }
   return {PIDE, va, abrir: () => { abrir(); tic(); }, toque, frena, rojo, espera, cuadro, finHtml, toca, estado: S};

@@ -7,7 +7,7 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 
 | Archivo | Qué es |
 |---|---|
-| `index.html`, `portada.css`, `img/` | La portada: jugar contra la compu, invitar a un amigo. `./?s=<código>` (el enlace que se comparte) va derecho a la mesa |
+| `index.html`, `portada.css`, `img/` | La portada: jugar contra la compu, jugar contra un amigo. `./?s=<código>` (el enlace que se comparte) va derecho a la mesa |
 | (en la portada) 🎵 | El botón de música (dueño, 2026-12-30): suena el tema del menú desde el primer toque; usa `taberna/musica-ajedrez.js` y la misma preferencia que el juego |
 | `img/trailer.mp4` | 🎬 El tráiler (lo arma `herramientas/trailer/`, achicado a 720×1280). Se abre encima de la portada y se baja recién al tocarlo |
 | `jugar.html` | El juego. **No se edita a mano**: lo arma `herramientas/armar_ajedrez.py` desde `taberna/taberna.html` (saca lo que es de la campaña: `data-campana`, los otros dos juegos y el ☰) |
@@ -22,5 +22,5 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 - **El sitio público va aparte y sin rastros del rol** (dueño, 2026-12-30: «que sea un proyecto en sí mismo»): tiene su repositorio propio y privado, `batallitas` (al lado de este), y Cloudflare Pages publica su carpeta `sitio` en cada push a `main`.
   **Al cambiar el juego**: `bash herramientas/publicar_batallitas.sh`, y commit y push allá también. Ese armado saca los comentarios y no copia nada si queda algo que nombre a la campaña.
   La dirección de esta carpeta en GitHub Pages es solo para probar: no se comparte.
-- 🎓 **Aprender a jugar** (dueño, 2026-12-30): `jugar.html?practica=1&tutorial=1`, desde la portada. A quien toca «Jugar contra la compu» por primera vez se le ofrece (`#primera`; no, si ya jugó en ese aparato: `localStorage` `ajAprendio`, `ajMapaUltimo` o `dueloNombre`). El código: `taberna/ajedrez-tutorial.js` y `comun/ajedrez-tutorial.js`.
+- 🎓 **Aprender a jugar** (dueño, 2026-12-30): `jugar.html?practica=1&tutorial=1`, desde la portada. A quien toca «Jugar contra la compu» se le ofrece cada vez (`#primera`), hasta que tilde «No volver a mostrar» (`localStorage` `ajNoMostrar`). El enlace queda siempre en la portada y en el menú de la práctica. El código: `taberna/ajedrez-tutorial.js` y `comun/ajedrez-tutorial.js`.
 - Falta: que el consumible del rival y el que está en sigilo no viajen a la pantalla del otro (hoy un tramposo con conocimientos los podría leer: entre amigos no importa).

@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230u').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230v').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -419,7 +419,7 @@ function ajPintarTablero(){
     else if(ajSel){
       const p = G.P[ajSel.i];
       const don = ajDonde(); if(!ajGiros().length) don.forEach((_, c) => { luz[c] = 0x7a30e8; }); const q = ajEncima && don.get(ajEncima.c);
-      if(q){ (q.zona || []).forEach(c => { luz[c] = {bomba: 0xf02008, botella: 0xf02008, cepo: 0xff5a00, revive: 0x14b048, bola: 0xf02008}[q.it || q.t]; }); if(q.t === 'bola') q.zona.slice(1).forEach(c => { luz[c] = 0xff6a00; }); if(q.fin != null) luz[q.fin] = 0x14b048; if(q.t === 'wallnut'){ AJ.CEL.forEach(c => { if(c !== q.c && AJ.dist(c, q.c) <= AJ.NUEZ && !AJ.obstaculos(G)[c]) luz[c] = 0xff6a00; }); luz[q.c] = 0xffffff; ajProvocaria(q.c).forEach(k => { luz[G.P[k].p] = 0xf02008; bla[k] = {c: 0xff3a14, f: true}; }); } }   // qué va a tocar
+      if(q){ (q.zona || []).forEach(c => { luz[c] = {bomba: 0xf02008, botella: 0xf02008, cepo: 0xff5a00, revive: 0x14b048, bola: 0xf02008}[q.it || q.t]; }); if(q.t === 'bola' || q.it === 'bomba') q.zona.slice(1).forEach(c => { luz[c] = 0xff6a00; }); if(q.fin != null) luz[q.fin] = 0x14b048; if(q.t === 'wallnut'){ AJ.CEL.forEach(c => { if(c !== q.c && AJ.dist(c, q.c) <= AJ.NUEZ && !AJ.obstaculos(G)[c]) luz[c] = 0xff6a00; }); luz[q.c] = 0xffffff; ajProvocaria(q.c).forEach(k => { luz[G.P[k].p] = 0xf02008; bla[k] = {c: 0xff3a14, f: true}; }); } }   // qué va a tocar
       if(don.size && ajSel.arma !== 'embestida'){ /* solo dónde aparece */ }
       else if(ajSel.salta) AJ.saltos(G, ajSel.i).forEach(c => { luz[c] = 0x7a30e8; });
       else if(ajSel.at === p.p) AJ.pasos(G, ajSel.i).forEach((_, c) => { if(c !== p.p && !luz[c]) luz[c] = 0x0aa585; });
@@ -481,7 +481,7 @@ function ajEstadoTxt(){
   if(G.P[ajSel.i].nue) return '🎁 ¿Juntás la cajita?';
   if(ajSel.salta) return '👆 Tocá adónde va';
   if(ajUsando() && ajSel.arma !== 'item') return '✔ para usarlo, ✕ para no';
-  if(ajSel.arma === 'item' && ajArmadas().length){ const it = G.P[ajSel.i].it; return ajDonde().size ? `👆 ${{bomba: 'Tocá dónde cae la bomba', botella: 'Tocá dónde se rompe la botella', cepo: 'Tocá dónde escondés el cepo: ocupa tres casillas juntas', revive: 'Tocá al caído que querés levantar', gancho: 'Tocá de qué se cuelga: un obstáculo o un rival'}[it]}` : it === 'antidoto' || it === 'ojo' ? it === 'antidoto' ? '👆 Tocá a quién se la tira' : '👆 Tocá a quién se lo da' : '✔ para usarlo, ✕ para no'; }
+  if(ajSel.arma === 'item' && ajArmadas().length){ const it = G.P[ajSel.i].it; return ajDonde().size ? `👆 ${{bomba: 'Tocá dónde cae la bomba: 2 ahí y 1 a los de al lado', botella: 'Tocá dónde se rompe la botella', cepo: 'Tocá dónde escondés el cepo: ocupa tres casillas juntas', revive: 'Tocá al caído que querés levantar', gancho: 'Tocá de qué se cuelga: un obstáculo o un rival'}[it]}` : it === 'antidoto' || it === 'ojo' ? it === 'antidoto' ? '👆 Tocá a quién se la tira' : '👆 Tocá a quién se lo da' : '✔ para usarlo, ✕ para no'; }
   if(ajMarcaLejos().length && !ajArmadas().length) return '🧴 Los marcados lo necesitan, pero están lejos: acercate';
   if(ajSel.arma === 'embestida' && ajDonde().size) return `👆 Tocá ${ajArmadas().some(o => o.b >= 0) ? 'al rival que embiste, o ' : ''}hasta dónde corre (violeta)${G.P[ajSel.i].hizo ? '' : G.P[ajSel.i].mov || ajSel.at !== G.P[ajSel.i].p ? '. Con eso termina' : ': si no pega, le queda el ataque'}`;
   if(ajDonde().size) return `👆 Tocá dónde ${ajSel.arma === 'bola' ? 'cae la Bola de fuego: 2 ahí, 1 a los de al lado, y queda prendido' : ajSel.arma === 'wallnut' ? 'plantás la nuez' : 'aparece el ' + AJ.TIPOS[AJ.bichoDe(G.P[ajSel.i])].n.toLowerCase()}`;

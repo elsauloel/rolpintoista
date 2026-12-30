@@ -80,7 +80,7 @@ const tablero = RAD => {
     antidoto: {n: 'Agua bendita', ico: '💧', alc: 2, cura: 2, txt: 'Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, y le cura 2. A un rival: le rompe el escudo, el amuleto y el cuerno.'},
     cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.'},
-    bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 1, txt: 'La tira hasta a 3 casillas: 1 de daño en esa casilla y en las de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
+    bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 2, txt: 'La tira hasta a 3 casillas: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
     revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hasta que se mueva o actúe queda titilando: nadie le puede hacer nada. Hay 3 rondas para usarla.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
@@ -426,7 +426,7 @@ const tablero = RAD => {
     return out;
   }
   // Qué le haría a cada uno (para mostrarlo antes de confirmar): [{i, d, m}] (d negativo = cura · m = cae).
-  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d - (a.t === 'bola' && j !== a.cen ? 1 : 0))) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(!a.saca && (a.t === 'curar' || a.it === 'antidoto') && enfermo(G, j) ? {sana: males(G, j)} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
+  const efecto = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d - ((a.t === 'bola' || a.it === 'bomba') && j !== a.cen ? 1 : 0))) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(!a.saca && (a.t === 'curar' || a.it === 'antidoto') && enfermo(G, j) ? {sana: males(G, j)} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
   // El que cae queda tirado en su casilla (se le puede pasar por encima; quedarse ahí, no: `pisaCaido`). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
   const CADAVER = 3;
   const cadaver = (G, i) => { const p = G.P[i]; return !p || viva(p) || esInv(p) || anillo(p.p) < limite(G, G.ronda) ? 0 : Math.max(0, Math.min(CADAVER, CADAVER + 1 + (p.cae || G.ronda) - G.ronda)); };
@@ -467,7 +467,7 @@ const tablero = RAD => {
     if(it === 'cuerno') uno({ob: ami.filter(j => dist(at, pos(j)) <= I.alc)});
     if(it === 'antidoto') ami.forEach(j => { const q = G.P[j]; if(dist(at, pos(j)) <= I.alc && (falta(j) || enfermo(G, j))) uno({b: j, ob: [j], cura: I.cura}); });
     if(it === 'antidoto') riv.forEach(j => { const l = dist(at, pos(j)) <= I.alc && !(p.prov >= 0 && viva(G.P[p.prov]) && p.prov !== j) ? bueno(G, j) : []; if(l.length) uno({b: j, ob: [j], saca: l}); });
-    if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(!(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, d: I.d, zona: [c, ...VEC[c]]}); });
+    if(it === 'bomba') a(I.alc).forEach(c => { const o = N.filter(j => dist(c, pos(j)) <= 1); if(!(p.prov >= 0 && viva(G.P[p.prov]) && !o.includes(p.prov))) uno({c, ob: o, cen: N.find(j => pos(j) === c), d: I.d, zona: [c, ...VEC[c]]}); });
     if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
     if(it === 'cepo') CEL.forEach(c => { if(dist(at, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, at, c, cepoVale(G, i, at)); if(zona) uno({c, zona}); });   // (desde donde se lo llevó; si caminó, el rival ve la caminata pero no el cepo)

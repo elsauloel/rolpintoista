@@ -1,0 +1,1613 @@
+#aj-3d .aj-et
+#aj-barra .aj-acc
+#aj-barra .aj-mano.ocho
+#aj-barra .aj-uno3
+#aj-barra [data-aj-det]
+#aj-barra [data-aj=equipar]
+#aj-ppt .aj-dado.rueda
+#panel [data-aj-sentar]
+#panel [data-plata]
+#reglas-pers-gm ul
+#sala .asiento[data-sid="{0}"] .tirar-tarjeta
+#sala .asiento[data-sid]
+#sala .asiento[data-sid]:not(.se-va)
+#volver a
+(el tabernero se queda {0})
+(empezaste la mano con {0})
+(hasta {0})
+(max-width:820px),(max-height:520px) and (pointer:coarse)
+(para seguir, {0})
+(pillo {0}{1})
+(prefers-reduced-motion: reduce)
+(sin permiso: faltan pegar las reglas)
+(tenés {0}: vas con todo)
+(una por copa)
+(ve doble: en realidad viene {0} de lo que cree)
+(vuelta {0})
+({0} a {1}: decide {2}, que puso más)
+, con todo
+, deja {0}
+, y falta{0}
+, y no le queda con qué subir
+, y viene de racha ({0})
+. Decía la verdad.
+. Dejás {0} en el pozo
+. En la ficha {0} quedan <b>{1}</b>
+. ¡Era sanata!
+.aj-mecha i
+.asiento,.vasos,#centro > *
+.cabecera h1
+.centro-tirar button
+.cfj-fondo{position:fixed;inset:0;z-index:100020;background:rgba(6,8,14,.62);display:flex;align-items:center;justify-content:center;padding:12px;font-family:system-ui,sans-serif} .cfj-caja{width:min(520px,100%);background:#141a26;color:#e6e9f2;border:1px solid #39435c;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden} .cfj-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px;background:#1b2232;border-bottom:1px solid #2a3348;font-weight:800;font-size:16px} .cfj-cab button{background:none;border:none;color:#9aa6c4;font-size:18px;cursor:pointer;padding:0 4px} .cfj-cuerpo{padding:14px 16px 16px} .cfj-texto{margin:0;padding:12px 14px;background:#1a2030;border:1px solid #2a3348;border-radius:10px;line-height:1.45;font-size:14.5px;white-space:pre-line} .cfj-pie{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px} .cfj-pie button{border:none;border-radius:10px;padding:9px 18px;font-size:14.5px;font-weight:700;cursor:pointer;background:#2d6cdf;color:#fff} .cfj-pie button.peligro{background:#c0394f} .cfj-pie button.sec{background:#2a3348;color:#d6dcea} .cfj-pie button:focus-visible{outline:2px solid #ffd25a;outline-offset:2px} .cfj-ops{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-height:62vh;overflow:auto} .cfj-ops button{border:1px solid #39435c;border-radius:10px;padding:8px 12px;cursor:pointer;background:#1f2a40;color:#e6e9f2;text-align:left;font-size:14.5px;font-weight:700} .cfj-ops button:hover,.cfj-ops button:focus-visible{background:#2d6cdf;outline:none} .cfj-ops small{display:block;font-weight:400;opacity:.85;font-size:12.5px;margin-top:2px}
+.copas > .slot
+.dados3d-onda{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border:3px solid #FFD25A;border-radius:50%;opacity:0;pointer-events:none;box-shadow:0 0 14px rgba(255,190,60,.8);animation:dados3d-onda 1.6s ease-out infinite}@keyframes dados3d-onda{0%{transform:scale(.35);opacity:.95}100%{transform:scale(3.2);opacity:0}}.dados3d-onda.mala{border-color:#A020F0;box-shadow:0 0 18px rgba(150,20,255,.95),inset 0 0 12px rgba(210,10,40,.85);animation-duration:1.15s}.dados3d-rayo{position:absolute;font-size:34px;margin:-20px 0 0 -14px;opacity:0;pointer-events:none;filter:hue-rotate(215deg) saturate(2.2) drop-shadow(0 0 8px rgba(160,40,255,1));animation:dados3d-rayo 1.3s steps(1) infinite}.dados3d-triste{position:absolute;font-size:46px;margin:-80px 0 0 -23px;opacity:0;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6));animation:dados3d-triste 2.6s ease-in-out forwards}@keyframes dados3d-triste{0%{opacity:0;transform:translateY(-10px) scale(.8)}25%{opacity:1;transform:translateY(0) scale(1)}70%{opacity:1;transform:translateY(6px) rotate(-6deg)}100%{opacity:0;transform:translateY(14px) rotate(-8deg)}}.dados3d-estrella{position:absolute;margin:-12px 0 0 -12px;opacity:0;pointer-events:none;filter:drop-shadow(0 0 6px rgba(255,210,90,1));animation:dados3d-estrella 1.5s ease-in-out infinite}@keyframes dados3d-estrella{0%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1.15) rotate(90deg)}70%{opacity:.85;transform:scale(.8) rotate(160deg)}100%{opacity:0;transform:scale(.2) rotate(220deg)}}.dados3d-confeti{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;pointer-events:none;animation:dados3d-confeti linear forwards}@keyframes dados3d-confeti{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),calc(100vh + 40px)) rotate(var(--rot))}}.dados3d-guirnalda{position:absolute;left:0;right:0;top:-6px;height:60px;pointer-events:none;display:flex;justify-content:space-around;font-size:30px;opacity:0;animation:dados3d-guirnalda 2.8s ease-out forwards}@keyframes dados3d-guirnalda{0%{opacity:0;transform:translateY(-50px)}18%{opacity:1;transform:translateY(8px)}28%{transform:translateY(0)}80%{opacity:1}100%{opacity:0}}@keyframes dados3d-rayo{0%{opacity:0}8%{opacity:1}12%{opacity:.15}16%{opacity:1}26%{opacity:0}100%{opacity:0}}.dados3d-gota{position:absolute;font-size:18px;margin:-10px 0 0 -9px;opacity:0;pointer-events:none;animation:dados3d-gota 1.7s ease-in infinite}@keyframes dados3d-gota{0%{opacity:0;transform:translateY(-6px) scale(.6)}20%{opacity:1}100%{opacity:0;transform:translateY(48px) scale(1)}}
+.ppt-fondo{position:fixed;inset:0;z-index:99700;display:flex;align-items:center;justify-content:center;background:rgba(8,10,16,.55);font-family:Inter,system-ui,sans-serif} .ppt-caja{width:min(440px,calc(100vw - 32px));background:#1b2030;color:#e8ecf4;border:1px solid #39435c;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.55);padding:14px 16px 16px;text-align:center} .ppt-chica{text-align:left} .ppt-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:15px} .ppt-x{background:none;border:1px solid #39435c;color:#e8ecf4;border-radius:8px;padding:2px 10px;cursor:pointer;font-size:14px} .ppt-motivo{font-size:13px;color:#ffd25a;margin-bottom:4px} .ppt-contra{font-size:14px;margin:4px 0 6px;color:#c9d2e3} .ppt-tri{position:relative;height:250px;margin:6px auto 4px;width:300px} .ppt-elige{position:absolute;width:104px;height:104px;border-radius:50%;border:2px solid #39435c;background:#242b3f;color:#e8ecf4;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transition:transform .15s,border-color .15s,opacity .2s,box-shadow .15s} .ppt-elige span{font-size:46px;line-height:1} .ppt-elige small{font-size:12px;letter-spacing:.04em;color:#c9d2e3} .ppt-elige:hover:not([disabled]){transform:scale(1.08);border-color:#2d6cdf;box-shadow:0 0 0 4px rgba(45,108,223,.25)} .ppt-elige.arriba{left:98px;top:0}.ppt-elige.izq{left:4px;top:142px}.ppt-elige.der{left:192px;top:142px} .ppt-elige.elegida{border-color:#ffd25a;box-shadow:0 0 0 5px rgba(255,210,90,.25);cursor:default} .ppt-elige.apagada{opacity:.25;cursor:default} .ppt-estado{font-size:13px;color:#c9d2e3;min-height:34px;margin-top:4px} .ppt-caras{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 8px} .ppt-cara{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:120px;padding:10px 6px;border-radius:12px;border:2px solid transparent} .ppt-cara.gana{border-color:#4ec98a;background:rgba(78,201,138,.10)} .ppt-mano{font-size:64px;line-height:1.1} .ppt-mano.agita{animation:ppt-agita .36s ease-in-out 3} .ppt-mano.pop{animation:ppt-pop .35s ease-out} @keyframes ppt-agita{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(-12deg)}} @keyframes ppt-pop{0%{transform:scale(.4)}70%{transform:scale(1.18)}100%{transform:scale(1)}} .ppt-quien{font-weight:700;font-size:14px} .ppt-vs{font-size:12px;color:#9aa6bd;text-transform:uppercase;letter-spacing:.1em} .ppt-nota{font-size:12px;color:#9aa6bd} .ppt-banner{margin:8px 0 4px;padding:8px 10px;border-radius:10px;font-weight:800;font-size:18px;background:#242b3f;border:1px solid #39435c} .ppt-banner.bien{background:rgba(78,201,138,.16);border-color:#4ec98a;color:#8ff0bd} .ppt-banner.mal{background:#3b1820;border-color:#d95a6e;color:#ff9aa9} .ppt-banner.empate{background:rgba(45,108,223,.16);border-color:#2d6cdf;color:#a9c6ff} .ppt-banner.chico{font-size:13px;font-weight:600;padding:5px 8px} .ppt-pie{display:flex;justify-content:center;gap:8px;margin-top:10px} .ppt-btn{background:#2d6cdf;color:#fff;border:0;border-radius:8px;padding:7px 16px;cursor:pointer;font-size:13px;font-weight:600} .ppt-btn.sec{background:transparent;border:1px solid #39435c;color:#c9d2e3;font-weight:500} .ppt-lbl{display:block;font-size:13px;margin:8px 0 4px;color:#c9d2e3} .ppt-lbl span{color:#9aa6bd} .ppt-lbl input{display:block;width:100%;box-sizing:border-box;margin-top:4px;background:#242b3f;border:1px solid #39435c;color:#e8ecf4;border-radius:8px;padding:7px 9px;font-size:13px} .ppt-lista{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto} .ppt-rival{text-align:left;background:#242b3f;border:1px solid #39435c;color:#e8ecf4;border-radius:9px;padding:9px 11px;cursor:pointer;font-size:14px} .ppt-rival:hover{border-color:#2d6cdf} .ppt-gm{font-size:10px;font-weight:700;letter-spacing:.06em;color:#ffd25a;border:1px solid #ffd25a;border-radius:6px;padding:0 5px;margin-left:6px} #ppt-chip,#ppt-mirar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99650;background:#1b2030;color:#e8ecf4;border:1px solid #39435c;border-radius:999px;padding:8px 16px;font-size:13px;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif} #ppt-chip.late{border-color:#ffd25a;animation:ppt-late 1.4s ease-in-out infinite} #ppt-mirar{border-color:#6f9ee8;color:#cfe0ff} #ppt-mirar:hover{background:#242b3f} @keyframes ppt-late{0%,100%{box-shadow:0 0 0 0 rgba(255,210,90,.5)}50%{box-shadow:0 0 0 8px rgba(255,210,90,0)}}
+.sa-paso b
+0 0 0 0 rgba(255,170,60,1)
+0 0 0 22px rgba(255,120,40,0)
+0 0 {0}px {1}px rgba(255,110,30,.95)
+: con el {0} vas a poder otra
+: no sube
+: podés traer más plata de tu ficha cuando termine la mano.
+: sigue, sin subir
+:scope > .centro-dado
+:scope > .sa-centro
+; más de <b>{0}</b> no tiene sentido: nadie más que sigue puede llegar a igualarlo
+<b>Con 11 o menos</b>, mentí. De cada diez mentiras: 12 cuatro o cinco veces, 13 tres veces, 14 una o dos y 15 o más una sola.
+<b>Con 12 o más</b>, decí la verdad. Con mucho, hacete el nervioso: si gritan, les ganás el doble.
+<b>Nunca digas menos de 12</b>: si te creen, llegan casi siempre.
+<b>Piedra, papel o tijera</b>
+<b>{0}</b> elige la entrada
+<b>♟️ Abrir una mesa de ajedrez</b>
+<b>♟️ Batallitas</b>
+<b>✊ Piedra, papel o tijera{0}</b>
+<b>🎲 ¿Quién abre?</b>
+<b>👑 {0} abre la mano</b> · piensa…
+<b>🤖 Practicar ajedrez</b>
+<b>🤥 Sanata</b>
+<b>🥃 Tres copas</b>
+<b>🦊 El pillómetro</b>
+<br>Pillómetro en <b>{0}</b>{1}.
+<br>{0} de hasta <b>{1}</b>
+<br>🟢 Tenés {0}: <b>+{1}</b> a tu próxima avivada.
+<br>🦊 Se pasó de pillo: de +{0} a {1}{2}.
+<br>🫣 Antes, una avivada: <b>{0}</b>
+<i>({0})</i> · {1} monedas
+<i>no dice nada</i>
+= Iguala {0}
+A IGUALAR (o arrugar)
+A {n} le chirría el brazo y se pone aceite.
+A {n} le crujen los dedos.
+A {n} le parpadea una lucecita en el pecho.
+A {n} le sale un poco de humo de la oreja.
+A {n} no se le ve la cara: solo una sonrisa.
+A {n} se le cae la estampita en la cerveza.
+A {n} se le cae un dado de más de la manga de la sotana.
+A {n} se le cae un tornillo y lo vuelve a enroscar.
+A {n} se le caen los dados al piso y se agacha a buscarlos.
+A {n} se le descose la manga de la camisa al estirarse.
+A {n} se le desprende un botón de la camisa.
+A {n} se le pone la nariz todavía más roja.
+A {n} se le vuelca la cerveza sobre la mesa.
+Abrila desde el panel.
+Abrir la ficha de {0}
+Abrió la mano anterior
+Acaba de
+Acabás de
+Afuera llueve; adentro, los dados.
+Ahora no hay de dónde robar.
+Ahora no se tira.
+Ahora tenés {0} en la mesa.
+Ahora {0} ve tu {1}, y la mesa sabe que quisiste espiar.
+Al {n} le brillan las antenas.
+Alguien en la barra pide otra ronda.
+Alguien le señala el pato a {n}, que se da vuelta para ver qué hay atrás.
+Apuesta de la ronda: <b>{0}</b>
+Barbudo de túnica y sandalias
+Billordo
+Cada uno pone lo suyo y tirás vos.
+Cada uno pone {0} en el pozo; el tabernero se guarda {1}.
+Cambiarlo de lugar con el de al lado
+Coco Auto
+Como mucho {0}: lo que tiene el personaje que menos tiene, para que nadie quede afuera. Después cada uno apuesta lo que quiera.
+Con tres dados se saca entre 3 y 18.
+Con «Cualquiera», «Al azar» elige entre todos los nombres.
+Contra vos, un duelo o por equipos, en un tablero. Cada héroe tiene su ataque y dos habilidades. Gana el que voltea a todos.
+Copa
+Crepita el fuego de la chimenea.
+Cuando el tabernero (el GM) abra una, la vas a ver acá. Al ajedrez pueden jugar sin él:
+Cuando tiren todos, arrancan las apuestas.
+Cuánto en la mesa
+Cómo funciona el pillómetro
+Cómo juega
+Cómo juega. Cada nombre trae la suya: se elige sola al cambiar el nombre, y la podés cambiar
+Cómo lo ven los jugadores: elegí uno de la lista o escribí otro
+Dados 3D apagados (clic para prender)
+Dados 3D prendidos (clic para apagar)
+Dados 3D:
+Dados 3D: no se pudo destacar el dado
+Damián Rieme
+De castigo tirás de nuevo tu {0} (tu dado más grande), y te quedás con el peor de los dos.
+De castigo tirás de nuevo tu {0}, tu dado más grande, y te quedás con el peor.
+De {0} a {1}.
+Deja {0} de su fondo en el pozo.
+Dejar de mirar
+Dejar de mirar (el botón sigue abajo)
+Después vuelve a pensar su jugada.
+EL TABERNERO DICE: ¡TENGO {0}!
+EL TABERNERO MUESTRA SUS DADOS
+El Astuto
+El Bocón
+El Borracho
+El Fua
+El Loco
+El Mosqui
+El Pity
+El Prudente
+El Rico aburrido
+El Timbero
+El Tuerto
+El enano Gavino
+El grupo contra vos. Tirás tres dados tapados, decís cuánto tenés y deciden si te creen.
+El loro de {n} grita «¡Doblones!».
+El loro de {n} le picotea las monedas a {vecino}.
+El loro de {n} repite lo último que dijo alguien.
+El más capito
+El pato de {n} hace «cuac» justo cuando alguien apuesta.
+El pato de {n} le picotea la oreja.
+El pato de {n} pone un huevo en la mesa; {n} lo guarda en el bolsillo sin decir nada.
+El pato de {n} se come una moneda del pozo; {n} acusa a {otro}.
+El pato de {n}: «Cuac.»
+El que saca más en el d20 abre la mano y elige la entrada. Empate: piedra, papel o tijera.
+El sorteo ya cambió.
+El tabernero abre la mesa de Sanata.
+El tabernero abre la mesa de Tres copas.
+El tabernero anota: {0}.
+El tabernero apura a {0}.
+El tabernero apura la votación.
+El tabernero apura: entrada {0}.
+El tabernero cierra la mesa.
+El tabernero dice: «Tengo {0}»{1}.
+El tabernero elige por {0}.
+El tabernero limpia un vaso y mira de reojo.
+El tabernero lo pescó. Su {0} es un <b>{1}</b>.
+El tabernero muestra sus dados: tenía {0}{1}
+El tabernero saca
+El tabernero tira los dados que faltan.
+El tabernero tira por {0}.
+El tabernero tira tres dados y los tapa.
+El tabernero vuelve a tirar el más bajo.
+Elegir qué dice o hace
+Elegiste {0}. {1}
+Elegí la entrada: lo que pone cada uno para jugar esta mano. Marca el tamaño del juego (los parroquianos suben en proporción).
+Elegí qué avivada hace.
+Elegí uno de los tres dados.
+Elegí. {0} Nadie ve lo del otro hasta que eligen los dos.
+Elegí. {0} Nadie ve lo del otro hasta que eligen todos.
+Empataron {0}{1}. Elegí sin ver lo de los demás.
+Empate en {0} entre {1}: piedra, papel o tijera.
+Empate: {0} contra {1} — otra vez
+Empate: {0} — otra vez
+Empezó la mano: vas a poder traer o guardar plata cuando termine.
+En cada mano vas a poder poner hasta {0}: la mitad de lo que tengas en la mesa.
+En la ficha te quedan <b>{0}</b> DDE
+En la ficha: …
+En medio de la mano no: esperá a que termine.
+En medio de una mano no podés traer más.
+En vez de sacar, ponés <b>{0}</b> en el pozo.
+Entra un viento frío cuando se abre la puerta.
+Entrada
+Entrá a la partida para jugar
+Era verdad: tenía {0}
+Error escuchando los juegos ajenos de piedra, papel o tijera (se reintenta en 30 s):
+Error escuchando piedra, papel o tijera (se reintenta en 30 s):
+Es el que mejor juega. Lo que deja ver casi siempre es al revés de lo que tiene, pero cada tanto es verdad, para que no le saquen la ficha. Una de cada cinco veces juega como si tuviera mucho más (chamulla). Si viene bien, sube según lo bien que viene, entre una y dos entradas. Es el que más avivadas hace y, cuando roba, roba fuerte: entre media y una entrada.
+Es la verdad
+Es poco: la entrada de la mano no va a poder pasar de {0}, que es lo que tendrías.
+Es todo lo que tenés: no queda nada a salvo en la ficha.
+Es tu d20{0} contra el de {1}. Si empatan, gana {2}.
+Es tu turno: abrir el menú
+Escape
+Ese dado ya está tirado.
+Ese juego ya no existe
+Ese juego ya terminó
+Ese personaje ya está sentado.
+Esperando a {0}…
+Esperando la próxima mano
+Esperando que el tabernero reparta.
+Esperando que tire {0}…
+Esperando que {0} tire su d20 para defenderse.
+Esperando su turno
+Esperando tu turno
+Esperá a que el tabernero pague la mano.
+Esta pantalla hace jugar a los parroquianos y paga cada mano.
+Esta vez no tirás.
+Este queda a la vista de todos.
+Está eligiendo la entrada…
+Está jugando esta mano: las monedas se cambian al terminarla.
+Está pensando.
+Fabián Show
+Falta que el tabernero pague la mano anterior.
+Falta que el tabernero pague la mano.
+Falta que elija{0}: {1}.
+Falta: {0}.
+Frena solo esta decisión: después sigue jugando solo
+Frena solo esta decisión: en el turno siguiente vuelve a jugar solo
+Gana la casa
+Gana la mayoría. Si empatan, decide el que puso más.
+Gana {0}: abre la mano
+Ganó la casa
+Guardar
+Guardar 10
+Guardar 30
+Guardar la mitad
+Guardar {0} y jugar con {1}
+Habla de más y le cuesta guardarse lo que sabe, propio o ajeno. Cuando le va bien, se le nota y se agranda.
+Habla de más y lo que dice es verdad; lo que espía, lo grita. Si viene bien, sube una entrada entera. Casi nunca se retira: solo si viene muy mal y le piden más de media entrada. En las avivadas prefiere espiar, para después contarlo.
+Hace falta al menos un personaje con 2 doblones.
+Hace falta al menos un personaje con doblones.
+Hace falta al menos un personaje con {0} doblones para la entrada.
+Hacen falta dos con monedas para la entrada.
+Hacen falta dos con monedas.
+Hacen falta dos en la mesa.
+Hasta {0}: la mitad de lo que tenés, por si pierden el doble.
+Hay una avivada en curso.
+Hay una mano en juego: se cambia de lugar al terminarla.
+Hay una mano en juego: se cancela y cada uno recupera lo que puso. ¿Cerrás la mesa?
+Hay una mano en juego: se mezcla al terminarla.
+Iguala {0} y sube lo que elijas.
+Igualar
+Igualar ({0})
+Igualaste
+Igualó
+Iorio
+Ir con todo
+Ir con todo ({0})
+Juega al azar puro, sin mirar sus dados. De entrada pone cualquier cosa, de un quinto a tres entradas. En cada ronda: se retira 14 de cada 100 veces (aunque pueda pasar gratis), sube 32 (de un quinto de entrada a tres entradas), va con todo 8, y el resto iguala. Hace avivadas 35 de cada 100 veces, de cualquier tipo. Lo que dice y hace no tiene nada que ver con sus dados. Se puede ir de la mesa sin motivo: 20 de cada 100 veces que termina un pozo.
+Juega con cuidado: arriesga poco y no le gusta perder. Cuando sube, algo tiene. Lo que deja ver suele ser cierto.
+Juega esta mano
+Juega fino y sabe disimular: lo que muestra puede ser al revés de lo que tiene, y a veces apuesta como si tuviera más. Le gustan las avivadas.
+Juega seguro. Si viene peor que el mejor rival y le toca poner, se retira. Sube poco (siempre la mitad de la entrada) y solo si viene muy bien: si sube, ojo. Lo que deja ver y lo que dice es verdad. Pocas avivadas, y nunca roba del pozo.
+Jugás contra el grupo. Esta pantalla paga cada mano: dejala abierta.
+Jugás esta mano
+LA AVIVADA DE {0}
+LE CREEN: HAY QUE SACAR {0} O MÁS
+LOS PARROQUIANOS
+La
+La apuesta: la entrada más todas las subidas de la mano hasta ese momento. Ej.: entrada 10 y dos subidas de 5 = 20 (la multa es 10).
+La avivada ya terminó.
+La avivada: el d20 contra el del tabernero
+La copa ya cambió.
+La de este nombre (cambiala si querés):
+La entrada es de al menos 1.
+La entrada no puede pasar de {0} (lo que tiene el personaje que menos tiene, para que nadie quede afuera).
+La entrada: lo que pone cada uno para jugar la mano. La elige el que abre, y es la medida de lo que se sube: subir poco, subir mucho.
+La mesa está vacía.<br>{0}
+La mitad
+La plata
+La vela del lado de {n} se apaga sola.
+Las avivadas, en tu turno.
+Las jugadas se hacen en el centro de la mesa.
+Lautaro Rivero
+Le
+Le avisa al tabernero; él reparte cuando acomodó la mesa.
+Le creen al tabernero{0}: hay que sacar {1} o más.
+Le cuesta soltar una mano y, cuando viene de racha, se agranda. Lo que deja ver suele ser cierto.
+Le falta
+Le salió
+Le salió la avivada
+Le salió: ahora vuelve a tirar su dado.
+Le sobra la plata y se aburre: apuesta fuerte por diversión y no se le mueve un pelo. Cuanto más se aburre, más apuesta. Es orgulloso: si pierde mucho, se ofende y se va; y si la mesa no lo entretiene, también.
+Le sobra la plata. De entrada pone el doble de la mano anterior. Sube fuerte (de una a dos entradas y media) 30 de cada 100 turnos, y 10 más por cada turno seguido que pasa sin subir, hasta 90: cuanto más se aburre, más sube. Si sus dados vienen flojos y hay que poner algo, se retira la mitad de las veces. Si alguien lo quiso espiar, se ofende y sube fuerte por orgullo. Sus gestos salen al azar: no hay forma de leerle la cara. Hace avivadas 10 de cada 100 turnos. Se va de la mesa aburrido desde la mano 5 (15 de cada 100) u ofendido si le queda menos de la mitad de lo que trajo (30 de cada 100).
+Le toca a {0}
+Le toca: {0}
+Le ves {0}{1}
+Le vio el {0}. {1} no se entera hasta que se muestren los dados.
+Levantando las copas…
+Levantarlo de la mesa
+Listo ({n})
+Listo para arrancar
+Listo para otra mano
+Lo arreglan entre ustedes: se elige quién va primero
+Lo elige el que más puso.
+Lo juega <b>{0}</b>
+Lo mira {otro} y {n} se pone colorado.
+Lo más
+Lo pescaron: se queda con el peor
+Lo pescaste
+Lo pescaste y pone la multa.
+Lo pescaste: de castigo vuelve a tirar su {0} y se queda con el peor.
+Lo pescaste: tira de nuevo y se queda con el peor.
+Lo pescaste: {0} ve su {1}.
+Lo que hay que poner para seguir en esta ronda
+Lo que queda en la ficha está a salvo. Lo de la mesa sigue siendo tuyo, y te lo llevás al levantarte.
+Lo que te queda en la mesa. Tocá para traer, guardar o levantarte
+Lo ven todos: puede ser verdad o para confundir
+Lo viste con una avivada: los demás no lo saben
+Los de los parroquianos y los de los jugadores que faltan (lo de los jugadores no lo ves)
+Los jugadores solo ven el nombre: la personalidad la sabés vos.
+Los parroquianos tiran solos.
+Los que no pusieron no juegan esta mano
+Mandarlo a la barra
+Mano terminada
+Mano {0}
+Mano {0} · entrada {1}
+Mano {0} · pozo {1}
+Mano {0} · {1} en juego
+Mano {0} · ¿quién abre?
+Me quedo con {0}
+Medio pete
+Mesa de Sanata
+Mezcla los lugares de todos (también con las ◀ ▶ de cada tarjeta)
+Minimizar: queda un botón en la esquina de tu tarjeta para volver a abrirlo
+Mira sus dados, pero ve doble: juega según cómo CREE que viene, con un error que crece con cada mano de la noche. Cuando se cree ganador, sube al azar (de un poco a casi dos entradas) y se agranda. Le cuesta retirarse: solo si se ve muy mal, y no siempre. Lo que deja ver es lo que él cree, no lo que tiene. Hace muchas avivadas (35 de cada 100 turnos), y lo que espía a veces se le escapa en voz alta. Ya tarde en la noche, a veces se va a dormir.
+Mira sus dados, pero ve doble: se entusiasma de más y le cuesta soltar una mano. Cuanto más avanza la noche, peor ve.
+Mirando tu ficha…
+Mirtha Legrand
+Más de {0} no tiene sentido: nadie que sigue puede igualarlo.
+Nadie lo vio.
+Nadie subió: <b>se pasa gratis</b>
+Nadie subió: podés pasar gratis.
+Nadie ve lo elegido hasta que eligen los dos: acá se revela cada ronda.
+Ni fu ni fa
+Ni gana ni pierde
+Ni repitiendo un dado llegaban
+No alcanza
+No entra en el sorteo
+No es momento de tirar.
+No es un parroquiano de la mesa.
+No es un personaje de la mesa.
+No estás en el desempate.
+No hay forma de saber qué va a hacer: ni él lo sabe. Sube, se retira o hace una avivada porque sí, y en cualquier momento se levanta y se va.
+No hay nada para elegir.
+No hay nada para mostrar.
+No hay nadie más en la partida.
+No hay piedra, papel o tijera.
+No hay un dado para volver a tirar.
+No hay una mano en juego.
+No hay una tirada de avivada pendiente.
+No juega esta mano
+No jugás en este
+No jugás esta mano.
+No llegaron
+No podés votar.
+No repitas siempre el mismo número.
+No se pudieron barrer los juegos viejos:
+No se pudo
+No se pudo cargar la librería de dados
+No se pudo empezar
+No se pudo empezar el juego:
+No se pudo escribir en la Mesa:
+No se pudo jugar
+No se pudo jugar:
+No se pudo leer quiénes están en la partida
+No se pudo leer tu ficha. Cerrá y probá de nuevo.
+No se pudo pagar la mano
+No se pudo rendir:
+No se pudo repartir
+No se puede mover.
+No se sabe retirar: casi siempre iguala, y nunca se va de la mesa por su cuenta. Sube si viene aunque sea un poco mejor, y cuantas más manos seguidas gana, más sube y más se arriesga. Lo que deja ver es verdad. De lo que espía, solo usa las buenas noticias. Hace bastantes avivadas (25 de cada 100 turnos) y le gusta robar del pozo.
+No te falta tirar ninguno.
+No te queda plata en la ficha para traer.
+No te toca abrir.
+No tenés plata para guardar: si no querés seguir, levantate.
+Nombre (vacío = al azar)
+Nombre, personalidad y monedas
+Ocultar (sigue abajo)
+Otra mano
+Otro
+Otro que vaya con la jugada elegida
+PRIMER CUBILETE
+Para abrir sacó {0}
+Para seguir tenés que poner <b>{0}</b>{1}.
+Parroquiano
+Partida {0} · {1} en juego
+Pasa de {0} a <b>{1}</b>.
+Pasar
+Pasaste
+Pasó
+Patricio, un linyera con un pato en la cabeza
+Perdiste la mano
+Perdió la mano
+Personaje
+Personalidad
+Piedra, papel o tijera: eligiendo…
+Piedra, papel o tijera: ya eligió
+Piedra, papel o tijera: {0} contra {1}
+Pillo
+Pillómetro
+Pobre diablo
+Podés intentar robar entre 1 y {0}.
+Podés poner hasta {0}: la mitad de lo que tenés, por si pierden el doble.
+Podés traer o guardar plata cuando termine la mano.
+Por ahora suman
+Por qué: {0}.
+Por si no está mirando la pantalla
+Por si no está mirando la pantalla: vos no ves lo que sale
+Practicar ajedrez
+Primera copa
+Primero terminá la avivada.
+Pusiste
+Puso
+Que vean qué tenías (si querés)
+Queda debajo de tu cubilete: lo ves vos solo.
+Quien abrió
+Quiere ver tu {0}. Tirá tu d20 para taparlo: si sacás igual o más que él, lo pescás y ves el suyo.
+RONDA DE APUESTAS
+Reglas del ajedrez
+Rendirme
+Rendirse
+Respondé en la mesa: ¿seguís con lo que tenés o traés más plata?
+Retirarme
+Retirarse
+Ruedan los dados…
+SEGUNDO CUBILETE
+Sacar los dados de la pantalla
+Sacaste
+Sacaste {0}, el máximo: tirá otro {1} y se te suma. El botón está en tu tarjeta{2}.
+Salame
+Sale apenas termine de rodar el otro dado
+Salieron {0} y {1}: te quedás con <b>{2}</b>.
+Sanata
+Sanata: el tabernero dice cuánto sacó. ¿Le creen?
+Se cambia en cualquier momento, también en medio de la mano
+Se cortó el juego (el GM cerró el botín)
+Se decide con los votos que hay
+Se levantan las copas. {0}.
+Se levantan los dados: si tiene menos de {0}, ganan; si no, pierden el doble
+Se lleva {0} monedas
+Se reparten el pozo: {0}
+Se retiró
+Se rompe un vaso en la barra.
+Se tira el d20 para ver quién abre la primera mano.
+Seguimos así
+Segunda copa
+Sentate. Cuando haya dos con monedas, tiren el d20 para ver quién abre la mano y elige la entrada.
+Sentate. Juegan todos juntos contra el tabernero: él tira tres dados tapados, dice cuánto tiene y ustedes deciden si le creen.
+Sentá o mandá a la barra a quien quieras y repartí: primero se tira el d20 para ver quién abre.
+Señora con collar de perlas
+Si le creen, ganan sacando {0} o más. Si gritan «¡Sanata!» y tiene menos de {1}, ganan; si no, pierden el doble.
+Si no contesta: pasa si puede, si no se retira
+Si te creen, llegan de cada 100 veces: {0}.
+Si te levantás ahora, te retirás de la mano y perdés lo que pusiste. ¿Te levantás?
+Siguen {0}
+Siguen {0}: piedra, papel o tijera.
+Solo los ves vos
+Solo podés apostar lo que traés a la mesa.
+Solo se espía a un vecino de silla que siga en la mano.
+Su d20: <b>{0}</b>{1} · {2}: <b>{3}</b> (si empatan, gana {4})
+Su {0} es un <b>{1}</b>. Nadie lo sabe hasta que se muestren los dados.
+Sube lo que elijas.
+Subir
+Subir <b data-bt-cuanto>{0}</b>
+Subiste
+Subió
+Sugerencia: <b>{0}</b>{1}
+Sugerido según su personalidad y lo que trajeron los jugadores sentados: cambialo si querés
+Suman
+Suman {0}
+Suman {0} y hacen falta {1}: vuelven a tirar un dado.
+Sus
+TERCER CUBILETE
+TIRA EL TABERNERO
+TIREN SUS DADOS DE {0}
+TU AVIVADA
+Te falta
+Te llevás <b>{0}</b> del pozo. Nadie lo nota hasta contarlo al final.
+Te quedaste
+Te quedó
+Te rendiste
+Te retiraste
+Te sentaste con {0} DDE.
+Te sentás con
+Te toca a vos.
+Te toca, {0}
+Te toca: {0}
+Tenés guardado en la ficha
+Tenés más: si gritan, les ganás el doble
+Tenía {0}, sacó {1}: se queda {2}.
+Tercera copa
+Tiene {0} DDE en la ficha: para sentarse hacen falta al menos {1}.
+Tira por los que no contestan
+Tira, elige o pone la entrada por los que no contestan
+Tiran tres dados entre todos: hay que sacar {0} o más
+Tirar
+Tirar el d20 de {0} para ver quién abre
+Tirar el d20 del tabernero
+Tirar el d20 para ver quién abre
+Tirar el {0} de {1}
+Tirar otro
+Tirar tu {0}
+Tirar tus tres dados tapados
+Tocá para tirar
+Todas las personalidades, en detalle
+Todavía no le ves ninguno
+Todavía no tiraste
+Todavía no tiró
+Todavía no tiró su {0}
+Todo
+Todo (+{0})
+Todo ({0})
+Todos contra todos, con parroquianos. Tres dados, tres rondas de apuestas: gana la suma más alta.
+Traer {0} y jugar con {1}
+Tres copas
+Tres copas, Sanata o Ajedrez: el GM elige a qué se juega.
+Tres copas: tres dados, tres rondas de apuestas. Gana la suma más alta.
+Tu
+Un bicho verde con antenas
+Un cantor de tangos
+Un capitán pirata retirado
+Un contador con su libreta
+Un contrabandista de especias
+Un cura sospechoso
+Un duelo o dos equipos. Por plata, el GM tiene que estar conectado.
+Un elfo de traje impecable
+Un enano barbudo
+Un goblin con un garfio
+Un marinero con un loro
+Un medio orco gordo y sudado
+Un mercader enano pelado
+Un momento…
+Un músico afina la guitarra en un rincón.
+Un nombre al azar de la personalidad elegida abajo; con «Cualquiera», entre todos (podés volver a tirar o cambiarlo)
+Un oficinista pelado
+Un paisano con su mate
+Un paisano de boina y facón
+Un perro duerme debajo de la mesa.
+Un personaje misterioso
+Un petiso vestido de Napoleón
+Un pibe flaquito
+Un poeta con la boina torcida
+Un robot oxidado
+Un sacerdote con olor a vino
+Un soldado con una venda
+Un tipo con banda presidencial
+Un tipo sin afeitar con la corbata floja
+Un viajante con ojeras
+Un viejo lobo de mar
+Una bibliotecaria con anteojos
+Una elfa oscura encapuchada
+Una gitana con anillos
+Una jubilada con vestido de flores
+Una monja que juega fuerte
+Una moza de la taberna
+Una mujer voluptuosa
+Una pelirroja tatuada
+Una por copa
+Una por copa: es tu d20 contra el del tabernero.
+Una señora con sombrero
+Una vieja con dos dientes
+Va a <b>igualar ({0})</b>
+Va a <b>ir con todo ({0})</b>
+Va a <b>pasar</b>
+Va a <b>retirarse</b>
+Va a <b>subir {0}</b>
+Va a poner una entrada de <b>{0}</b>
+Va de <b>−3 a +3</b>. Cada punto te suma (o te resta) 1 en la tirada de tus avivadas.
+Vas con todo{0}
+Visto por
+Visto por {0}
+Volvé a tirar tu {0}.
+Volvé a tirar tu {0}: te quedás con lo que salga.
+Vos abriste la mano anterior: esta vez no tirás.
+Vos contra {0}{1}
+Vos solo contra la compu, en tu pantalla y sin plata.
+Ya avisaste
+Ya elegiste
+Ya hay alguien con ese nombre en la mesa.
+Ya hay una mano en juego.
+Ya hiciste una avivada en esta copa.
+Ya jugó.
+Ya le viste los dos dados tapados.
+Ya no cuentan: {0}
+Ya se decidió.
+Ya se repartió otra mano.
+Ya tiraste.
+Ya tiraste: la avivada sigue.
+Ya tiró.
+Zarpado
+[data-cfj-todos], [data-cfj-ninguno]
+a la vista
+abrió la mano anterior: esta vez no tira.
+aj-et aj-se-lleva
+aj-et e
+aj-gesto {0} {1}
+aj-tic gira
+alzado espiado
+barra-turno entra
+bt-b chico
+con {0}, {1}
+cree que viene mejor que los demás
+cree que viene muy por debajo
+cree que viene muy por encima de los demás
+cree que viene por debajo
+cuánto
+d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su {0} y nadie se entera hasta que se muestran los dados; si te pescan, se entera toda la mesa
+d20 contra el del tabernero (el empate lo gana él). Si ganás, ves su {0} y nadie se entera hasta que se muestran los dados; si te pescan, {1} ve el tuyo y se entera toda la mesa
+d20 contra el tabernero (el empate lo gana él). Si ganás, te las llevás y nadie se entera hasta contar el pozo al final; si te pesca, ponés vos esa cantidad en el pozo
+d20 contra el tabernero (el empate lo gana él). Si ganás, te quedás con la tirada nueva; si te pesca, se entera toda la mesa y te quedás con la peor de las dos
+d20 contra el tabernero. Si ganás, te las llevás; si te pesca, ponés vos esa cantidad en el pozo
+d20 contra el tabernero. Si ganás, te quedás con la tirada nueva; si te pesca, con la peor de las dos
+de {0}
+disabled title="Está jugando esta mano: las monedas se cambian al terminarla"
+ej: quién abre la puerta
+el espiado
+el grupo contra el tabernero
+el ítem
+eligió
+entra con su cuenta y se sienta solo.
+es un chamullo: en realidad {0}
+espiar el {0} de {1}
+espió
+está decidiendo…
+está listo
+está pensando…
+está viendo si trae
+están listos
+están viendo si traen
+falta un dado
+faltan {0} dados
+hasta {0}
+iguala ({0})
+le sobra la plata y le divierte subir
+lo espiaste
+los parroquianos
+mira para otro lado
+n dos dados tapados
+ni gana ni pierde
+ni mira sus dados: hace lo primero que se le ocurre
+no pestañea
+no {0} ven ninguno
+opacity .5s
+otra mano
+para seguir, {0}
+podés pasar gratis
+pone {0}
+por orgullo: lo quisieron espiar
+por {0}
+position:fixed;inset:0;pointer-events:none;z-index:100000;opacity:0;transition:opacity .5s
+position:fixed;right:24px;bottom:84px;z-index:100001;pointer-events:auto;background:#241b2a;color:#f1e6d0;border:1px solid #6b5876;border-radius:10px;padding:7px 12px;font:600 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);opacity:.92
+position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:99999;pointer-events:none;background:rgba(20,14,18,.92);color:#EDE3D2;border:2px solid #E0A458;border-radius:10px;padding:10px 18px;font:600 16px "Space Grotesk",system-ui,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.6);opacity:0;transition:opacity .4s
+pp-b prin
+puede pasar gratis
+quiso espiar
+quiso robar
+quiso volver a tirar
+robar {0} del pozo
+robó
+rueda atras
+se aburre: lleva {0} {1} sin subir
+se acomoda el delantal
+se quedó
+se rasca la nariz
+se retira
+se retiró
+se rindió
+se seca la transpiración
+sigue con lo que tiene
+siguen con lo que tienen
+silba bajito
+sin tirar
+solo {0} ven el {1}
+sonríe de costado
+sube {0}
+tamborilea los dedos en la mesa
+te retiraste
+title="Antes era un {0}"
+title="Lo ves solo vos"
+title="Tapado: lo ves solo vos"
+traga saliva
+translate(-50%,-100%) translate({0}px,{1}px)
+translate(-50%,-50%) rotate({0}deg)
+translate(-50%,-50%) rotateY({0}deg) scale({1})
+translate(-50%,-50%) scale(.6)
+translate(-50%,-50%) scale(1)
+translate(-50%,-50%) scale(1.1)
+translate(-50%,-50%) scale(1.15)
+translate(-50%,-50%) scale({0})
+translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(.4)
+translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(.7)
+translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(.8)
+translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(1)
+translate(calc(-50% + {0}px), calc(-50% + {1}px)) scale(1.05)
+translate({0}px,{1}px) translate(-50%,-100%)
+type="button" data-sa-rep="{0}" title="Volver a tirar este {1}"
+type="button" disabled title="Ni con un 6 alcanza"
+un dado tapado
+un ítem del botín
+va ok
+ve la mano pareja
+viene de racha ({0}) y se tienta, aunque {1}
+volver a tirar el {0}
+vuelve a tirar
+y <b>{0}</b> en la ficha
+y la casa pone otro tanto
+y se lleva {0}
+ya eligió
+{0} (lo decidiste vos)
+{0} Tenés <b>{1}</b> doblones{2}.
+{0} abre la mano: elige la entrada.
+{0} abrió la mano anterior: esta vez no tira.
+{0} ahora es {1}.
+{0} contra {1}{2}
+{0} dados
+{0} elige qué dado vuelve a tirar
+{0} en el pozo
+{0} en esta ronda
+{0} en toda la mano
+{0} es el único que puede abrir: no hace falta tirar.
+{0} no juega esta mano.
+{0} plata
+{0} pone la entrada en {1}.
+{0} pone {1}; la casa pone otro tanto.
+{0} punto{1} de pillo
+{0} queda en la mesa
+{0} quiere {1}
+{0} recupera {1} del pozo aparte.
+{0} saca
+{0} saca {1}.
+{0} se guarda parte de sus doblones.
+{0} se levanta de la mesa y deja lo apostado.
+{0} se levanta: lo que puso sigue en juego.
+{0} se ofende: «¿A mí me vas a espiar?»
+{0} se quedó sin monedas y vuelve a la barra.
+{0} se rindió
+{0} se sienta a la mesa con {1} monedas.
+{0} se {1} el pozo{2}{3}.
+{0} tirar el d20 para ver quién abre
+{0} todavía no eligió.
+{0} todavía no {1}.
+{0} trae más doblones a la mesa.
+{0} vuelve a tirar el {1}: sale {2}. Suman {3}.
+{0} {1} contra {2} {3}
+{0} {1} · la {2} de la mano anterior fue {3} · {4} de hasta {5}
+{0} {1} · sus dados: <b>{2}</b> · le quedan {3}
+{0} {1}. Los demás {2}
+{0} {1}{2} DDE
+{0} · {1}: cada uno espía su dado debajo del cubilete.
+{0} · {1}: cada uno tira su dado y lo espía debajo del cubilete.
+{0} · {1}: cada uno tira su dado, a la vista.
+{0} · {1}: los dados quedan a la vista.
+{0}, pero pasar es gratis{1}
+{0}, pero se entusiasma
+{0}, y cuando sube, sube una entrada entera
+{0}, y seguir cuesta {1}{2}
+{0}, y siempre sube media entrada
+{0}: <b>{1}</b> DDE en la mesa
+{0}: elegiste {1}. Esperando a los demás…
+{0}: empate, otra vez.
+{0}: tenés <b>{1}</b> doblones en la mesa{2}.
+{0}: {1} gana.
+{0}: {1}{2} a tu próxima avivada
+{0}: «¡Eh! ¿Qué mirás?»
+{0}: «¡{1} tiene un {2} en el {3}! ¿O era el {4}?»
+{0}: «¿Qué te vi? Ya ni me acuerdo…»
+{0}px {1}px
+{0}{1} <b>sin plata en la mesa</b>{2}.
+{0}{1} quedan <b>{2}</b> en la mesa{3}.
+{0}{1} quedó sin plata, ni en la mesa ni en la ficha.
+{0}{1} tirar {2} {3}{4}
+{n} abanica sus monedas.
+{n} abraza al de al lado.
+{n} acomoda sus monedas en pilas prolijas.
+{n} alinea sus monedas en pilas exactas.
+{n} anota cada jugada de la mesa en su libreta.
+{n} anota en su libreta: «No olvidarme de pagar el monotributo».
+{n} anota en su libreta: «Vence el formulario del martes».
+{n} aparta una moneda «para la vuelta» y no la toca.
+{n} aplaude solo.
+{n} apoya la bota arriba de la mesa.
+{n} apuesta un botón y después se arrepiente.
+{n} arma la batalla de Austerlitz con sus dados.
+{n} arma un trencito de conga con una silla.
+{n} arranca y se va haciendo los cambios.
+{n} atiende el celular: «¿Cuántas querés?… De empanadas, digo».
+{n} balbucea una canción de marineros.
+{n} bendice la mesa y se va: «Al tercer día vuelvo».
+{n} bendice los dados.
+{n} bendice su jarra antes de tomar.
+{n} bendice sus dados.
+{n} besa sus dados.
+{n} besa un amuleto.
+{n} bosteza largo.
+{n} bosteza y pasa.
+{n} bosteza y se levanta: «Me aburrí.»
+{n} bosteza.
+{n} bosteza: «Me aburrí.»
+{n} brinda con nadie.
+{n} brinda con su propia sombra.
+{n} busca en voz alta una rima para «doblón».
+{n} cabecea, se duerme un segundo y se despierta de golpe.
+{n} calcula en voz baja cuánto lleva perdido.
+{n} cambia de marcha con la jarra.
+{n} canta un pedacito de tango, con los ojos cerrados.
+{n} canta una canción propia sobre el pozo, desafinando.
+{n} canta: «Basta de carreras, se acabó la timba…»
+{n} canta: «Cuántos desengaños, por una cabeza…»
+{n} canta: «Por una cabeza, todas las locuras…»
+{n} canta: «Si algún pingo llega a ser fija el domingo, yo me juego entero, ¡qué le voy a hacer!»
+{n} ceba un mate y se lo convida a {otro}.
+{n} chasquea la lengua.
+{n} chupa la bombilla hasta que hace ruido.
+{n} cierra los ojos y tiembla entero, juntando el fua.
+{n} clava el facón en la mesa.
+{n} confunde al de al lado con un primo y le promete la mitad del pozo.
+{n} cuenta a los gritos cómo ganó anoche.
+{n} cuenta las monedas con sus seis dedos.
+{n} cuenta las monedas del pozo con la mirada.
+{n} cuenta los dedos de la mano y le da siete.
+{n} cuenta sus monedas una y otra vez.
+{n} da marcha atrás haciendo «pi, pi, pi».
+{n} deja de golpetear la mesa.
+{n} deja sobre la mesa una moneda de una tierra que nadie conoce.
+{n} deja sus copas y mira desde la silla, con los brazos cruzados.
+{n} deja una moneda de propina y se va sin saludar.
+{n} discute con alguien que no está.
+{n} empuja sus monedas al centro: {m}.
+{n} empuja todas sus monedas al centro.
+{n} esconde las monedas en el hábito.
+{n} esconde una bolsita debajo de la silla.
+{n} escupe a un costado.
+{n} espanta una mosca.
+{n} estira la espalda.
+{n} frunce el ceño y mira sus copas.
+{n} gira la cabeza entera, una vuelta completa.
+{n} golpea el piso con el bastón y pide silencio.
+{n} golpea la mesa con los nudillos y pasa.
+{n} golpea la mesa muerto de risa.
+{n} golpea los talones.
+{n} graba la jugada con el celular «para el próximo disco».
+{n} grita «¡bingo!» sin ningún motivo.
+{n} guarda una moneda adentro de la barba.
+{n} habla de sus caballos.
+{n} habla muy correcto y de golpe se le traba la lengua.
+{n} hace desaparecer una moneda entre los dedos.
+{n} hace equilibrio con una jarra en la cabeza.
+{n} hace girar un anillo de oro.
+{n} hace girar un anillo en el dedo.
+{n} hace pucheros mientras pone sus monedas.
+{n} hace rodar un dado entre los dedos.
+{n} hace ruido de motor con la boca.
+{n} hace sonar las pulseras.
+{n} hace un ruidito que nadie entiende.
+{n} hipa.
+{n} huele una bolsita de especias.
+{n} iguala con cara de póker.
+{n} iguala: {m}.
+{n} intenta caminar sobre la cerveza derramada.
+{n} juega con su collar mientras mira el pozo.
+{n} juega con una moneda entre los dedos.
+{n} junta fuerza en la panza, aprieta los puños y grita: «¡Fuaaa!».
+{n} junta sus monedas en pilas prolijas y se va.
+{n} le cambia la yerba al mate.
+{n} le canta una canción improvisada a {otro}.
+{n} le chista «shhh» a {otro}.
+{n} le cobra la cuenta a {otro}.
+{n} le cuenta a {otro} cómo hundió tres barcos.
+{n} le cuenta a {otro} una anécdota que cada vez es más grande.
+{n} le cuenta un chiste a toda la mesa, a los gritos.
+{n} le da la mano a {otro} por tercera vez.
+{n} le da una galletita al loro.
+{n} le declara la guerra a {otro}.
+{n} le dedica un poema a {otro}.
+{n} le dedica un tango a {otro}.
+{n} le deja una moneda de propina al tabernero.
+{n} le echa el humo en la cara a {otro}, sin querer.
+{n} le explica las reglas a {otro}, aunque nadie le preguntó.
+{n} le grita a {otro}: «¡Vas en contramano!»
+{n} le guiña el ojo a toda la mesa.
+{n} le guiña un ojo a {otro} justo cuando le toca apostar.
+{n} le guiña un ojo a {otro} y se moja los labios con la lengua.
+{n} le habla a su jarra.
+{n} le habla a una moneda y la escucha con atención.
+{n} le habla al oído a {vecino}.
+{n} le lee la mano a {otro} sin que se la pida.
+{n} le manda un beso con la mano a {otro}… y otro a su moneda preferida, para que no se ponga celosa.
+{n} le muestra a {otro} el mapa de un tesoro que ya desenterró.
+{n} le muestra a {otro} un tatuaje nuevo.
+{n} le muestra a {otro} una cicatriz y le cuenta cómo se la hizo.
+{n} le ofrece a {otro} leerle la mano a cambio de un cigarro.
+{n} le ofrece a {otro} pimienta «importada».
+{n} le ofrece a {otro} un muestrario de enciclopedias.
+{n} le pasa algo a {otro} por abajo de la mesa, con un apretón de manos.
+{n} le pide a {otro} que llene un formulario.
+{n} le pide a {otro} que no le tape la vista.
+{n} le pide al tabernero «lo de siempre para mi marido».
+{n} le pide fuego a {otro} con una sonrisa.
+{n} le pide nafta al tabernero.
+{n} le pide otra jarra al tabernero con señas.
+{n} le pide perdón al d20.
+{n} le pone la banda al pozo, emocionado.
+{n} le pone nombre a cada uno de sus dados.
+{n} le pregunta a {otro} si quiere ser su amigo.
+{n} le pregunta a {otro}, sin que se le mueva un pelo: «¿Por qué mataste a tus padres?»
+{n} le pregunta a {otro}: «¿Te hiciste algo en la cara? Te veo distinto.»
+{n} le pregunta a {otro}: «¿Y para cuándo el casamiento?»
+{n} le pregunta a {otro}: «¿Y vos de qué vivís?»
+{n} le pregunta la hora a una silla.
+{n} le promete un aumento a toda la mesa.
+{n} le recita unos versos a su jarra.
+{n} le reclama al tabernero el redondeo.
+{n} le sirve té a una silla vacía.
+{n} le susurra a su doblón preferido: «Vos y yo, para siempre».
+{n} le tira un beso a {otro}.
+{n} le tira una moneda de propina al tabernero.
+{n} lee un libro entre turno y turno.
+{n} les da órdenes a sus monedas: «¡Firmes!»
+{n} les sopla a los dados antes de tirar, murmurando algo.
+{n} limpia el borde de su copa con la servilleta.
+{n} llora con un brindis.
+{n} marca la página con una moneda.
+{n} mira a cada uno a los ojos, tranquilo.
+{n} mira a {otro} como si lo conociera de antes.
+{n} mira a {otro} para copiar lo que hace.
+{n} mira a {otro} por encima de los anteojos.
+{n} mira de reojo cuánto le queda.
+{n} mira el horizonte por la ventana.
+{n} mira el pozo como a una bola de cristal.
+{n} mira el pozo sin pestañear.
+{n} mira el pozo y se relame.
+{n} mira el reloj de bolsillo.
+{n} mira fijo a {otro} con el ojo bueno.
+{n} mira fijo al techo un rato largo.
+{n} mira fijo su vaso de agua esperando que se haga vino, y suspira.
+{n} mira la puerta.
+{n} mira las manos de los demás, una por una.
+{n} mira por la ventana cada vez que pasa un patrullero.
+{n} mira por la ventana.
+{n} mira su jarra vacía con tristeza.
+{n} mira su reloj, con fastidio.
+{n} mira su tirada: «¡Carajo, mierda!»
+{n} mira sus copas dos veces.
+{n} mira sus dados de muy cerca, entrecerrando un ojo.
+{n} mira sus dados: «Esta mesa trae suerte.»
+{n} muerde cada moneda que gana.
+{n} muerde una moneda con los dos dientes.
+{n} muerde una moneda para ver si es de oro.
+{n} mueve la pierna sin parar.
+{n} multiplica sus monedas… en voz baja, y no pasa nada.
+{n} no deja de mover la pierna.
+{n} nombra ministro a {otro}.
+{n} observa al tabernero un rato largo.
+{n} ordena las monedas por color y les canta.
+{n} ordena sus monedas como expedientes.
+{n} paga la vuelta de toda la mesa sin que nadie se lo pida.
+{n} parte un pan y lo reparte en la mesa.
+{n} pasa sin decir nada.
+{n} pasa.
+{n} perdona en voz alta a {otro}.
+{n} pesa el pozo con una balancita.
+{n} pide algo de comer entre turno y turno.
+{n} pide el vino más caro y no lo toca.
+{n} pide que le cambien el vino.
+{n} pide un vaso de agua y se lo toma despacio.
+{n} pide una copa y no la toca.
+{n} pincha una aceituna con el garfio.
+{n} pone el guiño antes de girar en la silla.
+{n} pone {m} y no dice nada.
+{n} pregunta bajito cuánto vale cada dado.
+{n} pregunta si no hay un lugar más fino.
+{n} prende un cigarro con la colilla del anterior.
+{n} prende un cigarro con otro.
+{n} prende un sahumerio en la mesa.
+{n} presenta la mesa como su programa: «¡Bienvenidos al Rincón de Amigos!»
+{n} putea bajito a sus dados.
+{n} rasca la mesa con el garfio.
+{n} reparte bendiciones a todos, hasta al tabernero.
+{n} reparte jarras entre turno y turno.
+{n} repasa unas cuentas en una libretita.
+{n} revisa los bolsillos buscando algo.
+{n} reza el rosario a toda velocidad.
+{n} saca cuentas con los dedos.
+{n} saluda a la cámara, que no existe.
+{n} saluda a los gritos a alguien de la barra.
+{n} saluda a una multitud que no existe.
+{n} saluda al tabernero con la venia.
+{n} saluda con la cabeza a alguien de la barra.
+{n} se abanica con un abanico de plumas.
+{n} se abrocha el saco, como para irse.
+{n} se acaricia la barba gris, mirando lejos.
+{n} se acomoda algo en la manga.
+{n} se acomoda el chaleco de cuero.
+{n} se acomoda el parche.
+{n} se acomoda el pañuelo del cuello.
+{n} se acomoda el peinado.
+{n} se acomoda el sombrero de plumas.
+{n} se acomoda el sombrero sin mirar a nadie.
+{n} se acomoda el sombrero… y el pato se acomoda con él.
+{n} se acomoda el vestido de flores y sigue fumando.
+{n} se acomoda en la silla, sin apuro.
+{n} se acomoda en la silla.
+{n} se acomoda la boina.
+{n} se acomoda la capucha cuando la miran.
+{n} se acomoda la corbata… contra la oreja.
+{n} se acomoda la pipa apagada.
+{n} se acomoda las mangas.
+{n} se afloja más la corbata.
+{n} se ajusta la venda.
+{n} se apoya en la mesa para no irse de costado.
+{n} se arma un dado de cartón.
+{n} se arremanga.
+{n} se baja el ala del sombrero.
+{n} se come las uñas.
+{n} se despide a los gritos de toda la taberna.
+{n} se despide de cada silla, una por una.
+{n} se esfuma antes de que le pregunten nada.
+{n} se frota las manos.
+{n} se levanta el parche para mirar los dados y se lo vuelve a bajar.
+{n} se levanta sin decir nada y se pierde entre la gente.
+{n} se levanta y saluda con la mano.
+{n} se levanta y se va tambaleando.
+{n} se limpia los dedos con un pañuelo de seda.
+{n} se lustra la pelada con el pañuelo.
+{n} se lustra la pelada.
+{n} se mete la mano adentro del chaleco y mira el horizonte.
+{n} se mira las uñas.
+{n} se ofende y se levanta: «Esta mesa no está a mi altura.»
+{n} se para arriba de la silla y vuelve a sentarse como si nada.
+{n} se para y baila la conga solo, muy mal.
+{n} se peina a la gomina.
+{n} se peina la barba con los dedos mientras piensa.
+{n} se persigna antes de tirar.
+{n} se persigna y sube.
+{n} se pinta los labios mirando su reflejo en la jarra.
+{n} se pone celosa cuando una de sus monedas va al pozo.
+{n} se pone en guardia, como para pelear con el aire.
+{n} se pone la jarra de sombrero.
+{n} se pone los anteojos de sol adentro de la taberna.
+{n} se pone sentimental y habla de su madre.
+{n} se queda callado un rato largo.
+{n} se queda quieto, con las manos juntas.
+{n} se queja de la ciudad.
+{n} se queja de los clientes.
+{n} se queja en voz alta de su suerte.
+{n} se rasca la barba de tres días.
+{n} se rasca la cabeza.
+{n} se rasca la espalda con el garfio.
+{n} se rasca la nuca.
+{n} se rasca la oreja.
+{n} se reinicia: «bip».
+{n} se retira y pide otra cerveza.
+{n} se retira.
+{n} se ríe con una carcajada que asusta.
+{n} se ríe de algo que nadie dijo.
+{n} se ríe fuerte y pide otra ronda para todos.
+{n} se ríe solo de un chiste que contó él.
+{n} se ríe tan fuerte que se ahoga con la cerveza.
+{n} se seca la frente con la manga.
+{n} se seca la frente.
+{n} se sienta al revés en la silla y canta con voz rasposa.
+{n} se sienta canchero, con las piernas abiertas.
+{n} se sienta en el borde de la silla.
+{n} se sirve con mucha elegancia y se vuelca la mitad.
+{n} se sirve otro trago, contento.
+{n} se sube a la silla para ver la mesa.
+{n} se suelta el pelo.
+{n} se suena la nariz.
+{n} se tapa los ojos: «Si no lo veo, no pasó.»
+{n} se tira para atrás en la silla.
+{n} se toca el sombrero: «Hasta la próxima.»
+{n} se toma su jarra y la de {otro}, sin darse cuenta.
+{n} se va balbuceando una canción y se lleva puesta una silla.
+{n} se va caminando para atrás.
+{n} se va mirando la mesa por encima del hombro.
+{n} se va ofendido: «¡Esta mesa está arreglada!»
+{n} se va un rato afuera «a tomar aire» y vuelve con los ojos rojos.
+{n} se va; el pato saluda con el ala.
+{n} silba fuerte.
+{n} sonríe de costado.
+{n} sube {m} sin dudar.
+{n} sube {m}.
+{n} sube {m}: «¿Alguien tiene miedo?»
+{n} suspira, apenas.
+{n} tamborilea con los anillos en la mesa.
+{n} tamborilea con los dedos, sin parar.
+{n} tapa sus copas: «Hoy no».
+{n} tapa sus monedas con la mano: lo está mirando {vecino}.
+{n} tararea bajito.
+{n} tira {m} monedas al pozo y sonríe.
+{n} toca bocina con la nariz del de al lado.
+{n} toca una guitarrita desafinada.
+{n} toma un sorbito de agua.
+{n} toma un trago.
+{n} tose.
+{n} va con todo lo que tiene.
+{n} va con todo.
+{n} va un minuto al baño y vuelve con más plata.
+{n} vuelve a la barra.
+{n} vuelve a leer el cartel de las reglas de la pared.
+{n}, a una moneda: «Saludá a la gente, Alberto.»
+{n}: «A mal tiempo, buena cara.»
+{n}: «A mi mujer le dije que estaba en la oficina.»
+{n}: «Alguien en esta mesa está graznando, y me desconcentra.»
+{n}: «Ay, estos dados no saben tratar a una dama.»
+{n}: «Ay, qué calor hace acá.»
+{n}: «Bah, la suerte es para los giles».
+{n}: «Batería baja…»
+{n}: «Bienaventurados los que pierden, porque ellos ganarán… la próxima.»
+{n}: «Bueno, me voy yendo.»
+{n}: «Bueno, mejor me voy mientras pueda.»
+{n}: «Cada día canto mejor y cada tirada juego peor.»
+{n}: «Che, tabernero, poné algo de Gardel.»
+{n}: «Che, ¿quién apagó la música?»
+{n}: «Como dice el libro: paciencia.»
+{n}: «Como en los viejos tiempos.»
+{n}: «Como te ven, te tratan. Si te ven mal, te maltratan.»
+{n}: «Con esto no se va a ningún lado.»
+{n}: «Con la jubilación no llego ni al martes.»
+{n}: «Con un ojo me alcanza para verte.»
+{n}: «Cuando yo era reina de Francia, esto se jugaba con cabezas.»
+{n}: «Dad al tabernero lo que es del tabernero.»
+{n}: «De a uno come la gallina y se llena.»
+{n}: «Debe ser que miré con el ojo malo.»
+{n}: «Dejame acá en la esquina.»
+{n}: «Dios ve todo… menos estos dados.»
+{n}: «Disculpe, caballero, ¿por qué me mira la cabeza?»
+{n}: «Disculpen, caballeros, soy un señor.»
+{n}: «El Señor ama al que arriesga.»
+{n}: «El Señor pone a prueba a sus hijos.»
+{n}: «El destino es mío, querido.»
+{n}: «El destino me las está cobrando.»
+{n}: «El fua es sacar el carácter del estómago.»
+{n}: «El rock es un escarabajo que carga cien veces su peso.»
+{n}: «El vino es sangre de Cristo, hijo.»
+{n}: «En la mina se gana de a poco.»
+{n}: «En mi planeta esto es ilegal.»
+{n}: «En mi época esto se jugaba con guantes.»
+{n}: «En mis tiempos esto era más divertido.»
+{n}: «En verdad os digo: sale un seis.»
+{n}: «Error 404: suerte no encontrada.»
+{n}: «Es un fracaso, pero un fracaso independiente.»
+{n}: «Esta derrota es herencia del gobierno anterior.»
+{n}: «Esta la gano con los ojos cerrados.»
+{n}: «Esta la podemos pelear.»
+{n}: «Estas tiradas hacen agua por todos lados.»
+{n}: «Este barco se hunde, y yo con él.»
+{n}: «Este ojo nunca me falla.»
+{n}: «Este tesoro ya tiene dueño.»
+{n}: «Esto brilla más que una veta de oro.»
+{n}: «Esto es mi Waterloo.»
+{n}: «Esto es más fácil que vender caramelos.»
+{n}: «Esto es una penitencia.»
+{n}: «Esto lo anoto como pérdida.»
+{n}: «Esto lo tiene que firmar mi jefe.»
+{n}: «Esto merece un brindis… otro más.»
+{n}: «Esto no es justo, che.»
+{n}: «Esto no es rock, esto es mala suerte.»
+{n}: «Esto no estaba en ningún libro.»
+{n}: «Esto no me cierra.»
+{n}: «Esto sale en el disco veinte.»
+{n}: «Esto ya lo vi en el tarot.»
+{n}: «Estos dados me gustan.»
+{n}: «Estos dados me quedan grandes.»
+{n}: «Estos dados se mueven solos…»
+{n}: «Hasta acá llego; lo que queda es para la cena.»
+{n}: «Hay que saber retirarse a tiempo.»
+{n}: «Hip… perdón. No sé qué me pasa hoy.»
+{n}: «Hip… ¿quién me cambió los dados?»
+{n}: «Hoy la propina me la llevo yo.»
+{n}: «Hoy no era mi día, y encima es lunes.»
+{n}: «Hoy no es mi noche.»
+{n}: «Hoy no es mi noche…»
+{n}: «La Providencia está de mi lado.»
+{n}: «La vida es un dado que rueda, amigos.»
+{n}: «La última y me voy.»
+{n}: «Las monedas vuelven a casa con mamá.»
+{n}: «Las perlas me dicen que es puro chamullo.»
+{n}: «Las sombras están de mi lado.»
+{n}: «Les prometo que el próximo pozo es para todos.»
+{n}: «Linda noche para ganar.»
+{n}: «Lo que se pierde no vuelve, decía mi abuela.»
+{n}: «Lo que se proyecta hacia el universo… eso… ¡es el fua!»
+{n}: «Los dados están en mi contra desde el martes.»
+{n}: «Los dados son como el mar: nunca se sabe.»
+{n}: «Los hombres siempre me pagan la vuelta.»
+{n}: «Mañana madrugo. Buenas noches.»
+{n}: «Mañana no me acuerdo de nada de esto.»
+{n}: «Mañana tengo que estar en Paraná a las seis.»
+{n}: «Me abduzco solo y me voy.»
+{n}: «Me bajó la presión, tráiganme un sándwich.»
+{n}: «Me empeño el reloj y sigo.»
+{n}: «Me esperan en otro lado.»
+{n}: «Me estoy quedando sin dientes y sin monedas.»
+{n}: «Me faltó fua…»
+{n}: «Me hicieron una multa por estacionar en doble fila.»
+{n}: «Me hundieron el barco.»
+{n}: «Me llevo lo ganado, que mañana se madruga.»
+{n}: «Me tatúo esta noche si gano.»
+{n}: «Me voy a dormir… ¿dónde era mi casa?»
+{n}: «Mejor no hacerse ilusiones.»
+{n}: «Mejor que no sepas mi nombre.»
+{n}: «Mi corazón y mis dados están rotos.»
+{n}: «Mi difunto marido jugaba peor, y mirá cómo terminó.»
+{n}: «Mi oro no se toca.»
+{n}: «Mi vieja me va a matar.»
+{n}: «Mmm…»
+{n}: «Más perdido que vaca en la ruta.»
+{n}: «Negocio redondo, como siempre.»
+{n}: «Ni en la trinchera la pasé tan mal.»
+{n}: «No hay apuro.»
+{n}: «No me cierran los números.»
+{n}: «No me mires así, mirá tus dados.»
+{n}: «No me voy a retirar ahora: pierdo todo lo que puse.»
+{n}: «No puedo apostar a medias.»
+{n}: «No sé de qué pato me habla.»
+{n}: «No todo lo que se pierde está perdido.»
+{n}: «No vale, yo no estaba listo.»
+{n}: «Otra noche sin dormir, y para esto.»
+{n}: «Paso a paso se llega lejos.»
+{n}: «Perdónalos, que no saben lo que tiran.»
+{n}: «Pongo poquito, por las dudas.»
+{n}: «Probabilidad de victoria: alta. Bip.»
+{n}: «Querido, traeme un té.»
+{n}: «Qué gente rara viene ahora acá.»
+{n}: «Qué mala leche.»
+{n}: «Señor, ¿por qué me abandonaste?»
+{n}: «Si cae la yuta, yo no estuve acá.»
+{n}: «Si necesitás algo, cualquier cosa, me avisás.»
+{n}: «Siempre gano: será mi encanto.»
+{n}: «Siento la cabeza calentita, como protegida.»
+{n}: «Siete mares recorrí para llegar a esta mesa.»
+{n}: «Silencio, que el té está escuchando.»
+{n}: «Solo el universo me puede juzgar.»
+{n}: «Sé que voy a perder… pero voy igual.»
+{n}: «Tengo un cofre enterrado que vale más que esta taberna.»
+{n}: «Todo lo que entra, lo anoto.»
+{n}: «Todo sale según lo planeado.»
+{n}: «Todo se consigue, si sabés a quién preguntar.»
+{n}: «Todo tiene su precio.»
+{n}: «Tranqui, que acá somos todos amigos.»
+{n}: «Tranqui, que esta la tengo.»
+{n}: «Uf…»
+{n}: «Un poco de silencio, por favor.»
+{n}: «Un soldado no se retira.»
+{n}: «Una vez le gané a cinco piratas juntos, con un d6.»
+{n}: «Vamos despacito.»
+{n}: «Vamos que se puede.»
+{n}: «Voy a la gomería y vuelvo.»
+{n}: «Vuelvo enseguida…»
+{n}: «Y encima de laburar, pierdo.»
+{n}: «Ya nos vamos a volver a ver.»
+{n}: «Ya perdí lo que me había propuesto perder.»
+{n}: «Ya sabía que iba a pasar esto.»
+{n}: «Ya sale, ya sale…»
+{n}: «Ya va a dar vuelta…»
+{n}: «Yo estoy bien, eh. Los dados están borrachos.»
+{n}: «Yo juego a lo macho.»
+{n}: «Yo no chamullo: este soy yo.»
+{n}: «Yo no me apuro, che.»
+{n}: «¡Abuela, con esos ojos me olvido dónde dejé la nariz!»
+{n}: «¡Ahijuna, qué lindos dados!»
+{n}: «¡Ahijuna, qué suerte la mía!»
+{n}: «¡Alberto, volvé al bolsillo!»
+{n}: «¡Aleluya, hermanos!»
+{n}: «¡Avancen, mis monedas!»
+{n}: «¡Bzzzt! ¡Ganancia!»
+{n}: «¡Con esto me jubilo antes!»
+{n}: «¡Conga, conga, conga, las chicas bailan conga!»
+{n}: «¡Correte, que vengo en quinta!»
+{n}: «¡Dados engualichados!»
+{n}: «¡Esta es mía, hip!»
+{n}: «¡Esta mesa está muy alta para mí!»
+{n}: «¡Esta noche invito yo, preciosas!»
+{n}: «¡Esta va al brazo!»
+{n}: «¡Estas sí son tiradas, gurises!»
+{n}: «¡Esto es un show, señores!»
+{n}: «¡Esto se festeja con un asado!»
+{n}: «¡Esto va para el viaje a Termas!»
+{n}: «¡Estos dados están meados por los gauchos!»
+{n}: «¡Está saliendo el sol!»
+{n}: «¡Fuaaa!»
+{n}: «¡Hacelo vos mismo!»
+{n}: «¡Hay que sacar el fua!»
+{n}: «¡Hoy cancelo todas las deudas!»
+{n}: «¡Hoy cerré la venta del año!»
+{n}: «¡Hoy estoy de racha!»
+{n}: «¡Hoy vine cargadísimo!»
+{n}: «¡Las monedas me hablan!»
+{n}: «¡Les dejo la mesa, giles!»
+{n}: «¡Lo voy a hacer!»
+{n}: «¡Los quiero a todos, eh! ¡A todos!»
+{n}: «¡Mamita, sos más linda que una jarra llena!»
+{n}: «¡Me compro la casa en la costa!»
+{n}: «¡Me llaman de la luna!»
+{n}: «¡Me voy a contarlo a la otra mesa!»
+{n}: «¡Me voy, pero esto no queda así!»
+{n}: «¡Mi planeta me necesita!»
+{n}: «¡Milagro, hermanos!»
+{n}: «¡Negocio redondo!»
+{n}: «¡Ni se gasten, gurises!»
+{n}: «¡Oh, fortuna, por fin me miras!»
+{n}: «¡Por decreto, esta ronda la gano yo!»
+{n}: «¡Por las barbas de Neptuno!»
+{n}: «¡Pueblo de la taberna!»
+{n}: «¡Que siga la fiesta de los dados!»
+{n}: «¡Retirada estratégica!»
+{n}: «¡Saludos a todo Pozo del Molle!»
+{n}: «¡Si fueras un dado, serías el seis!»
+{n}: «¡Si la belleza fuera delito, te daban perpetua!»
+{n}: «¡Soldados, desde estos dados cuarenta siglos os contemplan!»
+{n}: «¡Tabernero, prepará la bolsa que me la llevo!»
+{n}: «¡Todavía tengo con qué, nene!»
+{n}: «¡Vas en contramano, Rosalía!»
+{n}: «¡Vayan juntando para pagarme!»
+{n}: «¡Vengan, guachos forros!»
+{n}: «¡Victoria, mi sargento!»
+{n}: «¡Viento a favor, muchachos!»
+{n}: «¡Viento en popa, marineros!»
+{n}: «¡Volveré!» Y se retira a su isla.
+{n}: «¡Ya va, ya va, que tengo dos manos nomás!»
+{n}: «¡Yo pago la próxima vuelta!»
+{n}: «¿Adivinen quién viene?»
+{n}: «¿Alguien quiere un amargo?»
+{n}: «¿Alguien va a terminar esas papas?»
+{n}: «¿Así se juega?»
+{n}: «¿Gané? ¿En serio gané?»
+{n}: «¿Me explicás de nuevo cómo era?»
+{n}: «¿Quién mezcló estos dados, el tabernero?»
+{n}: «¿Qué pato?»
+{n}: «¿Siempre es tan lento esto?»
+{n}: «¿Ves? La suerte también me mira.»
+{n}: «¿Y si jugamos a otra cosa?»
+{n}: «¿Y? ¿Quién pone?»
+{n}: «¿Ya empezó? Yo pensé que no venía nadie… ni yo.»
+{n}: «¿Ya? ¡Una más, la última!»
+¡A MOSTRAR LOS DADOS!
+¡Empate! Piedra, papel o tijera
+¡Era sanata! Tenía {0}
+¡GANARON {0}!
+¡GANÓ EL GRUPO!
+¡GANÓ {0}!
+¡Ganaste! Abrís la mano
+¡Invita la casa! Le falta tirar otro
+¡Invita la casa! Volvió a tirar
+¡Invita la casa! {0}
+¡Invita la casa! {0} sacó el máximo en el {1}: tira otro y se lo suma.
+¡Invita la casa! {0} sacó un 6 y vuelve a tirar: +{1}.
+¡Invita la casa! {0} suma +{1}.
+¡SANATA! A VER ESOS DADOS…
+¡Sanata!{0} Se levantan los dados: el tabernero tenía {1}.
+¡Seguís! Otra vuelta con
+¡TE TOCA!
+¡TIRÁ TUS TRES DADOS!
+¡Tirá tu dado!
+¡Tirá tus {0} dados!
+«Subir» pone lo que hay que igualar más lo que elijas.
+«Tengo <b>{0}</b>»
+«¡{0} tiene un {1} en el {2}!»
+· Ni fu ni fa
+· estás mirando
+· falta que elija {0}
+· los parroquianos los tirás vos
+· se levanta al terminar
+· se lleva {0}
+· se lo lleva {0}
+· si te creen, llegan {0} de cada 100 veces
+· también falta {0}
+· te llevás {0}
+· te toca elegir
+· {0} al terminar
+· ¡TE TOCA!
+¿A qué se juega?
+¿CUÁNTO PONÉS?
+¿Contra quién?
+¿Para qué?
+¿Piedra, papel o tijera?
+¿QUIÉN ABRE? TIREN EL D20
+¿Qué avivada?
+¿Qué hacés?
+¿Qué número decís?
+¿Rendirte? Gana {0}.
+¿Traés más o te levantás?
+él
+— Mano {0} —
+— Mano {0}: ¿quién abre? —
+⏩ Apurar a {0}
+⏩ Apurar el sorteo
+⏳ <b>En negativo se van olvidando:</b> sube 1 por cada ronda de apuestas, hasta 0.
+⏳ El tabernero mira sus dados y piensa qué decir
+⏳ El tabernero va a tirar sus dados
+⏳ Esperando que el tabernero reparta la mano{0}
+⏳ Esperando que el tabernero reparta otra mano{0}
+⏳ Esperando que {0} su {1}: {2}{3}
+⏳ Está por poner
+⏳ Falta que {0} {1}
+⏳ Le toca a {0}: {1}
+⏳ {0} elige qué dado vuelve a tirar
+⏳ ¿Quién abre la mano? Falta que {0} el d20: {1}
+▶ Jugar y pasar el turno
+⚀ Animación: no
+⚔ {0} te disputa {1}: piedra, papel o tijera
+⚡ Los parroquianos juegan solos
+⚡ Que juegue solo
+✅ <b>Avivada que sale bien:</b> sube 1, hasta +3.
+✅ la avivada le salió
+✊ Desafiaste a {0}
+✊ Elegir piedra, papel o tijera
+✊ Empate para abrir: {0} juegan piedra, papel o tijera{1}
+✊ Piedra, papel o tijera con {0}{1}{2}
+✊ Piedra, papel o tijera{0}: {1} → gana {2}{3}
+✊ toc toc · pasa
+✊ {0} te desafía a piedra, papel o tijera
+✊✋✌ Piedra, papel o tijera
+✊✋✌ eligiendo…
+✊✋✌ ya eligió
+✋ Decido yo
+✋ Este turno lo decidís vos; el que viene juega solo.
+✋ Resolver a mano
+✔ Ya puso
+✔ Ya tiró
+✖ Mejor no
+✖ Se retira
+✖ Te arrepentiste: la avivada de esta copa te queda para después.
+➕ Traer más
+➖ Guardar una parte
+⬆ Sube {0}
+🍀 Afortunado: tira dos veces y se queda con la mejor<br>
+🍺 A {0} se le escapa en voz alta: {1}
+🍺 Abrieron una mesa. Salí de la práctica para verla.
+🍺 Cuando quieras, repartí otra mano{0}
+🍺 GANA LA CASA
+🍺 GANA LA CASA: PIERDEN EL DOBLE
+🍺 Gana la casa: era verdad, y pierden el doble de lo que pusieron.
+🍺 Hay una mesa abierta.
+🍺 Mesa abierta: cuando quieras, repartí la mano{0}
+🍺 Para ver quién abre la mano
+🍺 Vos
+🍺 Ya sale tu d20…
+🍺 ¡Tirá tu d20!
+🎉 INVITA LA CASA: ¡TIRÁ OTRA VEZ TU DADO DE {0}!
+🎉 La casa te suma {0}
+🎉 ¡Invita la casa!
+🎭 El tabernero {0}
+🎭 Le toca a {0}
+🎭 Sin gesto
+🎭 Suyos
+🎭 {0} está pensando…
+🎲 Abrir la mano
+🎲 Animación: sí
+🎲 Cualquiera (la del nombre)
+🎲 El botón para tirar está en tu tarjeta{0}.
+🎲 El tabernero mezcla los lugares.
+🎲 El {0} de {1}
+🎲 Falta tirar el {0}: {1}
+🎲 Le {0}
+🎲 Levantando las copas…
+🎲 Lo de {0} no lo ves
+🎲 Otra mano
+🎲 Otro
+🎲 Ruedan los dados…
+🎲 Sacaste {0}
+🎲 Tiran el {0}
+🎲 Tirar el d20 de {0}
+🎲 Tirar el d20 del tabernero
+🎲 Tirar el d20 para ver quién abre{0}
+🎲 Tirar el {0} de nuevo
+🎲 Tirar el {0} de {1}
+🎲 Tirar mi d20
+🎲 Tirar por todos
+🎲 Tirarlo por {0}
+🎲 Tiraste el {0} de {1} (no ves lo que sacó{2})
+🎲 Tirá tu {0}: tocá el dado de tu tarjeta{1}
+🎲 Tirá: entre todos hay que sacar {0} o más
+🎲 Tu {0}
+🎲 Volver a tirar mi {0}
+🎲 Volver a tirar su {0}
+🎲 Volver a tirar tu {0}
+🎲 Ya pusieron todos: tirá tus tres dados
+🎲 sacó {0}
+🎲 tiene que tirar
+🎲 volvió a tirar el {0}: tenía {1}, sacó {2}, queda {3}
+🎲 {0} de nuevo · {1}
+🎲 {0} saca un {1} en el {2}.
+🎲 {0} tira su {1}.
+🎲 {0} {1} su {2}
+🎲 {0}: tirá tu {1}
+🎲 ¡Nadie te vio!
+🎲 ¡{0}! Invita la casa
+🎲 ¿Quién abre la mano?
+🎲 ¿Quién abre la mano? Tirá tu d20
+🎲 ¿Quién abre? Falta el d20 de {0}
+🎲 ¿Quién abre? Tirar d20
+🏆 Ganaste la mano
+🏆 Ganó el grupo
+🏆 Ganó la mano
+🏆 Mano terminada: esperando que el tabernero pague (el GM tiene que tener la taberna abierta)
+🏆 Mano terminada: pagá la mano en el panel
+🏳 Rendirse
+👀 Mostrar mis dados
+👀 {0} y {1} están jugando piedra, papel o tijera{2} · Ver
+👀 ¡El tabernero pescó a {0} queriendo espiarle los dados a {1}!
+👀 ¡TE QUIEREN ESPIAR! TIRÁ TU DADO DE 20
+👀 ¡Te pescó el tabernero!
+👀 ¡{0} quiere espiarte!
+👀 ¡{0} quiso espiarte!
+👁 Espiar el {0} de {1}
+👁 Espiaste a {0}
+👁 ¡{0} le había espiado el {1} a {2}!
+👆 Elige el dado
+👆 Suman {0} y hacen falta {1}: elegí qué dado volvés a tirar
+👆 Tocá el dado que volvés a tirar
+👉 Elegí cuánto ponés
+👉 Elegí un dado
+👉 Te toca tirar
+👉 Te toca: pasá, igualá, subí o retirate{0}
+👉 ¿Le creés?
+👑 Abre la mano
+👑 Abrís la mano
+👑 Abrís la mano, {0}
+👑 Abrís vos la mano: elegí la entrada en el panel
+👑 {0} abre la mano
+👑 {0} elige la entrada para abrir la mano
+👑 ¿QUIÉN ABRE? ¡TIRÁ EL DADO DE 20 DE {0}!
+👑 ¿QUIÉN ABRE? ¡TIRÁ TU DADO DE 20!
+💬 Con la jugada:
+📜 En tu ficha
+📜 Lo que fueron decidiendo en esta mano ({0})
+📣 Decí qué número tenés… o no
+📣 «Tengo {0}»
+🔀 Ubicación al azar
+🔄 <b>En negativo, si hacés una avivada y te sale bien,</b> se da vuelta a positivo con el mismo número (−3 → +3).
+😀 Si le va bien
+😅 Se van olvidando de su avivada
+😅 Se van olvidando de tu avivada
+😎 +3 El más capito · 😏 +2 Zarpado · 🙂 +1 Pillo · 😐 0 Ni fu ni fa · 😅 −1 Medio pete · 🤡 −2 Salame · 🥴 −3 Pobre diablo
+😐 Ya se olvidaron de su avivada
+😐 Ya se olvidaron de tu avivada
+😟 Si le va mal
+😬 <b>Si te pescan en 0 o en negativo:</b> baja 1, hasta −3, sin multa.
+🙋 Listo: esperando al tabernero
+🚨 <b>Si te pescan en positivo, te pasaste de pillo:</b> se da vuelta a negativo (+2 → −2), se entera toda la mesa y dejás en el pozo la mitad de la
+🚨 lo pescaste
+🚨 ¡El tabernero pescó a {0} con la mano en el pozo! Pone {1} de multa.
+🚨 ¡El tabernero pescó a {0} queriendo volver a tirar! Tira de nuevo su {1} y se queda con el peor.
+🚨 ¡Lo pescaron!
+🚨 ¡Pescaron a {0}!
+🚨 ¡Te pescó el tabernero!
+🤐 Nada
+🤔 Dice que tiene {0}: ¿le creés?
+🤔 Está pensando
+🤝 Le cree
+🤝 Le creo
+🤥 Cómo te conviene jugar
+🤥 Es sanata
+🤥 Se levantan los dados…
+🤥 ¡Sanata!
+🥃 {0}: ¡TIRÁ EL DADO DE {1} DE {2}!
+🥃 {0}: ¡TIRÁ TU DADO DE {1}!
+🦊 ¡Te pasaste de pillo!
+🦊 ¡{0} se pasó de pillo!
+🦊 ¡{0} se pasó de pillo!{1}
+🧑 {0} · <b>{1}</b> doblones en la mesa{2}
+🧹 Limpiar dados
+🪑 Cuando termine esta mano vas a poder sentar o mandar a la barra a un parroquiano.
+🪑 Sentar un parroquiano
+🪑 Sentarlo
+🪑 Sentarme con {0}
+🪙 Al contar el pozo faltan {0} monedas… nadie vio quién fue.
+🪙 En la mesa
+🪙 Robar del pozo
+🪙 Te quedaste sin plata en la mesa
+🪙 {0} todavía {1} más plata. Podés repartir igual: {2}.
+🪙 {0} {1} {2} del pozo
+🪙 ¡Nadie te vio!
+🪙 ¿Con cuánta plata entrás?
+🪙 ¿Cuánta plata guardás?
+🪙 ¿Cuánta plata más traés?
+🪙 ¿Cuánto ponés? La casa pone otro tanto
+🪙 ¿Seguís con la plata que tenés en la mesa o traés más?
+🫣 Avivada
+🫣 Avivadas
+🫣 Avivada…
+🫣 Hacer la avivada
+🫣 La avivada de {0}: ya tiraste, falta su dado
+🫣 Tirar tu d20
+🫣 Tu avivada: tirá tu d20 contra el del tabernero
+🫣 Va a hacer una avivada: <b>{0}</b>
+🫣 Vas a {0}
+🫣 Ya hiciste tu avivada de esta copa{0}.
+🫣 quiere
+🫣 {0} hace una avivada: tirá el d20 del tabernero
+🫣 {0} quiere {1}
+🫣 {0}: ¡TIRÁ {1} DADO DE 20!
+🫣 {0}: ¡VOLVÉ A TIRAR {1} DADO DE {2}!

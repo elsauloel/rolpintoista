@@ -67,6 +67,8 @@ if '--suelto' in sys.argv:
         for a, b in ESPANOL: t = re.sub(a, b, t)
         x.write_text(t, encoding='utf-8')
         for m in INGLES.finditer(t): print('⚠ quedó en inglés en', x.relative_to(D), '→', t[max(0, m.start() - 50):m.end() + 40].replace('\n', ' '))
+    # 🌐 El inglés: los textos quedan en los dos idiomas y se arma en/ (ver batallitas_ingles.js). Si falta traducir algo, lo dice con «⚠».
+    r = subprocess.run(['node', str(R / 'herramientas/batallitas_ingles.js'), str(D), *[a for a in sys.argv if a in ('--anota', '--sobran')]], capture_output=True, text=True); print(r.stdout, end=''); assert not r.returncode, r.stderr
     malo = re.compile(r'(?<!ajedrez-)pinto[ií]sta|github|elsaulo|firebase/firestore', re.I)
     for x in D.rglob('*'):
         if x.suffix in ('.html', '.js', '.css', '.json', '.svg'):

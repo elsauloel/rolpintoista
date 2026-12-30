@@ -48,3 +48,4 @@ Ya no hace falta correr nada para que un cambio del catálogo llegue a las herra
 Nada entiende lenguaje natural: si un ítem describe un efecto nuevo, queda como texto. `detectar_efectos.py` avisa cuáles
 quedaron sin mecánica, para revisarlos a mano. Los efectos que actúan sobre el rival al golpear (Rompe armadura, Sangrado…)
 son intencionalmente manuales.
+- `batallitas_ingles.js` + `idioma.js` + `batallitas-en.tsv` + `batallitas-en-no.txt`: el inglés de Batallitas (lo usa `armar_ajedrez.py --suelto`). Ver `ajedrez/CLAUDE.md`.

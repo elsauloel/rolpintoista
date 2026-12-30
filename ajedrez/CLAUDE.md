@@ -25,3 +25,16 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 - 🇦🇷 **Batallitas va todo en español** (dueño, 2026-12-30): Warrior → Guerrero, Shooter → Tirador, Support → Sanador, Debuffer → Brujo, Summoner → Invocador, Wallnut → Nuez, skill → habilidad, cooldown → espera. En la taberna quedan los nombres de siempre. Lo traduce el armado (`ESPANOL`, en `herramientas/armar_ajedrez.py`) y no copia nada si queda algo en inglés: un texto nuevo con esas palabras va en el código como siempre, y si hay que cambiarle el género («un skill»), se suma ahí la frase. En `ajedrez/` (la prueba) se siguen viendo los nombres viejos, salvo la portada.
 - 🎓 **Aprender a jugar** (dueño, 2026-12-30): `jugar.html?practica=1&tutorial=1`, desde la portada. A quien toca «Jugar contra la compu» se le ofrece cada vez (`#primera`), hasta que tilde «No volver a mostrar» (`localStorage` `ajNoMostrar`). El enlace queda siempre en la portada y en el menú de la práctica. `tutorial=2`: 🧰 la segunda parte, las herramientas. `tutorial=3`: 🪤 la tercera, los trucos. El código: `taberna/ajedrez-tutorial.js` y `comun/ajedrez-tutorial.js`.
 - Falta: que el consumible del rival y el que está en sigilo no viajen a la pantalla del otro (hoy un tramposo con conocimientos los podría leer: entre amigos no importa).
+
+## 🌐 El inglés (dueño, 2026-12-30)
+
+- El juego se sigue escribiendo **solo en castellano**. Al armar el sitio propio (`armar_ajedrez.py --suelto`), `herramientas/batallitas_ingles.js` pone cada
+  texto en los dos idiomas con el diccionario `herramientas/batallitas-en.tsv` (castellano, tabulador, inglés) y arma las páginas `en/`. El castellano del
+  diccionario es el **ya publicado** (Guerrero, no Warrior). `{0}`, `{1}`: las partes calculadas, en orden de aparición.
+- **Texto nuevo en el juego → su renglón en el `.tsv`.** Si falta, el armado dice «⚠ falta traducir…» y `publicar_batallitas.sh` no publica. Lo que es solo de la
+  campaña (y no se ve en Batallitas) va en `batallitas-en-no.txt`; con `--anota` se anota ahí todo lo que falte (revisar antes la lista).
+- El idioma: el elegido con el botón (portada, menú de armar la partida y reglas), guardado en ese aparato (`batIdioma`); si nunca se eligió, el del teléfono
+  (castellano, portugués, catalán, gallego y vasco → castellano; el resto → inglés). Los enlaces de invitación sirven para los dos: cada uno ve el suyo.
+- **La crónica se guarda en los dos idiomas** (`es\u0001en`, `_dos` y `_uno`): por eso lo que arma un `TC.log` tiene que calcularse **adentro** del renglón, no en
+  una variable de antes (si no, queda en el idioma del que jugó).
+- El tráiler en inglés está pendiente: `en/` muestra por ahora el de siempre.

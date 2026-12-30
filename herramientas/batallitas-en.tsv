@@ -1,0 +1,1317 @@
+Guerrero	Warrior
+Hachazo	Axe Chop
+Pegar fuerte	Heavy Blow
+Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.	A full-strength blow on the rival next to him: 4 damage, 1 more than Axe Chop.
+Embestida	Charge
+Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.	Runs in a straight line, up to 4 tiles, and hits the rival he crashes into for 3. Breaks the obstacles in his way and reveals anyone in stealth. It's also a way out: he can run without hitting anyone. He can move and then charge, but after charging he can't move. If he hits, it uses up the action. If he only runs and hadn't moved, he can still attack, but not with Heavy Blow.
+Asalto	Rogue
+Puñalada	Stab
+Sigilo	Stealth
+Los rivales no lo ven, y su próximo golpe es crítico: +1. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.	Rivals can't see him, and his next hit is critical: +1. Lasts until he hits or until the end of the next round. He is revealed if an area attack catches him, if he steps on a snare or if a rival bumps into him.
+Daga envenenada	Poisoned Dagger
+2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.	2 damage, plus 1 more from poison in each of the next two rounds.
+Tanque	Tank
+Escudazo	Shield Bash
+Provocar	Taunt
+Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.	Rivals within 2 tiles can't do anything hostile to anyone but him on their next turn. They can still move, heal and help their own.
+Escudo	Shield
+Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.	He and any allies next to him take 1 less per hit, until each one's next turn.
+Tirador	Shooter
+Disparo	Shot
+Tiro cargado	Charged Shot
+3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.	3 damage. Uses the action and the movement too: only if he doesn't move at all this turn.
+Salto	Leap
+En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.	Instead of walking, he leaps over everything. It counts as his movement and doesn't use the action: he can shoot before or after.
+Mago	Mage
+Chispazo	Spark
+Bola de fuego	Fireball
+La tira a cualquier casilla que vea, hasta a 4: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas. El piso queda prendido hasta el final de la ronda: el que siga ahí cuando se apaga pierde 1.	Thrown at any tile he can see, up to 4 away: 2 to whoever is right there and 1 to anyone on the six tiles around it, his own team included. Burns anything made of wood, plants and crates. The ground stays on fire until the end of the round: anyone still there when it goes out loses 1.
+Teletransporte	Teleport
+En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.	Instead of walking, he appears on any free tile. It counts as his movement and doesn't use the action: he can attack or use Fireball before or after.
+Sanador	Healer
+Destello	Flash
+Curar	Heal
+Un aliado (o él mismo) recupera 3 de vida y se le va todo lo malo: veneno, raíces, maldición y provocación. También sirve si está sano pero tiene algo de eso.	An ally (or himself) gets back 3 health and is cured of everything bad: poison, roots, curse and taunt. It also works on someone at full health who has any of those.
+Envión	Rally
+Un aliado que ya jugó esta ronda vuelve a jugar.	An ally who already played this round plays again.
+Brujo	Warlock
+Maleficio	Hex
+Raíces	Roots
+1 de daño, y no se mueve en su próximo turno.	1 damage, and the target can't move on its next turn.
+Maldición	Curse
+No hace daño. Por una ronda, hasta que el Brujo termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.	Deals no damage. For one round, until the Warlock finishes his next turn, the cursed hero hits for 1 less and every hit they take costs them 1 more. If they still haven't played by then, it lasts through their turn too.
+Invocador	Summoner
+Abejas	Bees
+Invocar	Summon
+Aparece a su lado el bicho con el que vino.	The critter he came with appears next to him.
+Nuez	Wallnut
+Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.	Plants a nut with 1 health that blocks the way and the shots of both teams until someone breaks it. When planted, it taunts any rivals within 2 tiles. Only one at a time.
+Avispón	Hornet
+Aguijón	Sting
+Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Invocador.	Flies over everything: obstacles, rivals and snares. Picks up crates, and what's inside goes to its Summoner.
+Vuela y junta las cajitas	Flies and picks up crates
+Lobo	Wolf
+Mordida	Bite
+En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.	Pack bite for 2: if the rival has another hero from their team next to them.
+Muerde más si el rival está acompañado	Bites harder if the rival has company
+Sapo	Toad
+Lengüetazo	Tongue Slap
+Lengua	Tongue
+1 de daño: agarra a un rival y lo trae 2 casillas.	1 damage: grabs a rival and pulls them 2 tiles.
+De lejos, usa la lengua.	From afar, it uses its tongue.
+Con la lengua, arrastra al rival	Drags rivals with its tongue
+Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.	Blocks the way and the shots of both teams. Any hit breaks it, even from its own team.
+Aparece a su lado: {0} de vida, {1} pasos, pega {2}. {3}{4} Juega al final de cada ronda. Uno solo a la vez.	Appears next to him: {0} health, {1} steps, hits for {2}. {3}{4} Plays at the end of each round. Only one at a time.
+La taberna	The tavern
+Barriles, estantes y cajones (tapan el paso y el tiro); mesas, bancos y bolsas (se tira por encima)	Barrels, shelves and crates (block the way and shots); tables, benches and sacks (you can shoot over them)
+El bosque	The forest
+Árboles y peñascos (tapan el paso y el tiro); troncos, arbustos y hongos (se tira por encima)	Trees and boulders (block the way and shots); logs, bushes and mushrooms (you can shoot over them)
+El templo abandonado	The abandoned temple
+Columnas, estatuas y paredes (tapan el paso y el tiro); un altar, vasijas y escombros (se tira por encima)	Columns, statues and walls (block the way and shots); an altar, vases and rubble (you can shoot over them)
+Pota	Potion
+Se la toma él y se cura 3.	He drinks it and heals 3.
+Agua bendita	Holy Water
+Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, y le cura 2. A un rival: le rompe el escudo, el amuleto y el cuerno.	Up to 2 tiles away. On himself or an ally: removes poison, roots, curse and taunt, and heals 2. On a rival: breaks the shield, the amulet and the horn.
+Cuerno de guerra	War Horn
+Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.	He and any teammates within 2 tiles deal 1 more damage on their next hit.
+Ankh de Reencarnación	Ankh of Rebirth
+Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.	Works on its own: the first time he would fall, he's left with 1 health and flickering: nobody can do anything to him until he moves or acts.
+Bomba	Bomb
+La tira hasta a 3 casillas: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.	Thrown up to 3 tiles away: 2 to whoever is right there and 1 to anyone on the six tiles around it, his own team included. Breaks any obstacle, even stone ones, and any crates it catches.
+Botella incendiaria	Fire Bottle
+Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.	A wall of fire three tiles wide, range 3: you choose the center and you can rotate it. Burns anything made of wood, plants and crates. At the end of this round and the next one, anyone standing there loses 1.
+Poción de revivir	Revive Potion
+Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hasta que se mueva o actúe queda titilando: nadie le puede hacer nada. Hay 3 rondas para usarla.	Thrown at a fallen ally up to 3 tiles away: they get up right there with 1 health and no item, and play from the next round on. Until they move or act they flicker: nobody can do anything to them. You have 3 rounds to use it.
+Amuleto	Amulet
+A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.	On himself or an ally up to 2 tiles away: the next hit they take does nothing.
+Cepo	Snare
+Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. El rival no se entera de que está.	Hidden across three adjoining tiles, range 3, where there are no rivals. The first rival to step on one loses their turn and stays there. The other side doesn't know it's there.
+Gancho	Grappling Hook
+Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.	Latches onto an obstacle or a rival up to 4 tiles away and lands next to it. Doesn't use up the movement.
+Sin obstáculos	No obstacles
+Campo abierto: nada tapa el paso ni el tiro.	Open field: nothing blocks the way or the shots.
+Pocos	Few
+La mitad de lo normal.	Half the usual amount.
+Normal	Normal
+Algunos grupos de cosas y lugar para pasar.	A few clusters of things, with room to get through.
+Muchos	Many
+Bien cargado: hay dónde cubrirse en todos lados.	Packed: there's cover everywhere.
+Apagado	Off
+El tablero no se incendia: se juega hasta que cae un equipo.	The board doesn't catch fire: you play until one team falls.
+Tranqui	Slow
+Rápido	Fast
+Ese héroe no existe.	That hero doesn't exist.
+Ya hay un {0} en el equipo.	Your team already has that one: {0}.
+Ponelo en una casilla libre de tu zona.	Place them on a free tile in your zone.
+Sin cajitas	No crates
+Pocas	Few
+Una cada tres rondas, desde la ronda 3.	One every three rounds, from round 3.
+Una cada dos rondas, desde la ronda 3.	One every two rounds, from round 3.
+Muchas	Many
+Una por ronda, desde la ronda 3.	One per round, from round 3.
+No hay nada que elegir.	There's nothing to choose.
+No le toca a ese héroe.	It's not that hero's turn.
+Primero termina el turno del {0}.	First finish the {0}'s turn.
+La Nuez no juega.	The Wallnut doesn't play.
+El {0} no juega ahora.	The {0} doesn't play now.
+Las invocaciones juegan al final de la ronda.	Summons play at the end of the round.
+Ahora juegan las invocaciones.	The summons are playing now.
+Ese héroe ya jugó: primero van los otros.	That hero already played: the others go first.
+No llega hasta ahí.	Can't reach that far.
+Ya usó un consumible en esta ronda: el otro, desde la próxima.	Already used an item this round: the other one, from next round on.
+Eso no se puede usar así.	That can't be used like that.
+Así no entra: giralo.	It doesn't fit that way: rotate it.
+Primero elegí con cuál te quedás.	First choose which one to keep.
+Eso no se puede hacer desde ahí.	That can't be done from there.
+No hay a quién pasar.	There's nobody to skip.
+Muy fácil	Very easy
+Se distrae seguido y casi no usa sus consumibles.	Gets distracted a lot and hardly uses its items.
+Fácil	Easy
+Juega bien de a ratos: duda y se equivoca.	Plays well at times: it hesitates and makes mistakes.
+Hace la jugada que mejor le parece, sin pensar más adelante.	Makes the move that looks best, without thinking ahead.
+Difícil	Hard
+Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.	Tries several moves in its head and thinks about how you'll respond.
+Contra la casa	Against the house
+El grupo contra el tabernero.	The group against the innkeeper.
+Duelo	Duel
+Por equipos	Teams
+Los jugadores, de dos a seis equipos.	The players, in two to six teams.
+Práctica	Practice
+Vos solo contra la compu.	Just you against the computer.
+el otro	the other player
+la compu	the computer
+el equipo	the team
+el grupo	the group
+el tabernero	the innkeeper
+Alguien	Someone
+El tablero está sobre la mesa.	The board is on the table.
+Es un duelo y ya están los dos: podés mirar.	It's a duel and both players are here: you can watch.
+En un duelo va un personaje por persona.	A duel is one character per person.
+Ya hay una partida en juego.	There's already a game in progress.
+Falta que el tabernero pague la partida anterior.	The innkeeper still has to pay the last game.
+Ese ritmo no existe.	That pace doesn't exist.
+🔥 El incendio queda apagado{0}.	🔥 The fire is off{0}.
+, y el reloj también	, and so is the clock
+🔥 El incendio va {0}: {1}.	🔥 Fire speed, {0}: {1}.
+el fuego sigue como iba	the fire carries on as it was
+empieza en la ronda {0}	it starts in round {0}
+🎁 Cajitas: {0}. {1}	🎁 Crates: {0}. {1}
+🎁 No caen más cajitas.	🎁 No more crates will fall.
+No se puede.	Not possible.
+Para un duelo hacen falta dos sentados.	A duel needs two people at the table.
+Para un duelo tienen que quedar dos sentados.	For a duel, exactly two people must stay at the table.
+Hace falta al menos uno sentado.	At least one person has to sit down.
+Para {0} equipos hacen falta al menos {1} sentados.	{0} teams need at least {1} people at the table.
+Falta alguien en {0}.	Someone is missing in {0}.
+Hace falta al menos uno de cada lado.	At least one person is needed on each side.
+{0} no llega a los {1}: tiene {2} en la mesa.	{0} doesn't have {1}: only {2} on the table.
+Hace falta al menos un personaje con plata en la mesa.	At least one character with money at the table is needed.
+Hace falta al menos un personaje sentado.	At least one character has to sit down.
+— Partida {0}: {1} —	— Game {0}: {1} —
+Los obstáculos se eligen antes de empezar.	Obstacles are chosen before starting.
+Ese escenario no existe.	That map doesn't exist.
+La partida ya empezó.	The game has already started.
+Ya no se puede cambiar lo que pusiste.	You can't change your bet anymore.
+No jugás esta partida.	You're not playing this game.
+Es amistoso: no se pone nada.	It's a friendly game: nobody bets.
+Hay que poner al menos 1.	You have to bet at least 1.
+Tenés {0} en la mesa.	You have {0} on the table.
+; la casa pone otro tanto	; the house matches it
+Colmillos	Fangs
+Burbujas	Bubbles
+Acá se elige cuántos héroes van por lado.	Here you choose how many heroes there are per side.
+Falta que pongan todos.	Not everyone has placed their bet.
+Falta poner la plata.	The bets are missing.
+Desempate	Tiebreak
+Se tira el dado	Rolling the die
+El primer héroe lo pone {0}, que después actúa último. Se sigue en ronda.	{0} places the first hero, and then acts last. The rest follow in order.
+Piedra, papel o tijera para ver quién pone el primer héroe.	Rock, paper, scissors to see who places the first hero.
+Ya hay un ganador.	There's already a winner.
+Tu equipo ya eligió.	Your team already chose.
+Elige el otro equipo.	The other team chooses.
+Eso ya lo eligió el otro equipo.	The other team already chose that.
+Ahora no se ponen héroes.	Heroes aren't being placed now.
+{0} entra al tablero.	{0} enters the board.
+Ronda 1. Actúa primero {0}.	Round 1. First to act: {0}.
+Se cambia en tu turno de poner.	You can change it on your turn to place.
+Eso no se puede cambiar.	That can't be changed.
+obstáculos	obstacles
+un obstáculo	an obstacle
+una cajita	a crate
+🧿 El Amuleto protege al {0}: no le hace nada.	🧿 The Amulet protects the {0}: nothing happens.
+✨ {0} está titilando: no le hace nada.	✨ {0} is flickering: nothing happens.
+🥜 Se rompe la Nuez.	🥜 The Wallnut breaks.
+🪦 Cae: {0}.	🪦 Down: {0}.
+{0}: Embestida, sin pegarle a nadie{1}.	{0}: Charge, without hitting anyone{1}.
+⏩ Pasa {0}.	⏩ Skipped: {0}.
+☥ {0} caía, y el Ankh lo deja con {1}.	☥ {0} was going down, but the Ankh leaves them with {1}.
+se lleva el de la cajita, y el que tenía cae al lado	takes the one from the crate, and the old one falls next to them
+se queda con el que tenía y deja la cajita	keeps the one they had and leaves the crate
+🎁 {0} mira la cajita y la deja donde estaba.	🎁 {0} looks at the crate and leaves it where it was.
+🎁 Se ve una sombra en el piso: la ronda que viene cae una cajita.	🎁 There's a shadow on the ground: a crate falls next round.
+🎁 ¡Cae una cajita en paracaídas!	🎁 A crate drops in by parachute!
+💥 {0} abre la cajita… ¡y era una trampa! · −{1}.	💥 {0} opens the crate… and it was a trap! · −{1}.
+🎁 {0} abre la cajita: {1}.	🎁 {0} opens the crate: {1}.
+el consumible es para su Invocador	the item goes to their Summoner
+se lleva un consumible	gets an item
+💥 {0} se choca con {1} en sigilo: ¡lo descubre!	💥 {0} bumps into {1} in stealth: revealed!
+🪤 {0} pisa un cepo {1} {2}.	🪤 {0} steps on a snare {1} {2}.
+y pierde el turno	and loses the turn
+y levanta al {0}	and revives the {0}
+en el {0}	on the {0}
+y le rompe {0}	and breaks {0}
+el escudo	the shield
+el amuleto	the amulet
+el cuerno	the horn
+· no agarra nada	· catches nothing
+la Nuez	the Wallnut
+🔥 El incendio quema {0}.	🔥 The fire burns {0}.
+🔥 El fuego se come una cajita.	🔥 The fire swallows a crate.
+Se prende fuego el borde.	The edge catches fire.
+🔥 Se quema: {0}.	🔥 Burned: {0}.
+(¡crítico!)	(critical!)
+(¡en manada!)	(pack bite!)
+· le saca {0}	· removes {0}
+el veneno	the poison
+las raíces	the roots
+la maldición	the curse
+la provocación	the taunt
+· trae al {0}	· pulls the {0}
+· provoca al {0}	· taunts the {0}
+y al	and the
+· no agarra a nadie	· catches nobody
+· ¡estaba en sigilo!	· they were in stealth!
+🐾 Juegan las invocaciones.	🐾 The summons play.
+🔄 Ya jugaron todos los héroes {0}: vuelven a jugar, hasta que termine la ronda.	🔄 All the heroes have played {0}: they play again until the round ends.
+☠️ Queda afuera {0}.{1}	☠️ Out of the game: {0}.{1}
+No hay una partida en juego.	There's no game in progress.
+No es el turno de tu equipo.	It's not your team's turn.
+Nadie repite hasta que todos hayan jugado un héroe.	Nobody goes twice until every hero has played.
+Ya se adelantó en este turno.	It was already brought forward this turn.
+Sin incendio no hay reloj.	No fire, no clock.
+⏱ Se acabó el tiempo {0}: 🔥 el incendio se adelanta una ronda.	⏱ Time's up {0}: 🔥 the fire comes one round sooner.
+🤝 Empate{0}.	🤝 Draw{0}.
+: cada uno recupera lo que puso	: everyone gets their bet back
+la casa	the house
+🏆 Gana el grupo: cada uno recupera lo suyo y se lleva otro tanto.	🏆 The group wins: everyone gets their bet back and as much again.
+🍺 Gana la casa: pierden lo que pusieron.	🍺 The house wins: they lose their bets.
+🏳️ Se rinde {0}.	🏳️ {0} surrendered.
+No está sentado.	Not at the table.
+{0} se levanta de la mesa.	{0} leaves the table.
+{0} se levanta: no queda nadie jugando.	{0} leaves: nobody is left playing.
+{0} se levanta{1}.	{0} leaves{1}.
+: lo que puso sigue en juego	: their bet stays in play
+No queda nadie de su lado.	Nobody is left on their side.
+No queda nadie del grupo en la mesa.	Nobody from the group is left at the table.
+🏳️ No queda nadie jugando en {0}.	🏳️ Nobody is left playing in {0}.
+Hay un equipo en el que todavía no puso nadie.	There's a team where nobody has bet yet.
+Todavía no puso nadie de uno de los lados.	Nobody has bet yet on one of the sides.
+Todavía no puso nadie.	Nobody has bet yet.
+{0} no juega esta partida.	{0} sits this game out.
+Los verdes son tuyos. Tocá al <b>Guerrero</b>.	The green ones are yours. Tap the <b>Warrior</b>.
+Caminá hasta la casilla que brilla.	Walk to the glowing tile.
+Ya lo tenés al lado. Tocá al <b>Tirador</b> para pegarle.	Now you're next to him. Tap the <b>Shooter</b> to hit him.
+Le saca 3 de vida. Confirmá con el <b>✔</b>.	It takes 3 health. Confirm with <b>✔</b>.
+En cada turno juega un héroe: un movimiento y una acción. Ahora contesta el rojo.	One hero plays each turn: a movement and an action. Now red answers.
+Ahora juega otro de los tuyos. Tocá al <b>Mago</b>.	Now another one of yours plays. Tap the <b>Mage</b>.
+El Mago pega de lejos. Tocá al <b>Tirador</b>.	The Mage hits from afar. Tap the <b>Shooter</b>.
+Con esto lo voltea. Confirmá con el <b>✔</b>.	This takes him down. Confirm with <b>✔</b>.
+¡Uno menos! Al Mago le queda caminar, pero acá está bien. <b>Terminá el turno</b>.	One down! The Mage could still walk, but he's fine here. <b>End the turn</b>.
+¡Ojo! Había un <b>Asalto</b> escondido.	Watch out! A <b>Rogue</b> was hiding.
+El Mago quedó golpeado. Tocá al <b>Sanador</b>.	The Mage took a hit. Tap the <b>Healer</b>.
+El Mago quedó golpeado. Te queda el <b>Sanador</b>: tocá <b>Curar</b>.	The Mage took a hit. You still have the <b>Healer</b>: tap <b>Heal</b>.
+Tocá al <b>Mago</b> para curarlo.	Tap the <b>Mage</b> to heal him.
+Recupera 3 de vida. Confirmá con el <b>✔</b>.	He gets back 3 health. Confirm with <b>✔</b>.
+Como nuevo. Ahora se acerca el <b>Tanque</b>.	Good as new. Now the <b>Tank</b> moves in.
+Hay una cajita sorpresa. Tocá al <b>Guerrero</b>.	There's a surprise crate. Tap the <b>Warrior</b>.
+Se junta con solo pasar por ahí. Tocá la <b>cajita</b>.	You pick it up just by passing over it. Tap the <b>crate</b>.
+Confirmá con el <b>✔</b>.	Confirm with <b>✔</b>.
+¡Una Pota! Cura hasta 3 y no gasta la acción. <b>Tocala</b>.	A Potion! Heals up to 3 and doesn't use the action. <b>Tap it</b>.
+¡Salud! Cuidado con el Asalto…	Cheers! Watch out for the Rogue…
+Los dos rojos quedaron pegados. Tocá al <b>Mago</b>.	The two red ones are side by side. Tap the <b>Mage</b>.
+La Bola de fuego quema a todos, también a los tuyos. Primero <b>alejate</b>.	Fireball burns everyone, your own team too. First, <b>step away</b>.
+Ahora sí: tocá <b>Bola de fuego</b>.	Now: tap <b>Fireball</b>.
+Tirásela al <b>Asalto</b>: agarra también al de al lado.	Throw it at the <b>Rogue</b>: it also catches the one next to him.
+¡Qué golpe! Las habilidades tienen <b>espera</b>: esta vuelve en unas rondas.	What a hit! Skills have a <b>cooldown</b>: this one comes back in a few rounds.
+Ahora, un turno completo. Tocá al <b>Guerrero</b>.	Now, a full turn. Tap the <b>Warrior</b>.
+Los consumibles <b>no gastan la acción</b> ni el movimiento. Tocá el <b>Cuerno de guerra</b>.	Items <b>don't use the action</b> or the movement. Tap the <b>War Horn</b>.
+Él y los que tenga cerca van a pegar 1 más. Confirmá con el <b>✔</b>.	He and anyone close to him will hit for 1 more. Confirm with <b>✔</b>.
+Todavía tiene la acción. Tocá al <b>Tanque</b>: con el Cuerno le saca 4, no 3.	He still has his action. Tap the <b>Tank</b>: with the Horn it's 4 damage, not 3.
+Le saca 4 en vez de 3. Confirmá con el <b>✔</b>.	It takes 4 instead of 3. Confirm with <b>✔</b>.
+Y le queda el movimiento: el orden lo elegís vos. <b>Alejate</b>.	And he can still move: the order is up to you. <b>Step away</b>.
+¡Todo eso, en un turno! Ahora viene el <b>Asalto</b>…	All that in one turn! Here comes the <b>Rogue</b>…
+Lo envenenó: pierde 1 por ronda. Tocá al <b>Sanador</b>.	He's poisoned: he loses 1 per round. Tap the <b>Healer</b>.
+<b>Curar</b> también saca lo malo: veneno, raíces, maldición. Tocalo.	<b>Heal</b> also removes bad effects: poison, roots, curse. Tap it.
+Tocá al <b>Guerrero</b>.	Tap the <b>Warrior</b>.
+Se cura, y chau veneno. Confirmá con el <b>✔</b>.	He heals, and the poison is gone. Confirm with <b>✔</b>.
+También lo saca el <b>Agua bendita</b>, que es un consumible.	<b>Holy Water</b>, an item, does that too.
+Te queda el <b>Invocador</b>. Tocalo.	You still have the <b>Summoner</b>. Tap him.
+Te queda el <b>Invocador</b>, que trae un bicho. Tocá <b>Lobo</b>.	You still have the <b>Summoner</b>, who brings a critter. Tap <b>Wolf</b>.
+Elegí dónde aparece: la casilla que brilla.	Choose where it appears: the glowing tile.
+Cuando jugaron todos los héroes, <b>al final de la ronda juegan los bichos</b>.	Once every hero has played, <b>the critters play at the end of the round</b>.
+Le toca a tu <b>Lobo</b>. Tocalo.	It's your <b>Wolf</b>'s turn. Tap it.
+Le toca a tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.	It's your <b>Wolf</b>'s turn: it moves and attacks like a hero. Move it close to the <b>Tank</b>.
+Tocá al <b>Tanque</b>.	Tap the <b>Tank</b>.
+Así juega un bicho: <b>una vez por ronda</b>, sin gastarte el turno.	That's how a critter plays: <b>once per round</b>, without using your turn.
+Ahora, una ronda. El Tanque se viene: tocá a tu <b>Invocador</b>.	Now, one round. The Tank is coming: tap your <b>Summoner</b>.
+Tocá la <b>Botella incendiaria</b>.	Tap the <b>Fire Bottle</b>.
+Prende un muro de tres casillas. Tocá la que brilla.	It lights a wall three tiles wide. Tap the glowing tile.
+Con <b>↺ ↻</b> lo girás. Cuando te guste, confirmá con el <b>✔</b>.	Rotate it with <b>↺ ↻</b>. When you like it, confirm with <b>✔</b>.
+¡Fuego! Y todavía tiene la acción: tocá <b>Nuez</b>.	Fire! And he still has his action: tap <b>Wallnut</b>.
+Es una nuez que tapa el paso y los tiros. Plantala delante del <b>Tanque</b>.	It's a nut that blocks the way and the shots. Plant it in front of the <b>Tank</b>.
+Provoca a los rivales que tenga hasta a 2 casillas. Confirmá con el <b>✔</b>.	It taunts any rivals within 2 tiles. Confirm with <b>✔</b>.
+El Tanque quedó <b>provocado</b>: solo puede atacar a la nuez.	The Tank is <b>taunted</b>: he can only attack the nut.
+La nuez se comió el golpe. Tocá al <b>Mago</b>.	The nut took the hit. Tap the <b>Mage</b>.
+La nuez se comió el golpe. Te queda el <b>Mago</b>, y el Asalto lo busca: tocá el <b>Cepo</b>.	The nut took the hit. You still have the <b>Mage</b>, and the Rogue is after him: tap the <b>Snare</b>.
+Es una trampa. Ponela en el camino: tocá la casilla que brilla.	It's a trap. Put it in the way: tap the glowing tile.
+Tapa tres casillas, y también se gira. Confirmá con el <b>✔</b>.	It covers three tiles, and it rotates too. Confirm with <b>✔</b>.
+El rival no la ve…	The rival can't see it…
+¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora juega tu <b>Sapo</b>: tocalo.	Got him! Whoever steps on a snare <b>loses their turn</b>. Now your <b>Toad</b> plays: tap it.
+¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora juega tu Sapo: tocá <b>Lengua</b>.	Got him! Whoever steps on a snare <b>loses their turn</b>. Now your Toad plays: tap <b>Tongue</b>.
+¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora tu Sapo: su lengua trae a un rival 2 casillas. Tocá al <b>Tanque</b>.	Got him! Whoever steps on a snare <b>loses their turn</b>. Now your Toad: its tongue pulls a rival 2 tiles. Tap the <b>Tank</b>.
+Lo va a dejar <b>en el fuego</b>. Confirmá con el <b>✔</b>.	It'll drop him <b>in the fire</b>. Confirm with <b>✔</b>.
+🔥 ¡La lengua, y encima se quema! <b>Los trucos se combinan.</b>	🔥 The tongue, and he burns too! <b>Tricks combine.</b>
+Batallitas: peleas por turnos, gratis y sin registro	Batallitas: turn-based hero battles, free and no sign-up
+Poner la música	Turn on the music
+Música	Music
+Batallitas	Batallitas
+Elegí tus héroes, ponelos en el tablero y volteá a los del otro. Gana el que mejor piensa.	Choose your heroes, place them on the board and take down your rival's. The best thinker wins.
+🤖 Jugar contra la compu	🤖 Play against the computer
+⚔️ Jugar contra un amigo	⚔️ Play against a friend
+Aprender a jugar	Learn to play
+Ver el tráiler	Watch the trailer
+Gratis y sin registrarse, en la compu o en el teléfono.	Free and no sign-up, on your computer or your phone.
+Cómo se juega	How to play
+<b>Elegís tus héroes</b>	<b>Choose your heroes</b>
+De a uno, mirando los que va poniendo el rival. Cada uno lleva un objeto que el otro no ve.	One at a time, watching what your rival places. Each one carries an item the other side can't see.
+<b>Un turno cada uno</b>	<b>Take turns</b>
+En tu turno juega un héroe: un movimiento y una acción, en el orden que quieras.	On your turn one hero plays: a movement and an action, in any order.
+<b>El tablero se prende fuego</b>	<b>The board catches fire</b>
+De afuera hacia adentro, así que nadie se puede quedar escondido para siempre.	From the outside in, so nobody can stay hidden forever.
+Los ocho héroes	The eight heroes
+<b>Guerrero</b>	<b>Warrior</b>
+Pega fuerte y embiste en línea recta, rompiendo lo que cruza.	Hits hard and charges in a straight line, breaking whatever is in the way.
+<b>Asalto</b>	<b>Rogue</b>
+Desaparece, da la vuelta y clava la daga envenenada.	Vanishes, sneaks around and strikes with a poisoned dagger.
+<b>Tanque</b>	<b>Tank</b>
+Provoca a los rivales y cubre a los suyos con el escudo.	Taunts rivals and covers his team with a shield.
+<b>Tirador</b>	<b>Shooter</b>
+Dispara de lejos y salta por encima de todo.	Shoots from afar and leaps over everything.
+<b>Mago</b>	<b>Mage</b>
+Tira bolas de fuego y aparece donde quiere.	Throws fireballs and appears wherever he wants.
+<b>Sanador</b>	<b>Healer</b>
+Cura, y le da otro turno a un compañero.	Heals, and gives a teammate another turn.
+<b>Brujo</b>	<b>Warlock</b>
+Ata con raíces y maldice al que más molesta.	Binds with roots and curses the most annoying rival.
+<b>Invocador</b>	<b>Summoner</b>
+Trae un lobo, un sapo o un avispón que pelea con él.	Brings a wolf, a toad or a hornet to fight by his side.
+Tres lugares para pelearse	Three places to fight
+El tablero de la taberna, con barriles y mesas	The tavern board, with barrels and tables
+El tablero del bosque, con árboles y troncos	The forest board, with trees and logs
+El tablero del templo, con columnas y estatuas	The temple board, with columns and statues
+El templo	The temple
+Se juega de a dos o hasta seis equipos, todos contra todos. Si falta alguien, juega la compu.	From two players up to six teams, everyone against everyone. If someone is missing, the computer plays.
+Tráiler de Batallitas	Batallitas trailer
+↻ Ver de nuevo	↻ Watch again
+Cerrar el tráiler	Close the trailer
+¿Primera vez?	First time?
+Aprendé en una pelea corta: seis turnos y ya sabés jugar.	Learn in a short fight: six turns and you'll know how to play.
+🎓 Aprender a jugar	🎓 Learn to play
+Ir directo a jugar	Go straight to the game
+No volver a mostrar	Don't show this again
+Lo encontrás siempre en la portada.	You can always find it on the home page.
+Cerrar	Close
+Armá tu equipo de héroes y peleá por turnos en un tablero de hexágonos. Contra la compu o contra tus amigos, con un enlace. Gratis y sin registro.	Build your team of heroes and fight turn by turn on a hexagon board. Against the computer or your friends, with just a link. Free and no sign-up.
+Te desafiaron a una batalla de héroes. Tocá y ya estás jugando: gratis y sin registro.	You've been challenged to a battle of heroes. Tap and you're playing: free and no sign-up.
+Volver al inicio	Back to home
+♟️ Batallitas	♟️ Batallitas
+Volumen	Volume
+Volumen de la música y los sonidos (solo para vos)	Volume of the music and the sounds (just for you)
+<b>🎵 Música</b>	<b>🎵 Music</b>
+Volumen de música	Music volume
+<b>🔊 Sonidos</b>	<b>🔊 Sounds</b>
+Volumen de sonidos	Sound volume
+Solo para vos: los demás escuchan lo suyo.	Just for you: everyone else hears their own.
+Lo que fue pasando en la mesa	Everything that has happened at the table
+📜 Crónica<b id="cronica-nuevas" hidden></b>	📜 Log<b id="cronica-nuevas" hidden></b>
+Ver todo el tablero	See the whole board
+Consumibles	Items
+Consumibles: muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre	Items: shows, above each of your heroes, which item they carry, or if they have a free slot
+Esperas	Cooldowns
+Muestra sobre cada héroe, de los dos equipos, sus dos habilidades: ✔ si está lista, o cuántas rondas le faltan	Shows, above every hero on both teams, their two skills: ✔ if ready, or how many rounds are left
+Roles	Roles
+Muestra al lado de la vida de cada héroe el emoji de su rol	Shows the emoji of each hero's role next to their health
+Prendelo y tocá lo que quieras: te lo explica	Turn it on and tap anything: it explains it to you
+❓ ¿Qué es?	❓ What is it?
+Acercar, alejar y girar el tablero	Zoom and rotate the board
+🎥 Cámara	🎥 Camera
+Qué hace cada tecla	What each key does
+⌨️ Teclas	⌨️ Keys
+Zoom	Zoom
+Acercar	Zoom in
+Alejar	Zoom out
+Girar	Rotate
+Girar a la izquierda	Rotate left
+Girar a la derecha	Rotate right
+Ángulo	Angle
+Mirar más de arriba	Look more from above
+Mirar más de costado	Look more from the side
+⤢ Ver todo el tablero	⤢ See the whole board
+Plegar el panel	Fold the panel
+Preparando el tablero…	Setting up the board…
+Abrir el panel	Open the panel
+⚙ Panel	⚙ Panel
+Cerrar las reglas	Close the rules
+Cómo se juega a Batallitas	How to play Batallitas
+De dos a seis equipos, en un tablero. Gana el último que queda con héroes en pie.	From two to six teams, on one board. The last one with heroes standing wins.
+⚔️ <b>Duelo</b>: uno contra uno, con tres, cuatro o cinco héroes cada uno.	⚔️ <b>Duel</b>: one on one, with three, four or five heroes each.
+👥 <b>Por equipos</b>: los jugadores, en dos bandos (uno contra uno, dos contra dos, tres contra tres…) o en más: hasta seis equipos, todos contra todos. Cada equipo puede ser de una persona o de varias, y dentro de un equipo no se repite ningún héroe. A los equipos que queden vacíos (si es amistoso) los maneja la compu. Todos llevan los mismos héroes: el que está solo maneja más. El mapa se agranda con cada equipo.	👥 <b>Teams</b>: the players, on two sides (one on one, two on two, three on three…) or more: up to six teams, everyone against everyone. Each team can be one person or several, and no hero is repeated within a team. In friendly games, the computer plays any team left empty. Every team has the same number of heroes: whoever is alone controls more. The map grows with each team.
+🤖 <b>Práctica</b>: vos solo contra la compu, en tu pantalla. También contra varias compus a la vez, hasta seis equipos en el mapa: cada uno por su lado, y gana el último en pie.	🤖 <b>Practice</b>: just you against the computer, on your screen. Also against several computers at once, up to six teams on the map: each one on its own, and the last one standing wins.
+<b>Piedra, papel o tijera</b>: hay dos cosas para decidir: quién pone sus héroes primero y quién juega primero. El que gana elige <b>una</b> de las dos, la que quiera, y el otro equipo elige la que queda. Después, <b>uno cada uno, eligiéndolo en el momento</b>: mirás lo que ya está en el tablero, decidís con qué héroe contestás, si querés le cambiás el consumible con el que viene (el rival no lo ve) y lo ponés en tu zona: las filas teñidas con el color del equipo. El medio es <b>zona neutral</b>. Los obstáculos salen al azar en todo el tablero, iguales de los dos lados. Con más de dos equipos, en vez de piedra, papel o tijera <b>cada uno tira un dado de 20</b>: el más alto pone el primer héroe y actúa último, y se sigue en ronda.	<b>Rock, paper, scissors</b>: there are two things to decide: who places their heroes first and who plays first. The winner chooses <b>one</b> of the two, whichever they like, and the other team chooses the one that's left. Then, <b>one each, choosing on the spot</b>: you look at what's already on the board, decide which hero to answer with, change the item they come with if you like (your rival can't see it) and place them in your zone: the rows tinted with your team's color. The middle is a <b>neutral zone</b>. Obstacles appear at random all over the board, the same on both sides. With more than two teams, instead of rock, paper, scissors <b>each one rolls a 20-sided die</b>: the highest places the first hero and acts last, and the rest follow in order.
+Se juega <b>un héroe por turno</b>, un equipo y después el otro. Cada jugador maneja el suyo; el del equipo se lo turnan, una ronda cada uno. En cada ronda juega una vez cada uno, y los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda.	<b>One hero plays per turn</b>, one team and then the other. Each player controls their own; the team's hero is shared, one round each. Every hero plays once per round, and teams always alternate: if one has fewer heroes, theirs play again until the round ends.
+En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado un héroe. Arriba se ve a quiénes les toca.	On your team's turn, <b>you choose who goes</b>, but nobody goes twice until every hero has played. At the top you can see who's left.
+En su turno el héroe tiene <b>un movimiento y una acción</b>, en el orden que quieras. La acción es un ataque o una habilidad; pegar y retirarse también vale. Caminando se puede pasar por la casilla de un aliado, pero no quedarse ahí; los rivales cortan el paso. El Teletransporte del Mago y el Salto del Tirador son su movimiento de ese turno: no gastan la acción. El Tiro cargado del Tirador gasta las dos cosas: solo si ese turno no se movió. El Guerrero puede caminar y después embestir, pero no al revés: después de la Embestida ya no se mueve. Si pega, gasta también la acción; si solo corre y no había caminado, le queda el ataque (Pegar fuerte, no: es una cosa o la otra). Cuando ya gastó las dos, el turno se cierra solo, salvo que le quede un consumible para usar. Con el reloj prendido hay 30 segundos (se puede cambiar): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).	On their turn, a hero has <b>one movement and one action</b>, in any order. The action is an attack or a skill; hitting and backing off is fine too. You can walk past an ally's tile, but not stay there; rivals block the way. The Mage's Teleport and the Shooter's Leap are their movement for that turn: they don't use the action. The Shooter's Charged Shot uses both: only if he hasn't moved that turn. The Warrior can walk and then charge, but not the other way around: after Charge he can't move. If he hits, it also uses the action; if he only runs and hadn't walked, he still has the attack (but not Heavy Blow: it's one or the other). Once both are used, the turn ends on its own, unless there's still an item to use. With the clock on you have 30 seconds (you can change it): if they run out, the fire comes one round sooner, but you keep playing (with no fire, there's no clock either).
+🐝 El <b>Invocador</b> viene con un bicho a elección, que <b>juega al final de cada ronda</b>, cuando ya jugaron todos los héroes y antes del veneno y del fuego (aunque lo hayas invocado recién): el <b>avispón</b> vuela por encima de todo, también de los rivales, y le junta las cajitas, el <b>lobo</b> muerde más fuerte en manada y el <b>sapo</b> trae a los rivales con la lengua. Además planta una Nuez, que tapa el paso y los tiros y, al plantarla, provoca a los rivales que tenga hasta a 2 casillas. No cuentan para ganar y se van si él cae.	🐝 The <b>Summoner</b> brings a critter of your choice, which <b>plays at the end of each round</b>, once every hero has played and before the poison and the fire (even if you've just summoned it): the <b>hornet</b> flies over everything, rivals included, and picks up crates for him, the <b>wolf</b> bites harder in a pack and the <b>toad</b> pulls rivals with its tongue. He also plants a Wallnut, which blocks the way and the shots and, when planted, taunts any rivals within 2 tiles. They don't count for winning and they leave if he falls.
+🪦 <b>El que cae queda tirado</b> en su casilla. Se le puede pasar por encima, pero nadie puede quedarse ahí. La lápida dice cuántas rondas quedan para levantarlo con la Poción de revivir; después desaparece. Si antes llega el fuego, se quema.	🪦 <b>Whoever falls stays there</b>, on their tile. You can pass over them, but nobody can stay there. The gravestone shows how many rounds are left to get them up with the Revive Potion; after that it disappears. If the fire gets there first, it burns.
+🎒 <b>Cada héroe lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de ese héroe, antes o después de moverse y <b>sin gastar la acción ni el movimiento</b>. Cada héroe puede usar <b>uno por ronda</b>: si junta otro en una cajita, lo guarda para la próxima. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.	🎒 <b>Each hero carries one item</b>, no repeats within the team; your rival can't see it. It's used once, on that hero's turn, before or after moving and <b>without using the action or the movement</b>. Each hero can use <b>one per round</b>: if they pick up another one from a crate, they save it for the next. If they fall without using it, it's lost. Hover over each one to see what it does.
+🎁 <b>Cajitas en paracaídas</b>: desde la ronda 3 cae una en la zona neutral, cada dos rondas (se puede elegir más seguido o menos). Una ronda antes se ve la <b>sombra</b> donde va a caer. El héroe que la pisa se lleva un consumible al azar, <b>aunque sea de paso</b>: no frena, y si hay un camino que pasa por la cajita, va por ahí; si también se puede llegar sin tocarla, te pregunta si la juntás o no. Lo puede usar en ese mismo turno; el otro equipo ve que la abrió, pero no qué salió. Si ya llevaba uno, elige con cuál se queda: <b>el otro cae en una casilla libre de al lado</b>, en su cajita, y se lo lleva el próximo que la pise, de cualquier equipo. Las invocaciones no la abren, salvo el <b>avispón</b>: la junta volando y lo que trae va directo a su Invocador (si es trampa, el daño es para el avispón). Si nadie va, queda ahí hasta que se la come el fuego. Una de cada cinco es una <b>caja trampa</b>: no trae nada y saca 1 de vida, y no se sabe hasta abrirla. Se pueden apagar.	🎁 <b>Parachute crates</b>: from round 3 on, one falls in the neutral zone every two rounds (you can choose more or less often). The round before, you can see the <b>shadow</b> where it will land. The hero who steps on it gets a random item, <b>even just passing by</b>: it doesn't stop them, and if there's a path through the crate, they take it; if they can also get there without touching it, you're asked whether to pick it up. It can be used that same turn; the other team sees it was opened, but not what was inside. If they already had an item, they choose which one to keep: <b>the other one drops on a free tile next to them</b>, in its crate, and goes to the next hero who steps on it, from any team. Summons don't open crates, except the <b>hornet</b>: it picks them up in flight and what's inside goes straight to its Summoner (if it's a trap, the hornet takes the damage). If nobody goes, it stays there until the fire swallows it. One in five is a <b>trap crate</b>: it holds nothing and costs 1 health, and you can't tell until you open it. Crates can be turned off.
+El <b>daño es fijo</b> y se ve antes de confirmar.	The <b>damage is fixed</b> and you can see it before confirming.
+Cada habilidad tiene su <b>espera</b>: cuántas rondas hay que aguantar para volver a usarla.	Each skill has a <b>cooldown</b>: how many rounds you have to wait to use it again.
+Lo alto (barriles, árboles, columnas) tapa el paso y el tiro; lo bajo (mesas, troncos, escombros), solo el paso. Los héroes no tapan el tiro.	Tall things (barrels, trees, columns) block the way and the shots; low ones (tables, logs, rubble), only the way. Heroes don't block shots.
+🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro: con tres héroes por lado, desde la ronda 7, y una ronda más tarde por cada héroe extra. Cada dos rondas avanza un anillo. Al empezar la ronda, el que está parado en el fuego pierde 2. Se puede <b>apagar</b>, o elegir que empiece más tarde (ronda 10) o más temprano (ronda 5), también en plena partida.	🔥 <b>The board catches fire</b> from the outside in: with three heroes per side, from round 7, and one round later for each extra hero. Every two rounds it moves in one ring. When the round starts, anyone standing in the fire loses 2. It can be <b>turned off</b>, or set to start later (round 10) or sooner (round 5), even in the middle of the game.
+Teclas: A es el ataque, 1 y 2 las habilidades y 3 el consumible; Enter es el ✔, F termina el turno y Escape vuelve atrás. Están todas en el botón ⌨️ Teclas.	Keys: A is the attack, 1 and 2 the skills and 3 the item; Enter is ✔, F ends the turn and Escape goes back. They're all under the ⌨️ Keys button.
+¿No sabés qué hace algo, o hasta dónde llega? Dejá el dedo apoyado (o el mouse encima) en el botón, o prendé <b>❓ ¿Qué es?</b> y tocá un botón (también los de arriba), un héroe o una casilla.	Not sure what something does, or how far it reaches? Press and hold (or hover over) the button, or turn on <b>❓ What is it?</b> and tap a button (the ones at the top too), a hero or a tile.
+Tocá un héroe rival para ver hasta dónde puede moverse. Con el botón <b>🎒</b> ves sobre cada héroe tuyo qué lleva, o si tiene el lugar libre.	Tap a rival hero to see how far they can move. The <b>🎒</b> button shows, above each of your heroes, what they carry, or if they have a free slot.
+Entendido	Got it
+varying float b; varying vec3 q; void main(){ q = position / .62; vec4 p = modelViewMatrix * vec4(position, 1.); b = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }	varying float b; varying vec3 q; void main(){ q = position / .62; vec4 p = modelViewMatrix * vec4(position, 1.); b = 1. - abs(dot(normalize(normalMatrix * normal), normalize(-p.xyz))); gl_Position = projectionMatrix * p; }
+uniform float op; uniform float br; varying float b; varying vec3 q; void main(){ float r = pow(b, 2.2), x = q.y * .8 + q.x * .6, l = smoothstep(.2, 0., abs(x - br)) + .6 * smoothstep(.06, 0., abs(x - br + .34)); gl_FragColor = vec4(mix(mix(vec3(.25, .62, 1.), vec3(.86, .97, 1.), smoothstep(.55, 1., b)), vec3(1.), min(1., l)), min(1., .2 + r * .8 + l * .75) * op); }	uniform float op; uniform float br; varying float b; varying vec3 q; void main(){ float r = pow(b, 2.2), x = q.y * .8 + q.x * .6, l = smoothstep(.2, 0., abs(x - br)) + .6 * smoothstep(.06, 0., abs(x - br + .34)); gl_FragColor = vec4(mix(mix(vec3(.25, .62, 1.), vec3(.86, .97, 1.), smoothstep(.55, 1., b)), vec3(1.), min(1., l)), min(1., .2 + r * .8 + l * .75) * op); }
+🎁 cae la ronda que viene	🎁 falls next round
+💥 ¡Era una trampa!	💥 It was a trap!
+🎁 ¡Cajita!	🎁 A crate!
+Juntar la cajita	Pick up the crate
+Confirmar	Confirm
+No juntar la cajita	Don't pick up the crate
+Cancelar	Cancel
+✨ ¡Nada!	✨ Nothing!
+🧿 ¡Nada!	🧿 Nothing!
+¡MANADA!	PACK!
+¡AUUUU!	AWOOO!
+¡CROAC!	RIBBIT!
+¡SLURP!	SLURP!
+¡BZZZ!	BZZZ!
+¡GRRR!	GRRR!
+¡VENGAN!	COME AT ME!
+¡OTRA VEZ!	AGAIN!
+¡SALUD!	CHEERS!
+¡TUUU!	TOOOT!
+¡ARRIBA!	GET UP!
+¡CLAC!	CLACK!
+Pierde el turno	Loses the turn
+¡REENCARNA!	REBORN!
+¡CRÍTICO!	CRITICAL!
+¡Hay alguien!	Someone's there!
+Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.	This browser couldn't show the 3D board. Try Chrome, with hardware acceleration turned on.
+¡HAGAN SUS APUESTAS!	PLACE YOUR BETS!
+{0} eligió {1}.	{0} chose to {1}.
+|dado	|dado
+🔄 Ya jugaron todos los tuyos: vuelven a jugar, hasta que termine la ronda.	🔄 All of yours have played: they play again until the round ends.
+🎁 Trae {0}, igual al {1}: la deja	🎁 It holds {0}, the same as {1}: left there
+🔥 ¡EL FUEGO AVANZA!	🔥 THE FIRE MOVES IN!
+🔥 ¡ARDE EL BORDE!	🔥 THE EDGE IS ON FIRE!
+🐾 INVOCACIONES	🐾 SUMMONS
+🐾 JUEGAN LAS INVOCACIONES	🐾 THE SUMMONS PLAY
+Envenenado	Poisoned
+Con raíces: no se mueve en su próximo turno	Rooted: can't move on their next turn
+Con la Maldición: pega 1 menos y cada golpe que recibe le saca 1 más, hasta que termine el próximo turno del que se la echó (y al menos un turno suyo)	Cursed: hits for 1 less and every hit they take costs them 1 more, until the caster finishes their next turn (and for at least one turn of their own)
+En sigilo: los rivales no lo ven	In stealth: rivals can't see them
+Con el Cuerno de guerra: 1 más de daño en su próximo golpe	With the War Horn: 1 more damage on their next hit
+Con el Amuleto: el próximo golpe no le hace nada	With the Amulet: the next hit does nothing
+Titilando: nadie le puede hacer nada hasta que se mueva o actúe	Flickering: nobody can do anything to them until they move or act
+Provocado: lo hostil, solo contra el que lo provocó. Moverse, curar y ayudar, sí	Taunted: hostile actions only against whoever taunted them. They can still move, heal and help
+Tabernero	Innkeeper
+Agua	Holy Water
+Cuerno	Horn
+Ankh	Ankh
+Botella	Fire Bottle
+Revivir	Revive
+🎒 libre	🎒 free
+🎭 Los roles van a quedar a la vista toda la partida.	🎭 Roles will stay visible for the whole game.
+🎭 Los roles se ven hasta la primera jugada.	🎭 Roles are visible until the first move.
+Se lo puede levantar	Can be revived
+Ahí entra de una sola forma.	It only fits one way there.
+Veneno	Poison
+Titila	Flickering
+😡 Provocado · 1	😡 Taunted · 1
+🪦 {0} ronda{1} para levantarlo	🪦 {0} round{1} left to revive
+🪦 ya no se levanta	🪦 can't be revived anymore
+🎒 vacía	🎒 empty
+🎒 lleva algo	🎒 carrying something
+🎒 vacía · usó {0}	🎒 empty · used {0}
+· juega al final de la ronda	· plays at the end of the round
+· ya jugó	· has played
+· no jugó	· hasn't played
+El equipo anterior	Previous team
+El equipo siguiente	Next team
+🥷 Está en sigilo: no se sabe dónde.	🥷 In stealth: nobody knows where.
+Ya no está en el tablero.	No longer on the board.
+¿Con quién jugás?	Who will you play with?
+· 🧿 <u>el amuleto lo frena</u>	· 🧿 <u>the amulet stops it</u>
+· sin {0}	· minus {0}
+<strong>✔ Confirmar</strong>	<strong>✔ Confirm</strong>
+¿A quién embiste? O tocá en el mapa hasta dónde corre	Who does he charge at? Or tap the map to choose how far he runs
+¿A quién?	Who?
+✔ confirmar ·	✔ confirm ·
+Primero elegí abajo qué héroe ponés.	First choose a hero below.
+Ponelo en una casilla libre de tu zona (las doradas).	Place them on a free tile in your zone (the golden ones).
+Primero elegí con qué bicho va el Invocador.	First choose which critter goes with the Summoner.
+Tocá una de las casillas violetas, o elegí otra acción.	Tap one of the purple tiles, or choose another action.
+Está a {0}: el Agua bendita llega a {1}. Acercate primero.	{0} away: Holy Water reaches {1}. Get closer first.
+Es de tu equipo. Gastás la acción en romperla.	It's your own team's. Breaking it uses up the action.
+¿Romper la Nuez?	Break the Wallnut?
+Romperla	Break it
+Hasta ahí no llega.	Can't reach that far.
+Es el héroe de {0}.	That's {0}'s hero.
+Es el héroe del equipo, y esta ronda lo maneja {0}.	It's the team's hero, and this round it's played by {0}.
+¿Movés vos al {0}?	Will you play the {0}?
+Lo muevo yo	I'll play it
+Juega al final de la ronda	Plays at the end of the round
+Ahora actúa este	This one acts now
+Ahora juega este	This one plays now
+Ya jugó: primero van los otros	Already played: the others go first
+La Nuez no juega: tapa el paso y los tiros.	The Wallnut doesn't play: it blocks the way and the shots.
+Primero juega el {0}: terminá su turno.	The {0} plays first: finish its turn.
+Nadie repite hasta que todos jueguen una: falta {0}.	Nobody goes twice until everyone has played one: still to go, {0}.
+Ese ya jugó esta ronda.	That one already played this round.
+Primero elegí uno de tus héroes (los que brillan).	First choose one of your heroes (the glowing ones).
+Ahí hay un caído: se puede pasar por encima, pero no quedarse.	Someone fell there: you can pass over, but not stay.
+Está a {0}: el rango es {1}.	{0} away: the range is {1}.
+Ahí está parado.	They're standing there.
+Algo le tapa el tiro.	Something is blocking the shot.
+Está provocado: tiene que agarrar {0}.	Taunted: has to grab {0}.
+a la Nuez	the Wallnut
+al Tanque	the Tank
+Está en sigilo: no se lo puede elegir como blanco.	In stealth: can't be targeted.
+Está titilando: nadie le puede hacer nada hasta que se mueva o actúe.	Flickering: nobody can do anything to them until they move or act.
+Está provocado: solo le puede pegar {0}. Curar y ayudar, sí.	Taunted: can only hit {0}. Healing and helping are fine.
+Frenaría justo sobre un caído.	He'd stop right on top of a fallen hero.
+Ya lo tenés al lado: usá el lengüetazo.	You're already next to them: use the tongue slap.
+Eso no se puede desde ahí.	That can't be done from there.
+La partida cambió: mirá de nuevo.	The game has changed: look again.
+Le queda{0} {1} de vida{2}.	{1} health left{2}.
+, y puede ser una trampa (saca 1)	, and it could be a trap (−1)
+. La dejó un héroe: no es una trampa	. A hero left it: it's not a trap
+¿Junta la cajita de paso?	Pick up the crate on the way?
+🎁 Juntarla	🎁 Pick it up
+↪ No juntarla	↪ Leave it
+Va por otro lado	Takes another way
+🎁 ¡La puede juntar!	🎁 Can pick it up!
+🎁 ¿La junta?	🎁 Pick it up?
+🎁 ¡Para el Invocador!	🎁 For the Summoner!
+🎁 ¡Se la lleva!	🎁 Picks it up!
+❓ Tocá lo que quieras y te lo explico	❓ Tap anything and I'll explain it
+🟡 Hasta dónde puede moverse: {0}	🟡 How far they can move: {0}
+🟡 {0}: ahora no puede moverse	🟡 {0}: can't move right now
+↺ ↻ para girarlo, ✔ para {0}, ✕ para no	↺ ↻ to rotate, ✔ to {0}, ✕ to cancel
+✔ para confirmar, ✕ para no	✔ to confirm, ✕ to cancel
+✔ o el mismo botón para confirmar, ✕ para no	✔ or the same button to confirm, ✕ to cancel
+♟️ Elijan cómo se juega y, cuando estén todos, arrancá	♟️ Choose how to play and start when everyone is here
+⏳ Esperando que arranque la partida	⏳ Waiting for the game to start
+🎲 Se tira el dado…	🎲 Rolling the die…
+✊ Piedra, papel o tijera…	✊ Rock, paper, scissors…
+⚔️ Mirá la jugada…	⚔️ Watch the move…
+🤝 Empate	🤝 Draw
+🤖 Ganó {0}	🤖 Winner: {0}
+🏆 ¡Ganaste!	🏆 You won!
+🍺 Ganó la casa	🍺 The house won
+🏆 Ganó {0}	🏆 Winner: {0}
+♟️ Elegí cómo se juega y empezá	♟️ Choose how to play and start
+🪙 Poné tu plata y arrancamos	🪙 Place your bet and we'll start
+⏳ Falta que ponga{0} {1}	⏳ Still to bet: {1}
+♟️ Ya está: empiecen	♟️ All set: start the game
+✊ Piedra, papel o tijera: el que gana elige cómo empezar	✊ Rock, paper, scissors: the winner chooses how to start
+✊ Te toca elegir lo que queda	✊ Your turn to choose what's left
+✊ Ganaste: elegí una de las dos cosas	✊ You won: choose one of the two
+⏳ {0} elige cómo empezar	⏳ {0}: choosing how to start
+👇 {0} toca: {1}	👇 Your turn: {1}
+Te	Your
+Les	Your
+elegí el bicho del Invocador	choose the Summoner's critter
+elegí el consumible del {0}	choose the {0}'s item
+poné al {0} en una casilla dorada	place the {0} on a golden tile
+elegí un héroe	choose a hero
+elijan un héroe	choose a hero
+⏳ Elige su héroe {0}	⏳ Choosing a hero: {0}
+👀 Mirando: juega {0}	👀 Watching: {0} to play
+🐾 Invocaciones: juega el {0} {1}	🐾 Summons: the {0} plays {1}
+⏳ Juega {0}	⏳ Playing: {0}
+👉 Ahora el {0}: tocalo para moverlo	👉 Now the {0}: tap it to move it
+⏳ Ahora el {0}: {1}	⏳ Now the {0}: {1}
+🐾 Final de la ronda: {0} al {1}	🐾 End of the round: {0} the {1}
+mové	move
+⏳ Falta el {0}: {1}	⏳ Still to go, the {0}: {1}
+👉 Te toca: elegí uno de tus héroes	👉 Your turn: choose one of your heroes
+👉 Mové {0}{1}	👉 Move {0}{1}
+uno de los tuyos	one of yours
+el tuyo	yours
+el del equipo	the team's
+🎁 ¿Junta la cajita o va por otro lado?	🎁 Pick up the crate or go another way?
+🎁 Se lleva la cajita: ✔ para confirmar, ✕ para volver	🎁 Picks up the crate: ✔ to confirm, ✕ to go back
+🎁 ¿Juntás la cajita?	🎁 Will you pick up the crate?
+👆 Tocá adónde va	👆 Tap where to go
+✔ para usarlo, ✕ para no	✔ to use it, ✕ to cancel
+Tocá dónde cae la bomba: 2 ahí y 1 a los de al lado	Tap where the bomb lands: 2 there and 1 to those around it
+Tocá dónde se rompe la botella	Tap where the bottle breaks
+Tocá dónde escondés el cepo: ocupa tres casillas juntas	Tap where to hide the snare: it takes up three adjoining tiles
+Tocá al caído que querés levantar	Tap the fallen hero you want to revive
+Tocá de qué se cuelga: un obstáculo o un rival	Tap what to latch onto: an obstacle or a rival
+👆 Tocá a quién se la tira	👆 Tap who to throw it at
+👆 Tocá a quién se lo da	👆 Tap who to give it to
+🧴 Los marcados lo necesitan, pero están lejos: acercate	🧴 The marked ones need it, but they're too far: get closer
+👆 Tocá {0}hasta dónde corre (violeta){1}	👆 Tap {0}how far he runs (purple){1}
+al rival que embiste, o	the rival to charge at, or
+: si no pega, le queda el ataque	: if he doesn't hit, he can still attack
+👆 Tocá dónde {0}	👆 Tap where {0}
+cae la Bola de fuego: 2 ahí, 1 a los de al lado, y queda prendido	the Fireball lands: 2 there, 1 to those around it, and it stays on fire
+plantás la nuez	to plant the nut
+👆 Ahora el {0}: tocá una casilla verde, o a {1}	👆 Now the {0}: tap a green tile, or {1}
+quién traés con la lengua	who to pull with the tongue
+quién le pega	who to hit
+🎒 Te queda {0}: usalo, o terminá el turno	🎒 You still have {0}: use it, or end the turn
+el consumible	the item
+👣 Ya usó la acción: te queda el movimiento	👣 Action used: you can still move
+✔ para quedarte ahí, ✕ para volver	✔ to stay there, ✕ to go back
+👆 Tocá el blanco{0}	👆 Tap the target{0}
+, o una casilla verde para moverte	, or a green tile to move
+👣 Tocá una casilla verde para moverte	👣 Tap a green tile to move
+Ya usó el movimiento: te queda la acción	Movement used: you still have the action
+<b>¿Con quién va el Invocador?</b>	<b>Who goes with the Summoner?</b>
+se usa solo	works on its own
+✊ al lado	✊ next to him
+sobre sí	on himself
+<b>¿Con qué bicho va?</b>	<b>Which critter goes with him?</b>
+❓ Ver bien qué hace cada uno	❓ See what each one does
+Este es el tuyo.	This one's yours.
+Ya pusiste lo tuyo: le toca a {0}. Si no está, ponelo vos.	You already placed yours: it's {0}'s turn. If they're not here, place it for them.
+<b>🔁 ¿Con qué se queda el {0}?</b>	<b>🔁 What does the {0} keep?</b>
+{0} {1} pasa a ser del {2}. ⭐: le va bien al {3}.	{0} {1} now goes to the {2}. ⭐: suits the {3}.
+<b>🎒 ¿Qué consumible lleva?</b>	<b>🎒 Which item will they carry?</b>
+Se usa una vez, en su turno y sin gastar la acción. El rival no lo ve. ⭐: le va bien a este héroe.	Used once, on their turn and without using the action. Your rival can't see it. ⭐: suits this hero.
+Más seguido los que le van bien, pero puede salir cualquiera	The ones that suit them come up more often, but it can be any
+🎲 Al azar	🎲 Random
+Héroe	Hero
+Bicho	Critter
+Consumible	Item
+Al tablero	To the board
+Tocá uno para ver qué hace.	Tap one to see what it does.
+🔁 Lo lleva el {0}. Si se lo sacás, elegís con qué se queda él.	🔁 The {0} has it. If you take it, you choose what they keep.
+Volver	Back
+Cambiar el bicho	Change the critter
+Elegir otro héroe	Choose another hero
+Elegí un consumible	Choose an item
+Seguir: elegir el del {0} ›	Next: choose the {0}'s ›
+✔ Listo	✔ Done
+✔ Listo, a ponerlo	✔ Done, place them
+<b>Tocá una casilla dorada</b>	<b>Tap a golden tile</b>
+para dejar ahí a tu {0}	to place your {0} there
+disabled title="Ya está en el equipo"	disabled title="Already on the team"
+title="❤️ {0} · 👣 {1} · ⚔️ {2} · {3}"	title="❤️ {0} · 👣 {1} · ⚔️ {2} · {3}"
+al lado	adjacent
+Un héroe y su consumible, mirando lo que ya hay en el tablero	A hero and their item, looking at what's already on the board
+Ya puestos (tocá para cambiarles el ítem):	Already placed (tap to change their item):
+🎒 nada	🎒 nothing
+Otro al azar	Another random one
+Elegir uno al azar	Choose one at random
+ponerlo acá	place here
+Cambiar	Change
+Más ítems	More items
+Falta elegir con qué va.	Choose what goes with them.
+Mirá lo que hay en el tablero y elegí cuál ponés.	Look at what's on the board and choose who to place.
+<i>🎲</i>Al azar	<i>🎲</i>Random
+Se sortea al empezar	Drawn at the start
+🗺️ Mapa	🗺️ Map
+Se sortea entre los tres.	Drawn from the three.
+♟️ Héroes por jugador	♟️ Heroes per player
+Uno	One
+Dos	Two
+🤖 <b>Qué tan bien juega la compu.</b> {0}	🤖 <b>How well the computer plays.</b> {0}
+🗺️ <b>Dónde se juega.</b> Las reglas son las mismas en los tres: cambia lo que hay en el camino.{0}<br>En la taberna se puede quemar todo; en el bosque, los árboles y las plantas; en el templo, nada.	🗺️ <b>Where you play.</b> The rules are the same in all three: what changes is what's in the way.{0}<br>In the tavern everything can burn; in the forest, the trees and plants; in the temple, nothing.
+♟️ <b>Cuántos héroes maneja {0}.</b> Se eligen al empezar, entre ocho, y cada uno hace algo distinto. En cada turno juega uno solo. Con más héroes la partida es más larga y el tablero más grande. Para aprender, tres.	♟️ <b>How many heroes {0} controls.</b> They're chosen at the start, out of eight, and each one does something different. Only one plays per turn. With more heroes the game is longer and the board is bigger. To learn, go with three.
+⚔️ <b>Quién juega contra quién.</b>{0}	⚔️ <b>Who plays against whom.</b>{0}
+🪙 <b>Si se juega por monedas del personaje.</b> Amistoso: nadie pone nada. Por plata: se pone antes de empezar, y se la llevan los que ganan.	🪙 <b>Whether you play for the character's coins.</b> Friendly: nobody bets. For money: you bet before starting, and the winners take it.
+🔥 <b>El tablero se prende fuego</b> de afuera hacia adentro, para que la partida no se haga eterna: cada dos rondas avanza un anillo. El que empieza la ronda parado en el fuego pierde 2 de vida. {0} Una ronda es cuando ya jugaron todos los héroes.	🔥 <b>The board catches fire</b> from the outside in, so the game doesn't go on forever: every two rounds it moves in one ring. Anyone who starts the round standing in the fire loses 2 health. {0} A round is over when every hero has played.
+Está apagado: se juega sin apuro.	It's off: you can take your time.
+⏱ <b>Cuánto tiempo hay para cada turno.</b> Si se acaba no se pierde el turno: se sigue jugando, pero el incendio se adelanta una ronda. Por eso, con el incendio apagado no hay reloj. Para aprender, mejor sin reloj.	⏱ <b>How much time there is for each turn.</b> If it runs out you don't lose the turn: you keep playing, but the fire comes one round sooner. That's why there's no clock when the fire is off. To learn, better without a clock.
+👥 <b>Cuántos equipos hay en el mapa.</b> Con más de dos, es todos contra todos: {0}.{1} Gana el último en pie. El turno da la vuelta siempre en el mismo orden, y el mapa se agranda con cada equipo. Hasta {2} héroes cada uno con {3} equipos.	👥 <b>How many teams are on the map.</b> With more than two, it's everyone against everyone: {0}.{1} The last one standing wins. Turns always go around in the same order, and the map grows with each team. Up to {2} heroes each with {3} teams.
+vos y cada compu, por su lado	you and each computer, all on your own
+cada equipo por su lado, y cada uno puede ser de una sola persona o de varias	each team on its own, and each one can be one person or several
+Si es amistoso, a los equipos que queden vacíos los maneja la compu.	In friendly games, the computer plays any team left empty.
+🪨 <b>Cuántas cosas hay en el camino</b>: barriles, árboles, columnas… Lo alto tapa el paso y el tiro; lo bajo, solo el paso. Con pocos, mandan los que pegan de lejos; con muchos, los que pegan de cerca llegan mejor. Se reparten al azar en cada partida, iguales para todos los equipos.	🪨 <b>How many things are in the way</b>: barrels, trees, columns… Tall ones block the way and the shots; low ones, only the way. With few, long-range heroes rule; with many, close fighters get there more easily. They're scattered at random each game, equally for every team.
+🎁 <b>Caen en paracaídas</b> en el medio del tablero: la primera en la ronda 3. Pocas: una cada tres rondas. Normal: cada dos. Muchas: todas las rondas. Una ronda antes se ve la sombra donde va a caer. El héroe que la pisa, aunque sea de paso, se lleva un consumible al azar, y lo puede usar en ese mismo turno. Pero ojo: una de cada cinco es una <b>caja trampa</b>, que no trae nada y saca 1 de vida.	🎁 <b>They drop in by parachute</b> in the middle of the board: the first one in round 3. Few: one every three rounds. Normal: every two. Many: every round. The round before, you can see the shadow where it will land. The hero who steps on it, even just passing by, gets a random item and can use it that same turn. But watch out: one in five is a <b>trap crate</b>, which holds nothing and costs 1 health.
+Qué es	What is this
+♟️ Héroes por equipo	♟️ Heroes per team
+♟️ Héroes	♟️ Heroes
+Son más jugadores que eso	There are more players than that
+{0} de cada equipo. Los elegís después, al ponerlos en el tablero.	{0} on each team. You choose them later, as you place them on the board.
+Dos bandos: uno contra uno, dos contra dos, tres contra tres…	Two sides: one on one, two on two, three on three…
+Vos contra una compu.	You against one computer.
+👥 Equipos	👥 Teams
+Con tres héroes por lado, el borde se prende en la ronda {0}; una más tarde por cada héroe extra	With three heroes per side, the edge catches fire in round {0}; one round later for each extra hero
+🔥 Incendio	🔥 Fire
+El tablero no se quema: se juega hasta que cae un equipo.	The board doesn't burn: you play until one team falls.
+El borde se prende en la ronda {0}, y el fuego avanza hacia el medio.	The edge catches fire in round {0}, and the fire moves toward the middle.
+🪨 Obstáculos	🪨 Obstacles
+Ninguno	None
+🎁 Cajitas sorpresa	🎁 Surprise crates
+Ninguna	None
+Cae una cada tres rondas.	One falls every three rounds.
+Cae una cada dos rondas.	One falls every two rounds.
+Cae una en cada ronda.	One falls every round.
+🤖 Dificultad de la compu	🤖 Computer difficulty
+⏱ Reloj por turno	⏱ Turn clock
+Sin	None
+Sin reloj	No clock
+Sin incendio no hay reloj	No fire, no clock
+Si se acaba, el incendio se adelanta una ronda	If it runs out, the fire comes one round sooner
+Con el incendio apagado no hay reloj.	With the fire off there's no clock.
+{0} segundos. Si se acaban, el incendio se adelanta una ronda.	{0} seconds. If they run out, the fire comes one round sooner.
+Sin reloj: cada uno piensa lo que quiera.	No clock: everyone takes as long as they like.
+Cada uno pone lo que quiere, y la casa otro tanto.	Everyone bets what they want, and the house matches it.
+Cada uno pone {0}: los que ganan se reparten lo de los que pierden.	Everyone bets {0}: the winners split what the losers put in.
+🤖 la compu, si no entra nadie	🤖 the computer, if nobody joins
+En qué equipo va {0}	Which team {0} is on
+Del otro	On the other side
+De un lado	On one side
+Pasar al otro lado	Switch sides
+<i>contra</i>	<i>vs</i>
+El tablero	The board
+Lo que pasa durante la partida	What happens during the game
+⚔️ ¿Quién contra quién?	⚔️ Who against whom?
+🪙 ¿Por plata?	🪙 For money?
+🤝 Amistoso	🤝 Friendly
+🪙 Por plata	🪙 For money
+Cada uno pone	Each one bets
+Quiénes juegan	Who's playing
+Los jugadores se sientan desde el 🍺 del mapa.	Players sit down from the 🍺 on the map.
+Siéntense desde el panel de la derecha.	Take a seat from the panel on the right.
+♟️ Arrancar la partida	♟️ Start the game
+El tabernero (el GM) tiene que estar conectado para jugar.	The innkeeper (the GM) has to be online to play.
+La pantalla del tabernero (el GM) es la que paga: tiene que estar conectado.	The innkeeper's screen (the GM's) is the one that pays: it has to be online.
+<b>🤖 Contra la compu</b>	<b>🤖 Against the computer</b>
+¿Primera vez? Dejá todo como está y tocá <b>Empezar la partida</b>. El «?» explica cada cosa.	First time? Leave everything as it is and tap <b>Start the game</b>. The “?” explains each thing.
+🧰 Las herramientas	🧰 The tools
+🪤 Los trucos	🪤 The tricks
+{0} equipos de {1} héroes, todos contra todos	{0} teams of {1} heroes, everyone against everyone
+{0} héroes por lado	{0} heroes per side
+🪙 Poner {0}	🪙 Bet {0}
+Todos ponen lo mismo. Tenés {0} en la mesa.	Everyone bets the same. You have {0} on the table.
+¿Cuánto ponés?	How much will you bet?
+Cuánto ponés	Your bet
+Los héroes se eligen después, de a uno: cada uno pone el suyo viendo lo que ya está en el tablero.	Heroes are chosen later, one at a time: each one places theirs seeing what's already on the board.
+Falta que ponga{0} {1}.	Still to bet: {1}.
+♟️ Empezar la partida	♟️ Start the game
+Primero	First
+Segundo	Second
+♟️ ¿Ponés los héroes primero o segundo?	♟️ Place your heroes first or second?
+Elegís viendo lo que puso el rival.	You choose after seeing what your rival placed.
+⚔️ ¿Jugás primero o segundo?	⚔️ Play first or second?
+Hacés la primera movida.	You make the first move.
+El rival se acerca y vos le contestás.	Your rival comes closer and you respond.
+Elegís una sola: la otra la elige el rival.	You choose just one: your rival chooses the other.
+Elegí	Choose
+Elegí una	Choose one
+<b>🎲 ¿Quién empieza?</b>	<b>🎲 Who starts?</b>
+El más alto pone el primer héroe, y después actúa último	The highest places the first hero, and then acts last
+Desempate…	Tiebreak…
+Cada equipo tira el suyo…	Each team rolls theirs…
+Empate: tiran de nuevo	Tie: roll again
+¡{0} el primer héroe!	{0} the first hero!
+Ponés	You place
+Ponen	You place
+{0} pone el primer héroe	First hero placed by {0}
+¡Piedra, papel o tijera!	Rock, paper, scissors!
+y elige	and chooses
+y elige cómo empezar	and chooses how to start
+{0} ganó y eligió {1}	{0} won and chose to {1}
+¡Ganaste! Elegí una	You won! Choose one
+¡Ganaron! Elige por todos el primero que toca	You won! Whoever taps first chooses for everyone
+{0} eligió {1}	{0} chose to {1}
+Ahora {0} elige si {1} primero o segundo…	Now {0} chooses whether to {1} first or second…
+Está eligiendo cómo empezar…	Choosing how to start…
+· ronda {0}	· round {0}
+Están eligiendo…	Choosing…
+{0} {1}. Esperando {2}…	{0} {1}. Waiting for {2}…
+Elegiste	You chose
+Eligieron	You chose
+Elegí.	Choose.
+Elige por todos el primero que toca.	Whoever taps first chooses for everyone.
+{0} ya eligió.	{0} already chose.
+Nadie ve lo del otro hasta que eligen los dos.	Nobody sees the other's choice until both have chosen.
+<b>✊ Piedra, papel o tijera</b>	<b>✊ Rock, paper, scissors</b>
+♟️ El que gana elige una cosa, y el otro equipo la otra	♟️ The winner chooses one thing, and the other team chooses the other
+Podés mirar cómo termina.	You can watch how it ends.
+Te quedaste sin héroes	You're out of heroes
+Tu equipo quedó afuera	Your team is out
+🏁 Terminar acá	🏁 End it here
+🎒 sin consumible	🎒 no item
+🎁 {0} llevaba un consumible. ¿Junta la cajita? Si se lleva el nuevo, el que tenía cae en una casilla de al lado, y lo puede agarrar cualquiera.	🎁 {0} had an item. Pick up the crate? If they take the new one, the old one drops on a tile next to them, and anyone can grab it.
+Ya	They already
+🎁 Juntar la cajita	🎁 Pick up the crate
+🎒 No, sigue con el suyo	🎒 No, keep theirs
+✔ tocá para confirmar	✔ tap to confirm
+⚔️ Daño: <strong>{0}</strong>{1}	⚔️ Damage: <strong>{0}</strong>{1}
+({0}, más {1})	({0}, plus {1})
+🏹 Rango: <strong>{0} casillas</strong>	🏹 Range: <strong>{0} tiles</strong>
+✊ Rango: <strong>al lado</strong>	✊ Range: <strong>adjacent</strong>
+✊ Rango: <strong>sobre sí</strong>	✊ Range: <strong>on himself</strong>
+⏳ Espera: <strong>{0} ronda{1}</strong>{2}	⏳ Cooldown: <strong>{0} round{1}</strong>{2}
+(si la usa ahora, vuelve en la ronda {0})	(if used now, it's back in round {0})
+⏳ Espera: <strong>no tiene</strong>	⏳ Cooldown: <strong>none</strong>
+<em>🚫 Ahora no: {0}</em>	<em>🚫 Not now: {0}</em>
+no llega al que lo provocó	can't reach the one who taunted him
+nadie a tiro	nobody in range
+nadie al lado	nobody adjacent
+Ataque	Attack
+({0} en manada)	({0} in a pack)
+ya usó la acción	action already used
+El ataque de siempre.	The regular attack.
+vuelve en la ronda {0}	back in round {0}
+ya usó el movimiento	movement already used
+no puede	can't
+ya tenés uno	you already have one
+no hay lugar	there's no room
+solo si no se movió	only if he hasn't moved
+nadie a quien curar	nobody to heal
+nadie que ya haya jugado	nobody who has already played
+no, si embistió	not after charging
+con raíces	rooted
+no tiene lugar	has no room
+· no gasta la acción	· doesn't use the action
+👣 Es el movimiento del turno: <strong>no gasta la acción</strong>	👣 It's the movement of the turn: <strong>doesn't use the action</strong>
+👣 Gasta el movimiento <strong>y</strong> la acción	👣 Uses the movement <strong>and</strong> the action
+👣 Puede moverse antes, pero <strong>después no se mueve más</strong>. Si pega, gasta la acción	👣 Can move before, but <strong>can't move after</strong>. If he hits, it uses the action
+Habilidades · ⏳ espera	Skills · ⏳ cooldown
+Habilidad	Skill
+ya usó uno en esta ronda	already used one this round
+🎒 se usa solo	🎒 works on its own
+está sano	at full health
+nadie a quien le sirva	nobody it would help
+no entra en ningún lado	doesn't fit anywhere
+el caído está lejos	the fallen one is too far
+ningún caído a tiempo	nobody left to revive
+nada de qué colgarse	nothing to latch onto
+no se puede	not possible
+{0} · están lejos	{0} · too far
+{0}no gasta la acción	{0}doesn't use the action
+🎒 Se usa una sola vez y no gasta la acción. Uno por ronda cada héroe	🎒 Can only be used once and doesn't use the action. One per round for each hero
+moverse y 🎁 juntar la cajita	move and 🎁 pick up the crate
+el movimiento	the movement
+Terminar	End
+<b>🏁 Terminar turno</b>	<b>🏁 End turn</b>
+sin usar el consumible	without using the item
+sin usar el movimiento	without using the movement
+y quedarse acá	and stay here
+sin usar la acción	without using the action
+sin usar nada más	without using anything else
+Volver atrás (Esc)	Go back (Esc)
+⤢ Ver todo	⤢ See all
+De un toque, la cámara vuelve a mostrar el tablero entero. Es el mismo que está adentro de 🎥 Cámara.	One tap and the camera shows the whole board again. It's the same one that's inside 🎥 Camera.
+🎒 Consumibles	🎒 Items
+Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre. Los rivales no lo ven, y vos no ves los de ellos. Se prende y se apaga.	Shows, above each of your heroes, which item they carry, or if they have a free slot. Your rivals can't see it, and you can't see theirs. Turns on and off.
+⏳ Esperas	⏳ Cooldowns
+Después de usar una habilidad hay que esperar unas rondas para repetirla. Esto muestra, sobre cada héroe de todos los equipos, sus habilidades: ✔ si está lista, o cuántas rondas le faltan. Sirve para saber qué te pueden hacer. Se prende y se apaga.	After using a skill you have to wait a few rounds to use it again. This shows the skills above every hero on every team: ✔ if ready, or how many rounds are left. Good for knowing what they can do to you. Turns on and off.
+🎭 Roles	🎭 Roles
+Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Sanador… Se prende y se apaga.	Shows the drawing of each hero's role next to their health, to spot quickly who's the Mage, the Tank, the Healer… Turns on and off.
+Abre los botones para acercar, alejar y girar el tablero, y para elegir si la cámara sigue sola al equipo que le toca.	Opens the buttons to zoom and rotate the board, and to choose whether the camera follows the team whose turn it is.
+La lista de teclas para jugar más rápido.	The list of keys to play faster.
+🎵 Música	🎵 Music
+Sirve para silenciarla o cambiarle el volumen, solo para vos.	Mute it or change its volume, just for you.
+🔊 Sonidos	🔊 Sounds
+Los golpes, los pasos y el ambiente del lugar: sirve para silenciarlos o cambiarles el volumen, solo para vos.	The hits, the footsteps and the sounds of the place: mute them or change their volume, just for you.
+📜 Crónica	📜 Log
+Todo lo que fue pasando en la partida, renglón por renglón. Sirve si te perdiste una jugada.	Everything that has happened in the game, line by line. Handy if you missed a move.
+Cómo se juega, de principio a fin.	How to play, from start to finish.
+👥 El equipo	👥 The team
+Cada dibujo es un héroe: apagado, ya jugó en esta ronda; tachado, cayó. El recuadro brillante es el del equipo que está jugando. Al tocarlo se abren las tarjetas de sus héroes, con la vida y los estados.	Each drawing is a hero: dimmed, already played this round; crossed out, down. The glowing box is the team that's playing. Tap it to open its heroes' cards, with their health and effects.
+La ronda	The round
+Una ronda termina cuando jugaron todos los héroes. Al lado del fuego, cuánto falta para que el incendio empiece o avance.	A round ends when every hero has played. Next to the flame, how long until the fire starts or moves in.
+🪦 {0} caído	🪦 Fallen {0}
+Quedan {0} rondas para levantarlo con la Poción de revivir. Se le puede pasar por encima, pero nadie puede quedarse ahí.	{0} rounds left to get them up with the Revive Potion. You can pass over them, but nobody can stay there.
+🎁 Cajita con {0} {1}	🎁 Crate with {0} {1}
+Lo dejó un héroe, que se quedó con otro. Se la lleva el que la pise, de cualquier equipo. {0}	A hero left it after keeping another. Whoever steps on it gets it, from any team. {0}
+🎁 Cajita que dejó un héroe	🎁 Crate left by a hero
+Adentro está el consumible que no se llevó. No es una trampa. Se la lleva el que la pise.	Inside is the item they didn't take. It's not a trap. Whoever steps on it gets it.
+🎁 Cajita	🎁 Crate
+El héroe que la pisa, aunque sea de paso, se lleva un consumible al azar. Una de cada cinco es una trampa y saca 1. Las invocaciones no la abren.	The hero who steps on it, even just passing by, gets a random item. One in five is a trap and costs 1. Summons don't open it.
+🎁 Acá cae una cajita	🎁 A crate will fall here
+Cae cuando empiece la ronda que viene. Si ahí hay un héroe, es suya.	It falls when the next round starts. If a hero is there, it's theirs.
+🪤 Cepo escondido	🪤 Hidden snare
+El primer rival que lo pise pierde el turno. Si lo arrastra el sapo, en vez del turno pierde 1 de vida. El rival no sabe que está.	The first rival to step on it loses their turn. If the toad drags them in, they lose 1 health instead of the turn. Your rival doesn't know it's there.
+🔥 Piso prendido	🔥 Burning ground
+Lo dejó una Bola de fuego. El que esté acá cuando termine la ronda pierde 1; después se apaga.	Left by a Fireball. Anyone here when the round ends loses 1; then it goes out.
+🔥 Botella incendiaria	🔥 Fire Bottle
+El que esté acá cuando termine la ronda pierde 1.	Anyone here when the round ends loses 1.
+🔥 Fuego	🔥 Fire
+El que esté acá cuando empiece la ronda pierde 2.	Anyone here when the round starts loses 2.
+🔥 Se quema con la Bola de fuego y con la Botella incendiaria.	🔥 Burns with the Fireball and the Fire Bottle.
+No se quema.	Doesn't burn.
+🧱 Obstáculo alto	🧱 Tall obstacle
+Tapa el paso y también el tiro.	Blocks the way and the shots too.
+🪑 Obstáculo bajo	🪑 Low obstacle
+Tapa el paso, pero se puede tirar por encima.	Blocks the way, but you can shoot over it.
+🔥 Por prenderse	🔥 About to burn
+Esta casilla se prende fuego cuando termine la ronda.	This tile catches fire when the round ends.
+⬡ Casilla libre	⬡ Free tile
+Está a {0} del {1}.	{0} away from the {1}.
+❤️ {0} de {1}	❤️ {0} of {1}
+se turnan	taking turns
+Juega al final de cada ronda, y se va si cae su Invocador.	Plays at the end of each round, and leaves if its Summoner falls.
+✔ Ya jugó esta ronda	✔ Already played this round
+🎒 Lleva un consumible sin usar	🎒 Carrying an unused item
+🎒 Ya usó {0}	🎒 Already used {0}
+<u>Vuelve en la ronda {0}</u>	<u>Back in round {0}</u>
+Tu equipo	Your team
+👥 El grupo	👥 The group
+🍺 Tabernero	🍺 Innkeeper
+🤖 La compu	🤖 The computer
+👥 Equipo verde	👥 Green team
+👥 Equipo rojo	👥 Red team
+" data-aj-mis="1" role="button" title="Elegir con quién jugar	" data-aj-mis="1" role="button" title="Choose who to play with
+" data-aj-eq="{0}" role="button" title="Ver cómo están	" data-aj-eq="{0}" role="button" title="See how they're doing
+Héroes <b>{0}</b> de {1}	Heroes <b>{0}</b> of {1}
+Ronda <b>{0}</b>	Round <b>{0}</b>
+Lo que puso en esta partida	What they bet on this game
+Lo que tiene en la mesa	What they have on the table
+En juego <b>{0}</b>	At stake <b>{0}</b>
+🏆 ¡Ganó el grupo!	🏆 The group won!
+🏆 ¡Ganó {0}!	🏆 {0} won!
+Cada uno recupera lo que puso.	Everyone gets their bet back.
+Pierden lo que pusieron.	They lose their bets.
+¿Dónde es la próxima?	Where's the next one?
+♟️ Otra partida	♟️ Play again
+Salir	Leave
+Cambiar cómo se juega	Change how you play
+Listo: esperando a los demás	Ready: waiting for the others
+Quiero otra	I want another
+Ganó {0}	Winner: {0}
+¡PERDISTE!	YOU LOST!
+¡PERDIERON!	YOU LOST!
+¡GANASTE!	YOU WON!
+¡GANARON!	YOU WON!
+🔥 ¡TARDE! EL FUEGO AVANZA YA	🔥 TOO LATE! THE FIRE MOVES IN NOW
+🔥 ¡TARDE! EL FUEGO SE ACERCA{0}	🔥 TOO LATE! THE FIRE GETS CLOSER{0}
+🔥 quedarse en el fuego saca 2 por ronda	🔥 staying in the fire costs 2 per round
+🔥 ¡avanza al terminar la ronda!	🔥 moves in when the round ends!
+🔥 ¡se prende al terminar la ronda!	🔥 catches fire when the round ends!
+🔥 rondas para que {0}	🔥 rounds until {0}
+avance el fuego	the fire moves in
+se prenda el borde	the edge catches fire
+· 🔥 FALTA 1	· 🔥 1 TO GO
+· 🔥 FALTAN {0}	· 🔥 {0} TO GO
+Se adelantó el incendio. Seguís jugando	The fire is coming sooner. You keep playing
+Se adelantó el incendio	The fire is coming sooner
+🔥 En {0} se adelanta el incendio	🔥 In {0} the fire comes sooner
+Podés pasarle el turno	You can skip their turn
+⌛ El grupo te está esperando	⌛ The group is waiting for you
+⌛ Hace rato que no juega el tabernero	⌛ The innkeeper hasn't played in a while
+⌛ Hace rato que falta poner un héroe{0}	⌛ A hero has been missing for a while{0}
+: lo pone cualquiera de su equipo	: anyone on the team can place it
+⌛ Hace rato que {0} no pone su héroe.{1}	⌛ {0}: no hero placed in a while.{1}
+⌛ Te están esperando: te toca jugar	⌛ They're waiting for you: it's your turn
+⌛ Hace rato que no juega {0}. {1}	⌛ {0} hasn't played in a while. {1}
+Pueden mover su héroe: toquen {0}	You can move their hero: tap {0}
+uno de los suyos	one of theirs
+🎯 Seguir al que le toca: {0}	🎯 Follow whoever's turn it is: {0}
+sí	yes
+También con dos dedos, en cualquier momento: abrilos o cerralos para acercar o alejar, y giralos para girar el tablero; los dos juntos para arriba o para abajo, más o menos desde arriba.	You can also use two fingers at any time: spread or pinch them to zoom, twist them to rotate the board, and move them together up or down to see it more or less from above.
+También con el mouse: la rueda acerca, arrastrar gira, y arrastrar apretando la rueda corre el mapa. Doble clic: ver todo.	You can also use the mouse: the wheel zooms, dragging rotates, and dragging while pressing the wheel moves the map. Double click: see all.
+Tu turno	Your turn
+Tab	Tab
+Elegir al siguiente héroe	Select the next hero
+Primera habilidad	First skill
+Segunda habilidad	Second skill
+Enter	Enter
+Girar el cepo o el muro	Rotate the snare or the wall
+Terminar el turno	End the turn
+Esc	Esc
+Para ver	To look
+¿Qué es?	What is it?
+Todo el tablero	The whole board
+Crónica	Log
+Con el mouse	With the mouse
+Clic derecho	Right click
+Rueda	Wheel
+Acercar y alejar	Zoom in and out
+Arrastrar	Drag
+Girar la cámara	Rotate the camera
+Arrastrar con rueda	Drag with the wheel
+Mover el mapa	Move the map
+<b>✔ Confirmar</b>	<b>✔ Confirm</b>
+¿Junta la cajita?	Pick up the crate?
+<b>🎁 Juntarla</b>	<b>🎁 Pick it up</b>
+<b>↪ No juntarla</b>	<b>↪ Leave it</b>
+puede ser trampa: −1	could be a trap: −1
+no es una trampa	it's not a trap
+Ahora tocá en el tablero a quién le pega.	Now tap on the board who to hit.
+No hay nada que confirmar. Para terminar el turno: F.	There's nothing to confirm. To end the turn: F.
+Ya se movió y usó la acción	Already moved and used the action
+Todavía le queda el movimiento	Can still move
+Todavía le queda la acción	Still has the action
+Todavía no se movió ni usó la acción	Hasn't moved or used the action yet
+. También tiene un consumible	. There's also an item left
+¿Terminar el turno del {0}?	End the {0}'s turn?
+Terminar turno	End turn
+Seguir jugando	Keep playing
+Primero elegí un héroe: tocalo, o con Tab.	First choose a hero: tap them, or use Tab.
+No lleva ningún consumible.	Not carrying any item.
+Son mínimo tres héroes, entre todos, y el tabernero pone la misma cantidad.	At least three heroes, all together, and the innkeeper places as many.
+Todos los equipos llevan los mismos héroes, y es todos contra todos.	Every team has the same number of heroes, and it's everyone against everyone.
+Los dos lados llevan los mismos héroes.	Both sides have the same number of heroes.
+Gana el último en pie.	The last one standing wins.
+Gana el que voltea a todos los del otro.	Whoever takes down everyone on the other side wins.
+Partida terminada	Game over
+El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)	The innkeeper is paying… (the GM needs to have the tavern open)
+Antes de empezar	Before starting
+{0} héroes por {1}, sin repetir dentro del equipo. Se eligen de a uno, al ponerlos, viendo lo que ya pusieron los demás.	{0} heroes per {1}, no repeats within a team. They're chosen one at a time, as they're placed, seeing what everyone else has placed.
+Un héroe por turno: tiene un movimiento y una acción (un ataque o una habilidad), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. Los bichos de los Invocadores juegan todos al final de la ronda. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. {0}	One hero per turn: a movement and an action (an attack or a skill), in any order. You can walk past an ally's tile, but not stay there. The Summoners' critters all play at the end of the round. Teams always alternate: if one has fewer heroes, theirs play again until the round ends. {0}
+Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.	Press and hold a hero to see what they do. Two fingers move the camera: spread them to zoom in, and move them together up, down or sideways to change the angle.
+Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando, se acerca con la rueda y se corre arrastrando con la rueda apretada. Tab pasa de un héroe tuyo a otro, A es el ataque, 1 y 2 las habilidades, 3 el consumible, y el botón derecho cancela, de a un paso.	Hover over a hero to see what they do. Drag to rotate the board, use the wheel to zoom, and drag while pressing the wheel to move it. Tab goes from one of your heroes to the next, A is the attack, 1 and 2 the skills, 3 the item, and the right button cancels, one step at a time.
+La mesa está llena (6 sillas).	The table is full (6 seats).
+Sentarse a la mesa	Sit at the table
+🪑 Sentarme	🪑 Sit down
+🍺 Sentarme como el tabernero	🍺 Sit down as the innkeeper
+No tenés personajes en esta partida.	You have no characters in this game.
+Elegís con cuánta plata de tu ficha entrás.	You choose how much of your money to bring.
+El tabernero	The innkeeper
+⏱ Turnos con reloj	⏱ Turns with a clock
+Duración	Length
+🎁 Cajitas	🎁 Crates
+{0} El incendio se puede cambiar en plena partida.	{0} You can change the fire in the middle of the game.
+🤖 La práctica	🤖 Practice
+🍺 El tabernero	🍺 The innkeeper
+♟️ La mesa	♟️ The table
+Vos contra {0} compus, cada una por su lado: gana el último en pie.	You against {0} computers, each on its own: the last one standing wins.
+Vos contra la compu, en tu pantalla.	You against the computer, on your screen.
+Jugás contra el grupo. Esta pantalla lleva el reloj{0}: dejala abierta.	You play against the group. This screen runs the clock{0}: keep it open.
+y paga cada partida	and pays each game
+Juegan entre ellos. Podés mirar o sentarte.	They play each other. You can watch or sit down.
+La acomoda cualquiera de los sentados.	Anyone at the table can set it up.
+(todas las rondas)	(every round)
+Sin incendio no hay reloj.{0}	No fire, no clock.{0}
+Si lo prendés, el reloj vuelve.	If you turn it on, the clock comes back.
+Al que se le acaba el tiempo no pierde el turno, pero el incendio se adelanta una ronda.	If someone runs out of time they don't lose the turn, but the fire comes one round sooner.
+En la mesa	On the table
+· <b>{0}</b> doblones en la mesa{1}	· <b>{0}</b> coins on the table{1}
+· {0} en la ficha	· {0} on the sheet
+Hace por vos la jugada de este turno	Makes this turn's move for you
+🤖 Que juegue la compu	🤖 Let the computer play
+Si el que tiene que jugar no contesta: pasa su turno (o su héroe se pone solo)	If the one who has to play doesn't answer: skips their turn (or their hero is placed automatically)
+⏩ Pasar el turno {0}	⏩ Skip the turn {0}
+Los que no pusieron plata no juegan	Those who haven't bet sit out
+⏩ Apurar	⏩ Hurry up
+Salir de la práctica	Leave practice
+Cerrar la mesa	Close the table
+Los trucos: elegir un héroe, el fuego, la nuez, el cepo y el sapo.	The tricks: choosing a hero, the fire, the nut, the snare and the toad.
+Las herramientas, una por una.	The tools, one by one.
+Vos	You
+Queda solo el <b>Tanque</b>, y ya sabés todo lo que hace falta. Este lo pensás vos: <b>¡volteálo!</b>	Only the <b>Tank</b> is left, and you already know all you need. This one's up to you: <b>take him down!</b>
+🔥 <b>¡Se prendió fuego el borde!</b> Al que quede ahí le saca 2 por ronda, y cada dos rondas avanza hacia el centro.	🔥 <b>The edge caught fire!</b> Anyone standing there loses 2 per round, and every two rounds it moves toward the center.
+Antes de jugar se ponen los héroes, <b>uno vos y uno el rival</b>: mirás lo que puso y le respondés. Tocá al <b>Invocador</b>.	Before playing, heroes are placed, <b>one from you and one from your rival</b>: you look at what they placed and respond. Tap the <b>Summoner</b>.
+Va con uno de estos tres, toda la partida. Elegí el <b>Sapo</b>.	He brings one of these three for the whole game. Choose the <b>Toad</b>.
+Ya viene con un consumible, y se lo podés cambiar. Tocá <b>Más ítems</b>.	He already comes with an item, and you can change it. Tap <b>More items</b>.
+Cada héroe lleva <b>un consumible</b>. Tocalos para ver qué hacen, y quedate con la <b>Botella incendiaria</b>.	Each hero carries <b>one item</b>. Tap them to see what they do, and pick the <b>Fire Bottle</b>.
+La ⭐ marca los que mejor le van. <b>Listo</b>.	The ⭐ marks the ones that suit him best. <b>Done</b>.
+Las casillas doradas son tu zona. Ponelo en la que brilla.	The golden tiles are your zone. Place him on the glowing one.
+¡Puesto! Ahora le tocaría al rival, y así hasta completar los equipos. Si dudás, <b>🎲 Al azar</b> elige por vos.	Placed! Now it would be your rival's turn, and so on until the teams are full. If you can't decide, <b>🎲 Random</b> chooses for you.
+<b>Girá</b> el tablero: arrastralo con un dedo, para los costados.	<b>Rotate</b> the board: drag it sideways with one finger.
+<b>Acercate</b>: poné dos dedos y separalos.	<b>Zoom in</b>: put two fingers down and spread them apart.
+Mover	Move
+De cerca, con un dedo <b>movés</b> el mapa. Arrastralo.	Up close, one finger <b>moves</b> the map. Drag it.
+<b>Cambiá el ángulo</b>: dos dedos juntos, para arriba o para abajo.	<b>Change the angle</b>: two fingers together, up or down.
+<b>Alejate</b>: juntá los dos dedos. También hay botones, en <b>🎥</b>.	<b>Zoom out</b>: pinch your fingers together. There are buttons too, in <b>🎥</b>.
+<b>Girá</b> el tablero: arrastralo con el mouse, para los costados.	<b>Rotate</b> the board: drag it sideways with the mouse.
+<b>Cambiá el ángulo</b>: ahora arrastrá para arriba o para abajo.	<b>Change the angle</b>: now drag up or down.
+<b>Acercate</b>: girá la rueda del mouse para adelante.	<b>Zoom in</b>: roll the mouse wheel forward.
+<b>Mové</b> el mapa: arrastrá apretando la rueda.	<b>Move</b> the map: drag while pressing the wheel.
+<b>Alejate</b>: la rueda para atrás. También hay botones, en <b>🎥 Cámara</b>.	<b>Zoom out</b>: roll the wheel back. There are buttons too, in <b>🎥 Camera</b>.
+Estos botones te muestran cosas. La <b>🎒</b>, qué consumible lleva cada uno de los tuyos. Tocala.	These buttons show you things. <b>🎒</b> shows which item each of yours carries. Tap it.
+Ahí está, arriba de cada uno. Lo del rival no se ve, y él no ve lo tuyo.	There it is, above each one. You can't see your rival's, and they can't see yours.
+Las habilidades tienen espera. <b>⏳</b> te dice cuánto les falta. Tocalo.	Skills have a cooldown. <b>⏳</b> tells you how long is left. Tap it.
+<b>✔</b> está lista; con un número, le faltan esas rondas. También ves las del rival: sirve para saber qué te puede hacer.	<b>✔</b> means ready; a number means that many rounds to go. You can see your rival's too: good for knowing what they can do to you.
+<b>🎭</b> te ayuda a reconocer a cada héroe. Tocalo.	<b>🎭</b> helps you recognize each hero. Tap it.
+Un dibujito al lado de la vida: el hacha es el Guerrero; el escudo, el Tanque; el de los cuernitos, el Invocador…	A little drawing next to the health: the axe is the Warrior; the shield, the Tank; the one with the horns, the Summoner…
+<b>❓</b> es para preguntar. Tocalo.	<b>❓</b> is for asking. Tap it.
+Ahora tocá <b>lo que quieras</b>: un héroe, un árbol, la cajita, o los botones de arriba. Te cuenta qué es.	Now tap <b>anything you like</b>: a hero, a tree, the crate, or the buttons at the top. It tells you what it is.
+Para saber hasta dónde llega un rival, tocalo. Probá con el <b>Tirador</b>.	To know how far a rival can get, tap them. Try the <b>Shooter</b>.
+Las casillas marcadas son hasta donde camina en un turno. Si estás cerca, ¡ojo!	The marked tiles are as far as he can walk in one turn. If you're close, watch out!
+Tocá el equipo rival.	Tap the rival team.
+La vida de cada uno, si está envenenado o maldito, qué habilidades tiene listas y si lleva algo.	Everyone's health, whether they're poisoned or cursed, which skills they have ready and whether they carry something.
+¿Te acercaste y te perdiste? <b>⤢</b> te muestra todo el mapa. Tocalo.	Zoomed in and got lost? <b>⤢</b> shows you the whole map. Tap it.
+Un toque, y ves todo de nuevo.	One tap, and you see everything again.
+<b>🎥</b> tiene el resto de la cámara. Tocalo.	<b>🎥</b> has the rest of the camera. Tap it.
+Acercar, girar y cambiar el ángulo, con botones. Y podés elegir si la cámara sigue sola al que le toca.	Zoom, rotate and change the angle with buttons. You can also choose whether the camera follows whoever's turn it is.
+En tu turno, dejá <b>el dedo apretado</b> en un botón de abajo y te cuenta qué hace, sin usarlo.	On your turn, <b>press and hold</b> a button at the bottom and it tells you what it does, without using it.
+Con el teclado vas más rápido. Tocá <b>Teclas</b>.	The keyboard is faster. Tap <b>Keys</b>.
+Cada cosa tiene la suya: la <b>A</b> ataca, <b>1</b> y <b>2</b> son las habilidades, y el <b>botón derecho</b> cancela.	Everything has its own: <b>A</b> attacks, <b>1</b> and <b>2</b> are the skills, and the <b>right button</b> cancels.
+Arriba de todo: <b>📜</b> es todo lo que fue pasando, por si te perdiste algo, y <b>?</b>, las reglas completas.	At the very top: <b>📜</b> is everything that has happened, in case you missed something, and <b>?</b> is the full rules.
+transform:translate({0}px,{1}px);width:{2}px;height:{3}px;--alto:{4}px	transform:translate({0}px,{1}px);width:{2}px;height:{3}px;--alto:{4}px
+Saltear	Skip
+Siguiente ›	Next ›
+La cámara: {0}	The camera: {0}
+Botón {0} de {1}	Button {0} of {1}
+Turno {0} de {1}	Turn {0} of {1}
+🪤 ¡Te sabés los trucos!	🪤 You know the tricks!
+Quedan más héroes y más consumibles para probar. Cualquier duda, tocá <b>❓</b> en plena partida.	There are more heroes and more items to try. If in doubt, tap <b>❓</b> during the game.
+🧰 ¡Ya sabés usar todo!	🧰 You know how to use everything!
+Ya podés jugar. Y si querés un poco más: cómo elegir héroes, el fuego, el cepo y los otros bichos.	You're ready to play. And if you want a bit more: how to choose heroes, the fire, the snare and the other critters.
+🪤 Seguir con los trucos	🪤 Go on to the tricks
+🎓 ¡Ya sabés jugar!	🎓 You know how to play!
+🎓 Casi casi	🎓 So close
+Hay ocho héroes, tres lugares y un montón de objetos para descubrir. Jugá y descubrilos por tu cuenta, o seguí con las herramientas: qué hace cada botón, los consumibles y los bichos.	There are eight heroes, three places and lots of items to discover. Play and find them on your own, or go on to the tools: what each button does, the items and the critters.
+El Tanque aguantó. Con lo que ya sabés, la próxima cae.	The Tank held on. With what you know now, he'll fall next time.
+↻ Probar de nuevo	↻ Try again
+🧰 Seguir con las herramientas	🧰 Go on to the tools
+Poner	Turn on
+Silenciar	Mute
+la música	the music
+los sonidos	the sounds
+Silenciada	Muted
+Silenciados	Muted
+🔈 Activar	🔈 Unmute
+🔇 Silenciar	🔇 Mute
+PIEDRA, PAPEL O TIJERA	ROCK, PAPER, SCISSORS
+del Invocador	the Summoner's
+suyo	their own
+RONDA {0}{1}	ROUND {0}{1}
+Con escudo: recibe 1 menos por golpe	With a shield: takes 1 less per hit
+pierde {0}	loses {0}
+El tiro cargado es solo sin moverse.	Charged Shot only works without moving.
+prenderlo	light it
+esconderlo	hide it
+muevan	move
+Le toca {0}	Next up: {0}
+, o juega {0}	, or {0} plays
+. Con eso termina	. That ends the turn
+aparece el	appears the
+sin espera	no cooldown
+Este es del equipo.	This one's the team's.
+Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores	There are eight classes: two per player works for up to four players
+Las clases son ocho: dos por jugador alcanza hasta cuatro jugadores.	There are eight classes: two per player works for up to four players.
+cada jugador	each player
+cada equipo	each team
+{0} equipos, todos contra todos.	{0} teams, everyone against everyone.
+Vos contra {0} compus, todos contra todos.	You against {0} computers, everyone against everyone.
+Amistoso: nadie pone plata.	Friendly: nobody bets.
+falta alguien	someone is missing
+La casa pone otro tanto.	The house matches it.
+Cuando pongan todos, arranca.	It starts once everyone has bet.
+El rival elige viendo lo tuyo.	Your rival chooses after seeing yours.
+Empate: otra vez	Tie: again
+Empate: otra vez.	Tie: again.
+Gana {0}{1}	Winner: {0}{1}
+Gana {0}	Winner: {0}
+{0} Gana {1}{2}.	{0} Winner: {1}{2}.
+Vos contra {0}	You against {0}
+{0} contra {1}	{0} vs {1}
+El Invocador ya	The Summoner already
+{0} del sigilo	{0} from stealth
+{0} del cuerno	{0} from the horn
+ya lo tienen	already have it
+? Reglas	? Rules
+No hay nada.	There's nothing.
+del equipo: {0}	of the team: {0}
+esta ronda,	this round,
+volando	flying
+Ronda {0}	Round {0}
+La casa paga:	The house pays:
+Se reparten:	They split:
+sin incendio	no fire
+va por otro lado	another way
+Juegan entre ellos. Esta pantalla paga cada partida: dejala abierta.	They play each other. This screen pays each game: keep it open.
+(ronda {0})	(round {0})
+{0} segundos	{0} seconds
+(cada {0} rondas)	(every {0} rounds)
+No cae ninguna.	None fall.
+No hay otro camino.	There's no other way.
+Uno contra uno.	One on one.
+tu equipo	your team
+Ya pusiste.	You already bet.
+{0} pone {1}{2}.	{0} bets {1}{2}.
+Ahora no.	Not now.
+Ya elegiste.	You already chose.
+{0} elige {1} {2}.	{0} chose to {1} {2}.
+Le toca poner {0}.	Next to place: {0}.
+{0} {1} usa {2}{3}{4}{5}{6}{7}{8}.	{0} {1} uses {2}{3}{4}{5}{6}{7}{8}.
+{0} Se va {1} del Invocador.	{0} The Summoner's {1} leaves.
+Ronda {0}.{1}	Round {0}.{1}
+El fuego avanza.	The fire moves in.
+El fuego sigue.	The fire keeps burning.
+invoca al	summons the
+Siguen {0}.	{0} still in.
+Una pelea corta para aprender.	A short fight to learn.
+Aviso	Notice
+Piedra	Rock
+Papel	Paper
+Tijera	Scissors
+¡Ganaste!	You won!
+Perdiste	You lost
+{0} {1} (solo para vos)	{0} {1} (just for you)
+Esa partida ya no está. Pedile el enlace de nuevo a quien te invitó, o armá una vos.	That game is gone. Ask whoever invited you for the link again, or start one yourself.
+Así te va a ver el otro.	That's how the other player will see you.
+¿Cómo te llamás?	What's your name?
+Entrar	Enter
+No se pudo entrar al duelo	Couldn't enter the game
+Quedó abierta la mesa con {0}.	The table with {0} is still open.
+¿Qué hacemos?	What now?
+Volver a esa mesa	Back to that table
+Empezar de cero	Start over
+Esa se cierra, y el enlace sirve para invitar a otra persona.	That one closes, and you can invite someone else with the link.
+No se pudo cerrar	Couldn't close it
+Mesa abierta	Table open
+No se pudo abrir la mesa	Couldn't open the table
+<b>📨 Invitá a alguien</b>	<b>📨 Invite someone</b>
+Mandale el enlace: {0}	Send them the link: {0}
+🔗 Copiar el enlace	🔗 Copy the link
+lo toca y ya está en la mesa, sin registrarse. Si no entra nadie, juega la compu.	they tap it and they're at the table, no sign-up. If nobody joins, the computer plays.
+Vení a jugar a{0} {1} ♟️	Come and play {1} ♟️
+Te desafío a un duelo de {0} ♟️	I challenge you to a game of {0} ♟️
+🔗 Enlace copiado.	🔗 Link copied.
+Copialo de acá:	Copy it from here:
+El enlace	The link
+No se pudo conectar. Fijate si tenés internet y probá de nuevo; mientras tanto, contra la compu se puede jugar igual.	Couldn't connect. Check your internet and try again; meanwhile, you can still play against the computer.
+No se pudo leer la mesa.	Couldn't read the table.
+🔄 Versión nueva	🔄 New version
+Hay una versión nueva de la taberna: tocá para recargar la página	There's a new version: tap to reload the page
+Para usar la versión nueva hay que recargar, y la partida de práctica se pierde. También podés terminarla y recargar después.	To use the new version you need to reload, and the practice game will be lost. You can also finish it and reload later.
+Versión nueva	New version
+Recargar	Reload
+Una partida de práctica contra la compu.	A practice game against the computer.
+La partida de práctica se pierde.	The practice game will be lost.
+Práctica contra la compu.	Practice against the computer.
+Entre amigos, cada uno desde su pantalla.	Among friends, each on their own screen.
+La partida	The game
+práctica contra la compu	practice against the computer
+Todavía no pasó nada.	Nothing has happened yet.
+Crónica de la mesa	Table log
+No hay una mesa abierta	There's no open table
+La partida se cerró. Abrí otra acá mismo: el enlace sigue sirviendo.	The game was closed. Open another one right here: the link still works.
+Abrí una y esperá al otro, o invitalo.	Open one and wait for the other player, or invite them.
+♟️ Abrir la mesa	♟️ Open the table
+Reglas del juego	Game rules
+Levantarme	Leave the table
+Lo que pusiste sigue en juego, pero ya no votás ni tirás. Te levantás al terminar la mano.	Your bet stays in play. You leave when the game ends.
+Levantarse	Leave the table
+Me levanto	Leave
+Si te levantás, perdés la partida{0}.	If you leave, you lose the game{0}.
+y lo que pusiste	and your bet
+{0} fichas las mueven los demás. Te levantás al terminar la partida.	{0} heroes will be played by the others. You leave when the game ends.
+Lo que pusiste sigue en juego y tus	Your bet stays in play and your
+Tus	Your
+Ya hay una mesa abierta.	There's already an open table.
+No hay una mesa abierta.	There's no open table.
+Hay una partida en juego: si cerrás la mesa, se pierde para todos.	There's a game in progress: if you close the table, it's lost for everyone.
+¿Cerrás la mesa de {0}?	Close the {0} table?
+Cerrarla	Close it
+Se cierra la mesa.	The table is closed.
+⏳ Firebase no dejó guardar: vuelvo a probar solo…	⏳ Couldn't save: trying again…
+Ocultar (vuelve con el botón de abajo)	Hide (come back with the button below)
+Ajedrez	Batallitas
+<a href="	<a href="
+Mandar por WhatsApp	Send on WhatsApp
+">Volver al inicio	">Back to home
+{0} equipos	{0} teams
+Batallitas: {0}.	Batallitas: {0}.
+uno contra uno	one on one
+sin sentarte	watching
+(vos, ahora)	(you, now)
+Apagar la música	Turn off the music
+⚔️ Jugar contra un amigo: muy pronto	⚔️ Play against a friend: coming soon
+↩ Volver a tu última partida	↩ Back to your last game
+Jugás como {0}.	You play as {0}.
+Te lo preguntamos al armar la próxima partida.	We'll ask you when you start the next game.
+El tabernero (el GM) todavía no la abrió.	It isn't open yet.
+🪫 Firebase está cortando por el tope de uso y no se pudo guardar. Si sigue, es el tope gratis del día: se renueva de madrugada, entre las 4 y las 5 (hora argentina).	🪫 Too many people are playing today and the move couldn't be saved. Try again later.
+Sí	Yes
+Escribí	Type it
+Listo	Done
+No es tu turno.	It's not your turn.
+Todavía no terminó la mano.	The game isn't over yet.
+La mesa cambió: mirá de nuevo.	The table changed: look again.
+Ya cambió: probá de nuevo.	It changed: try again.
+Esa mano ya terminó.	That game is already over.
+Esperá a que se pague la mano.	Wait a moment.
+{0} se sienta a la mesa con {1} doblones.	At the table: {0}.
+Ese duelo no existe. Pedile el enlace de nuevo a quien te invitó.	That game doesn't exist. Ask whoever invited you for the link again.
+No se pudo conectar con Firebase.	Couldn't connect.
+Duelo amistoso, cada uno desde su pantalla.	A friendly duel, each on their own screen.
+🤖 Practicar contra la compu mientras tanto	🤖 Practice against the computer meanwhile
+estás jugando	you're playing
+estás en la mesa	you're at the table
+Ir a la mesa	Go to the table
+Arrancar la partida	Start the game
+tocá para cerrar	tap to close
+Duelos de ajedrez	Duels
+Los demás ya eligieron.	Everyone else has chosen.
+✊ Piedra, papel o tijera · volver a abrir	✊ Rock, paper, scissors · open again
+te levantás	you leave
+se levanta	leaves
+🚪 Levantarme	🚪 Leave

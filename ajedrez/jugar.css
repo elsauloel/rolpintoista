@@ -13,3 +13,5 @@ body.aviso .juego{display:block!important}body.aviso .lado{position:static!impor
 .cfj-pie button{background:var(--brass)!important;color:#2a1709!important;font:700 18px/1.2 Grenze,serif!important;padding:11px 22px!important}.cfj-pie button.sec{background:#3b2313!important;color:var(--ink)!important}.cfj-pie button.peligro{background:var(--wine)!important;color:#fff!important}
 .cfj-ops button{background:#3b2313!important;border-color:#6b4225!important;color:var(--ink)!important;font:700 18px/1.25 inherit}
 .sala{display:none!important}   /* (la mesa redonda de los otros juegos: ni se ve ni se baja su foto) */
+.aj-idioma{min-height:40px;padding:6px 16px;border:1px solid var(--brass);border-radius:12px;background:#3b2313;color:var(--ink);font:700 17px/1.2 Grenze,serif;cursor:pointer}.aj-cab .aj-idioma{float:right;margin-left:8px}
+html[lang=en].con-ajedrez .lado .plegar::after,html[lang=en] .con-ajedrez .lado .plegar::after{content:"Back to the board"}

@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612406;
+const TABERNA_VER = 202612407;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -1642,7 +1642,7 @@ function abrirLadoSiMeToca(){
 }
 let cronicaVista = null;
 function pintarCronica(){
-  const L = (anim ? logMostrado : (D && D.log)) || [];
+  const L = (anim && !(D && D.aj) ? logMostrado : (D && D.log)) || [];
   const c = $('#cronica'), abierta = !c.hidden;
   if(abierta){ const f = $('#cronica-flota'); if(f) f.replaceChildren(); }
   if(abierta || cronicaVista == null) cronicaVista = L[0] || '';

@@ -56,9 +56,9 @@ const tablero = RAD => {
   // El bicho no gasta turnos: **todos los bichos juegan al final de la ronda** (dueño, 2026-12-30; antes, de regalo en cualquier turno de su equipo, y quedaban dos jugadas seguidas del mismo equipo). Cuando ya jugaron todos los héroes, y antes del veneno y del fuego, le toca a cada uno, en el orden de los turnos.
   // `G.bic`: {i: cuál juega ahora, ya: los que ya jugaron, va: de quién es el turno después}. `G.sigue`: la ficha que quedó a mitad de su jugada. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.'},
-    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.'},
-    sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.', corto: 'Vuela y junta las cajitas'},
+    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.', corto: 'Muerde más si el rival está acompañado'},
+    sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };
   const TIPOS = {...ROLES, ...INVOCA}, BICHOS = ['avispon', 'lobo', 'sapo'], bichoDe = p => BICHOS.includes(p.bi) ? p.bi : 'avispon';

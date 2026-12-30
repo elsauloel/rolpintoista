@@ -16,7 +16,7 @@
 <link rel="icon" type="image/svg+xml" href="icono.svg">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="portada.css?v=ajedrez1230p">
+<link rel="stylesheet" href="portada.css?v=ajedrez1230q">
 </head>
 <body>
 <button type="button" class="musica no" id="musica" aria-pressed="false" title="Poner la música"><i>🎵</i><span>Música</span></button>
@@ -28,7 +28,7 @@
       <a class="prin" href="jugar.html?practica=1">🤖 Jugar contra la compu</a>
       <a class="seg" id="invitar" href="jugar.html?sala=nuevo">⚔️ Jugar contra un amigo</a>
       <a class="verlo" href="jugar.html?practica=1&amp;tutorial=1">🎓 <span>Aprender a jugar</span></a>
-      <a class="verlo" id="ver-trailer" href="img/trailer.mp4?v=ajedrez1230p">🎬 <span>Ver el tráiler</span></a>
+      <a class="verlo" id="ver-trailer" href="img/trailer.mp4?v=ajedrez1230q">🎬 <span>Ver el tráiler</span></a>
     </div>
     <p class="nota" id="nota">Gratis y sin registrarse, en la compu o en el teléfono.</p>
     <p class="nota" id="volver" hidden></p>
@@ -49,14 +49,14 @@
   <section>
     <h2>Los ocho héroes</h2>
     <ul class="heroes">
-      <li><img src="img/warrior.webp" alt="" width="220" height="220" loading="lazy"><b>Warrior</b><span>Pega fuerte y embiste en línea recta, rompiendo lo que cruza.</span></li>
+      <li><img src="img/warrior.webp" alt="" width="220" height="220" loading="lazy"><b>Guerrero</b><span>Pega fuerte y embiste en línea recta, rompiendo lo que cruza.</span></li>
       <li><img src="img/asalto.webp" alt="" width="220" height="220" loading="lazy"><b>Asalto</b><span>Desaparece, da la vuelta y clava la daga envenenada.</span></li>
       <li><img src="img/tanque.webp" alt="" width="220" height="220" loading="lazy"><b>Tanque</b><span>Provoca a los rivales y cubre a los suyos con el escudo.</span></li>
-      <li><img src="img/shooter.webp" alt="" width="220" height="220" loading="lazy"><b>Shooter</b><span>Dispara de lejos y salta por encima de todo.</span></li>
+      <li><img src="img/shooter.webp" alt="" width="220" height="220" loading="lazy"><b>Tirador</b><span>Dispara de lejos y salta por encima de todo.</span></li>
       <li><img src="img/mago.webp" alt="" width="220" height="220" loading="lazy"><b>Mago</b><span>Tira bolas de fuego y aparece donde quiere.</span></li>
-      <li><img src="img/support.webp" alt="" width="220" height="220" loading="lazy"><b>Support</b><span>Cura, y le da otro turno a un compañero.</span></li>
-      <li><img src="img/debuffer.webp" alt="" width="220" height="220" loading="lazy"><b>Debuffer</b><span>Ata con raíces y maldice al que más molesta.</span></li>
-      <li><img src="img/summoner.webp" alt="" width="220" height="220" loading="lazy"><b>Summoner</b><span>Trae un lobo, un sapo o un avispón que pelea con él.</span></li>
+      <li><img src="img/support.webp" alt="" width="220" height="220" loading="lazy"><b>Sanador</b><span>Cura, y le da otro turno a un compañero.</span></li>
+      <li><img src="img/debuffer.webp" alt="" width="220" height="220" loading="lazy"><b>Brujo</b><span>Ata con raíces y maldice al que más molesta.</span></li>
+      <li><img src="img/summoner.webp" alt="" width="220" height="220" loading="lazy"><b>Invocador</b><span>Trae un lobo, un sapo o un avispón que pelea con él.</span></li>
     </ul>
   </section>
 
@@ -77,7 +77,7 @@
   let sonaba = false; const suenaMus = () => { const e = MusicaAjedrez.estado(); return e.ctx === 'running' && !e.pref.no; };
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { sonaba = suenaMus(); }, true));
 </script>
-<script src="../taberna/musica-ajedrez.js?v=ajedrez1230p"></script>
+<script src="../taberna/musica-ajedrez.js?v=ajedrez1230q"></script>
 <script>{
   const b = document.querySelector('#musica'), pinta = () => { const si = suenaMus(); b.classList.toggle('no', !si); b.setAttribute('aria-pressed', si); b.title = si ? 'Apagar la música' : 'Poner la música'; };
   MusicaAjedrez.pone({t: 'menu'}); b.addEventListener('click', () => { MusicaAjedrez.silencia(sonaba); sonaba = !sonaba; });
@@ -115,7 +115,7 @@
   d.querySelector('input').addEventListener('change', ev => { try{ ev.target.checked ? localStorage.setItem('ajNoMostrar', '1') : localStorage.removeItem('ajNoMostrar'); }catch(_){} });
   d.querySelector('.cerrar').addEventListener('click', () => d.close()); d.addEventListener('click', ev => { if(ev.target === d) d.close(); });
 }</script>
-<script src="sesion.js?v=ajedrez1230p"></script>
+<script src="sesion.js?v=ajedrez1230q"></script>
 <script>
   const $ = s => document.querySelector(s);
   if(!FB_CONFIG){ const b = $('#invitar'); b.removeAttribute('href'); b.setAttribute('aria-disabled', 'true'); b.textContent = '⚔️ Jugar contra un amigo: muy pronto'; }

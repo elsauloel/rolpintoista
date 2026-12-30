@@ -37,6 +37,15 @@ p = R / 'ajedrez/index.html'
 if p.exists(): p.write_text(re.sub(r'\?v=[\w.-]+', '?v=' + ver, p.read_text(encoding='utf-8')), encoding='utf-8')
 print('ajedrez/jugar.html', ver)
 
+# En Batallitas va todo en español (dueño, 2026-12-30: «no estaría mal dejar todo en español»). En la taberna quedan los nombres de las clases del rol. Las frases primero (cambian de género); después, palabra por palabra.
+# Quedan a propósito: zoom, mouse, clic, las teclas, Ankh, Pota y «link» (el tráiler).
+ESPANOL = [
+    (r'un ataque o un skill\b', 'un ataque o una habilidad'), (r'usar un skill (.*?)repetirlo', r'usar una habilidad \1repetirla'), (r'sus skills: ✔ si está listo', 'sus habilidades: ✔ si está lista'),
+    (r'Cada skill (.*?)volver a usarlo', r'Cada habilidad \1volver a usarla'), (r'\blos skills\b', 'las habilidades'), (r'\bdos skills\b', 'dos habilidades'), (r'Primer skill\b', 'Primera habilidad'), (r'Segundo skill\b', 'Segunda habilidad'),
+    (r'\bSkills\b', 'Habilidades'), (r'\bSkill\b', 'Habilidad'), (r'\bCooldowns\b', 'Esperas'), (r'\bCooldown\b', 'Espera'),
+    (r'\bWarrior\b', 'Guerrero'), (r'\bShooter\b', 'Tirador'), (r'\bSupport\b', 'Sanador'), (r'\bDebuffer\b', 'Brujo'), (r'\bSummoner\b', 'Invocador'), (r'\bSummoners\b', 'Invocadores'), (r'\bWallnut\b', 'Nuez')]
+INGLES = re.compile(r'\b(?:[Ss]kills?|[Cc]ooldowns?|Warriors?|Shooters?|Supports?|Debuffers?|Summoners?|Wallnuts?)\b')
+
 if '--suelto' in sys.argv:
     D = Path(sys.argv[sys.argv.index('--suelto') + 1]); assert not D.exists() or not any(D.iterdir()), f'{D} no está vacía'
     # La portada va en la raíz; «../taberna/…» desde la raíz de un dominio es «/taberna/…», así que no hace falta cambiar ningún enlace.
@@ -53,6 +62,11 @@ if '--suelto' in sys.argv:
     for x in fs: subprocess.run(['npx', '--yes', 'esbuild@0.25.0', str(x), '--minify-whitespace', '--charset=utf8', '--legal-comments=none', '--allow-overwrite', f'--outfile={x}', '--log-level=error'], check=True)
     for x in fs: x.write_text(x.read_text(encoding='utf-8').replace('Ajedrez Pintoísta', 'Batallitas'), encoding='utf-8')   # (lo que queda es de las pantallas de la campaña, que acá no se ven)
     for x in D.glob('*.html'): x.write_text(re.sub(r'<!--.*?-->\n?', '', x.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')
+    for x in [*fs, *D.glob('*.html')]:
+        t = x.read_text(encoding='utf-8')
+        for a, b in ESPANOL: t = re.sub(a, b, t)
+        x.write_text(t, encoding='utf-8')
+        for m in INGLES.finditer(t): print('⚠ quedó en inglés en', x.relative_to(D), '→', t[max(0, m.start() - 50):m.end() + 40].replace('\n', ' '))
     malo = re.compile(r'(?<!ajedrez-)pinto[ií]sta|github|elsaulo|firebase/firestore', re.I)
     for x in D.rglob('*'):
         if x.suffix in ('.html', '.js', '.css', '.json', '.svg'):

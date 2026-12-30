@@ -77,3 +77,4 @@ html:has(body.con-ajedrez),body.con-ajedrez{min-height:0;overscroll-behavior:non
 .con-guia .aj-lados{top:calc(var(--guia,80px) + 12px)}.aj-guia-fin .boton{flex:1 1 100%}
 .aj-guia-cab em{padding:0 6px;font-size:12.5px}.aj-guia .sig{min-height:38px;margin-top:6px}
 .guia-her .aj-camara{top:calc(var(--guia,80px) + 14px)}.guia-her .aj-info,.guia-her .aj-info.der{top:calc(var(--guia,80px) + 62px)}
+@media(max-width:380px){.aj-clase b{font-size:10.5px}}

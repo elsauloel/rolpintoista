@@ -12,7 +12,7 @@ const MusicaAjedrez = (() => {
   const DURA = {menu: 75.8912, taberna: 46.944, bosque: 49.152, templo: 48.832, 'fuego-taberna': 45.056, 'fuego-bosque': 43.84, 'fuego-templo': 43.776}, AIRE = .15, VER = '1', VER_EF = '1', VER_AMB = '3', toco = [], CLAVE = 'taberna-musica';
   const PELEAS = ['taberna', 'bosque', 'templo'], deMapa = m => PELEAS.includes(m) ? m : PELEAS[0], temas = (t, m) => t === 'pelea' ? [1, 2, 3].map(i => deMapa(m) + i) : [t === 'fuego' ? 'fuego-' + deMapa(m) : t], dura = (t, m) => DURA[t === 'pelea' ? deMapa(m) : temas(t, m)[0]];
   let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){} if(pref.vm == null) pref.vm = pref.v; if(pref.ve == null) pref.ve = pref.v;   // (cada uno con su volumen; antes era uno solo, `v`)
-  let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false;
+  let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false, otraVez = 0;
   const cache = new Map();
   const DIR = new URL('musica/', document.currentScript.src).href;   // (al lado de este archivo: también lo usa el sitio propio del ajedrez, desde otra carpeta)
   const trae = n => { if(!cache.has(n)) cache.set(n, fetch(`${DIR}${n}.mp3?v=${VER}`).then(r => { if(!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { cache.delete(n); throw e; })); return cache.get(n); };
@@ -21,7 +21,7 @@ const MusicaAjedrez = (() => {
     if(ctx || !(window.AudioContext || window.webkitAudioContext)) return !!ctx;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); maestro = ctx.createGain(); maestro.gain.value = 1;
     const tope = ctx.createDynamicsCompressor(); tope.threshold.value = -5; tope.ratio.value = 14; tope.attack.value = .003; tope.release.value = .2; maestro.connect(tope); tope.connect(ctx.destination);
-    canal = ctx.createGain(); canal.gain.value = gMus(); canal.connect(maestro); canalEf = ctx.createGain(); canalEf.gain.value = gEf(); canalEf.connect(maestro); return true;
+    canal = ctx.createGain(); canal.gain.value = gMus(); canal.connect(maestro); canalEf = ctx.createGain(); canalEf.gain.value = gEf(); canalEf.connect(maestro); ctx.onstatechange = () => { if(ctx.state === 'running' && callada()) ctx.suspend().catch(() => {}); }; return true;
   }
   function voz(buf, cuando, vol, dura){
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = buf; g.gain.value = vol; s.connect(g); g.connect(canal);
@@ -32,11 +32,13 @@ const MusicaAjedrez = (() => {
   const capa = (i, nivel) => i < nivel ? .8 : 0;
   async function va(){
     if(!ctx || pref.no) return;
-    const q = quiere; if(suena && suena.t === q.t && (q.t === 'menu' || suena.mapa === deMapa(q.mapa))){ if(q.t === 'pelea') suena.voces.forEach((x, i) => x.g.gain.setTargetAtTime(capa(i, q.nivel), Math.max(ctx.currentTime, suena.desde), .7)); return; }
-    const yo = ++turno, antes = suena;
+    const q = quiere; if(suena && suena.t === q.t && (q.t === 'menu' || suena.mapa === deMapa(q.mapa))){ if(q.t === 'pelea') suena.voces.forEach((x, i) => x.g.gain.setTargetAtTime(capa(i, q.nivel), Math.max(ctx.currentTime, suena.desde), .7)); turno++; return; }   // (`turno++`: si se estaba bajando otra, ya no va)
+    const yo = ++turno, antes = suena; clearTimeout(otraVez);
     if(!q.t){ if(antes) calla(antes, ctx.currentTime, 2.4); suena = null; return; }
     const entra = antes && antes.t === 'menu' && q.t === 'pelea' ? 'empieza' : antes && antes.t === 'pelea' && q.t === 'fuego' ? 'prende' : '';
-    let b, e; try{ [b, e] = await Promise.all([Promise.all(temas(q.t, q.mapa).map(trae)), entra ? trae(entra) : null]); }catch(_){ return; }   // (sin internet, se juega sin música)
+    // La de otro mapa se va enseguida, sin esperar a que baje la nueva (dueño, 2026-12-30: jugaba en el templo con la música de la taberna).
+    if(antes && antes.t !== 'menu' && antes.mapa !== deMapa(q.mapa)){ calla(antes, ctx.currentTime, 1.6); suena = null; }
+    let b, e; try{ [b, e] = await Promise.all([Promise.all(temas(q.t, q.mapa).map(trae)), entra ? trae(entra) : null]); }catch(_){ if(yo === turno) otraVez = setTimeout(va, 5000); return; }   // (sin internet, se juega sin música, y prueba de nuevo cada tanto)
     if(yo !== turno || quiere.t !== q.t) return;   // (si mientras tanto cambió el nivel, abajo se usa el nuevo)
     const ya = ctx.currentTime + .06, espera = entra === 'empieza' ? 4.4 : entra === 'prende' ? 1.1 : antes ? .8 : 0;
     if(suena) calla(suena, ya, entra === 'empieza' ? .5 : entra ? 1.2 : 1.6);
@@ -72,8 +74,9 @@ const MusicaAjedrez = (() => {
     const s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner ? ctx.createStereoPanner() : null; s.buffer = b; s.playbackRate.value = .93 + Math.random() * .14; g.gain.value = SUELTO * (.35 + Math.random() * .65); s.connect(g); if(p){ p.pan.value = Math.random() * 1.6 - .8; g.connect(p); p.connect(canalEf); } else g.connect(canalEf);
     s.start(ctx.currentTime, Math.max(0, d[n][0] - .02), d[n][1] + .1); s.onended = () => { g.disconnect(); if(p) p.disconnect(); }; toco.push('~' + n); if(toco.length > 60) toco.shift();
   }
-  // Con la pestaña tapada o en silencio, se pausa donde estaba.
-  function pausa(){ if(!ctx) return; if(document.hidden || mudo()){ if(ctx.state === 'running') ctx.suspend(); } else if(tocaron) ctx.resume().then(() => { va(); vaAmb(); }).catch(() => {}); }
+  // Con la pestaña tapada o en silencio, se pausa donde estaba. Se pide siempre, aunque todavía figure en pausa: si estaba volviendo a arrancar, quedaba sonando con el navegador minimizado (dueño, 2026-12-30).
+  let seFue = false; const callada = () => document.hidden || seFue || mudo();
+  function pausa(){ if(!ctx) return; maestro.gain.value = callada() ? 0 : 1; if(callada()) ctx.suspend().catch(() => {}); else if(tocaron) ctx.resume().then(() => { va(); vaAmb(); }).catch(() => {}); }
   function guarda(){ try{ localStorage.setItem(CLAVE, JSON.stringify(pref)); }catch(_){} pinta(); }
   function aplica(){ guarda(); if(!ctx){ if(!mudo()) primero(); return; } canal.gain.setTargetAtTime(gMus(), ctx.currentTime, .06); canalEf.gain.setTargetAtTime(gEf(), ctx.currentTime, .06); if(mudo()) setTimeout(pausa, 350); else pausa(); }
   const silencia = no => { pref.no = no; if(!no && !pref.vm) pref.vm = 60; aplica(); }, silenciaEf = no => { pref.sinEf = no; if(!no && !pref.ve) pref.ve = 60; aplica(); if(!no) setTimeout(() => efecto('turno'), 150); };
@@ -85,7 +88,7 @@ const MusicaAjedrez = (() => {
     c.querySelectorAll('[data-vol]').forEach(f => { const mus = f.dataset.vol === 'musica', no = mus ? pref.no : pref.sinEf, v = mus ? pref.vm : pref.ve; f.classList.toggle('no', no); f.querySelector('input').value = no ? 0 : v; f.querySelector('i').textContent = no ? mus ? 'Silenciada' : 'Silenciados' : v + '%'; f.querySelector('button').textContent = no ? '🔈 Activar' : '🔇 Silenciar'; }); }
   function primero(){ tocaron = true; if(mudo() || !arranca()) return; traeEfectos(); if(ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); va(); vaAmb(); }
   ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { if(!tocaron || ctx && ctx.state !== 'running') primero(); }, true));
-  document.addEventListener('visibilitychange', pausa);
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) seFue = false; pausa(); }); window.addEventListener('pagehide', () => { seFue = true; pausa(); }); window.addEventListener('pageshow', () => { seFue = false; pausa(); });
   const c = document.getElementById('aj-musica'); if(c){ 
     const cel = () => ajCel();
     c.querySelector('#btn-musica').addEventListener('click', () => cel() ? menu() : silencia(!pref.no)); c.querySelector('#btn-efectos').addEventListener('click', () => cel() ? menu() : silenciaEf(!pref.sinEf)); c.querySelector('#vol-musica').addEventListener('input', ev => volumen(ev.target.value));

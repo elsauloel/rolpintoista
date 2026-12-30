@@ -459,8 +459,10 @@ const tablero = RAD => {
   // Lo malo que tiene encima; lo sacan el Agua bendita y el Curar del Support (dueño, 2026-12-29).
   const males = (G, j) => { const q = G.P[j]; return ['ven', 'raiz', 'mal'].filter(k => q[k]).concat(q.prov >= 0 && viva(G.P[q.prov]) ? ['prov'] : []); }, sana = q => { Object.assign(q, {ven: 0, raiz: 0, mal: 0, prov: -1}); delete q.malJ; delete q.malV; };
   const enfermo = (G, j) => { const q = G.P[j]; return !!(q.ven || q.raiz || q.mal || q.prov >= 0 && viva(G.P[q.prov])); };
+  // Uno por ronda cada héroe (dueño, 2026-12-30: usó el suyo, juntó una cajita y usó el otro en el mismo turno). El Ankh se usa solo: no cuenta. `usoR`: en qué ronda usó el último.
+  const yaUso = (G, p) => !!p.usoR && p.usoR === G.ronda;
   function usos(G, i, at){
-    const p = G.P[i], it = p.it, I = ITEMS[it]; if(!I || I.solo) return [];
+    const p = G.P[i], it = p.it, I = ITEMS[it]; if(!I || I.solo || yaUso(G, p)) return [];
     const N = G.P.map((_, j) => j).filter(j => viva(G.P[j])), pos = j => j === i ? at : G.P[j].p, ami = N.filter(j => G.P[j].e === p.e && !quieta(G.P[j])), riv = N.filter(j => G.P[j].e !== p.e), out = [];
     const uno = o => out.push({t: 'item', it, k: -1, b: -1, ob: [], ...o}), a = n => CEL.filter(c => dist(at, c) <= n && c !== at), falta = j => G.P[j].v < rol(G.P[j]).v;
     if(it === 'potas' && falta(i)) uno({ob: [i], cura: I.cura});
@@ -530,10 +532,11 @@ const tablero = RAD => {
     const p = G.P[j.i], at = j.at == null ? p.p : j.at, ev = [], salta = j.via === 'salto' && at !== p.p;
     if(at !== p.p && !(salta ? saltos(G, j.i).includes(at) : pasos(G, j.i).has(at))) return {error: 'No llega hasta ahí.'};
     const va = ruta(G, j, at, salta); if(!va) return {error: 'No hay otro camino.'};
+    if(yaUso(G, p)) return {error: 'Ya usó un consumible en esta ronda: el otro, desde la próxima.'};
     const a = usos(G, j.i, at).find(o => (o.b < 0 || o.b === j.b) && (o.c == null || o.c === j.c)); if(!a) return {error: 'Eso no se puede usar así.'};
     if((a.it === 'cepo' || a.it === 'botella') && j.g != null){ const x = giros(G, j.i, at, a.c).find(y => y.g === j.g); if(!x) return {error: 'Así no entra: giralo.'}; a.zona = x.zona; }
     if(at !== p.p){ const pisa = anda(G, j.i, va, salta, ev); p.mov = 1; if(pisa) return sigueElla(G, j.i, ev); }
-    const ef = efecto(G, a), it = a.it; p.it = ''; p.uso = it; if(p.nue){ p.it = p.nue; p.nue = ''; delete p.nueC; }   // (juntó una de paso: usa la suya y se queda con la otra)
+    const ef = efecto(G, a), it = a.it; p.it = ''; p.uso = it; p.usoR = G.ronda; if(p.nue){ p.it = p.nue; p.nue = ''; delete p.nueC; }   // (juntó una de paso: usa la suya y se queda con la otra)
     pasaNue(G);
    
     golpear(G, ef);
@@ -1184,7 +1187,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {sigiloPrimero, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {sigiloPrimero, yaUso, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

@@ -1,0 +1,8 @@
+# Arma el tráiler de Batallitas (dueño, 2026-12-30). Desde esta carpeta: un servidor en la raíz del repo (python3 -m http.server 8795) y después esto. Sale en out/.
+set -e; cd "$(dirname "$0")"
+seq 1 12 | xargs -P4 -I{} sh -c 'node film.js {} 1 1.5 out/full </dev/null'
+python3 son.py
+for i in $(seq 1 12); do ls $PWD/out/full/t$(printf %02d $i)-*.jpg; done | sed "s/.*/file '&'\nduration 0.0333333/" > lista.txt
+ffmpeg -y -v error -f f32le -ar 44100 -ac 2 -i mezcla.raw -af loudnorm=I=-14:TP=-1.2:LRA=11 -ar 44100 mezcla.wav
+ffmpeg -y -v error -r 30 -f concat -safe 0 -i lista.txt -i mezcla.wav -vf "fps=30,scale=1080:1920:in_range=full:out_range=tv,format=yuv420p" -t 45 -c:v libx264 -preset medium -crf 20 -maxrate 9M -bufsize 14M -profile:v high -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart batallitas-trailer.mp4
+ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 batallitas-trailer.mp4; ls -la batallitas-trailer.mp4

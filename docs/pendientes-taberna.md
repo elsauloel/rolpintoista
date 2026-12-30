@@ -126,5 +126,5 @@ Compu contra compu, separando las dos cosas (poner primero o segundo × mover pr
   hoy (de regalo) **54 a 55**; con turno propio como un héroe más **33** (sin invocar nunca, 29: cada jugada del bicho le regala una de héroe al rival); turno propio optativo 38; turno propio, los bichos pegando 1 más: 35, con 2 más de vida
   también: 39, y con el Summoner en 8 de vida en lugar de eso: **51**; arrancar con el bicho en el tablero no ayuda (31, y 39 pegando 1 más). **Los bichos actúan todos juntos al final de la ronda** (el dueño: «un turno de regalo, pero que eso no implique 2 turnos seguidos»): **52**.
   → Hecha (2026-12-30): los bichos juegan todos al final de la ronda, sin tocar números.
-- [ ] **AJ2** · un tráiler nuevo: primero charlar cómo sería.
+- [x] **AJ2** · un tráiler nuevo (2026-12-30): vertical, 45 s, una sola partida contada con suspenso («Te queda uno»). El guion y todo lo que lo arma, en `herramientas/trailer/` (`film.html`: las 12 tomas, jugadas reales filmadas cuadro por cuadro; `son.py`: música y efectos; `armar.sh`).
 - [ ] **AJ3** · el tutorial o partida guiada, para el que nunca jugó.

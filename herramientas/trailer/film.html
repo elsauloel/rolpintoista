@@ -1,0 +1,106 @@
+<!DOCTYPE html><html lang="es"><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../taberna/taberna.css">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1210}
+#fondo{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 42%,#2b4034 0%,#17241d 50%,#080c0a 100%)}
+#aj-3d{position:fixed!important;inset:0!important}#aj-3d canvas{width:100%!important;height:100%!important;mask-image:none!important;-webkit-mask-image:none!important}
+.aj-vida{width:104px;height:35px;border-radius:18px;border-width:2px}.aj-vida b{font-size:29px;line-height:31px}.aj-est{font-size:25px}.aj-num{font-size:62px}.aj-num.crit{font-size:40px}
+.aj-vida.poco i{background:linear-gradient(#ff8a5a,#c0341c)!important}
+.aj-globo{font-size:34px;padding:8px 18px 9px}
+.aj-et[hidden],.aj-cadaver,.aj-confirma,.aj-tic{display:none!important}
+#vineta{position:fixed;inset:0;pointer-events:none;background:radial-gradient(95% 75% at 50% 48%,transparent 55%,rgba(0,0,0,.55) 100%),linear-gradient(rgba(0,0,0,.45),transparent 26%,transparent 80%,rgba(0,0,0,.35))}
+.txt{position:fixed;left:0;right:0;text-align:center;font:700 84px/1 Grenze,serif;color:#fbe3a4;letter-spacing:.01em;padding:0 40px;text-shadow:0 3px 0 #3a230c,0 6px 26px rgba(0,0,0,.85),0 0 46px rgba(243,190,96,.35);will-change:transform}
+
+.txt.marca{padding:0;font-size:122px;letter-spacing:.015em}.txt.chico{font:700 40px/1.2 "Alegreya Sans",sans-serif;color:#fff6e2;text-shadow:0 2px 10px #000,0 0 3px #000}
+.txt.dir{font:700 46px/1 "Alegreya Sans",sans-serif;color:#2a1a0b;text-shadow:none}.txt.dir span{display:inline-block;padding:18px 30px 20px;border-radius:999px;background:linear-gradient(#ffe9a6,#e6b450);box-shadow:0 0 0 4px rgba(90,55,12,.6),0 10px 34px rgba(0,0,0,.6)}
+#negro{position:fixed;inset:0;background:#050403;opacity:0}#cartel-gana.cartel-gana{top:17%!important;zoom:1.75}
+</style><body>
+<div id="fondo"></div><div id="aj-3d"></div><div id="vineta"></div><div id="negro"></div><div id="textos"></div>
+<script>
+// Reloj propio: todo lo que se anima avanza solo cuando se lo pedimos.
+const REAL=performance.now.bind(performance), rST=window.setTimeout.bind(window); let VT=5000; performance.now=()=>VT;
+let sem=7; Math.random=()=>{sem=(sem*16807)%2147483647;return(sem-1)/2147483646};
+const cola=[]; const dormir=ms=>new Promise(r=>cola.push({t:VT+Math.max(0,ms),r,n:cola.n=(cola.n||0)+1}));
+const canal=new MessageChannel(); let esp=[]; canal.port1.onmessage=()=>esp.shift()(); const vacia=()=>new Promise(r=>{esp.push(r);canal.port2.postMessage(0)});
+async function avanza(hasta){ await vacia(); for(;;){ cola.sort((a,b)=>a.t-b.t||a.n-b.n); if(!cola.length||cola[0].t>hasta) break; const x=cola.shift(); VT=Math.max(VT,x.t); x.r(); await vacia(); } VT=hasta; }
+</script>
+<script src="../../comun/tres-copas.js"></script><script src="../../comun/ajedrez.js"></script>
+<script type="module">
+import {crear} from '../../taberna/ajedrez-3d.js';
+const AJ=Ajedrez.para(5), id=AJ.id, q=new URLSearchParams(location.search), sonidos=[], tabla=[];
+const el=document.querySelector('#aj-3d');
+const T3=crear(el,{dormir,sonar:(k,s=0,v=1)=>{if(k)sonidos.push({k,vt:VT+s*1000,v})},manual:true});
+const f01=x=>Math.max(0,Math.min(1,x)), sua=x=>{x=f01(x);return x*x*(3-2*x)}, mix=(a,b,t)=>a+(b-a)*t;
+let G=null, vida=[], globo=null, ocultos=new Set(), sinEt=false;
+const EST=[['ven','🐍'],['mal','🐈‍⬛'],['esc','🛡️'],['cue','📯'],['ojo','🧿']];
+const et=i=>{const p=G.P[i],v=Math.max(0,vida[i]??p.v),mx=AJ.TIPOS[p.rol].v; if(sinEt||v<=0)return''; const e=EST.filter(([k])=>p[k]).map(x=>x[1]).join('');
+ return `${globo&&globo.i===i?`<span class="aj-globo">${globo.t}</span>`:''}${e?`<span class="aj-est">${e}</span>`:''}<span class="aj-vida${v<=1?' poco':''}"><i style="width:${v/mx*100}%"></i><b>${v}</b></span>`};
+const pinta=i=>{const g=T3.figuras[i]; if(g){const h=et(i); if(g.et.dataset.h!==h){g.et.innerHTML=h;g.et.dataset.h=h}}};
+const TER={}; [['alto',[[0,3],[7,2],[1,1],[7,3]]],['bajo',[[2,2],[9,4],[6,1]]]].forEach(([k,l])=>l.forEach(([c,f])=>{TER[id(c,f)]=k;TER[AJ.espejo(id(c,f))]=k}));
+const EQ=[['mago',0],['tanque',0],['summoner',0],['warrior',1],['asalto',1],['shooter',1]];
+// pos: {rol:[c,f]}; v: {rol:n}; x: {rol:{...}}
+function escena(pos,{v={},x={},sapo,fuego=0,sue=[],sinPoner}={}){
+  const P=EQ.map(([r,e])=>({...AJ.ficha(r,e,id(...(pos[r]||[0,0]))),bi:'sapo',it:'',...(x[r]||{})})); EQ.forEach(([r],i)=>{P[i].v=pos[r]?(v[r]??P[i].v):0});
+  if(sapo) P.push({...AJ.ficha('sapo',0,id(...sapo)),inv:2});
+  G={mapa:'bosque',ter:{...TER},abre:0,P,ronda:3,turno:0,emp:0,ult:{n:0,ev:[]},fg:'no',cj:'no',sue,tr:0}; vida=P.map(p=>p.v); globo=null;
+  T3.mapa('bosque',3,G.ter,5,2); T3.zonas&&T3.zonas(0); T3.fuego(fuego); T3.suelo(sue); if(!sinPoner) T3.sincronizar(P,{et,oc:i=>ocultos.has(i)}); P.forEach((p,i)=>pinta(i));
+}
+const R=n=>EQ.findIndex(x=>x[0]===n);
+function juega(o,turno){ G.turno=turno; G.sigue=-1; if(o.i===6) G.bic={va:0,ya:[6],i:6}; else delete G.bic; const r=AJ.jugar(G,{at:G.P[o.i].p,via:'',t:'',b:-1,...o}); if(r.error){console.log('ERROR',r.error);window.FALLA=r.error;return[]} return r.ev.filter(e=>!['ronda','bichos'].includes(e.t)); }
+const ver=ev=>T3.reproducir(ev,G.P,{et,alVida:(i,d)=>{vida[i]=(vida[i]??G.P[i].v)-d;pinta(i)},alRonda:()=>0,alNueva:()=>0,alBichos:()=>{}});
+function preparaVida(ev,antes){ vida=antes; G.P.forEach((p,i)=>{if(vida[i]==null)vida[i]=p.v}); }
+async function jugada(o,t,pre=[]){ const antes=G.P.map(p=>p.v), ev=juega(o,t); preparaVida(ev,antes); await ver([...pre,...ev]); }
+// ---- cámara y textos ----
+const textos=document.querySelector('#textos'); let tx=[], cam=[], vel=()=>1, negro=()=>0, DUR=1, porCuadro=null;
+function textoVa(s){ tx.forEach(t=>{ const a=s-t.a,b=t.b-s,e=t.e; if(a<0||b<0){e.style.opacity=0;return} const k=f01(a/.22),o=1-Math.pow(1-k,3); e.style.opacity=Math.min(k*1.4,f01(b/.18),1); e.style.transform=`scale(${(1.35-.35*o+(a*.008)).toFixed(4)})`; }); }
+const texto=(t,a,b,top,cl='')=>{const e=document.createElement('div');e.className='txt '+cl;e.style.top=top+'%';e.innerHTML=t;e.style.opacity=0;textos.appendChild(e);tx.push({a,b,e})};
+const camV=s=>{ let k=0; while(k<cam.length-2&&s>cam[k+1].t)k++; const A=cam[k],B=cam[k+1]||A,u=B.lin?f01((s-A.t)/(B.t-A.t)):sua((s-A.t)/((B.t-A.t)||1)),o={}; ['a','inc','d','x','y','h'].forEach(n=>o[n]=mix(A[n]??0,B[n]??0,u)); return {...o,z:1}; };
+const TOMAS={
+ 1:()=>{ DUR=4; escena({mago:[3,8],warrior:[3,2],asalto:[5,4]},{v:{mago:1,warrior:3,asalto:2},x:{mago:{cue:1}},fuego:2});
+  cam=[{t:0,a:Math.PI-.5,inc:.2,d:5.6,x:-.5,y:2.5,h:.62},{t:1.5,a:Math.PI-.32,inc:.3,d:8.4,x:-.35,y:1.7,h:.5},{t:4,a:Math.PI-.18,inc:.42,d:11.6,x:-.1,y:.7,h:.3}];
+  texto('Te queda uno.',.35,2.3,13); negro=s=>s>3.53?1:f01(1-s/.3);
+  return async()=>{ await dormir(1650); await T3.andar(3,[id(3,2),id(4,3),id(4,4)]); G.P[3].p=id(4,4); await dormir(150); await jugada({i:0,t:'bola',c:id(4,4)},0); }},
+ 2:()=>{ DUR=2; escena({}); sinEt=true; cam=[{t:0,a:.2,inc:.55,d:15,x:0,y:0,h:0},{t:2,a:.45,inc:.5,d:12.5,x:0,y:0,h:0,lin:1}]; texto('BATALLITAS',.0,2.2,40,'marca'); negro=s=>.55*(1-.0*s); return async()=>{} },
+ 3:()=>{ DUR=4; escena({mago:[2,8],tanque:[4,7],summoner:[4,9],warrior:[3,2],asalto:[5,2],shooter:[2,1]},{sinPoner:true}); sinEt=false;
+  cam=[{t:0,a:.5,inc:.6,d:22,x:0,y:0,h:.6},{t:4,a:-.1,inc:.68,d:18.5,x:0,y:0,h:.6,lin:1}]; texto('Elegí tus héroes',.3,3.8,8);
+  return async()=>{ await dormir(120); for(const i of [0,3,1,4,2,5]){ ver([{t:'pone',p:i}]); await dormir(560); } }},
+ 4:()=>{ DUR=3; escena({mago:[0,8],tanque:[7,5],summoner:[5,7],warrior:[1,2],asalto:[6,3],shooter:[4,2]},{});
+  cam=[{t:0,a:-.35,inc:.4,d:9,x:.6,y:1.6,h:.6},{t:3,a:.12,inc:.33,d:7,x:.5,y:1.7,h:.6}];
+  return async()=>{ await dormir(350); await jugada({i:2,t:'invocar',c:id(4,7)},0); }},
+ 5:()=>{ DUR=4; escena({mago:[1,8],tanque:[4,4],summoner:[1,6],warrior:[4,1],asalto:[8,4]},{sapo:[3,5],v:{shooter:3}}); G.P[5]={...AJ.ficha('shooter',1,id(6,5)),bi:'sapo',it:'',v:3}; vida[5]=3; T3.sincronizar(G.P,{et}); pinta(5);
+  cam=[{t:0,a:.22,inc:.4,d:13.4,x:-.5,y:.1,h:1.1},{t:1.5,a:.05,inc:.42,d:12.4,x:-.6,y:0,h:1},{t:4,a:-.25,inc:.38,d:8.6,x:-1.05,y:-.2,h:.95}]; texto('Armá la jugada',.25,3.6,8);
+  return async()=>{ await dormir(300); await jugada({i:6,t:'lengua',b:5},0); await dormir(180); const r=G.P[5].p; await jugada({i:1,b:5,t:'ataque'},0); console.log('shooter',G.P[5].v,r); }},
+ 6:()=>{ DUR=3; escena({mago:[2,7],tanque:[7,5],summoner:[6,7],warrior:[1,3],asalto:[6,2]},{sue:[{t:'caja',c:id(4,6),h:999,it:'cuerno',ve:[0]}]});
+  cam=[{t:0,a:-.3,inc:.4,d:8,x:-.7,y:1.2,h:.45},{t:1.4,a:.05,inc:.36,d:7.2,x:-.45,y:.95,h:.75},{t:3,a:.2,inc:.33,d:6.6,x:-.5,y:.9,h:.8}];
+  return async()=>{ await dormir(150); await jugada({i:0,at:id(4,6),queda:true},0); globo={i:0,t:'📯 ¡Cuerno de guerra!'}; pinta(0); }},
+ 7:()=>{ DUR=4; ocultos.add(4); escena({mago:[1,8],tanque:[3,4],summoner:[5,6],warrior:[1,3],asalto:[6,6]},{sapo:[4,6],v:{summoner:3},x:{asalto:{sig:1}}});
+  cam=[{t:0,a:-.6,inc:.36,d:8,x:.6,y:.95,h:.9},{t:1.2,a:-.4,inc:.33,d:7.2,x:.85,y:.9,h:.95},{t:4,a:-.05,inc:.4,d:7.4,x:.8,y:.9,h:.9}]; texto('Cuidado con<br>la espalda',.9,3.7,7);
+  return async()=>{ await dormir(700); ocultos.clear(); await jugada({i:4,b:2,t:'ataque'},1,[{t:'sale',p:4}]); console.log('summoner',G.P[2].v); }},
+ 8:()=>{ DUR=4; escena({mago:[3,8],tanque:[4,5],warrior:[4,3],asalto:[7,3]},{v:{mago:1,tanque:4,warrior:3,asalto:2}});
+  cam=[{t:0,a:0,inc:1.32,d:22,x:0,y:0,h:0},{t:4,a:.5,inc:1.12,d:20,x:0,y:0,h:0,lin:1}]; texto('El mapa se achica',.5,3.7,8);
+  return async()=>{ await dormir(250); sonidos.push({k:'fuego',vt:VT,v:1}); T3.fuego(1); await dormir(1650); sonidos.push({k:'fuego',vt:VT,v:1}); T3.fuego(2); }},
+ 9:()=>{ DUR=4; escena({mago:[3,8],tanque:[4,5],warrior:[4,4],asalto:[6,4]},{v:{mago:1,tanque:4,warrior:3,asalto:2},fuego:2});
+  cam=[{t:0,a:1.25,inc:.34,d:7,x:-.7,y:-.4,h:.45},{t:1.7,a:1.0,inc:.36,d:7,x:-.7,y:-.2,h:.4},{t:3.1,a:-.35,inc:.26,d:6.4,x:-.5,y:2.5,h:.55},{t:4,a:-.55,inc:.22,d:5.6,x:-.5,y:2.55,h:.6}];
+  return async()=>{ await dormir(250); await jugada({i:3,b:1,t:'fuerte'},1); console.log('tanque',G.P[1].v); }},
+ 10:()=>{ DUR=5; escena({mago:[3,8],warrior:[4,4],asalto:[5,4]},{v:{mago:1,warrior:3,asalto:2},x:{mago:{cue:1}},fuego:2});
+  cam=[{t:0,a:Math.PI-.4,inc:.24,d:6.4,x:-.45,y:2.3,h:.6},{t:1.1,a:Math.PI-.2,inc:.36,d:9.6,x:-.2,y:1.2,h:.4},{t:2.6,a:Math.PI-.45,inc:.32,d:8,x:0,y:-.5,h:.5},{t:5,a:Math.PI-.75,inc:.36,d:7.6,x:0,y:-.75,h:.4}];
+  vel=s=>s<.95?1:s<3.6?.36:.36+.64*sua((s-3.6)/.6);
+  return async()=>{ await dormir(100); await jugada({i:0,t:'bola',c:id(4,4)},0); console.log('final',G.P[3].v,G.P[4].v); }},
+ 11:()=>{ DUR=3; escena({mago:[3,8]},{v:{mago:1},fuego:2}); festeja(400);
+  cam=[{t:0,a:-.6,inc:.2,d:7.2,x:-.5,y:2.55,h:1.35},{t:3,a:-.2,inc:.2,d:6.4,x:-.5,y:2.55,h:1.3,lin:1}];
+  return async()=>{ await dormir(150); const c=document.createElement('div'); c.id='cartel-gana'; c.className='cartel-gana'; c.innerHTML='<div class="cg-brillo"></div><div class="cg-copa">🏆</div><div class="cg-tit">¡GANASTE!</div>'; document.body.appendChild(c); sonidos.push({k:'gana',vt:VT,v:1}); }},
+ 12:()=>{ DUR=5; escena({mago:[3,8]},{v:{mago:1},fuego:2}); festeja(0);
+  cam=[{t:0,a:-.2,inc:.2,d:6.4,x:-.5,y:2.55,h:1.2},{t:5,a:.55,inc:.62,d:19,x:0,y:.2,h:0}]; negro=s=>.5*sua((s-.2)/1.2)*.8;
+  texto('BATALLITAS',.5,9,17,'marca'); texto('Mandale el link a un amigo',1.0,9,55); texto('Gratis y sin registrarse',1.5,9,71,'chico'); texto('<span>jugarbatallitas.pages.dev</span>',1.9,9,78,'dir');
+  return async()=>{} }
+};
+let fst=0; function festeja(d){ const v0=VT+d; porCuadro=()=>{ const g=T3.figuras[0]; if(!g||VT<v0)return; const u=((VT-v0)%720)/720, n=Math.floor((VT-v0)/720); g.position.y=.08+Math.abs(Math.sin(u*Math.PI))*.42; g.gira=g.rotation.y=(camV(0).a)+ (n%2? u*Math.PI*2:0); g.cu.scale.set(1+.1*Math.cos(u*Math.PI*2),1-.12*Math.cos(u*Math.PI*2),1+.1*Math.cos(u*Math.PI*2)); }; }
+const vistas=new Map(); function css(){ document.getAnimations().forEach(a=>{ if(!vistas.has(a)){vistas.set(a,VT);a.pause()} a.currentTime=VT-vistas.get(a); if(a.effect&&a.currentTime>=a.effect.getComputedTiming().endTime&&a instanceof CSSTransition)a.finish(); }); }
+await Promise.all(['700 84px Grenze','700 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)));
+const guion=TOMAS[+q.get('t')](); G.P.forEach((p,i)=>{if(!(p.v>0)&&T3.figuras[i]){T3.figuras[i].visible=false;T3.figuras[i].et.hidden=true}});
+// arranca con el fuego ya prendido
+for(let k=0;k<50;k++){ await avanza(VT+33); T3.camara(camV(0)); T3.paso(VT); } css(); let corre=null; sonidos.length=0; const V0=VT;
+window.DUR=DUR; window.cuadro=async(k,dibuja=true)=>{ const s=k/30; if(!corre)corre=guion().catch(e=>{window.FALLA=String(e.stack)}); if(k) await avanza(VT+1000/30*vel(s)); tabla[k]=VT-V0; if(!dibuja)return; T3.camara(camV(s)); textoVa(s); document.querySelector('#negro').style.opacity=negro(s); T3.paso(VT); if(porCuadro){porCuadro();T3.paso(VT)} css(); };
+window.datos=()=>({tabla,son:sonidos.map(x=>({...x,vt:x.vt-V0})),FALLA:window.FALLA}); window.listo=true;
+</script></body></html>

@@ -92,6 +92,7 @@ const CETRO = {
     add(arma, cil(.2, .15, .035, 18), M(0x3f8a3a), 0, .565, 0); add(arma, cil(.12, .1, .037, 14), M(0x66ad4a), 0, .568, 0); add(arma, esf(.15), ve, 0, .69, 0).scale.set(1.1, .85, 1); add(arma, esf(.12), M(0xf0e6ae), 0, .655, .055).scale.set(1.05, .65, 1); [-1, 1].forEach(s => { add(arma, esf(.058), ve, s * .085, .81, .035); add(arma, esf(.036), M(0xffd84a, {roughness: .15}), s * .09, .82, .072); add(arma, esf(.018), M(0x17120f), s * .092, .822, .103); add(arma, esf(.05), ve, s * .13, .6, .08).scale.set(1, .6, 1.3); });
     add(arma, esf(.085), pomp(), 0, .72, .2).castShadow = false; [[0, 0, .075], [.09, .07, .04], [-.06, .09, .028]].forEach(([x, y, r]) => { add(b, esf(r), pomp(), x, y, 0).castShadow = false; add(b, esf(r * .2), new T.MeshBasicMaterial({color: 0xffffff}), x + r * .4, y + r * .5, r * .6); }); }
 };
+const amuleto = () => { const o = new T.Group(); [[.2, 0x1746b8], [.14, 0xf4f8ff], [.095, 0x49b4ee], [.05, 0x0c1330]].forEach(([r, c], i) => { [-1, 1].forEach(s => add(o, cil(r, r, .02, 24), new T.MeshBasicMaterial({color: c}), 0, 0, s * (.02 + i * .012), PI / 2)); }); return o; };
 function figura(rol, e, bi){
   const g = new T.Group(), q = EQ[e], cu = new T.Group(), arma = new T.Group(); g.add(cu); cu.add(arma);
   const k = {g, cu, arma, bi, tela: M(q.t), osc: M(q.o), oro: M(0xe0a93f, {metalness: .35, roughness: .35}), acero: M(0xb9c4cf, {metalness: .25, roughness: .38}), piel: M(0xe9b48a), mad: M(0x7a4a22), cuero: M(0x5b3a22)};
@@ -107,6 +108,8 @@ function figura(rol, e, bi){
   g.mal = new T.Group(); g.add(g.mal); g.mal.position.y = .95; { const c = calavera(g.mal, M(0xb58aff, {emissive: 0x6a35c8, emissiveIntensity: .75}), 1.35); c.position.z = .52; c.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + g.fase; g.mal.rotation.y = s * 1.9; c.position.y = .07 * Math.sin(s * 3); }; g.mal.traverse(o => { o.castShadow = o.receiveShadow = false; }); } g.mal.visible = false;
   // 🐍 El veneno: una viborita verde que le da vueltas ondulando mientras dura (dueño, 2026-12-29). Más abajo que la calavera y para el otro lado: con las dos, se ven las dos.
   g.ven = viborita(g); g.ven.visible = false;
+  // 🧿 El Amuleto que tiene puesto le da vueltas, del lado opuesto a la calavera (dueño, 2026-12-30).
+  g.amu = new T.Group(); g.add(g.amu); g.amu.position.y = .95; { const o = amuleto(); g.amu.add(o); o.position.z = .54; o.scale.setScalar(.85); o.children[0].onBeforeRender = () => { const s = performance.now() / 1000 + g.fase; g.amu.rotation.y = s * 1.9 + PI; o.position.y = .07 * Math.sin(s * 3 + 1); o.rotation.y = .5 * Math.sin(s * 2.3); }; } g.amu.visible = false;
   g.raices = new T.Group(); for(let i = 0; i < 7; i++){ const a = i * .9; add(g.raices, cono(.045, .42), M(0x4f8f35), Math.cos(a) * .4, .2, Math.sin(a) * .4, Math.sin(a) * -.5, 0, Math.cos(a) * .5); } g.add(g.raices); g.raices.visible = false;
   return g;
 }
@@ -436,7 +439,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
   function vestir(g, p, puede){
     velo(g, p.sig ? .34 : 1); g.tit = !!p.tit;
-    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.ven.visible = !!p.ven; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
+    g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.ven.visible = !!p.ven; g.amu.visible = !!p.ojo; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
   }
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
@@ -480,7 +483,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     const g = fichas[x.i]; if(!g) return null;
     suena(x.ojo ? 'nada' : x.d < 0 ? 'cura' : x.d ? x.m && g.nuez ? 'rompe' : 'golpe' : ''); if(x.d > 0 && x.m && !g.nuez) suena('cae', BICHO.includes(g.rol) ? 380 : 520);
     if(x.tit){ suena('nada'); numero(x.i, '✨ ¡Nada!', 'cura'); onda(g.position, 0xffe08a, .8, 450); alVida(x.i, 0); return espera(300); }
-    if(x.ojo){ numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
+    if(x.ojo){ g.amu.visible = false; numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
     if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
     alVida(x.i, x.d);
     if(x.d <= 0) return null;
@@ -736,7 +739,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     async potas(g, x, dan){ const l = x.ob.map(o => { const j = new T.Group(); jarra(j, 0, 0, 0); j.scale.setScalar(2.1); S.add(j); return {j, f: fichas[o.i]}; }); await tw(420, t => l.forEach(({j, f}) => { j.position.copy(f.position).setY(1.95 - .45 * su(t)); j.rotation.y = t * 6; })); numero(x.p, '¡SALUD!', 'crit');
       await tw(260, t => l.forEach(({j}) => { j.rotation.z = -1.2 * su(t); })); l.forEach(({f}) => { chispas(f.position.clone().setY(1.2), 0xffd36a, 10, 600); cruces(f.position, 0xffe59a); tw(700, t => { f.cu.scale.setScalar(1 + .09 * seno(t)); }); }); await dan(); await tw(260, t => l.forEach(({j}) => j.scale.setScalar(2.1 * (1.001 - t)))); l.forEach(({j}) => S.remove(j)); },
     async antidoto(g, x, dan, b){ const f = b || g, o = frasco(0x8fd8ff), rompe = (x.ob[0] || {}).saca; await arriba(f, o, 1.75); await tw(280, t => { o.rotation.z = -2.1 * su(t); }); const p = f.position.clone(); [0, 1, 2, 3, 4].forEach(i => dormir(i * 70).then(() => vuela(p.clone().setY(1.6), p.clone().setY(.7), 0xbfeaff, {tam: .05, arco: 0, ms: 230}))); await espera(300); onda(p, 0xbfeaff, .9, 700);
-      if(rompe){ numero(x.b, rompe.map(k => ({esc: '🛡️', ojo: '🧿', cue: '📯'})[k]).join('') + '✕'); suena('vidrio'); const bu = f.burbuja; if(rompe.includes('esc')) tw(220, t => bu.scale.setScalar(1 + .45 * t)).then(() => { bu.visible = false; bu.scale.setScalar(1); }); chispas(p.clone().setY(.8), 0xbfe6ff, 16, 600, true); await espera(420); }
+      if(rompe){ numero(x.b, rompe.map(k => ({esc: '🛡️', ojo: '🧿', cue: '📯'})[k]).join('') + '✕'); suena('vidrio'); const bu = f.burbuja; if(rompe.includes('ojo')) f.amu.visible = false; if(rompe.includes('esc')) tw(220, t => bu.scale.setScalar(1 + .45 * t)).then(() => { bu.visible = false; bu.scale.setScalar(1); }); chispas(p.clone().setY(.8), 0xbfe6ff, 16, 600, true); await espera(420); }
       else { cruces(p, 0xa8ffb8); hojas(p.clone().setY(.4), 8); f.raices.visible = f.mal.visible = f.ven.visible = false; await dan(); } await tw(220, t => o.scale.setScalar(1.001 - t)); S.remove(o); },
     // Lo levanta y suena tres veces: las ondas les llegan a los suyos.
     async cuerno(g, x){ const o = new T.Group(); add(o, cono(.17, .5, 14), M(0xf0dfb8), 0, 0, 0, -PI / 2); add(o, tor(.17, .025), M(0xe0a93f, {metalness: .4, roughness: .3}), 0, 0, .25); const f = frente(g); S.add(o); await tw(260, t => { o.position.copy(g.position).addScaledVector(f, .45).setY(.7 + .5 * su(t)); o.rotation.set(-.35 * su(t), g.gira, 0); g.cu.rotation.x = -.25 * su(t); }); numero(x.p, '¡TUUU!', 'crit');
@@ -750,7 +753,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     async revive(g, x, dan, f){ if(!f) return; const z = pos(x.c, .3), o = frasco(0xffc63a); await tira(g, o, z, 620, p => chispas(p.clone(), 0xffd870, 1, 300)); onda(z, 0xffc040, 1, 520); chispas(z, 0xffe08a, 22, 650); humo(z, 0xffc860, 6, .35, 600, .5); await espera(180);
       const p = pos(x.c, ALTO); columna(p, 0xffb830, 900, .5, 3); chispas(p.clone().setY(.4), 0xffd060, 24, 900, true); luzazo(p.clone().setY(1), 0xffa030, 60, 800); numero(x.b, '¡ARRIBA!', 'crit'); await levanta(f, p, () => x.vida(x.b, -1)); },
     // Un ojo de vidrio le da una vuelta alrededor y se le queda encima.
-    async ojo(g, x, dan, b){ const f = b || g, o = new T.Group(); [[.2, 0x1746b8], [.14, 0xf4f8ff], [.095, 0x49b4ee], [.05, 0x0c1330]].forEach(([r, c], i) => { [-1, 1].forEach(s => add(o, cil(r, r, .02, 24), basic(c), 0, 0, s * (.02 + i * .012), PI / 2)); }); S.add(o); const p = f.position.clone(); await tw(900, t => { const w = t * 9; o.position.set(p.x + Math.cos(w) * .55 * (1 - t), .5 + 1.1 * su(t), p.z + Math.sin(w) * .55 * (1 - t)); o.scale.setScalar(.6 + .8 * su(t)); }); onda(p, 0x49b4ee, .9, 600); chispas(p.clone().setY(1.2), 0x8fd4ff, 14, 600); columna(p, 0x3f8cff, 600, .42, 1.9); await tw(320, t => { o.scale.setScalar(1.4 + .5 * seno(t)); }); await tw(260, t => { o.position.y = 1.6 - .7 * t; o.scale.setScalar(1.401 * (1.001 - t)); }); S.remove(o); },
+    async ojo(g, x, dan, b){ const f = b || g, o = amuleto(); S.add(o); const p = f.position.clone(); await tw(900, t => { const w = t * 9; o.position.set(p.x + Math.cos(w) * .55 * (1 - t), .5 + 1.1 * su(t), p.z + Math.sin(w) * .55 * (1 - t)); o.scale.setScalar(.6 + .8 * su(t)); }); onda(p, 0x49b4ee, .9, 600); chispas(p.clone().setY(1.2), 0x8fd4ff, 14, 600); columna(p, 0x3f8cff, 600, .42, 1.9); await tw(320, t => { o.scale.setScalar(1.4 + .5 * seno(t)); }); await tw(260, t => { o.position.y = 1.6 - .7 * t; o.scale.setScalar(1.401 * (1.001 - t)); }); S.remove(o); f.amu.visible = true; },
     // Se agacha y lo tapa con hojas (esto lo ve solo su equipo).
     async cepo(g, x){ mirar(g, x.c); const o = trampera(), z = pos(x.c, .09), a = g.position.clone().setY(.7); S.add(o); await tw(180, t => { g.cu.scale.y = 1 - .18 * t; }); await tw(420, t => { o.position.lerpVectors(a, z, su(t)); o.position.y += seno(t) * .5; o.abre(su(t)); }); g.cu.scale.y = 1; S.remove(o); hojas(z.clone().setY(.3), 12); suelo([...x.antes, ...x.zona.map(c => ({c, t: 'cepo', ...(c === x.c ? {m: 1} : {})}))]); await espera(350); },
     // Revolea el gancho, se clava, y la soga lo lleva volando.

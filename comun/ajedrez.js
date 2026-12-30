@@ -833,7 +833,7 @@ const tablero = RAD => {
   // Los modos (T16, dueño, 2026-12-26; `D.ajModo`): 'casa' (el grupo contra el tabernero; lo de siempre, y lo que vale si no dice nada), 'duelo' (uno contra uno), 'equipos' (los jugadores en dos
   // bandos) y 'practica' (uno solo contra la compu, en su pantalla, sin plata). En duelo y equipos cada silla tiene su `lado` (0 o 1) y los dos lados llevan las mismas fichas (`D.ajFichas`), que
   // se reparten entre los que haya: el que está solo las maneja todas. Con plata (`D.ajPlata`), contra la casa cada uno pone lo que quiere; entre jugadores, todos lo mismo (`D.ajMonto`).
-  const MODOS = {casa: {ico: '🍺', n: 'Contra la casa', txt: 'El grupo contra el tabernero.'}, duelo: {ico: '⚔️', n: 'Duelo', txt: 'Uno contra uno.'}, equipos: {ico: '👥', n: 'Por equipos', txt: 'Los jugadores, de dos a seis equipos.'}, practica: {ico: '🤖', n: 'Práctica', txt: 'Vos solo contra la compu, sin plata.'}};
+  const MODOS = {casa: {ico: '🍺', n: 'Contra la casa', txt: 'El grupo contra el tabernero.'}, duelo: {ico: '⚔️', n: 'Duelo', txt: 'Uno contra uno.'}, equipos: {ico: '👥', n: 'Por equipos', txt: 'Los jugadores, de dos a seis equipos.'}, practica: {ico: '🤖', n: 'Práctica', txt: 'Vos solo contra la compu.'}};
   const modo = D => D && MODOS[D.ajModo] ? D.ajModo : 'casa', dos = D => modo(D) === 'duelo' || modo(D) === 'equipos';
   const plata = D => modo(D) !== 'practica' && D.ajPlata !== false, monto = D => Math.max(1, Math.round(Number(D.ajMonto) || 5));
   const lado = (D, s) => dos(D) && s ? s.lado || 0 : 0, delLado = (D, e) => activos(D).filter(s => lado(D, s) === e);

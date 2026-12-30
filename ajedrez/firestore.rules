@@ -1,0 +1,40 @@
+// Permisos del Firebase propio del sitio del ajedrez (2026-12-30). NO son los de la campaña (esos están en firebase/firestore.rules).
+// Se pegan a mano en la consola del proyecto del ajedrez: Firestore → Reglas.
+// Sin registro: cada navegador es una cuenta anónima. Una sala se abre solo con su código (no se pueden listar), y adentro solo escriben los que entraron.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /salas/{s} {
+      function yo(){ return request.auth != null; }
+      function sala(){ return /databases/$(database)/documents/salas/$(s); }
+      function adentro(){ return yo() && exists(/databases/$(database)/documents/salas/$(s)/miembros/$(request.auth.uid)); }
+      function esMia(){ return yo() && get(sala()).data.creador == request.auth.uid; }
+
+      allow get: if yo();
+      allow create: if yo() && s.matches('^[a-z2-9]{8}$')
+        && request.resource.data.keys().hasOnly(['creador', 'creado'])
+        && request.resource.data.creador == request.auth.uid && request.resource.data.creado == request.time;
+      allow delete: if yo() && resource.data.creador == request.auth.uid;
+
+      match /miembros/{u} {
+        allow get: if yo() && (u == request.auth.uid || adentro());
+        allow create, update: if yo() && u == request.auth.uid && existsAfter(sala())
+          && request.resource.data.keys().hasOnly(['nombre', 'gm', 'creado'])
+          && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 30
+          && request.resource.data.gm is bool && request.resource.data.creado == request.time;
+      }
+
+      // La mesa. Mismos campos que en la campaña, y nada más que la mesa del ajedrez.
+      match /momentos/{m} {
+        function campos(){ return request.resource.data.keys().hasOnly(['tipo', 'icono', 'titulo', 'resultado', 'estado', 'datos', 'creadoPor', 'creado'])
+          && request.resource.data.tipo == 'taberna' && request.resource.data.datos is map
+          && request.resource.data.titulo is string && request.resource.data.titulo.size() <= 80
+          && request.resource.data.resultado is string && request.resource.data.resultado.size() <= 400; }
+        allow read: if adentro();
+        allow create: if adentro() && campos() && request.resource.data.creadoPor == request.auth.uid && request.resource.data.creado == request.time;
+        allow update: if adentro() && campos() && request.resource.data.creadoPor == resource.data.creadoPor && request.resource.data.creado == resource.data.creado;
+        allow delete: if adentro() && resource.data.creadoPor == request.auth.uid || esMia();
+      }
+    }
+  }
+}

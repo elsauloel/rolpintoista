@@ -293,3 +293,6 @@ En la página de inicio, con o sin sesión: **🤖 Contra la compu** (`taberna.h
 - Código: `DUELO`, `dueloEntrar`, `dueloLlega`, `dueloAbrir`, `dueloInvita` en `taberna/taberna.js`.
 - **El mapa que viene marcado** (dueño, 2026-12-28): uno al azar cada vez que se abre el menú de una mesa nueva, sin repetir el de la vez anterior en ese aparato (`mapaNuevo`), y, al terminar una partida, uno distinto del que se jugó (`mapaAlAzar`). Se puede cambiar, como siempre.
 - **El veneno se ve** (dueño, 2026-12-29): una viborita verde le da vueltas al envenenado, ondulando, mientras le dura (`viborita`, `g.ven`), como la calavera de la Maldición. El **Amuleto** también (dueño, 2026-12-30; `amuleto`, `g.amu`): el ojito azul gira del lado opuesto a la calavera, hasta que para el golpe o se lo rompen.
+
+## Su propio sitio, sin registro (2026-12-30)
+Ver [`ajedrez/CLAUDE.md`](../ajedrez/CLAUDE.md): portada, salas por enlace con cuenta anónima, Firebase aparte. El juego es este mismo.

@@ -1,0 +1,50 @@
+"""♟️ Arma el sitio propio del ajedrez (dueño, 2026-12-30). El juego no se copia: es el de taberna/ y comun/, con otra entrada.
+Uso, desde la raíz del repo:
+  python3 herramientas/armar_ajedrez.py            → rehace ajedrez/jugar.html a partir de taberna/taberna.html (hay que correrlo cada vez que cambia esa página o las marcas ?v=)
+  python3 herramientas/armar_ajedrez.py --suelto D dominio.com → además deja en D el sitio completo, listo para subir a su propio dominio (la portada queda en la raíz)"""
+import re, shutil, sys
+from pathlib import Path
+R = Path(__file__).resolve().parent.parent
+h = (R / 'taberna/taberna.html').read_text(encoding='utf-8')
+
+def cambia(a, b, n=1):
+    global h
+    assert h.count(a) == n, (h.count(a), a); h = h.replace(a, b)
+def saca(patron, n=1):
+    global h
+    h, k = re.subn(patron, '', h, flags=re.S); assert k == n, (k, patron)
+
+ver = re.search(r'taberna\.js\?v=([\w.-]+)', h)[1]
+saca(r'<!-- 🍺 La taberna \(2026-12-18.*?-->\n')
+saca(r'[ \t]*<li data-campana>.*?</li>\n', 4)
+saca(r'<script src="\.\./comun/menu-sitio\.js[^\n]*\n')
+# Las reglas de los otros dos juegos: queda solo el lugar, que la pantalla usa.
+h, k = re.subn(r'<div id="reglas-sanata" hidden>.*?</div>\n    <div id="reglas-aj" hidden>', '<div id="reglas-sanata" hidden></div>\n    <div id="reglas-aj">', h, flags=re.S); assert k == 1
+h, k = re.subn(r'<div id="reglas-tc">.*?(?=<div class="botones reglas-pie">)', '<div id="reglas-tc" hidden><ul id="reglas-pers"></ul><div id="reglas-pers-gm" hidden><ul></ul></div></div>\n    ', h, flags=re.S); assert k == 1
+cambia('<html lang="es">\n<head>', '<!-- ⚠ No editar a mano: lo arma herramientas/armar_ajedrez.py desde taberna/taberna.html -->\n<html lang="es">\n<head>')
+cambia('<title>Taberna — Rol Pintoísta</title>', '<title>Ajedrez Pintoísta</title>\n<meta name="robots" content="noindex">\n<script>if(!/[?&](practica=1|sala=\\w)/.test(location.search)) location.replace("./");</script>')
+cambia('<link rel="icon" type="image/svg+xml" href="../comun/icono.svg">', '<link rel="icon" type="image/svg+xml" href="icono.svg">')
+cambia('<h1>🍺 La taberna</h1>', '<h1>♟️ Ajedrez Pintoísta</h1>')
+cambia('<header class="band cabecera">', '<a class="sitio-inicio" href="./" title="Volver al inicio" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a>\n<header class="band cabecera">')
+cambia('Entrando a la taberna…', 'Preparando el tablero…')
+cambia('<script src="../comun/sesion.js"></script>', f'<script src="sesion.js?v={ver}"></script>')
+cambia('</head>', f'<link rel="stylesheet" href="jugar.css?v={ver}">\n</head>')
+for f in ('taberna.css', 'ajedrez-celular.css'): cambia(f'href="{f}', f'href="../taberna/{f}')
+for f in ('sanata.js', 'musica-ajedrez.js', 'ajedrez.js', 'taberna.js'): cambia(f'src="{f}', f'src="../taberna/{f}')
+(R / 'ajedrez/jugar.html').write_text(h, encoding='utf-8')
+p = R / 'ajedrez/index.html'
+if p.exists(): p.write_text(re.sub(r'\?v=[\w.-]+', '?v=' + ver, p.read_text(encoding='utf-8')), encoding='utf-8')
+print('ajedrez/jugar.html', ver)
+
+if '--suelto' in sys.argv:
+    D = Path(sys.argv[sys.argv.index('--suelto') + 1]); assert not D.exists() or not any(D.iterdir()), f'{D} no está vacía'
+    # La portada va en la raíz; «../taberna/…» desde la raíz de un dominio es «/taberna/…», así que no hace falta cambiar ningún enlace.
+    shutil.copytree(R / 'ajedrez', D, dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.md', '*.rules'))
+    for f in re.findall(r'(?:src|href)="\.\./([^"?]+)', h + p.read_text(encoding='utf-8')):
+        (D / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(R / f, D / f)
+    for f in ('ajedrez-3d.js', 'summoner.svg'): shutil.copy(R / 'taberna' / f, D / 'taberna' / f)
+    # Con su dominio: los buscadores pueden entrar, y la foto del enlace va con la dirección completa (WhatsApp la pide así).
+    dom = sys.argv[sys.argv.index('--suelto') + 2]; i = D / 'index.html'
+    i.write_text(i.read_text(encoding='utf-8').replace('<meta name="robots" content="noindex">\n', '').replace('content="img/compartir.jpg"', f'content="https://{dom}/img/compartir.jpg"'), encoding='utf-8')
+    for c in ('lib', 'musica'): shutil.copytree(R / 'taberna' / c, D / 'taberna' / c)
+    print(D, round(sum(x.stat().st_size for x in D.rglob('*') if x.is_file()) / 1e6, 1), 'MB')

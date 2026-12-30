@@ -1,0 +1,82 @@
+<!doctype html>
+<!-- ♟️ La portada del sitio propio del ajedrez (dueño, 2026-12-30). El juego está en jugar.html (lo arma herramientas/armar_ajedrez.py). -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>{const s = new URLSearchParams(location.search).get('s'); if(s) location.replace('jugar.html?sala=' + encodeURIComponent(s));}</script>
+<title>Ajedrez Pintoísta: batallas por turnos, gratis y sin registro</title>
+<meta name="description" content="Armá tu equipo de héroes y peleá por turnos en un tablero de hexágonos. Contra la compu o contra tus amigos, con un enlace. Gratis y sin registro.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ajedrez Pintoísta">
+<meta property="og:description" content="Te desafiaron a una batalla de héroes. Tocá y ya estás jugando: gratis y sin registro.">
+<meta property="og:image" content="img/compartir.jpg">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#160f0a">
+<link rel="icon" type="image/svg+xml" href="icono.svg">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="portada.css?v=ajedrez1230c">
+</head>
+<body>
+<section class="tapa">
+  <div class="tapa-txt">
+    <h1>Ajedrez Pintoísta</h1>
+    <p class="lema">Elegí tus héroes, ponelos en el tablero y volteá a los del otro. No hay dados: gana el que mejor piensa.</p>
+    <div class="botones">
+      <a class="prin" href="jugar.html?practica=1">🤖 Jugar contra la compu</a>
+      <a class="seg" id="invitar" href="jugar.html?sala=nuevo">📨 Invitar a un amigo</a>
+    </div>
+    <p class="nota" id="nota">Gratis y sin registrarse, en la compu o en el teléfono.</p>
+    <p class="nota" id="volver" hidden></p>
+    <p class="nota" id="apodo" hidden></p>
+  </div>
+</section>
+
+<main>
+  <section>
+    <h2>Cómo se juega</h2>
+    <ol class="pasos">
+      <li><b>Elegís tus héroes</b><span>De a uno, mirando los que va poniendo el rival. Cada uno lleva un objeto que el otro no ve.</span></li>
+      <li><b>Un turno cada uno</b><span>En tu turno juega un héroe: un movimiento y una acción, en el orden que quieras.</span></li>
+      <li><b>El tablero se prende fuego</b><span>De afuera hacia adentro, así que nadie se puede quedar escondido para siempre.</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Los ocho héroes</h2>
+    <ul class="heroes">
+      <li><img src="img/warrior.webp" alt="" width="220" height="220" loading="lazy"><b>Warrior</b><span>Pega fuerte y embiste en línea recta, rompiendo lo que cruza.</span></li>
+      <li><img src="img/asalto.webp" alt="" width="220" height="220" loading="lazy"><b>Asalto</b><span>Desaparece, da la vuelta y clava la daga envenenada.</span></li>
+      <li><img src="img/tanque.webp" alt="" width="220" height="220" loading="lazy"><b>Tanque</b><span>Provoca a los rivales y cubre a los suyos con el escudo.</span></li>
+      <li><img src="img/shooter.webp" alt="" width="220" height="220" loading="lazy"><b>Shooter</b><span>Dispara de lejos y salta por encima de todo.</span></li>
+      <li><img src="img/mago.webp" alt="" width="220" height="220" loading="lazy"><b>Mago</b><span>Tira bolas de fuego y aparece donde quiere.</span></li>
+      <li><img src="img/support.webp" alt="" width="220" height="220" loading="lazy"><b>Support</b><span>Cura, y le da otro turno a un compañero.</span></li>
+      <li><img src="img/debuffer.webp" alt="" width="220" height="220" loading="lazy"><b>Debuffer</b><span>Ata con raíces y maldice al que más molesta.</span></li>
+      <li><img src="img/summoner.webp" alt="" width="220" height="220" loading="lazy"><b>Summoner</b><span>Trae un lobo, un sapo o un avispón que pelea con él.</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Tres lugares para pelearse</h2>
+    <div class="mapas">
+      <figure><img src="img/taberna.webp" alt="El tablero de la taberna, con barriles y mesas" width="800" height="450" loading="lazy"><figcaption>La taberna</figcaption></figure>
+      <figure><img src="img/bosque.webp" alt="El tablero del bosque, con árboles y troncos" width="800" height="450" loading="lazy"><figcaption>El bosque</figcaption></figure>
+      <figure><img src="img/templo.webp" alt="El tablero del templo, con columnas y estatuas" width="800" height="450" loading="lazy"><figcaption>El templo</figcaption></figure>
+    </div>
+    <p class="mas">Se juega de a dos o hasta seis equipos, todos contra todos. Si falta alguien, juega la compu.</p>
+    <div class="botones medio"><a class="prin" href="jugar.html?practica=1">🤖 Jugar contra la compu</a></div>
+  </section>
+</main>
+<script src="sesion.js?v=ajedrez1230c"></script>
+<script>
+  const $ = s => document.querySelector(s);
+  if(!FB_CONFIG){ const b = $('#invitar'); b.removeAttribute('href'); b.setAttribute('aria-disabled', 'true'); b.textContent = '📨 Invitar a un amigo: muy pronto'; }
+  else {
+    const c = AJ_SITIO.ultima(); if(c){ $('#volver').hidden = false; $('#volver').innerHTML = '<a>↩ Volver a tu última partida</a>'; $('#volver a').href = 'jugar.html?sala=' + encodeURIComponent(c); }
+    let n = ''; try{ n = localStorage.getItem('dueloNombre') || ''; }catch(_){}
+    if(n){ const p = $('#apodo'); p.hidden = false; p.textContent = `Jugás como ${n}. `; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Cambiar'; b.onclick = () => { try{ localStorage.removeItem('dueloNombre'); }catch(_){} p.textContent = 'Te lo preguntamos al armar la próxima partida.'; }; p.append(b); }
+  }
+</script>
+</body>
+</html>

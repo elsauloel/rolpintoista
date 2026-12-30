@@ -14,7 +14,8 @@ const MusicaAjedrez = (() => {
   let pref = {v: 60, no: false, sinEf: false}; try{ pref = {...pref, ...JSON.parse(localStorage.getItem(CLAVE) || '{}')}; }catch(_){} if(pref.vm == null) pref.vm = pref.v; if(pref.ve == null) pref.ve = pref.v;   // (cada uno con su volumen; antes era uno solo, `v`)
   let ctx = null, maestro = null, canal = null, canalEf = null, efectos = null, quiere = {t: '', nivel: 0, mapa: ''}, suena = null, turno = 0, tocaron = false;
   const cache = new Map();
-  const trae = n => { if(!cache.has(n)) cache.set(n, fetch(`musica/${n}.mp3?v=${VER}`).then(r => { if(!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { cache.delete(n); throw e; })); return cache.get(n); };
+  const DIR = new URL('musica/', document.currentScript.src).href;   // (al lado de este archivo: también lo usa el sitio propio del ajedrez, desde otra carpeta)
+  const trae = n => { if(!cache.has(n)) cache.set(n, fetch(`${DIR}${n}.mp3?v=${VER}`).then(r => { if(!r.ok) throw new Error(n); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b)).catch(e => { cache.delete(n); throw e; })); return cache.get(n); };
   const mudo = () => pref.no && pref.sinEf, fuerza = v => (v / 100) ** 1.6, gMus = () => pref.no ? 0 : fuerza(pref.vm), gEf = () => pref.sinEf ? 0 : fuerza(pref.ve);   // (el oído no es parejo: así la barra se siente pareja)
   function arranca(){
     if(ctx || !(window.AudioContext || window.webkitAudioContext)) return !!ctx;
@@ -48,7 +49,7 @@ const MusicaAjedrez = (() => {
   function prepara(){ if(!ctx || pref.no || !quiere.mapa || !['menu', 'pelea'].includes(quiere.t)) return; const l = temas('pelea', quiere.mapa); [...cache.keys()].forEach(k => { if(/^(taberna|bosque|templo)\d$/.test(k) && !l.includes(k) || k.startsWith('fuego-') && k !== temas('fuego', quiere.mapa)[0]) cache.delete(k); }); l.forEach(n => trae(n).catch(() => {})); }
   function pone(m){ if(m.t === quiere.t && m.nivel === quiere.nivel && (m.mapa || '') === quiere.mapa && (suena || !m.t)) return; const otro = (m.mapa || '') !== quiere.mapa; quiere = {t: m.t || '', nivel: m.nivel || 0, mapa: m.mapa || ''}; va(); if(otro) prepara(); }
   // Los efectos: se bajan una vez, todos juntos. Si no llegaron, o la pestaña está tapada, no suenan (nunca después).
-  function traeEfectos(){ if(!efectos && ctx){ efectos = {ya: null, ult: {}}; const q = efectos; Promise.all([fetch('musica/efectos.json?v=' + VER_EF).then(r => r.json()), fetch('musica/efectos.mp3?v=' + VER_EF).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => { q.ya = {d, b}; }).catch(() => { efectos = null; }); } }
+  function traeEfectos(){ if(!efectos && ctx){ efectos = {ya: null, ult: {}}; const q = efectos; Promise.all([fetch(DIR + 'efectos.json?v=' + VER_EF).then(r => r.json()), fetch(DIR + 'efectos.mp3?v=' + VER_EF).then(r => r.arrayBuffer()).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => { q.ya = {d, b}; }).catch(() => { efectos = null; }); } }
   function efecto(q, seg = 0, v = 1){
     if(!q || !ctx || ctx.state !== 'running' || pref.sinEf || document.hidden) return; if(!efectos || !efectos.ya) return traeEfectos();
     const {d, b} = efectos.ya, l = d[q]; if(!l) return; const t = ctx.currentTime + Math.max(0, seg); if(Math.abs(t - (efectos.ult[q] || -9)) < .07) return; efectos.ult[q] = t; toco.push(q); if(toco.length > 60) toco.shift();   // (cuatro golpes a la vez son uno)
@@ -56,7 +57,7 @@ const MusicaAjedrez = (() => {
   }
   // El ambiente del escenario. El fondo se repite; los sueltos salen cada 5 a 14 segundos, de cualquier lado, más cerca o más lejos, y nunca uno de los dos últimos.
   const FONDO = {dura: 24, vol: .42}, SUELTO = .55; let lugar = '', amb = null, ambReloj = 0;
-  const traeAmb = q => { const k = 'amb-' + q; if(!cache.has(k)) cache.set(k, Promise.all([fetch('musica/ambiente.json?v=' + VER_AMB).then(r => r.json()), fetch(`musica/ambiente-${q}.mp3?v=${VER_AMB}`).then(r => { if(!r.ok) throw new Error(q); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => ({d: d[q] || {}, b})).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
+  const traeAmb = q => { const k = 'amb-' + q; if(!cache.has(k)) cache.set(k, Promise.all([fetch(DIR + 'ambiente.json?v=' + VER_AMB).then(r => r.json()), fetch(`${DIR}ambiente-${q}.mp3?v=${VER_AMB}`).then(r => { if(!r.ok) throw new Error(q); return r.arrayBuffer(); }).then(b => ctx.decodeAudioData(b))]).then(([d, b]) => ({d: d[q] || {}, b})).catch(e => { cache.delete(k); throw e; })); return cache.get(k); };
   function ambiente(q){ q = q || ''; if(q === lugar && (amb || !q)) return; lugar = q; vaAmb(); }
   async function vaAmb(){
     if(amb && amb.q !== lugar){ const x = amb; amb = null; clearTimeout(ambReloj); if(ctx){ x.g.gain.setTargetAtTime(0, ctx.currentTime, .6); try{ x.s.stop(ctx.currentTime + 3); }catch(_){} } }

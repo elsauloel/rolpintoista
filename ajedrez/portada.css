@@ -1,0 +1,41 @@
+/* La portada del ajedrez: los colores salen del tablero (madera, dorado del borde, el verde y el rojo de los equipos). */
+:root{color-scheme:dark;--fondo:#160f0a;--madera:#2a1a10;--oro:#dcab4f;--marfil:#f1e7d0;--gris:#c4b596;--verde:#4fc3a0;--rojo:#d8475a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--marfil);font:400 19px/1.5 "Alegreya Sans",system-ui,sans-serif}
+h1,h2{font-family:Grenze,Georgia,serif;font-weight:700;color:var(--oro);line-height:1;margin:0;text-wrap:balance}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--oro)}
+.tapa{position:relative;min-height:min(92svh,860px);display:flex;align-items:center;background:url(img/portada.webp) right center/cover no-repeat;border-bottom:3px solid var(--oro)}
+.tapa::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(22,15,10,.96) 0,rgba(22,15,10,.8) 30%,rgba(22,15,10,.05) 58%,transparent)}
+.tapa-txt{position:relative;width:min(600px,100%);padding:40px clamp(20px,6vw,96px);box-sizing:content-box}
+h1{font-size:clamp(54px,8vw,104px);letter-spacing:-.01em}
+.lema{font-size:clamp(20px,2vw,24px);line-height:1.4;margin:20px 0 30px;max-width:22em}
+.botones{display:flex;flex-wrap:wrap;gap:12px}.medio{justify-content:center}
+.botones a{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 24px;border-radius:12px;font:700 21px/1.1 Grenze,Georgia,serif;text-decoration:none;border:2px solid var(--oro);transition:transform .12s,filter .12s}
+.botones a[href]:hover{filter:brightness(1.1);transform:translateY(-2px)}.botones a:active{transform:none}
+a:focus-visible,button:focus-visible{outline:3px solid var(--marfil);outline-offset:3px}
+.prin{background:var(--oro);color:#241405}.seg{background:rgba(22,15,10,.7);color:var(--oro)}
+.seg[aria-disabled]{border-color:#6d5a3c;color:var(--gris)}
+.nota{margin:16px 0 0;color:var(--gris);font-size:17px}
+.nota button{font:inherit;color:var(--oro);background:none;border:0;padding:6px;text-decoration:underline;cursor:pointer}
+main{max-width:1180px;margin:0 auto;padding:0 clamp(20px,4vw,40px) 90px}
+section h2{font-size:clamp(36px,4.4vw,52px);margin:84px 0 28px}
+.pasos{list-style:none;counter-reset:p;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.pasos li{counter-increment:p;border-top:2px solid var(--oro);padding-top:16px}
+.pasos b{display:block;font:700 27px/1.1 Grenze,Georgia,serif;margin-bottom:8px}.pasos b::before{content:counter(p) ". ";color:var(--oro)}
+.pasos span,.heroes span{color:var(--gris)}
+.heroes{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:34px 24px}
+.heroes li{text-align:center}.heroes img{width:min(180px,100%);margin:0 auto 4px}
+.heroes b{display:block;font:700 26px/1.1 Grenze,Georgia,serif;margin-bottom:4px;color:var(--verde)}.heroes li:nth-child(even) b{color:#f0808d}
+.heroes span{display:block;line-height:1.35;font-size:18px}
+.mapas{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+figure{margin:0}.mapas img{border-radius:10px;border:1px solid #5b4127}figcaption{font:500 22px/1.2 Grenze,Georgia,serif;margin-top:10px}
+.mas{text-align:center;margin:44px auto 24px;font-size:21px;max-width:34em;text-wrap:balance}
+@media (max-width:760px){
+  .tapa{display:block;min-height:0;background:none}
+  .tapa::before{position:static;display:block;height:min(42svh,330px);background:linear-gradient(transparent 62%,var(--fondo)),url(img/compartir.jpg) 38% 40%/auto 118% no-repeat}
+  .tapa-txt{box-sizing:border-box;width:100%;padding:0 20px 34px;margin-top:-26px}
+  h1{font-size:clamp(46px,14vw,64px)}.lema{margin:12px 0 20px}.botones{flex-direction:column}
+  section h2{margin:58px 0 22px}.pasos,.mapas{grid-template-columns:1fr;gap:24px}.heroes{grid-template-columns:1fr 1fr;gap:28px 16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

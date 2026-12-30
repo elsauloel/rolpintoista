@@ -13,8 +13,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0d1210}
 .txt{position:fixed;left:0;right:0;text-align:center;font:700 84px/1 Grenze,serif;color:#fbe3a4;letter-spacing:.01em;padding:0 40px;text-shadow:0 3px 0 #3a230c,0 6px 26px rgba(0,0,0,.85),0 0 46px rgba(243,190,96,.35);will-change:transform}
 
 .txt.marca{padding:0;font-size:122px;letter-spacing:.015em}.txt.chico{font:700 40px/1.2 "Alegreya Sans",sans-serif;color:#fff6e2;text-shadow:0 2px 10px #000,0 0 3px #000}
-.txt.dir{font:700 46px/1 "Alegreya Sans",sans-serif;color:#2a1a0b;text-shadow:none}.txt.dir span{display:inline-block;padding:18px 30px 20px;border-radius:999px;background:linear-gradient(#ffe9a6,#e6b450);box-shadow:0 0 0 4px rgba(90,55,12,.6),0 10px 34px rgba(0,0,0,.6)}
+.txt.med{font-size:66px;padding:0 20px;white-space:nowrap}.txt.dir{font:700 46px/1 "Alegreya Sans",sans-serif;color:#2a1a0b;text-shadow:none}.txt.dir span{display:inline-block;padding:18px 30px 20px;border-radius:999px;background:linear-gradient(#ffe9a6,#e6b450);box-shadow:0 0 0 4px rgba(90,55,12,.6),0 10px 34px rgba(0,0,0,.6)}
 #negro{position:fixed;inset:0;background:#050403;opacity:0}#cartel-gana.cartel-gana{top:17%!important;zoom:1.75}
+/* El teléfono (dueño, 2026-12-30): la portada de verdad, y adentro el tablero en vivo */
+.tel{position:fixed;border-radius:62px;background:#0b0908;border:11px solid #26201b;box-shadow:0 0 0 3px #6d5a41,0 34px 80px rgba(0,0,0,.75),0 0 90px rgba(243,190,96,.22);overflow:hidden;will-change:transform}
+.tel>*{position:absolute;inset:0;width:100%;height:100%}.tel canvas{object-fit:cover}.tel::after{content:"";position:absolute;left:50%;top:13px;width:104px;height:25px;margin-left:-52px;border-radius:99px;background:#050403;z-index:9}
+.tel .juego{background:radial-gradient(120% 70% at 50% 42%,#2b4034 0%,#17241d 50%,#080c0a 100%)}
+.pild{position:absolute!important;inset:auto!important;left:50%!important;width:max-content!important;height:auto!important;transform:translateX(-50%);padding:9px 24px;border-radius:99px;background:rgba(20,12,6,.9);border:2px solid #ffe08a;color:#ffe9b0;font:700 27px/1.1 "Alegreya Sans",sans-serif}
+.toque{position:fixed;width:96px;height:96px;margin:-48px;border-radius:50%;background:rgba(255,240,190,.5);border:5px solid #fff6d8;box-shadow:0 0 34px rgba(255,224,138,.9);opacity:0}
+.apr{position:absolute!important;border-radius:26px;box-shadow:0 0 0 7px #fff0b8,0 0 44px 12px rgba(255,224,138,.9);opacity:0}
+.chat{background:#1c2320;font:500 31px/1.25 "Alegreya Sans",sans-serif;color:#fff6e2}.chat .arr{position:absolute;left:0;right:0;top:0;padding:62px 26px 18px;background:#2a332e;font-weight:700}.glo{position:absolute;max-width:90%;padding:16px 22px;border-radius:24px;opacity:0}.glo.yo{right:22px;background:#2f6b47;border-bottom-right-radius:6px}.glo.el{left:22px;background:#37413b;border-bottom-left-radius:6px}.glo u{color:#ffe08a;text-underline-offset:4px;font-size:28px}
+.lista{position:fixed;left:50%;white-space:nowrap;transform-origin:0 50%;font:700 60px/1 Grenze,serif;color:#fbe3a4;text-shadow:0 3px 0 #3a230c,0 6px 26px rgba(0,0,0,.9);opacity:0;display:flex;align-items:center;gap:22px;width:520px;margin-left:-260px}.lista i{flex:none;width:74px;height:74px;border-radius:50%;background:linear-gradient(#ffe9a6,#e6b450);color:#2a1a0b;font:700 48px/74px "Alegreya Sans",sans-serif;text-align:center;text-shadow:none;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 </style><body>
 <div id="fondo"></div><div id="aj-3d"></div><div id="vineta"></div><div id="negro"></div><div id="textos"></div>
 <script>
@@ -29,7 +38,12 @@ async function avanza(hasta){ await vacia(); for(;;){ cola.sort((a,b)=>a.t-b.t||
 <script type="module">
 import {crear} from '../../taberna/ajedrez-3d.js';
 const AJ=Ajedrez.para(5), id=AJ.id, q=new URLSearchParams(location.search), sonidos=[], tabla=[];
-const el=document.querySelector('#aj-3d');
+const el=document.querySelector('#aj-3d'), toma=+q.get('t');
+const marco=(id,css,h)=>{ const e=document.createElement('div'); e.className='tel'; e.id=id; e.style.cssText=css; e.innerHTML=h; document.querySelector('#vineta').after(e); return e; };
+if(toma===14){ const e=marco('t-a','left:136px;top:210px;width:448px;height:920px;transform:translateY(1100px)','<img class="port" src="telefono-portada.jpg"><div class="apr" style="inset:auto;left:5.55%;top:60.97%;width:88.9%;height:7.57%"></div><div class="apr" style="inset:auto;left:5.55%;top:70.16%;width:88.9%;height:7.57%"></div><div class="juego" style="opacity:0"><div class="pild" style="top:62px!important">👇 Tu turno</div><div class="pild" style="bottom:40px!important;border-color:#8a6a40">🤖 La compu</div></div>'); e.querySelector('.juego').prepend(el); el.style.cssText='position:absolute!important'; const t=document.createElement('div'); t.className='toque'; document.body.appendChild(t); document.head.insertAdjacentHTML('beforeend','<style>.aj-et{zoom:.62}</style>'); }
+if(toma===15){ el.style.cssText='width:330px!important;height:680px!important;right:auto!important;bottom:auto!important;opacity:0'; const j=(n,c)=>`<div class="juego"></div><canvas></canvas><div class="pild" style="top:52px!important;font-size:23px;border-color:${c}">${n}</div>`;
+ marco('t-a','left:24px;top:270px;width:322px;height:680px;border-radius:48px;border-width:9px;transform:translateX(-500px)',j('Vos','#3fd0a0')); marco('t-b','left:374px;top:400px;width:322px;height:680px;border-radius:48px;border-width:9px;transform:translateX(500px)',j('Tu amigo','#ff7a6a'));
+ marco('t-chat','left:136px;top:190px;width:448px;height:920px','<div class="chat"><div class="arr">🙂 Tu amigo</div><div class="glo yo" style="top:190px">¿Una partida? ⚔️</div><div class="glo yo" style="top:270px"><u>jugarbatallitas.pages.dev<wbr>/?s=k7m2xqpa</u></div><div class="glo el" style="top:410px">¡Dale, ya entro! 😈</div></div>'); }
 const T3=crear(el,{dormir,sonar:(k,s=0,v=1)=>{if(k)sonidos.push({k,vt:VT+s*1000,v})},manual:true});
 const f01=x=>Math.max(0,Math.min(1,x)), sua=x=>{x=f01(x);return x*x*(3-2*x)}, mix=(a,b,t)=>a+(b-a)*t;
 let G=null, vida=[], globo=null, ocultos=new Set(), sinEt=false;
@@ -38,7 +52,7 @@ const et=i=>{const p=G.P[i],v=Math.max(0,vida[i]??p.v),mx=AJ.TIPOS[p.rol].v; if(
  return `${globo&&globo.i===i?`<span class="aj-globo">${globo.t}</span>`:''}${e?`<span class="aj-est">${e}</span>`:''}<span class="aj-vida${v<=1?' poco':''}"><i style="width:${v/mx*100}%"></i><b>${v}</b></span>`};
 const pinta=i=>{const g=T3.figuras[i]; if(g){const h=et(i); if(g.et.dataset.h!==h){g.et.innerHTML=h;g.et.dataset.h=h}}};
 const TER={}; [['alto',[[0,3],[7,2],[1,1],[7,3]]],['bajo',[[2,2],[9,4],[6,1]]]].forEach(([k,l])=>l.forEach(([c,f])=>{TER[id(c,f)]=k;TER[AJ.espejo(id(c,f))]=k}));
-const EQ=[['mago',0],['tanque',0],['summoner',0],['warrior',1],['asalto',1],['shooter',1]];
+let EQ=[['mago',0],['tanque',0],['summoner',0],['warrior',1],['asalto',1],['shooter',1]];
 // pos: {rol:[c,f]}; v: {rol:n}; x: {rol:{...}}
 function escena(pos,{v={},x={},sapo,fuego=0,sue=[],sinPoner}={}){
   const P=EQ.map(([r,e])=>({...AJ.ficha(r,e,id(...(pos[r]||[0,0]))),bi:'sapo',it:'',...(x[r]||{})})); EQ.forEach(([r],i)=>{P[i].v=pos[r]?(v[r]??P[i].v):0});
@@ -61,7 +75,7 @@ const TOMAS={
   cam=[{t:0,a:Math.PI-.5,inc:.2,d:5.6,x:-.5,y:2.5,h:.62},{t:1.5,a:Math.PI-.32,inc:.3,d:8.4,x:-.35,y:1.7,h:.5},{t:4,a:Math.PI-.18,inc:.42,d:11.6,x:-.1,y:.7,h:.3}];
   texto('Te queda uno.',.35,2.3,13); negro=s=>s>3.53?1:f01(1-s/.3);
   return async()=>{ await dormir(1650); await T3.andar(3,[id(3,2),id(4,3),id(4,4)]); G.P[3].p=id(4,4); await dormir(150); await jugada({i:0,t:'bola',c:id(4,4)},0); }},
- 2:()=>{ DUR=2; escena({}); sinEt=true; cam=[{t:0,a:.2,inc:.55,d:15,x:0,y:0,h:0},{t:2,a:.45,inc:.5,d:12.5,x:0,y:0,h:0,lin:1}]; texto('BATALLITAS',.0,2.2,40,'marca'); negro=s=>.55*(1-.0*s); return async()=>{} },
+ 2:()=>{ DUR=2; escena({}); sinEt=true; cam=[{t:0,a:.2,inc:.55,d:15,x:0,y:0,h:0},{t:2,a:.45,inc:.5,d:12.5,x:0,y:0,h:0,lin:1}]; texto('BATALLITAS',.0,2.2,40,'marca'); texto('Un juego de estrategia, online',.35,2.2,51,'chico'); negro=s=>.55*(1-.0*s); return async()=>{} },
  3:()=>{ DUR=4; escena({mago:[2,8],tanque:[4,7],summoner:[4,9],warrior:[3,2],asalto:[5,2],shooter:[2,1]},{sinPoner:true}); sinEt=false;
   cam=[{t:0,a:.5,inc:.6,d:22,x:0,y:0,h:.6},{t:4,a:-.1,inc:.68,d:18.5,x:0,y:0,h:.6,lin:1}]; texto('Elegí tus héroes',.3,3.8,8);
   return async()=>{ await dormir(120); for(const i of [0,3,1,4,2,5]){ ver([{t:'pone',p:i}]); await dormir(560); } }},
@@ -92,15 +106,48 @@ const TOMAS={
   return async()=>{ await dormir(150); const c=document.createElement('div'); c.id='cartel-gana'; c.className='cartel-gana'; c.innerHTML='<div class="cg-brillo"></div><div class="cg-copa">🏆</div><div class="cg-tit">¡GANASTE!</div>'; document.body.appendChild(c); sonidos.push({k:'gana',vt:VT,v:1}); }},
  12:()=>{ DUR=5; escena({mago:[3,8]},{v:{mago:1},fuego:2}); festeja(0);
   cam=[{t:0,a:-.2,inc:.2,d:6.4,x:-.5,y:2.55,h:1.2},{t:5,a:.55,inc:.62,d:19,x:0,y:.2,h:0}]; negro=s=>.5*sua((s-.2)/1.2)*.8;
-  texto('BATALLITAS',.5,9,17,'marca'); texto('Mandale el link a un amigo',1.0,9,55); texto('Gratis y sin registrarse',1.5,9,71,'chico'); texto('<span>jugarbatallitas.pages.dev</span>',1.9,9,78,'dir');
+  texto('BATALLITAS',.5,9,17,'marca'); texto('Mandale el link a un amigo',1.0,9,55); texto('Gratis, en el teléfono o en la compu',1.5,9,71,'chico'); texto('<span>jugarbatallitas.pages.dev</span>',1.9,9,78,'dir');
+  return async()=>{} },
+ // El Guerrero embiste: rompe el tronco y choca al Tanque.
+ 13:()=>{ DUR=4; TER[id(4,3)]='bajo'; escena({mago:[4,7],tanque:[6,5],summoner:[7,6],warrior:[3,2],asalto:[6,2],shooter:[1,3]});
+  cam=[{t:0,a:-.75,inc:.38,d:9.6,x:-.2,y:-2,h:1},{t:1.4,a:-.6,inc:.38,d:9.4,x:.3,y:-1.2,h:1.1},{t:4,a:-.35,inc:.36,d:8,x:.7,y:-.5,h:1}]; texto('8 héroes, cada uno<br>con sus habilidades',.2,3.75,7,'med');
+  return async()=>{ await dormir(650); await jugada({i:3,b:1,t:'embestida'},1); console.log('tanque',G.P[1].v); }},
+ // La portada en el teléfono: contra la compu… o contra un amigo.
+ 14:()=>{ DUR=7; sinEt=false; escena({mago:[3,7],tanque:[5,6],summoner:[7,7],warrior:[4,4],asalto:[6,3],shooter:[2,3]},{});
+  cam=[{t:0,a:.1,inc:.85,d:29,x:0,y:.2,h:0},{t:2,a:.1,inc:.85,d:29,x:0,y:.2,h:0},{t:4.4,a:-.12,inc:.66,d:17,x:-.4,y:.3,h:.2}];
+  texto('¿Contra quién jugás?',.25,1.95,7,'med'); texto('Contra la compu',2.15,4.35,7,'med'); texto('O contra un amigo',4.65,6.95,7,'med');
+  const port=document.querySelector('.tel .port'), ap=document.querySelectorAll('.tel .apr'), jue=document.querySelector('.tel .juego'), tel=document.querySelector('.tel'), to=document.querySelector('.toque'); let s1=0,s2=0;
+  porCuadro=s=>{ const e=sua(s/.7), z=1+.1*sua((s-.5)/6); tel.style.transform=`translateY(${(1-e)*1100}px) scale(${z})`; const v=s<4.3?sua((s-2.05)/.35):1-sua((s-4.3)/.35); jue.style.opacity=v;
+   const b=(t,o)=>{ const u=s-t; ap[o].style.opacity=u<0?0:f01(1-(u-.35)/.3); return u; }; const u1=b(1.6,0),u2=b(5.5,1), u=s<3?u1:u2; if(u1>0&&!s1++) sonidos.push({k:'clac',vt:VT,v:1}); if(u2>0&&!s2++) sonidos.push({k:'clac',vt:VT,v:1});
+   const R=ap[s<3?0:1].getBoundingClientRect(), k=sua((u+.55)/.5); to.style.left=(R.left+R.width*.62+(1-k)*150)+'px'; to.style.top=(R.top+R.height*.6+(1-k)*330)+'px'; to.style.opacity=u<-.55||u>.45?0:f01((u+.55)/.2)*f01((.45-u)/.2); to.style.transform=`scale(${1-.28*Math.max(0,1-Math.abs(u)/.13)})`; };
+  return async()=>{ await dormir(2350); await jugada({i:0,b:3,t:'ataque'},0); }},
+ // El enlace, y los dos en la misma partida, cada uno desde su lado.
+ 15:()=>{ DUR=7; escena({mago:[3,7],tanque:[5,5],summoner:[7,7],warrior:[4,4],asalto:[7,3],shooter:[2,3]},{}); sinEt=true; G.P.forEach((p,i)=>pinta(i));
+  cam=[{t:0,a:.12,inc:.95,d:27,x:0,y:0,h:0},{t:2.6,a:.12,inc:.95,d:27,x:0,y:0,h:0},{t:7,a:-.06,inc:.8,d:20,x:-.2,y:.1,h:0}];
+  texto('Le mandás el link…',.15,2.65,6,'med'); texto('…y juegan online',2.95,6.95,7); texto('cada uno desde su teléfono',3.35,6.95,88,'chico');
+  const c=document.querySelector('#t-chat'), g=[...c.querySelectorAll('.glo')], A=document.querySelector('#t-a'), B=document.querySelector('#t-b'), T=[.45,.8,1.75], hs=[0,0,0];
+  porCuadro=s=>{ const f=sua((s-2.5)/.45); c.style.transform=`translateY(${-1300*f}px)`; g.forEach((e,i)=>{ const u=f01((s-T[i])/.2); e.style.opacity=u; e.style.transform=`scale(${.8+.2*sua(u)})`; if(u>0&&!hs[i]++) sonidos.push({k:'salta',vt:VT,v:.7}); });
+   const w=sua((s-2.65)/.5); A.style.transform=`translateX(${-500*(1-w)}px) rotate(-3deg)`; B.style.transform=`translateX(${500*(1-w)}px) rotate(3deg)`;
+   const cv=document.querySelector('#aj-3d canvas'), o=camV(s); [[A,0],[B,Math.PI]].forEach(([t,a])=>{ T3.camara({...o,a:o.a+a}); T3.paso(VT); const k=t.querySelector('canvas'); if(k.width!==cv.width){k.width=cv.width;k.height=cv.height} const x=k.getContext('2d'); x.clearRect(0,0,k.width,k.height); x.drawImage(cv,0,0); }); };
+  return async()=>{ await dormir(3250); await jugada({i:0,b:3,t:'ataque'},0); await dormir(150); await jugada({i:3,b:1,t:'ataque'},1); }},
+ 16:()=>{ DUR=5; escena({mago:[4,6],tanque:[5,6],summoner:[6,6]},{x:{}}); sinEt=true; G.P.forEach((p,i)=>pinta(i)); festeja(0,[0,1,2]);
+  cam=[{t:0,a:-.3,inc:.3,d:13.5,x:.5,y:.9,h:2.3},{t:5,a:.2,inc:.28,d:12.5,x:.5,y:.9,h:2.2,lin:1}];
+  const l=['Se juega online','Sin instalar nada','Sin crear cuenta'].map((t,i)=>{ const e=document.createElement('div'); e.className='lista'; e.style.top=(9+i*8.6)+'%'; e.innerHTML='<i>✔</i>'+t; textos.appendChild(e); return e; }), hs=[0,0,0], fes=porCuadro;
+  porCuadro=s=>{ fes(); l.forEach((e,i)=>{ const u=f01((s-.25-i*.95)/.22), o=1-Math.pow(1-u,3); e.style.opacity=Math.min(1,u*1.4)*f01((4.95-s)/.15); e.style.transform=`scale(${1.3-.3*o})`; if(u>0&&!hs[i]++) sonidos.push({k:'pum',vt:VT,v:.8}); }); };
+  return async()=>{} },
+ 17:()=>{ DUR=4; const X=Ajedrez.para(Ajedrez.radioDe?Ajedrez.radioDe(3,6):9), r3=['warrior','mago','tanque','asalto','shooter','support','debuffer','summoner'], P=[]; for(let e=0;e<6;e++){ const z=X.zona(e,6).slice().sort((a,b)=>X.anillo(b)-X.anillo(a)); [z[0],z[Math.min(3,z.length-1)],z[Math.min(6,z.length-1)]].forEach((c,k)=>P.push({...X.ficha(r3[(e*3+k)%8],e,c),bi:['sapo','lobo','avispon'][e%3],it:''})); }
+  G={mapa:'bosque',ter:{},abre:0,P,n:6,ancho:X.ANCHO,ronda:1,turno:0,emp:0,ult:{n:0,ev:[]},fg:'no',cj:'no',sue:[],tr:0}; vida=P.map(p=>p.v); sinEt=true; const ter={}; X.CEL.forEach((c,i)=>{ if(X.anillo(c)>2&&!P.some(p=>p.p===c)&&(i*37)%23===0) ter[c]=i%2?'alto':'bajo'; }); G.ter=ter;
+  T3.mapa('bosque',5,ter,X.RAD,6); T3.zonas(.55); T3.fuego(0); T3.suelo([]); T3.sincronizar(P,{et});
+  cam=[{t:0,a:-.5,inc:.7,d:28,x:0,y:3,h:.3},{t:3.2,a:.2,inc:.98,d:60,x:0,y:-1,h:0},{t:4,a:.3,inc:1,d:60,x:0,y:-1,h:0}]; texto('Hasta 6 equipos<br>en la misma partida',.3,3.8,6,'med');
+  festeja(0,P.map((_,i)=>i));
   return async()=>{} }
 };
-let fst=0; function festeja(d){ const v0=VT+d; porCuadro=()=>{ const g=T3.figuras[0]; if(!g||VT<v0)return; const u=((VT-v0)%720)/720, n=Math.floor((VT-v0)/720); g.position.y=.08+Math.abs(Math.sin(u*Math.PI))*.42; g.gira=g.rotation.y=(camV(0).a)+ (n%2? u*Math.PI*2:0); g.cu.scale.set(1+.1*Math.cos(u*Math.PI*2),1-.12*Math.cos(u*Math.PI*2),1+.1*Math.cos(u*Math.PI*2)); }; }
+let fst=0; function festeja(d,l=[0]){ const v00=VT+d; porCuadro=()=>l.forEach((q,j)=>{ const g=T3.figuras[q], v0=v00+(l.length>1?(j*197)%720:0); if(!g||VT<v0)return; const u=((VT-v0)%720)/720, n=Math.floor((VT-v0)/720); g.position.y=.08+Math.abs(Math.sin(u*Math.PI))*.42; g.gira=g.rotation.y=(camV(0).a)+ (n%2? u*Math.PI*2:0); g.cu.scale.set(1+.1*Math.cos(u*Math.PI*2),1-.12*Math.cos(u*Math.PI*2),1+.1*Math.cos(u*Math.PI*2)); }); }
 const vistas=new Map(); function css(){ document.getAnimations().forEach(a=>{ if(!vistas.has(a)){vistas.set(a,VT);a.pause()} a.currentTime=VT-vistas.get(a); if(a.effect&&a.currentTime>=a.effect.getComputedTiming().endTime&&a instanceof CSSTransition)a.finish(); }); }
 await Promise.all(['700 84px Grenze','700 40px "Alegreya Sans"'].map(f=>document.fonts.load(f)));
 const guion=TOMAS[+q.get('t')](); G.P.forEach((p,i)=>{if(!(p.v>0)&&T3.figuras[i]){T3.figuras[i].visible=false;T3.figuras[i].et.hidden=true}});
 // arranca con el fuego ya prendido
 for(let k=0;k<50;k++){ await avanza(VT+33); T3.camara(camV(0)); T3.paso(VT); } css(); let corre=null; sonidos.length=0; const V0=VT;
-window.DUR=DUR; window.cuadro=async(k,dibuja=true)=>{ const s=k/30; if(!corre)corre=guion().catch(e=>{window.FALLA=String(e.stack)}); if(k) await avanza(VT+1000/30*vel(s)); tabla[k]=VT-V0; if(!dibuja)return; T3.camara(camV(s)); textoVa(s); document.querySelector('#negro').style.opacity=negro(s); T3.paso(VT); if(porCuadro){porCuadro();T3.paso(VT)} css(); };
+window.DUR=DUR; window.cuadro=async(k,dibuja=true)=>{ const s=k/30; if(!corre)corre=guion().catch(e=>{window.FALLA=String(e.stack)}); if(k) await avanza(VT+1000/30*vel(s)); tabla[k]=VT-V0; if(!dibuja)return; T3.camara(camV(s)); textoVa(s); document.querySelector('#negro').style.opacity=negro(s); T3.paso(VT); if(porCuadro){porCuadro(s);T3.paso(VT)} css(); };
 window.datos=()=>({tabla,son:sonidos.map(x=>({...x,vt:x.vt-V0})),FALLA:window.FALLA}); window.listo=true;
 </script></body></html>

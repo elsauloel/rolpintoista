@@ -53,7 +53,8 @@ const tablero = RAD => {
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.'}]}
   };
   // Lo que invoca el Summoner (dueño, 2026-12-26): la Wallnut siempre, y uno de los tres bichos, que se elige junto con él (`BICHOS`; en la ficha, `bi`). No se eligen como ficha, no cuentan para ganar ni para el incendio, y se van si él cae. En `G.P` llevan `inv`: el índice de su Summoner.
-  // El bicho no gasta turnos (dueño, 2026-12-28: «no atado al turno del Summoner»): una vez por ronda juega de regalo en cualquier turno de su equipo, antes o después del héroe. `G.sigue`: la ficha que quedó a mitad de su jugada; `G.hecho`: el héroe de este turno ya jugó y falta decidir si juega un bicho. La Wallnut no juega nunca (`quieta`).
+  // El bicho no gasta turnos: **todos los bichos juegan al final de la ronda** (dueño, 2026-12-30; antes, de regalo en cualquier turno de su equipo, y quedaban dos jugadas seguidas del mismo equipo). Cuando ya jugaron todos los héroes, y antes del veneno y del fuego, le toca a cada uno, en el orden de los turnos.
+  // `G.bic`: {i: cuál juega ahora, ya: los que ya jugaron, va: de quién es el turno después}. `G.sigue`: la ficha que quedó a mitad de su jugada. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
     avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.'},
@@ -470,9 +471,9 @@ const tablero = RAD => {
     if(!p || !viva(p) || p.e !== G.turno) return 'No le toca a ese héroe.';
     if(G.sigue >= 0 && i !== G.sigue) return `Primero termina el turno del ${rol(G.P[G.sigue]).n}.`;
     if(quieta(p)) return 'La Wallnut no juega.';
-    if(esInv(p) && p.rec) return `El ${rol(p).n.toLowerCase()} recién llega: juega desde tu próximo turno.`;
-    if(p.jugo) return esInv(p) ? `El ${rol(p).n.toLowerCase()} ya jugó esta ronda.` : 'Ese héroe ya jugó: primero van los otros.';
-    if(G.hecho && !esInv(p)) return 'En este turno ya jugó un héroe.';
+    if(esInv(p) && !(G.bic && G.bic.i === i)) return G.bic ? `El ${rol(p).n.toLowerCase()} no juega ahora.` : 'Las invocaciones juegan al final de la ronda.';
+    if(G.bic && !esInv(p)) return 'Ahora juegan las invocaciones.';
+    if(p.jugo) return 'Ese héroe ya jugó: primero van los otros.';
     return '';
   }
   // 🪤 El cepo del otro equipo que hay en esa casilla. El que vuela no lo pisa.
@@ -502,7 +503,7 @@ const tablero = RAD => {
   const recoge = (G, i, l, ev) => l.slice(1).forEach(c => { if(viva(G.P[i]) && gana(G) < 0 && junta(G, i, c)) abre(G, i, ev, null, c); });
   // ¿La ficha `i` escondió un cepo que todavía nadie pisó? Al rival se le sigue mostrando como que lleva el consumible.
   const escondido = (G, i) => (G.sue || []).some(x => x.t === 'cepo' && x.de === i);
-  // Pisó un cepo: pierde el turno, haya hecho lo que haya hecho (dueño, 2026-12-27). El bicho, si no fue él, puede jugar igual.
+  // Pisó un cepo: pierde el turno, haya hecho lo que haya hecho (dueño, 2026-12-27).
   const cayoEnCepo = (ev, i) => ev.some(x => x.t === 'cepo' && x.p === i);
   // El turno no terminó: le sigue tocando a la misma (salvo que haya caído, o pisado un cepo).
   function sigueElla(G, i, ev){
@@ -510,12 +511,7 @@ const tablero = RAD => {
     if(viva(G.P[i]) && gana(G) < 0){ G.usos = (G.usos || 0) + 1; G.sigue = i; G.ult = {n: G.ult.n + 1, ev}; return {ev, sigue: true}; }
     G.P[i].jugo = true; if(G.P[i].nue) suelta(G, G.P[i], G.P[i].nue); return termino(G, i, ev);
   }
-  // Terminó de jugar esa ficha. Si era el bicho y falta el héroe, o era el héroe y hay un bicho que todavía puede jugar, el turno sigue abierto (y es el mismo: `usos`).
-  function termino(G, i, ev){
-    G.sigue = -1; const inv = esInv(G.P[i]), e = G.turno;
-    if(gana(G) < 0 && (inv ? !G.hecho && quedan(G, e).length : bichos(G, e).length)){ if(!inv) G.hecho = 1; G.usos = (G.usos || 0) + 1; G.ult = {n: G.ult.n + 1, ev}; return {ev, sigue: true}; }
-    seguir(G, ev); return {ev};
-  }
+  function termino(G, i, ev){ G.sigue = -1; seguir(G, ev); return {ev}; }
   // Usa su consumible: no termina el turno (`G.sigue`: tiene que seguir la misma). Si antes caminó, eso ya queda (`mov`).
   // Por dónde va: saltando, derecho; si pidió esquivar la cajita (`sin`), por el otro lado.
   const ruta = (G, j, at, salta) => salta ? [G.P[j.i].p, at] : j.sin && at !== G.P[j.i].p ? sinCajas(G, j.i, at) : camino(G, j.i, at);
@@ -558,9 +554,7 @@ const tablero = RAD => {
   }
   // j = {i, at, via: '' | 'salto', t: '' | acción, b, c, usa: usa el consumible}. Devuelve {error} o los eventos para la pantalla.
   // ✨ Al moverse o actuar deja de titilar.
-  // `guarda`: el héroe ya jugó y el bicho se guarda para otro turno.
   function jugar(G, j){
-    if(j.guarda){ if(!G.hecho || G.sigue >= 0) return {error: 'Todavía falta jugar.'}; const ev = []; seguir(G, ev); return {ev}; }
     const p = G.P[j.i], tit = p && p.tit; if(tit) delete p.tit;
     const r = jugar0(G, j); if(tit && r.error) p.tit = tit; if(!r.error && viva(p) && (r.ev || []).some(x => x.t === 'ankh' && x.p === j.i)) p.tit = 1; return r;   // (si el Ankh lo salvó en su propia jugada, le dura hasta la próxima)
   }
@@ -614,7 +608,7 @@ const tablero = RAD => {
       else if(a.t === 'provocar') o.forEach(q => { q.prov = j.i; });
       let n = -1, pv = [];
       if(a.c != null && !a.zona){   // aparece la invocación, en el lugar de la anterior si la había
-        const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i, rec: 1}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
+        const q = a.t === 'invocar' ? bichoDe(p) : rol(p).sk[a.k].crea, x = {...ficha(q, p.e, a.c, p.de), inv: j.i}; n = G.P.findIndex(y => y.inv === j.i && y.rol === q);
         if(n >= 0){ if(viva(G.P[n])) ev.push({t: 'seva', p: n}); G.P[n] = x; } else n = G.P.push(x) - 1;
         if(q === 'wallnut') G.P.forEach((z, y) => { if(viva(z) && z.e !== p.e && !quieta(z) && !z.tit && dist(z.p, a.c) <= NUEZ){ z.prov = n; pv.push(y); } });   // al plantarla, provoca a los que tenga hasta a 2 (dueño, 2026-12-29; antes, al lado)
       }
@@ -644,17 +638,16 @@ const tablero = RAD => {
     return sigueElla(G, i, ev);
   }
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
-  // Los héroes y los bichos que todavía no jugaron en la ronda (`rec`: recién invocado, juega desde el turno siguiente de su equipo).
+  // Los héroes que todavía no jugaron en la ronda, y los bichos de un equipo que juegan al final.
   const quedan = (G, e) => G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
-  const bichos = (G, e) => G.P.map((_, i) => i).filter(i => { const p = G.P[i]; return viva(p) && esInv(p) && !quieta(p) && !p.jugo && !p.rec && p.e === e; });
-  // Las que pueden jugar ahora: la que quedó a mitad de su jugada, o los héroes (si en este turno no jugó ninguno) y los bichos.
-  const libres = (G, e) => G.sigue >= 0 ? (G.P[G.sigue].e === e ? [G.sigue] : []) : [...(G.hecho && e === G.turno ? [] : quedan(G, e)), ...bichos(G, e)];
+  const bichos = (G, e) => G.P.map((_, i) => i).filter(i => { const p = G.P[i]; return viva(p) && esInv(p) && !quieta(p) && (e == null || p.e === e) && !(G.bic && G.bic.ya.includes(i)); });
+  // Las que pueden jugar ahora: la que quedó a mitad de su jugada, la invocación a la que le toca, o los héroes.
+  const libres = (G, e) => G.sigue >= 0 ? (G.P[G.sigue].e === e ? [G.sigue] : []) : G.bic ? (e === G.turno ? [G.bic.i] : []) : quedan(G, e);
   // Alguien no contesta y el GM hace pasar el turno: pasa una ficha que no jugó (la que menos se pierde).
   function pasar(G, l){
-    if(G.hecho && !(G.sigue >= 0)) return jugar(G, {guarda: true});
-    const i = (l || libres(G, G.turno)).filter(j => G.sigue >= 0 || !esInv(G.P[j])).sort((a, b) => valor(G.P[a]) - valor(G.P[b]))[0]; if(i == null) return {error: 'No hay a quién pasar.'};
+    const i = (l || libres(G, G.turno)).sort((a, b) => valor(G.P[a]) - valor(G.P[b]))[0]; if(i == null) return {error: 'No hay a quién pasar.'};
     const p = G.P[i], ev = [{t: 'pasa', p: i}];
-    p.jugo = true; p.env = p.mov = p.gan = p.hizo = p.emb = 0; p.raiz = 0; p.prov = -1; gastaMal(G, i); p.esc = 0; delete p.tit; if(p.nue) suelta(G, p, p.nue); G.sigue = -1; if(esInv(p)) return termino(G, i, ev);
+    p.jugo = true; p.env = p.mov = p.gan = p.hizo = p.emb = 0; p.raiz = 0; p.prov = -1; gastaMal(G, i); p.esc = 0; delete p.tit; if(p.nue) suelta(G, p, p.nue); G.sigue = -1;
     seguir(G, ev);
     return {ev};
   }
@@ -670,10 +663,15 @@ const tablero = RAD => {
   // Los equipos se alternan siempre, también de una ronda a la otra (dueño, 2026-12-27: «la alternancia de turnos debe seguir pasando entre equipo y equipo»). Si al que le toca ya le jugaron todos y al otro no,
   // los suyos vuelven a quedar libres (`G.rep[e]`: ya dio la vuelta en esta ronda). La ronda termina cuando todos dieron al menos una vuelta: dura lo que tarda el equipo más grande.
   function seguir(G, ev){
-    delete G.hecho; G.P.forEach(p => { if(p.e === G.turno) delete p.rec; });
+    delete G.hecho;   // (de una partida de antes)
     if(gana(G) < 0){
-      const n = cuantosEq(G), rep = G.rep || losEq(n).map(() => false), pie = enPie(G), dio = e => rep[e] || !quedan(G, e).length, fin = pie.every(dio), otro = () => { do G.turno = (G.turno + 1) % n; while(!enPie(G).includes(G.turno)); };
-      otro();
+      const n = cuantosEq(G), rep = G.rep || losEq(n).map(() => false), pie = enPie(G), dio = e => rep[e] || !quedan(G, e).length, fin = !!G.bic || pie.every(dio), otro = () => { do G.turno = (G.turno + 1) % n; while(!enPie(G).includes(G.turno)); };
+      if(!G.bic) otro();
+      if(fin){   // 🐾 Las invocaciones, de a una, antes de cerrar la ronda. Primero la del que sigue: si los dos equipos tienen, también se alternan
+        const nace = !G.bic; const b = G.bic || {va: G.turno, ya: []}; G.bic = b; const l = bichos(G).sort((x, y) => (G.P[x].e - b.va + n) % n - (G.P[y].e - b.va + n) % n || x - y);
+        if(l.length){ G.bic = {va: b.va, ya: b.ya.concat(l[0]), i: l[0]}; G.P[l[0]].jugo = false; G.turno = G.P[l[0]].e; if(nace) ev.push({t: 'bichos'}); G.ult = {n: G.ult.n + 1, ev}; return; }
+        G.turno = b.va; delete G.bic; if(!pie.includes(G.turno)) otro();
+      }
       if(!fin && !quedan(G, G.turno).length){ G.P.forEach(p => { if(p.e === G.turno && !quieta(p)){ p.jugo = false; p.env = 0; } }); G.rep = rep.map((x, e) => x || e === G.turno); G.vuelve = G.ult.n + 1; }   // (`vuelve`: en qué jugada se liberaron, para avisarlo una vez)
       if(fin){
         G.ronda++; delete G.rep;
@@ -769,18 +767,15 @@ const tablero = RAD => {
     let m = null; rnd = rnd || Math.random;
     const dos = (l || libres(G, G.turno)).find(i => G.P[i].nue && !noToca(G, i)); if(dos != null) return {s: 99, i: dos, elige: eligeUno(G, dos)};
     if(!sinIt) (l || libres(G, G.turno)).forEach(i => { const at = G.P[i].p; usos(G, i, at).forEach(u => { const s = vale(G, i, u); if(todas && s > -1.5) todas.push({s, i, at, via: '', t: '', usa: true, b: u.b, ...(u.c != null ? {c: u.c} : {})}); if(s > 0 && (!m || s > m.s)) m = {s, i, at, via: '', t: '', usa: true, b: u.b, ...(u.c != null ? {c: u.c} : {})}; }); });
-    if(m && !todas) return m; m = null; const guarda = !l && G.hecho && !(G.sigue >= 0);
+    if(m && !todas) return m; m = null;
     (l || libres(G, G.turno)).forEach(i => {
-      const soloPega = !l && i !== G.sigue && esInv(G.P[i]) && quedan(G, G.turno).length > 0;   // (el bicho, si no tiene nada que hacer, se guarda para otro turno; en el último de la ronda al menos se acerca)
       const anda = [...pasos(G, i).keys()], salta = saltos(G, i).filter(x => !anda.includes(x)); const por = porCajas(G, i), sin = new Set([...por.keys()].filter(x => dePaso(G, i, por.get(x)) < 0 && sinCajas(G, i, x))); sin.forEach(x => por.delete(x)); const mejor = G.P[i].hizo ? null : Math.max(...anda.map(x => lugar(G, i, x) + dePaso(G, i, por.get(x))));
       [...anda, ...salta].forEach((at, n) => [null, ...opciones(G, i, at, true)].forEach(a => {
-        if(soloPega && !a && !(n < anda.length && (dePaso(G, i, por.get(at)) > 0 || at !== G.P[i].p && caja(G, at) && cajasEn(G, G.P[i]).includes(at) && bonoCaja(G, G.P[i], caja(G, at)) > 0))) return;   // (el Avispón, también va por una cajita)
         if(a && a.t === 'ataque' && G.P[a.b].e === G.P[i].e) return;   // (romper la nuez propia: que lo decida una persona)
         const via = n >= anda.length ? 'salto' : '', s = puntaje(G, i, at, a, mejor) - (via ? 1 : 0) + (via ? 0 : dePaso(G, i, por.get(at))) + rnd() * (ruido == null ? 1.5 : ruido);
         if(!todas && m && s <= m.s) return; const j = {s, i, at, via, t: a ? a.t : '', b: a ? a.b : -1, ...(a && a.c != null ? {c: a.c} : {}), ...(!via && sin.has(at) ? {sin: true} : {})}; if(todas) todas.push(j); if(!m || s > m.s) m = j;
       }));
     });
-    if(guarda){ const j = {s: 0, guarda: true}; if(todas) todas.push(j); if(!m) m = j; }
     return m;
   }
 
@@ -1082,8 +1077,8 @@ const tablero = RAD => {
   }
   function terminar(D, r){
     if(r.error) return r;
-    if(r.sigue && D.aj.tarde === D.paso) D.aj.tarde++;   // (usar un consumible, moverse, actuar antes de moverse, o que falte el bicho, no termina el turno: el incendio no se adelanta dos veces)
-    D.paso++; anotar(D, r.ev); if(D.aj.vuelve === D.aj.ult.n && gana(D.aj) < 0) TC.log(D, `🔄 Ya jugaron todos los héroes ${deE(D, D.aj.turno)}: vuelven a jugar, hasta que termine la ronda.`);
+    if(r.sigue && D.aj.tarde === D.paso) D.aj.tarde++;   // (usar un consumible, moverse, actuar antes de moverse, no termina el turno: el incendio no se adelanta dos veces)
+    D.paso++; anotar(D, r.ev); if(r.ev.some(x => x.t === 'bichos')) TC.log(D, '🐾 Juegan las invocaciones.'); if(D.aj.vuelve === D.aj.ult.n && gana(D.aj) < 0) TC.log(D, `🔄 Ya jugaron todos los héroes ${deE(D, D.aj.turno)}: vuelven a jugar, hasta que termine la ronda.`);
     const g = gana(D.aj), n = cuantosEq(D.aj);
     if(n > 2){ const pie = enPie(D.aj), ya = D.aj.fuera || [], cae = losEq(n).filter(e => !pie.includes(e) && !ya.includes(e)); if(cae.length){ D.aj.fuera = ya.concat(cae); cae.forEach(e => TC.log(D, `☠️ Queda afuera ${nombreE(D, e)}.${g < 0 ? ` Siguen ${pie.length}.` : ''}`)); } }   // (`fuera`: en qué orden fueron quedando afuera)
     if(g >= 0) cerrar(D, g);
@@ -1095,7 +1090,7 @@ const tablero = RAD => {
   function pueden(D){
     const G = D.aj, l = libres(G, G.turno); if(G.turno && !dos(D) || G.sigue >= 0) return l;
     const n = {}; G.P.forEach((p, i) => { if(p.e === G.turno && !esInv(p) && (p.jugo || p.env)){ const q = maneja(D, i); n[q] = (n[q] || 0) + 1; } });
-    const de = i => n[maneja(D, i)] || 0, m = Math.min(...l.filter(i => !G.P[i].env && !esInv(G.P[i])).map(de)); return l.filter(i => G.P[i].env || esInv(G.P[i]) || de(i) === m);   // (el bicho va de regalo: puede siempre)
+    const de = i => n[maneja(D, i)] || 0, m = Math.min(...l.filter(i => !G.P[i].env && !esInv(G.P[i])).map(de)); return l.filter(i => G.P[i].env || esInv(G.P[i]) || de(i) === m);   // (los bichos no cuentan: van al final)
   }
   // A quiénes les toca, sin repetir: ids de silla.
   const leToca = D => { const l = pueden(D), h = l.filter(i => !esInv(D.aj.P[i])); return [...new Set((h.length ? h : l).map(i => maneja(D, i)))]; };

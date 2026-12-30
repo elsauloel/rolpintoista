@@ -802,7 +802,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
   }
   // Los eventos de una jugada, uno atrás del otro. `alVida(i, d)`: que baje (o suba) la vida del cartelito en el momento justo.
-  async function reproducir(ev, P, {alVida, et, alRonda}){
+  async function reproducir(ev, P, {alVida, et, alRonda, alBichos}){
     for(const x of ev){
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
         suena('pum', 420); await tw(430, t => { g.position.set(b.x, b.y + (1 - t * t) * 3, b.z); }); chispas(b.clone().setY(.15), 0xe8cf9a, 10, 420); await tw(160, t => { g.cu.scale.set(1 + .14 * Math.sin(t * PI), 1 - .2 * Math.sin(t * PI), 1 + .14 * Math.sin(t * PI)); }); }
@@ -825,6 +825,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'queda'){ if(x.tira && fichas[x.p] && pos(x.c).distanceTo(fichas[x.p].position.clone().setY(0)) > .5) await vuela(pecho(x.p), pos(x.c, .25), 0xf0b429, {arco: .7, ms: 380, tam: .13}); suena(x.c != null ? 'pum' : 'tic'); if(x.c != null) onda(pos(x.c), 0xffd257, .8, 420); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
+      else if(x.t === 'bichos'){ for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); alBichos(); await dormir(1100 * vel); }
       else if(x.t === 'ronda'){ (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); alRonda(x); await Promise.all([dormir((x.ven.length || x.borde.length ? 900 : 350) * vel), quemar(x.rot)]); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); }
     }
   }

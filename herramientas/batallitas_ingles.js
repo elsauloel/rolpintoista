@@ -65,7 +65,7 @@ for(const f of ['index.html', 'jugar.html']){
   let p = 0; const sinG = t.replace(/<script[\s\S]*?<\/script>/g, m => '\u0004'.repeat(m.length)), todo = [...tramos(sinG), ...[...sinG.matchAll(/content="([^"]*)"/g)].filter(m => /[a-z] [a-z]/i.test(m[1]) && !/width=/.test(m[1])).map(m => ({i: m.index + 9, f: m.index + 9 + m[1].length, t: m[1]}))].sort((a, b) => a.i - b.i);
   for(const x of todo){ if(/\u0004/.test(x.t)) continue; const e = busca(x.t, f); if(e == null) continue; en += t.slice(p, x.i) + e; p = x.f; } en += t.slice(p);
   const cab = (h, n) => { if(!h.includes('<meta charset="utf-8">')) throw Error('sin charset'); return h.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">\n' + CABEZA(n)); };
-  en = en.replace('<html lang="es">', '<html lang="en">').replace(/((?:href|src)=")(?!https?:|\.\.?\/|#|data:|jugar\.html)([^"]+")/g, '$1../$2');
+  en = en.replace('<html lang="es">', '<html lang="en">').replace('img/trailer.mp4', 'img/trailer-en.mp4').replace(/((?:href|src)=")(?!https?:|\.\.?\/|#|data:|jugar\.html)([^"]+")/g, '$1../$2');
   const alt = '<link rel="alternate" hreflang="es" href="https://jugarbatallitas.pages.dev/"><link rel="alternate" hreflang="en" href="https://jugarbatallitas.pages.dev/en/">\n</head>';
   const boton = (h, n) => f === 'index.html' ? h.replace('</head>', alt).replace('<section class="tapa">', `<button type="button" class="idioma" onclick="_idioma()" lang="${n ? 'es' : 'en'}" title="${n ? 'Ver en español' : 'Switch to English'}"><i>🌐</i><span>${n ? 'Español' : 'English'}</span></button>\n<section class="tapa">`)
     : h.replace('<div class="botones reglas-pie">', `<div class="botones reglas-pie"><button type="button" class="aj-idioma" onclick="_idioma(1)">🌐 ${n ? 'Español' : 'English'}</button>`);

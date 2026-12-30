@@ -37,4 +37,4 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
   (castellano, portugués, catalán, gallego y vasco → castellano; el resto → inglés). Los enlaces de invitación sirven para los dos: cada uno ve el suyo.
 - **La crónica se guarda en los dos idiomas** (`es\u0001en`, `_dos` y `_uno`): por eso lo que arma un `TC.log` tiene que calcularse **adentro** del renglón, no en
   una variable de antes (si no, queda en el idioma del que jugó).
-- El tráiler en inglés está pendiente: `en/` muestra por ahora el de siempre.
+- El tráiler en inglés es `img/trailer-en.mp4`: las mismas tomas con las placas de `herramientas/trailer/ingles.json` (`IDIOMA=en bash armar.sh`). Si cambia el tráiler, se filman los dos.

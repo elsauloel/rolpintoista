@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230t').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230u').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -517,12 +517,12 @@ function ajEquipaHtml(){
 }
 // Abajo, en el turno de poner: las ocho clases (apagadas, las que ya están en el equipo) y con qué va la elegida.
 const ajLlevaHtml = (que, x, mas) => `<button type="button" class="mini aj-lleva" data-aj="${que}"><span>${x.ico} ${x.n}</span><em class="${ajPo.vio ? '' : 'brilla'}">${mas}</em></button>`;
-// El cartel sobre el mapa, arriba de la zona dorada (dueño, 2026-12-30: elegido el héroe quedaba «el mapa pelado»). Sigue a la cámara mientras está.
+// El cartel sobre el mapa, arriba de la zona dorada, sin manito: parecía señalar una casilla en particular (dueño, 2026-12-30: elegido el héroe quedaba «el mapa pelado»). Sigue a la cámara mientras está.
 let ajCartelVa = false;
 function ajCartelPone(){
   let e = $('#aj-cartel'); const va = () => !!D && !!D.aj && ajEs() && !!ajT && AJ.ubicando(D) && ajMiTurno() && !!ajPone && !ajEquipa && !ajPendiente() && !ajGuia.va();
   if(!va()){ if(e) e.hidden = true; return; } if(!e){ e = document.createElement('div'); e.id = 'aj-cartel'; e.setAttribute('role', 'status'); $('#tablero').appendChild(e); }
-  const h = `<b>Tocá una casilla dorada</b><span>para dejar ahí a tu ${AJ.ROLES[ajPone].n}</span><i aria-hidden="true">👇</i>`; if(e.dataset.h !== h){ e.dataset.h = h; e.innerHTML = h; } e.hidden = false; if(ajCartelVa) return; ajCartelVa = true;
+  const h = `<b>Tocá una casilla dorada</b><span>para dejar ahí a tu ${AJ.ROLES[ajPone].n}</span>`; if(e.dataset.h !== h){ e.dataset.h = h; e.innerHTML = h; } e.hidden = false; if(ajCartelVa) return; ajCartelVa = true;
   const sigue = () => { if(!va()){ ajCartelVa = false; e.hidden = true; return; } const G = D.aj, T = $('#tablero').getBoundingClientRect(), l = AJ.zona(G.turno, AJ.cuantosEq(G)).filter(c => !AJ.obstaculos(G)[c] && !G.P.some(p => p.p === c)).map(c => ajT.pantalla(c)); if(l.length){ const w = e.offsetWidth / 2 + 6, x = l.reduce((s, q) => s + q.x, 0) / l.length - T.left, y = Math.min(...l.map(q => q.y)) - T.top; e.style.transform = `translate(${Math.max(w, Math.min(T.width - w, x)).toFixed(0)}px,${Math.max(e.offsetHeight + 60, y - 14).toFixed(0)}px) translate(-50%,-100%)`; } requestAnimationFrame(sigue); };
   sigue();
 }
@@ -876,7 +876,7 @@ function ajReloj(){
 }
 // «Que juegue la compu»: hace el turno entero, aunque sean dos o tres jugadas (el consumible, el ataque y el bicho del Summoner).
 let ajCompu = null, ajCompuE = -1;
-function ajCompuJuega(){ ajCompu = D.paso; ajCompuE = AJ.ubicando(D) ? -1 : D.aj.turno; ajHace(M => AJ.ubicando(M) ? AJ.poneSola(M) : AJ.mover(M, M.aj.turno, AJ.sugerir(M.aj, .3)), ajCompuVa()); }
+function ajCompuJuega(){ ajCompu = D.paso; ajCompuE = AJ.ubicando(D) ? -1 : D.aj.turno; ajHace(M => AJ.ubicando(M) ? AJ.poneSola(M) : AJ.mover(M, M.aj.turno, AJ.sigiloPrimero(M.aj, AJ.sugerir(M.aj, .3))), ajCompuVa()); }
 // Los equipos de la compu los juega la pantalla de quien abrió la mesa; si no contesta (la cerró, se le durmió el teléfono), a los 8 segundos sigue la del que viene, y así. En la práctica, la única que hay.
 const ajCompuVa = () => !!D && !!D.aj && AJ.compu(D, D.aj.turno);
 function ajCompuTardo(){ if(ajPrac()) return 0; const l = [...new Set(AJ.activos(D).map(s => s.uid))].sort((a, b) => (b === D.ajAbre) - (a === D.ajAbre)), k = l.indexOf(yo); return k < 0 ? Infinity : k * 8000; }

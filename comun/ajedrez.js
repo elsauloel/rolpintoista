@@ -754,7 +754,7 @@ const tablero = RAD => {
       if(a.corre && !p.hizo && riv.some(q => dist(q.p, a.fin) === 1)) s += rol(p).a * 2.4;   // (corre, y todavía puede pegar)
       if(a.k >= 0) s -= .6;
     }
-    const f = a && a.fin != null ? a.fin : at, l = lugar(G, i, f, a && a.t === 'sigilo'); s += a && at === p.p && !p.mov && a.t !== 'tiro' && a.fin == null && mejor > l ? mejor : l;
+    const f = a && a.fin != null ? a.fin : at, l = lugar(G, i, f, a ? a.t === 'sigilo' : p.sig); if(!a && p.sig && p.hizo && at === p.p && !G.bobo) s -= .8; s += a && at === p.p && !p.mov && a.t !== 'tiro' && a.fin == null && mejor > l ? mejor : l;
     return s;
   }
   // Cuánto le sirve usar el consumible ahora, desde donde está (más de 0: lo usa).
@@ -809,7 +809,11 @@ const tablero = RAD => {
     return G.P.reduce((s, p) => { if(!viva(p) || quieta(p)) return s; const v = Math.max(0, p.v - (p.ven || 0)); return s + (p.e === e ? 1 : otros) * (esInv(p) ? .8 + v * .4 : 7 + valor(p) * .8 + v * 1.7 + (p.it ? 1 : 0) + (p.esc ? .4 : 0)); }, 0);
   }
   // Va pensando de a un cachito (un `yield` por partida imaginada), para no trabar la pantalla. Lo que devuelve es la jugada, como `sugerir`.
-  function* pensar(G, nivel, rnd){
+  // 🥷 El Sigilo, antes de moverse (dueño, 2026-12-30: caminaba y recién ahí se escondía, y se sabía dónde quedaba). Como todavía le toca, después elige adónde ir.
+  const sigiloPrimero = (G, j) => { const p = j && G.P[j.i]; return p && j.t === 'sigilo' && j.at !== p.p && !p.mov && !p.hizo && opciones(G, j.i, p.p).some(o => o.t === 'sigilo') ? {i: j.i, s: j.s, at: p.p, via: '', t: 'sigilo', b: -1} : j; };
+  // (Las fáciles no: se distraen.)
+  function* pensar(G, nivel, rnd){ const j = yield* piensa(G, nivel, rnd); return (DIFICULTADES[nivel] || DIFICULTADES.normal).azar ? j : sigiloPrimero(G, j); }
+  function* piensa(G, nivel, rnd){
     const N = DIFICULTADES[nivel] || DIFICULTADES.normal, e = G.turno; rnd = rnd || Math.random;
     if(!N.ramas) return sugerir(N.azar ? {...G, bobo: 1} : G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
     if(libres(G, e).some(i => G.P[i].nue)) return sugerir(G, 0, rnd); const V = sinSecretos(G, e), l = [], n = {}; sugerir(V, 0, rnd, null, l); l.sort((a, b) => b.s - a.s);
@@ -1180,7 +1184,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {sigiloPrimero, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

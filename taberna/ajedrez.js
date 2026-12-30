@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230d').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230e').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -569,7 +569,7 @@ function ajLadosHtml(){   // quién está de cada lado, antes de empezar
 const ajTableroYReglas = () => ajGrupo('El tablero', ajMapasHtml(), ajObsHtml()) + ajGrupo('Lo que pasa durante la partida', ajFuegoHtml(), ajTiempoHtml(), ajCajasHtml());
 function ajEsperaHtml(){
   const m = ajMando(), k = AJ.modo(D), pe = AJ.puedeEmpezar(D);
-  let h = `<div class="aj-cab"><b>♟️ Ajedrez Pintoísta</b><span>${ajComoTxt()}</span></div>`;
+  let h = `<div class="aj-cab"><b>♟️ ${AJ_NOMBRE}</b><span>${ajComoTxt()}</span></div>`;
   // En el teléfono el panel está escondido detrás del ⚙: sentarse va también acá (2026-12-26).
   const sen = ajCel() || DUELO ? ajSentarHtml(misFichas.filter(f => !D.sillas.some(s => s.tipo === 'pj' && s.fichaId === f.id))).replace('id="btn-sentar"', 'data-aj-traer') : ''; if(sen) h += `<div class="aj-sentate">${sen}</div>`;
   if(DUELO && mios().length && !(k === 'duelo' && D.sillas.filter(s => !s.sale).length >= 2)) h += dueloInvitaHtml();

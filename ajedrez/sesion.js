@@ -7,7 +7,7 @@
 const FB_CONFIG = null;   // acá va el `firebaseConfig` del proyecto del ajedrez (no es secreto)
 
 window.AJ_SITIO = {
-  inicio: './',
+  inicio: './', nombre: 'Batallitas',   // (dueño, 2026-12-30; en la taberna de la campaña sigue siendo «Ajedrez Pintoísta»)
   // Códigos cortos, sin letras que se confundan (ni 0/o, ni 1/l/i).
   codigo(){ const L = 'abcdefghjkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); return [...r].map(x => L[x % L.length]).join(''); },
   enlace: c => new URL('./?s=' + encodeURIComponent(c), location.href).href,

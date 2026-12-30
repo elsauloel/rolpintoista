@@ -22,9 +22,10 @@ saca(r'<script src="\.\./comun/menu-sitio\.js[^\n]*\n')
 h, k = re.subn(r'<div id="reglas-sanata" hidden>.*?</div>\n    <div id="reglas-aj" hidden>', '<div id="reglas-sanata" hidden></div>\n    <div id="reglas-aj">', h, flags=re.S); assert k == 1
 h, k = re.subn(r'<div id="reglas-tc">.*?(?=<div class="botones reglas-pie">)', '<div id="reglas-tc" hidden><ul id="reglas-pers"></ul><div id="reglas-pers-gm" hidden><ul></ul></div></div>\n    ', h, flags=re.S); assert k == 1
 cambia('<html lang="es">\n<head>', '<!-- ⚠ No editar a mano: lo arma herramientas/armar_ajedrez.py desde taberna/taberna.html -->\n<html lang="es">\n<head>')
-cambia('<title>Taberna — Rol Pintoísta</title>', '<title>Ajedrez Pintoísta</title>\n<meta name="robots" content="noindex">\n<script>if(!/[?&](practica=1|sala=\\w)/.test(location.search)) location.replace("./");</script>')
+cambia('Cómo se juega al Ajedrez Pintoísta', 'Cómo se juega a Batallitas')
+cambia('<title>Taberna — Rol Pintoísta</title>', '<title>Batallitas</title>\n<meta name="robots" content="noindex">\n<script>if(!/[?&](practica=1|sala=\\w)/.test(location.search)) location.replace("./");</script>')
 cambia('<link rel="icon" type="image/svg+xml" href="../comun/icono.svg">', '<link rel="icon" type="image/svg+xml" href="icono.svg">')
-cambia('<h1>🍺 La taberna</h1>', '<h1>♟️ Ajedrez Pintoísta</h1>')
+cambia('<h1>🍺 La taberna</h1>', '<h1>♟️ Batallitas</h1>')
 cambia('<header class="band cabecera">', '<a class="sitio-inicio" href="./" title="Volver al inicio" aria-label="Volver al inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h4.5v-6h4v6h4.5V9.5"/></svg></a>\n<header class="band cabecera">')
 cambia('Entrando a la taberna…', 'Preparando el tablero…')
 cambia('<script src="../comun/sesion.js"></script>', f'<script src="sesion.js?v={ver}"></script>')
@@ -50,8 +51,9 @@ if '--suelto' in sys.argv:
     # Que no quede rastro de la campaña (dueño, 2026-12-30: «compartir este jueguito sin que la gente llegue al proyecto de rol»): el código va sin comentarios (esbuild; no toca los nombres) y al final se revisa.
     fs = [x for x in D.rglob('*') if x.suffix in ('.js', '.css') and '.min.' not in x.name]
     for x in fs: subprocess.run(['npx', '--yes', 'esbuild@0.25.0', str(x), '--minify-whitespace', '--charset=utf8', '--legal-comments=none', '--allow-overwrite', f'--outfile={x}', '--log-level=error'], check=True)
+    for x in fs: x.write_text(x.read_text(encoding='utf-8').replace('Ajedrez Pintoísta', 'Batallitas'), encoding='utf-8')   # (lo que queda es de las pantallas de la campaña, que acá no se ven)
     for x in D.glob('*.html'): x.write_text(re.sub(r'<!--.*?-->\n?', '', x.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')
-    malo = re.compile(r'rol[ -]?pinto[ií]sta|github|elsaulo|firebase/firestore', re.I)
+    malo = re.compile(r'(?<!ajedrez-)pinto[ií]sta|github|elsaulo|firebase/firestore', re.I)
     for x in D.rglob('*'):
         if x.suffix in ('.html', '.js', '.css', '.json', '.svg'):
             for m in malo.finditer(x.read_text(encoding='utf-8')): print('⚠ rastro en', x.relative_to(D), '→', x.read_text(encoding='utf-8')[max(0, m.start() - 50):m.end() + 40].replace('\n', ' '))

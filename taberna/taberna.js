@@ -14,7 +14,7 @@
 const TC = TresCopas;
 // Versión de esta pantalla: se anota en la mesa, y una pestaña con una versión anterior avisa que hay que recargar (dueño, 2026-12-19:
 // una pestaña abierta desde antes de un cambio seguía tirando los dados sola). Subirla cada vez que cambia algo de las reglas de la mesa.
-const TABERNA_VER = 202612381;
+const TABERNA_VER = 202612382;
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 // Glosario (dueño, 2026-12-20): «entrada» subrayada, con su explicación al pasar el mouse. Recibe HTML ya escapado.
@@ -155,7 +155,7 @@ const SUELTA = new URLSearchParams(location.search).get('practica') === '1';
 // ?duelo=nuevo | <uid>: el ajedrez como juego aparte (dueño, 2026-12-26: «que se pueda jugar un duelo sin tener un personaje, directamente desde el home»). Cada cuenta tiene su sala: una «partida» escondida, `duelo-<uid>`
 // (las listas la saltean), donde entra cualquiera con el enlace: se sienta con su nombre, sin personaje ni GM y siempre amistoso. Es la misma mesa de siempre (`momentos`), así que no hacen falta reglas de Firebase nuevas.
 // El sitio propio del ajedrez (dueño, 2026-12-30: «en su propio sitio, y que sea sin login»): esta misma pantalla, con ajedrez/sesion.js en lugar de comun/sesion.js. Una sala por código (`?sala=nuevo | <código>`), sin registro.
-const SITIO = window.AJ_SITIO || null, INICIO = SITIO ? SITIO.inicio : '../index.html';
+const SITIO = window.AJ_SITIO || null, INICIO = SITIO ? SITIO.inicio : '../index.html', AJ_NOMBRE = SITIO ? SITIO.nombre : 'Ajedrez Pintoísta';
 const DUELO = SUELTA ? '' : new URLSearchParams(location.search).get(SITIO ? 'sala' : 'duelo') || '';
 let dueloDe = '', dueloEntro = false;
 const dueloSilla = () => TC.silla({tipo: 'pj', uid: yo, n: fbMiembro.nombre, f: 0});
@@ -166,7 +166,7 @@ async function dueloEntrar(){
   if(!fbCuentaConfirmada(u)){ location.replace('../index.html?duelo=' + encodeURIComponent(DUELO)); return 'redirigiendo'; }
   if(!SITIO) try{ if(!(await u.getIdTokenResult()).claims.email_verified) await u.getIdToken(true); }catch(e){}
   dueloDe = DUELO === 'nuevo' ? SITIO ? SITIO.codigo() : u.uid : DUELO.replace(/[^\w-]/g, ''); FB_CAMPANA = (SITIO ? '' : 'duelo-') + dueloDe;
-  const mia = SITIO ? DUELO === 'nuevo' : dueloDe === u.uid, no = t => { if(SITIO) document.body.classList.add('aviso'); $('#panel').innerHTML = `<h2>♟️ Ajedrez Pintoísta</h2><p>${t}</p><p><a href="${INICIO}">Volver al inicio</a></p>`; ponerLado(true); return 'no'; };
+  const mia = SITIO ? DUELO === 'nuevo' : dueloDe === u.uid, no = t => { if(SITIO) document.body.classList.add('aviso'); $('#panel').innerHTML = `<h2>♟️ ${AJ_NOMBRE}</h2><p>${t}</p><p><a href="${INICIO}">Volver al inicio</a></p>`; ponerLado(true); return 'no'; };
   try{
     const sala = fbDb.doc(fbRutaCampana()), [s, m] = await Promise.all([sala.get(), sala.collection('miembros').doc(u.uid).get()]);
     if(!s.exists && !mia) return no(SITIO ? 'Esa partida ya no está. Pedile el enlace de nuevo a quien te invitó, o armá una vos.' : 'Ese duelo no existe. Pedile el enlace de nuevo a quien te invitó.');
@@ -185,7 +185,7 @@ async function dueloEntrar(){
   }catch(e){ console.error(e); return no(esc(porQueNo(e, 'No se pudo entrar al duelo'))); }
   if(SITIO){ SITIO.recordar(dueloDe); if(mia) SITIO.barrer(dueloDe); }
   history.replaceState(history.state, '', (SITIO ? '?sala=' : '?duelo=') + encodeURIComponent(dueloDe));   // (recargar no vuelve a empezar otro)
-  document.title = 'Ajedrez Pintoísta'; return 'ok';
+  document.title = AJ_NOMBRE; return 'ok';
 }
 // La primera vez que llega la mesa: el que invita abre una (o vuelve a la que tenía); el invitado se sienta solo, si hay lugar.
 async function dueloLlega(){
@@ -209,14 +209,14 @@ async function dueloAbrir(igual){
 const dueloInvitaHtml = () => `<div class="aj-invita"><b>📨 Invitá a alguien</b><span>Mandale el enlace: ${SITIO ? 'lo toca y ya está en la mesa, sin registrarse. Si no entra nadie, juega la compu.' : 'entra con su cuenta y se sienta solo.'}</span><div class="botones"><button type="button" class="prin" data-aj-invita="wa">Mandar por WhatsApp</button><button type="button" data-aj-invita="copia">🔗 Copiar el enlace</button></div></div>`;
 async function dueloInvita(como){
   const url = dueloEnlace();
-  if(como === 'wa') return void window.open('https://wa.me/?text=' + encodeURIComponent((AJ.modo(D) === 'equipos' && !(SITIO && AJ.eqMesa(D) === 2) ? 'Vení a jugar al Ajedrez Pintoísta ♟️ ' : 'Te desafío a un duelo de Ajedrez Pintoísta ♟️ ') + url), '_blank', 'noopener');
+  if(como === 'wa') return void window.open('https://wa.me/?text=' + encodeURIComponent((AJ.modo(D) === 'equipos' && !(SITIO && AJ.eqMesa(D) === 2) ? `Vení a jugar a${SITIO ? '' : 'l'} ${AJ_NOMBRE} ♟️ ` : `Te desafío a un duelo de ${AJ_NOMBRE} ♟️ `) + url), '_blank', 'noopener');
   try{ await navigator.clipboard.writeText(url); toast('🔗 Enlace copiado.'); }catch(_){ await Confirmar.texto('Copialo de acá:', {titulo: 'El enlace', icono: '🔗', valor: url, max: 300, no: 'Cerrar'}); }
 }
 (async function iniciar(){
   const r = await (SUELTA ? 'ok' : DUELO ? dueloEntrar() : fbEntrarAPartida());
-  if(r !== 'ok'){ if(r === 'sin-firebase') $('#panel').innerHTML = SITIO ? `<h2>♟️ Ajedrez Pintoísta</h2><p>No se pudo conectar. Fijate si tenés internet y probá de nuevo; mientras tanto, contra la compu se puede jugar igual.</p><p><a href="?practica=1">🤖 Jugar contra la compu</a> · <a href="${INICIO}">Volver al inicio</a></p>` : '<p>No se pudo conectar con Firebase.</p>'; if(SITIO){ ponerLado(true); document.body.classList.add('aviso'); } return; }
+  if(r !== 'ok'){ if(r === 'sin-firebase') $('#panel').innerHTML = SITIO ? `<h2>♟️ ${AJ_NOMBRE}</h2><p>No se pudo conectar. Fijate si tenés internet y probá de nuevo; mientras tanto, contra la compu se puede jugar igual.</p><p><a href="?practica=1">🤖 Jugar contra la compu</a> · <a href="${INICIO}">Volver al inicio</a></p>` : '<p>No se pudo conectar con Firebase.</p>'; if(SITIO){ ponerLado(true); document.body.classList.add('aviso'); } return; }
   if(SUELTA) yo = 'yo'; else { soyGM = !DUELO && !!fbMiembro.gm; yo = fbUsuario.uid; }
-  if(SUELTA || DUELO) $('.cabecera h1').textContent = '♟️ Ajedrez Pintoísta';
+  if(SUELTA || DUELO) $('.cabecera h1').textContent = '♟️ ' + AJ_NOMBRE;
   pintarSub();
   // Las personalidades, a la vista de todos (dueño, 2026-12-20): la actitud general, sin los detalles de cuándo se retira o cuánto sube.
   // El tabernero ve además cómo juega cada una en detalle (dueño, 2026-12-20: «donde el GM pueda repasar más en detalle cada una»).
@@ -231,7 +231,7 @@ async function dueloInvita(como){
   $('#btn-reglas-cerrar').onclick = $('#btn-reglas-x').onclick = () => { $('#velo-reglas').hidden = true; };
   $('#velo-reglas').onclick = ev => { if(ev.target.id === 'velo-reglas') $('#velo-reglas').hidden = true; };
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape') $('#velo-reglas').hidden = true; });
-  if(SUELTA){ document.title = SITIO ? 'Ajedrez Pintoísta' : 'Practicar ajedrez'; document.body.classList.add('suelta'); abrirPractica(); }
+  if(SUELTA){ document.title = SITIO ? AJ_NOMBRE : 'Practicar ajedrez'; document.body.classList.add('suelta'); abrirPractica(); }
   else { if(!DUELO) fbDb.collection(fbRutaCampana('fichas')).where('duenoUid', '==', yo).onSnapshot(snap => {
     misFichas = snap.docs.map(d => ({id: d.id, nombre: (d.data() || {}).nombre || 'Personaje'})).sort((a, b) => a.nombre.localeCompare(b.nombre));
     pintarPanel();
@@ -1683,7 +1683,7 @@ function pintarPanel0(){
   const p = $('#panel');
   if(SITIO) document.body.classList.toggle('aviso', !D);
   if(!D && DUELO){
-    p.innerHTML = '<h2>No hay una mesa abierta</h2><p>' + (SITIO ? 'La partida se cerró. Abrí otra acá mismo: el enlace sigue sirviendo.' : 'Abrí una y esperá al otro, o invitalo.') + '</p><div class="botones"><button type="button" class="prin" id="btn-duelo-abrir">♟️ Abrir la mesa</button></div><p class="chico"><button type="button" class="mini" data-reglas-de="ajedrez">Reglas del ajedrez</button> <a href="' + INICIO + '">Volver al inicio</a></p>';
+    p.innerHTML = '<h2>No hay una mesa abierta</h2><p>' + (SITIO ? 'La partida se cerró. Abrí otra acá mismo: el enlace sigue sirviendo.' : 'Abrí una y esperá al otro, o invitalo.') + '</p><div class="botones"><button type="button" class="prin" id="btn-duelo-abrir">♟️ Abrir la mesa</button></div><p class="chico"><button type="button" class="mini" data-reglas-de="ajedrez">Reglas del juego</button> <a href="' + INICIO + '">Volver al inicio</a></p>';
     $('#btn-duelo-abrir').onclick = () => dueloAbrir(); p.querySelector('[data-reglas-de]').onclick = () => abrirReglas(false, 'ajedrez'); return;
   }
   if(!D){

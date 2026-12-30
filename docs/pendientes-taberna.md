@@ -120,7 +120,11 @@ Compu contra compu, separando las dos cosas (poner primero o segundo × mover pr
 
 ## Después de la puesta online del Ajedrez (dueño, 2026-12-30), en este orden
 
-- [ ] **AJ1** · «que las invocaciones tengan un turno gratis genera situaciones raras, dos turnos seguidos del mismo equipo por ejemplo. Me gustaría probar si teniendo su propio turno cambia mucho la calidad del personaje»: simular el Summoner
+- [~] **AJ1** · «que las invocaciones tengan un turno gratis genera situaciones raras, dos turnos seguidos del mismo equipo por ejemplo. Me gustaría probar si teniendo su propio turno cambia mucho la calidad del personaje»: simular el Summoner
   con el bicho jugando su propio turno (como un héroe más en la rueda) contra lo de hoy (de regalo), con 3, 4 y 5 héroes y los tres bichos; pasarle los números antes de tocar la regla.
+  → Simulado (2026-12-30; la compu contra sí misma en «normal», equipos al azar, unas 1.800 partidas por versión, con 3, 4 y 5 héroes y los tres bichos; margen de 2 puntos). Cuánto gana el equipo del Summoner:
+  hoy (de regalo) **54 a 55**; con turno propio como un héroe más **33** (sin invocar nunca, 29: cada jugada del bicho le regala una de héroe al rival); turno propio optativo 38; turno propio, los bichos pegando 1 más: 35, con 2 más de vida
+  también: 39, y con el Summoner en 8 de vida en lugar de eso: **51**; arrancar con el bicho en el tablero no ayuda (31, y 39 pegando 1 más). **Los bichos actúan todos juntos al final de la ronda** (el dueño: «un turno de regalo, pero que eso no implique 2 turnos seguidos»): **52**.
+  Propuesta: esa última, sin tocar números. Espera su respuesta.
 - [ ] **AJ2** · un tráiler nuevo: primero charlar cómo sería.
 - [ ] **AJ3** · el tutorial o partida guiada, para el que nunca jugó.

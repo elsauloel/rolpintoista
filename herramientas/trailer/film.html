@@ -132,8 +132,8 @@ const TOMAS={
   return async()=>{ await dormir(3250); await jugada({i:0,b:3,t:'ataque'},0); await dormir(150); await jugada({i:3,b:1,t:'ataque'},1); }},
  16:()=>{ DUR=5; escena({mago:[4,6],tanque:[5,6],summoner:[6,6]},{x:{}}); sinEt=true; G.P.forEach((p,i)=>pinta(i)); festeja(0,[0,1,2]);
   cam=[{t:0,a:-.3,inc:.3,d:13.5,x:.5,y:.9,h:2.3},{t:5,a:.2,inc:.28,d:12.5,x:.5,y:.9,h:2.2,lin:1}];
-  const l=['Se juega online','Sin instalar nada','Sin crear cuenta'].map((t,i)=>{ const e=document.createElement('div'); e.className='lista'; e.style.top=(9+i*8.6)+'%'; e.innerHTML='<i>✔</i>'+t; textos.appendChild(e); return e; }), hs=[0,0,0], fes=porCuadro;
-  porCuadro=s=>{ fes(); l.forEach((e,i)=>{ const u=f01((s-.25-i*.95)/.22), o=1-Math.pow(1-u,3); e.style.opacity=Math.min(1,u*1.4)*f01((4.95-s)/.15); e.style.transform=`scale(${1.3-.3*o})`; if(u>0&&!hs[i]++) sonidos.push({k:'pum',vt:VT,v:.8}); }); };
+  const l=['Se juega online','Sin instalar nada','Sin crear cuenta','¡Y es gratis!'].map((t,i)=>{ const e=document.createElement('div'); e.className='lista'; e.style.top=(7+i*8.2)+'%'; e.innerHTML='<i>✔</i>'+t; textos.appendChild(e); return e; }), hs=[0,0,0,0], fes=porCuadro;
+  porCuadro=s=>{ fes(); l.forEach((e,i)=>{ const u=f01((s-.25-i*.8)/.22), o=1-Math.pow(1-u,3); e.style.opacity=Math.min(1,u*1.4)*f01((4.95-s)/.15); e.style.transform=`scale(${1.3-.3*o})`; if(u>0&&!hs[i]++) sonidos.push({k:'pum',vt:VT,v:.8}); }); };
   return async()=>{} },
  17:()=>{ DUR=4; const X=Ajedrez.para(Ajedrez.radioDe?Ajedrez.radioDe(3,6):9), r3=['warrior','mago','tanque','asalto','shooter','support','debuffer','summoner'], P=[]; for(let e=0;e<6;e++){ const z=X.zona(e,6).slice().sort((a,b)=>X.anillo(b)-X.anillo(a)); [z[0],z[Math.min(3,z.length-1)],z[Math.min(6,z.length-1)]].forEach((c,k)=>P.push({...X.ficha(r3[(e*3+k)%8],e,c),bi:['sapo','lobo','avispon'][e%3],it:''})); }
   G={mapa:'bosque',ter:{},abre:0,P,n:6,ancho:X.ANCHO,ronda:1,turno:0,emp:0,ult:{n:0,ev:[]},fg:'no',cj:'no',sue:[],tr:0}; vida=P.map(p=>p.v); sinEt=true; const ter={}; X.CEL.forEach((c,i)=>{ if(X.anillo(c)>2&&!P.some(p=>p.p===c)&&(i*37)%23===0) ter[c]=i%2?'alto':'bajo'; }); G.ter=ter;

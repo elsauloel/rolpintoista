@@ -14,7 +14,7 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
 | `firestore.rules` | Permisos del Firebase **propio** del ajedrez (no los de la campaña). Se pegan a mano en su consola |
 
 - **Cada vez que cambia `taberna/taberna.html` o las marcas `?v=`, correr `python3 herramientas/armar_ajedrez.py`** (también renueva las marcas de la portada).
-- `FB_CONFIG` en null: se juega solo contra la compu y el botón de invitar dice «muy pronto». Al pegar el `firebaseConfig` del proyecto nuevo se prende solo.
+- `FB_CONFIG` en null: se juega solo contra la compu y el botón de invitar dice «muy pronto». Desde el 2026-12-30 tiene el del proyecto propio (`ajedrez-pintoista`, otra cuenta de Google del dueño).
 - Salas: `salas/<código de 8 letras>` con `miembros/<uid>` y `momentos/<id>` (la mesa, como en la taberna). No se pueden listar; adentro solo escriben los que entraron. Cada navegador borra las que creó hace más de un día cuando arma otra.
 - Arranca en «Por equipos» de dos: si nadie entra por el enlace, ese lugar lo juega la compu. Sin reloj de entrada.
 - **El sitio público va aparte y sin rastros del rol** (dueño, 2026-12-30: «que sea un proyecto en sí mismo»): tiene su repositorio propio y privado, `batallitas` (al lado de este), y Cloudflare Pages publica su carpeta `sitio` en cada push a `main`.

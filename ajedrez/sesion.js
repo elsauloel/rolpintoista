@@ -1,10 +1,10 @@
 /* =========================================================
    ♟️ LA SESIÓN DEL SITIO DEL AJEDREZ (2026-12-30, dueño: «en su propio sitio, y que sea sin login, que la gente lo pueda compartir y jugar»)
    Reemplaza a comun/sesion.js: mismos nombres, pero sin registro. Cada navegador recibe solo una cuenta anónima de Firebase, para poder volver a su partida.
-   - **Firebase propio**, aparte del de la campaña: permisos en ajedrez/firestore.rules, y su propia cuota. Mientras `FB_CONFIG` esté en null, se juega solo contra la compu.
+   - **Firebase propio**, aparte del de la campaña: permisos en ajedrez/firestore.rules, y su propia cuota. Con `FB_CONFIG` en null, se juega solo contra la compu.
    - Una sala por partida: salas/<código>, con `miembros` y `momentos` (la mesa, igual que en la taberna). El código es el enlace: `./?s=<código>`.
    ========================================================= */
-const FB_CONFIG = null;   // acá va el `firebaseConfig` del proyecto del ajedrez (no es secreto)
+const FB_CONFIG = {apiKey: 'AIzaSyBONt1SQ-w3GqWtiPo-6wD3NqfAnF2-Rz8', authDomain: 'ajedrez-pintoista.firebaseapp.com', projectId: 'ajedrez-pintoista', storageBucket: 'ajedrez-pintoista.firebasestorage.app', messagingSenderId: '227128117536', appId: '1:227128117536:web:275c78361fb96ac5a42f45'};   // (no es secreto: lo que protege son los permisos)
 
 window.AJ_SITIO = {
   inicio: './', nombre: 'Batallitas',   // (dueño, 2026-12-30; en la taberna de la campaña sigue siendo «Ajedrez Pintoísta»)

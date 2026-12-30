@@ -57,7 +57,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230w').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1230x').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -257,9 +257,11 @@ function ajListaHtml(){
   return `<div class="aj-que siempre">¿Con quién jugás?</div><div class="aj-mis">${l.sort((a, b) => !ajManejo(a) - !ajManejo(b) || a - b).map(i => `<button type="button" class="aj-acc${mio(i)}" data-aj-heroe="${i}">${ajTarjeta(i)}</button>`).join('')}<button type="button" class="aj-acc no" data-aj="lista" aria-label="Cerrar">✕</button></div>`;
 }
 // 👆 En el teléfono, a quién se le pega se elige también desde los botones (dueño, 2026-12-27): con un solo blanco, tocar la acción ya lo marca y tocarla de nuevo la confirma; con varios, sale un botón por cada uno.
-// Vale para lo que elige a alguien (el ataque, Curar, la Daga, el Agua bendita…); lo que apunta a una casilla (la Bola de fuego, la Embestida, el cepo) sigue siendo en el tablero.
-function ajAQuien(t){ const l = ajDe(t).filter(o => !ajPropia(o)); return l.length && l.every(o => o.b >= 0) ? l : []; }
-const ajMenuVa = () => !!ajSel && !!ajSel.menu && ajSel.menu === ajSel.arma && !ajSel.salta && ajAQuien(ajSel.arma).length > 1;
+// Vale para lo que elige a alguien (el ataque, Curar, la Daga, el Agua bendita…); lo que apunta a una casilla (la Bola de fuego, el cepo) sigue siendo en el tablero.
+// La Embestida, las dos cosas (dueño, 2026-12-30): un botón por cada rival al que le puede pegar, y en el tablero, hasta dónde correr para los otros lados.
+const ajYCorre = t => t === 'embestida' && ajDe(t).some(o => o.c != null);
+function ajAQuien(t){ const l = ajDe(t).filter(o => !ajPropia(o) && (t !== 'embestida' || o.b >= 0)); return l.length && l.every(o => o.b >= 0) ? l : []; }
+const ajMenuVa = () => !!ajSel && !!ajSel.menu && ajSel.menu === ajSel.arma && !ajSel.salta && !(ajPendiente() && ajPend.q.f < 0) && ajAQuien(ajSel.arma).length > (ajYCorre(ajSel.arma) ? 0 : 1);   // (si marcó una casilla, los botones de siempre, con el de confirmar)
 const ajTocado = o => o.c != null ? {f: -1, c: o.c} : {f: o.b, c: ajP()[o.b].p};
 // Cómo queda ese blanco: la vida de ahora y la de después (🪦 si cae). `ajEstBlanco`: lo que tiene encima, para que se vea también en el botón (dueño, 2026-12-30: el amuleto se veía en el token y no ahí).
 const ajEstBlanco = o => { const x = AJ.efecto(D.aj, o).find(y => y.i === o.b), q = ajP()[o.b], l = ajEstCortos(x && x.ojo ? {...q, ojo: 0} : q); return l.length ? ` · ${l.join(' · ')}` : ''; };
@@ -272,7 +274,7 @@ function ajBlancoHtml(o, que){
 }
 function ajMenuHtml(){
   const pd = ajPendiente() ? ajPend.q.c : -1;
-  return `<div class="aj-que siempre">¿A quién?</div><div class="aj-mis blancos">${ajAQuien(ajSel.arma).map(o => { const q = ajP()[o.b], va = ajTocado(o).c === pd;
+  return `<div class="aj-que siempre">${ajYCorre(ajSel.arma) ? '¿A quién embiste? O tocá en el mapa hasta dónde corre' : '¿A quién?'}</div><div class="aj-mis blancos">${ajAQuien(ajSel.arma).map(o => { const q = ajP()[o.b], va = ajTocado(o).c === pd;
     return `<button type="button" class="aj-acc e${q.e}${va ? ' va ok' : ''}" data-aj-blanco="${o.b}"><b>${ajNombre(o.b)}</b><small>${va ? '✔ confirmar · ' : ''}${ajQuedaria(o)}${ajEstBlanco(o)}</small></button>`; }).join('')}<button type="button" class="aj-acc no" data-aj="blancos" aria-label="Cerrar">✕</button></div>`;
 }
 // 🎁 El camino de lo que está por confirmar (o de la casilla que está bajo el mouse) y las cajitas que junta.
@@ -998,7 +1000,7 @@ function ajAccion(t){
   if(t === 'queda'){ const {i, at, via, sin} = ajSel, e = D.aj.turno; return ajHace(M => AJ.mover(M, e, {i, at, via, ...(sin ? {sin} : {}), t: '', b: -1, queda: true, espera: true})); }
   if(t === 'volver'){ const i = ajSel.i; ajDeshacer(); if(ajP()[i].hizo) ajElegirFicha(i); ajPintarTablero(); return ajPintarHud(); }
   const bl = ajCel() ? ajAQuien(t) : [];
-  if(bl.length){ ajSoltarPend(); ajElegidoA = Date.now(); Object.assign(ajSel, {arma: t, salta: false, usa: false, menu: bl.length > 1 ? t : ''}); if(bl.length === 1) return ajToca(ajTocado(bl[0]), true); ajPintarTablero(); return ajPintarHud(); }
+  if(bl.length){ const solo = bl.length === 1 && !ajYCorre(t); ajSoltarPend(); ajElegidoA = Date.now(); Object.assign(ajSel, {arma: t, salta: false, usa: false, menu: solo ? '' : t}); if(solo) return ajToca(ajTocado(bl[0]), true); ajPintarTablero(); return ajPintarHud(); }
   if(t === 'salta'){ ajSel.salta = !ajSel.salta; ajSel.usa = false; }
   else {
     const o = ajDe(t)[0];   // (se confirma con el ✔ sobre la ficha, no acá: dueño, 2026-12-27)

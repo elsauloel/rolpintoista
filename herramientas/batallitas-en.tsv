@@ -52,8 +52,8 @@ Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo 
 Vuela y junta las cajitas	Flies and picks up crates
 Lobo	Wolf
 Mordida	Bite
-En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.	Pack bite for 2: if the rival has another hero from their team next to them.
-Muerde más si el rival está acompañado	Bites harder if the rival has company
+En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.	Pack bite for 2: when another hero from the wolf's team is also next to the rival it bites.
+Muerde más si un compañero también está al lado del rival	Bites harder if a teammate is also next to the rival
 Sapo	Toad
 Lengüetazo	Tongue Slap
 Lengua	Tongue

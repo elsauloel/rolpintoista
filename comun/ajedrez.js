@@ -57,7 +57,7 @@ const tablero = RAD => {
   // `G.sigue`: la ficha que quedó a mitad de su jugada. `G.debe`: ya jugó el bicho, falta su Summoner (ese índice + 1). `G.hecho`: ya jugó el Summoner (índice + 1) y su bicho todavía puede. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
     avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.', corto: 'Vuela y junta las cajitas'},
-    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: si el rival tiene al lado a otro héroe de su equipo.', corto: 'Muerde más si el rival está acompañado'},
+    lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.', corto: 'Muerde más si un compañero también está al lado del rival'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };

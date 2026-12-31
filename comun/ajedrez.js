@@ -48,7 +48,7 @@ const tablero = RAD => {
     debuffer: {n: 'Debuffer', ico: '💀', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
       {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, txt: 'No hace daño. Por una ronda, hasta que el Debuffer termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.'}]},
-    summoner: {n: 'Summoner', ico: '🦌', v: 6, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
+    summoner: {n: 'Summoner', ico: '🦌', v: 7, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.'}]}
   };

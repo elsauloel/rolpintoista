@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231e"></script>
+<script src="tres-copas.js?v=ajedrez1231f"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231e"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231e"></script>
+<script src="ajedrez.js?v=ajedrez1231f"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231f"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17545,7 +17545,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
       g = m('', {it: 'bomba', ve: [0]}); si(ir(g, id(6, 5)), 'termina ahí'); igual([g.P[6].p, g.P[0].it], [id(6, 5), 'bomba']);
       g = m('potas', {it: 'bomba', ve: [0]}); si(ir(g, c)); igual([g.P[0].it, g.P[6].nue], ['potas', 'bomba'], 'hay que elegir'); si(A.jugar(g, {i: 6, elige: 'bomba'})); igual([g.P[0].it, g.P[6].nue, g.sue.map(z => [A.dist(z.c, g.P[6].p), z.it])], ['bomba', '', [[1, 'potas']]], 'la otra cae al lado del Avispón');
       g = m('potas', {it: 'bomba', ve: [0]}); ir(g, c); A.pasar(g); igual([g.P[0].it, g.P[6].nue, g.sue[0].it], ['potas', '', 'bomba'], 'sin elegir, sigue con la suya');
-      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 6, ''], 'la trampa la sufre él');
+      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 7, ''], 'la trampa la sufre él');
       g = m('', {}); const s = A.sinCajas(g, 6, c); cierto(s && !s.includes(id(6, 5)), 'la puede esquivar'); g.P[4].p = id(6, 5); igual(A.cajasDe(g, 6, [id(5, 5), id(6, 5), id(7, 5)]), [], 'no la saca de abajo de otro');
       g = m('', {it: 'bomba', ve: [0]}); g.P[6].rol = 'lobo'; igual([A.pasos(g, 6).has(id(6, 5)), A.cajasDe(g, 6, [id(5, 5), id(6, 5)]).length], [false, 0], 'el Lobo no'); }
   }

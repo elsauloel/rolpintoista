@@ -51,4 +51,9 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Espíritu**: el matón frágil: pega durísimo y cae rápido. Se deja como está (dueño: «Ok, queda»).
 - **Medido**: **50** (990 partidas, ±3), pero depende del tamaño: 58 con equipos de 3, 52 con 4, 40 con 5. Vida 7 → 58 (65 / 59 / 50) · mueve 4 → 53 · vida 5 → 41.
 
-### Siguiente: 🛡️ Tanque
+### 🛡️ Tanque: hecho (2026-12-31)
+- **Espíritu**: el muro que protege a los demás. Su problema era no llegar a ponerse donde hace falta (se movía 2, como los de rango, sin nada para acercarse).
+- **Medido** (990 partidas, ±3; partía de 46): **mueve 3 → 52** · vida 12 → 50 · vida 10 → 41.
+- **Ajuste** (dueño): **se mueve 3**.
+
+### Siguiente: 🗡️ Asalto

@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231p"></script>
+<script src="tres-copas.js?v=ajedrez1231q"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231p"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231p"></script>
+<script src="ajedrez.js?v=ajedrez1231q"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231q"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17913,7 +17913,7 @@ prueba('♟️ Ajedrez: la Embestida empuja 2 casillas (2026-12-31): contra un o
 prueba('♟️ Ajedrez: la zona de peligro de un rival (2026-12-31): lo que camina más lo que pega, con los skills que tenga listos', () => {
   const A = AjedrezTutorial.AJ, id = A.id, C = id(5, 5), arma = (rol, o = {}, ...otros) => { const G = {...A.vacia('bosque', 3, 0), paso: 'jugar', ronda: 2, prim: 0, P: [{...A.ficha(rol, 1, C), it: '', cd: [0, 0], ...o}, ...otros], ter: {}, fg: 'no', cj: 'no', sue: [], ult: {n: 1, ev: []}}; return G; };
   const hasta = (z, n, q) => igual([...z].sort((a, b) => a - b), A.CEL.filter(c => c !== C && A.dist(c, C) <= n).sort((a, b) => a - b), q), lejos = z => Math.max(...[...z].map(c => A.dist(c, C)));
-  hasta(A.peligro(arma('tanque'), 0), 3, 'Tanque: camina 2 y pega al lado'); igual(lejos(A.peligro(arma('shooter', {cd: [3, 3], raiz: 1}), 0)), 4, 'Shooter con raíces: su Disparo, desde donde está'); igual(lejos(A.peligro(arma('shooter', {cd: [0, 3], raiz: 1}), 0)), 5, 'con el Tiro cargado listo, 5');
+  hasta(A.peligro(arma('tanque'), 0), 4, 'Tanque: camina 3 y pega al lado'); igual(lejos(A.peligro(arma('shooter', {cd: [3, 3], raiz: 1}), 0)), 4, 'Shooter con raíces: su Disparo, desde donde está'); igual(lejos(A.peligro(arma('shooter', {cd: [0, 3], raiz: 1}), 0)), 5, 'con el Tiro cargado listo, 5');
   { const m = arma('debuffer', {cd: [3, 3]}); hasta(A.peligro(m, 0), 6, 'Debuffer: 3 y 3'); }
   // El que ya jugó: su próximo turno es en la ronda que viene, con una menos de espera.
   const w = o => A.peligro(arma('warrior', {raiz: 0, ...o}), 0).size; cierto(w({cd: [3, 0]}) > w({cd: [3, 1]}), 'la Embestida agranda la zona'); igual(w({cd: [3, 1], jugo: true}), w({cd: [3, 0]}), 'le vuelve a tiempo'); igual(w({cd: [3, 2], jugo: true}), w({cd: [3, 1]}), 'todavía no');
@@ -17949,7 +17949,7 @@ prueba('♟️ Ajedrez: la pelea para aprender (2026-12-30): cada paso se puede 
     if(s.fin) hace({i: s.i, at: p.p, t: '', b: -1}, 'terminar'); else hace({i: s.i, at: s.at == null ? p.p : s.at, t: it ? '' : s.t || '', b, espera: true, ...(it ? {usa: true} : {}), ...(s.t === 'bola' ? {c: G.P[b].p} : {}), ...(s.t ? {} : {queda: true})}, 'paso ' + n);
     if(s.cierra && G.sigue === s.i) hace({i: s.i, at: G.P[s.i].p, t: '', b: -1}, 'cierra'); rival(); vidas.push(v());
   });
-  igual(vidas, ['4,5,8,2,6,2', '4,5,8,0,6,2', '4,2,8,0,6,2', '4,5,8,0,6,2', '4,5,8,0,6,2', '6,3,8,0,6,2', '6,3,8,0,5,0'], 'las vidas, paso a paso');
+  igual(vidas, ['4,5,8,2,6,2', '4,5,8,0,6,2', '4,2,8,0,6,2', '4,5,8,0,6,2', '4,5,8,0,6,2', '6,3,8,0,6,2', '4,3,8,0,5,0'], 'las vidas, paso a paso');
   igual([G.ronda, G.turno, A.limite(G, 3)], [2, 0, 1], 'llega a la ronda 2, y en la 3 se prende el borde');
   let k = 0; while(A.gana(G) < 0 && k++ < 30){ hace(A.sugerir(G, 0), 'libre'); rival(); } igual([A.gana(G), G.ronda >= 3], [0, true], 'se gana, y se llega a ver el fuego');
 });

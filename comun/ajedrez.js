@@ -33,7 +33,7 @@ const tablero = RAD => {
     asalto: {n: 'Asalto', ico: '🗡️', v: 7, m: 5, a: 2, r: 1, golpe: 'Puñalada', sk: [
       {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +1. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 2, txt: '2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
-    tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 2, a: 2, r: 1, golpe: 'Escudazo', sk: [
+    tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 3, a: 2, r: 1, golpe: 'Escudazo', sk: [
       {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
       {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [

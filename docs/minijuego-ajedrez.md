@@ -131,6 +131,8 @@ El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52)
 
 ## El tablero y los escenarios
 
+> 🚨 **Zonas de los rivales** (dueño, 2026-12-31): un botón entre los de arriba (tecla Z) pinta de una vez las zonas de todos los rivales que se ven: amarillo, hasta dónde se mueven; rojo, hasta dónde más pueden pegar (`ajVerZona`, `ajZonas`). No tapa las luces propias (las casillas verdes del héroe elegido) y no se guarda entre partidas.
+
 > 🌌 **El fondo** (dueño, 2026-12-31): el tablero flota sobre una nebulosa violeta y turquesa (`taberna/nebulosa.jpg`, una imagen fija dibujada con código; `.tablero` en `taberna.css`), igual en los tres escenarios. La eligió entre tres bocetos (galaxia grande, nubes, galaxia chica al costado). El sitio suelto la copia `armar_ajedrez.py`.
 **El tamaño sale de la cantidad de fichas** (dueño, 2026-12-27: «un mínimo con 3 fichas… cada héroe adicional aumente en 1 el tamaño del mapa»): con tres, el de abajo; una ficha más, un anillo más (4 → 127 casillas, 5 → 169, 8 → 331), con los obstáculos en la misma proporción. Las filas de salida también crecen (3, 4, 4, 5, 5, 6) para que el medio no quede larguísimo. Medido: las partidas duran 5,8 rondas con tres y 9 con ocho, y las clases quedan más parejas cuanto más grande. En el código, cada tamaño es el mismo motor armado con otro radio (`Ajedrez.de(D)`).
 

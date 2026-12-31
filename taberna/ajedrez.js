@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231o').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231p').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -183,6 +183,15 @@ function ajVerCd(si){ if(si && ajCel() && ajVeIt) ajVerItems(false); ajVeCd = si
 // Mientras se ponen los héroes, y hasta la primera jugada, el emoji del rol al lado de la vida (dueño, 2026-12-27: «para no tener que hacer zoom»).
 const ajPoniendo = () => { const G = D.aj; return AJ.ubicando(D) || (G.paso === 'jugar' && G.ronda === 1 && !(G.sigue >= 0) && !G.P.some(p => p.jugo)); };
 // 🎭 Y durante la partida, con el botón (dueño, 2026-12-27); se acuerda.
+// 🚨 Las zonas de todos los rivales a la vez (dueño, 2026-12-31): amarillo, hasta dónde se mueven; rojo, hasta dónde más pueden pegar. No se guarda: se prende cuando hace falta.
+let ajVeZona = false, ajZonaMemo = ['', null];
+function ajVerZona(si){ ajVeZona = si; if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
+function ajZonas(G){
+  const yo = ajMiLado(), l = G.P.map((p, i) => i).filter(i => G.P[i].e !== yo && AJ.viva(G.P[i]) && !(ajT.figuras[i] && ajT.figuras[i].oculto));
+  const k = G.ronda + '|' + G.turno + '|' + yo + '|' + l.join() + '|' + G.P.map(p => [p.p, p.v, p.cd, p.raiz, p.jugo, p.prov, p.mal, p.sig].join()).join(';') + '|' + JSON.stringify(G.ter || 0);
+  if(ajZonaMemo[0] !== k){ const mu = new Set(), pe = new Set(); l.forEach(i => { AJ.pasos(G, i).forEach((_, c) => mu.add(c)); mu.add(G.P[i].p); AJ.peligro(G, i).forEach(c => pe.add(c)); }); l.forEach(i => mu.delete(G.P[i].p)); ajZonaMemo = [k, {mu, pe}]; }
+  return ajZonaMemo[1];
+}
 let ajVeRol = false; try{ ajVeRol = localStorage.getItem('ajVeRoles') === '1'; }catch(_){}
 const ajRolVa = () => ajVeRol || !!(D && D.aj && D.aj.P && ajPoniendo());
 function ajVerRol(si){ if(D.aj && D.aj.P && ajPoniendo()) toast(si ? '🎭 Los roles van a quedar a la vista toda la partida.' : '🎭 Los roles se ven hasta la primera jugada.'); ajVeRol = si; try{ localStorage.setItem('ajVeRoles', si ? '1' : '0'); }catch(_){} if(ajEs() && !ajCorre) ajPintarTablero(); ajPintarHud(); }
@@ -451,6 +460,7 @@ function ajPintarTablero(){
   // Hasta dónde se mueve el rival que se tocó: solo eso. Si quedó marcado como blanco (en el teléfono espera el ✔), además del rojo.
   const pq = ajPendiente() && ajPend.q, mi = ajCorre ? -1 : ajMirado() >= 0 ? ajMirado() : pq && pq.f >= 0 && G.paso === 'jugar' && G.P[pq.f].e !== G.turno && ajSel && !ajDonde().size ? pq.f : -1;
   if(mi >= 0){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408 && !(pq && luz[c] === 0xf02008)) delete luz[c]; }); AJ.pasos(G, mi).forEach((_, c) => { if(c !== G.P[mi].p && !luz[c]) luz[c] = 0xffc400; }); ajPeligro(mi).forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }   // (amarillo, hasta dónde se mueve; rojo, hasta dónde más puede pegar)
+  if(ajVeZona && mi < 0 && !ajCorre && G.paso === 'jugar'){ const z = ajZonas(G); z.mu.forEach(c => { if(!luz[c]) luz[c] = 0xffc400; }); z.pe.forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }
   { const r = mi >= 0 ? {l: [], cj: []} : ajRecorre(); if(!ajSel || !ajSel.salta) r.l.slice(1).forEach(c => { if(luz[c] !== 0xf02008) luz[c] = 0xffe9a8; }); r.cj.forEach(c => { luz[c] = 0xffb400; }); const ofrece = r.cj.length ? [] : ajOfrece(); ajT.lleva(r.cj.length ? r.cj : ofrece, ofrece.length ? '🎁 ¡La puede juntar!' : ajDudaVa() ? '🎁 ¿La junta?' : ajSel && AJ.esInv(ajP()[ajSel.i]) ? '🎁 ¡Para el Summoner!' : '🎁 ¡Se la lleva!', ofrece.length > 0); ajT.duda(!ajCorre && ajDudaVa()); }   // por dónde pasa, si junta una cajita
   ajT.pintarLuces(luz, G.paso === 'ubicar' && ajMiTurno() && !!ajPone && !ajFaltaBicho() && !ajPendiente()); ajT.blancos(bla); ajT.elegir(ajSel ? ajSel.i : -1); ajT.une(ajSel ? ajSel.i : -1, ajPareja()); const pd = ajPendiente() && ajMiTurno() ? ajPend.q : null; if(pd) ajT.confirma(ajGiros().length ? -1 : pd.f, pd.c, ajGiros().length > 0, ajCel()); else ajT.confirma(ajSel && !ajCorre && !ajManda && ajMiTurno() && G.paso === 'jugar' && (ajSel.at !== G.P[ajSel.i].p || ajUsando()) ? ajSel.i : -1);
 }
@@ -784,6 +794,7 @@ const AJ_BOT = {
   '#aj-todo': ['⤢ Ver todo', 'De un toque, la cámara vuelve a mostrar el tablero entero. Es el mismo que está adentro de 🎥 Cámara.'],
   '#aj-ve-it': ['🎒 Consumibles', 'Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre. Los rivales no lo ven, y vos no ves los de ellos. Se prende y se apaga.'],
   '#aj-ve-cd': ['⏳ Cooldowns', 'Después de usar un skill hay que esperar unas rondas para repetirlo. Esto muestra, sobre cada héroe de todos los equipos, sus skills: ✔ si está listo, o cuántas rondas le faltan. Sirve para saber qué te pueden hacer. Se prende y se apaga.'],
+  '#aj-ve-zona': ['🚨 Zonas de los rivales', 'Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pueden mover; en rojo, hasta dónde más pueden pegar. Se prende y se apaga.'],
   '#aj-ve-rol': ['🎭 Roles', 'Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Support… Se prende y se apaga.'],
   '#aj-cam': ['🎥 Cámara', 'Abre los botones para acercar, alejar y girar el tablero, y para elegir si la cámara sigue sola al equipo que le toca.'],
   '#aj-teclas': ['⌨️ Teclas', 'La lista de teclas para jugar más rápido.'],
@@ -830,7 +841,7 @@ function ajPintarHud(){
   if(!ajEs()) return;
   // El comando de girar el cepo va justo encima del nombre del héroe, tenga los renglones que tenga abajo.
   if(ajGiros().length) requestAnimationFrame(() => { const n = document.querySelector('.aj-nom'), c = $('#aj-3d'); if(n && c) c.style.setProperty('--gira', Math.max(12, Math.round(c.getBoundingClientRect().bottom - n.getBoundingClientRect().top + 8)) + 'px'); });
-  { const b = $('#aj-ve-it'); b.classList.toggle('va', ajVeIt); b.setAttribute('aria-pressed', ajVeIt); const c = $('#aj-ve-cd'); c.classList.toggle('va', ajVeCd); c.setAttribute('aria-pressed', ajVeCd); const r = $('#aj-ve-rol'); r.classList.toggle('va', ajVeRol); r.setAttribute('aria-pressed', ajVeRol); }
+  { const b = $('#aj-ve-it'); b.classList.toggle('va', ajVeIt); b.setAttribute('aria-pressed', ajVeIt); const c = $('#aj-ve-cd'); c.classList.toggle('va', ajVeCd); c.setAttribute('aria-pressed', ajVeCd); const r = $('#aj-ve-rol'); r.classList.toggle('va', ajVeRol); r.setAttribute('aria-pressed', ajVeRol); const z = $('#aj-ve-zona'); z.classList.toggle('va', ajVeZona); z.setAttribute('aria-pressed', ajVeZona); }
   const G = D.aj, t = G && G.paso === 'armar' && (ajPrac() || !AJ.plata(D)) ? '' : ajEstadoTxt();   // (armando la partida sin plata, el menú del medio ya lo dice: el cartelito quedaba tapado atrás; dueño, 2026-12-31)
   // Primero, la ronda y, con un héroe elegido, cuál es (dueño, 2026-12-27); en el teléfono lo dice encima de los botones (`aj-nom`). `--mas`: cuánto baja lo que va debajo del cartel.
   const nom = ajSel && ajMiTurno() && !ajExp && ajMirado() < 0 ? ajNombre(ajSel.i) : '', cab = [G && G.P && G.paso === 'jugar' ? `<span>Ronda ${G.ronda}</span>` : '', nom].filter(Boolean).join(' · '), est = ajHtml('#aj-estado', (cab ? `<b class="aj-quien">${cab}</b>` : '') + esc(t)); est.classList.toggle('mio', /^(👉|👇|👆|👣)/.test(t)); est.classList.toggle('con', !!cab); $('#tablero').style.setProperty('--mas', Math.max(0, est.offsetHeight - 42) + 'px');
@@ -970,7 +981,7 @@ function ajCamara(si){ ajCamSigue(); if(si !== false) ajTeclas(false); const c =
 // ⌨️ Las teclas, en la compu (dueño, 2026-12-27: «que haya algún lugar en el mapa para ver los hotkeys»). La lista sale de acá, y las teclas hacen lo que dice cada renglón.
 const AJ_TECLAS = [
   ['Tu turno', [['Tab', 'Elegir al siguiente héroe'], ['A', 'Ataque'], ['1', 'Primer skill'], ['2', 'Segundo skill'], ['3', 'Consumible'], ['Enter', 'Confirmar'], ['← →', 'Girar el cepo o el muro'], ['F', 'Terminar el turno'], ['Esc', 'Cancelar']]],
-  ['Para ver', [['Q', 'Consumibles'], ['W', 'Cooldowns'], ['E', '¿Qué es?'], ['R', 'Todo el tablero'], ['T', 'Roles'], ['C', 'Crónica'], ['M', 'Música']]],
+  ['Para ver', [['Q', 'Consumibles'], ['W', 'Cooldowns'], ['E', '¿Qué es?'], ['R', 'Todo el tablero'], ['T', 'Roles'], ['Z', 'Zonas de los rivales'], ['C', 'Crónica'], ['M', 'Música']]],
   ['Con el mouse', [['Clic derecho', 'Cancelar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Girar la cámara'], ['Arrastrar con rueda', 'Mover el mapa']]]];
 function ajTeclas(si){ const c = $('#aj-teclas-caja'), b = $('#aj-teclas'), va = si == null ? c.hidden : si; if(c.hidden === !va) return; if(va) ajCamara(false); c.hidden = !va; b.classList.toggle('va', va); b.setAttribute('aria-expanded', va);
   if(va) c.innerHTML = AJ_TECLAS.map(([t, l]) => `<section><b>${t}</b><dl>${l.map(([k, q]) => `<dt><kbd>${k}</kbd></dt><dd>${q}</dd>`).join('')}</dl></section>`).join(''); }
@@ -991,7 +1002,7 @@ function ajClic(ev){
   if(b.dataset.ajSentar != null && b.closest('.aj-sentate')) return ajSentarme(b.dataset.ajSentar);
   if(q.ajInvita) return dueloInvita(q.ajInvita);
   if(b.dataset.ajTraer != null) return abrirPlata('sentar');
-  if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt); if(b.id === 'aj-ve-cd') return ajVerCd(!ajVeCd); if(b.id === 'aj-ve-rol') return ajVerRol(!ajVeRol);
+  if(b.id === 'aj-que-es') return ajQueEs(); if(b.id === 'aj-ve-it') return ajVerItems(!ajVeIt); if(b.id === 'aj-ve-cd') return ajVerCd(!ajVeCd); if(b.id === 'aj-ve-rol') return ajVerRol(!ajVeRol); if(b.id === 'aj-ve-zona') return ajVerZona(!ajVeZona);
   if(b.id === 'aj-teclas') return ajTeclas(); if(b.id === 'aj-cam'){ ajCamara(); return; } if(b.id === 'aj-cam-sigue'){ ajSigueCam = !ajSigueCam; try{ localStorage.setItem('ajCamSigue', ajSigueCam ? '1' : '0'); }catch(_){} ajCamSigue(); return ajSigueCam ? ajEnfoca() : ajT.camaraMueve('todo'); } if(q.ajCam) return ajT.camaraMueve(q.ajCam);
   if(q.ajObs) return conMesa(M => AJ.ponerObstaculos(M, q.ajObs)).then(avisar);
   if(q.ajCajas) return conMesa(M => AJ.ponerCajas(M, q.ajCajas)).then(avisar);
@@ -1088,11 +1099,11 @@ document.addEventListener('keydown', ev => {
 });
 // Las de mirar: sirven también en el turno del otro. La F termina el turno. Con la Crónica abierta, la C la cierra.
 document.addEventListener('keydown', ev => {
-  const k = ev.key.toLowerCase(); if(!'qwertfcm'.includes(k) || k.length > 1 || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
+  const k = ev.key.toLowerCase(); if(!'qwertzfcm'.includes(k) || k.length > 1 || ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || ajCel() || !ajEs() || /INPUT|SELECT|TEXTAREA/.test((ev.target || {}).tagName)) return;
   if(document.querySelector('.cfj-fondo') || !$('#velo-reglas').hidden) return; if(k === 'm') return $('#btn-musica').click(); if(k === 'c') return $('#btn-cronica').click();
   if(!$('#cronica').hidden || $('#aj-camara').hidden) return;
   if(k === 'f'){ if(ajGuia.va() && ajGuia.estado.her >= 0 || !ajMiTurno() || !AJ.enTablero(D)) return; if(!ajSel) return toast('Primero elegí un héroe: tocalo, o con Tab.'); ev.preventDefault(); return ajAccion('nada?'); }
-  if(k === 'r') return ajT.camaraMueve('todo'); $({q: '#aj-ve-it', w: '#aj-ve-cd', e: '#aj-que-es', t: '#aj-ve-rol'}[k]).click();
+  if(k === 'r') return ajT.camaraMueve('todo'); $({q: '#aj-ve-it', w: '#aj-ve-cd', e: '#aj-que-es', t: '#aj-ve-rol', z: '#aj-ve-zona'}[k]).click();
 });
 document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && !$('#aj-teclas-caja').hidden) ajTeclas(false); });
 // Tab, en la compu (dueño, 2026-12-27): en tu turno, elige al siguiente héroe tuyo que puede jugar, de izquierda a derecha (con Mayúsculas, al revés). Los de un compañero no: esos se piden tocándolos.

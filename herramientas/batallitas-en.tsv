@@ -1351,3 +1351,8 @@ Todavía no hizo nada. Para elegir a otro, cancelá.	It hasn't done anything yet
 🔗 Actúa después	🔗 Plays next
 💥 Ojo: con el Tiro cargado no te movés en este turno	💥 Careful: with the Charged Shot you don't move this turn
 💥 Ojo: si te movés, en este turno no hay Tiro cargado	💥 Careful: if you move, no Charged Shot this turn
+Zonas de los rivales	Rival zones
+Zonas de los rivales: hasta dónde se pueden mover y hasta dónde pueden pegar, todos a la vez	Rival zones: how far they can move and how far they can hit, all at once
+Zonas	Zones
+🚨 Zonas de los rivales	🚨 Rival zones
+Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pueden mover; en rojo, hasta dónde más pueden pegar. Se prende y se apaga.	Shows every rival's zones at once: yellow, how far they can move; red, how much further they can hit. Toggles on and off.

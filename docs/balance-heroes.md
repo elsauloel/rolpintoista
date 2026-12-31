@@ -43,4 +43,8 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Espíritu** (dueño): cañón de cristal: mucho daño en área, muy frágil. Se deja como está.
 - **Medido**: con el Tirador y el Brujo ya ajustados bajó solo de 54 a **50** (750 partidas, ±3,5). No pide ajuste.
 
-### Siguiente: ✚ Support
+### ✚ Support: hecho, sin cambios (2026-12-31)
+- **Espíritu** (dueño): mitad y mitad: cura y da envión. Se deja como está. (Ojo: el Envión no repite una habilidad en espera: no hay «dos Tiros cargados seguidos».)
+- **Medido**: **47** (990 partidas, ±3); con 7 de vida caería a 42. La compu planifica mal el Envión: entre personas rinde más.
+
+### Siguiente: 🪓 Warrior

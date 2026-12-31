@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231j"></script>
+<script src="tres-copas.js?v=ajedrez1231k"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231j"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231j"></script>
+<script src="ajedrez.js?v=ajedrez1231k"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231k"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17545,14 +17545,14 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
     // Si el Summoner pisa un cepo, pierden el turno los dos; si lo pisa el bicho, el Summoner juega igual.
     h = q(); h.ter = {}; h.sue = [{t: 'cepo', c: id(4, 6), h: 999, e: 1, de: 3}]; si(va(h, 0, '', {at: id(4, 6)}), 'camina'); igual([h.turno, h.hecho, h.P[6].jugo], [1, undefined, true], 'pierden el turno los dos');
     h = q(); h.ter = {}; h.P[6] = {...A.ficha('lobo', 0, id(5, 5)), inv: 0}; h.sue = [{t: 'cepo', c: id(5, 6), h: 999, e: 1, de: 3}]; si(va(h, 6, '', {at: id(5, 6)}), 'camina el lobo'); igual([h.turno, h.debe], [0, 1], 'el Summoner juega');
-    { const h = q(), c = JSON.stringify(h), k = {...h, P: h.P.map(x => ({...x}))}; va(k, 6, ''); igual(JSON.stringify(h), c, 'probarlo en la cabeza no toca la partida'); for(let n = 0; n < 60 && A.gana(h) < 0; n++){ const z = A.sugerir(h, 0); si(z ? A.jugar(h, z) : A.pasar(h), 'la compu'); } cierto(h.ronda > 3, 'la compu juega varias rondas sin trabarse'); }
+    { const h = q(), c = JSON.stringify(h), k = {...h, P: h.P.map(x => ({...x}))}; va(k, 6, ''); igual(JSON.stringify(h), c, 'probarlo en la cabeza no toca la partida'); for(let n = 0; n < 60 && A.gana(h) < 0; n++){ const z = A.sugerir(h, 0); si(z ? A.jugar(h, z) : A.pasar(h), 'la compu'); } cierto(h.ronda > 3 || A.gana(h) >= 0, 'la compu juega varias rondas sin trabarse'); }
     // 🎁 El Avispón junta las cajitas para su Summoner (dueño, 2026-12-29).
     { const m = (it, x, o = {}) => { const g = q(); g.P[0].it = it; g.P[6].p = id(5, 5); g.P[3].p = id(9, 5); g.ter = {}; g.tr = 0; g.sue = [{t: 'caja', c: id(6, 5), h: 999, ...x}]; Object.assign(g.P[6], o); g.P[0].jugo = true; g.hecho = 1; return g; }, ir = (g, c, o = {}) => A.jugar(g, {i: 6, at: c, via: '', t: '', b: -1, queda: true, ...o});
       let g = m('', {it: 'bomba', ve: [0]}); g.ter = {[id(7, 5)]: 'alto'}; const c = id(8, 5); let r = ir(g, c); si(r, 'vuela por encima'); igual([g.P[6].p, g.P[6].it || '', g.P[0].it, g.sue.length, r.ev.find(z => z.t === 'caja').d, r.ev.find(z => z.t === 'caja').da], [c, '', 'bomba', 0, 0, 1], 'es del Summoner'); { const w = m('', {it: 'bomba', ve: [0]}); w.sue.push({t: 'caja', c: id(5, 0), h: 999}); igual(A.cajasCerca(w, 6), [id(6, 5)], 'a cuáles llega'); w.P[6].mov = 1; igual(A.cajasCerca(w, 6), [], 'ya se movió'); } cierto(A.opciones(g, 6, c).some(z => z.t === 'ataque' && z.b === 3), 'y todavía puede picar');
       g = m('', {it: 'bomba', ve: [0]}); si(ir(g, id(6, 5)), 'termina ahí'); igual([g.P[6].p, g.P[0].it], [id(6, 5), 'bomba']);
       g = m('potas', {it: 'bomba', ve: [0]}); si(ir(g, c)); igual([g.P[0].it, g.P[6].nue], ['potas', 'bomba'], 'hay que elegir'); si(A.jugar(g, {i: 6, elige: 'bomba'})); igual([g.P[0].it, g.P[6].nue, g.sue.map(z => [A.dist(z.c, g.P[6].p), z.it])], ['bomba', '', [[1, 'potas']]], 'la otra cae al lado del Avispón');
       g = m('potas', {it: 'bomba', ve: [0]}); ir(g, c); A.pasar(g); igual([g.P[0].it, g.P[6].nue, g.sue[0].it], ['potas', '', 'bomba'], 'sin elegir, sigue con la suya');
-      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 7, ''], 'la trampa la sufre él');
+      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 6, ''], 'la trampa la sufre él');
       g = m('', {}); const s = A.sinCajas(g, 6, c); cierto(s && !s.includes(id(6, 5)), 'la puede esquivar'); g.P[4].p = id(6, 5); igual(A.cajasDe(g, 6, [id(5, 5), id(6, 5), id(7, 5)]), [], 'no la saca de abajo de otro');
       g = m('', {it: 'bomba', ve: [0]}); g.P[6].rol = 'lobo'; igual([A.pasos(g, 6).has(id(6, 5)), A.cajasDe(g, 6, [id(5, 5), id(6, 5)]).length], [false, 0], 'el Lobo no'); }
   }

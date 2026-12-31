@@ -56,4 +56,8 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Medido** (990 partidas, ±3; partía de 46): **mueve 3 → 52** · vida 12 → 50 · vida 10 → 41.
 - **Ajuste** (dueño): **se mueve 3**.
 
-### Siguiente: 🗡️ Asalto
+### 🗡️ Asalto: hecho, sin cambios (2026-12-31)
+- **Espíritu**: el que se mete atrás a cazar a los frágiles. Se deja como está (dueño).
+- **Medido** (ya con el Tanque en 3): **50** (990 partidas, ±3) · vida 8 → 51 · mueve 4 → 49 · vida 6 → 42.
+
+### Siguiente: 🦌 Summoner

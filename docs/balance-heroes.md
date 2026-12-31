@@ -34,4 +34,9 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Medido** (990 partidas cada uno, ±3; partía de 43): Tiro cargado 4 de daño → 56 · vida 6 → 54 · alcance 5 → 52 · disparo 3 → 61.
 - **Ajuste**: **Tiro cargado de 3 a 4 de daño** (premia quedarse quieto; lo demás igual). Si resultara mucho en manos de personas (la compu usa mal ese tiro), la alternativa era dejarlo en 3 con espera 1 (sin medir).
 
-### Siguiente: 🐈‍⬛ Debuffer
+### 🐈‍⬛ Debuffer: hecho (2026-12-31)
+- **Espíritu** (dueño): el que debilita para que rematen los demás; un brujo que molesta y cuesta sacarse de encima. La Maldición no se toca (dueño: bajarle la espera «va a ser muy explotable»; bien usada rinde mucho, y la compu no la sabe usar: por eso mide bajo).
+- **Medido** (990 partidas cada uno, ±3; partía de 46): Maldición espera 1 → 46 · alcance 5 → 46 · suma 2 por golpe → 48 · Raíces 2 de daño → 48 · Raíces espera 1 o alcance 4 → 44 · vida 8 → 51 · ataque de 1 que drena 1 → 37 · ataque de 2 que drena 1 → 61 · **Raíces que drenan 1 → 49** · pegarle al maldito cura 1 al que pega → 50, al Debuffer → 50 · vida 8 + Raíces que drenan → 54 · vida 8 + maldito que cura al que pega → 56 · las tres → 57.
+- **Ajuste**: **las Raíces le devuelven 1 de vida** (idea del dueño: el brujo que drena), con la vida en 7; y de yapa **1 de daño a los rivales que estén justo en la línea** (pocos casos; sin medir). Si se sintiera flojo: vida 8 (54).
+
+### Siguiente: 🧙 Mago

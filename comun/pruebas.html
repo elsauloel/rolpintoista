@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231m"></script>
+<script src="tres-copas.js?v=ajedrez1231n"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231m"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231m"></script>
+<script src="ajedrez.js?v=ajedrez1231n"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231n"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17491,6 +17491,11 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
     const k = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5]); k.ter = {}; k.P[1].mal = 1; k.P[1].malDe = 0; k.P[1].ven = 0; igual(A.pasar(k, [0]).error || k.P[1].mal, 0, 'si le pasan el turno, también se va');
   }
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 7, '4 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');
+  // 🌿 Las Raíces drenan 1 y le pegan 1 al rival que esté justo en la línea (dueño, 2026-12-31); donde la línea pasa entre dos casillas, a ninguno.
+  { const arma = recta => { const h = G(['debuffer', 0, 0, 4], ['tanque', 1, 5, 4], ['warrior', 1, 6, 6]), o = h.P[0].p, c = A.CEL.find(x => A.dist(o, x) === (recta ? 3 : 2) && (A.linea(o, x, 1)[0] === A.linea(o, x, -1)[0]) === recta); h.P[1].p = c; h.P[2].p = A.linea(o, c, 1)[0]; h.P[0].v = 5; return h; };
+    let h = arma(true); si(va(h, 0, 'raices', 1), 'las raíces'); igual([h.P[1].v, h.P[1].raiz, h.P[2].v, h.P[2].raiz, h.P[0].v], [10, 1, 5, 0, 6], 'frena y le saca 1 al blanco, 1 al de paso (sin frenarlo) y drena 1');
+    h = arma(true); h.P[0].v = 7; si(va(h, 0, 'raices', 1), 'con la vida llena'); igual(h.P[0].v, 7, 'no pasa del máximo');
+    h = arma(false); si(va(h, 0, 'raices', 1), 'en diagonal'); igual([h.P[1].v, h.P[2].v, h.P[0].v], [10, 6, 6], 'la línea pasa entre dos casillas: al de al lado no lo toca'); }
   // Termina y paga.
   D.aj.P.forEach(p => { p.it = ''; if(p.e) p.v = 0; }); const k0 = D.aj.P.findIndex(p => p.e); D.aj.P[k0].v = 1; D.aj.P[k0].p = A.id(4, 9); const w = D.aj.P.findIndex(p => !p.e && p.rol === 'warrior'); D.aj.P[w].p = A.id(5, 9); D.aj.turno = 0; si(A.mover(D, 0, {i: w, at: A.id(5, 9), via: '', t: 'ataque', b: k0}), 'el último golpe');
   igual(D.fase + D.aj.gana, 'fin0', 'gana el grupo'); igual(D.sillas.map(s => s.f).join(), '25,24', 'cada uno cobra el doble de lo que puso'); igual(JSON.stringify(TresCopas.deltas(D).map(x => x.d == null ? x : x.d)).length > 0, true, 'y se paga en la ficha');

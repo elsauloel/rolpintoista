@@ -37,7 +37,7 @@ Un aliado que ya jugó esta ronda vuelve a jugar.	An ally who already played thi
 Brujo	Warlock
 Maleficio	Hex
 Raíces	Roots
-1 de daño, y no se mueve en su próximo turno.	1 damage, and the target can't move on its next turn.
+1 de daño, y no se mueve en su próximo turno. Al que las lanza le devuelven 1 de vida. Si hay rivales justo en la línea, 1 de daño a cada uno.	1 damage, and the target can't move on its next turn. The caster gets 1 health back. Rivals standing right on the line take 1 damage each.
 Maldición	Curse
 No hace daño. Por una ronda, hasta que el Brujo termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.	Deals no damage. For one round, until the Warlock finishes his next turn, the cursed hero hits for 1 less and every hit they take costs them 1 more. If they still haven't played by then, it lasts through their turn too.
 Invocador	Summoner

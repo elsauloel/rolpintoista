@@ -46,7 +46,7 @@ const tablero = RAD => {
       {t: 'curar', n: 'Curar', ico: '💚', esp: 2, alc: 3, txt: 'Un aliado (o él mismo) recupera 3 de vida y se le va todo lo malo: veneno, raíces, maldición y provocación. También sirve si está sano pero tiene algo de eso.'},
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '💀', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
-      {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno.'},
+      {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno. Al que las lanza le devuelven 1 de vida. Si hay rivales justo en la línea, 1 de daño a cada uno.'},
       {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, txt: 'No hace daño. Por una ronda, hasta que el Debuffer termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.'}]},
     summoner: {n: 'Summoner', ico: '🦌', v: 6, m: 2, a: 2, r: 2, golpe: 'Abejas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Aparece a su lado el bicho con el que vino.'},
@@ -453,12 +453,20 @@ const tablero = RAD => {
         const o = N.filter(q => dist(pos(q), c) <= 1); if(prov < 0 || o.includes(prov)) out.push({t: s.t, k, b: -1, ob: o, d: s.d, c, cen: o.find(q => pos(q) === c) ?? -1, zona: [c, ...VEC[c]]}); });   // (`cen`: al que le da de lleno; a los demás, 1 menos; dueño, 2026-12-29)
       else if(s.t === 'curar') ami.forEach(j => { if((G.P[j].v < rol(G.P[j]).v || enfermo(G, j)) && (j === i || llega(j, s.alc))) uno(j); });
       else if(s.t === 'envion') ami.forEach(j => { if(j !== i && G.P[j].jugo && G.P[j].rol !== 'support' && !esInv(G.P[j]) && dist(at, pos(j)) <= s.alc) uno(j); });
-      else riv.forEach(j => { if(blanco(j) && llega(j, s.alc)) uno(j, s.d ? s.d + mas : 0); });   // daga, raíces, maldición, Pegar fuerte
+      // 🌿 Las Raíces (dueño, 2026-12-31, programa de balance): le devuelven 1 de vida al que las lanza (`de`) y, de paso, le sacan 1 a cada rival que esté justo en la línea (`paso`): solo las casillas
+      // por las que la línea pasa de lleno; donde pasa entre dos (las dos lecturas de `linea` no coinciden), a ninguna. A los de paso no los frena ni les drena.
+      else if(s.t === 'raices') riv.forEach(j => { if(!blanco(j) || !llega(j, s.alc)) return; const L = linea(at, pos(j), 1), L2 = linea(at, pos(j), -1), paso = riv.filter(q => q !== j && V.includes(q) && !quieta(G.P[q]) && L.includes(pos(q)) && L2.includes(pos(q))); out.push({t: s.t, k, b: j, ob: [j], d: s.d + mas, de: i, ...(paso.length ? {paso} : {})}); });
+      else riv.forEach(j => { if(blanco(j) && llega(j, s.alc)) uno(j, s.d ? s.d + mas : 0); });   // daga, maldición, Pegar fuerte
     });
     return out;
   }
   // Qué le haría a cada uno (para mostrarlo antes de confirmar): [{i, d, m}] (d negativo = cura · m = cae).
-  const efecto = (G, a) => a.cho == null ? efecto0(G, a) : chocan(G, a, efecto0(G, a));
+  const efecto = (G, a) => a.t === 'raices' && a.de != null ? conRaices(G, a, efecto0(G, a)) : a.cho == null ? efecto0(G, a) : chocan(G, a, efecto0(G, a));
+  function conRaices(G, a, ef){
+    (a.paso || []).forEach(j => { const q = G.P[j], d = q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, 1)); ef.push({i: j, d, m: d >= q.v, paso: 1, ...(q.tit ? {tit: 1} : q.ojo ? {ojo: 1} : {})}); });
+    const p = G.P[a.de]; if(ef[0].d > 0 && p.v < rol(p).v) ef.push({i: a.de, d: -1, m: false, drena: 1});
+    return ef;
+  }
   // Lo que suma el choque del empujón (`g`: cuánto de `d`). El Amuleto se come el golpe entero, con el choque.
   const chocan = (G, a, l) => l.map(x => x.ojo ? x : {...x, d: Math.min(G.P[x.i].v, x.d + CHOCA), g: CHOCA, m: x.d + CHOCA >= G.P[x.i].v}).concat(a.cho === 'algo' ? [] : [a.cho].map(i => { const q = G.P[i], d = q.ojo || q.tit ? 0 : CHOCA; return {i, d, m: d >= q.v, g: d, ...(q.tit ? {tit: 1} : q.ojo ? {ojo: 1} : {})}; }));
   const efecto0 = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d - ((a.t === 'bola' || a.it === 'bomba') && j !== a.cen ? 1 : 0))) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(!a.saca && (a.t === 'curar' || a.it === 'antidoto') && enfermo(G, j) ? {sana: males(G, j)} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)

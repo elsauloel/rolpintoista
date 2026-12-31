@@ -3,7 +3,7 @@ Hachazo	Axe Chop
 Pegar fuerte	Heavy Blow
 Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.	A full-strength blow on the rival next to him: 4 damage, 1 more than Axe Chop.
 Embestida	Charge
-Corre en línea recta, hasta 4 casillas, y le pega 3 al rival con el que choca. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.	Runs in a straight line, up to 4 tiles, and hits the rival he crashes into for 3. Breaks the obstacles in his way and reveals anyone in stealth. It's also a way out: he can run without hitting anyone. He can move and then charge, but after charging he can't move. If he hits, it uses up the action. If he only runs and hadn't moved, he can still attack, but not with Heavy Blow.
+Corre en línea recta, hasta 4 casillas, le pega 2 al rival con el que choca y lo empuja 2 para atrás. Si en el empujón da contra un obstáculo, pierde 1 más; si da contra otro, pierden 1 cada uno. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.	Runs in a straight line, up to 4 tiles, hits the rival he crashes into for 2 and knocks them back 2. If they slam into an obstacle, they lose 1 more; if they slam into someone, both lose 1. Breaks the obstacles in his way and reveals anyone in stealth. It's also a way out: he can run without hitting anyone. He can move and then charge, but after charging he can't move. If he hits, it uses up the action. If he only runs and hadn't moved, he can still attack, but not with Heavy Blow.
 Asalto	Rogue
 Puñalada	Stab
 Sigilo	Stealth
@@ -85,7 +85,7 @@ Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ah�
 Amuleto	Amulet
 A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.	On himself or an ally up to 2 tiles away: the next hit they take does nothing.
 Cepo	Snare
-Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. El rival no se entera de que está.	Hidden across three adjoining tiles, range 3, where there are no rivals. The first rival to step on one loses their turn and stays there. The other side doesn't know it's there.
+Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. Si lo empujan o lo arrastran, no se mueve en su próximo turno. El rival no se entera de que está.	Hidden across three adjoining tiles, range 3, where there are no rivals. The first rival to step on one loses their turn and stays there. If they're pushed or dragged in, they can't move on their next turn. The other side doesn't know it's there.
 Gancho	Grappling Hook
 Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.	Latches onto an obstacle or a rival up to 4 tiles away and lands next to it. Doesn't use up the movement.
 Sin obstáculos	No obstacles
@@ -481,7 +481,7 @@ Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la ace
 🐾 INVOCACIONES	🐾 SUMMONS
 🐾 JUEGAN LAS INVOCACIONES	🐾 THE SUMMONS PLAY
 Envenenado	Poisoned
-Con raíces: no se mueve en su próximo turno	Rooted: can't move on their next turn
+Atrapado: no se mueve en su próximo turno	Trapped: can't move on their next turn
 Con la Maldición: pega 1 menos y cada golpe que recibe le saca 1 más, hasta que termine el próximo turno del que se la echó (y al menos un turno suyo)	Cursed: hits for 1 less and every hit they take costs them 1 more, until the caster finishes their next turn (and for at least one turn of their own)
 En sigilo: los rivales no lo ven	In stealth: rivals can't see them
 Con el Cuerno de guerra: 1 más de daño en su próximo golpe	With the War Horn: 1 more damage on their next hit
@@ -843,7 +843,7 @@ solo si no se movió	only if he hasn't moved
 nadie a quien curar	nobody to heal
 nadie que ya haya jugado	nobody who has already played
 no, si embistió	not after charging
-con raíces	rooted
+está atrapado	trapped
 no tiene lugar	has no room
 · no gasta la acción	· doesn't use the action
 👣 Es el movimiento del turno: <strong>no gasta la acción</strong>	👣 It's the movement of the turn: <strong>doesn't use the action</strong>
@@ -905,7 +905,7 @@ El héroe que la pisa, aunque sea de paso, se lleva un consumible al azar. Una d
 🎁 Acá cae una cajita	🎁 A crate will fall here
 Cae cuando empiece la ronda que viene. Si ahí hay un héroe, es suya.	It falls when the next round starts. If a hero is there, it's theirs.
 🪤 Cepo escondido	🪤 Hidden snare
-El primer rival que lo pise pierde el turno. Si lo arrastra el sapo, en vez del turno pierde 1 de vida. El rival no sabe que está.	The first rival to step on it loses their turn. If the toad drags them in, they lose 1 health instead of the turn. Your rival doesn't know it's there.
+El primer rival que lo pise pierde el turno. Si lo arrastran o lo empujan ahí, no pierde el turno, pero en el próximo no se mueve. El rival no sabe que está.	The first rival to step on it loses their turn. If they're dragged or pushed in, they keep the turn but can't move on it. Your rival doesn't know it's there.
 🔥 Piso prendido	🔥 Burning ground
 Lo dejó una Bola de fuego. El que esté acá cuando termine la ronda pierde 1; después se apaga.	Left by a Fireball. Anyone here when the round ends loses 1; then it goes out.
 🔥 Botella incendiaria	🔥 Fire Bottle
@@ -1321,3 +1321,10 @@ Recién llegó: juega la ronda que viene	Just arrived: plays next round
 {0}: 🟡 se mueve · 🔴 puede pegar	{0}: 🟡 can move · 🔴 can hit
 {0}: no puede moverse · 🔴 puede pegar	{0}: can't move · 🔴 can hit
 (provocado: solo al {0})	(taunted: only the {0})
+· empuja al {0}	· knocks back the {0}
+, que choca	, who slams into an obstacle
+, que choca con {0}	, who slams into the {0}
+¡PUM!	BAM!
+y en su próximo turno no se mueve	and can't move on their next turn
+¡Atrapado!	Trapped!
+Atrapado	Trapped

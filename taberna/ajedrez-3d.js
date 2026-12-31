@@ -678,10 +678,18 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       const q = b.position.clone(); tw(300, t => { if(!b.muerto) b.position.copy(q).addScaledVector(f, .16 * seno(t)); }); await Promise.all([dan(), espera(260)]);
       await tw(280, t => { g.position.lerpVectors(z, a0, su(t)); g.arma.rotation.x = 1.2 * (1 - t); g.cu.rotation.x = .5 * (1 - t); g.cu.scale.y = 1.1 - .1 * t; }); },
     // Rasca el piso como un toro, baja los cuernos y sale disparado.
-    async embestida(g, x, dan, b){ const pasa = arrasa(g, x.rot), a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
+    async embestida(g, x, dan, b, vida){ const pasa = arrasa(g, x.rot), a = g.position.clone(), z = pos(x.fin, ALTO), n = a.distanceTo(z), f = frente(g), q = b.position.clone();
       for(let k = 0; k < 2; k++){ polvo(a.clone().addScaledVector(f, -.25)); await tw(170, t => { g.cu.rotation.x = .3 + .15 * seno(t); g.position.copy(a).addScaledVector(f, -.12 * seno(t)); }); }
       g.casilla = x.fin; let u = 0; await tw(90 + n * 95, t => { g.position.lerpVectors(a, z, t * t); pasa(); g.position.y = ALTO + Math.abs(Math.sin(t * n * 5)) * .09; g.cu.rotation.x = .62; if(t - u > .22){ u = t; polvo(g.position); } });
-      onda(b.position, 0xffd080, 1.1, 380); luzazo(pecho(x.b), 0xffd080, 24, 220); chispas(pecho(x.b), 0xffd080, 14, 480); const d = dan(); tw(380, t => { b.position.copy(q).addScaledVector(f, .28 * seno(t)).setY(ALTO + .22 * seno(t)); }); await Promise.all([d, tw(260, t => { g.cu.rotation.x = .62 * (1 - su(t)); })]); },
+      onda(b.position, 0xffd080, 1.1, 380); luzazo(pecho(x.b), 0xffd080, 24, 220); chispas(pecho(x.b), 0xffd080, 14, 480); const freno = tw(260, t => { g.cu.rotation.x = .62 * (1 - su(t)); });
+      if(x.emp == null && x.cho == null){ const d = dan(); tw(380, t => { b.position.copy(q).addScaledVector(f, .28 * seno(t)).setY(ALTO + .22 * seno(t)); }); return void await Promise.all([d, freno]); }
+      // El empujón: sale despedido hacia atrás y, si da contra algo, rebota (dueño, 2026-12-31). El golpe duele en el impacto; el choque, al chocar.
+      const e = x.emp != null ? pos(x.emp, ALTO) : q.clone(), l = q.distanceTo(e), da = (k, o) => ({...o, d: k ? o.g || 0 : o.d - (o.g || 0), m: k ? o.m : false}), uno = x.ob.filter(o => o.i === x.b), va = l2 => Promise.all(l2.map(o => recibe(o, vida, undefined))); const pri = va(x.cho == null ? uno : uno.map(o => da(0, o)));
+      if(x.emp != null) b.casilla = x.emp; let w = 0; await tw(130 + l * 130, t => { const k = 1 - (1 - t) * (1 - t); b.position.lerpVectors(q, e, k).setY(ALTO + .16 * seno(t)); b.cu.rotation.x = -.38 * seno(Math.min(1, t * 1.1)); if(t - w > .2){ w = t; polvo(b.position); } }); polvo(e);
+      if(x.cho == null) return void await Promise.all([pri, freno]);
+      const h = x.cho >= 0 ? fichas[x.cho] : null, u2 = e.clone().addScaledVector(f, h ? .5 : .62); await tw(90, t => { b.position.lerpVectors(e, u2, t); }); suena('pum'); onda(u2, 0xffffff, .9, 340); chispas(u2.clone().setY(.6), 0xffe0a0, 14, 420); numero(x.b, '¡PUM!', 'crit');
+      if(h){ const h0 = h.position.clone(); tw(340, t => { if(!h.muerto) h.position.copy(h0).addScaledVector(f, .2 * seno(t)); }); }
+      await Promise.all([pri, freno, tw(200, t => { b.position.lerpVectors(u2, e, su(t)); }), va(x.ob.filter(o => o.i !== x.b || !o.ojo).map(o => o.i === x.b ? da(1, o) : o))]); },
     // Revienta una bomba de humo a los pies y desaparece adentro.
     async sigilo(g){ await tw(170, t => { g.cu.scale.set(1 + .1 * t, 1 - .22 * t, 1 + .1 * t); g.arma.rotation.x = -1.2 * t; }); humo(g.position.clone().setY(.25), 0x4a4654, 12, .5, 950, .75); await espera(120); await tw(450, t => { g.cu.rotation.y = 2 * PI * su(t); velo(g, 1 - .66 * t); g.cu.scale.set(1.1 - .1 * t, .78 + .22 * t, 1.1 - .1 * t); g.arma.rotation.x = -1.2 * (1 - t); }); },
     // Le salta por encima, lo apuñala por la espalda y vuelve.
@@ -779,7 +787,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   async function pisado(x, alVida){
     const g = fichas[x.p]; if(!g) return; const p = pos(g.casilla, .09), o = trampera(); manchas.forEach((q, k) => { if(k.startsWith('cepo') && x.zona.includes(+k.slice(4))){ S.remove(q); manchas.delete(k); } });
     S.add(o); o.position.copy(p); o.scale.setScalar(1.5); hojas(p.clone().setY(.3), 14); polvo(p); suena('clac', 200); await tw(130, t => { o.position.y = -.2 + .29 * t; }); await tw(110, t => o.abre(1 - t)); chispas(p.clone().setY(.4), 0xfff0c0, 14, 380); numero(x.p, '¡CLAC!', 'crit'); onda(p, 0xffc860, .9, 360);
-    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); if(!x.arr && !x.ob.some(q => q.m)) numero(x.p, 'Pierde el turno', 'crit'); await espera(620); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
+    const y = g.position.y; tw(420, t => { g.position.y = y + seno(t) * .4; g.cu.rotation.z = .25 * Math.sin(t * 18) * (1 - t); }); await espera(520); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffc860))); if(x.arr) g.raices.visible = true; numero(x.p, x.arr ? '¡Atrapado!' : 'Pierde el turno', 'crit'); await espera(620); if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); } await tw(240, t => { o.scale.setScalar(1.5 * (1.001 - t)); }); S.remove(o);
   }
   async function levanta(g, p, vida){ reposo(g); velo(g, 1); g.visible = true; g.et.hidden = false; vida(); await tw(640, t => { tumba(g, 1 - su(t)); g.position.y += seno(t) * .5; }); tumba(g, 0); g.muerto = false; polvo(p); }
   // El Ankh: cae el golpe, sube una cruz de oro y vuelve a pararse.
@@ -802,7 +810,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
     suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'abejas' : g.rol]);
-    if(HABE[k]) await HABE[k](g, x, dan, b); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
+    if(HABE[k]) await HABE[k](g, x, dan, b, alVida); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
     if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
   }

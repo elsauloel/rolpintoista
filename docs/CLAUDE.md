@@ -32,3 +32,4 @@ falta — no hay un formato fijo para lo que va acá, es notas.
 
 Ninguna directa — documenta comportamiento del resto del repo pero no
 tiene código propio.
+- [`balance-heroes.md`](balance-heroes.md): ♟️ el programa de balance del Ajedrez Pintoísta / Batallitas, héroe por héroe (2026-12-31): conversar el espíritu, medir, ajustar. Con el punto de partida medido.

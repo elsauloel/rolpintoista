@@ -1611,3 +1611,6 @@ ya eligió
 🫣 {0} quiere {1}
 🫣 {0}: ¡TIRÁ {1} DADO DE 20!
 🫣 {0}: ¡VOLVÉ A TIRAR {1} DADO DE {2}!
+English / Español
+English
+Español

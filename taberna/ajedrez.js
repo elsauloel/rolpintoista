@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231k').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231l').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -825,7 +825,7 @@ function ajPintarHud(){
   // El comando de girar el cepo va justo encima del nombre del héroe, tenga los renglones que tenga abajo.
   if(ajGiros().length) requestAnimationFrame(() => { const n = document.querySelector('.aj-nom'), c = $('#aj-3d'); if(n && c) c.style.setProperty('--gira', Math.max(12, Math.round(c.getBoundingClientRect().bottom - n.getBoundingClientRect().top + 8)) + 'px'); });
   { const b = $('#aj-ve-it'); b.classList.toggle('va', ajVeIt); b.setAttribute('aria-pressed', ajVeIt); const c = $('#aj-ve-cd'); c.classList.toggle('va', ajVeCd); c.setAttribute('aria-pressed', ajVeCd); const r = $('#aj-ve-rol'); r.classList.toggle('va', ajVeRol); r.setAttribute('aria-pressed', ajVeRol); }
-  const G = D.aj, t = ajEstadoTxt();
+  const G = D.aj, t = G && G.paso === 'armar' && (ajPrac() || !AJ.plata(D)) ? '' : ajEstadoTxt();   // (armando la partida sin plata, el menú del medio ya lo dice: el cartelito quedaba tapado atrás; dueño, 2026-12-31)
   // Primero, la ronda y, con un héroe elegido, cuál es (dueño, 2026-12-27); en el teléfono lo dice encima de los botones (`aj-nom`). `--mas`: cuánto baja lo que va debajo del cartel.
   const nom = ajSel && ajMiTurno() && !ajExp && ajMirado() < 0 ? ajNombre(ajSel.i) : '', cab = [G && G.P && G.paso === 'jugar' ? `<span>Ronda ${G.ronda}</span>` : '', nom].filter(Boolean).join(' · '), est = ajHtml('#aj-estado', (cab ? `<b class="aj-quien">${cab}</b>` : '') + esc(t)); est.classList.toggle('mio', /^(👉|👇|👆|👣)/.test(t)); est.classList.toggle('con', !!cab); $('#tablero').style.setProperty('--mas', Math.max(0, est.offsetHeight - 42) + 'px');
   // Las fichas de cada lado, chiquitas: quién vive y quién ya jugó.

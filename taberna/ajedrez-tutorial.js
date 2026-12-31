@@ -18,7 +18,7 @@ const ajGuia = (() => {
   }
   // ¿Ya se hizo lo de ese paso?
   function hecho(s){
-    const p = D.aj.P[s.i], ya = p.jugo || p.hizo; if(s.libre || s.listo) return false; if(s.ronda) return D.aj.ronda >= s.ronda;
+    const p = D.aj.P[s.i], ya = p.jugo || p.hizo; if(s.libre || s.listo) return false;
     return s.fin ? !!p.jugo : s.t === 'item' ? !p.it : s.t === 'bola' ? p.cd[0] > 0 : s.t ? !!ya : p.p === s.at;
   }
   function avanza(){

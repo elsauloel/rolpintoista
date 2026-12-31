@@ -3,7 +3,7 @@ Hachazo	Axe Chop
 Pegar fuerte	Heavy Blow
 Un golpe con todo al rival de al lado: 4 de daño, 1 más que el Hachazo.	A full-strength blow on the rival next to him: 4 damage, 1 more than Axe Chop.
 Embestida	Charge
-Corre en línea recta, hasta 4 casillas, le pega 2 al rival con el que choca y lo empuja 2 para atrás. Si en el empujón da contra un obstáculo, pierde 1 más; si da contra otro, pierden 1 cada uno. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.	Runs in a straight line, up to 4 tiles, hits the rival he crashes into for 2 and knocks them back 2. If they slam into an obstacle, they lose 1 more; if they slam into someone, both lose 1. Breaks the obstacles in his way and reveals anyone in stealth. It's also a way out: he can run without hitting anyone. He can move and then charge, but after charging he can't move. If he hits, it uses up the action. If he only runs and hadn't moved, he can still attack, but not with Heavy Blow.
+Corre en línea recta, hasta 4 casillas, le pega 1 al rival con el que choca y lo empuja 2 para atrás. Si en el empujón da contra un obstáculo, pierde 1 más; si da contra otro, pierden 1 cada uno. Rompe los obstáculos que cruza y descubre al que está en sigilo. También sirve para salir: puede correr sin pegarle a nadie. Puede moverse y después embestir, pero después de embestir ya no se mueve. Si pega, gasta la acción. Si solo corre y no se había movido, todavía puede hacer su ataque, pero no Pegar fuerte.	Runs in a straight line, up to 4 tiles, hits the rival he crashes into for 1 and knocks them back 2. If they slam into an obstacle, they lose 1 more; if they slam into someone, both lose 1. Breaks the obstacles in his way and reveals anyone in stealth. It's also a way out: he can run without hitting anyone. He can move and then charge, but after charging he can't move. If he hits, it uses up the action. If he only runs and hadn't moved, he can still attack, but not with Heavy Blow.
 Asalto	Rogue
 Puñalada	Stab
 Sigilo	Stealth
@@ -61,7 +61,6 @@ Lengua	Tongue
 De lejos, usa la lengua.	From afar, it uses its tongue.
 Con la lengua, arrastra al rival	Drags rivals with its tongue
 Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.	Blocks the way and the shots of both teams. Any hit breaks it, even from its own team.
-Aparece a su lado: {0} de vida, {1} pasos, pega {2}. {3}{4} Juega al final de cada ronda, desde la siguiente. Uno solo a la vez.	Appears next to him: {0} health, {1} steps, hits for {2}. {3}{4} Plays at the end of each round, starting with the next one. Only one at a time.
 La taberna	The tavern
 Barriles, estantes y cajones (tapan el paso y el tiro); mesas, bancos y bolsas (se tira por encima)	Barrels, shelves and crates (block the way and shots); tables, benches and sacks (you can shoot over them)
 El bosque	The forest
@@ -114,8 +113,6 @@ No le toca a ese héroe.	It's not that hero's turn.
 Primero termina el turno del {0}.	First finish the {0}'s turn.
 La Nuez no juega.	The Wallnut doesn't play.
 El {0} no juega ahora.	The {0} doesn't play now.
-Las invocaciones juegan al final de la ronda.	Summons play at the end of the round.
-Ahora juegan las invocaciones.	The summons are playing now.
 Ese héroe ya jugó: primero van los otros.	That hero already played: the others go first.
 No llega hasta ahí.	Can't reach that far.
 Ya usó un consumible en esta ronda: el otro, desde la próxima.	Already used an item this round: the other one, from next round on.
@@ -241,7 +238,6 @@ la provocación	the taunt
 y al	and the
 · no agarra a nadie	· catches nobody
 · ¡estaba en sigilo!	· they were in stealth!
-🐾 Juegan las invocaciones.	🐾 The summons play.
 🔄 Ya jugaron todos los héroes {0}: vuelven a jugar, hasta que termine la ronda.	🔄 All the heroes have played {0}: they play again until the round ends.
 ☠️ Queda afuera {0}.{1}	☠️ Out of the game: {0}.{1}
 No hay una partida en juego.	There's no game in progress.
@@ -308,7 +304,6 @@ También lo saca el <b>Agua bendita</b>, que es un consumible.	<b>Holy Water</b>
 Te queda el <b>Invocador</b>. Tocalo.	You still have the <b>Summoner</b>. Tap him.
 Te queda el <b>Invocador</b>, que trae un bicho. Tocá <b>Lobo</b>.	You still have the <b>Summoner</b>, who brings a critter. Tap <b>Wolf</b>.
 Elegí dónde aparece: la casilla que brilla.	Choose where it appears: the glowing tile.
-Los bichos juegan <b>al final de la ronda</b>. El recién invocado espera a la siguiente: vamos hasta ahí.	Critters play <b>at the end of the round</b>. One you just summoned waits for the next: let's skip ahead.
 Le toca a tu <b>Lobo</b>. Tocalo.	It's your <b>Wolf</b>'s turn. Tap it.
 Le toca a tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.	It's your <b>Wolf</b>'s turn: it moves and attacks like a hero. Move it close to the <b>Tank</b>.
 Tocá al <b>Tanque</b>.	Tap the <b>Tank</b>.
@@ -431,7 +426,7 @@ De dos a seis equipos, en un tablero. Gana el último que queda con héroes en p
 Se juega <b>un héroe por turno</b>, un equipo y después el otro. Cada jugador maneja el suyo; el del equipo se lo turnan, una ronda cada uno. En cada ronda juega una vez cada uno, y los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda.	<b>One hero plays per turn</b>, one team and then the other. Each player controls their own; the team's hero is shared, one round each. Every hero plays once per round, and teams always alternate: if one has fewer heroes, theirs play again until the round ends.
 En el turno de su equipo, <b>eligen ustedes quién va</b>, pero nadie repite hasta que todos hayan jugado un héroe. Arriba se ve a quiénes les toca.	On your team's turn, <b>you choose who goes</b>, but nobody goes twice until every hero has played. At the top you can see who's left.
 En su turno el héroe tiene <b>un movimiento y una acción</b>, en el orden que quieras. La acción es un ataque o una habilidad; pegar y retirarse también vale. Caminando se puede pasar por la casilla de un aliado, pero no quedarse ahí; los rivales cortan el paso. El Teletransporte del Mago y el Salto del Tirador son su movimiento de ese turno: no gastan la acción. El Tiro cargado del Tirador gasta las dos cosas: solo si ese turno no se movió. El Guerrero puede caminar y después embestir, pero no al revés: después de la Embestida ya no se mueve. Si pega, gasta también la acción; si solo corre y no había caminado, le queda el ataque (Pegar fuerte, no: es una cosa o la otra). Cuando ya gastó las dos, el turno se cierra solo, salvo que le quede un consumible para usar. Con el reloj prendido hay 30 segundos (se puede cambiar): si se acaban, el incendio se adelanta una ronda, pero seguís jugando (sin incendio, tampoco hay reloj).	On their turn, a hero has <b>one movement and one action</b>, in any order. The action is an attack or a skill; hitting and backing off is fine too. You can walk past an ally's tile, but not stay there; rivals block the way. The Mage's Teleport and the Shooter's Leap are their movement for that turn: they don't use the action. The Shooter's Charged Shot uses both: only if he hasn't moved that turn. The Warrior can walk and then charge, but not the other way around: after Charge he can't move. If he hits, it also uses the action; if he only runs and hadn't walked, he still has the attack (but not Heavy Blow: it's one or the other). Once both are used, the turn ends on its own, unless there's still an item to use. With the clock on you have 30 seconds (you can change it): if they run out, the fire comes one round sooner, but you keep playing (with no fire, there's no clock either).
-🐝 El <b>Invocador</b> viene con un bicho a elección, que <b>juega al final de cada ronda</b>, cuando ya jugaron todos los héroes y antes del veneno y del fuego (el recién invocado, desde la ronda siguiente): el <b>avispón</b> vuela por encima de todo, también de los rivales, y le junta las cajitas, el <b>lobo</b> muerde más fuerte en manada y el <b>sapo</b> trae a los rivales con la lengua. Además planta una Nuez, que tapa el paso y los tiros y, al plantarla, provoca a los rivales que tenga hasta a 2 casillas. No cuentan para ganar y se van si él cae.	🐝 The <b>Summoner</b> brings a critter of your choice, which <b>plays at the end of each round</b>, once every hero has played and before the poison and the fire (one you just summoned, from the next round on): the <b>hornet</b> flies over everything, rivals included, and picks up crates for him, the <b>wolf</b> bites harder in a pack and the <b>toad</b> pulls rivals with its tongue. He also plants a Wallnut, which blocks the way and the shots and, when planted, taunts any rivals within 2 tiles. They don't count for winning and they leave if he falls.
+🐝 El <b>Invocador</b> viene con un bicho a elección, que <b>juega en su mismo turno</b>, antes o después de él, como prefieras (el recién invocado, desde la ronda siguiente): el <b>avispón</b> vuela por encima de todo, también de los rivales, y le junta las cajitas, el <b>lobo</b> muerde más fuerte en manada y el <b>sapo</b> trae a los rivales con la lengua. Además planta una Nuez, que tapa el paso y los tiros y, al plantarla, provoca a los rivales que tenga hasta a 2 casillas. No cuentan para ganar y se van si él cae.	🐝 The <b>Summoner</b> brings a critter of your choice, which <b>plays in his same turn</b>, before or after him, as you like (one you just summoned, from the next round on): the <b>hornet</b> flies over everything, rivals included, and picks up crates for him, the <b>wolf</b> bites harder in a pack and the <b>toad</b> pulls rivals with its tongue. He also plants a Wallnut, which blocks the way and the shots and, when planted, taunts any rivals within 2 tiles. They don't count for winning and they leave if he falls.
 🪦 <b>El que cae queda tirado</b> en su casilla. Se le puede pasar por encima, pero nadie puede quedarse ahí. La lápida dice cuántas rondas quedan para levantarlo con la Poción de revivir; después desaparece. Si antes llega el fuego, se quema.	🪦 <b>Whoever falls stays there</b>, on their tile. You can pass over them, but nobody can stay there. The gravestone shows how many rounds are left to get them up with the Revive Potion; after that it disappears. If the fire gets there first, it burns.
 🎒 <b>Cada héroe lleva un consumible</b>, sin repetir en el equipo; el rival no lo ve. Se usa una vez, en el turno de ese héroe, antes o después de moverse y <b>sin gastar la acción ni el movimiento</b>. Cada héroe puede usar <b>uno por ronda</b>: si junta otro en una cajita, lo guarda para la próxima. Si cae sin usarlo, se pierde. Con el mouse encima de cada uno se ve qué hace.	🎒 <b>Each hero carries one item</b>, no repeats within the team; your rival can't see it. It's used once, on that hero's turn, before or after moving and <b>without using the action or the movement</b>. Each hero can use <b>one per round</b>: if they pick up another one from a crate, they save it for the next. If they fall without using it, it's lost. Hover over each one to see what it does.
 🎁 <b>Cajitas en paracaídas</b>: desde la ronda 3 cae una en la zona neutral, cada dos rondas (se puede elegir más seguido o menos). Una ronda antes se ve la <b>sombra</b> donde va a caer. El héroe que la pisa se lleva un consumible al azar, <b>aunque sea de paso</b>: no frena, y si hay un camino que pasa por la cajita, va por ahí; si también se puede llegar sin tocarla, te pregunta si la juntás o no. Lo puede usar en ese mismo turno; el otro equipo ve que la abrió, pero no qué salió. Si ya llevaba uno, elige con cuál se queda: <b>el otro cae en una casilla libre de al lado</b>, en su cajita, y se lo lleva el próximo que la pise, de cualquier equipo. Las invocaciones no la abren, salvo el <b>avispón</b>: la junta volando y lo que trae va directo a su Invocador (si es trampa, el daño es para el avispón). Si nadie va, queda ahí hasta que se la come el fuego. Una de cada cinco es una <b>caja trampa</b>: no trae nada y saca 1 de vida, y no se sabe hasta abrirla. Se pueden apagar.	🎁 <b>Parachute crates</b>: from round 3 on, one falls in the neutral zone every two rounds (you can choose more or less often). The round before, you can see the <b>shadow</b> where it will land. The hero who steps on it gets a random item, <b>even just passing by</b>: it doesn't stop them, and if there's a path through the crate, they take it; if they can also get there without touching it, you're asked whether to pick it up. It can be used that same turn; the other team sees it was opened, but not what was inside. If they already had an item, they choose which one to keep: <b>the other one drops on a free tile next to them</b>, in its crate, and goes to the next hero who steps on it, from any team. Summons don't open crates, except the <b>hornet</b>: it picks them up in flight and what's inside goes straight to its Summoner (if it's a trap, the hornet takes the damage). If nobody goes, it stays there until the fire swallows it. One in five is a <b>trap crate</b>: it holds nothing and costs 1 health, and you can't tell until you open it. Crates can be turned off.
@@ -478,8 +473,6 @@ Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la ace
 🎁 Trae {0}, igual al {1}: la deja	🎁 It holds {0}, the same as {1}: left there
 🔥 ¡EL FUEGO AVANZA!	🔥 THE FIRE MOVES IN!
 🔥 ¡ARDE EL BORDE!	🔥 THE EDGE IS ON FIRE!
-🐾 INVOCACIONES	🐾 SUMMONS
-🐾 JUEGAN LAS INVOCACIONES	🐾 THE SUMMONS PLAY
 Envenenado	Poisoned
 Atrapado: no se mueve en su próximo turno	Trapped: can't move on their next turn
 Con la Maldición: pega 1 menos y cada golpe que recibe le saca 1 más, hasta que termine el próximo turno del que se la echó (y al menos un turno suyo)	Cursed: hits for 1 less and every hit they take costs them 1 more, until the caster finishes their next turn (and for at least one turn of their own)
@@ -507,7 +500,6 @@ Titila	Flickering
 🎒 vacía	🎒 empty
 🎒 lleva algo	🎒 carrying something
 🎒 vacía · usó {0}	🎒 empty · used {0}
-· juega al final de la ronda	· plays at the end of the round
 · ya jugó	· has played
 · no jugó	· hasn't played
 El equipo anterior	Previous team
@@ -534,7 +526,6 @@ Es el héroe de {0}.	That's {0}'s hero.
 Es el héroe del equipo, y esta ronda lo maneja {0}.	It's the team's hero, and this round it's played by {0}.
 ¿Movés vos al {0}?	Will you play the {0}?
 Lo muevo yo	I'll play it
-Juega al final de la ronda	Plays at the end of the round
 Ahora actúa este	This one acts now
 Ahora juega este	This one plays now
 Ya jugó: primero van los otros	Already played: the others go first
@@ -606,7 +597,6 @@ elijan un héroe	choose a hero
 ⏳ Juega {0}	⏳ Playing: {0}
 👉 Ahora el {0}: tocalo para moverlo	👉 Now the {0}: tap it to move it
 ⏳ Ahora el {0}: {1}	⏳ Now the {0}: {1}
-🐾 Final de la ronda: {0} al {1}	🐾 End of the round: {0} the {1}
 mové	move
 ⏳ Falta el {0}: {1}	⏳ Still to go, the {0}: {1}
 👉 Te toca: elegí uno de tus héroes	👉 Your turn: choose one of your heroes
@@ -924,7 +914,6 @@ Esta casilla se prende fuego cuando termine la ronda.	This tile catches fire whe
 Está a {0} del {1}.	{0} away from the {1}.
 ❤️ {0} de {1}	❤️ {0} of {1}
 se turnan	taking turns
-Juega al final de cada ronda, y se va si cae su Invocador.	Plays at the end of each round, and leaves if its Summoner falls.
 ✔ Ya jugó esta ronda	✔ Already played this round
 🎒 Lleva un consumible sin usar	🎒 Carrying an unused item
 🎒 Ya usó {0}	🎒 Already used {0}
@@ -1032,7 +1021,7 @@ Partida terminada	Game over
 El tabernero está pagando… (hace falta que el GM tenga abierta la taberna)	The innkeeper is paying… (the GM needs to have the tavern open)
 Antes de empezar	Before starting
 {0} héroes por {1}, sin repetir dentro del equipo. Se eligen de a uno, al ponerlos, viendo lo que ya pusieron los demás.	{0} heroes per {1}, no repeats within a team. They're chosen one at a time, as they're placed, seeing what everyone else has placed.
-Un héroe por turno: tiene un movimiento y una acción (un ataque o una habilidad), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. Los bichos de los Invocadores juegan todos al final de la ronda; el recién invocado, desde la siguiente. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. {0}	One hero per turn: a movement and an action (an attack or a skill), in any order. You can walk past an ally's tile, but not stay there. The Summoners' critters all play at the end of the round; one just summoned, from the next. Teams always alternate: if one has fewer heroes, theirs play again until the round ends. {0}
+Un héroe por turno: tiene un movimiento y una acción (un ataque o una habilidad), en el orden que quieras. Caminando se puede pasar por donde hay un aliado, sin quedarse ahí. El Invocador y su bicho comparten el turno: juegan los dos, en el orden que quieras; el recién invocado, desde la ronda siguiente. Los equipos se turnan siempre: si uno tiene menos héroes, los suyos vuelven a jugar hasta que termina la ronda. {0}	One hero per turn: a movement and an action (an attack or a skill), in any order. You can walk past an ally's tile, but not stay there. The Summoner and his critter share a turn: both play, in whichever order you like; one just summoned, from the next round. Teams always alternate: if one has fewer heroes, theirs play again until the round ends. {0}
 Dejá el dedo apoyado en un héroe para ver qué hace. Con dos dedos movés la cámara: abrilos para acercar, y los dos juntos para arriba, abajo o los costados cambian el ángulo.	Press and hold a hero to see what they do. Two fingers move the camera: spread them to zoom in, and move them together up, down or sideways to change the angle.
 Pasá el mouse por un héroe para ver qué hace. El tablero se gira arrastrando, se acerca con la rueda y se corre arrastrando con la rueda apretada. Tab pasa de un héroe tuyo a otro, A es el ataque, 1 y 2 las habilidades, 3 el consumible, y el botón derecho cancela, de a un paso.	Hover over a hero to see what they do. Drag to rotate the board, use the wheel to zoom, and drag while pressing the wheel to move it. Tab goes from one of your heroes to the next, A is the attack, 1 and 2 the skills, 3 the item, and the right button cancels, one step at a time.
 La mesa está llena (6 sillas).	The table is full (6 seats).
@@ -1328,3 +1317,34 @@ Recién llegó: juega la ronda que viene	Just arrived: plays next round
 y en su próximo turno no se mueve	and can't move on their next turn
 ¡Atrapado!	Trapped!
 Atrapado	Trapped
+Aparece a su lado: {0} de vida, {1} pasos, pega {2}. {3}{4} Juega en el mismo turno que él, antes o después, desde la ronda siguiente. Uno solo a la vez.	Appears next to him: {0} health, {1} steps, hits for {2}. {3}{4} Plays in the same turn as him, before or after, starting next round. Only one at a time.
+El recién invocado espera a <b>la ronda siguiente</b>. Vamos hasta ahí.	One you just summoned waits for <b>the next round</b>. Let's get there.
+Ahora sí, tu <b>Lobo</b>. Tocalo.	Now, your <b>Wolf</b>. Tap it.
+Ahora sí, tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.	Now, your <b>Wolf</b>: it moves and attacks, like a hero. Bring it next to the <b>Tank</b>.
+El Invocador y su bicho <b>comparten el turno</b>: ahora jugaría él. También puede ir primero el Invocador.	The Summoner and his critter <b>share a turn</b>: he would play now. The Summoner can also go first.
+¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora, tu <b>Sapo</b>: tocalo.	Got him! Whoever steps on a snare <b>loses their turn</b>. Now, your <b>Toad</b>: tap it.
+¡Cayó! El que pisa un cepo <b>pierde el turno</b>. Ahora, tu Sapo: tocá <b>Lengua</b>.	Got him! Whoever steps on a snare <b>loses their turn</b>. Now, your Toad: tap <b>Tongue</b>.
+🔥 ¡Lo trajo al fuego! Si no sale antes de que termine la ronda, se quema. <b>Los trucos se combinan.</b>	🔥 Dragged into the fire! If he doesn't get out before the round ends, he burns. <b>Tricks combine.</b>
+Ahora juega su {0}.	Now its {0} plays.
+El {0} ya jugó: falta su bicho.	The {0} has already played: his critter is next.
+El {0} juega en el turno de su Invocador.	The {0} plays in its Summoner's turn.
+Todavía falta jugar.	Someone still has to play.
+· juega con su Invocador	· plays with its Summoner
+¿Juega también el {0}?	Does the {0} play too?
+Ahora, su Invocador	Now, its Summoner
+🦌 y después, su Invocador	🦌 and then, its Summoner
+sin usar al {0}	without using the {0}
+Ya jugó esta ronda	Already played this round
+Juega en el turno de su Invocador	Plays in its Summoner's turn
+Falta este, o terminar el turno	This one is next, or end the turn
+👉 Podés jugar también con el {0}, o terminar	👉 You can also play the {0}, or end the turn
+👉 Ahora, su Invocador: tocalo	👉 Now, its Summoner: tap him
+⏳ Falta el Invocador: {0}	⏳ The Summoner is next: {0}
+Termina de jugar con él. Después juega su Invocador.	Finishes playing it. Its Summoner plays next.
+Termina el turno, sin hacer nada más.	Ends the turn without doing anything else.
+Listo el {0}	{0} done
+después juega su Invocador	then its Summoner plays
+y después, si querés, el {0}	and then, if you like, the {0}
+Juega en el mismo turno que su Invocador, antes o después de él, y se va si él cae.	Plays in the same turn as its Summoner, before or after him, and leaves if he falls.
+Todavía no hizo nada. Para elegir a otro, cancelá.	It hasn't done anything yet. To pick another, cancel.
+¿Listo el {0}?	Done with the {0}?

@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231f"></script>
+<script src="tres-copas.js?v=ajedrez1231g"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231f"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231f"></script>
+<script src="ajedrez.js?v=ajedrez1231g"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231g"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17883,6 +17883,17 @@ prueba('♟️ Ajedrez: las herramientas, la segunda parte para aprender (2026-1
     while(G.turno === 1){ const nueva = !(G.sigue >= 0); G.guion = g; hace(X.rival(G), 'rival ' + g); if(nueva) g++; X.adelanta(G); } v.push([G.P[0].v, +!!G.P[0].ven, G.P[3].v].join());
   });
   igual(v, ['6,0,11', '6,0,7', '4,1,7', '6,0,7', '6,0,7', '6,0,6'], 'el Warrior (vida y veneno) y el Tanque, paso a paso'); igual([G.ronda, G.P[6].rol], [6, 'lobo'], 'termina la ronda');
+});
+prueba('♟️ Ajedrez: la zona de peligro de un rival (2026-12-31): lo que camina más lo que pega, con los skills que tenga listos', () => {
+  const A = AjedrezTutorial.AJ, id = A.id, C = id(5, 5), arma = (rol, o = {}, ...otros) => { const G = {...A.vacia('bosque', 3, 0), paso: 'jugar', ronda: 2, prim: 0, P: [{...A.ficha(rol, 1, C), it: '', cd: [0, 0], ...o}, ...otros], ter: {}, fg: 'no', cj: 'no', sue: [], ult: {n: 1, ev: []}}; return G; };
+  const hasta = (z, n, q) => igual([...z].sort((a, b) => a - b), A.CEL.filter(c => c !== C && A.dist(c, C) <= n).sort((a, b) => a - b), q), lejos = z => Math.max(...[...z].map(c => A.dist(c, C)));
+  hasta(A.peligro(arma('tanque'), 0), 3, 'Tanque: camina 2 y pega al lado'); igual(lejos(A.peligro(arma('shooter', {cd: [3, 3], raiz: 1}), 0)), 4, 'Shooter con raíces: su Disparo, desde donde está'); igual(lejos(A.peligro(arma('shooter', {cd: [0, 3], raiz: 1}), 0)), 5, 'con el Tiro cargado listo, 5');
+  { const m = arma('debuffer', {cd: [3, 3]}); hasta(A.peligro(m, 0), 6, 'Debuffer: 3 y 3'); }
+  // El que ya jugó: su próximo turno es en la ronda que viene, con una menos de espera.
+  const w = o => A.peligro(arma('warrior', {raiz: 0, ...o}), 0).size; cierto(w({cd: [3, 0]}) > w({cd: [3, 1]}), 'la Embestida agranda la zona'); igual(w({cd: [3, 1], jugo: true}), w({cd: [3, 0]}), 'le vuelve a tiempo'); igual(w({cd: [3, 2], jugo: true}), w({cd: [3, 1]}), 'todavía no');
+  // Ni los obstáculos ni la Wallnut son zona de peligro; un muro tapa el tiro.
+  { const g = arma('shooter', {cd: [3, 3], raiz: 1}); g.ter = {[id(6, 5)]: 'alto'}; const z = A.peligro(g, 0); igual([z.has(id(6, 5)), z.has(id(7, 5)), z.has(id(3, 5))], [false, false, true]); }
+  igual(A.peligro(arma('tanque', {v: 0}), 0).size, 0, 'el que cayó, nada'); igual(A.peligro({...arma('tanque'), P: [{...A.ficha('wallnut', 1, C), inv: 0}]}, 0).size, 0, 'la nuez, nada');
 });
 prueba('♟️ Ajedrez: los trucos, la tercera parte para aprender (2026-12-30): sale igual gire como gire el muro y el cepo', () => {
   const X = AjedrezTutorial, A = X.AJ, T = X.parte(3), E = X.escenaPoner(), U = A.ubicar(E, X.PONE.rol, X.PONE.c, {it: X.PONE.it, bi: X.PONE.bi}); if(U && U.error) throw Error('poner: ' + U.error); igual(E.P.length, 2, 'se pone el Summoner');

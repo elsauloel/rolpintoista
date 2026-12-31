@@ -374,6 +374,26 @@ const tablero = RAD => {
     const p = G.P[i], k = saltoDe(p); if(k < 0 || p.mov || p.cd[k] || p.raiz && rol(p).sk[k].t === 'salto') return [];
     return CEL.filter(x => x !== p.p && dist(x, p.p) <= rol(p).sk[k].alc && !T(G)[x] && !llena(G, i, x) && !pisaCaido(G, x));
   }
+  // 🔴 La zona de peligro de una ficha (dueño, 2026-12-31): todas las casillas donde le puede sacar vida a un rival en su próximo turno, caminando o con el Salto, el Teletransporte o la Embestida, y con el ataque o los
+  // skills de daño que ya tenga listos. Si ya jugó, su próximo turno es en la ronda que viene: le falta una menos de espera. No cuenta el consumible (el otro equipo no sabe cuál lleva) ni lo que no saca vida.
+  function peligro(G, i){
+    const p0 = G.P[i], R = rol(p0), z = new Set(); if(!viva(p0) || quieta(p0) || p0.hizo) return z;
+    const p = {...p0, cd: p0.jugo ? p0.cd.map(c => Math.max(0, c - 1)) : p0.cd}, H = {...G, P: G.P.map((q, j) => j === i ? p : q)}, V = H.P.filter((q, j) => j !== i && viva(q) && !oculto(H, p.e, j));
+    const des = [...pasos(H, i).keys()], salta = saltos(H, i), hay = c => V.some(q => q.p === c), cen = new Set();
+    const tira = (at, n, s) => CEL.forEach(c => { const d = dist(at, c); if(d && d <= n && !s.has(c) && (d === 1 || ve(H, at, c))) s.add(c); });
+    // La Embestida: por cada línea, hasta el primero que se cruce. `da`: la casilla y cuántas lleva corridas.
+    const corre = (at, n, da) => { for(let d = 0; d < 6; d++){ let x = at; for(let k = 1; k <= n; k++){ const y = paso1(x, d); if(y == null) break; if(da(y, k, x) === false || hay(y)) break; x = y; } } };
+    des.concat(salta).forEach(at => { if(R.a) tira(at, R.r, z); });
+    R.sk.forEach((s, k) => {
+      if(!s.d || p.cd[k] || p.emb && ['fuerte', 'embestida'].includes(s.t)) return;
+      if(s.t === 'tiro'){ if(!p.mov && !p.gan) tira(p.p, s.alc, z); }
+      else if(s.t === 'embestida'){ if(p.raiz) return; des.forEach(at => corre(at, s.alc, (y, n, x) => { if(n > 1 && !pisaCaido(H, x)) z.add(y); })); if(!p.mov) corre(p.p, s.alc - 1, y => { if(!hay(y) && !pisaCaido(H, y)) tira(y, R.r, z); }); }   // (si corre sin pegar y no se había movido, le queda el ataque)
+      else if(s.t === 'bola') des.concat(salta).forEach(at => tira(at, s.alc, cen));
+      else des.concat(salta).forEach(at => tira(at, s.alc, z));
+    });
+    cen.forEach(c => { z.add(c); VEC[c].forEach(y => z.add(y)); });
+    [...z].forEach(c => { if(T(G)[c] || c === p.p || pisaCaido(G, c)) z.delete(c); }); return z;
+  }
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
   // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
   // Además, el maldito pega 1 menos, y echarla ya no saca 1 (dueño, 2026-12-29). Para que eso siempre le toque, no se va hasta que el maldito haya jugado un turno (`malJ`: todavía no jugó; `malV`: ya venció y espera eso).
@@ -1198,7 +1218,7 @@ const tablero = RAD => {
     const f = G.P.filter(p => !esInv(p)), c = f.filter(p => !viva(p)).length, solo = losEq(cuantosEq(G)).some(e => f.filter(p => p.e === e && viva(p)).length === 1);
     return {t: 'pelea', nivel: c * 3 >= f.length || c && solo ? 3 : c || G.ronda >= 3 ? 2 : 1, mapa: G.mapa};
   }
-  return {nuevo, sigiloPrimero, yaUso, cambiaItem, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
+  return {peligro, nuevo, sigiloPrimero, yaUso, cambiaItem, compu, hayCompu, vacios, NUEZ, mapaAlAzar, sinCajas, cajasDe, cajasCerca, icoDe, objetos, arde, giros, dados, retira, eqMesa, cuantosEq, enPie, esEmpate, CLAVE, COLOR, EQMAX, TOPE, rincon, nuevaDe, oculto, faltaFuego, CAJAS, ritmoCajas, conCajas, ponerCajas, OBSTACULOS, densidad, ponerObstaculos, tocaCaja, caja, destino, quedarse, bueno, rinde, itemPara, conAgua, buenos, itemDe, itemAlAzar, heroeAlAzar, eligeRol, puestos, esDe, falta1, faltaPlata, plazo, vacia, maxFichas, DIFICULTADES, dificultad, pensar, conReloj, FUEGOS, ritmo, ponerFuego, MODOS, modo, dos, plata, monto, lado, delLado, minFichas, nombreE, deE, aE, sentar, configurar, cambiarLado, volver, musica, golpeDe, pisaCaido, quedaCaido, cadaver, CADAVER, ITEMS, enfermo, usos, usar, sucio, escondido, itemLibre, BICHOS, bichoDe, skDe, por, puedenDos, porJugador, SEGUNDOS, segundos, TIPOS, INVOCA, esInv, quieta, invocada, quedan, bichos, vieja, alDia, MIN, TURNO_S, CRITICO, BORDE, ROLES, MAPAS, CEL, RAD, ANCHO, F, W, id, espejo, dist, linea, ve, anillo, zona, xy, dondePoner, ubicar, fuego, limite, terreno, alAzar, obstaculos: T, viva, nueva, ficha, pasos, camino, saltos, opciones, efecto, jugar, pasar, gana, libres, sugerir,
     es, jugando, armando, enTablero, ubicando, enPPT, elegirPPT, decide, decidir, poneFicha, poneSola, juegan, activos, cuantas, mesaNueva, puedeEmpezar, nuevaMano, elegirMapa, poner, delEquipo, maneja, listo, pueden, leToca, repite, mover, tiempo, saltear, rendirse, levantar, apurar};
 };
   return para(CHICO);

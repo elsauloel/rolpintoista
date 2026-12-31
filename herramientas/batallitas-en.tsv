@@ -19,7 +19,7 @@ Escudo	Shield
 Tirador	Shooter
 Disparo	Shot
 Tiro cargado	Charged Shot
-3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.	3 damage. Uses the action and the movement too: only if he doesn't move at all this turn.
+4 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.	4 damage. Uses the action and the movement too: only if he doesn't move at all this turn.
 Salto	Leap
 En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.	Instead of walking, he leaps over everything. It counts as his movement and doesn't use the action: he can shoot before or after.
 Mago	Mage
@@ -1349,3 +1349,5 @@ Juega en el mismo turno que su Invocador, antes o después de él, y se va si é
 Todavía no hizo nada. Para elegir a otro, cancelá.	It hasn't done anything yet. To pick another, cancel.
 ¿Listo el {0}?	Done with the {0}?
 🔗 Actúa después	🔗 Plays next
+💥 Ojo: con el Tiro cargado no te movés en este turno	💥 Careful: with the Charged Shot you don't move this turn
+💥 Ojo: si te movés, en este turno no hay Tiro cargado	💥 Careful: if you move, no Charged Shot this turn

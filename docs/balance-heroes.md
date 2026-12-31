@@ -27,4 +27,11 @@ Ojo: la compu no juega como una persona. Usa mal lo que pide pensar más adelant
 
 ## Orden y estado
 
-Sin empezar. Propuesta de orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de los más alejados del 50 a los más parejos).
+Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de los más alejados del 50 a los más parejos).
+
+### 🎯 Shooter: hecho (2026-12-31)
+- **Espíritu** (dueño): francotirador paciente. Pega desde donde nadie le llega y castiga al que queda a la vista; de vidrio (5 de vida) y de a un objetivo. Sufre en mapas chicos (con 3 héroes ganaba 37) y contra el Warrior y el Asalto.
+- **Medido** (990 partidas cada uno, ±3; partía de 43): Tiro cargado 4 de daño → 56 · vida 6 → 54 · alcance 5 → 52 · disparo 3 → 61.
+- **Ajuste**: **Tiro cargado de 3 a 4 de daño** (premia quedarse quieto; lo demás igual). Si resultara mucho en manos de personas (la compu usa mal ese tiro), la alternativa era dejarlo en 3 con espera 1 (sin medir).
+
+### Siguiente: 🐈‍⬛ Debuffer

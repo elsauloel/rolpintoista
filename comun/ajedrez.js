@@ -37,7 +37,7 @@ const tablero = RAD => {
       {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
       {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
-      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 3, txt: '3 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
+      {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 4, txt: '4 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
     mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
       {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas. El piso queda prendido hasta el final de la ronda: el que siga ahí cuando se apaga pierde 1.'},

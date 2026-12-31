@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231l').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231m').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -465,6 +465,12 @@ const ajQuienes = e => AJ.nombreE(D, e);
 const ajUno = e => { const l = ajPrac() ? [] : AJ.delLado(D, e); return l.length && l.every(s => s.uid === l[0].uid) ? l[0].n : ''; };
 const ajTurnoDe = e => ajQuienes(e) + (AJ.eqMesa(D) > 2 && ajUno(e) ? ` (${ajUno(e)})` : '');
 const ajNombre = i => `${AJ.icoDe(ajP()[i])} ${AJ.TIPOS[ajP()[i].rol].n}`;
+// 💥 El Tiro cargado y el movimiento no van juntos: lo recuerda al elegir el tiro y al estar por moverse con el tiro listo (dueño, 2026-12-31).
+function ajOjoTiro(){
+  if(!ajSel || !D.aj || D.aj.paso !== 'jugar') return ''; const G = D.aj, p = G.P[ajSel.i], k = AJ.TIPOS[p.rol].sk.findIndex(x => x.t === 'tiro');
+  if(k < 0 || p.cd[k] || p.mov || p.gan || p.hizo || !AJ.opciones(G, ajSel.i, p.p).some(o => o.t === 'tiro')) return '';
+  return ajSel.arma === 'tiro' && ajSel.at === p.p ? ' 💥 Ojo: con el Tiro cargado no te movés en este turno' : ajSel.at !== p.p ? ' 💥 Ojo: si te movés, en este turno no hay Tiro cargado' : '';
+}
 function ajEstadoTxt(){
   if(ajExp) return '❓ Tocá lo que quieras y te lo explico';
   if(!ajEs()) return '';
@@ -472,7 +478,7 @@ function ajEstadoTxt(){
   { const i = ajMirado(); if(i >= 0 && !ajCorre){ const p = ajP()[i], n = AJ.TIPOS[p.rol].n; const mv = AJ.pasos(D.aj, i).size > 1, pr = p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? AJ.TIPOS[ajP()[p.prov].rol].n : '';
     if(!ajPeligro(i).size) return mv ? `🟡 Hasta dónde puede moverse: ${n}` : `🟡 ${n}: ahora no puede moverse`;
     return (mv ? `${n}: 🟡 se mueve · 🔴 puede pegar` : `${n}: no puede moverse · 🔴 puede pegar`) + (pr ? ` (provocado: solo al ${pr})` : ''); } }
-  if(ajPendiente() && ajMiTurno()) return ajGiros().length ? `↺ ↻ para girarlo, ✔ para ${ajP()[ajSel.i].it === 'botella' ? 'prenderlo' : 'esconderlo'}, ✕ para no` : ajCel() ? '✔ para confirmar, ✕ para no' : '✔ o el mismo botón para confirmar, ✕ para no';
+  if(ajPendiente() && ajMiTurno()) return (ajGiros().length ? `↺ ↻ para girarlo, ✔ para ${ajP()[ajSel.i].it === 'botella' ? 'prenderlo' : 'esconderlo'}, ✕ para no` : ajCel() ? '✔ para confirmar, ✕ para no' : '✔ o el mismo botón para confirmar, ✕ para no') + ajOjoTiro();
   const G = D.aj, f = D.fase;
   if(f === 'espera') return ajMando() ? '♟️ Elijan cómo se juega y, cuando estén todos, arrancá' : '⏳ Esperando que arranque la partida';
   if(ajPPT.u) return ajPPT.u.dados ? '🎲 Se tira el dado…' : '✊ Piedra, papel o tijera…';
@@ -506,7 +512,7 @@ function ajEstadoTxt(){
   if(AJ.esInv(G.P[ajSel.i]) && !G.P[ajSel.i].hizo && ajSel.at === G.P[ajSel.i].p) return `👆 Ahora el ${ajBicho()}: tocá una casilla verde, o a ${ajSel.arma === 'lengua' ? 'quién traés con la lengua' : 'quién le pega'}`;
   if(G.P[ajSel.i].hizo && G.P[ajSel.i].mov) return `🎒 Te queda ${AJ.ITEMS[G.P[ajSel.i].it] ? AJ.ITEMS[G.P[ajSel.i].it].n : 'el consumible'}: usalo, o terminá el turno`;
   if(G.P[ajSel.i].hizo) return ajSel.at === G.P[ajSel.i].p ? '👣 Ya usó la acción: te queda el movimiento' : '✔ para quedarte ahí, ✕ para volver';
-  return ajArmadas().some(o => !ajPropia(o)) ? `👆 Tocá el blanco${G.P[ajSel.i].mov ? '' : ', o una casilla verde para moverte'}` : ajSel.at === G.P[ajSel.i].p && !G.P[ajSel.i].mov ? '👣 Tocá una casilla verde para moverte' : G.P[ajSel.i].mov ? 'Ya usó el movimiento: te queda la acción' : '✔ para quedarte ahí, ✕ para volver';
+  return (ajArmadas().some(o => !ajPropia(o)) ? `👆 Tocá el blanco${G.P[ajSel.i].mov ? '' : ', o una casilla verde para moverte'}` : ajSel.at === G.P[ajSel.i].p && !G.P[ajSel.i].mov ? '👣 Tocá una casilla verde para moverte' : G.P[ajSel.i].mov ? 'Ya usó el movimiento: te queda la acción' : '✔ para quedarte ahí, ✕ para volver') + ajOjoTiro();
 }
 const ajSkTxt = s => `<b>${s.ico} ${s.n}</b> ${s.txt} <i>${s.alc > 1 ? `🏹 ${s.alc} · ` : ''}${s.esp ? 'espera ' + s.esp : 'sin espera'}</i>`;
 const ajSkills = (r, bi) => `<span class="aj-sks">${AJ.ROLES[r].sk.map(s => bi ? AJ.skDe(bi, s) : s).map(s => `<span>${ajSkTxt(s)}</span>`).join('')}</span>`;

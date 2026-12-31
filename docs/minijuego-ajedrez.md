@@ -130,6 +130,8 @@ El cepo, según el tamaño: una casilla, lo pisan 44 de cada 100 veces (gana 52)
 - Medido (la compu contra sí misma, 600 partidas por caso): las partidas duran lo mismo (5,7 a 5,8 rondas con tres; 7,3 a 7,1 con cinco), caen entre dos y tres por partida, y el que abrió más gana unas 57 a 64 de cada 100.
 
 ## El tablero y los escenarios
+
+> 🌌 **El fondo** (dueño, 2026-12-31): el tablero flota sobre una nebulosa violeta y turquesa (`taberna/nebulosa.jpg`, una imagen fija dibujada con código; `.tablero` en `taberna.css`), igual en los tres escenarios. La eligió entre tres bocetos (galaxia grande, nubes, galaxia chica al costado). El sitio suelto la copia `armar_ajedrez.py`.
 **El tamaño sale de la cantidad de fichas** (dueño, 2026-12-27: «un mínimo con 3 fichas… cada héroe adicional aumente en 1 el tamaño del mapa»): con tres, el de abajo; una ficha más, un anillo más (4 → 127 casillas, 5 → 169, 8 → 331), con los obstáculos en la misma proporción. Las filas de salida también crecen (3, 4, 4, 5, 5, 6) para que el medio no quede larguísimo. Medido: las partidas duran 5,8 rondas con tres y 9 con ocho, y las clases quedan más parejas cuanto más grande. En el código, cada tamaño es el mismo motor armado con otro radio (`Ajedrez.de(D)`).
 
 Con tres fichas, un hexágono de 91 casillas, seis por lado (dueño, 2026-12-26: «un círculo más de hexágonos»; antes, 61). **Tres zonas** (dueño): las tres filas de abajo son la salida del grupo, las tres de arriba la del

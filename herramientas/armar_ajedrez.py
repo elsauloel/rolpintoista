@@ -52,7 +52,7 @@ if '--suelto' in sys.argv:
     shutil.copytree(R / 'ajedrez', D, dirs_exist_ok=True, ignore=shutil.ignore_patterns('*.md', '*.rules'))
     for f in re.findall(r'(?:src|href)="\.\./([^"?]+)', h + p.read_text(encoding='utf-8')):
         (D / f).parent.mkdir(parents=True, exist_ok=True); shutil.copy(R / f, D / f)
-    for f in ('ajedrez-3d.js', 'summoner.svg'): shutil.copy(R / 'taberna' / f, D / 'taberna' / f)
+    for f in ('ajedrez-3d.js', 'summoner.svg', 'nebulosa.jpg'): shutil.copy(R / 'taberna' / f, D / 'taberna' / f)
     # Con su dominio: los buscadores pueden entrar, y la foto del enlace va con la dirección completa (WhatsApp la pide así).
     dom = sys.argv[sys.argv.index('--suelto') + 2]; i = D / 'index.html'
     i.write_text(i.read_text(encoding='utf-8').replace('<meta name="robots" content="noindex">\n', '').replace('content="img/compartir.jpg"', f'content="https://{dom}/img/compartir.jpg"'), encoding='utf-8')

@@ -60,4 +60,10 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Espíritu**: el que se mete atrás a cazar a los frágiles. Se deja como está (dueño).
 - **Medido** (ya con el Tanque en 3): **50** (990 partidas, ±3) · vida 8 → 51 · mueve 4 → 49 · vida 6 → 42.
 
-### Siguiente: 🦌 Summoner
+### 🦌 Summoner: hecho, sin cambios (2026-12-31)
+- **Espíritu**: el que gana por cantidad: llena el tablero y molesta, pero hay que protegerlo. Se deja como está (dueño), con 6 de vida.
+- **Medido** (2.970 partidas, ±2): **45** (Sapo 47 · Lobo 46 · Avispón 42) · vida 7 → 53 · vida 5 → 39 · mueve 3 → 45. Ojo: en la simulación el bicho juega apenas ~1,3 veces por partida (la compu lo invoca poco): entre personas rinde bastante más. Es el número menos confiable.
+- Quedó ofrecido y sin pedir: un empujón chico al Avispón (el bicho que menos rinde).
+
+### Programa terminado (2026-12-31)
+Cambios aplicados: Tiro cargado 4 (Shooter) · Raíces que drenan 1 y pegan 1 en la línea (Debuffer) · Tanque mueve 3. Sin cambios: Mago, Support, Warrior, Asalto, Summoner.

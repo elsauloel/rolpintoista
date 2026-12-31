@@ -47,4 +47,8 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Espíritu** (dueño): mitad y mitad: cura y da envión. Se deja como está. (Ojo: el Envión no repite una habilidad en espera: no hay «dos Tiros cargados seguidos».)
 - **Medido**: **47** (990 partidas, ±3); con 7 de vida caería a 42. La compu planifica mal el Envión: entre personas rinde más.
 
-### Siguiente: 🪓 Warrior
+### 🪓 Warrior: hecho, sin cambios (2026-12-31)
+- **Espíritu**: el matón frágil: pega durísimo y cae rápido. Se deja como está (dueño: «Ok, queda»).
+- **Medido**: **50** (990 partidas, ±3), pero depende del tamaño: 58 con equipos de 3, 52 con 4, 40 con 5. Vida 7 → 58 (65 / 59 / 50) · mueve 4 → 53 · vida 5 → 41.
+
+### Siguiente: 🛡️ Tanque

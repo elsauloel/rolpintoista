@@ -490,9 +490,28 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   function tumba(g, k){ const p = pos(g.casilla, ALTO), a = g.rotation.y; g.rotation.z = 1.45 * k; g.scale.setScalar(1 - .15 * k); g.position.set(p.x + .4 * k * Math.cos(a), ALTO + .2 * k, p.z - .4 * k * Math.sin(a));
     g.mats.forEach(m => { if(!m.color) return; const c = m.userData.c0 || (m.userData.c0 = m.color.clone()); m.color.copy(c).lerp(GRIS, .62 * k); }); }
   // Le llega el golpe: se sacude, el número, y si cae, se da vuelta y se va.
+  // 🐝💥 El avispón revienta (dueño, 2026-12-31: «como si se hinchara y explota en pedazos», no una explosión de pólvora): se hincha temblando, estalla, vuelan sus pedazos (amarillos, negros y las alas)
+  // y, si `acido`, salpica las seis casillas de al lado con su sangre ácida, que deja un charquito que humea. `porReventar`: los que van a reventar en esta jugada (no hacen la caída de siempre).
+  let porReventar = new Set();
+  async function revienta(x, alVida){
+    const g = fichas[x.p], p = pos(x.c, ALTO), alto = p.clone().setY(1.05), acido = true, vec = A.CEL.filter(c => A.dist(c, x.c) === 1), verde = 0xa6f000, col = acido ? verde : 0xffc21e;
+    if(g && g.visible){ g.et.hidden = true; suena('bzz', 0, .7); suena('bzz', 300, .9);
+      await tw(680, t => { const s = 1 + t * t * .8 + Math.sin(t * 60) * .05 * t; g.cu.scale.set(s, 1 + t * t * .55, s); g.cu.position.x = Math.sin(t * 80) * .035 * t; g.cu.rotation.z = Math.sin(t * 45) * .08 * t; });
+      g.visible = false; g.cu.scale.setScalar(1); g.cu.position.x = 0; g.cu.rotation.z = 0; }
+    suena('rompe'); suena('glu', 40); luzazo(alto, col, 40, 380); onda(p, col, 1.5, 420);
+    const mat = [M(0xffc220, {roughness: .45}), M(0x231812, {roughness: .5}), M(0xe8f4ff, {transparent: true, opacity: .7, side: T.DoubleSide})];
+    const ped = [...Array(16)].map((_, i) => { const k = i % 5 === 4 ? 2 : i % 2, o = new T.Mesh(k === 2 ? new T.BoxGeometry(.42, .02, .19) : i % 3 ? new T.BoxGeometry(.2, .16, .18) : esf(.13), mat[k]), a = i * 2.4 + .3, r = .5 + (i % 4) * .24; o.v = new T.Vector3(Math.cos(a) * r, 1.7 + (i % 3) * .55, Math.sin(a) * r); o.w = [2 + i % 3, 3 + i % 2, 1 + i % 4]; o.castShadow = true; S.add(o); return o; });
+    const gotas = acido ? vec.flatMap((c, k) => [0, 1, 2].map(n => { const o = new T.Mesh(esf(.05 + n * .025), basic(verde)); o.b = pos(c, ALTO + .06).add(new T.Vector3(Math.cos(k * 2 + n * 2.1) * .22, 0, Math.sin(k * 2 + n * 2.1) * .22)); o.h = .55 + n * .25; S.add(o); return o; })) : [];
+    await tw(640, t => { ped.forEach(o => { o.position.copy(alto).addScaledVector(o.v, t); o.position.y = Math.max(ALTO + .05, alto.y + o.v.y * t - 4.4 * t * t); const q = o.position.y > ALTO + .06 ? t : .7; o.rotation.set(o.w[0] * q * 3, o.w[1] * q * 3, o.w[2] * q * 3); }); gotas.forEach(o => { o.position.lerpVectors(alto, o.b, t); o.position.y += Math.sin(t * PI) * o.h; }); });
+    gotas.forEach(o => S.remove(o));
+    const ch = acido ? vec.map((c, k) => { const o = new T.Mesh(new T.CircleGeometry(.38, 9), basic(0x86d400, {opacity: .9, depthWrite: false})); o.rotation.x = -PI / 2; o.rotation.z = k; o.position.copy(pos(c, ALTO + .03)); S.add(o); humo(pos(c, .3), 0xc8f07a, 3, .18, 700, .35); return o; }) : [];
+    if(acido) suena('fueguito', 0, .5);
+    await Promise.all(x.ob.map(q => recibe(q, alVida, col))); await espera(acido ? 500 : 250);
+    await tw(600, t => { ch.forEach(o => { o.material.opacity = .9 * (1 - t); }); ped.forEach(o => o.scale.setScalar(1.001 - t)); }); ch.forEach(o => S.remove(o)); ped.forEach(o => S.remove(o));
+  }
   function recibe(x, alVida, color){
     const g = fichas[x.i]; if(!g) return null;
-    suena(x.ojo ? 'nada' : x.d < 0 ? 'cura' : x.d ? x.m && g.nuez ? 'rompe' : 'golpe' : ''); if(x.d > 0 && x.m && !g.nuez) suena('cae', BICHO.includes(g.rol) ? 380 : 520);
+    suena(x.ojo ? 'nada' : x.d < 0 ? 'cura' : x.d ? x.m && g.nuez ? 'rompe' : 'golpe' : ''); if(x.d > 0 && x.m && !g.nuez && !porReventar.has(x.i)) suena('cae', BICHO.includes(g.rol) ? 380 : 520);
     if(x.tit){ suena('nada'); numero(x.i, '✨ ¡Nada!', 'cura'); onda(g.position, 0xffe08a, .8, 450); alVida(x.i, 0); return espera(300); }
     if(x.ojo){ g.amu.visible = false; numero(x.i, '🧿 ¡Nada!', 'cura'); const p = pecho(x.i); onda(g.position, 0x49b4ee, .9, 500); chispas(p, 0x8fd4ff, 22, 650); luzazo(p.clone().setY(1.2), 0x49b4ee, 30, 450); alVida(x.i, 0); return espera(420); }   // el Amuleto se rompe
     if(x.d) numero(x.i, x.d > 0 ? '−' + x.d : '+' + -x.d, x.d > 0 ? '' : 'cura');
@@ -501,6 +520,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(x.m && g.nuez) return (async () => { const p = g.position.clone().setY(.6), l = [0, 1].map(k => { const o = new T.Group(); add(o, nuezG([k * PI, PI]), M(0xffffff, {vertexColors: true, side: T.DoubleSide, roughness: .8})); const m = add(o, new T.CircleGeometry(.37, 28), M(0xf0d9a8, {side: T.DoubleSide}), 0, 0, 0); m.scale.set(.9, 1.1, 1); add(o, esf(.13), M(0xd9b877), 0, .12, k ? -.03 : .03).scale.z = .5; add(o, esf(.13), M(0xd9b877), 0, -.12, k ? -.03 : .03).scale.z = .5; o.position.copy(p); o.rotation.y = g.gira; S.add(o); return o; }), f = frente(g);
       await tw(90, t => { g.cu.position.x = Math.sin(t * 40) * .04; }); g.visible = false; g.et.hidden = true; humo(p, 0xb89868, 7, .35, 500, .5); chispas(p, 0xc08a4c, 20, 700); await tw(720, t => l.forEach((o, k) => { const s = k ? -1 : 1; o.position.copy(p).addScaledVector(f, s * t * .75); o.position.y = p.y + seno(Math.min(1, t * 1.15)) * .45 - t * .42; o.rotation.x = s * t * 2; })); await espera(260); await tw(260, t => l.forEach(o => o.scale.setScalar(1.001 - t))); l.forEach(o => S.remove(o)); g.cu.position.x = 0; })();
     chispas(pecho(x.i), color || 0xffc040, 9, 420);
+    if(x.m && porReventar.has(x.i)) return tw(240, t => { g.cu.rotation.x = -.3 * Math.sin(t * PI); });   // (se queda en el aire: enseguida revienta)
     if(x.m) return (async () => { await tw(380, t => { g.cu.rotation.x = -.5 * Math.sin(t * PI / 2); }); g.et.hidden = true;
       if(BICHO.includes(g.rol)){ await tw(520, t => { g.rotation.z = su(t) * 1.45; g.position.y = ALTO + .1 - t * t * .2; }); await tw(260, t => { g.scale.setScalar(1 - t + .001); }); g.visible = false; g.scale.setScalar(1); g.rotation.z = 0; return; }
       g.muerto = true; velo(g, 1); await tw(560, t => { g.cu.rotation.x = -.5 * (1 - t); tumba(g, su(t)); }); polvo(pos(g.casilla, ALTO)); await espera(250); })();
@@ -822,6 +842,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   // Los eventos de una jugada, uno atrás del otro. `alVida(i, d)`: que baje (o suba) la vida del cartelito en el momento justo.
   async function reproducir(ev, P, {alVida, et, alRonda, alNueva}){
+    porReventar = new Set(ev.filter(y => y.t === 'pum').map(y => y.p));
     const quietas = async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); };
     for(const x of ev){
       if(x.t === 'pone'){ const p = P[x.p], g = fichas[x.p] || ponerFicha(p, x.p); g.rol = p.rol; g.et.innerHTML = et(x.p); g.et.dataset.h = et(x.p); const b = pos(p.p, ALTO);
@@ -844,7 +865,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       else if(x.t === 'caja') await abreCaja(x, alVida);
       else if(x.t === 'queda'){ if(x.tira && fichas[x.p] && pos(x.c).distanceTo(fichas[x.p].position.clone().setY(0)) > .5) await vuela(pecho(x.p), pos(x.c, .25), 0xf0b429, {arco: .7, ms: 380, tam: .13}); suena(x.c != null ? 'pum' : 'tic'); if(x.c != null) onda(pos(x.c), 0xffd257, .8, 420); await dormir(120 * vel); }
       else if(x.t === 'ankh') await renace(x, alVida);
-      else if(x.t === 'pum'){ const p = pos(x.c); await espera(260); suena('boom'); humo(p.clone().setY(.5), 0x3a3020, 8, .5, 800, .7); chispas(p.clone().setY(.6), 0xffc21e, 24, 700); luzazo(p.clone().setY(1), 0xffb020, 55, 480); onda(p, 0xffc21e, 1.5, 460); await espera(240); await Promise.all(x.ob.map(q => recibe(q, alVida, 0xffb020))); await espera(300); }   // 🐝💥 el avispón explota al caer
+      else if(x.t === 'pum') await revienta(x, alVida);
       else if(x.t === 'pasa') { suena('paso'); numero(x.p, 'pasa'); await dormir(500 * vel); }
       // El cierre de la ronda, de a una cosa: el fuego, el veneno y los que se queman; y con todo quieto, el cartel de la ronda nueva, solo (dueño, 2026-12-30).
       else if(x.t === 'ronda'){ await quietas(); (x.quema || []).forEach(c => { if(saca('caja' + c)) humo(pos(c, .4), 0x3a2a20, 8, .4, 800, .6); }); const pren = alRonda(x); await Promise.all([dormir(pren ? 1300 * vel : 0), quemar(x.rot)]); await Promise.all(x.ven.map(o => recibe(o, alVida, 0x8dff20))); await Promise.all(x.borde.map(o => recibe(o, alVida, 0xff4a3a))); await quietas(); if(x.ven.length || x.borde.length) await dormir(500 * vel); const ms = alNueva(x); if(ms) await dormir(ms); }

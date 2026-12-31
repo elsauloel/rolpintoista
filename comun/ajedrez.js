@@ -56,7 +56,7 @@ const tablero = RAD => {
   // **El Summoner y su bicho comparten el turno** (dueño, 2026-12-31: «el turno es de summoner más invocación juntos»; antes, al final de la ronda, y antes, de regalo en cualquier turno): juega uno y después el otro, en el orden que se quiera.
   // `G.sigue`: la ficha que quedó a mitad de su jugada. `G.debe`: ya jugó el bicho, falta su Summoner (ese índice + 1). `G.hecho`: ya jugó el Summoner (índice + 1) y su bicho todavía puede. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner.', corto: 'Vuela y junta las cajitas'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.', corto: 'Muerde más si un compañero también está al lado del rival'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
@@ -240,7 +240,7 @@ const tablero = RAD => {
     const l = Object.keys(ROLES).filter(r => !S.some(p => p.rol === r) && (!justo || lejos(r) === falta[0]));
     return l.map(r => ({r, s: contra(r, R.map(p => p.rol)) / Math.max(1, R.length) + (z() * 2 - 1) * varia})).sort((a, b) => b.s - a.s)[0].r;
   }
-  const vacia = (mapa, cada, turno, n) => ({mapa, ancho: ANCHO, ...(n > 2 ? {n} : {}), P: [], cada, ronda: 0, turno, abre: turno, ult: {n: 0, ev: []}});
+  const vacia = (mapa, cada, turno, n) => ({mapa, ancho: ANCHO, ...(n > 2 ? {n} : {}), P: [], cada, ronda: 0, turno, abre: turno, pum: 1, ult: {n: 0, ev: []}});
   const puestos = (G, e) => G.P.filter(p => p.e === e && !esInv(p));
   // El que le toca elige una clase y la pone, viendo lo que ya está en el tablero (dueño, 2026-12-27: «que uno puede responder qué token elegir de acuerdo a la elección del rival»). Con la última (`G.cada` por equipo) arranca la ronda 1.
   // `o`: {id: de quién es, it: su consumible, da: el que le queda al que ya lo llevaba, bi: el bicho del Summoner}.
@@ -478,8 +478,18 @@ const tablero = RAD => {
   // Si cae el Summoner, se va con él todo lo que invocó.
   // ☠️ Morir limpia todo (dueño, 2026-12-29: «morir debe limpiar todo estado»), lo malo y lo bueno, también si lo levanta el Ankh. Los que había provocado quedan libres.
   const limpia = (G, i) => { const p = G.P[i]; Object.assign(p, {ven: 0, raiz: 0, mal: 0, esc: 0, sig: 0, prov: -1}); ['cue', 'ojo'].forEach(k => { if(p[k]) p[k] = 0; }); ['malJ', 'malV', 'tit'].forEach(k => delete p[k]); G.P.forEach(q => { if(q.prov === i) q.prov = -1; }); };
-  const barrer = (G, ev) => { G.P.forEach((p, i) => { if(!viva(p) && p.it === 'ankh'){ limpia(G, i); p.v = ANKH; p.it = ''; p.uso = 'ankh'; p.tit = 1; ev.push({t: 'ankh', p: i, d: ANKH}); } }); barrer0(G, ev); pasaNue(G); };   // (primero, el que tenía el Ankh)
-  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(!viva(q) && !esInv(q) && !q.cae){ q.cae = G.ronda; limpia(G, i); } if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; ev.push({t: 'seva', p: i}); } });
+  // 🐝💥 El avispón explota al caer (dueño, 2026-12-31): 1 de daño a todos los que tenga al lado, de cualquier equipo (el escudo, el amuleto y el titilar valen como con cualquier golpe). Muera de lo que muera,
+  // menos cuando se va porque cayó su Summoner. `q.pum`: ya explotó (o no le toca). `G.pum`: la partida se armó con esta regla (las que ya estaban empezadas, no).
+  const EXPLOTA = 1;
+  function explota(G, ev){
+    for(let n = 0; n < 12; n++){
+      const i = G.P.findIndex(q => q.rol === 'avispon' && !viva(q) && !q.pum); if(i < 0) return; const q = G.P[i]; q.pum = 1; if(!G.pum || !G.P[q.inv] || !viva(G.P[q.inv])) continue;
+      const ob = []; G.P.forEach((y, k) => { if(k === i || !viva(y) || dist(y.p, q.p) !== 1) return; const libra = y.tit ? 'tit' : y.ojo ? 'ojo' : '', d = libra ? 0 : Math.min(y.v, pega(y, EXPLOTA)); if(y.ojo) y.ojo = 0; y.v -= d; if(d > 0) y.sig = 0; ob.push({i: k, d, m: !viva(y), ...(libra ? {[libra]: 1} : {})}); });
+      ev.push({t: 'pum', p: i, c: q.p, ob});
+    }
+  }
+  const barrer = (G, ev) => { explota(G, ev); G.P.forEach((p, i) => { if(!viva(p) && p.it === 'ankh'){ limpia(G, i); p.v = ANKH; p.it = ''; p.uso = 'ankh'; p.tit = 1; ev.push({t: 'ankh', p: i, d: ANKH}); } }); barrer0(G, ev); pasaNue(G); };   // (primero, el que tenía el Ankh)
+  const barrer0 = (G, ev) => G.P.forEach((q, i) => { if(!viva(q) && !esInv(q) && !q.cae){ q.cae = G.ronda; limpia(G, i); } if(esInv(q) && viva(q) && !viva(G.P[q.inv])){ q.v = 0; q.pum = 1; ev.push({t: 'seva', p: i}); } });
   // Tres casillas atravesadas a la tirada: la elegida y las dos de los costados (la botella).
   function pared(G, at, c){
     const a = xy(at), b = xy(c), dx = b.x - a.x, dz = b.z - a.z, l = [0, 1, 2].map(d => { const u = paso1(c, d), w = paso1(c, d + 3), q = xy(u != null ? u : w), s = Math.abs((q.x - b.x) * dx + (q.z - b.z) * dz); return {s, l: [u, w]}; }).sort((x, y) => x.s - y.s)[0].l;
@@ -1150,6 +1160,7 @@ const tablero = RAD => {
       if(x.t === 'choca') TC.log(D, `💥 ${quien(D, D.aj.P[x.p])} se choca con ${rol(D.aj.P[x.b]).n} en sigilo: ¡lo descubre!`);
       if(x.t === 'cepo'){ TC.log(D, `🪤 ${quien(D, D.aj.P[x.p])} pisa un cepo ${deE(D, x.e)} ${x.arr ? 'y en su próximo turno no se mueve' : 'y pierde el turno'}.`); cae(x.ob); }
       if(x.t === 'item' && x.k !== 'cepo'){ const I = ITEMS[x.k], a = x.ob.filter(y => y.d); TC.log(D, `${I.ico} ${quien(D, D.aj.P[x.p])} usa ${I.n}${x.k === 'revive' ? ` y levanta al ${rol(D.aj.P[x.b]).n}` : ''}${['antidoto', 'ojo'].includes(x.k) && x.b !== x.p ? ` en el ${rol(D.aj.P[x.b]).n}` : ''}${x.ob[0] && x.ob[0].saca ? ` y le rompe ${x.ob[0].saca.map(k => ({esc: 'el escudo', ojo: 'el amuleto', cue: 'el cuerno'})[k]).join(' y ')}` : ''}${a.length ? ` · ${a.map(saca).join(', ')}` : ''}${rompio(x)}${x.k === 'bomba' && !x.ob.length && !x.rot && !x.cj ? ' · no agarra nada' : ''}.`); cae(x.ob); }
+      if(x.t === 'pum'){ const a = x.ob.filter(y => y.d); TC.log(D, a.length ? `🐝 El avispón explota al caer · ${a.map(saca).join(', ')}.` : '🐝 El avispón explota al caer.'); cae(x.ob); }
       if(x.t === 'seva') TC.log(D, `${rol(D.aj.P[x.p]).ico} Se va ${rol(D.aj.P[x.p]).n === 'Wallnut' ? 'la Wallnut' : 'el ' + rol(D.aj.P[x.p]).n.toLowerCase()} del Summoner.`);
       if(x.t === 'ronda' && x.rot) TC.log(D, `🔥 El incendio quema ${x.rot.length > 1 ? x.rot.length + ' obstáculos' : 'un obstáculo'}.`);
       if(x.t === 'ronda' && x.quema) TC.log(D, '🔥 El fuego se come una cajita.');

@@ -48,8 +48,7 @@ Nuez	Wallnut
 Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.	Plants a nut with 1 health that blocks the way and the shots of both teams until someone breaks it. When planted, it taunts any rivals within 2 tiles. Only one at a time.
 Avispón	Hornet
 Aguijón	Sting
-Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Invocador.	Flies over everything: obstacles, rivals and snares. Picks up crates, and what's inside goes to its Summoner.
-Vuela y junta las cajitas	Flies and picks up crates
+Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Invocador. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.	Flies over everything: obstacles, rivals and snares. Picks up crates, and what's inside goes to its Summoner. When it falls, it explodes: 1 damage to everyone next to it, on any team.
 Lobo	Wolf
 Mordida	Bite
 En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.	Pack bite for 2: when another hero from the wolf's team is also next to the rival it bites.
@@ -1356,3 +1355,6 @@ Zonas de los rivales: hasta dónde se pueden mover y hasta dónde pueden pegar, 
 Zonas	Zones
 🚨 Zonas de los rivales	🚨 Rival zones
 Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pueden mover; en rojo, hasta dónde más pueden pegar. Se prende y se apaga.	Shows every rival's zones at once: yellow, how far they can move; red, how much further they can hit. Toggles on and off.
+🐝 El avispón explota al caer · {0}.	🐝 The hornet explodes as it falls · {0}.
+🐝 El avispón explota al caer.	🐝 The hornet explodes as it falls.
+Vuela, junta las cajitas y explota al caer	Flies, picks up crates and explodes when it falls

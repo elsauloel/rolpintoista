@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231r"></script>
+<script src="tres-copas.js?v=ajedrez1231s"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231r"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231r"></script>
+<script src="ajedrez.js?v=ajedrez1231s"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231s"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17491,6 +17491,11 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
     const k = G(['debuffer', 0, 2, 5], ['tanque', 1, 4, 5]); k.ter = {}; k.P[1].mal = 1; k.P[1].malDe = 0; k.P[1].ven = 0; igual(A.pasar(k, [0]).error || k.P[1].mal, 0, 'si le pasan el turno, también se va');
   }
   g = G(['shooter', 0, 0, 4], ['tanque', 1, 5, 4]); g.P[1].p = A.CEL.find(c => A.dist(g.P[0].p, c) === 5 && A.ve(g, g.P[0].p, c)); no(va(g, 0, 'ataque', 1), 'llega hasta 4'); si(va(g, 0, 'tiro', 1), 'el tiro cargado llega a 5'); igual(g.P[1].v, 7, '4 de daño'); igual(g.P[0].cd[0] > 0, true, 'queda en espera');
+  // 🐝💥 El avispón explota al caer (dueño, 2026-12-31): 1 a todos los de al lado, de cualquier equipo; si se va porque cayó su Summoner, no.
+  { const arma = () => { const h = G(['shooter', 0, 0, 4], ['summoner', 1, 5, 4], ['tanque', 1, 5, 4], ['warrior', 0, 6, 6]), o = h.P[0].p, c = A.CEL.find(x => A.dist(o, x) === 2), l = A.CEL.filter(x => A.dist(x, c) === 1 && x !== o && A.dist(x, o) > 1); h.P.push({...A.ficha('avispon', 1, c), inv: 1, nac: 0}); h.P[2].p = l[0]; h.P[3].p = l[1]; h.P[1].p = A.CEL.find(x => A.dist(x, o) === 4 && A.dist(x, c) > 1 && A.linea(o, x, 1).every(y => !h.P.some(q => q.p === y))); h.pum = 1; return h; };
+    let h = arma(); h.P[4].v = 2; si(va(h, 0, 'ataque', 4), 'le pega al avispón'); igual([h.P[4].v, h.P[2].v, h.P[3].v, h.P[0].v], [0, 10, 5, 5], 'cae y explota: 1 al Tanque (de su equipo) y 1 al Warrior (rival); al que está a 2, nada');
+    h = arma(); h.P[4].v = 2; h.P[2].esc = 1; h.P[3].ojo = 1; si(va(h, 0, 'ataque', 4), 'con escudo y amuleto'); igual([h.P[2].v, h.P[3].v, h.P[3].ojo], [11, 6, 0], 'el escudo lo frena y el amuleto se gasta');
+    h = arma(); h.P[1].v = 1; si(va(h, 0, 'ataque', 1), 'cae el Summoner'); igual([h.P[4].v, h.P[2].v, h.P[3].v], [0, 11, 6], 'el avispón se va con él, sin explotar'); }
   // 🌿 Las Raíces drenan 1 y le pegan 1 al rival que esté justo en la línea (dueño, 2026-12-31); donde la línea pasa entre dos casillas, a ninguno.
   { const arma = recta => { const h = G(['debuffer', 0, 0, 4], ['tanque', 1, 5, 4], ['warrior', 1, 6, 6]), o = h.P[0].p, c = A.CEL.find(x => A.dist(o, x) === (recta ? 3 : 2) && (A.linea(o, x, 1)[0] === A.linea(o, x, -1)[0]) === recta); h.P[1].p = c; h.P[2].p = A.linea(o, c, 1)[0]; h.P[0].v = 5; return h; };
     let h = arma(true); si(va(h, 0, 'raices', 1), 'las raíces'); igual([h.P[1].v, h.P[1].raiz, h.P[2].v, h.P[2].raiz, h.P[0].v], [10, 1, 5, 0, 6], 'frena y le saca 1 al blanco, 1 al de paso (sin frenarlo) y drena 1');

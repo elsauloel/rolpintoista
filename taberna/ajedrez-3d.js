@@ -428,6 +428,12 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     brillos.forEach((b, i) => { const g = fichas[i]; b.visible = !!g && (g.visible || g.muerto || g.tapado); if(!b.visible) return; const u = quieto ? .7 : .5 + .5 * Math.sin(s * 5), k = b.f ? 1 : .72, p = g.muerto ? pos(g.casilla) : g.position; b.position.set(p.x, 0, p.z);
       b.res.material.opacity = (.6 + .4 * u) * k; b.sube.material.opacity = (.35 + .4 * u) * k; b.aro.material.opacity = b.f ? 1 : .8 + .2 * u; b.aro.scale.setScalar(1 + .06 * u + (b.f ? .06 : 0)); g.base.material.emissive.set(b.c); g.base.material.emissiveIntensity = (.7 + .9 * u) * k; });
   }
+  // 🔗 La línea de puntos entre el Summoner y su bicho (dueño, 2026-12-31): los puntos van del que está jugando al que juega después. Se ve por encima de todo.
+  const lazo = Array.from({length: 22}, () => { const o = add(S, new T.SphereGeometry(.075, 10, 8), new T.MeshBasicMaterial({color: 0xffe9a8, transparent: true, depthTest: false}), 0, 0, 0); o.castShadow = false; o.renderOrder = 9; o.visible = false; return o; }); let une = [-1, -1];
+  function enlaza(s){
+    const [a, b] = une.map(i => fichas[i]), va = !!a && !!b && a.visible && b.visible && !a.muerto && !b.muerto, d = va ? Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z) : 0, n = va ? Math.max(6, Math.min(lazo.length, Math.round(d / .26))) : 0;
+    lazo.forEach((o, k) => { o.visible = k < n; if(!o.visible) return; const t = (k + (quieto ? .5 : s * 1.1 % 1)) / n, x = Math.sin(t * PI); o.position.set(a.position.x + (b.position.x - a.position.x) * t, .55 + x * Math.max(.55, Math.min(.8, d * .22)), a.position.z + (b.position.z - a.position.z) * t); o.material.opacity = Math.min(1, x * 4); });
+  }
   const elegida = add(S, tor(.5, .035), new T.MeshBasicMaterial({color: 0xffe08a}), 0, 0, 0, PI / 2); elegida.castShadow = false; elegida.visible = false;
 
   // Las fichas
@@ -944,7 +950,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     fichas.forEach(g => { if(g.tit && !g.muerto) velo(g, quieto ? .55 : Math.sin(s * 9) > 0 ? .95 : .3); });   // ✨ recién levantado: titila (dueño, 2026-12-27)
     flotan.forEach(o => { o.rotation.y = s; o.position.y = .58 + Math.sin(s * 1.6) * .05; });
     elegida.visible = sel >= 0 && !!fichas[sel] && fichas[sel].visible; if(elegida.visible){ elegida.position.set(fichas[sel].position.x, .12, fichas[sel].position.z); elegida.scale.setScalar(1 + Math.sin(s * 5) * .04); }
-    if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
+    enlaza(s); if(arde.length || prendidas.length || llama[0].count) llamear(t, s);
     manchas.forEach(g => { if(g.late) g.late(s); }); latir(s); brillar(s); luces.forEach(o => { o.material.opacity = .66 + Math.sin(s * 3) * .1; });
     camara(); r.render(S, cam);
     fichas.forEach(g => { if(!g.et.hidden) proyecta(g.et, g.muerto ? pos(g.casilla, g.tapado ? -.25 : .8) : v3.copy(g.position).setY(g.position.y + 1.32).clone()); });
@@ -962,6 +968,6 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     r.setPixelRatio(1); r.setSize(220, 220, false); r.setClearColor(0, 0); r.render(s, c); retratos[k] = r.domElement.toDataURL('image/webp', .9); r.setPixelRatio(pr); r.setSize(tam.x, tam.y, false);
     return retratos[k];
   }
-  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, lleva: seLleva, duda, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, paso: cuadro, camara: o => Object.assign(orb, o), mirada: () => ({a: orb.a, inc: orb.inc, z: orb.z, x: orb.x / LADO, y: orb.y / LADO}), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
+  return {apura: k => { vel = vel0 * k; }, calma: async () => { for(let k = 0; k < 40 && vivas.size; k++) await dormir(50); }, confirma, camaraMueve, enfoca, centrar, corrido: () => orb.z < .97 || Math.hypot(orb.x, orb.y) > .3 || Math.abs(orb.a) > .12 || Math.abs(orb.inc - inc0) > .12, mapa, rotos, zonas, fuego, suelo, lleva: seLleva, duda, pintarLuces, blancos, sincronizar, reproducir, andar, limpiar, retrato, medir, saltar, elegir: i => { sel = i; }, une: (a, b) => { une = [a, b]; }, paso: cuadro, camara: o => Object.assign(orb, o), mirada: () => ({a: orb.a, inc: orb.inc, z: orb.z, x: orb.x / LADO, y: orb.y / LADO}), figuras: fichas, lado: (e, n = 2) => { if(n === 2) base = e ? PI : 0; else { const g = x => { const q = pos(A.rincon(x, n)); return Math.atan2(q.x, q.z); }; base = Math.round((g(e) - g(0)) / (PI / 3)) * PI / 3; } }, donde: i => { const f = fichas[i]; return f ? f.casilla : -1; },
     pantalla: i => { v3.copy(pos(i, .1)).project(cam); const R = r.domElement.getBoundingClientRect(); return {x: R.left + (v3.x + 1) / 2 * w, y: R.top + (1 - v3.y) / 2 * h}; }, info: () => ({dpr, sombras: sol.castShadow, vivas: vivas.size})};
 }

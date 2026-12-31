@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231i"></script>
+<script src="tres-copas.js?v=ajedrez1231j"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231i"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231i"></script>
+<script src="ajedrez.js?v=ajedrez1231j"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231j"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17532,7 +17532,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   { // El Summoner y su bicho comparten el turno, en cualquier orden (dueño, 2026-12-31).
     const q = () => { const h = G(['summoner', 0, 4, 5], ['warrior', 0, 0, 9], ['mago', 0, 1, 9], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0], ['asalto', 1, 1, 0]); h.fg = h.cj = 'no'; h.P.push({...A.ficha('avispon', 0, id(5, 5)), inv: 0}); return h; };
     let h = q(); const ronda = l => { let u; l.forEach(i => { u = va(h, i, ''); si(u, 'juega el ' + i); }); return u; };
-    igual(A.libres(h, 0), [0, 1, 2, 6], 'pueden los héroes y el bicho'); si(va(h, 6, 'ataque', {at: id(7, 5), b: 3}), 'primero el bicho'); igual([h.turno, h.debe, A.libres(h, 0), h.P[3].v], [0, 1, [0], 10], 'sigue el turno, y ahora va su Summoner sí o sí'); no(va(h, 1, ''), 'otro héroe, no'); no(va(h, 6, ''), 'el bicho otra vez, tampoco');
+    igual(A.libres(h, 0), [0, 1, 2, 6], 'pueden los héroes y el bicho'); igual([A.suBicho(h, 0), A.suBicho(h, 1)], [6, -1], 'cuál es su bicho'); si(va(h, 6, 'ataque', {at: id(7, 5), b: 3}), 'primero el bicho'); igual([h.turno, h.debe, A.libres(h, 0), h.P[3].v], [0, 1, [0], 10], 'sigue el turno, y ahora va su Summoner sí o sí'); no(va(h, 1, ''), 'otro héroe, no'); no(va(h, 6, ''), 'el bicho otra vez, tampoco');
     si(va(h, 0, ''), 'juega el Summoner'); igual([h.turno, h.debe, h.hecho], [1, undefined, undefined], 'y el turno pasa');
     h = q(); si(va(h, 0, ''), 'primero el Summoner'); igual([h.turno, h.hecho, A.libres(h, 0)], [0, 1, [6]], 'después puede su bicho'); no(va(h, 1, ''), 'otro héroe, no'); si(va(h, 6, ''), 'juega el bicho'); igual([h.turno, h.hecho], [1, undefined]);
     h = q(); va(h, 0, ''); si(A.jugar(h, {guarda: true}), 'se puede no usarlo'); igual([h.turno, h.P[6].jugo], [1, true]); si(va(h, 3, '')); igual(A.libres(h, 0), [1, 2], 'y ya no juega con otro héroe'); ronda([1, 4, 2, 5]); igual([h.ronda, h.turno, A.libres(h, 0)], [2, 0, [0, 1, 2, 6]], 'en la ronda siguiente, sí');

@@ -81,7 +81,7 @@ const tablero = RAD => {
     cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 2, txt: 'La tira hasta a 3 casillas: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
-    botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que esté ahí pierde 1.'},
+    botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, d: 1, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Al caer, 1 de daño a los que estén ahí, también a los suyos. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que siga ahí pierde 1.'},
     revive: {n: 'Poción de revivir', ico: '⚗️', alc: 3, txt: 'Se la tira al cadáver de un aliado que esté hasta a 3 casillas: se levanta ahí mismo con 1 de vida y sin consumible, y juega desde la ronda siguiente. Hasta que se mueva o actúe queda titilando: nadie le puede hacer nada. Hay 3 rondas para usarla.'},
     ojo: {n: 'Amuleto', ico: '🧿', alc: 2, txt: 'A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace nada.'},
     cepo: {n: 'Cepo', ico: '🪤', alc: 3, txt: 'Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. Si lo empujan o lo arrastran, no se mueve en su próximo turno. El rival no se entera de que está.'},
@@ -526,7 +526,7 @@ const tablero = RAD => {
     if(it === 'revive') G.P.forEach((q, j) => { if(q.e === p.e && cadaver(G, j) && dist(at, q.p) <= I.alc && !N.some(x => pos(x) === q.p)) uno({b: j, c: q.p}); });
     if(it === 'ojo') ami.forEach(j => { if(dist(at, pos(j)) <= I.alc && !G.P[j].ojo) uno({b: j, ob: [j]}); });
     if(it === 'cepo') CEL.forEach(c => { if(dist(at, c) > I.alc || T(G)[c]) return; const zona = triangulo(G, at, c, cepoVale(G, i, at)); if(zona) uno({c, zona}); });   // (desde donde se lo llevó; si caminó, el rival ve la caminata pero no el cepo)
-    if(it === 'botella') a(I.alc).forEach(c => { if(T(G)[c] && !arde(G, c)) return; const m = muros(G, i, at, c)[0]; if(m) uno({c, zona: m.zona}); });
+    if(it === 'botella') a(I.alc).forEach(c => { if(T(G)[c] && !arde(G, c)) return; const m = muros(G, i, at, c)[0]; if(m) uno({c, zona: m.zona, d: I.d, ob: N.filter(j => m.zona.includes(pos(j)))}); });   // (al caer, 1 a los que estén ahí; dueño, 2026-12-31: medía 43 de cada 100 y pasó a 49)
     if(it === 'gancho' && !p.raiz && p.hizo !== 3) a(I.alc).forEach(c => { if(!T(G)[c] && !riv.some(j => pos(j) === c && !G.P[j].sig) || dist(at, c) < 2) return;
       const f = VEC[c].filter(y => !T(G)[y] && !N.some(j => pos(j) === y && !oculto(G, p.e, j)) && !pisaCaido(G, y)).sort((x, y) => dist(at, x) - dist(at, y) || x - y)[0]; if(f != null) uno({c, fin: f}); });
     return out;
@@ -595,6 +595,7 @@ const tablero = RAD => {
     const a = usos(G, j.i, at).find(o => (o.b < 0 || o.b === j.b) && (o.c == null || o.c === j.c)); if(!a) return {error: 'Eso no se puede usar así.'};
     if((a.it === 'cepo' || a.it === 'botella') && j.g != null){ const x = giros(G, j.i, at, a.c).find(y => y.g === j.g); if(!x) return {error: 'Así no entra: giralo.'}; a.zona = x.zona; }
     if(at !== p.p){ const pisa = anda(G, j.i, va, salta, ev); p.mov = 1; if(pisa) return sigueElla(G, j.i, ev); }
+    if(a.it === 'botella') a.ob = G.P.map((_, k) => k).filter(k => viva(G.P[k]) && a.zona.includes(G.P[k].p));   // (por si la giró)
     const ef = efecto(G, a), it = a.it; p.it = ''; p.uso = it; p.usoR = G.ronda; if(p.nue){ p.it = p.nue; p.nue = ''; delete p.nueC; }   // (juntó una de paso: usa la suya y se queda con la otra)
     pasaNue(G);
    
@@ -834,7 +835,7 @@ const tablero = RAD => {
     if(u.it === 'antidoto' && u.saca){ const q = o[0], pegan = ami.filter(z => z !== p && !z.jugo && alcanza(z, q.p)).length + (p.hizo ? 0 : alcanza(p, q.p) ? 1 : 0); return (q.ojo && pegan ? 1.8 + pegan * .3 : 0) + (q.esc ? Math.min(3, pegan) * .6 : 0) + (q.cue && !q.jugo ? 1 : 0) - 1.7 + tarde * .5; }
     if(u.it === 'antidoto') return (o[0].raiz && !o[0].jugo ? 2 : 0) + (o[0].mal ? 1.5 : 0) + (o[0].ven || 0) * 1.5 + (o[0].v < rol(o[0]).v ? 1 : 0) - 2.4 + tarde;
     if(u.it === 'bomba') return efecto(G, u).reduce((s, x) => { const q = G.P[x.i], k = q.e === p.e ? -1.4 : 1; return s + (quieta(q) ? .5 * k : k * (x.d * 1.5 + (x.m ? 3 : 0))); }, 0) - 2.9 + tarde;
-    if(u.it === 'botella') return u.zona.reduce((s, c) => { const q = viv.find(z => z.p === c); return s + (!q ? 0 : (q.e === p.e ? -2 : 1) * (q.jugo ? 1.6 : .5)); }, 0) - 1.5;
+    if(u.it === 'botella') return u.zona.reduce((s, c) => { const q = viv.find(z => z.p === c); return s + (!q ? 0 : (q.e === p.e ? -2 : 1) * ((q.jugo ? 1.6 : .5) + 1.5 + (q.v <= 1 ? 3 : 0))); }, 0) - 2.4;
     if(u.it === 'ojo') return Math.min(3, riv.filter(q => !q.jugo && alcanza(q, o[0].p)).length) + (o[0].v <= 4 ? 1 : 0) - 2.2 + tarde;
     if(u.it === 'cepo') return riv.filter(q => !rol(q).vuela && u.zona.some(c => dist(q.p, c) <= rol(q).m && ami.some(a => dist(q.p, c) + dist(c, a.p) <= dist(q.p, a.p)))).length * .9 + u.zona.length * .05 - 1.5;
     if(u.it === 'gancho'){ if(anillo(p.p) < limite(G, G.ronda + 1) && anillo(u.fin) >= limite(G, G.ronda + 1)) return 2; if(p.v < 4 || riv.some(q => alcanza(p, q.p))) return -1; const b = riv.filter(q => alcanza(p, q.p) || dist(u.fin, q.p) <= rol(p).m + rol(p).r); return b.length ? 1 + b.length * .1 - riv.filter(q => !q.jugo && alcanza(q, u.fin)).length * .4 : -1; }

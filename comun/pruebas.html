@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231t"></script>
+<script src="tres-copas.js?v=ajedrez1231u"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231t"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231t"></script>
+<script src="ajedrez.js?v=ajedrez1231u"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231u"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17740,11 +17740,12 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     for(const [m, si0, q] of [['bosque', true, [undefined, [c]]], ['bosque', false, ['bajo', undefined]]]){ g = mapaCon(m, si0); Object.assign(g, {ter: {...g.ter}, fg: 'normal', fgIni: 1, ronda: 6, apuro: 0}); while(A.anillo(c) >= A.limite(g, g.ronda + 1) && g.ronda < 40) g.ronda++; g.P.forEach(p => { p.jugo = true; p.v = 11; }); g.P[0].jugo = false; if(g.ronda < 40){ const z = A.pasar(g), x = g.ult.ev.concat((z && z.ev) || []).find(y => y.t === 'ronda'); igual([g.ter[c], (x.rot || []).includes(c) ? [c] : undefined], q, 'el incendio, ' + (si0 ? 'lo quema' : 'a la piedra no')); } else cierto(false, 'no llegó el fuego'); }
     igual(['avispon', 'lobo', 'sapo'].map(bi => A.icoDe({rol: 'summoner', bi})).concat(A.icoDe({rol: 'mago'})), ['🦌', '🦌', '🦌', '🧙'], 'el Summoner lleva el ciervo, venga con quien venga');
     g = mapaCon('taberna', true); const o = A.objetos('taberna', g.ter); g.rot = [{c, t: g.ter[c]}]; const t2 = {...g.ter}; delete t2[c]; g.ter = t2; igual(A.objetos('taberna', {...g.ter, [c]: 'bajo'}), o, 'romper uno no cambia los demás'); }
+  { const h = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 5, 5]); si(usa(h, 0, {c: id(5, 5)}), 'la botella encima de un rival'); igual(h.P[1].v, 10, '🔥 al caer le saca 1 (dueño, 2026-12-31)'); }
   { // 🔥 El muro de la botella también se gira (dueño, 2026-12-27): el centro es la casilla elegida.
     const m = () => G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5], ['mago', 1, 9, 5]); let h = m(); const l = A.giros(h, 0, h.P[0].p, id(5, 5)); igual([l.length, l.every(x => x.zona[0] === id(5, 5) && x.zona.length === 3), A.usos(h, 0, h.P[0].p).find(o => o.c === id(5, 5)).zona.slice().sort().join() === l[0].zona.slice().sort().join()], [3, true, true], 'tres direcciones, y la primera es la de siempre');
     si(usa(h, 0, {c: id(5, 5), g: l[1].g}), 'girado'); igual(h.sue.map(x => x.c), l[1].zona); no(usa(m(), 0, {c: id(5, 5), g: 5}), 'así no existe');
     h = m(); h.P[0].prov = 2; igual(A.giros(h, 0, h.P[0].p, id(5, 5)).some(x => x.zona.includes(id(6, 5))), false, 'provocado, no se lo prende a otro'); }
-  g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5]); si(usa(g, 0, {c: id(6, 5)}), 'botella'); igual([g.sue.length, g.P[1].v], [3, 11], 'tres casillas, y de entrada nada'); va(g, 0, ''); const rd = va(g, 1, ''); igual([g.P[1].v, rd.ev.find(x => x.t === 'ronda').borde.length], [10, 1], 'al terminar, 1'); while(g.ronda < 4) va(g, g.turno, ''); igual([g.P[1].v, g.sue.length], [9, 0], 'dos rondas');
+  g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5]); si(usa(g, 0, {c: id(6, 5)}), 'botella'); igual([g.sue.length, g.P[1].v], [3, 10], 'tres casillas, y al caer, 1 (dueño, 2026-12-31)'); va(g, 0, ''); const rd = va(g, 1, ''); igual([g.P[1].v, rd.ev.find(x => x.t === 'ronda').borde.length], [9, 1], 'al terminar, 1'); while(g.ronda < 4) va(g, g.turno, ''); igual([g.P[1].v, g.sue.length], [8, 0], 'dos rondas');
   // Gancho: a un obstáculo o a un rival, y va él; no le gasta el movimiento; con raíces, no.
   g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); no(usa(g, 0, {c: id(5, 5)}), 'de la nada, no'); g.P[0].raiz = 1; no(usa(g, 0, {c: id(6, 5)}), 'con raíces'); g.P[0].raiz = 0; const ga = usa(g, 0, {c: id(6, 5)}); si(ga, 'de un rival'); igual([A.dist(g.P[0].p, g.P[1].p), g.P[1].p, A.pasos(g, 0).size > 1], [1, id(6, 5), true], 'va él, y todavía camina'); si(va(g, 0, 'ataque', {b: 1}), 'y pega');
   g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 9, 5]); g.ter = {[id(5, 5)]: 'alto'}; si(usa(g, 0, {c: id(5, 5)}), 'de un obstáculo'); igual(A.dist(g.P[0].p, id(5, 5)), 1);

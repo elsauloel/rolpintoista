@@ -39,4 +39,8 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 - **Medido** (990 partidas cada uno, ±3; partía de 46): Maldición espera 1 → 46 · alcance 5 → 46 · suma 2 por golpe → 48 · Raíces 2 de daño → 48 · Raíces espera 1 o alcance 4 → 44 · vida 8 → 51 · ataque de 1 que drena 1 → 37 · ataque de 2 que drena 1 → 61 · **Raíces que drenan 1 → 49** · pegarle al maldito cura 1 al que pega → 50, al Debuffer → 50 · vida 8 + Raíces que drenan → 54 · vida 8 + maldito que cura al que pega → 56 · las tres → 57.
 - **Ajuste**: **las Raíces le devuelven 1 de vida** (idea del dueño: el brujo que drena), con la vida en 7; y de yapa **1 de daño a los rivales que estén justo en la línea** (pocos casos; sin medir). Si se sintiera flojo: vida 8 (54).
 
-### Siguiente: 🧙 Mago
+### 🧙 Mago: hecho, sin cambios (2026-12-31)
+- **Espíritu** (dueño): cañón de cristal: mucho daño en área, muy frágil. Se deja como está.
+- **Medido**: con el Tirador y el Brujo ya ajustados bajó solo de 54 a **50** (750 partidas, ±3,5). No pide ajuste.
+
+### Siguiente: ✚ Support

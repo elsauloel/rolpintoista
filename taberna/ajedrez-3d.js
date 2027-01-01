@@ -409,9 +409,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   // `late`: brillan en olas (dónde se puede poner un héroe; dueño, 2026-12-30: «que los hexágonos tengan un mini brillo»).
   let lateLuz = false;
   function pintarLuces(m, late){
-    if(lateLuz && !late) luces.forEach(o => { o.material.opacity = .72; o.material.emissiveIntensity = .3; o.position.y = .092; }); lateLuz = !!late;
+    if(lateLuz && !late) luces.forEach(o => { o.material.opacity = o.op || .72; o.material.emissiveIntensity = .3; o.position.y = .092; }); lateLuz = !!late;
     luces.forEach((o, i) => { if(!(i in m)){ S.remove(o); o.material.dispose(); luces.delete(i); } });
-    Object.entries(m).forEach(([i, c]) => { let o = luces.get(i); if(!o){ const p = pos(+i); o = new T.Mesh(luzG, new T.MeshStandardMaterial({transparent: true, opacity: .72, emissiveIntensity: .3})); o.position.set(p.x, .092, p.z); S.add(o); luces.set(i, o); } o.material.color.set(c); o.material.emissive.set(c); });
+    Object.entries(m).forEach(([i, c]) => { let o = luces.get(i); if(!o){ const p = pos(+i); o = new T.Mesh(luzG, new T.MeshStandardMaterial({transparent: true, opacity: .72, emissiveIntensity: .3})); o.position.set(p.x, .092, p.z); S.add(o); luces.set(i, o); } const op = Array.isArray(c) ? c[1] : .72; if(Array.isArray(c)) c = c[0]; if(o.op !== op){ o.op = op; if(!late) o.material.opacity = op; } o.material.color.set(c); o.material.emissive.set(c); });   // ([color, opacidad]: una luz más suave)
   }
   // A quiénes se les puede hacer lo que está elegido: la base brilla, con un aro, un resplandor en el piso y luz que sube (dueño, 2026-12-26). {ficha: {c: color, f: fuerte (la de abajo del mouse)}}
   const degrade = (w, h, pinta) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); pinta(x); return new T.CanvasTexture(cv); };

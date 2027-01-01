@@ -37,6 +37,7 @@ Pedido del dueño: «publicar este mismo jueguito, pero en su propio sitio, y qu
   (castellano, portugués, catalán, gallego y vasco → castellano; el resto → inglés). Los enlaces de invitación sirven para los dos: cada uno ve el suyo.
 - **La crónica se guarda en los dos idiomas** (`es\u0001en`, `_dos` y `_uno`): por eso lo que arma un `TC.log` tiene que calcularse **adentro** del renglón, no en
   una variable de antes (si no, queda en el idioma del que jugó).
+- El tráiler actual es el directo del 2027-01-01 (44 s; tomas 21–30 y la 15 de `herramientas/trailer/film.html`; su carátula, `img/trailer.webp`, es un cuadro de la apertura). Las tomas 1–17 son del anterior («Te queda uno») y quedan por si se reusan.
 - El tráiler en inglés es `img/trailer-en.mp4`: las mismas tomas con las placas de `herramientas/trailer/ingles.json` (`IDIOMA=en bash armar.sh`). Si cambia el tráiler, se filman los dos.
 
 - **El botón de idioma es un interruptor** (dueño, 2026-12-31): las dos banderas, la del idioma en uso prendida y la otra apagada; al tocarlo, una bolita se desliza y gira hasta la otra y cambia la palabra, y recién ahí cambia de página (`.idi` en `portada.css` y `jugar.css`; lo arma `herramientas/batallitas_ingles.js`). Armando una partida sin plata, el cartelito de arriba (`#aj-estado`) no se muestra: quedaba tapado por el menú.

@@ -44,8 +44,8 @@ function ajDosToques(q, dedo){
 }
 // 👣 Hasta dónde puede moverse un héroe que no es el que juega (dueño, 2026-12-26): se lo toca y sus casillas quedan en amarillo; otro toque, o cualquier otra cosa, lo saca. `ajMira` = {i, paso}.
 let ajMira = null;
-// 🔴 Su zona de peligro (dueño, 2026-12-31): hasta dónde puede pegar en su próximo turno. Solo la de los rivales.
-const AJ_ROJO = 0xe5143c, ajPeligro = i => ajP()[i].e === ajMiLado() ? new Set() : AJ.peligro(D.aj, i);
+// 🔴 Su zona de peligro (dueño, 2026-12-31): hasta dónde puede pegar en su próximo turno. Desde el 2027-01-01 (dueño), también la de los propios: al elegir un héroe suyo se ve en rojizo hasta dónde llegan su ataque y sus habilidades.
+const AJ_ROJO = 0xe5143c, ajPeligro = i => AJ.peligro(D.aj, i);
 // 🥷 ¿Está en sigilo y es del otro equipo? Acá no se ve, ni él ni nada que lo delate.
 const ajOculto = i => { const p = ajP()[i]; return !!p && !!p.sig && AJ.viva(p) && !ajVeDe(p.e); };
 const ajMirado = () => ajMira && D && ajMira.paso === D.paso && AJ.enTablero(D) && ajP()[ajMira.i] && AJ.viva(ajP()[ajMira.i]) && !ajOculto(ajMira.i) ? ajMira.i : -1;
@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231w').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231x').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -467,6 +467,7 @@ function ajPintarTablero(){
   // Hasta dónde se mueve el rival que se tocó: solo eso. Si quedó marcado como blanco (en el teléfono espera el ✔), además del rojo.
   const pq = ajPendiente() && ajPend.q, mi = ajCorre ? -1 : ajMirado() >= 0 ? ajMirado() : pq && pq.f >= 0 && G.paso === 'jugar' && G.P[pq.f].e !== G.turno && ajSel && !ajDonde().size ? pq.f : -1;
   if(mi >= 0){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408 && !(pq && luz[c] === 0xf02008)) delete luz[c]; }); AJ.pasos(G, mi).forEach((_, c) => { if(c !== G.P[mi].p && !luz[c]) luz[c] = 0xffc400; }); ajPeligro(mi).forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }   // (amarillo, hasta dónde se mueve; rojo, hasta dónde más puede pegar)
+  if(ajSel && mi < 0 && !ajCorre && !ajAlc && ajMiTurno() && G.paso === 'jugar' && !ajPendiente() && !ajSel.salta && ajSel.at === G.P[ajSel.i].p && !(ajDonde().size && ajSel.arma !== 'embestida')) ajPeligro(ajSel.i).forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; });   // el propio elegido: hasta dónde llega a pegar
   if(ajVeZona && mi < 0 && !ajCorre && G.paso === 'jugar'){ const z = ajZonas(G); z.mu.forEach(c => { if(!luz[c]) luz[c] = 0xffc400; }); z.pe.forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }
   { const r = mi >= 0 ? {l: [], cj: []} : ajRecorre(); if(!ajSel || !ajSel.salta) r.l.slice(1).forEach(c => { if(luz[c] !== 0xf02008) luz[c] = 0xffe9a8; }); r.cj.forEach(c => { luz[c] = 0xffb400; }); const ofrece = r.cj.length ? [] : ajOfrece(); ajT.lleva(r.cj.length ? r.cj : ofrece, ofrece.length ? '🎁 ¡La puede juntar!' : ajDudaVa() ? '🎁 ¿La junta?' : ajSel && AJ.esInv(ajP()[ajSel.i]) ? '🎁 ¡Para el Summoner!' : '🎁 ¡Se la lleva!', ofrece.length > 0); ajT.duda(!ajCorre && ajDudaVa()); }   // por dónde pasa, si junta una cajita
   ajT.pintarLuces(luz, G.paso === 'ubicar' && ajMiTurno() && !!ajPone && !ajFaltaBicho() && !ajPendiente()); ajT.blancos(bla); ajT.elegir(ajSel ? ajSel.i : -1); ajT.une(ajSel ? ajSel.i : -1, ajPareja()); const pd = ajPendiente() && ajMiTurno() ? ajPend.q : null; if(pd) ajT.confirma(ajGiros().length ? -1 : pd.f, pd.c, ajGiros().length > 0, ajCel()); else ajT.confirma(ajSel && !ajCorre && !ajManda && ajMiTurno() && G.paso === 'jugar' && (ajSel.at !== G.P[ajSel.i].p || ajUsando()) ? ajSel.i : -1);

@@ -323,3 +323,5 @@ Decidido con el dueño: **una pelea corta, no una explicación**. Un cartelito d
 
 ## Su propio sitio, sin registro (2026-12-30)
 Ver [`ajedrez/CLAUDE.md`](../ajedrez/CLAUDE.md): portada, salas por enlace con cuenta anónima, Firebase aparte. El juego es este mismo.
+
+- 🔴 **La zona roja también para los propios** (dueño, 2027-01-01): al elegir un héroe propio en su turno, además del verde de movimiento se pinta en rojizo hasta dónde llegan su ataque y sus habilidades (moviéndose antes), igual que la zona de peligro de los rivales (`ajPeligro`, ya sin distinguir equipo). No sale mientras elige dónde cae algo, ni con un movimiento a medio confirmar.

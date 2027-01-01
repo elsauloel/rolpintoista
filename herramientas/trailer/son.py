@@ -2,7 +2,7 @@ import numpy as np,subprocess,json,sys
 SR=44100;M=__import__('pathlib').Path(__file__).resolve().parents[2].joinpath('taberna/musica').as_posix()+'/'
 def lee(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',M+f+'.mp3','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).reshape(-1,2).copy()
 # Las tomas en orden, con lo que dura cada una (armar.sh toma el orden de acá).
-TOMAS=[(21,3),(22,5.5),(23,2.4),(24,2.8),(25,2.6),(26,3.6),(27,4),(28,5),(15,7),(29,3.4),(30,3.6)]   # el tráiler directo (dueño, 2027-01-01). El anterior, «Te queda uno»: (1,4),(2,2),(3,4),(4,3),(5,4),(13,4),(6,3),(7,4),(8,4),(9,4),(10,5),(11,3),(14,7),(15,7),(16,5),(17,4),(12,5), con su música en el historial de git
+TOMAS=[(21,3),(22,5.5),(23,2.4),(24,2.8),(25,2.6),(26,3.6),(27,4),(28,5),(15,7),(29,4.26),(30,3.6)]   # el tráiler directo (dueño, 2027-01-01). El anterior, «Te queda uno»: (1,4),(2,2),(3,4),(4,3),(5,4),(13,4),(6,3),(7,4),(8,4),(9,4),(10,5),(11,3),(14,7),(15,7),(16,5),(17,4),(12,5), con su música en el historial de git
 D=dict(TOMAS); INI={t:sum(d for _,d in TOMAS[:i]) for i,(t,_) in enumerate(TOMAS)}; T=sum(D.values()); NT=int(round(T*SR))
 def monta():
     mus=np.zeros((NT,2),np.float32); ef=np.zeros((NT,2),np.float32)

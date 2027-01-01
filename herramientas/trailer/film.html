@@ -165,10 +165,10 @@ const TOMAS={
   return async()=>{ await dormir(250); sonidos.push({k:'fuego',vt:VT,v:1}); T3.fuego(1); await dormir(1650); sonidos.push({k:'fuego',vt:VT,v:1}); T3.fuego(2); }},
  28:()=>{ const g=TOMAS[17](); DUR=5; tx.length=0; textos.innerHTML=''; cam=[{t:0,a:-.5,inc:.7,d:28,x:0,y:3,h:.3},{t:4.2,a:.2,inc:.98,d:60,x:0,y:-1,h:0},{t:5,a:.3,inc:1,d:60,x:0,y:-1,h:0}];
   texto('Contra la compu<br>o contra un amigo',.2,2.35,6,'med'); texto('Hasta 6 equipos<br>en la misma partida',2.6,4.9,6,'med'); return g; },
- 29:()=>{ DUR=3.4; escena({mago:[4,6],tanque:[5,6],summoner:[6,6]},{x:{}}); sinEt=true; G.P.forEach((p,i)=>pinta(i)); festeja(0,[0,1,2]);
-  cam=[{t:0,a:-.3,inc:.3,d:13.5,x:.5,y:.9,h:2.3},{t:3.4,a:.1,inc:.28,d:12.7,x:.5,y:.9,h:2.2,lin:1}];
+ 29:()=>{ DUR=4.26; escena({mago:[4,6],tanque:[5,6],summoner:[6,6]},{x:{}}); sinEt=true; G.P.forEach((p,i)=>pinta(i)); festeja(0,[0,1,2]);
+  cam=[{t:0,a:-.3,inc:.3,d:13.5,x:.5,y:.9,h:2.3},{t:4.26,a:.12,inc:.28,d:12.6,x:.5,y:.9,h:2.2,lin:1}];
   const l=['Se juega online','Sin instalar nada','Sin crear cuenta','¡Y es gratis!'].map((t,i)=>{ const e=document.createElement('div'); e.className='lista'; e.style.top=(7+i*8.2)+'%'; e.innerHTML='<i>✔</i>'+t; textos.appendChild(e); return e; }), hs=[0,0,0,0], fes=porCuadro;
-  porCuadro=s=>{ fes(); l.forEach((e,i)=>{ const u=f01((s-.15-i*.55)/.2), o=1-Math.pow(1-u,3); e.style.opacity=Math.min(1,u*1.4)*f01((3.36-s)/.12); e.style.transform=`scale(${1.3-.3*o})`; if(u>0&&!hs[i]++) sonidos.push({k:'pum',vt:VT,v:.8}); }); };
+  porCuadro=s=>{ fes(); l.forEach((e,i)=>{ const u=f01((s-.36-i*.86)/.2), o=1-Math.pow(1-u,3); e.style.opacity=Math.min(1,u*1.4)*f01((4.22-s)/.12); e.style.transform=`scale(${1.3-.3*o})`; if(u>0&&!hs[i]++) sonidos.push({k:'pum',vt:VT,v:.8}); }); };
   return async()=>{} },
  30:()=>{ DUR=3.6; escena({mago:[3,7],tanque:[5,6],summoner:[7,7],warrior:[4,3],asalto:[6,3],shooter:[2,3]},{}); sinEt=true; G.P.forEach((p,i)=>pinta(i));
   cam=[{t:0,a:-.2,inc:.5,d:17,x:0,y:.2,h:0},{t:3.6,a:.35,inc:.62,d:27,x:0,y:.2,h:0}]; negro=s=>.45*sua(s/.8);

@@ -376,14 +376,15 @@ const tablero = RAD => {
   }
   // 🔴 La zona de peligro de una ficha (dueño, 2026-12-31): todas las casillas donde le puede sacar vida a un rival en su próximo turno, caminando o con el Salto, el Teletransporte o la Embestida, y con el ataque o los
   // skills de daño que ya tenga listos. Si ya jugó, su próximo turno es en la ronda que viene: le falta una menos de espera. No cuenta el consumible (el otro equipo no sabe cuál lleva) ni lo que no saca vida.
+  // `z.at`: las que alcanza con el ataque común, caminando (dueño, 2027-01-01: dos tonos); el resto de la zona es solo con una habilidad.
   function peligro(G, i){
-    const p0 = G.P[i], R = rol(p0), z = new Set(); if(!viva(p0) || quieta(p0) || p0.hizo) return z;
+    const p0 = G.P[i], R = rol(p0), z = new Set(); z.at = new Set(); if(!viva(p0) || quieta(p0) || p0.hizo) return z;
     const p = {...p0, cd: p0.jugo ? p0.cd.map(c => Math.max(0, c - 1)) : p0.cd}, H = {...G, P: G.P.map((q, j) => j === i ? p : q)}, V = H.P.filter((q, j) => j !== i && viva(q) && !oculto(H, p.e, j));
     const des = [...pasos(H, i).keys()], salta = saltos(H, i), hay = c => V.some(q => q.p === c), cen = new Set();
     const tira = (at, n, s) => CEL.forEach(c => { const d = dist(at, c); if(d && d <= n && !s.has(c) && (d === 1 || ve(H, at, c))) s.add(c); });
     // La Embestida: por cada línea, hasta el primero que se cruce. `da`: la casilla y cuántas lleva corridas.
     const corre = (at, n, da) => { for(let d = 0; d < 6; d++){ let x = at; for(let k = 1; k <= n; k++){ const y = paso1(x, d); if(y == null) break; if(da(y, k, x) === false || hay(y)) break; x = y; } } };
-    des.concat(salta).forEach(at => { if(R.a) tira(at, R.r, z); });
+    if(R.a){ des.forEach(at => tira(at, R.r, z.at)); z.at.forEach(c => z.add(c)); salta.forEach(at => tira(at, R.r, z)); }
     R.sk.forEach((s, k) => {
       if(!s.d || p.cd[k] || p.emb && ['fuerte', 'embestida'].includes(s.t)) return;
       if(s.t === 'tiro'){ if(!p.mov && !p.gan) tira(p.p, s.alc, z); }
@@ -392,7 +393,7 @@ const tablero = RAD => {
       else des.concat(salta).forEach(at => tira(at, s.alc, z));
     });
     cen.forEach(c => { z.add(c); VEC[c].forEach(y => z.add(y)); });
-    [...z].forEach(c => { if(T(G)[c] || c === p.p || pisaCaido(G, c)) z.delete(c); }); return z;
+    [...z].forEach(c => { if(T(G)[c] || c === p.p || pisaCaido(G, c)) { z.delete(c); z.at.delete(c); } }); return z;
   }
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
   // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.

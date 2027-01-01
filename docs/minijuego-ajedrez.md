@@ -325,6 +325,7 @@ Decidido con el dueño: **una pelea corta, no una explicación**. Un cartelito d
 Ver [`ajedrez/CLAUDE.md`](../ajedrez/CLAUDE.md): portada, salas por enlace con cuenta anónima, Firebase aparte. El juego es este mismo.
 
 - 🔴 **La zona roja también para los propios** (dueño, 2027-01-01): al elegir un héroe propio en su turno, además del verde de movimiento se pinta en rojizo hasta dónde llegan su ataque y sus habilidades (moviéndose antes), igual que la zona de peligro de los rivales (`ajPeligro`, ya sin distinguir equipo). No sale mientras elige dónde cae algo, ni con un movimiento a medio confirmar.
+- 🔴 **Dos tonos de rojo** (dueño, 2027-01-01): el fuerte es adonde llega caminando y con su **ataque** (`AJ.peligro(…).at`); el claro, adonde solo llega con una **habilidad** de daño lista (también si es un Salto, un Teletransporte o una Embestida y después el ataque). Vale para los propios, para el rival que se toca y para el botón de todas las zonas.
 
 - **El cartel «Tocá una casilla dorada» se va solo** (dueño, 2027-01-01: con varios equipos quedaba encima de las casillas doradas): se ve unos 2 segundos, se desvanece, y sale de nuevo al elegir otro héroe; además va 30 px más arriba. La línea de arriba («Te toca: poné al… en una casilla dorada») queda fija.
 

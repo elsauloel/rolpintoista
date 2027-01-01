@@ -45,7 +45,8 @@ function ajDosToques(q, dedo){
 // 👣 Hasta dónde puede moverse un héroe que no es el que juega (dueño, 2026-12-26): se lo toca y sus casillas quedan en amarillo; otro toque, o cualquier otra cosa, lo saca. `ajMira` = {i, paso}.
 let ajMira = null;
 // 🔴 Su zona de peligro (dueño, 2026-12-31): hasta dónde puede pegar en su próximo turno. Desde el 2027-01-01 (dueño), también la de los propios: al elegir un héroe suyo se ve en rojizo hasta dónde llegan su ataque y sus habilidades.
-const AJ_ROJO = 0xe5143c, AJ_ROJO_MIO = [0xe0526a, .3], ajPeligro = i => AJ.peligro(D.aj, i);
+// Dos tonos (dueño, 2027-01-01): el fuerte, adonde llega con el ataque; el claro, adonde solo llega con una habilidad.
+const AJ_ROJO = 0xe5143c, AJ_ROJO_HAB = [0xff86b4, .66], AJ_ROJO_MIO = [0xdc2f4e, .42], AJ_ROJO_MIO_HAB = [0xff8fbc, .46], ajPeligro = i => AJ.peligro(D.aj, i);
 // 🥷 ¿Está en sigilo y es del otro equipo? Acá no se ve, ni él ni nada que lo delate.
 const ajOculto = i => { const p = ajP()[i]; return !!p && !!p.sig && AJ.viva(p) && !ajVeDe(p.e); };
 const ajMirado = () => ajMira && D && ajMira.paso === D.paso && AJ.enTablero(D) && ajP()[ajMira.i] && AJ.viva(ajP()[ajMira.i]) && !ajOculto(ajMira.i) ? ajMira.i : -1;
@@ -59,7 +60,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez0101b').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez0101c').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -189,7 +190,7 @@ function ajVerZona(si){ ajVeZona = si; if(ajEs() && !ajCorre) ajPintarTablero();
 function ajZonas(G){
   const yo = ajMiLado(), l = G.P.map((p, i) => i).filter(i => G.P[i].e !== yo && AJ.viva(G.P[i]) && !(ajT.figuras[i] && ajT.figuras[i].oculto));
   const k = G.ronda + '|' + G.turno + '|' + yo + '|' + l.join() + '|' + G.P.map(p => [p.p, p.v, p.cd, p.raiz, p.jugo, p.prov, p.mal, p.sig].join()).join(';') + '|' + JSON.stringify(G.ter || 0);
-  if(ajZonaMemo[0] !== k){ const mu = new Set(), pe = new Set(); l.forEach(i => { AJ.pasos(G, i).forEach((_, c) => mu.add(c)); mu.add(G.P[i].p); AJ.peligro(G, i).forEach(c => pe.add(c)); }); l.forEach(i => mu.delete(G.P[i].p)); ajZonaMemo = [k, {mu, pe}]; }
+  if(ajZonaMemo[0] !== k){ const mu = new Set(), pe = new Set(), at = new Set(); l.forEach(i => { AJ.pasos(G, i).forEach((_, c) => mu.add(c)); mu.add(G.P[i].p); const z = AJ.peligro(G, i); z.forEach(c => pe.add(c)); z.at.forEach(c => at.add(c)); }); l.forEach(i => mu.delete(G.P[i].p)); ajZonaMemo = [k, {mu, pe, at}]; }
   return ajZonaMemo[1];
 }
 let ajVeRol = false; try{ ajVeRol = localStorage.getItem('ajVeRoles') === '1'; }catch(_){}
@@ -468,9 +469,9 @@ function ajPintarTablero(){
   if(ajAlc && ajSel && !ajCorre){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408) delete luz[c]; }); AJ.CEL.forEach(c => { if(c !== ajSel.at && AJ.dist(c, ajSel.at) <= ajAlc.n && !AJ.obstaculos(G)[c]) luz[c] = 0x2f7bff; }); }
   // Hasta dónde se mueve el rival que se tocó: solo eso. Si quedó marcado como blanco (en el teléfono espera el ✔), además del rojo.
   const pq = ajPendiente() && ajPend.q, mi = ajCorre ? -1 : ajMirado() >= 0 ? ajMirado() : pq && pq.f >= 0 && G.paso === 'jugar' && G.P[pq.f].e !== G.turno && ajSel && !ajDonde().size ? pq.f : -1;
-  if(mi >= 0){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408 && !(pq && luz[c] === 0xf02008)) delete luz[c]; }); AJ.pasos(G, mi).forEach((_, c) => { if(c !== G.P[mi].p && !luz[c]) luz[c] = 0xffc400; }); ajPeligro(mi).forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }   // (amarillo, hasta dónde se mueve; rojo, hasta dónde más puede pegar)
-  if(ajSel && mi < 0 && !ajCorre && !ajAlc && ajMiTurno() && G.paso === 'jugar' && !ajPendiente() && !ajSel.salta && ajSel.at === G.P[ajSel.i].p && !(ajDonde().size && ajSel.arma !== 'embestida')) ajPeligro(ajSel.i).forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO_MIO; });   // el propio elegido: hasta dónde llega a pegar, en un rojizo más suave que el peligro de los rivales (dueño, 2027-01-01)
-  if(ajVeZona && mi < 0 && !ajCorre && G.paso === 'jugar'){ const z = ajZonas(G); z.mu.forEach(c => { if(!luz[c]) luz[c] = 0xffc400; }); z.pe.forEach(c => { if(!luz[c]) luz[c] = AJ_ROJO; }); }
+  if(mi >= 0){ Object.keys(luz).forEach(c => { if(luz[c] !== 0xb02408 && !(pq && luz[c] === 0xf02008)) delete luz[c]; }); AJ.pasos(G, mi).forEach((_, c) => { if(c !== G.P[mi].p && !luz[c]) luz[c] = 0xffc400; }); const z = ajPeligro(mi); z.forEach(c => { if(!luz[c]) luz[c] = z.at.has(c) ? AJ_ROJO : AJ_ROJO_HAB; }); }   // (amarillo, hasta dónde se mueve; rojo, hasta dónde más puede pegar)
+  if(ajSel && mi < 0 && !ajCorre && !ajAlc && ajMiTurno() && G.paso === 'jugar' && !ajPendiente() && !ajSel.salta && ajSel.at === G.P[ajSel.i].p && !(ajDonde().size && ajSel.arma !== 'embestida')){ const z = ajPeligro(ajSel.i); z.forEach(c => { if(!luz[c]) luz[c] = z.at.has(c) ? AJ_ROJO_MIO : AJ_ROJO_MIO_HAB; }); }   // el propio elegido: hasta dónde llega a pegar, en un rojizo más suave que el peligro de los rivales (dueño, 2027-01-01)
+  if(ajVeZona && mi < 0 && !ajCorre && G.paso === 'jugar'){ const z = ajZonas(G); z.mu.forEach(c => { if(!luz[c]) luz[c] = 0xffc400; }); z.pe.forEach(c => { if(!luz[c]) luz[c] = z.at.has(c) ? AJ_ROJO : AJ_ROJO_HAB; }); }
   { const r = mi >= 0 ? {l: [], cj: []} : ajRecorre(); if(!ajSel || !ajSel.salta) r.l.slice(1).forEach(c => { if(luz[c] !== 0xf02008) luz[c] = 0xffe9a8; }); r.cj.forEach(c => { luz[c] = 0xffb400; }); const ofrece = r.cj.length ? [] : ajOfrece(); ajT.lleva(r.cj.length ? r.cj : ofrece, ofrece.length ? '🎁 ¡La puede juntar!' : ajDudaVa() ? '🎁 ¿La junta?' : ajSel && AJ.esInv(ajP()[ajSel.i]) ? '🎁 ¡Para el Summoner!' : '🎁 ¡Se la lleva!', ofrece.length > 0); ajT.duda(!ajCorre && ajDudaVa()); }   // por dónde pasa, si junta una cajita
   ajT.pintarLuces(luz, G.paso === 'ubicar' && ajMiTurno() && !!ajPone && !ajFaltaBicho() && !ajPendiente()); ajT.blancos(bla); ajT.elegir(ajSel ? ajSel.i : -1); ajT.une(ajSel ? ajSel.i : -1, ajPareja()); const pd = ajPendiente() && ajMiTurno() ? ajPend.q : null; if(pd) ajT.confirma(ajGiros().length ? -1 : pd.f, pd.c, ajGiros().length > 0, ajCel()); else ajT.confirma(ajSel && !ajCorre && !ajManda && ajMiTurno() && G.paso === 'jugar' && (ajSel.at !== G.P[ajSel.i].p || ajUsando()) ? ajSel.i : -1);
 }
@@ -804,7 +805,7 @@ const AJ_BOT = {
   '#aj-todo': ['⤢ Ver todo', 'De un toque, la cámara vuelve a mostrar el tablero entero. Es el mismo que está adentro de 🎥 Cámara.'],
   '#aj-ve-it': ['🎒 Consumibles', 'Muestra sobre cada héroe tuyo qué consumible lleva, o si tiene el lugar libre. Los rivales no lo ven, y vos no ves los de ellos. Se prende y se apaga.'],
   '#aj-ve-cd': ['⏳ Cooldowns', 'Después de usar un skill hay que esperar unas rondas para repetirlo. Esto muestra, sobre cada héroe de todos los equipos, sus skills: ✔ si está listo, o cuántas rondas le faltan. Sirve para saber qué te pueden hacer. Se prende y se apaga.'],
-  '#aj-ve-zona': ['🚨 Zonas de los rivales', 'Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pueden mover; en rojo, hasta dónde más pueden pegar. Se prende y se apaga.'],
+  '#aj-ve-zona': ['🚨 Zonas de los rivales', 'Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pueden mover; en rojo, hasta dónde más llegan con el ataque; en rojo claro, adonde solo llegan con una habilidad. Se prende y se apaga.'],
   '#aj-ve-rol': ['🎭 Roles', 'Muestra al lado de la vida de cada héroe el dibujo de su rol, para reconocer rápido quién es el Mago, el Tanque, el Support… Se prende y se apaga.'],
   '#aj-cam': ['🎥 Cámara', 'Abre los botones para acercar, alejar y girar el tablero, y para elegir si la cámara sigue sola al equipo que le toca.'],
   '#aj-teclas': ['⌨️ Teclas', 'La lista de teclas para jugar más rápido.'],

@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231v').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231w').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -963,9 +963,10 @@ const AUSENTE_S = 60; let ajTurno = '', ajCon = false;
 function ajAusente(va){
   const e = $('#aj-ausente'), ya = va && Date.now() - ajDesde > AUSENTE_S * 1000, b = $('#aj-saltear'); if(b){ b.classList.toggle('llama', !!ya); b.hidden = !soyGM && !ya; }
   let t = '';
-  if(ya && !ajCompuVa()){ const G = D.aj, casa = G.turno && ajCasa(), pone = G.paso === 'ubicar', l = !casa && !pone ? AJ.leToca(D) : [], q = l.filter(x => !esMia(x)).map(nombreSilla), quien = q.length > 1 ? q.slice(0, -1).join(', ') + ' ni ' + q[q.length - 1] : q[0], mio = ajEquipo(G.turno), pasa = b ? ' Podés pasarle el turno' : '';
+  // (En la práctica no hay nadie esperando, y al que juega solo su equipo ya le dice «Te toca» el cartel de arriba: ahí no sale; dueño, 2027-01-01.)
+  if(ya && !ajCompuVa() && !ajPrac()){ const G = D.aj, casa = G.turno && ajCasa(), pone = G.paso === 'ubicar', l = !casa && !pone ? AJ.leToca(D) : [], q = l.filter(x => !esMia(x)).map(nombreSilla), quien = q.length > 1 ? q.slice(0, -1).join(', ') + ' ni ' + q[q.length - 1] : q[0], mio = ajEquipo(G.turno), pasa = b ? ' Podés pasarle el turno' : '';
     if(casa) t = soyGM ? '⌛ El grupo te está esperando' : '⌛ Hace rato que no juega el tabernero';
-    else if(pone) t = mio ? `⌛ Hace rato que falta poner un héroe${ajSolo(G.turno) ? '' : ': lo pone cualquiera de su equipo'}` : `⌛ Hace rato que ${ajQuienes(G.turno)} no pone su héroe.${pasa}`;
+    else if(pone) t = mio ? ajSolo(G.turno) ? '' : '⌛ Hace rato que falta poner un héroe: lo pone cualquiera de su equipo' : `⌛ Hace rato que ${ajQuienes(G.turno)} no pone su héroe.${pasa}`;
     else if(l.some(esMia)) t = '⌛ Te están esperando: te toca jugar';
     else t = `⌛ Hace rato que no juega ${quien}. ${mio ? `Pueden mover su héroe: toquen ${G.sigue >= 0 || G.hecho || G.debe ? 'al ' + AJ.TIPOS[G.P[AJ.libres(G, G.turno)[0]].rol].n : 'uno de los suyos'}` : pasa.trim()}`; }
   if(e.textContent !== t) e.textContent = t; e.hidden = !t;

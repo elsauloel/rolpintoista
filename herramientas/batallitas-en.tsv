@@ -961,7 +961,7 @@ Se adelantó el incendio	The fire is coming sooner
 Podés pasarle el turno	You can skip their turn
 ⌛ El grupo te está esperando	⌛ The group is waiting for you
 ⌛ Hace rato que no juega el tabernero	⌛ The innkeeper hasn't played in a while
-⌛ Hace rato que falta poner un héroe{0}	⌛ A hero has been missing for a while{0}
+⌛ Hace rato que falta poner un héroe: lo pone cualquiera de su equipo	⌛ A hero has been missing for a while: anyone on the team can place it
 : lo pone cualquiera de su equipo	: anyone on the team can place it
 ⌛ Hace rato que {0} no pone su héroe.{1}	⌛ {0}: no hero placed in a while.{1}
 ⌛ Te están esperando: te toca jugar	⌛ They're waiting for you: it's your turn

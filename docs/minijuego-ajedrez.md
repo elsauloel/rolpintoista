@@ -262,32 +262,37 @@ De dos a seis equipos en el mismo mapa, todos contra todos. En **la práctica** 
   la cabeza y cómo seguiría la ronda. No espía: no sabe qué consumibles tiene el otro ni dónde hay cepos escondidos.
 - **Con un Mago enfrente no se amontona** (dueño, 2026-12-29: «que no ponga sus tokens juntos»), en Normal y Difícil: ni al poner los héroes (si el Mago ya está en el tablero; `dondePoner`, `sep`) ni al moverse, mientras la Bola de fuego esté por salir y llegue (`juntos`, `lugar`). Las fáciles no se fijan (`bobo`). Medido contra la compu de antes, las dos con Mago (3 / 4 / 5 / 6 héroes): gana 53 / 54 / 50 / 50, y cada Bola le agarra 1,8 / 2,0 / 1,8 / 1,9 en vez de 2,2 / 2,6 / 2,1 / 2,2. Con cinco o más, al ponerlos se separan apenas: más separados perdía.
 - **Agua bendita contra el Debuffer** (dueño, 2026-12-29; `conAgua`), en Normal y Difícil: si un rival ya puso al Debuffer, cada héroe que pone la compu tiene 25% de chance de llevarla (una por equipo); 15% más si además está el Tanque, y otro 15% con el Asalto. Si no sale, elige como siempre.
-- **Pendiente: «Muy difícil»** (dueño, 2026-12-27: «dejemos como pendiente desarrollar el muy difícil»). Probado: pensar más jugadas o más lejos con el mismo método no le gana a la Difícil (entre 35 y 62 de 100, con pocas partidas).
+- **🤖 «Muy difícil»** (dueño, 2027-01-01: «dale para adelante con lo de muy difícil»; `DIFICULTADES.muydificil`). Dos cosas sobre la Difícil:
+  - **Arma su equipo entero contra el del rival** (`arma`, `bien`, `equipoVale`): antes de poner cada héroe prueba todos los equipos que podría completar y elige el que mejor va contra lo que ya está puesto: cuánto vale cada clase de por sí (`FUERZA`), contra cada rival (`DUELO`), con cada compañero (`JUNTO`) y el consumible que más le rinde (`RINDE_D`). Con algo de azar (`varia` 5): con tres héroes arma unos 20 equipos distintos. Prefiere Warrior, Debuffer y Support; evita al Mago y al Summoner.
+  - **Piensa más**: 12 jugadas, dos rondas adelante, hasta 10 veces, con tope de 2,6 s por jugada (en una compu usa 0,2 de promedio).
+  - **Contra la Difícil gana 65 de 100** con tres héroes (203 partidas; ±7); solo por el armado, 62 (524 partidas; ±4). Con cinco héroes, 34 de 52.
+  - **Ojo con qué partidas se mide**: con las tablas sacadas de 28.700 partidas entre dos «Normales» el armado le ganaba a la Normal (59 a 65 de 100) y no le servía de nada contra la Difícil (47). Con 885 partidas entre dos Difíciles, sí. La Normal exagera al Tanque: entre Difíciles, un equipo con él (contra uno sin él) gana 47 de 100; con Debuffer 56, Warrior y Support 55, Asalto 53, Shooter 49, Mago 45, Summoner 42 (±2).
+  - `RINDE` (las ⭐ de los consumibles) también se midió de nuevo ese día, con las 28.700.
+- **Cómo se llegó.** El primer intento (2026-12-27): pensar más jugadas o más lejos con el mismo método no le gana a la Difícil (entre 35 y 62 de 100, con pocas partidas).
   - **Segundo intento, a fondo (2026-12-31)**, cada variante contra la Difícil, de a pares de partidas con los mismos equipos cambiando de lado (la Difícil le gana 80 de 100 a la Normal):
     - Pensar más veces cada jugada y dos rondas adelante (`ramas` 12, `hondo` 2, `vueltas` 10; tarda 4 a 5 veces más): **55 de 100** (310 partidas; ±6).
     - Imaginar las mejores respuestas del rival y quedarse con la peor para uno: 44 y 52. Repartir el esfuerzo de a mitades: 46, 53, 60. Cuatro rondas adelante: 47. Nada de eso suma.
     - Afinar los pesos del criterio (`puntaje`, `vale`) de a uno, con miles de partidas rápidas contra el criterio de siempre: se llega a un criterio que le gana 57 de 100 al de hoy jugando «Normal» (más cuidado con las áreas propias, menos Envión y menos correr con la Embestida, más curar e invocar, más Cuerno), **pero puesto adentro de la Difícil no mejora (46 de 100)**: aprende a ganarle a la Normal, no a jugar mejor. Descartado.
     - **Armar el equipo contra el del rival** (`eligeRol` con `varia` 0 a 3 en vez de 40): **60 de 100** contra el que elige casi al azar (2.200 partidas; ±2). Es lo que más rinde y no cuesta tiempo. `CONTRA` está sin volver a medir desde antes de los últimos cambios: medida de nuevo rendiría algo más.
     - Las dos cosas juntas (pensar más + equipo a la contra): **60 de 100** (96 partidas; ±10; pares ganados enteros 17 a 7).
-  - **Decisión del dueño (2026-12-31): queda anotada; se programa cuando diga «dale para adelante con lo de muy difícil»** (sin volver a preguntar). Cómo: elige sus héroes contra los del rival (`varia` baja) y piensa algo más (`ramas` 12, `hondo` 2, `vueltas` 10), con tope de tiempo para el teléfono; quinto botón en el menú, con su texto y su inglés.
   - Conclusión: con este método se llega a un escalón chico sobre la Difícil (unas 6 de cada 10), no a un salto como el de Normal a Difícil. Un salto así pediría otra cosa (que aprenda jugando contra sí misma, por ejemplo).
   - Cómo se midió: scripts sueltos de la conversación (un duelo entre dos niveles con equipos al azar en espejo; el criterio «Normal» juega unas 100 partidas por segundo, la Difícil una por segundo).
   Haría falta otro método (que imagine mejor las respuestas del rival, no solo más).
 
 ### Qué consumible le rinde a cada rol (dueño, 2026-12-27)
 
-51.000 partidas de la compu contra sí misma, con tres y con cinco héroes, medidas de nuevo después de los cambios del cepo, la Poción de revivir, el Ankh y las vidas. El número es cuántas partidas de más o de menos gana de cada 100 contra llevar uno cualquiera (`RINDE`; ±1 más o menos es ruido).
+28.700 partidas de la compu contra sí misma, con tres, cuatro y cinco héroes, medidas de nuevo el 2027-01-01 (con la bomba, la botella y el Gancho de hoy). El número es cuántas partidas de más o de menos gana de cada 100 contra llevar uno cualquiera (`RINDE`; ±1 más o menos es ruido).
 
 | Rol | Los mejores (con uno de estos viene cargado) | Los peores |
 |---|---|---|
-| Warrior | Ankh +10, Pota +3, Amuleto +2 | Poción de revivir −5, Gancho −4 |
-| Asalto | Pota +4, Ankh +2, Poción de revivir +2, Cepo +2 | Gancho −8 |
-| Tanque | Poción de revivir +4, Gancho +3 | Ankh −4 |
-| Shooter | Ankh +5, Pota +4, Amuleto +2 | Gancho −8, Botella −4 |
-| Mago | Ankh +2, Bomba +2 | Botella −3 |
-| Support | Pota +4, Poción de revivir +3, Cuerno +2 | Botella −4, Gancho −3 |
-| Debuffer | Pota +6, Poción de revivir +4 | Gancho −8, Botella −3 |
-| Summoner | Pota +6, Poción de revivir +5, Bomba +2 | Gancho −9, Botella −4 |
+| Warrior | Ankh +10, Bomba +5 | Gancho −6, Poción de revivir −4, Amuleto −2 |
+| Asalto | Pota +4, Bomba +4, Ankh +3, Cuerno +2 | Gancho −7, Botella −2 |
+| Tanque | Cuerno +4, Bomba +3, Poción de revivir +3 | Gancho −5, Amuleto −2, Ankh −2 |
+| Shooter | Pota +6, Ankh +4, Cuerno +2, Amuleto +2 | Gancho −9, Botella −2 |
+| Mago | Cuerno +4, Ankh +4, Bomba +2 | Gancho −4, Poción de revivir −2 |
+| Support | Pota +4, Cuerno +4, Bomba +2 | Gancho −6, Ankh −2, Agua bendita −2 |
+| Debuffer | Pota +4, Cuerno +2, Bomba +2, Poción de revivir +2 | Gancho −6, Botella −2, Ankh −2 |
+| Summoner | Pota +5, Cuerno +4, Bomba +4, Ankh +2 | Gancho −12, Cepo −2, Amuleto −2 |
 
 **Al poner un héroe se elige de a un paso, y nada viene cargado** (dueño, 2026-12-28; el 27 venía con uno): el héroe, su bicho (solo el Summoner), su consumible y recién ahí la casilla (`ajPo.paso`, `ajPoListo`). Los que mejor le rinden llevan una ⭐ (`buenos`). Cambiar de héroe empieza de nuevo. A los que pone la compu les toca uno de esos al azar (`itemDe`).
 

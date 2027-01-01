@@ -89,19 +89,33 @@ const tablero = RAD => {
   };
   // (el que se salva con el Ankh también queda titilando; dueño, 2026-12-27)
   const ANKH = 1;
-  // Qué consumible le rinde a cada rol (dueño, 2026-12-27): cuántas partidas de más o de menos gana, de cada 100, contra llevar uno cualquiera. Medido con la compu jugando contra sí misma (51.000 partidas de
-  // tres y de cinco fichas); en el orden de `ITEMS`. Si cambian los números de una ficha o de un consumible, hay que volver a medir.
+  // Qué consumible le rinde a cada rol (dueño, 2026-12-27): cuántas partidas de más o de menos gana, de cada 100, contra llevar uno cualquiera. Medido con la compu jugando contra sí misma (de nuevo el 2027-01-01:
+  // 28.700 partidas de tres, cuatro y cinco héroes; ±1,4); en el orden de `ITEMS`. Si cambian los números de una ficha o de un consumible, hay que volver a medir.
   const RINDE = {   // pota, agua bendita, cuerno, ankh, bomba, botella, revivir, amuleto, cepo, gancho
-    warrior: [3, -2, -1, 10, 0, -1, -5, 2, -1, -4], tanque: [0, -2, 1, -4, 1, -2, 4, -2, 0, 3], asalto: [4, -2, 0, 2, 1, -2, 2, 1, 2, -8], shooter: [4, 1, 0, 5, 0, -4, 0, 2, 0, -8],
-    mago: [0, 0, 1, 2, 2, -3, -1, -1, 0, 0], support: [4, -1, 2, -2, 1, -4, 3, 1, -1, -3], debuffer: [6, -2, 1, 0, 1, -3, 4, 0, 0, -8], summoner: [6, 0, 0, 1, 2, -4, 5, -1, 0, -9]
+    warrior: [-1, -2, 0, 10, 5, -1, -4, -2, 0, -6], asalto: [4, -1, 2, 3, 4, -2, 0, -1, 0, -7], tanque: [1, -2, 4, -2, 3, -1, 3, -2, 0, -5], shooter: [6, -1, 2, 4, 0, -2, -1, 2, -1, -9],
+    mago: [-1, -1, 4, 4, 2, -1, -2, 0, -1, -4], support: [4, -2, 4, -2, 2, 1, 1, -1, -1, -6], debuffer: [4, 1, 2, -2, 2, -2, 2, 0, -1, -6], summoner: [5, 0, 4, 2, 4, 0, 2, -2, -2, -12]
   };
   const rinde = (r, it) => RINDE[r][Object.keys(ITEMS).indexOf(it)];
   // Reparte los consumibles entre esos roles, sin repetir: primero la pareja que más rinde. `duda`: cuánto se equivoca. Devuelve {rol: consumible}.
   // Cuántas más de 50 de cada 100 gana un equipo con esa clase contra uno que tenga la otra (en el orden de `ROLES`; 25.000 partidas de la compu contra sí misma, 2026-12-27).
   const CONTRA = {warrior: [0, 4, 8, 13, 13, 12, 11, 6], asalto: [-4, 0, 4, 8, 10, 7, 6, 3], tanque: [-8, -4, 0, 3, 5, 2, 0, -3], shooter: [-13, -8, -3, 0, 3, -1, -2, -7], mago: [-13, -10, -5, -3, 0, -2, -5, -7], support: [-12, -7, -2, 1, 2, 0, -1, -6], debuffer: [-11, -6, 0, 2, 5, 1, 0, -5], summoner: [-6, -3, 3, 7, 7, 6, 5, 0]};   // (medido de nuevo el 2026-12-29: 20.000 partidas de la compu contra sí misma)
+  // Para la Muy difícil (dueño, 2027-01-01), separado: cuánto suma cada clase de por sí, cuánto más o menos contra cada rival y con cada compañero, y con cada consumible (en el orden de `ITEMS`). Medido con 885 partidas entre dos
+  // Difíciles (±5) sobre 28.700 entre dos Normales: cuando se juega mejor convienen otros (la Normal exagera al Tanque), y con los números de la Normal armar el equipo no le servía de nada contra la Difícil.
+  const FUERZA = [7.5, 2.5, -1, -2, -6, 3.5, 5, -9],
+    DUELO = {warrior: [0, -1.5, 0, -3.5, -0.5, -1.5, -1.5, -1], asalto: [1.5, 0, -0.5, 0, 1, -4, 1.5, 0], tanque: [0, 0.5, 0, 0.5, 0, 1, -2, -2.5], shooter: [3.5, 0, -0.5, 0, -4, 2.5, 2.5, -0.5], mago: [0.5, -1, 0, 4, 0, -1, -2.5, 2.5], support: [1.5, 4, -1, -2.5, 1, 0, 0.5, -2], debuffer: [1.5, -1.5, 2, -2.5, 2.5, -0.5, 0, -1], summoner: [1, 0, 2.5, 0.5, -2.5, 2, 1, 0]},
+    JUNTO = {warrior: [0, 0.5, -1, -0.5, 0.5, 0, 0, 0.5], asalto: [0.5, 0, 0, -0.5, 0, -0.5, 0, 0], tanque: [-1, 0, 0, 0.5, 0, 0, 0, 0], shooter: [-0.5, -0.5, 0.5, 0, 0, 0.5, 0, 0], mago: [0.5, 0, 0, 0, 0, 0, 0, -0.5], support: [0, -0.5, 0, 0.5, 0, 0, 0, 0], debuffer: [0, 0, 0, 0, 0, 0, 0, 0], summoner: [0.5, 0, 0, 0, -0.5, 0, 0, 0]},
+    RINDE_D = {warrior: [-3, 2, 0, 7.5, 8, 1, -6, -0.5, -3.5, -6], asalto: [1, 2, 1, 1.5, 7.5, 0, -2.5, 0, -3.5, -7], tanque: [-1.5, 1.5, 3.5, -2.5, 6.5, 1.5, 0, -0.5, -3, -5.5], shooter: [3, 2.5, 1.5, 2.5, 4, 0.5, -3.5, 3, -4, -9], mago: [-3, 2.5, 3, 2.5, 5.5, 1, -4, 1, -4.5, -4], support: [1, 1.5, 3.5, -2.5, 5.5, 3.5, -2, 0.5, -4, -6.5], debuffer: [1, 4, 1.5, -2.5, 5.5, 0.5, -0.5, 1, -4, -6.5], summoner: [2, 3.5, 3, 1, 7, 2, -1, -0.5, -4.5, -11.5]};
+  // Qué tan bien le va a un equipo entero `T` contra los que ya puso el rival (`R`) y los `faltan` que no se saben (uno cualquiera).
+  const LR = Object.keys(ROLES), equipoVale = (T, R, faltan) => T.reduce((s, r, i) => { const d = DUELO[r]; return s + FUERZA[LR.indexOf(r)] + T.slice(i + 1).reduce((t, q) => t + JUNTO[r][LR.indexOf(q)], 0) + R.reduce((t, q) => t + d[LR.indexOf(q)], 0) + faltan * d.reduce((t, x) => t + x, 0) / 8; }, 0);
+  // Lo que vale elegir `r`: el mejor equipo de `cada` que se puede completar con él y con los que ya están (`S`), con al menos uno de cerca y uno de lejos.
+  function bien(r, S, R, cada, faltan){
+    const l = LR.filter(q => q !== r && !S.includes(q)); let m = -Infinity;
+    (function va(T, d){ if(T.length >= cada){ if(new Set(T.map(q => ROLES[q].r > 1)).size > 1) m = Math.max(m, equipoVale(T, R, faltan)); return; } for(let i = d; i < l.length; i++) va([...T, l[i]], i + 1); })([...S, r], 0);
+    return m;
+  }
   const contra = (r, l) => l.reduce((s, q) => s + CONTRA[r][Object.keys(ROLES).indexOf(q)], 0);
   // El que mejor le va a esa clase entre los que no estén usados (`duda`: cuánto se equivoca).
-  const itemPara = (r, usados, duda, rnd) => { const z = rnd || Math.random; return Object.keys(ITEMS).filter(k => !usados.includes(k)).map(it => ({it, s: rinde(r, it) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].it; };
+  const itemPara = (r, usados, duda, rnd, arma) => { const z = rnd || Math.random; return Object.keys(ITEMS).filter(k => !usados.includes(k)).map(it => ({it, s: (arma ? RINDE_D[r][Object.keys(ITEMS).indexOf(it)] : rinde(r, it)) + (z() * 2 - 1) * duda})).sort((a, b) => b.s - a.s)[0].it; };
 
   // 💧 El Agua bendita que lleva la compu (dueño, 2026-12-29): si un rival ya puso al Debuffer, cada héroe suyo tiene esta chance de llevarla (una por equipo), y más si además está el Tanque o el Asalto: muchos estados para sacar.
   const conAgua = (G, e) => { const hay = r => G.P.some(p => p.e !== e && p.rol === r); return hay('debuffer') ? .25 + (hay('tanque') ? .15 : 0) + (hay('asalto') ? .15 : 0) : 0; };
@@ -235,10 +249,11 @@ const tablero = RAD => {
   }
   // Con qué clase contesta la compu. Va variando (dueño, 2026-12-29: «que pruebe variantes distintas»; antes elegía siempre al Mago): al azar, con una ayudita para las que mejor van contra las que ya pusieron los rivales
   // (`CONTRA`; cuánto pesa el azar es `varia`, en `DIFICULTADES`), y siempre con al menos uno de cerca y uno de lejos.
-  function eligeRol(G, e, varia, z){
+  // `arma` (la Muy difícil): suma cuánto vale cada uno de por sí y con los que ya tiene (`FUERZA`, `JUNTO`).
+  function eligeRol(G, e, varia, z, arma){
     const S = puestos(G, e), R = G.P.filter(p => p.e !== e && !esInv(p)), lejos = r => ROLES[r].r > 1, falta = [true, false].filter(x => !S.some(p => lejos(p.rol) === x)), justo = falta.length === 1 && G.cada - S.length === 1;
     const l = Object.keys(ROLES).filter(r => !S.some(p => p.rol === r) && (!justo || lejos(r) === falta[0]));
-    return l.map(r => ({r, s: contra(r, R.map(p => p.rol)) / Math.max(1, R.length) + (z() * 2 - 1) * varia})).sort((a, b) => b.s - a.s)[0].r;
+    return l.map(r => ({r, s: (arma ? bien(r, S.map(p => p.rol), R.map(p => p.rol), G.cada, Math.max(0, G.cada * (cuantosEq(G) - 1) - R.length)) : contra(r, R.map(p => p.rol)) / Math.max(1, R.length)) + (z() * 2 - 1) * varia})).sort((a, b) => b.s - a.s)[0].r;
   }
   const vacia = (mapa, cada, turno, n) => ({mapa, ancho: ANCHO, ...(n > 2 ? {n} : {}), P: [], cada, ronda: 0, turno, abre: turno, pum: 1, ult: {n: 0, ev: []}});
   const puestos = (G, e) => G.P.filter(p => p.e === e && !esInv(p));
@@ -884,7 +899,9 @@ const tablero = RAD => {
     muyfacil: {n: 'Muy fácil', txt: 'Se distrae seguido y casi no usa sus consumibles.', azar: .5, ruido: 6, sinIt: true, duda: 99},
     facil: {n: 'Fácil', txt: 'Juega bien de a ratos: duda y se equivoca.', azar: .4, ruido: 5, duda: 99},
     normal: {n: 'Normal', txt: 'Hace la jugada que mejor le parece, sin pensar más adelante.', ruido: .3, duda: 6, varia: 90},
-    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900, duda: 1, varia: 40}
+    dificil: {n: 'Difícil', txt: 'Prueba varias jugadas en su cabeza y piensa cómo le vas a contestar.', ramas: 8, hondo: 1, vueltas: 3, ms: 900, duda: 1, varia: 40},
+    // (dueño, 2027-01-01.) Elige cada héroe contra los que ya puso el rival y para que se lleve bien con los suyos (`arma`), y piensa más jugadas, más lejos y más veces.
+    muydificil: {n: 'Muy difícil', txt: 'Arma su equipo en contra del tuyo y piensa todavía más lejos.', ramas: 12, hondo: 2, vueltas: 10, ms: 2600, duda: 2, varia: 5, arma: true}
   };
   const dificultad = D => DIFICULTADES[D.ajDif] ? D.ajDif : 'normal';
   const copiaG = G => ({...G, P: G.P.map(p => ({...p, cd: [...p.cd]})), sue: (G.sue || []).slice(), ult: {n: 0, ev: []}});
@@ -904,7 +921,7 @@ const tablero = RAD => {
     const N = DIFICULTADES[nivel] || DIFICULTADES.normal, e = G.turno; rnd = rnd || Math.random;
     if(!N.ramas) return sugerir(N.azar ? {...G, bobo: 1} : G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
     if(libres(G, e).some(i => G.P[i].nue)) return sugerir(G, 0, rnd); const V = sinSecretos(G, e), l = [], n = {}; sugerir(V, 0, rnd, null, l); l.sort((a, b) => b.s - a.s);
-    const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= 2; }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
+    const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= (N.lugares || 2); }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
     let vivos = cand; if(vivos.length < 2) return cand[0] ? cand[0].j : sugerir(G, .3, rnd);
     for(let q = 0; q < N.vueltas; q++){
       const sem = Math.floor(rnd() * 2147483645) + 1;
@@ -1155,9 +1172,9 @@ const tablero = RAD => {
   }
   function poneSola(D, rnd){
     if(!ubicando(D)) return mal('Ahora no se ponen héroes.');
-    const z = rnd || Math.random, e = D.aj.turno, du = compu(D, e) ? DIFICULTADES[dificultad(D)].duda : 99, r = eligeRol(D.aj, e, du === 99 ? 999 : DIFICULTADES[dificultad(D)].varia, z), s = delLado(D, e).find(x => falta1(D, e, x.id));
+    const z = rnd || Math.random, e = D.aj.turno, N = DIFICULTADES[dificultad(D)], du = compu(D, e) ? N.duda : 99, r = eligeRol(D.aj, e, du === 99 ? 999 : N.varia, z, du !== 99 && N.arma), s = delLado(D, e).find(x => falta1(D, e, x.id));
     const us = puestos(D.aj, e).map(p => p.it);
-    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: du === 99 ? itemDe(r, us, z) : !us.includes('antidoto') && z() < conAgua(D.aj, e) ? 'antidoto' : itemPara(r, us, du, z), bi: BICHOS[Math.floor(z() * 3)]});
+    return poneFicha(D, e, r, dondePoner(D.aj, e, r, rnd, du <= 9), {id: s && dos(D) || s && !e ? s.id : '', it: du === 99 ? itemDe(r, us, z) : N.arma ? itemPara(r, us, du, z, true) : !us.includes('antidoto') && z() < conAgua(D.aj, e) ? 'antidoto' : itemPara(r, us, du, z), bi: BICHOS[Math.floor(z() * 3)]});
   }
   const quien = (D, p) => `${rol(p).n} ${deE(D, p.e)}`;
   function anotar(D, ev){

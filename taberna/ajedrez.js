@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231y').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231z').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -573,8 +573,8 @@ let ajCartelVa = false;
 function ajCartelPone(){
   let e = $('#aj-cartel'); const va = () => !!D && !!D.aj && ajEs() && !!ajT && AJ.ubicando(D) && ajMiTurno() && !!ajPone && !ajFaltaBicho() && !ajEquipa && !ajPendiente() && !ajGuia.va();
   if(!va()){ if(e) e.hidden = true; return; } if(!e){ e = document.createElement('div'); e.id = 'aj-cartel'; e.setAttribute('role', 'status'); $('#tablero').appendChild(e); }
-  const h = `<b>Tocá una casilla dorada</b><span>para dejar ahí a tu ${AJ.ROLES[ajPone].n}</span>`; if(e.dataset.h !== h){ e.dataset.h = h; e.innerHTML = h; } e.hidden = false; if(ajCartelVa) return; ajCartelVa = true;
-  const sigue = () => { if(!va()){ ajCartelVa = false; e.hidden = true; return; } const G = D.aj, T = $('#tablero').getBoundingClientRect(), l = AJ.zona(G.turno, AJ.cuantosEq(G)).filter(c => !AJ.obstaculos(G)[c] && !G.P.some(p => p.p === c)).map(c => ajT.pantalla(c)); if(l.length){ const w = e.offsetWidth / 2 + 6, x = l.reduce((s, q) => s + q.x, 0) / l.length - T.left, y = Math.min(...l.map(q => q.y)) - T.top; e.style.transform = `translate(${Math.max(w, Math.min(T.width - w, x)).toFixed(0)}px,${Math.max(e.offsetHeight + 60, y - 14).toFixed(0)}px) translate(-50%,-100%)`; } requestAnimationFrame(sigue); };
+  const h = `<b>Tocá una casilla dorada</b><span>para dejar ahí a tu ${AJ.ROLES[ajPone].n}</span>`; if(e.dataset.h !== h){ e.dataset.h = h; e.innerHTML = h; e.hidden = true; void e.offsetWidth; } e.hidden = false; if(ajCartelVa) return;   // (se muestra unos segundos y se va solo: quedaba encima de las casillas doradas; dueño, 2027-01-01. Al elegir otro héroe vuelve a salir) ajCartelVa = true;
+  const sigue = () => { if(!va()){ ajCartelVa = false; e.hidden = true; return; } const G = D.aj, T = $('#tablero').getBoundingClientRect(), l = AJ.zona(G.turno, AJ.cuantosEq(G)).filter(c => !AJ.obstaculos(G)[c] && !G.P.some(p => p.p === c)).map(c => ajT.pantalla(c)); if(l.length){ const w = e.offsetWidth / 2 + 6, x = l.reduce((s, q) => s + q.x, 0) / l.length - T.left, y = Math.min(...l.map(q => q.y)) - T.top; e.style.transform = `translate(${Math.max(w, Math.min(T.width - w, x)).toFixed(0)}px,${Math.max(e.offsetHeight + 60, y - 44).toFixed(0)}px) translate(-50%,-100%)`; } requestAnimationFrame(sigue); };
   sigue();
 }
 // Al elegir un héroe, la fila de los héroes sube deslizándose para dejarles lugar a sus datos y al ítem, y el botón del ítem late tres veces, para que se note que ahí se cambia (dueño, 2026-12-30: subía «en un solo fotograma»).

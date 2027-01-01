@@ -85,7 +85,7 @@ A él o a un aliado hasta a 2 casillas: el próximo golpe que reciba no le hace 
 Cepo	Snare
 Lo esconde en tres casillas juntas, a rango 3, donde no haya rivales. El primer rival que pise una pierde el turno: queda ahí. Si lo empujan o lo arrastran, no se mueve en su próximo turno. El rival no se entera de que está.	Hidden across three adjoining tiles, range 3, where there are no rivals. The first rival to step on one loses their turn and stays there. If they're pushed or dragged in, they can't move on their next turn. The other side doesn't know it's there.
 Gancho	Grappling Hook
-Se cuelga de un obstáculo o de un rival que esté hasta a 4 casillas y queda a su lado. No le gasta el movimiento.	Latches onto an obstacle or a rival up to 4 tiles away and lands next to it. Doesn't use up the movement.
+Hasta a 4 casillas. De un obstáculo: se cuelga y queda a su lado. De un héroe, aliado o rival: elige entre viajar hasta él o traerlo a su lado. Si engancha a uno en sigilo, lo descubre y lo trae. No le gasta el movimiento.	Up to 4 tiles away. On an obstacle: latches on and lands next to it. On a hero, ally or rival: choose between traveling to them or pulling them next to you. If it hooks someone in stealth, it reveals them and pulls them in. Doesn't use up the movement.
 Sin obstáculos	No obstacles
 Campo abierto: nada tapa el paso ni el tiro.	Open field: nothing blocks the way or the shots.
 Pocos	Few
@@ -612,7 +612,7 @@ Tocá dónde cae la bomba: 2 ahí y 1 a los de al lado	Tap where the bomb lands:
 Tocá dónde se rompe la botella	Tap where the bottle breaks
 Tocá dónde escondés el cepo: ocupa tres casillas juntas	Tap where to hide the snare: it takes up three adjoining tiles
 Tocá al caído que querés levantar	Tap the fallen hero you want to revive
-Tocá de qué se cuelga: un obstáculo o un rival	Tap what to latch onto: an obstacle or a rival
+Tocá qué engancha: un obstáculo o un héroe	Tap what to hook: an obstacle or a hero
 👆 Tocá a quién se la tira	👆 Tap who to throw it at
 👆 Tocá a quién se lo da	👆 Tap who to give it to
 🧴 Los marcados lo necesitan, pero están lejos: acercate	🧴 The marked ones need it, but they're too far: get closer
@@ -847,7 +847,7 @@ nadie a quien le sirva	nobody it would help
 no entra en ningún lado	doesn't fit anywhere
 el caído está lejos	the fallen one is too far
 ningún caído a tiempo	nobody left to revive
-nada de qué colgarse	nothing to latch onto
+nada que enganchar	nothing to hook
 no se puede	not possible
 {0} · están lejos	{0} · too far
 {0}no gasta la acción	{0}doesn't use the action
@@ -1358,3 +1358,14 @@ Pinta de una vez las zonas de todos los rivales: en amarillo, hasta dónde se pu
 🐝 El avispón explota al caer · {0}.	🐝 The hornet explodes as it falls · {0}.
 🐝 El avispón explota al caer.	🐝 The hornet explodes as it falls.
 Vuela, junta las cajitas y explota al caer	Flies, picks up crates and explodes when it falls
+Es de tu equipo.	It's on your team.
+Es un rival.	It's a rival.
+¿Viajar vos o traerlo?	Travel there or pull them in?
+🪝 Viajar hasta él	🪝 Travel to them
+Queda a su lado	You land next to them
+🧲 Traerlo	🧲 Pull them in
+Lo deja al lado tuyo	They land next to you
+¡Enganchado!	Hooked!
+No lo puede traer: no hay lugar a su lado.	Can't pull them in: there's no room next to you.
+🪝 {0} tira el Gancho… ¡y engancha al {1}, que estaba en sigilo!	🪝 {0} throws the Grappling Hook… and hooks the {1}, who was in stealth!
+🪝 {0} tira el Gancho y trae al {1}.	🪝 {0} throws the Grappling Hook and pulls in the {1}.

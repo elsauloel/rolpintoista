@@ -67,3 +67,12 @@ Orden: Shooter, Debuffer, Mago, Support, Warrior, Tanque, Asalto, Summoner (de l
 
 ### Programa terminado (2026-12-31)
 Cambios aplicados: Tiro cargado 4 (Shooter) · Raíces que drenan 1 y pegan 1 en la línea (Debuffer) · Tanque mueve 3. Sin cambios: Mago, Support, Warrior, Asalto, Summoner.
+
+## Auditoría de consumibles (2026-12-31)
+Cómo se midió: `simi.js` (fuera del repo): 1.200 partidas por consumible, un héroe al azar del equipo A lo lleva seguro; ±3. El punto medio de esta prueba es **48**, no 50, porque el que lo lleva sale al azar.
+
+- **Antes**: Bomba 53 · Cuerno 50 · Amuleto 50 · Ankh 50 · Pota 49 · Cepo 48 · Poción de revivir 48 · Agua bendita 47 · **Botella 43** · **Gancho 40**.
+- **Botella incendiaria**: ahora hace **1 de daño al caer** a los que estén en sus tres casillas, de cualquier equipo (dueño: «es como una bola de fuego, pero más mala») → **49**.
+- **Gancho**: ahora también **trae** a un aliado o a un rival (pregunta «¿Viajar vos o traerlo?»), y al que estaba en sigilo en el camino lo descubre y lo trae. Con la compu usándolo: **44** con lo que quedó programado (en el borrador, 42, y lo mismo trayendo solo aliados). El número es un piso: la compu lo juega sin plan; una persona le saca más. Traer rivales no rompió nada en las simulaciones. Si en mesa resulta demasiado, la idea guardada es acotarlo a traer 2 casillas.
+- El resto queda como está.
+

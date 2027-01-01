@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez1231u"></script>
+<script src="tres-copas.js?v=ajedrez1231v"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez1231u"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez1231u"></script>
+<script src="ajedrez.js?v=ajedrez1231v"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez1231v"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17661,7 +17661,7 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     let h = tiro('cuerno'); igual([h.turno, h.sigue, h.P[0].hizo, A.pasos(h, 0).size, A.opciones(h, 0, h.P[0].p).length], [0, 0, 3, 1, 0], 'sigue abierto, sin nada más que el consumible');
     si(usa(h, 0, {}), 'lo usa'); igual([h.turno, h.sigue, h.P[0].jugo, h.P[0].hizo, h.P[2].cue], [1, -1, true, 0, 1], 'y ahí se cierra solo');
     h = tiro('cuerno'); si(va(h, 0, ''), 'termina sin usarlo'); igual([h.turno, h.P[0].it], [1, 'cuerno'], 'y lo guarda');
-    igual([tiro('potas').turno, tiro('ankh').turno, tiro('gancho').turno, tiro('cuerno', {espera: false}).turno], [1, 1, 1, 1], 'sano, el Ankh, el Gancho (no se mueve) y la compu: se cierra');
+    igual([tiro('potas').turno, tiro('ankh').turno, tiro('gancho').turno, tiro('cuerno', {espera: false}).turno], [1, 1, 0, 1], 'sano, el Ankh y la compu: se cierra; con el Gancho sigue abierto, porque no viaja pero puede traer (dueño, 2026-12-31)');
     h = G(['warrior', 0, 1, 5, 'cuerno'], ['tanque', 1, 4, 5]); si(A.jugar(h, {i: 0, at: id(3, 5), t: 'ataque', b: 1, espera: true}), 'camina y pega'); igual([h.turno, h.sigue], [0, 0], 'también');
     h = G(['warrior', 0, 3, 5, 'cuerno'], ['tanque', 1, 4, 5]); si(A.jugar(h, {i: 0, t: 'ataque', b: 1, espera: true}), 'pega'); si(A.jugar(h, {i: 0, at: id(2, 5), t: '', b: -1, queda: true, espera: true}), 'y se va'); igual([h.turno, h.sigue, h.P[0].p], [0, 0, id(2, 5)], 'y al revés'); }
   // Desde donde se lo llevó, no desde donde estaba; y pegado a un rival, el triángulo gira hasta que entre (dueño, 2026-12-26).
@@ -17747,7 +17747,15 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
     h = m(); h.P[0].prov = 2; igual(A.giros(h, 0, h.P[0].p, id(5, 5)).some(x => x.zona.includes(id(6, 5))), false, 'provocado, no se lo prende a otro'); }
   g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 6, 5]); si(usa(g, 0, {c: id(6, 5)}), 'botella'); igual([g.sue.length, g.P[1].v], [3, 10], 'tres casillas, y al caer, 1 (dueño, 2026-12-31)'); va(g, 0, ''); const rd = va(g, 1, ''); igual([g.P[1].v, rd.ev.find(x => x.t === 'ronda').borde.length], [9, 1], 'al terminar, 1'); while(g.ronda < 4) va(g, g.turno, ''); igual([g.P[1].v, g.sue.length], [8, 0], 'dos rondas');
   // Gancho: a un obstáculo o a un rival, y va él; no le gasta el movimiento; con raíces, no.
-  g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); no(usa(g, 0, {c: id(5, 5)}), 'de la nada, no'); g.P[0].raiz = 1; no(usa(g, 0, {c: id(6, 5)}), 'con raíces'); g.P[0].raiz = 0; const ga = usa(g, 0, {c: id(6, 5)}); si(ga, 'de un rival'); igual([A.dist(g.P[0].p, g.P[1].p), g.P[1].p, A.pasos(g, 0).size > 1], [1, id(6, 5), true], 'va él, y todavía camina'); si(va(g, 0, 'ataque', {b: 1}), 'y pega');
+  g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); no(usa(g, 0, {c: id(5, 5)}), 'de la nada, no'); const ga = usa(g, 0, {c: id(6, 5)}); si(ga, 'de un rival'); igual([A.dist(g.P[0].p, g.P[1].p), g.P[1].p, A.pasos(g, 0).size > 1], [1, id(6, 5), true], 'va él, y todavía camina'); si(va(g, 0, 'ataque', {b: 1}), 'y pega');
+  { // 🪝 El Gancho también trae (dueño, 2026-12-31): a un rival o a un aliado; con raíces no viaja, pero trae; al que estaba en sigilo en el camino lo descubre y lo trae a él.
+    let h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); const u = A.usos(h, 0, h.P[0].p).find(x => x.c === id(6, 5)); cierto(u && u.fin != null && u.trae != null, 'de un héroe: las dos cosas'); si(usa(h, 0, {c: id(6, 5), trae: true}), 'trae al rival'); igual([h.P[0].p, A.dist(h.P[0].p, h.P[1].p), A.pasos(h, 0).size > 1], [id(2, 5), 1, true], 'él no se mueve, el otro queda a su lado, y todavía camina');
+    h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); h.P[0].raiz = 1; si(usa(h, 0, {c: id(6, 5)}), 'con raíces'); igual([h.P[0].p, A.dist(h.P[0].p, h.P[1].p)], [id(2, 5), 1], 'no viaja: lo trae');
+    h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 0, 6, 5], ['tanque', 1, 9, 9]); si(usa(h, 0, {c: id(6, 5), trae: true}), 'trae a un aliado'); igual(A.dist(h.P[0].p, h.P[1].p), 1); h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 0, 6, 5], ['tanque', 1, 9, 9]); si(usa(h, 0, {c: id(6, 5)}), 'o viaja hasta él'); igual([h.P[1].p, A.dist(h.P[0].p, h.P[1].p)], [id(6, 5), 1]);
+    h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); h.P[1].tit = 1; no(usa(h, 0, {c: id(6, 5), trae: true}), 'al que titila no lo trae'); si(usa(h, 0, {c: id(6, 5)}), 'pero viaja');
+    h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5], ['asalto', 1, 4, 5]); h.P[2].sig = 1; const r = usa(h, 0, {c: id(6, 5)}); si(r, 'con uno en sigilo en el medio'); const x = r.ev.find(z => z.t === 'item'); igual([h.P[0].p, h.P[1].p, h.P[2].sig, A.dist(h.P[0].p, h.P[2].p), x.b, x.cap], [id(2, 5), id(6, 5), 0, 1, 2, 1], 'lo engancha a él: lo descubre y lo trae');
+    h = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 6, 5]); h.sue = [{c: id(3, 5), t: 'cepo', h: 999, e: 0, de: 0, m: 1}]; si(usa(h, 0, {c: id(6, 5), trae: true}), 'lo trae a un cepo'); igual([h.P[1].p, h.P[1].raiz, !!h.P[1].jugo], [id(3, 5), 1, false], 'no pierde el turno: no se mueve en el próximo, como con la lengua');
+  }
   g = G(['warrior', 0, 2, 5, 'gancho'], ['mago', 1, 9, 5]); g.ter = {[id(5, 5)]: 'alto'}; si(usa(g, 0, {c: id(5, 5)}), 'de un obstáculo'); igual(A.dist(g.P[0].p, id(5, 5)), 1);
   // Entre aliados se pasa, sin terminar en su casilla; los rivales cortan. La cajita que tiene debajo el otro se junta al pasar (dueño, 2026-12-27).
   { const fila = e => { const g = G(['warrior', 0, 2, 5], ['mago', e, 3, 5], ['tanque', 1, 9, 5]); g.ter = {}; A.VEC && 0; A.CEL.filter(c => A.dist(c, g.P[0].p) === 1 && c !== id(3, 5)).forEach(c => { g.ter[c] = 'alto'; }); return g; };

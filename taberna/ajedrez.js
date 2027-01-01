@@ -59,7 +59,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez1231z').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez0101a').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -283,17 +283,19 @@ const ajMenuVa = () => !!ajSel && !!ajSel.menu && ajSel.menu === ajSel.arma && !
 const ajTocado = o => o.c != null ? {f: -1, c: o.c} : {f: o.b, c: ajP()[o.b].p};
 // Cómo queda ese blanco: la vida de ahora y la de después (🪦 si cae). `ajEstBlanco`: lo que tiene encima, para que se vea también en el botón (dueño, 2026-12-30: el amuleto se veía en el token y no ahí).
 const ajEstBlanco = o => { const x = AJ.efecto(D.aj, o).find(y => y.i === o.b), q = ajP()[o.b], l = ajEstCortos(x && x.ojo ? {...q, ojo: 0} : q); return l.length ? ` · ${l.join(' · ')}` : ''; };
-function ajQuedaria(o){ const q = ajP()[o.b], x = AJ.efecto(D.aj, o).find(y => y.i === o.b); if(o.saca) return `pierde ${o.saca.map(k => `${AJ_EST.find(y => y[0] === k)[1]} ${AJ_CORTO[k]}`).join(' y ')}`; return `❤️ ${q.v}${o.it === 'revive' || !x || !x.d ? '' : x.m ? ' → 🪦' : ` → ${q.v - x.d}`}${x && x.ojo ? ' · 🧿 <u>el amuleto lo frena</u>' : ''}${x && x.sana ? ` · sin ${x.sana.map(ajIcoMal).join(' ')}` : ''}`; }
+// 💀 El blanco que cae con eso: su botón late y la tumba también, para que se distinga de los demás (dueño, 2027-01-01). Solo rivales.
+const ajMata = o => { if(o.saca || o.it === 'revive') return false; const q = ajP()[o.b], x = AJ.efecto(D.aj, o).find(y => y.i === o.b); return !!x && !!x.d && !!x.m && q.e !== D.aj.turno; };
+function ajQuedaria(o){ const q = ajP()[o.b], x = AJ.efecto(D.aj, o).find(y => y.i === o.b); if(o.saca) return `pierde ${o.saca.map(k => `${AJ_EST.find(y => y[0] === k)[1]} ${AJ_CORTO[k]}`).join(' y ')}`; return `❤️ ${q.v}${o.it === 'revive' || !x || !x.d ? '' : x.m ? ' → <span class="aj-tumba">🪦</span>' : ` → ${q.v - x.d}`}${x && x.ojo ? ' · 🧿 <u>el amuleto lo frena</u>' : ''}${x && x.sana ? ` · sin ${x.sana.map(ajIcoMal).join(' ')}` : ''}`; }
 // A quién se le va a hacer, cuando ya está marcado y falta confirmar (dueño, 2026-12-28: «aunque haya un solo objetivo, que me muestre la tarjeta, para tener súper claro a quién estoy atacando»). Tocar la tarjeta confirma.
 function ajBlancoPend(){ if(!ajPendiente() || !ajSel || ajSel.salta || !D.aj.P || D.aj.paso !== 'jugar') return null; const c = ajPend.q.c; return ajArmadas().find(o => o.b >= 0 && ajTocado(o).c === c) || null; }
 function ajBlancoHtml(o, que){
   const q = ajP()[o.b];
-  return `<div class="aj-blanco pide"><button type="button" class="aj-acc si e${q.e}" data-aj-acc="si"><i>${que} a</i><b>${ajNombre(o.b)}</b><small>${ajQuedaria(o)}${ajEstBlanco(o)}</small><strong>✔ Confirmar</strong></button><button type="button" class="aj-acc no" data-aj-acc="no" aria-label="Cancelar" title="Cancelar"><b>✕</b></button></div>`;
+  return `<div class="aj-blanco pide"><button type="button" class="aj-acc si e${q.e}${ajMata(o) ? ' mata' : ''}" data-aj-acc="si"><i>${que} a</i><b>${ajNombre(o.b)}</b><small>${ajQuedaria(o)}${ajEstBlanco(o)}</small><strong>✔ Confirmar</strong></button><button type="button" class="aj-acc no" data-aj-acc="no" aria-label="Cancelar" title="Cancelar"><b>✕</b></button></div>`;
 }
 function ajMenuHtml(){
   const pd = ajPendiente() ? ajPend.q.c : -1;
   return `<div class="aj-que siempre">${ajYCorre(ajSel.arma) ? '¿A quién embiste? O tocá en el mapa hasta dónde corre' : '¿A quién?'}</div><div class="aj-mis blancos">${ajAQuien(ajSel.arma).map(o => { const q = ajP()[o.b], va = ajTocado(o).c === pd;
-    return `<button type="button" class="aj-acc e${q.e}${va ? ' va ok' : ''}" data-aj-blanco="${o.b}"><b>${ajNombre(o.b)}</b><small>${va ? '✔ confirmar · ' : ''}${ajQuedaria(o)}${ajEstBlanco(o)}</small></button>`; }).join('')}<button type="button" class="aj-acc no" data-aj="blancos" aria-label="Cerrar">✕</button></div>`;
+    return `<button type="button" class="aj-acc e${q.e}${va ? ' va ok' : ''}${ajMata(o) ? ' mata' : ''}" data-aj-blanco="${o.b}"><b>${ajNombre(o.b)}</b><small>${va ? '✔ confirmar · ' : ''}${ajQuedaria(o)}${ajEstBlanco(o)}</small></button>`; }).join('')}<button type="button" class="aj-acc no" data-aj="blancos" aria-label="Cerrar">✕</button></div>`;
 }
 // 🎁 El camino de lo que está por confirmar (o de la casilla que está bajo el mouse) y las cajitas que junta.
 function ajRecorre(){

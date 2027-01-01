@@ -25,7 +25,7 @@ def monta():
             if x['vt']>tb[-1]+1: continue
             s=float(np.interp(x['vt'],tb,np.arange(len(tb))/30)); 
             if s>=D[t]-.02 or x['k'] not in idx: continue
-            f=INI[t]+s
+            f=INI[t]+s+(.11 if t==29 and x['k']=='pum' else 0)   # los tildes del cierre suenan en el tiempo de la música, con su imagen
             if any(k==x['k'] and abs(f-g)<.06 for k,g in usados): continue
             usados.append((x['k'],f)); a,l=idx[x['k']]; c=corta(base,a,a+l)
             pon(ef,c,f,.9*PESO.get(x['k'],1)*min(1.2,x.get('v') or 1),.002,.03)

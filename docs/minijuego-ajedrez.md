@@ -363,3 +363,7 @@ Los dos estados que cambian lo que pasa **cuando te pegan** duran rondas enteras
 El **Cuerno de guerra** también vence (dueño, 2027-01-03: «me parece un poco fuerte»): si no pegaron, se va al final de la ronda siguiente (`cue` 2, baja con la ronda). Y la ronda nueva **pasa una página** (`ajPagina`, `.aj-pagina`): una hoja cubre el tablero y se levanta en diagonal.
 
 Sin el veneno, el **Avispón volvió a 3 de vida** (dueño, 2027-01-03): medido, el Invocador daba 40 de cada 100 con 2 de vida y 49 con 3.
+
+## Balance cerrado (2027-01-03)
+
+Con la compu Difícil contra sí misma (un equipo con la clase, el otro sin ella; ~500 partidas, ±4): Guerrero 49–51, Asalto 52, Tanque 53, Tirador 49, Mago 51, Sanador 53, Brujo 51, Invocador 49. El Guerrero con 7 de vida daba 58: queda en 6. `FUERZA` (Muy difícil) se actualizó con estos números; `DUELO`, `JUNTO` y `RINDE_D` siguen con la medición del 2027-01-01 (pendiente volver a medirlos).

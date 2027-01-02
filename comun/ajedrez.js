@@ -704,7 +704,7 @@ const tablero = RAD => {
       const cj = a.t === 'bola' ? sacaCajas(G, a.zona) : []; let br = []; if(a.t === 'bola'){ rot = quema(G, a.zona); br = a.zona.filter(c => !T(G)[c]); G.sue = (G.sue || []).filter(x => !(x.t === 'brasa' && br.includes(x.c))).concat(br.map(c => ({c, t: 'brasa', h: G.ronda}))); }
       if(a.t === 'fuerte') p.emb = 1;
       if(a.t === 'sigilo') p.sig = 2;
-      else if(a.t === 'daga'){ if(!ef[0].ojo) o[0].ven = 2; }
+      else if(a.t === 'daga' || a.t === 'ataque' && rol(p).ven){ if(!ef[0].ojo && !ef[0].tit) o[0].ven = Math.max(o[0].ven || 0, a.t === 'daga' ? 2 : rol(p).ven); }
       else if(a.t === 'raices') o[0].raiz = 1;
       else if(a.t === 'curar') sana(o[0]);
       else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; o[0].malJ = 1; delete o[0].malV; }
@@ -744,7 +744,7 @@ const tablero = RAD => {
   // Los héroes que todavía no jugaron en la ronda.
   const quedan = (G, e) => G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
   // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció.
-  const nuevo = (G, p) => p.nac === G.ronda && esInv(p) && !quieta(p);
+  const nuevo = (G, p) => p.nac === G.ronda && esInv(p) && !quieta(p) && !rol(p).ya;   // (el avispón sale volando de una: `ya`; dueño, 2027-01-02)
   const suBicho = (G, d) => G.P.findIndex(p => p.inv === d && viva(p) && !quieta(p) && !p.jugo && !nuevo(G, p));
   // Los bichos que pueden jugar ahora: si ya jugó su Summoner en este turno, ese; si no, los de los Summoners que todavía no jugaron.
   const bichos = (G, e) => { const h = e === G.turno && G.hecho; return (h ? [h - 1] : quedan(G, e)).map(d => suBicho(G, d)).filter(i => i >= 0); };

@@ -13,9 +13,9 @@ Daga envenenada	Poisoned Dagger
 Tanque	Tank
 Escudazo	Shield Bash
 Provocar	Taunt
-Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.	Rivals within 2 tiles can't do anything hostile to anyone but him on their next turn. They can still move, heal and help their own.
+Los rivales a 3 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.	Rivals within 3 tiles can't do anything hostile to anyone but him on their next turn. They can still move, heal and help their own.
 Escudo	Shield
-Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.	He and any allies next to him take 1 less per hit, until each one's next turn.
+Él y los aliados que tenga al lado reciben 1 menos por golpe. A los aliados les dura hasta su próximo turno; a él, una ronda más: puede provocar con el escudo puesto.	He and any allies next to him take 1 less per hit. For allies it lasts until their next turn; for him, one round longer: he can taunt with the shield up.
 Tirador	Shooter
 Disparo	Shot
 Tiro cargado	Charged Shot
@@ -1377,3 +1377,4 @@ No lo puede traer: no hay lugar a su lado.	Can't pull them in: there's no room n
 🐾 Elegí qué bicho invocás	🐾 Choose which critter to summon
 ✖ Cancelar	✖ Cancel
 La chispa salta: además le saca 1 a un rival que esté pegado al blanco (el de menos vida). A los tuyos no.	The spark jumps: it also deals 1 to a rival next to the target (the one with the least health). Never to your own.
+. Es el suyo: le dura también toda la ronda que viene	. It's his own: it also lasts through the whole next round

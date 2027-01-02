@@ -351,3 +351,7 @@ Idea de un amigo del dueño. El Summoner **entra a la batalla sin bicho**: en el
 ## ⚡ El Chispazo del Mago salta (dueño, 2027-01-02)
 
 Balance del Mago (era el más flojo: 44 de cada 100 en Difícil contra Difícil). El Chispazo le saca 2 al blanco y **1 a un rival pegado al blanco** (el de menos vida; solo, sin elegir; a los propios nunca). `ROLES.mago.salta`; la opción de ataque lleva los dos en `ob`, con `salta` y `cen`. Medido: 51 de cada 100 (476 partidas, margen ~4,5). La Bola de fuego y la vida quedan igual.
+
+## 🛡️ El Tanque: Provocar a 3 y Escudo más largo para él (dueño, 2027-01-03)
+
+Balance del Tanque (45 de cada 100 en Difícil contra Difícil). **Provocar** llega a 3 casillas (antes 2; la Nuez sigue en 2). **El Escudo** a los aliados les dura igual (hasta su próximo turno) y al Tanque que lo puso, una ronda más (`escR`: la ronda en que lo puso; `bajaEsc`), para poder provocar con el escudo puesto. Medido: solo Provocar a 3, 46; las dos cosas, 53 (612 partidas, margen ~4).

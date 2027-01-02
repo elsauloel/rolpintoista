@@ -34,8 +34,8 @@ const tablero = RAD => {
       {t: 'sigilo', n: 'Sigilo', ico: '🌫️', esp: 2, alc: 0, txt: 'Los rivales no lo ven, y su próximo golpe es crítico: +1. Dura hasta que pega o hasta el final de la ronda siguiente. Lo descubren si lo agarra un golpe en área, si pisa un cepo o si un rival se lo choca.'},
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 2, txt: '2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
     tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 3, a: 2, r: 1, golpe: 'Escudazo', sk: [
-      {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 2, txt: 'Los rivales a 2 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
-      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe, hasta el próximo turno de cada uno.'}]},
+      {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 3, txt: 'Los rivales a 3 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
+      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe. A los aliados les dura hasta su próximo turno; a él, una ronda más: puede provocar con el escudo puesto.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 4, txt: '4 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
@@ -412,6 +412,8 @@ const tablero = RAD => {
     cen.forEach(c => { z.add(c); VEC[c].forEach(y => z.add(y)); });
     [...z].forEach(c => { if(T(G)[c] || c === p.p || pisaCaido(G, c)) { z.delete(c); z.at.delete(c); } }); return z;
   }
+  // 🛡️ El escudo se cae cuando su dueño vuelve a jugar. Al Tanque que lo puso le dura una ronda más (dueño, 2027-01-03: «cosa que uno pueda combinar el provocar con el escudo»): `escR`, la ronda en que lo puso. Medido con Provocar a 3: de 45 a 53 de cada 100.
+  const bajaEsc = (G, p) => { if(p.esc && p.escR && G.ronda <= p.escR + 1) return; p.esc = 0; delete p.escR; };
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
   // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
   // Además, el maldito pega 1 menos, y echarla ya no saca 1 (dueño, 2026-12-29). Para que eso siempre le toque, no se va hasta que el maldito haya jugado un turno (`malJ`: todavía no jugó; `malV`: ya venció y espera eso).
@@ -678,22 +680,22 @@ const tablero = RAD => {
     if(j.t === 'bola' && j.c == null && G.P[j.b]) j = {...j, c: G.P[j.b].p};   // (a un héroe: la casilla donde está)
     if(j.t){ a = opciones(G, j.i, at).find(o => o.t === j.t && (o.b < 0 || o.b === j.b) && (o.c == null || o.c === j.c)); if(!a) return {error: 'Eso no se puede hacer desde ahí.'}; }
     // Lo que recorre: caminar o saltar, y la Embestida. Las cajitas las junta y sigue. Si choca con uno escondido, frena ahí, lo que iba a hacer no sale y elige de nuevo desde esa casilla; con un cepo, pierde el turno (`sigueElla`).
-    if(at !== p.p && anda(G, j.i, va, salta, ev) && !p.hizo){ p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }
+    if(at !== p.p && anda(G, j.i, va, salta, ev) && !p.hizo){ p.mov = 1; bajaEsc(G, p); return sigueElla(G, j.i, ev); }
     let rec = null, rot = [];
     if(a && a.t === 'embestida'){
       rec = carrera(G, j.i, at, a.fin);
-      if(rec.fr && !a.corre && !rec.rot.length){ anda(G, j.i, rec.l, false, ev); p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }   // la frenó un cepo antes de llegar al rival: no la gasta
+      if(rec.fr && !a.corre && !rec.rot.length){ anda(G, j.i, rec.l, false, ev); p.mov = 1; bajaEsc(G, p); return sigueElla(G, j.i, ev); }   // la frenó un cepo antes de llegar al rival: no la gasta
       rot = rompe(G, rec.rot);
       a = rec.h >= 0 ? {t: a.t, k: a.k, b: rec.h, ob: [rec.h], d: Math.max(0, rol(p).sk[a.k].d + masPega(p)), fin: rec.l[rec.l.length - 1], des: 1} : rec.fr ? {...a, b: -1, ob: [], corre: 1} : a;
       if(a.b >= 0){ const {emp, cho, ...x} = a; a = {...x, ...empujon(G, j.i, x, at, true)}; }   // (de nuevo, con lo que no se veía y los obstáculos ya rotos)
     }
-    if(a && a.c != null && !a.zona && !a.corre && ahi(G, j.i, a.c) >= 0){ choque(G, j.i, ahi(G, j.i, a.c), ev); if(at !== de0){ p.mov = 1; p.esc = 0; } return sigueElla(G, j.i, ev); }   // quiso invocar justo donde había uno escondido
+    if(a && a.c != null && !a.zona && !a.corre && ahi(G, j.i, a.c) >= 0){ choque(G, j.i, ahi(G, j.i, a.c), ev); if(at !== de0){ p.mov = 1; bajaEsc(G, p); } return sigueElla(G, j.i, ev); }   // quiso invocar justo donde había uno escondido
     if(a && a.trae != null){ const x = arrastra(G, at, G.P[a.b].p, rol(p).sk[a.k].tira, c => G.P.some(q => viva(q) && q.p === c), c => cepo(G, a.b, c)); a = {...a, trae: x === G.P[a.b].p ? null : x}; }
     // Moverse no termina el turno (dueño, 2026-12-27): con `queda` se confirma la casilla y le sigue tocando para actuar. El turno termina cuando hizo las dos cosas, o cuando lo termina a propósito (sin `queda` ni acción).
     const abrio = ev.some(x => x.t === 'caja' && x.p === j.i);
-    if((j.queda || abrio) && !a && !p.hizo && at !== de0){ p.mov = 1; p.esc = 0; return sigueElla(G, j.i, ev); }
+    if((j.queda || abrio) && !a && !p.hizo && at !== de0){ p.mov = 1; bajaEsc(G, p); return sigueElla(G, j.i, ev); }
     const ef = a ? efecto(G, a) : [], quieta0 = at === de0 && !p.mov;
-    if(!p.hizo) p.esc = 0;
+    if(!p.hizo) bajaEsc(G, p);
     if(a && a.corre){   // la Embestida sin blanco: corre. Se gasta aunque frene antes (un cepo, uno en sigilo)
       if(!quieta0 && !p.hizo) p.hizo = 1;   // si ya se había movido, correr le cuesta la acción (dueño, 2026-12-29: «moverme y embestir, pero no embestir y moverme»)
       p.cd[a.k] = rol(p).sk[a.k].esp + 1; const n = ev.length; anda(G, j.i, rec.l, false, ev, true); Object.assign(ev[n], {carga: 1, ...(rot.length ? {rot} : {})});
@@ -725,7 +727,7 @@ const tablero = RAD => {
       ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(br.length ? {br} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c, zona: a.zona} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.emp != null ? {emp: a.emp} : {}), ...(a.cho != null ? {cho: a.cho} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
       if((a.trae != null || a.emp != null) && viva(G.P[a.b])){ muerde(G, a.b, ev); abre(G, a.b, ev); }
     }
-    if(a && a.t === 'escudo') a.ob.forEach(x => { G.P[x].esc = 1; });
+    if(a && a.t === 'escudo'){ a.ob.forEach(x => { G.P[x].esc = 1; delete G.P[x].escR; }); p.escR = G.ronda; }
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev); if(rec && !a.corre) recoge(G, j.i, rec.l, ev);
     // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó · 3 con el Tiro cargado). El Tiro cargado es quieto y la Embestida que pega ya es el movimiento (dueño, 2026-12-28): cierran el turno.
@@ -761,7 +763,7 @@ const tablero = RAD => {
     if(G.hecho && !(G.sigue >= 0)) return jugar(G, {guarda: true});
     const i = (l || libres(G, G.turno)).filter(j => G.sigue >= 0 || !esInv(G.P[j])).sort((a, b) => valor(G.P[a]) - valor(G.P[b]))[0]; if(i == null) return {error: 'No hay a quién pasar.'};
     const p = G.P[i], ev = [{t: 'pasa', p: i}];
-    p.jugo = true; p.env = p.mov = p.gan = p.hizo = p.emb = 0; p.raiz = 0; p.prov = -1; gastaMal(G, i); p.esc = 0; delete p.tit; if(p.nue) suelta(G, p, p.nue); G.sigue = -1; if(esInv(p)) return termino(G, i, ev);
+    p.jugo = true; p.env = p.mov = p.gan = p.hizo = p.emb = 0; p.raiz = 0; p.prov = -1; gastaMal(G, i); bajaEsc(G, p); delete p.tit; if(p.nue) suelta(G, p, p.nue); G.sigue = -1; if(esInv(p)) return termino(G, i, ev);
     seguir(G, ev);
     return {ev};
   }

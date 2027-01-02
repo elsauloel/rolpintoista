@@ -145,7 +145,7 @@ const musgo = (g, az, y = .13, r = .28) => { const a = az(0, 6.3); add(g, esf(az
 const HUESO = 0xe6dcc0;
 // 🐝 El veneno del avispón: una avispita que le vuela alrededor, subiendo y bajando, mientras dura (dueño, 2027-01-02: «con su propia animación, una avispita volando alrededor»).
 const avispita = g => {
-  const o = new T.Group(), b = new T.Group(), am = M(0xffc928, {emissive: 0xb07800, emissiveIntensity: .7}), ne = M(0x1c1408), al = new T.MeshBasicMaterial({color: 0xdff4ff, transparent: true, opacity: .6, depthWrite: false}); g.add(o); o.add(b); o.position.y = .62; b.scale.setScalar(1.35);
+  const o = new T.Group(), b = new T.Group(), am = M(0xffc928, {emissive: 0xb07800, emissiveIntensity: .7}), ne = M(0x1c1408), al = new T.MeshBasicMaterial({color: 0xdff4ff, transparent: true, opacity: .6, depthWrite: false}); g.add(o); o.add(b); o.position.y = .62; b.scale.setScalar(.42);   // (chiquita, como la abejita del cetro: dueño, 2027-01-02)
   [[0, .062, am], [-.07, .07, ne], [-.135, .066, am], [-.195, .052, ne]].forEach(([z, r, m]) => add(b, esf(r), m, 0, 0, z).scale.set(1, .95, 1.1)); add(b, cono(.02, .09, 6), ne, 0, 0, -.27, -PI / 2);
   add(b, esf(.058), ne, 0, .01, .08); [-.03, .03].forEach(x => add(b, esf(.02), M(0xffffff, {emissive: 0xffffff, emissiveIntensity: .5}), x, .03, .12));
   const alas = [-1, 1].map(s => { const a = add(b, esf(.09), al, s * .09, .07, -.06); a.scale.set(1, .08, .55); return a; });
@@ -466,6 +466,13 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     ticEn = i; ticC = i < 0 ? c : -1; tic.hidden = ticEn < 0 && ticC < 0; }   // sobre la ficha `i`, o sobre la casilla `c`   // (el ✔ solo confirma la casilla: el turno se termina con el botón de abajo)
   // (Al pasar de opaca a transparente hay que avisarle al material: si no, sigue opaca.)
   const velo = (g, f) => g.mats.forEach(m => { const o = f * m.userData.op; if(m.transparent !== o < 1){ m.transparent = o < 1; m.needsUpdate = true; } m.opacity = o; });
+  // El cetro cambia envuelto en una nube: se achica el viejo, y al despejarse está el nuevo (dueño, 2027-01-02). La primera vez que se dibuja, sin vueltas.
+  async function cambiaCetro(g, bi){
+    bi = bi in g.cetros ? bi : ''; if(!g.cetroVisto || !g.visible){ g.cetroVisto = true; return cetro(g, bi); } if(g.bi === bi || g.cetroCamb) return; g.cetroCamb = true;
+    const de = g.cetros[g.bi] || [], a = g.cetros[bi], c = g.arma.localToWorld(new T.Vector3(0, .72, 0)), col = {avispon: 0xffd86a, lobo: 0xcfe0ff, sapo: 0xb8f0c8}[bi] || 0xd8f0c0;
+    humo(c, col, 9, .26, 900, .8); humo(c.clone().setY(c.y - .12), 0xffffff, 6, .16, 700, .6); await tw(240, t => de.forEach(o => o.scale.setScalar(Math.max(.001, 1 - t))));
+    cetro(g, bi); de.forEach(o => o.scale.setScalar(1)); chispas(c, col, 12, 420); await tw(320, t => a.forEach(o => o.scale.setScalar(Math.max(.001, su(t) * (1 + .25 * seno(t)))))); a.forEach(o => o.scale.setScalar(1)); g.cetroCamb = false;
+  }
   function vestir(g, p, puede){
     velo(g, p.sig ? .34 : 1); g.tit = !!p.tit;
     g.burbuja.visible = !!p.esc; g.raices.visible = !!p.raiz; g.mal.visible = !!p.mal; g.ven.visible = !!p.ven && !p.venB; g.avi.visible = !!p.ven && !!p.venB; g.amu.visible = !!p.ojo; g.aro.material.emissive.set(puede ? 0xffc840 : 0); g.aro.material.emissiveIntensity = puede ? .9 : 0;
@@ -486,7 +493,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       if(muerto || g.muerto){ g.casilla = c; reposo(g); tumba(g, muerto ? 1 : 0); g.muerto = muerto; }
       if(g.casilla !== c){ g.casilla = c; g.position.copy(pos(c, ALTO)); }
       if(g.et.dataset.h !== et(i)){ g.et.innerHTML = et(i); g.et.dataset.h = et(i); }
-      vestir(g, p, puede && puede(i)); if(g.cetros){ const q = P.find(q => q.inv === i && q.v > 0 && q.rol in CETRO); cetro(g, q ? q.rol : ''); }
+      vestir(g, p, puede && puede(i)); if(g.cetros){ const q = P.find(q => q.inv === i && q.v > 0 && q.rol in CETRO); cambiaCetro(g, q ? q.rol : ''); }
     });
   }
   // ---- Animaciones: avanzan con los cuadros, pero terminan por reloj (una pestaña que no se mira no dibuja cuadros) ----

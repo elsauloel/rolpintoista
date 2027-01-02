@@ -355,3 +355,7 @@ Balance del Mago (era el más flojo: 44 de cada 100 en Difícil contra Difícil)
 ## 🛡️ El Tanque: Provocar a 3 y Escudo más largo para él (dueño, 2027-01-03)
 
 Balance del Tanque (45 de cada 100 en Difícil contra Difícil). **Provocar** llega a 3 casillas (antes 2; la Nuez sigue en 2). **El Escudo** a los aliados les dura igual (hasta su próximo turno) y al Tanque que lo puso, una ronda más (`escR`: la ronda en que lo puso; `bajaEsc`), para poder provocar con el escudo puesto. Medido: solo Provocar a 3, 46; las dos cosas, 53 (612 partidas, margen ~4).
+
+## Escudo y Maldición duran por rondas (dueño, 2027-01-03)
+
+Los dos estados que cambian lo que pasa **cuando te pegan** duran rondas enteras, no turnos: el Escudo, a los aliados hasta el final de la ronda siguiente (`esc` 2) y al Tanque que lo puso una más (`esc` 3); la Maldición, hasta el final de la ronda siguiente (`mal` 2). Bajan de a 1 al cambiar la ronda; jugar o pasar el turno ya no los saca. El resto de los estados (raíces, provocar, sigilo, veneno, amuleto, cuerno, titilar) sigue como estaba. Ese mismo día el aguijón del Avispón dejó de envenenar.

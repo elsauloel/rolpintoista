@@ -35,7 +35,7 @@ const tablero = RAD => {
       {t: 'daga', n: 'Daga envenenada', ico: '🐍', esp: 2, alc: 1, d: 2, txt: '2 de daño, y 1 más de veneno en cada una de las dos rondas siguientes.'}]},
     tanque: {n: 'Tanque', ico: '🛡️', v: 11, m: 3, a: 2, r: 1, golpe: 'Escudazo', sk: [
       {t: 'provocar', n: 'Provocar', ico: '😡', esp: 2, alc: 3, txt: 'Los rivales a 3 casillas o menos no pueden hacerle nada hostil a nadie más que a él en su próximo turno. Moverse, curar y ayudar a los suyos, sí.'},
-      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe. A los aliados les dura hasta su próximo turno; a él, una ronda más: puede provocar con el escudo puesto.'}]},
+      {t: 'escudo', n: 'Escudo', ico: '🛡️', esp: 2, alc: 1, txt: 'Él y los aliados que tenga al lado reciben 1 menos por golpe. A los aliados les dura hasta el final de la ronda siguiente; a él, una ronda más.'}]},
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 4, txt: '4 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
@@ -47,7 +47,7 @@ const tablero = RAD => {
       {t: 'envion', n: 'Envión', ico: '⏩', esp: 3, alc: 3, txt: 'Un aliado que ya jugó esta ronda vuelve a jugar.'}]},
     debuffer: {n: 'Debuffer', ico: '💀', v: 7, m: 3, a: 2, r: 3, golpe: 'Maleficio', sk: [
       {t: 'raices', n: 'Raíces', ico: '🌿', esp: 2, alc: 3, d: 1, txt: '1 de daño, y no se mueve en su próximo turno. Al que las lanza le devuelven 1 de vida. Si hay rivales justo en la línea, 1 de daño a cada uno.'},
-      {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, txt: 'No hace daño. Por una ronda, hasta que el Debuffer termine su próximo turno, el maldito pega 1 menos y cada golpe que recibe le saca 1 más. Si para entonces todavía no jugó, le dura también su turno.'}]},
+      {t: 'maldicion', n: 'Maldición', ico: '🐈‍⬛', esp: 2, alc: 4, txt: 'No hace daño. Hasta el final de la ronda siguiente, el maldito pega 1 menos y cada golpe que recibe le saca 1 más.'}]},
     summoner: {n: 'Summoner', ico: '🦌', v: 6, m: 2, a: 2, r: 2, golpe: 'Espinas', sk: [
       {t: 'invocar', n: 'Invocar', ico: '🐾', esp: 2, alc: 1, crea: 'bicho', txt: 'Elegís un bicho en el momento —avispón, lobo o sapo— y aparece a su lado. Juega en el mismo turno que él, antes o después (el lobo y el sapo, desde la ronda siguiente). Uno solo a la vez; si cae, podés invocar otro, el mismo o uno distinto.'},
       {t: 'wallnut', n: 'Wallnut', ico: '🥜', esp: 2, alc: 3, crea: 'wallnut', txt: 'Planta una nuez de 1 de vida que tapa el paso y los tiros de los dos equipos, hasta que alguien la rompa. Al plantarla provoca a los rivales que tenga hasta a 2 casillas. Una sola a la vez.'}]}
@@ -412,13 +412,13 @@ const tablero = RAD => {
     cen.forEach(c => { z.add(c); VEC[c].forEach(y => z.add(y)); });
     [...z].forEach(c => { if(T(G)[c] || c === p.p || pisaCaido(G, c)) { z.delete(c); z.at.delete(c); } }); return z;
   }
-  // 🛡️ El escudo se cae cuando su dueño vuelve a jugar. Al Tanque que lo puso le dura una ronda más (dueño, 2027-01-03: «cosa que uno pueda combinar el provocar con el escudo»): `escR`, la ronda en que lo puso. Medido con Provocar a 3: de 45 a 53 de cada 100.
-  const bajaEsc = (G, p) => { if(p.esc && p.escR && G.ronda <= p.escR + 1) return; p.esc = 0; delete p.escR; };
+  // 🛡️ El escudo dura por rondas, no por turnos (dueño, 2027-01-03: «que la duración de los estados sea por ronda»): a los aliados, hasta el final de la ronda siguiente (`esc` 2); al Tanque que lo puso, una más (`esc` 3). Baja de a 1 al cambiar la ronda.
+  const bajaEsc = () => {};   // (antes se caía cuando su dueño volvía a jugar)
   const pega = (q, d) => Math.max(0, d + (q.mal ? 1 : 0) - (q.esc ? 1 : 0));
   // 🐈‍⬛ La Maldición del Debuffer (dueño, 2026-12-28; antes, Silencio): `mal` 2 al echarla, 1 cuando termina ese turno, y se va cuando termina el siguiente (`malDe`: quién la echó). No se suma con otra: vale la última.
   // Además, el maldito pega 1 menos, y echarla ya no saca 1 (dueño, 2026-12-29). Para que eso siempre le toque, no se va hasta que el maldito haya jugado un turno (`malJ`: todavía no jugó; `malV`: ya venció y espera eso).
-  const vence = q => { if(q.malJ && !quieta(q)) q.malV = 1; else { q.mal = 0; delete q.malJ; delete q.malV; } };
-  const gastaMal = (G, i) => { const p = G.P[i]; if(p.mal){ delete p.malJ; if(p.malV) vence(p); } G.P.forEach(q => { if(q.mal && q.malDe === i && !q.malV){ if(q.mal > 1) q.mal--; else vence(q); } }); };
+  // Desde el 2027-01-03 dura por rondas, como el Escudo (dueño: «tienen un efecto pasivo… necesito que duren la ronda completa»): `mal` 2 al echarla, baja 1 al cambiar la ronda → hasta el final de la ronda siguiente.
+  const gastaMal = () => {};   // (antes se iba por turnos: el del que la echó y el del maldito)
   // Lo que tiene invocado la ficha `i` de ese tipo (su índice, o −1).
   // Con cuál va la compu (y el que invoca sin decir cuál): el lobo si ahí ya muerde en manada, el sapo si tiene a tiro de lengua a uno que pega de lejos, y si no el avispón.
   const queBicho = (G, i, c) => { const p = G.P[i], riv = G.P.filter(q => viva(q) && q.e !== p.e && !quieta(q)), mios = G.P.filter((q, k) => viva(q) && q.e === p.e && !quieta(q) && k !== i);
@@ -715,7 +715,7 @@ const tablero = RAD => {
       else if(a.t === 'daga' || a.t === 'ataque' && rol(p).ven){ if(!ef[0].ojo && !ef[0].tit){ if(a.t === 'daga') delete o[0].venB; else if(!o[0].ven) o[0].venB = 1; o[0].ven = Math.max(o[0].ven || 0, a.t === 'daga' ? 2 : rol(p).ven); } }   // (`venB`: es el del aguijón, y se ve como una avispita; dueño, 2027-01-02)
       else if(a.t === 'raices') o[0].raiz = 1;
       else if(a.t === 'curar') sana(o[0]);
-      else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; o[0].malJ = 1; delete o[0].malV; }
+      else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; delete o[0].malJ; delete o[0].malV; }
       else if(a.t === 'provocar') o.forEach(q => { q.prov = j.i; });
       let n = -1, pv = [];
       if(a.c != null && !a.zona){   // aparece la invocación, en el lugar de la anterior si la había
@@ -727,7 +727,7 @@ const tablero = RAD => {
       ev.push({t: 'hab', k: a.t, p: j.i, b: a.b, ob: ef, ...(a.des ? {des: 1} : {}), ...(rot.length ? {rot} : {}), ...(cj.length ? {cj} : {}), ...(br.length ? {br} : {}), ...(n >= 0 ? {n, c: a.c} : {}), ...(a.zona ? {c: a.c, zona: a.zona} : {}), ...(a.fin != null ? {fin: a.fin} : {}), ...(a.trae != null ? {trae: a.trae} : {}), ...(a.emp != null ? {emp: a.emp} : {}), ...(a.cho != null ? {cho: a.cho} : {}), ...(a.manada ? {manada: true} : {}), ...(pv.length ? {pv} : {}), ...(crit ? {crit} : {})});
       if((a.trae != null || a.emp != null) && viva(G.P[a.b])){ muerde(G, a.b, ev); abre(G, a.b, ev); }
     }
-    if(a && a.t === 'escudo'){ a.ob.forEach(x => { G.P[x].esc = 1; delete G.P[x].escR; }); p.escR = G.ronda; }
+    if(a && a.t === 'escudo'){ a.ob.forEach(x => { G.P[x].esc = Math.max(G.P[x].esc || 0, 2); }); p.esc = 3; }
     if(a && a.t === 'envion') Object.assign(G.P[a.b], {jugo: false, env: 1});
     barrer(G, ev); if(rec && !a.corre) recoge(G, j.i, rec.l, ev);
     // Actuar y moverse van en cualquier orden (dueño, 2026-12-27): si actuó sin haberse movido y todavía puede, le sigue tocando para caminar (`hizo`: 1 ya actuó · 2 además recién invocó · 3 con el Tiro cargado). El Tiro cargado es quieto y la Embestida que pega ya es el movimiento (dueño, 2026-12-28): cierran el turno.
@@ -788,8 +788,8 @@ const tablero = RAD => {
         G.ronda++; delete G.rep;
         const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
-          p.jugo = quieta(p); p.env = 0; if(p.mal && !viva(G.P[p.malDe])) vence(p);   // (cayó el que la echó: hasta el final de la ronda)
-          p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
+          p.jugo = quieta(p); p.env = 0; if(p.mal) p.mal--;
+          p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--; if(p.esc) p.esc--; delete p.escR;
           if(p.tit){ if(p.ven && !--p.ven) delete p.venB; return; }   // (titilando: ni el veneno ni el fuego)
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); if(!p.ven) delete p.venB; }
           if(viva(p) && anillo(p.p) < l){ const d = Math.min(p.v, BORDE); p.v -= d; x.borde.push({i, d, m: p.v <= 0}); }

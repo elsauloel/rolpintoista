@@ -56,7 +56,7 @@ const tablero = RAD => {
   // **El Summoner y su bicho comparten el turno** (dueño, 2026-12-31: «el turno es de summoner más invocación juntos»; antes, al final de la ronda, y antes, de regalo en cualquier turno): juega uno y después el otro, en el orden que se quiera.
   // `G.sigue`: la ficha que quedó a mitad de su jugada. `G.debe`: ya jugó el bicho, falta su Summoner (ese índice + 1). `G.hecho`: ya jugó el Summoner (índice + 1) y su bicho todavía puede. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, ya: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Sale volando de una: juega en la misma ronda en que aparece. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 2, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, ven: 1, ya: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Sale volando de una: juega en la misma ronda en que aparece. Su aguijón envenena: 1 de daño más en la ronda siguiente. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, envenena, junta las cajitas y explota al caer'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.', corto: 'Muerde más si un compañero también está al lado del rival'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
@@ -743,7 +743,7 @@ const tablero = RAD => {
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
   // Los héroes que todavía no jugaron en la ronda.
   const quedan = (G, e) => G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
-  // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció. Menos el avispón (`ya`; dueño, 2027-01-02: medido entre dos Difíciles, el equipo con Summoner y avispón pasa de ganar 43 de 100 a 50).
+  // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció. Menos el avispón (`ya`), que además envenena al picar (`ven`) y tiene 2 de vida en vez de 3 (dueño, 2027-01-02: medido entre dos Difíciles, el equipo con Summoner y avispón pasa de ganar 43 de 100 a 53).
   const nuevo = (G, p) => p.nac === G.ronda && esInv(p) && !quieta(p) && !rol(p).ya;   // (el avispón sale volando de una: `ya`; dueño, 2027-01-02)
   const suBicho = (G, d) => G.P.findIndex(p => p.inv === d && viva(p) && !quieta(p) && !p.jugo && !nuevo(G, p));
   // Los bichos que pueden jugar ahora: si ya jugó su Summoner en este turno, ese; si no, los de los Summoners que todavía no jugaron.

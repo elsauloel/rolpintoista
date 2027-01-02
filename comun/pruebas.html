@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez0102a"></script>
+<script src="tres-copas.js?v=ajedrez0102b"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez0102a"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez0102a"></script>
+<script src="ajedrez.js?v=ajedrez0102b"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez0102b"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17537,7 +17537,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   const fin = (g, i, r) => { if(!r.error && g.P[i].hizo) A.jugar(g, {i, at: g.P[i].p, via: '', t: '', b: -1}); return r; }, va = (g, i, t, o = {}) => fin(g, i, A.jugar(g, {i, at: g.P[i].p, via: '', t, b: -1, ...o})), si = (r, q) => cierto(!r.error, q + (r.error ? ': ' + r.error : '')), no = (r, q) => cierto(!!r.error, q);
   igual(Object.keys(A.ROLES).length, 8, 'las ocho clases'); cierto(!A.ROLES.avispon && A.TIPOS.avispon.vuela, 'el avispón no se elige');
   let g = G(['summoner', 0, 4, 5], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0]);
-  no(va(g, 0, 'invocar', {c: id(7, 5)}), 'solo al lado'); const r1 = va(g, 0, 'invocar', {c: id(5, 5)}); si(r1, 'invoca'); igual([g.P[3].rol, g.P[3].inv, g.P[3].v, g.turno, A.nuevo(g, g.P[3]), A.libres(g, 0).includes(3)], ['avispon', 0, 3, 0, false, true], 'aparece, y sale volando de una: le toca en esa misma ronda (dueño, 2027-01-02)'); si(A.pasar(g), 'no lo usa'); igual(g.turno, 1, 'y el turno pasa');
+  no(va(g, 0, 'invocar', {c: id(7, 5)}), 'solo al lado'); const r1 = va(g, 0, 'invocar', {c: id(5, 5)}); si(r1, 'invoca'); igual([g.P[3].rol, g.P[3].inv, g.P[3].v, g.turno, A.nuevo(g, g.P[3]), A.libres(g, 0).includes(3)], ['avispon', 0, 2, 0, false, true], 'aparece, y sale volando de una: le toca en esa misma ronda (dueño, 2027-01-02)'); si(A.pasar(g), 'no lo usa'); igual(g.turno, 1, 'y el turno pasa');
   cierto(r1.ev.some(x => x.n === 3 && x.c === id(5, 5)), 'la pantalla sabe cuál es'); no(va(g, 3, 'ataque', {b: 1}), 'no es su turno');
   { // El Summoner y su bicho comparten el turno, en cualquier orden (dueño, 2026-12-31).
     const q = () => { const h = G(['summoner', 0, 4, 5], ['warrior', 0, 0, 9], ['mago', 0, 1, 9], ['tanque', 1, 8, 5], ['warrior', 1, 0, 0], ['asalto', 1, 1, 0]); h.fg = h.cj = 'no'; h.P.push({...A.ficha('avispon', 0, id(5, 5)), inv: 0}); return h; };
@@ -17562,7 +17562,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
       g = m('', {it: 'bomba', ve: [0]}); si(ir(g, id(6, 5)), 'termina ahí'); igual([g.P[6].p, g.P[0].it], [id(6, 5), 'bomba']);
       g = m('potas', {it: 'bomba', ve: [0]}); si(ir(g, c)); igual([g.P[0].it, g.P[6].nue], ['potas', 'bomba'], 'hay que elegir'); si(A.jugar(g, {i: 6, elige: 'bomba'})); igual([g.P[0].it, g.P[6].nue, g.sue.map(z => [A.dist(z.c, g.P[6].p), z.it])], ['bomba', '', [[1, 'potas']]], 'la otra cae al lado del Avispón');
       g = m('potas', {it: 'bomba', ve: [0]}); ir(g, c); A.pasar(g); igual([g.P[0].it, g.P[6].nue, g.sue[0].it], ['potas', '', 'bomba'], 'sin elegir, sigue con la suya');
-      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [2, 6, ''], 'la trampa la sufre él');
+      g = m('', {}); g.tr = 1; si(ir(g, c)); igual([g.P[6].v, g.P[0].v, g.P[0].it], [1, 6, ''], 'la trampa la sufre él');
       g = m('', {}); const s = A.sinCajas(g, 6, c); cierto(s && !s.includes(id(6, 5)), 'la puede esquivar'); g.P[4].p = id(6, 5); igual(A.cajasDe(g, 6, [id(5, 5), id(6, 5), id(7, 5)]), [], 'no la saca de abajo de otro');
       g = m('', {it: 'bomba', ve: [0]}); g.P[6].rol = 'lobo'; igual([A.pasos(g, 6).has(id(6, 5)), A.cajasDe(g, 6, [id(5, 5), id(6, 5)]).length], [false, 0], 'el Lobo no'); }
   }
@@ -17728,7 +17728,9 @@ prueba('♟️ los consumibles del ajedrez (T18, 2026-12-26): uno por ficha, sin
   g = G(['warrior', 0, 5, 5], ['asalto', 1, 7, 5]); g.P[1].sig = 2; cierto(!eo(g, 0).some(o => o.b >= 0) && eo(g, 0).some(o => o.c === id(7, 5)), 'no avisa que hay alguien'); em = corr(g, id(9, 5)); si(em, 'choca'); igual([g.P[0].p, g.P[1].v, g.P[1].sig, em.ev[0].des, g.P[0].cd[1]], [id(6, 5), 6, 0, 1, 3], 'le pega 1 y lo descubre');
   g = G(['warrior', 0, 5, 5], ['asalto', 1, 6, 5]); g.P[1].sig = 2; corr(g, id(8, 5)); igual([g.P[0].p, g.P[1].v], [id(5, 5), 6], 'también al lado');
   g = G(['warrior', 0, 5, 5], ['asalto', 1, 7, 5], ['mago', 1, 9, 5]); g.P[1].sig = 2; A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'embestida', b: 2}); igual([g.P[1].v, g.P[2].v], [5, 4], 'iba al mago y se cruzó con el asalto, que choca con el mago');
-  g = G(['avispon', 1, 5, 5], ['mago', 0, 2, 5]); g.P.push(A.ficha('summoner', 1, id(9, 5))); g.P[0].inv = 2; g.turno = 1; g.sigue = 0; g.P[2].jugo = true; g.hecho = 3; g.sue = [{c: id(4, 5), t: 'cepo', h: 999, e: 0, de: 1}]; si(va(g, 0, '', {at: id(4, 5)}), 'vuela'); igual([g.P[0].v, g.sue.length], [3, 1], 'no lo pisa');
+  g = G(['avispon', 1, 5, 5], ['mago', 0, 2, 5]); g.P.push(A.ficha('summoner', 1, id(9, 5))); g.P[0].inv = 2; g.turno = 1; g.sigue = 0; g.P[2].jugo = true; g.hecho = 3; g.sue = [{c: id(4, 5), t: 'cepo', h: 999, e: 0, de: 1}]; si(va(g, 0, '', {at: id(4, 5)}), 'vuela'); igual([g.P[0].v, g.sue.length], [2, 1], 'no lo pisa');
+  // 🐝 El aguijón envenena: 1 más en la ronda siguiente (dueño, 2027-01-02; a cambio, 2 de vida).
+  { const g = G(['avispon', 1, 5, 5], ['mago', 0, 4, 5]); g.P.push(A.ficha('summoner', 1, id(9, 5))); g.P[0].inv = 2; g.turno = 1; g.sigue = 0; g.P[2].jugo = true; g.hecho = 3; g.sue = []; const v = g.P[1].v; si(A.jugar(g, {i: 0, at: g.P[0].p, via: '', t: 'ataque', b: 1}), 'pica'); igual([g.P[1].v, g.P[1].ven, A.TIPOS.avispon.v], [v - 1, 1, 2], 'y envenena'); }
   // Botella: 1 al terminar la ronda, dos veces.
   { // 🔥 La madera y las plantas se queman con la Bola de fuego y la Botella; la piedra, los huesos y todo el templo, no (dueño, 2026-12-27).
     const c = id(5, 5), mapaCon = (mapa, si) => { for(let k = 0; k < 40; k++){ const ter = {[c]: 'bajo', [id(0, 0)]: k % 2 ? 'alto' : 'bajo', [id(k % 5, 9)]: 'bajo'}, g = G(['mago', 0, 3, 5, 'botella'], ['tanque', 1, 9, 5]); Object.assign(g, {mapa, ter}); if(A.arde(g, c) === si) return g; } return null; };

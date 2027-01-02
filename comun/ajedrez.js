@@ -56,14 +56,14 @@ const tablero = RAD => {
   // **El Summoner y su bicho comparten el turno** (dueño, 2026-12-31: «el turno es de summoner más invocación juntos»; antes, al final de la ronda, y antes, de regalo en cualquier turno): juega uno y después el otro, en el orden que se quiera.
   // `G.sigue`: la ficha que quedó a mitad de su jugada. `G.debe`: ya jugó el bicho, falta su Summoner (ese índice + 1). `G.hecho`: ya jugó el Summoner (índice + 1) y su bicho todavía puede. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, ya: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Sale volando de una: juega en la misma ronda en que aparece. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.', corto: 'Muerde más si un compañero también está al lado del rival'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
   };
   const TIPOS = {...ROLES, ...INVOCA}, BICHOS = ['avispon', 'lobo', 'sapo'], bichoDe = p => BICHOS.includes(p.bi) ? p.bi : 'avispon';
   // Un skill como lo tiene esa ficha: el de invocar lleva el nombre y lo que hace su bicho. `bi`: cuál.
-  const skDe = (bi, s) => { if(s.t !== 'invocar') return s; const b = INVOCA[bichoDe({bi})]; return {...s, n: b.n, ico: b.ico, txt: `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${b.sk.map(x => ' ' + x.txt).join('')} Juega en el mismo turno que él, antes o después, desde la ronda siguiente. Uno solo a la vez.`}; };
+  const skDe = (bi, s) => { if(s.t !== 'invocar') return s; const b = INVOCA[bichoDe({bi})]; const mas = b.sk.map(x => ' ' + x.txt).join(''); return {...s, n: b.n, ico: b.ico, txt: b.ya ? `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${mas} Juega en el mismo turno que él, antes o después. Uno solo a la vez.` : `Aparece a su lado: ${b.v} de vida, ${b.m} pasos, pega ${b.a}. ${b.txt}${mas} Juega en el mismo turno que él, antes o después, desde la ronda siguiente. Uno solo a la vez.`}; };
   // El emoji de un héroe: el de su rol. El Summoner, el ciervo (dueño, 2026-12-29; antes, la cara de su bicho, y se confundían).
   const icoDe = p => TIPOS[p.rol].ico;
   const CURA = 3;
@@ -743,7 +743,7 @@ const tablero = RAD => {
   const valor = p => quieta(p) ? -4 : esInv(p) ? 0 : rol(p).a * 2 + ({mago: 4, shooter: 4, support: 4, asalto: 4, debuffer: 3, warrior: 3, summoner: 4, tanque: 1}[p.rol] || 2);
   // Los héroes que todavía no jugaron en la ronda.
   const quedan = (G, e) => G.P.map((_, i) => i).filter(i => viva(G.P[i]) && !esInv(G.P[i]) && !G.P[i].jugo && G.P[i].e === e);
-  // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció.
+  // El recién invocado no juega en esa misma ronda (dueño, 2026-12-30): `nac`, en cuál apareció. Menos el avispón (`ya`; dueño, 2027-01-02: medido entre dos Difíciles, el equipo con Summoner y avispón pasa de ganar 43 de 100 a 50).
   const nuevo = (G, p) => p.nac === G.ronda && esInv(p) && !quieta(p) && !rol(p).ya;   // (el avispón sale volando de una: `ya`; dueño, 2027-01-02)
   const suBicho = (G, d) => G.P.findIndex(p => p.inv === d && viva(p) && !quieta(p) && !p.jugo && !nuevo(G, p));
   // Los bichos que pueden jugar ahora: si ya jugó su Summoner en este turno, ese; si no, los de los Summoners que todavía no jugaron.
@@ -921,7 +921,7 @@ const tablero = RAD => {
     const N = DIFICULTADES[nivel] || DIFICULTADES.normal, e = G.turno; rnd = rnd || Math.random;
     if(!N.ramas) return sugerir(N.azar ? {...G, bobo: 1} : G, N.azar && rnd() < N.azar ? 25 : N.ruido, rnd, null, null, N.sinIt);
     if(libres(G, e).some(i => G.P[i].nue)) return sugerir(G, 0, rnd); const V = sinSecretos(G, e), l = [], n = {}; sugerir(V, 0, rnd, null, l); l.sort((a, b) => b.s - a.s);
-    const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= (N.lugares || 2); }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
+    const it = {}, cand = [...l.filter(x => x.usa && (it[x.i] = (it[x.i] || 0) + 1) <= 2).slice(0, 4), ...l.filter(x => { if(x.usa) return false; const k = x.i + x.t + '|' + x.b; n[k] = (n[k] || 0) + 1; return n[k] <= 2; }).slice(0, N.ramas)].map(j => ({j, s: 0, n: 0}));
     let vivos = cand; if(vivos.length < 2) return cand[0] ? cand[0].j : sugerir(G, .3, rnd);
     for(let q = 0; q < N.vueltas; q++){
       const sem = Math.floor(rnd() * 2147483645) + 1;

@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez0102c"></script>
+<script src="tres-copas.js?v=ajedrez0102d"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez0102c"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez0102c"></script>
+<script src="ajedrez.js?v=ajedrez0102d"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez0102d"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17460,7 +17460,7 @@ prueba('♟️ Ajedrez Pintoísta: tablero, armado, piedra papel o tijera, coloc
   no(A.poneFicha(D, 0, 'mago', A.id(1, 10)), 'en el equipo no se repite'); { const Q = structuredClone(D); si(A.poneFicha(Q, 0, 'warrior', A.id(1, 10), {id: a}), 'el primero pone otro'); igual(Q.aj.P[2].de, '', 'ya tenía el suyo: es del equipo'); A.poneSola(Q); si(A.poneFicha(Q, 0, 'support', A.id(2, 10), {id: a}), 'y uno más'); igual(Q.aj.P[4].de, b, 'es del que faltaba'); }
   { const it = D.aj.P[0].it, da = Object.keys(A.ITEMS).find(k => k !== it); si(A.poneFicha(D, 0, 'warrior', A.id(1, 10), {id: b, it, da}), 'el consumible que lleva el otro'); igual([D.aj.P[2].it, D.aj.P[0].it, D.aj.P[2].de], [it, da, b], 'se los cambian'); }
   si(A.poneFicha(D, 1, 'summoner', A.id(1, 0), {bi: 'lobo'}), 'con el lobo'); for(let i = 0; i < 2; i++) si(A.saltear(D, () => .3), 'el GM la hace pasar: sale sola');
-  cierto(A.enTablero(D), 'empieza'); igual(D.aj.turno, 1, 'el que puso primero actúa segundo'); igual(D.aj.P.length, 6, 'están las seis'); igual(D.aj.P.find(p => p.rol === 'summoner').bi, 'lobo', 'con su bicho');
+  cierto(A.enTablero(D), 'empieza'); igual(D.aj.turno, 1, 'el que puso primero actúa segundo'); igual(D.aj.P.length, 6, 'están las seis'); cierto(!D.aj.P.find(p => p.rol === 'summoner').bi, 'sin bicho: lo elige al invocar (dueño, 2027-01-02)');
   // Quién maneja cada una: la propia siempre; las del equipo se turnan por ronda.
   const de = r => A.maneja(D, D.aj.P.findIndex(p => !p.e && p.rol === r)), eq = D.aj.P.filter(p => !p.e && !p.de).map(p => p.rol); igual(de('mago'), a, 'el mago es del primero'); igual(eq.length, 1, 'una del equipo'); igual(de(eq[0]), a, 'ronda 1'); D.aj.ronda = 2; igual(de(eq[0]), b, 'ronda 2: la maneja el otro'); igual(de('mago'), a, 'la propia no cambia'); D.aj.ronda = 1; igual(A.maneja(D, D.aj.P.findIndex(p => p.e)), '', 'las del tabernero, el GM');
   // Los skills, en un tablero armado a mano.
@@ -17551,7 +17551,7 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
     // Si a su equipo le toca dar otra vuelta, el bicho juega otra vez con él.
     h = q(); h.P[1].v = h.P[2].v = 0; ronda([6, 0, 3]); igual([h.ronda, h.turno, A.libres(h, 0)], [1, 0, [0, 6]], 'la segunda vuelta también es de los dos');
     // El recién invocado, desde la ronda que viene (dueño, 2026-12-30).
-    h = q(); h.P[6].v = 0; h.P[6].rol = h.P[0].bi = 'lobo'; si(va(h, 0, 'invocar', {c: id(5, 5)}), 'invoca'); igual([h.turno, A.nuevo(h, h.P[6]), h.P[6].v], [1, true, 4], 'y el turno pasa (el lobo; el avispón no espera)'); ronda([3, 1, 4, 2, 5]); igual([h.ronda, h.turno, A.libres(h, 0).includes(6)], [2, 0, true], 'en la siguiente, sí');
+    h = q(); h.P[6].v = 0; h.P[6].rol = 'lobo'; si(va(h, 0, 'invocar', {c: id(5, 5), bi: 'lobo'}), 'invoca'); igual([h.turno, A.nuevo(h, h.P[6]), h.P[6].v], [1, true, 4], 'y el turno pasa (el lobo; el avispón no espera)'); ronda([3, 1, 4, 2, 5]); igual([h.ronda, h.turno, A.libres(h, 0).includes(6)], [2, 0, true], 'en la siguiente, sí');
     // Si el Summoner pisa un cepo, pierden el turno los dos; si lo pisa el bicho, el Summoner juega igual.
     h = q(); h.ter = {}; h.sue = [{t: 'cepo', c: id(4, 6), h: 999, e: 1, de: 3}]; si(va(h, 0, '', {at: id(4, 6)}), 'camina'); igual([h.turno, h.hecho, h.P[6].jugo], [1, undefined, true], 'pierden el turno los dos');
     h = q(); h.ter = {}; h.P[6] = {...A.ficha('lobo', 0, id(5, 5)), inv: 0}; h.sue = [{t: 'cepo', c: id(5, 6), h: 999, e: 1, de: 3}]; si(va(h, 6, '', {at: id(5, 6)}), 'camina el lobo'); igual([h.turno, h.debe], [0, 1], 'el Summoner juega');
@@ -17576,13 +17576,15 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   // Se van con él y no cuentan para ganar.
   g = G(['summoner', 0, 4, 5], ['warrior', 1, 5, 5]); g.P.push({...A.ficha('avispon', 0, id(4, 4)), inv: 0, jugo: true}); g.P[0].v = 1; g.turno = 1; const f = va(g, 1, 'ataque', {b: 0}); cierto(f.ev.some(x => x.t === 'seva' && x.p === 2) && g.P[2].v === 0, 'se va'); igual(A.gana(g), 1, 'y gana el otro');
   // El lobo muerde más fuerte en manada; el sapo trae con la lengua, hasta quedar al lado o hasta que algo lo frene.
-  const conBicho = (bi, ...P) => { const g = G(['summoner', 0, 0, 10], ...P); g.P[0].bi = bi; g.P.push({...A.ficha(bi, 0, id(4, 5)), inv: 0}); g.sigue = g.P.length - 1; g.P[0].jugo = true; g.hecho = 1; return g; };
+  const conBicho = (bi, ...P) => { const g = G(['summoner', 0, 0, 10], ...P); g.P.push({...A.ficha(bi, 0, id(4, 5)), inv: 0}); g.sigue = g.P.length - 1; g.P[0].jugo = true; g.hecho = 1; return g; };
   g = conBicho('lobo', ['tanque', 1, 5, 5]); si(va(g, 2, 'ataque', {b: 1}), 'muerde'); igual(g.P[1].v, 10, 'solo, 1');
   g = conBicho('lobo', ['tanque', 1, 5, 5], ['warrior', 0, 6, 5]); const mj = va(g, 3, 'ataque', {b: 1}); igual([g.P[1].v, !!mj.ev[0].manada], [9, true], 'en manada, 2');
   g = conBicho('sapo', ['mago', 1, 7, 5]); igual(A.opciones(g, 2, g.P[2].p).map(o => o.t).join(), 'lengua', 'de lejos, solo la lengua'); const le = va(g, 2, 'lengua', {b: 1}); si(le, 'la lengua'); igual([g.P[1].p, g.P[1].v, le.ev[0].trae], [id(5, 5), 4, id(5, 5)], 'lo trae 2 y le saca 1 (dueño, 2026-12-29)'); g = conBicho('sapo', ['mago', 1, 7, 5]); g.ter = {}; g.P[1].v = 1; si(va(g, 2, 'lengua', {b: 1}), 'lo voltea'); cierto(g.P[1].v <= 0, 'también lo puede voltear');
   g = conBicho('sapo', ['mago', 1, 7, 5]); g.ter = {[id(5, 5)]: 'bajo'}; si(va(g, 2, 'lengua', {b: 1}), 'con algo en el medio'); cierto(A.dist(g.P[1].p, g.P[2].p) >= 1 && !g.ter[g.P[1].p], 'nunca queda arriba de un obstáculo');
   g = conBicho('sapo', ['mago', 1, 5, 5]); cierto(!A.opciones(g, 2, g.P[2].p).some(o => o.t === 'lengua'), 'si ya está al lado, no hay a dónde traerlo');
-  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); g.P[0].bi = 'lobo'; si(va(g, 0, 'invocar', {c: id(5, 5)}), 'invoca al suyo'); igual([g.P[2].rol, A.skDe('lobo', A.ROLES.summoner.sk[0]).n, A.skDe('', A.ROLES.summoner.sk[0]).n], ['lobo', 'Lobo', 'Avispón']); igual(['', 'lobo', 'sapo'].map(bi => A.golpeDe({rol: 'summoner', bi})), ['Abejas', 'Colmillos', 'Burbujas'], 'su ataque también cambia');
+  g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); igual([A.biDe(g, 0), A.opciones(g, 0, g.P[0].p).some(o => o.t === 'invocar')], ['', true], 'entra sin bicho'); si(va(g, 0, 'invocar', {c: id(5, 5), bi: 'lobo'}), 'elige el lobo al invocar (dueño, 2027-01-02)'); igual([g.P[2].rol, A.biDe(g, 0), A.skDe('lobo', A.ROLES.summoner.sk[0]).n, A.skDe('', A.ROLES.summoner.sk[0]).n], ['lobo', 'lobo', 'Lobo', 'Invocar']); igual(['', 'avispon', 'lobo', 'sapo'].map(bi => A.golpeDe({rol: 'summoner'}, bi)), ['Espinas', 'Abejas', 'Colmillos', 'Burbujas'], 'sin bicho pega con Espinas; con uno, su ataque es el del bicho');
+  g.P[0].jugo = g.P[0].hizo = false; g.P[0].cd = [0, 0]; g.turno = 0; g.sigue = -1; cierto(!A.opciones(g, 0, g.P[0].p).some(o => o.t === 'invocar'), 'con el bicho vivo no invoca otro'); g.P[2].v = 0; igual(A.biDe(g, 0), '', 'cae el bicho: vuelve al neutro'); si(va(g, 0, 'invocar', {c: id(5, 5), bi: 'sapo'}), 'y al volver a invocar puede cambiar'); igual([A.biDe(g, 0), g.P.filter(p => p.inv === 0 && p.v > 0).map(p => p.rol).join()], ['sapo', 'sapo'], 'ahora va con el sapo');
+  igual([A.queBicho(G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]), 0, id(5, 5)), A.queBicho(G(['summoner', 0, 4, 5], ['shooter', 1, 7, 5]), 0, id(5, 5)), A.queBicho(G(['summoner', 0, 4, 5], ['tanque', 0, 6, 6], ['warrior', 1, 7, 6]), 0, id(5, 5))], ['avispon', 'sapo', 'lobo'], 'la compu elige en el momento: el sapo contra uno que pega de lejos, el lobo si ya muerde en manada, y si no el avispón');
   // Nadie repite hasta que todos hayan jugado una ficha (dueño, 2026-12-26); dentro de eso, elige el grupo.
   const R = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q, juega: true}))};
   R.aj = {...G(['warrior', 0, 2, 9], ['support', 0, 3, 9], ['mago', 0, 5, 9], ['tanque', 0, 6, 9], ['shooter', 1, 5, 0], ['asalto', 1, 6, 0]), paso: 'jugar'}; R.aj.P.forEach((p, i) => { p.p = A.zona(p.e)[i]; p.de = i < 2 ? 'a' : i < 4 ? 'b' : ''; });
@@ -17824,8 +17826,8 @@ prueba('♟️ T16: los modos del ajedrez (duelo, equipos, amistoso, práctica):
     { let sm = 5; const z = () => (sm = sm * 16807 % 2147483647) / 2147483647, N = A.DIFICULTADES.muydificil, arma = (l, v) => { const g = {cada: 3, P: []}; l.forEach(rol => { g.P.push({e: 0, rol}); g.P.push({e: 1, rol: A.eligeRol(g, 1, v, z, true)}); }); return g.P.filter(p => p.e).map(p => p.rol); };
       const todos = Array.from({length: 60}, () => arma(['warrior', 'mago', 'support'], N.varia)); cierto(N.arma && todos.every(l => new Set(l).size === 3 && new Set(l.map(r => A.ROLES[r].r > 1)).size === 2), 'equipos que valen'); cierto(new Set(todos.map(l => [...l].sort().join())).size > 3, 'no siempre el mismo'); cierto(new Set([['warrior', 'mago', 'support'], ['shooter', 'debuffer', 'asalto'], ['mago', 'shooter', 'summoner'], ['asalto', 'support', 'warrior']].map(l => arma(l, 0).sort().join())).size > 1, 'mira al rival'); }
     cierto(R.every(r => Object.keys(A.ITEMS).every(i => Number.isFinite(A.rinde(r, i)))), 'todos medidos'); }
-  { const g = {mapa: 'taberna', ter: {}, abre: 1, P: [A.ficha('summoner', 0, A.id(5, 8)), A.ficha('mago', 0, A.id(1, 9)), A.ficha('tanque', 1, A.id(4, 1))], ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}, sigue: -1}; g.P[0].bi = 'lobo'; const c = [...A.pasos(g, 0).keys()].find(x => x !== g.P[0].p);
-    si(A.jugar(g, {i: 0, at: c, via: '', t: '', b: -1, queda: true}), 'se queda'); igual([g.turno, g.sigue, g.P[0].p, g.P[0].jugo, A.pasos(g, 0).size], [0, 0, c, false, 1], 'moverse no termina el turno, y no camina dos veces'); const o = A.opciones(g, 0, c).find(x => x.t === 'invocar'), z = structuredClone(g); si(A.jugar(g, {i: 0, t: 'invocar', b: -1, c: o.c}), 'todavía invoca'); cierto(g.P[0].jugo && g.turno === 1, 'y ahí termina'); si(A.jugar(z, {i: 0, t: '', b: -1}), 'terminar sin actuar'); cierto(z.P[0].jugo && z.turno === 1, 'terminado'); }
+  { const g = {mapa: 'taberna', ter: {}, abre: 1, P: [A.ficha('summoner', 0, A.id(5, 8)), A.ficha('mago', 0, A.id(1, 9)), A.ficha('tanque', 1, A.id(4, 1))], ronda: 1, turno: 0, emp: 0, ult: {n: 0, ev: []}, sigue: -1}; const c = [...A.pasos(g, 0).keys()].find(x => x !== g.P[0].p);
+    si(A.jugar(g, {i: 0, at: c, via: '', t: '', b: -1, queda: true}), 'se queda'); igual([g.turno, g.sigue, g.P[0].p, g.P[0].jugo, A.pasos(g, 0).size], [0, 0, c, false, 1], 'moverse no termina el turno, y no camina dos veces'); const o = A.opciones(g, 0, c).find(x => x.t === 'invocar'), z = structuredClone(g); si(A.jugar(g, {i: 0, t: 'invocar', b: -1, c: o.c, bi: 'lobo'}), 'todavía invoca'); cierto(g.P[0].jugo && g.turno === 1, 'y ahí termina'); si(A.jugar(z, {i: 0, t: '', b: -1}), 'terminar sin actuar'); cierto(z.P[0].jugo && z.turno === 1, 'terminado'); }
   // El tablero crece un anillo por ficha (dueño, 2026-12-27), y cada función usa las casillas de la partida que le pasan.
   { const eq = n => Object.keys(A.ROLES).slice(0, n).map(rol => ({rol})); igual([3, 4, 5, 8].map(n => { const g = A.nueva('taberna', eq(n), eq(n)), X = A.de(g); cierto(g.P.every(p => X.zona(p.e).includes(p.p)) && X.zona(0).every(c => !X.zona(1).includes(c)), n + ': cada una en su zona'); si(A.jugar(g, A.sugerir(g, 0)), n + ' juega'); return X.CEL.length; }), [91, 127, 169, 331], 'casillas'); igual(A.CEL.length, 91, 'el de siempre'); }
   // La práctica: de tres a ocho fichas y cinco dificultades (dueño, 2026-12-27; la Muy difícil, 2027-01-01). La que piensa no ve los secretos del otro y siempre devuelve algo que se puede jugar.
@@ -17946,7 +17948,7 @@ prueba('♟️ Ajedrez: la zona de peligro de un rival (2026-12-31): lo que cami
   igual(A.peligro(arma('tanque', {v: 0}), 0).size, 0, 'el que cayó, nada'); igual(A.peligro({...arma('tanque'), P: [{...A.ficha('wallnut', 1, C), inv: 0}]}, 0).size, 0, 'la nuez, nada');
 });
 prueba('♟️ Ajedrez: los trucos, la tercera parte para aprender (2026-12-30): sale igual gire como gire el muro y el cepo', () => {
-  const X = AjedrezTutorial, A = X.AJ, T = X.parte(3), E = X.escenaPoner(), U = A.ubicar(E, X.PONE.rol, X.PONE.c, {it: X.PONE.it, bi: X.PONE.bi}); if(U && U.error) throw Error('poner: ' + U.error); igual(E.P.length, 2, 'se pone el Summoner');
+  const X = AjedrezTutorial, A = X.AJ, T = X.parte(3), E = X.escenaPoner(), U = A.ubicar(E, X.PONE.rol, X.PONE.c, {it: X.PONE.it}); if(U && U.error) throw Error('poner: ' + U.error); igual(E.P.length, 2, 'se pone el Summoner');
   for(let gi = 0; gi < 18; gi++){
     const G = T.escena(), hace = (j, q) => { const r = A.jugar(G, j); if(r.error) throw Error(q + ' (' + gi + '): ' + r.error); }; let g = 0;
     T.PASOS.forEach((s, n) => {
@@ -17960,7 +17962,7 @@ prueba('♟️ Ajedrez: los trucos, la tercera parte para aprender (2026-12-30):
 });
 prueba('♟️ Ajedrez: elegir al azar (2026-12-30): mira el tablero, sale cualquier consumible y no repite', () => {
   const A = Ajedrez.para(5), G = A.vacia('bosque', 3, 1); G.P = [{e: 0, rol: 'debuffer', it: 'potas', p: 80, v: 5}, {e: 1, rol: 'mago', it: 'ankh', p: 10, v: 5}];
-  const it = {}, ro = {}; for(let k = 0; k < 4000; k++){ const x = A.heroeAlAzar(G, 1, 'tanque'); it[x.it] = (it[x.it] || 0) + 1; ro[x.r] = (ro[x.r] || 0) + 1; cierto(x.r === 'summoner' ? A.BICHOS.includes(x.bi) : !x.bi, 'bicho'); }
+  const it = {}, ro = {}; for(let k = 0; k < 4000; k++){ const x = A.heroeAlAzar(G, 1, 'tanque'); it[x.it] = (it[x.it] || 0) + 1; ro[x.r] = (ro[x.r] || 0) + 1; cierto(!x.bi, 'sin bicho: se elige al invocar'); }
   cierto(!it.ankh && !ro.mago && !ro.tanque, 'ni el que ya lleva el compañero, ni el héroe repetido, ni el que salió recién'); igual(Object.keys(it).length, Object.keys(A.ITEMS).length - 1, 'todos los demás consumibles pueden salir'); igual(Object.keys(ro).length, 6, 'y todos los demás héroes');
   cierto(it.antidoto > it.gancho * 2, 'contra un Debuffer, el Agua bendita sale más');
   const n = {}; for(let k = 0; k < 4000; k++){ const i = A.itemAlAzar(A.vacia('bosque', 3, 1), 1, 'warrior', []); n[i] = (n[i] || 0) + 1; } cierto(n.ankh > n.revive * 2 && n.ankh < 1800 && n.revive > 40, 'el que mejor le rinde sale más, pero no siempre');

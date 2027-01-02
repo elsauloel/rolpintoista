@@ -34,7 +34,7 @@ const AjedrezTutorial = (() => {
   const TQ = 3, AS = 4, TI = 5, LOBO = 6;
   function escena2(){
     const P = [['warrior', 0, en(4, 6)], ['support', 0, en(5, 9)], ['summoner', 0, en(3, 8)], ['tanque', 1, en(4, 5)], ['asalto', 1, en(7, 4)], ['shooter', 1, en(2, 3)]].map(([r, e, p]) => ({...AJ.ficha(r, e, p), it: ''}));
-    P[0].it = 'cuerno'; P[1].it = 'potas'; P[2].it = 'bomba'; P[2].bi = 'lobo'; P[TQ].it = 'ankh'; P[TI].it = 'cepo'; P[0].cd = [0, 1]; P[TQ].cd = [2, 0]; P[TI].cd = [1, 0];
+    P[0].it = 'cuerno'; P[1].it = 'potas'; P[2].it = 'bomba'; P[TQ].it = 'ankh'; P[TI].it = 'cepo'; P[0].cd = [0, 1]; P[TQ].cd = [2, 0]; P[TI].cd = [1, 0];
     return {...AJ.vacia('bosque', 3, 0), paso: 'jugar', ronda: 4, prim: 0, P, ter: Object.fromEntries([...[en(0, 5), en(3, 1), en(8, 5), en(2, 9)].map(c => [c, 'alto']), ...[en(8, 3), en(5, 2), en(1, 7)].map(c => [c, 'bajo'])]), pptUlt: null, fg: 'no', cj: 'no', sue: [{c: en(7, 7), t: 'caja', h: 999, it: 'potas', ve: []}], mas: 1, ult: {n: 1, ev: []}};
   }
   const PASOS2 = [
@@ -42,18 +42,18 @@ const AjedrezTutorial = (() => {
     {n: 1, i: 0, t: 'ataque', b: TQ, b_: 'Todavía tiene la acción. Tocá al <b>Tanque</b>: con el Cuerno le saca 4, no 3.', ok: 'Le saca 4 en vez de 3. Confirmá con el <b>✔</b>.'},
     {n: 1, i: 0, at: en(5, 7), cierra: 1, c: 'Y le queda el movimiento: el orden lo elegís vos. <b>Alejate</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: '¡Todo eso, en un turno! Ahora viene el <b>Asalto</b>…'},
     {n: 2, i: 1, t: 'curar', b: 0, cierra: 1, h: 'Lo envenenó: pierde 1 por ronda. Tocá al <b>Support</b>.', a: '<b>Curar</b> también saca lo malo: veneno, raíces, maldición. Tocalo.', b_: 'Tocá al <b>Warrior</b>.', ok: 'Se cura, y chau veneno. Confirmá con el <b>✔</b>.', rojo: 'También lo saca el <b>Agua bendita</b>, que es un consumible.'},
-    {n: 3, i: 2, t: 'invocar', donde: en(4, 7), cierra: 1, h: 'Te queda el <b>Summoner</b>. Tocalo.', a: 'Te queda el <b>Summoner</b>, que trae un bicho. Tocá <b>Lobo</b>.', b_: 'Elegí dónde aparece: la casilla que brilla.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'El recién invocado espera a <b>la ronda siguiente</b>. Vamos hasta ahí.'},
+    {n: 3, i: 2, t: 'invocar', donde: en(4, 7), cierra: 1, h: 'Te queda el <b>Summoner</b>. Tocalo.', bi: 'lobo', a: 'Te queda el <b>Summoner</b>, que trae bichos a pelear. Tocá <b>Invocar</b>.', e: 'Elegís el bicho en el momento: avispón, lobo o sapo. Ahora, el <b>Lobo</b>.', b_: 'Elegí dónde aparece: la casilla que brilla.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'El recién invocado espera a <b>la ronda siguiente</b>. Vamos hasta ahí.'},
     {n: 4, i: LOBO, t: 'ataque', b: TQ, at: en(4, 6), h: 'Ahora sí, tu <b>Lobo</b>. Tocalo.', c: 'Ahora sí, tu <b>Lobo</b>: se mueve y ataca, como un héroe. Acercalo al <b>Tanque</b>.', b_: 'Tocá al <b>Tanque</b>.', ok: 'Confirmá con el <b>✔</b>.', rojo: 'El Summoner y su bicho <b>comparten el turno</b>: ahora jugaría él. También puede ir primero el Summoner.'},
     {n: 4, listo: 1}
   ];
   const RIVAL2 = [{i: AS, at: en(6, 7), t: 'daga', b: 0}, {i: TI, at: en(2, 5)}, {i: TQ}];
   // ---------- 🪤 La tercera: los trucos (dueño, 2026-12-30: «las que quedaron afuera, en un tercer episodio») ----------
-  // Primero se pone un héroe, con la pantalla de verdad (`escenaPoner`: el Summoner, con el sapo y la Botella; ahí se ven los tres bichos). Después, una ronda de dos contra dos: la Botella · la Wallnut · el cepo · el sapo trae al Tanque al fuego.
-  const PONE = {rol: 'summoner', bi: 'sapo', it: 'botella', c: en(5, 9), trae: {it: 'potas'}};   // `trae`: con qué viene (se le cambia); el bicho se elige
+  // Primero se pone un héroe, con la pantalla de verdad (`escenaPoner`: el Summoner, con la Botella). Después, una ronda de dos contra dos: la Botella · la Wallnut · el cepo · el sapo trae al Tanque al fuego.
+  const PONE = {rol: 'summoner', it: 'botella', c: en(5, 9), trae: {it: 'potas'}};   // `trae`: con qué viene (se le cambia)
   const escenaPoner = () => ({...AJ.vacia('bosque', 3, 0), paso: 'ubicar', ter: Object.fromEntries([[en(1, 5), 'alto'], [en(8, 6), 'alto'], [en(5, 5), 'bajo'], [en(3, 3), 'bajo']]), P: [{...AJ.ficha('tanque', 1, en(4, 2)), it: 'ankh'}], fg: 'no', cj: 'no', sue: [], ult: {n: 1, ev: []}});
   const TA = 2, AA = 3, SAPO = 4, NUEZ = en(5, 4), MURO = en(5, 6), CEPO = en(8, 6);
   function escena3(){
-    const P = [['summoner', 0, en(6, 7)], ['mago', 0, en(7, 7)], ['tanque', 1, en(3, 2)], ['asalto', 1, en(8, 3)]].map(([r, e, p]) => ({...AJ.ficha(r, e, p), it: ''})); P[0].bi = 'sapo'; P[0].it = 'botella'; P[0].cd = [1, 0]; P[1].it = 'cepo'; P[TA].v = 7;
+    const P = [['summoner', 0, en(6, 7)], ['mago', 0, en(7, 7)], ['tanque', 1, en(3, 2)], ['asalto', 1, en(8, 3)]].map(([r, e, p]) => ({...AJ.ficha(r, e, p), it: ''})); P[0].it = 'botella'; P[0].cd = [1, 0]; P[1].it = 'cepo'; P[TA].v = 7;
     P.push({...AJ.ficha('sapo', 0, en(5, 7)), inv: 0, nac: 3});   // (`nac`: recién invocado, juega desde la ronda 4)
     return {...AJ.vacia('bosque', 3, 0), paso: 'jugar', ronda: 3, prim: 0, P, ter: Object.fromEntries([...[en(1, 6), en(6, 2), en(2, 9)].map(c => [c, 'alto']), ...[en(2, 4), en(8, 5)].map(c => [c, 'bajo'])]), pptUlt: null, fg: 'no', cj: 'no', sue: [], mas: 2, ult: {n: 1, ev: []}};
   }

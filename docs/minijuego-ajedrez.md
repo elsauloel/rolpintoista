@@ -337,3 +337,13 @@ Ver [`ajedrez/CLAUDE.md`](../ajedrez/CLAUDE.md): portada, salas por enlace con c
 - **El cartel «Tocá una casilla dorada» se va solo** (dueño, 2027-01-01: con varios equipos quedaba encima de las casillas doradas): se ve unos 2 segundos, se desvanece, y sale de nuevo al elegir otro héroe; además va 30 px más arriba. La línea de arriba («Te toca: poné al… en una casilla dorada») queda fija.
 
 - 💀 **El blanco que cae, destacado** (dueño, 2027-01-01): en los botones de «¿A quién?» y en el de confirmar, si ese golpe voltea al rival el botón late con un resplandor rojo (`.mata`) y la 🪦 también pulsa (`.aj-tumba`; `ajMata`).
+
+## 🐾 El Summoner elige el bicho al invocar (dueño, 2027-01-02)
+
+Idea de un amigo del dueño. El Summoner **entra a la batalla sin bicho**: en el armado ya no hay paso «Bicho» y el rival no sabe cuál viene.
+
+- Sin bicho lleva el **cetro neutro** (la rama con cuernitos y una semilla que brilla) y su ataque se llama **Espinas** (2 de daño, rango 2, como siempre).
+- Al tocar **Invocar** aparecen las tres tarjetas (avispón, lobo, sapo) y se elige ahí; después, la casilla. La jugada lleva `bi`.
+- Con el bicho en el tablero, el cetro y el ataque pasan a ser los de ese bicho (Abejas / Colmillos / Burbujas). **Cuando el bicho cae, vuelve al neutro**, y al invocar de nuevo puede elegir otro.
+- El bicho que tiene no se guarda en la ficha: es el que está vivo en el tablero (`biDe(G, i)`). La compu elige en el momento (`queBicho`): lobo si ahí ya muerde en manada, sapo si tiene cerca a uno que pega de lejos, y si no el avispón.
+- Pendiente: las tablas de «Muy difícil» se vuelven a medir cuando cierre el balance.

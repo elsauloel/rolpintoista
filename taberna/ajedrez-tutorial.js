@@ -30,7 +30,6 @@ const ajGuia = (() => {
   function poner(){
     const P = X.PONE, o = ajPone && ajPoAhora(); if(S.pon > 1 || !ajQuieto() || !AJ.ubicando(D)) return null;
     if(ajPone !== P.rol) return {k: 'a', txt: 'Antes de jugar se ponen los héroes, <b>uno vos y uno el rival</b>: mirás lo que puso y le respondés. Tocá al <b>Summoner</b>.', b: [`[data-aj-poner="${P.rol}"]`]};
-    if(o.bi !== P.bi) return {k: 'a', txt: 'Va con uno de estos tres, toda la partida. Elegí el <b>Sapo</b>.', b: [`[data-aj-bicho="${P.bi}"]`]};
     if(!ajEquipa && o.it !== P.it) return {k: 'a', txt: 'Ya viene con un consumible, y se lo podés cambiar. Tocá <b>Más ítems</b>.', b: ['[data-aj="equipar"]']};
     if(o.it !== P.it) return {k: 'a', txt: 'Cada héroe lleva <b>un consumible</b>. Tocalos para ver qué hacen, y quedate con la <b>Botella incendiaria</b>.', b: [`[data-aj-item="${P.it}"]`]};
     if(ajEquipa) return {k: 'a', txt: 'La ⭐ marca los que mejor le van. <b>Listo</b>.', b: ['[data-aj="equipado"]']};
@@ -58,6 +57,7 @@ const ajGuia = (() => {
     if(s.fin) return {k: 'f', txt: s.f, b: [acc('nada')]};
     if(ajPendiente() || ajUsando()) return {k: 'ok', txt: s.ok, c: ajPendiente() ? ajPend.q.c : -9, b: [acc('si'), acc(s.t)], brilla: 1};
     if(s.t !== 'ataque' && (ajSel.arma !== s.t || ajSel.salta)) return {k: 'a', txt: s.a, b: [acc(s.t)]};
+    if(s.t === 'invocar' && s.bi && ajSel.bi !== s.bi) return {k: 'a', txt: s.e, b: [`[data-aj-bicho="${s.bi}"]`]};   // (el bicho se elige al invocar; dueño, 2027-01-02)
     if(s.donde != null) return {k: 'b', txt: s.b_, c: s.donde, b: []};
     return {k: 'b', txt: s.b_, f: s.b, c: G.P[s.b].p, b: [`[data-aj-blanco="${s.b}"]`, ...(s.t === 'ataque' ? [acc('ataque')] : [])], brilla: 1};
   }

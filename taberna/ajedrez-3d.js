@@ -49,7 +49,9 @@ const FIG = {
     for(let i = 0; i < 9; i++){ const a = i * .7; add(cu, cono(.075, .2, 4), i % 2 ? hoja : M(0x8fb84c), Math.sin(a) * .2, .6, Math.cos(a) * .2, Math.cos(a) * 2.5, 0, -Math.sin(a) * 2.5).scale.z = .45; }
     add(cu, esf(.175), k.piel, 0, .78, .03); k.ojos(.79, .195); add(cu, new T.SphereGeometry(.21, 24, 14, 0, 6.3, 0, 2), k.tela, 0, .82, -.045, -.45); add(cu, cono(.12, .26), k.tela, 0, .9, -.17, -1.2); add(cu, tor(.178, .024), k.osc, 0, .82, .075, -.12);
     [-1, 1].forEach(s => { add(cu, cil(.018, .032, .27, 8), rama, s * .17, 1.05, -.02, 0, 0, -s * .55); add(cu, cil(.012, .02, .19, 8), rama, s * .27, 1.21, -.02, 0, 0, s * .1); add(cu, cil(.01, .018, .17, 8), rama, s * .3, 1.12, -.02, 0, 0, -s * 1.15); add(cu, esf(.045), hoja, s * .38, 1.16, -.02).scale.set(1.3, .5, .8); });
-    arma.position.set(.33, .48, .12); add(arma, esf(.07), k.piel); k.mano(-.27, .47, .14); const o = k.g.orbe = new T.Group(); cu.add(o); o.position.y = 1.02; const b = new T.Group(); o.add(b); b.position.set(.5, .05, 0); CETRO[k.bi in CETRO ? k.bi : 'avispon'](k, arma, b, rama); },
+    arma.position.set(.33, .48, .12); add(arma, esf(.07), k.piel); k.mano(-.27, .47, .14); const o = k.g.orbe = new T.Group(); cu.add(o); o.position.y = 1.02; const b = new T.Group(); o.add(b); b.position.set(.5, .05, 0);
+    // Los cuatro cetros, y se ve uno: el neutro mientras no tiene bicho, y el del bicho que invocó (dueño, 2027-01-02). `cetro(g, bi)` lo cambia.
+    k.g.cetros = {}; ['', ...Object.keys(CETRO).filter(x => x)].forEach(x => { const a = new T.Group(), c = new T.Group(); arma.add(a); b.add(c); CETRO[x](k, a, c, rama, hoja); k.g.cetros[x] = [a, c]; }); cetro(k.g, k.bi); },
   avispon(k){ const {cu, arma, g} = k, am = M(0xffc220, {roughness: .45}), ne = M(0x231812, {roughness: .5}), v = new T.Group(); g.base.scale.set(.74, .8, .74); g.aro.scale.setScalar(.74); g.aro.position.y = .1; cu.add(v); v.position.y = .62; g.vuela = v; v.add(arma);
     add(v, esf(.17), ne, 0, .02, 0); add(v, tor(.155, .05), k.tela, 0, .035, .07, .12); add(v, cono(.075, .2, 4), k.tela, .1, -.08, .13, PI - .2, 0, .3).scale.z = .4; add(v, esf(.185), am, 0, .09, .22); [-1, 1].forEach(s => { add(v, esf(.078), M(0x16100c, {roughness: .15}), s * .1, .13, .345).scale.set(.85, 1.15, .7); add(v, esf(.02), M(0xffffff), s * .085, .17, .4); add(v, caja(.12, .03, .03), ne, s * .1, .23, .365, 0, 0, s * .45); add(v, cil(.012, .012, .2, 6), ne, s * .08, .31, .27, .35, 0, -s * .4); add(v, esf(.028), am, s * .12, .4, .305); add(v, cono(.03, .08, 6), ne, s * .04, -.02, .37, PI - .2, 0, s * .4); });
     arma.position.set(0, -.02, -.12); arma.rotation.x = 0; const ab = new T.Group(); arma.add(ab); ab.rotation.x = -.3; [[.165, -.02, am], [.2, -.12, ne], [.205, -.21, am], [.18, -.3, ne], [.135, -.38, am]].forEach(([r, z, m]) => add(ab, esf(r), m, 0, 0, z).scale.z = .5); add(ab, cono(.04, .2), M(0xf2e6c8), 0, 0, -.52, -PI / 2);
@@ -79,7 +81,13 @@ const FIG = {
     arma.position.set(0, .54, .3); const b = g.boca = add(arma, esf(.12), M(0x6d1f2c), 0, 0, 0); b.scale.set(1.5, .01, .35); b.visible = false; }
 };
 // El cetro del Summoner según con qué bicho va (dueño, 2026-12-26), y lo que le da vueltas alrededor de la cabeza (`b`).
+const cetro = (g, bi) => { if(!g.cetros) return; bi = bi in g.cetros ? bi : ''; if(g.bi === bi && g.cetroVa) return; g.bi = bi; g.cetroVa = true; Object.keys(g.cetros).forEach(x => g.cetros[x].forEach(o => { o.visible = x === bi; })); };
 const CETRO = {
+  // Sin bicho: una rama con cuernitos como los suyos, una semilla que brilla y espinas. Da vueltas una hojita.
+  ''(k, arma, b, rama, hoja){ const brote = M(0x9be86a, {emissive: 0x4fc020, emissiveIntensity: .9, roughness: .3}), pua = M(0x3f2a18, {roughness: .7}); add(arma, cil(.026, .034, .95, 8), rama, 0, .08, 0);
+    [-1, 1].forEach(s => { add(arma, cil(.016, .028, .26, 8), rama, s * .09, .66, 0, 0, 0, -s * .6); add(arma, cil(.011, .018, .2, 8), rama, s * .2, .83, 0, 0, 0, s * .12); add(arma, cil(.009, .016, .15, 8), rama, s * .22, .72, 0, 0, 0, -s * 1.2); add(arma, esf(.04), hoja, s * .29, .75, 0).scale.set(1.3, .5, .8); });
+    add(arma, new T.IcosahedronGeometry(.085, 0), brote, 0, .74, 0); [.12, .3, .44].forEach((y, i) => add(arma, cono(.016, .09, 6), pua, (i % 2 ? -1 : 1) * .05, y, 0, 0, 0, (i % 2 ? 1 : -1) * 1.2));
+    add(b, esf(.05), brote).scale.set(1.5, .35, .8); add(b, cono(.014, .07, 5), pua, .09, 0, 0, 0, 0, -PI / 2); },
   avispon(k, arma, b, rama){ const miel = M(0xffb020, {emissive: 0xff8a00, emissiveIntensity: .55, roughness: .3}); add(arma, cil(.026, .034, .95, 8), rama, 0, .08, 0); [[0, .72], [.115, .655], [-.115, .655], [0, .59], [.115, .785], [-.115, .785], [0, .85]].forEach(([x, y]) => { add(arma, cil(.068, .068, .1, 6), miel, x, y, 0, PI / 2); add(arma, cil(.04, .04, .104, 6), M(0xc06a08), x, y, 0, PI / 2); });
     add(b, esf(.05), M(0xffc62e)).scale.set(1, .9, 1.35); add(b, cil(.047, .047, .022), M(0x1d130d), 0, 0, 0, PI / 2); [-1, 1].forEach(s => add(b, esf(.04), M(0xffffff, {transparent: true, opacity: .7}), s * .05, .05, 0, 0, 0, s * .5).scale.set(1.2, .2, .7)); },
   // Lobo: vara de hueso, una luna de plata y dos colmillos colgando.
@@ -259,7 +267,7 @@ const sembrar = s => { let a = 7; for(const c of String(s)) a = Math.imul(a ^ c.
 // `manual` (para grabar las animaciones: docs/bocetos/ajedrez-animaciones.html): no dibuja solo; se avanza con `paso(t)` y el reloj es `ahora`.
 // 🔊 Qué suena y cuándo: [sonido, a los cuántos milisegundos de empezada la animación]. Los sonidos: herramientas/efectos_ajedrez.py. El golpe, la cura y la caída salen solos cuando llegan (`recibe`).
 const SON = {
-  golpe: {abejas: [['bzz', 280]], colmillos: [['grr', 100], ['muerde', 960]], burbujas: [['glu', 250], ['glu', 700]], avispon: [['bzz', 0]], lobo: [['grr', 120], ['muerde', 510]], sapo: [['lengua', 250]], warrior: [['tira', 260]], asalto: [['filo', 130]], tanque: [['tira', 180], ['metal', 370]],
+  golpe: {espinas: [['hojas', 180], ['filo', 520]], abejas: [['bzz', 280]], colmillos: [['grr', 100], ['muerde', 960]], burbujas: [['glu', 250], ['glu', 700]], avispon: [['bzz', 0]], lobo: [['grr', 120], ['muerde', 510]], sapo: [['lengua', 250]], warrior: [['tira', 260]], asalto: [['filo', 130]], tanque: [['tira', 180], ['metal', 370]],
     shooter: [['tiro', 350]], mago: [['chispa', 320]], support: [['brillo', 260]], debuffer: [['maldice', 260]]},
   hab: {invocar: [['envion', 0], ['enjambre', 540], ['bzz', 1690]], invocarLobo: [['envion', 0], ['hojas', 540], ['aullido', 1330]], invocarSapo: [['envion', 0], ['glu', 560], ['croac', 1560]], wallnut: [['tira', 380], ['rama', 900], ['brota', 1300]], lengua: [['lengua', 320], ['vuela', 780]],
     fuerte: [['tira', 320], ['hojas', 640]], embestida: [['hojas', 60], ['hojas', 260], ['vuela', 480]], sigilo: [['humo', 160]], daga: [['tira', 130], ['filo', 480]], provocar: [['metal', 80], ['metal', 250], ['metal', 420], ['grr', 560]], escudo: [['escudo', 330]],
@@ -464,7 +472,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   }
   function limpiar(){ confirma(-1); blancos({}); suelo([]); fichas.splice(0).forEach(g => { S.remove(g); g.et.remove(); }); }
   function ponerFicha(p, i){
-    const g = figura(p.rol, p.e, p.bi); g.bi = p.bi; g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
+    const g = figura(p.rol, p.e); g.et = document.createElement('div'); g.et.className = 'aj-et e' + p.e; etiquetas.appendChild(g.et);
     g.position.copy(pos(p.p, ALTO)); g.casilla = p.p; g.eq = p.e; g.gira = g.rotation.y = alCentro(p); g.traverse(o => { o.userData.f = i; }); S.add(g); fichas[i] = g; return g;
   }
   // Deja todo como dice el estado, sin animar. `et(i)`: el cartelito de cada ficha. `at`: {i, c} la que se está probando en otra casilla.
@@ -478,7 +486,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       if(muerto || g.muerto){ g.casilla = c; reposo(g); tumba(g, muerto ? 1 : 0); g.muerto = muerto; }
       if(g.casilla !== c){ g.casilla = c; g.position.copy(pos(c, ALTO)); }
       if(g.et.dataset.h !== et(i)){ g.et.innerHTML = et(i); g.et.dataset.h = et(i); }
-      vestir(g, p, puede && puede(i));
+      vestir(g, p, puede && puede(i)); if(g.cetros){ const q = P.find(q => q.inv === i && q.v > 0 && q.rol in CETRO); cetro(g, q ? q.rol : ''); }
     });
   }
   // ---- Animaciones: avanzan con los cuadros, pero terminan por reloj (una pestaña que no se mira no dibuja cuadros) ----
@@ -616,7 +624,8 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   // `b`: la ficha blanco · `dan(color)`: el golpe llega ahora (sacude, baja la vida) · `a0`: de dónde sale.
   const GOLPE = {
     // Sacude el panal y salen tres abejas en espiral.
-    async summoner(g, b, dan){ if(CONCETRO[g.bi]) return CONCETRO[g.bi](g, b, dan); const i = fichas.indexOf(b); await tw(300, t => { g.arma.rotation.x = -.5 * su(t); g.arma.position.y = .48 + .16 * su(t); g.arma.rotation.z = Math.sin(t * PI * 6) * .12; });
+    async summoner(g, b, dan){ return (CONCETRO[g.bi] || CONCETRO.espinas)(g, b, dan); },
+    async abejasDelCetro(g, b, dan){ const i = fichas.indexOf(b); await tw(300, t => { g.arma.rotation.x = -.5 * su(t); g.arma.position.y = .48 + .16 * su(t); g.arma.rotation.z = Math.sin(t * PI * 6) * .12; });
       const a = mano(g).setY(1.3), z = pecho(i), l = [0, 1, 2].map(() => { const o = abeja(); o.scale.setScalar(1.5); return o; }), f = frente(g), c = new T.Vector3(f.z, 0, -f.x); tw(170, t => { g.arma.rotation.x = -.5 + 1.1 * t; }).then(() => tw(200, t => { g.arma.rotation.x = .6 * (1 - t); }));
       await tw(560, t => l.forEach((o, k) => { const u = Math.max(0, Math.min(1, t * 1.25 - k * .1)), q = o.position.clone(), r = seno(u) * .38, w = u * 9 + k * 2.1; o.visible = u > 0; o.position.lerpVectors(a, z, u).addScaledVector(c, Math.cos(w) * r); o.position.y += Math.sin(w) * r * .8; if(u < 1) o.lookAt(o.position.clone().multiplyScalar(2).sub(q)); }));
       const d = dan(0xffc62e); tw(420, t => l.forEach((o, k) => { o.position.y += .035; o.position.addScaledVector(c, (k - 1) * .03); o.scale.setScalar(1.001 - t); })).then(() => l.forEach(o => S.remove(o))); await Promise.all([d, tw(260, t => { g.arma.position.y = .64 - .16 * t; })]); },
@@ -767,6 +776,12 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
   };
   // El ataque del Summoner cuando va con el lobo o con el sapo (con el avispón, las abejas de siempre).
   const CONCETRO = {
+    avispon: (g, b, dan) => GOLPE.abejasDelCetro(g, b, dan),
+    // Sin bicho: levanta el cetro, brilla la semilla y salen tres espinas derecho al rival.
+    async espinas(g, b, dan){ const i = fichas.indexOf(b), z = pecho(i); await tw(260, t => { g.arma.rotation.x = -.45 * su(t); g.arma.position.y = .48 + .14 * su(t); }); const a = mano(g).setY(1.35), f = frente(g), c = new T.Vector3(f.z, 0, -f.x); luzazo(a, 0x8fe060, 14, 300);
+      const l = [-1, 0, 1].map(k => { const o = new T.Group(); add(o, cono(.06, .46, 6), new T.MeshStandardMaterial({color: 0x4a7a2a, emissive: 0x6fd040, emissiveIntensity: 1.1}), 0, 0, 0, PI / 2); o.k = k; o.visible = false; S.add(o); return o; }); tw(150, t => { g.arma.rotation.x = -.45 + 1.05 * t; }).then(() => tw(200, t => { g.arma.rotation.x = .6 * (1 - t); }));
+      await tw(300, t => l.forEach(o => { const u = Math.max(0, Math.min(1, t * 1.3 - (o.k + 1) * .12)); o.visible = u > 0 && u < 1; o.position.lerpVectors(a, z, u).addScaledVector(c, o.k * .22 * seno(u)); o.position.y += seno(u) * .12; o.lookAt(z); }));
+      l.forEach(o => S.remove(o)); chispas(z, 0x9be86a, 14, 380); await Promise.all([dan(0x8fe060), tw(220, t => { g.arma.position.y = .62 - .14 * t; })]); },
     // Aúlla el cetro, y alrededor del rival aparecen unas fauces de espíritu que se cierran.
     async lobo(g, b, dan){ const i = fichas.indexOf(b), z = pecho(i); await tw(320, t => { g.arma.position.y = .48 + .2 * su(t); g.arma.rotation.x = -.35 * su(t); g.cu.rotation.x = -.14 * su(t); }); onda(g.position, 0x9fc4ff, 1.1, 480); luzazo(mano(g).setY(1.4), 0x8fb8ff, 22, 400); await espera(120);
       const esp = basic(0xffffff), enc = basic(0x2f62c8, {opacity: .92}), F = new T.Group(); S.add(F); F.position.copy(b.position).setY(ALTO); F.rotation.y = g.gira; const Q = [1, -1].map(s => { const q = new T.Group(); F.add(q); add(q, tor(.44, .06), enc, 0, 0, 0, PI / 2); for(let n = 0; n < 9; n++){ const a = (n + .5) / 9 * PI * 2, c = n % 3 === 1; add(q, cono(c ? .095 : .065, c ? .42 : .24, 7), esp, Math.cos(a) * .44, -s * (c ? .22 : .13), Math.sin(a) * .44, s > 0 ? PI : 0); } q.s = s; return q; });
@@ -848,7 +863,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(b && b !== g){ mirar(g, b.casilla); await espera(170); } else if(x.k === 'bola'){ mirar(g, x.c); await espera(170); }
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
-    suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'abejas' : g.rol]);
+    suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {avispon: 'abejas', lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'espinas' : g.rol]);
     if(HABE[k]) await HABE[k](g, x, dan, b, alVida); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
     if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });

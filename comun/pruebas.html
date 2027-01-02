@@ -151,10 +151,10 @@ function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;',
 <script src="zonas-riesgo.js?v=20261120zr"></script>
 <script src="quieto.js?v=mago1221"></script>
 <script src="mensajes.js?v=20261203gm"></script>
-<script src="tres-copas.js?v=ajedrez0102e"></script>
+<script src="tres-copas.js?v=ajedrez0102f"></script>
 <script src="sanata.js?v=ajedrez1226d"></script>
-<script src="ajedrez.js?v=ajedrez0102e"></script>
-<script src="ajedrez-tutorial.js?v=ajedrez0102e"></script>
+<script src="ajedrez.js?v=ajedrez0102f"></script>
+<script src="ajedrez-tutorial.js?v=ajedrez0102f"></script>
 <script>
 /* ---------- Mini corredor de pruebas ---------- */
 const resultados = [];
@@ -17585,6 +17585,10 @@ prueba('♟️ el Summoner del ajedrez (T14, 2026-12-26): el avispón vuela y ju
   g = G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]); igual([A.biDe(g, 0), A.opciones(g, 0, g.P[0].p).some(o => o.t === 'invocar')], ['', true], 'entra sin bicho'); si(va(g, 0, 'invocar', {c: id(5, 5), bi: 'lobo'}), 'elige el lobo al invocar (dueño, 2027-01-02)'); igual([g.P[2].rol, A.biDe(g, 0), A.skDe('lobo', A.ROLES.summoner.sk[0]).n, A.skDe('', A.ROLES.summoner.sk[0]).n], ['lobo', 'lobo', 'Lobo', 'Invocar']); igual(['', 'avispon', 'lobo', 'sapo'].map(bi => A.golpeDe({rol: 'summoner'}, bi)), ['Espinas', 'Abejas', 'Colmillos', 'Burbujas'], 'sin bicho pega con Espinas; con uno, su ataque es el del bicho');
   g.P[0].jugo = g.P[0].hizo = false; g.P[0].cd = [0, 0]; g.turno = 0; g.sigue = -1; cierto(!A.opciones(g, 0, g.P[0].p).some(o => o.t === 'invocar'), 'con el bicho vivo no invoca otro'); g.P[2].v = 0; igual(A.biDe(g, 0), '', 'cae el bicho: vuelve al neutro'); si(va(g, 0, 'invocar', {c: id(5, 5), bi: 'sapo'}), 'y al volver a invocar puede cambiar'); igual([A.biDe(g, 0), g.P.filter(p => p.inv === 0 && p.v > 0).map(p => p.rol).join()], ['sapo', 'sapo'], 'ahora va con el sapo');
   igual([A.queBicho(G(['summoner', 0, 4, 5], ['warrior', 1, 0, 0]), 0, id(5, 5)), A.queBicho(G(['summoner', 0, 4, 5], ['shooter', 1, 7, 5]), 0, id(5, 5)), A.queBicho(G(['summoner', 0, 4, 5], ['tanque', 0, 6, 6], ['warrior', 1, 7, 6]), 0, id(5, 5))], ['avispon', 'sapo', 'lobo'], 'la compu elige en el momento: el sapo contra uno que pega de lejos, el lobo si ya muerde en manada, y si no el avispón');
+  // ⚡ El Chispazo del Mago salta (dueño, 2027-01-02): 2 al blanco y 1 a un rival pegado a él, el de menos vida; a los propios, nunca.
+  { const g = G(['mago', 0, 4, 5], ['warrior', 1, 0, 0], ['tanque', 1, 0, 1], ['support', 1, 0, 2], ['asalto', 0, 0, 3]), m = g.P[0].p, c1 = A.CEL.find(c => A.dist(m, c) === 2 && A.ve(g, m, c)), al = A.CEL.filter(c => A.dist(c1, c) === 1 && c !== m && A.dist(m, c) > 1); g.P[1].p = c1; g.P[2].p = al[0]; g.P[3].p = al[1]; g.P[4].p = al[2]; g.P[3].v = 3;
+    const o = A.opciones(g, 0, m).find(o => o.t === 'ataque' && o.b === 1); igual(o.ob, [1, 3], 'salta al pegado que tiene menos vida, no al propio'); si(va(g, 0, 'ataque', {b: 1}), 'chispazo'); igual([g.P[1].v, g.P[2].v, g.P[3].v, g.P[4].v], [A.ROLES.warrior.v - 2, A.ROLES.tanque.v, 2, A.ROLES.asalto.v], '2 al blanco, 1 al otro, y nada más');
+    const h = G(['mago', 0, 4, 5], ['warrior', 1, 0, 0]); h.P[1].p = c1; igual(A.opciones(h, 0, m).find(o => o.t === 'ataque').ob, [1], 'sin nadie pegado, el de siempre'); }
   // Nadie repite hasta que todos hayan jugado una ficha (dueño, 2026-12-26); dentro de eso, elige el grupo.
   const R = {...A.mesaNueva(), fase: 'ajedrez', paso: 1, sillas: ['a', 'b'].map(q => ({...TresCopas.silla({tipo: 'pj', uid: q, fichaId: q, n: q, f: 9}), id: q, juega: true}))};
   R.aj = {...G(['warrior', 0, 2, 9], ['support', 0, 3, 9], ['mago', 0, 5, 9], ['tanque', 0, 6, 9], ['shooter', 1, 5, 0], ['asalto', 1, 6, 0]), paso: 'jugar'}; R.aj.P.forEach((p, i) => { p.p = A.zona(p.e)[i]; p.de = i < 2 ? 'a' : i < 4 ? 'b' : ''; });

@@ -675,8 +675,9 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
       const boca = mano(g).addScaledVector(f, .6); luzazo(boca, 0xffc060, 26, 180); humo(boca, 0xe8e0d0, 5, .16, 650, .55); chispas(boca, 0xffd060, 6, 220); rayo(boca, pecho(i), 0xfff0a0, 170, .03);
       tw(300, t => { const k = seno(Math.sqrt(t)); g.position.copy(a0).addScaledVector(f, -.16 * k); g.cu.rotation.x = -.28 * k; g.arma.rotation.x = -.45 * k; }); await espera(60); await dan(0xfff0a0); await tw(140, t => { g.arma.position.y = .64 - .14 * t; }); },
     // Revolea el bastón y descarga un rayo quebrado.
-    async mago(g, b, dan){ const i = fichas.indexOf(b); await tw(330, t => { g.arma.rotation.z = -2 * PI * su(t); g.position.y = ALTO + .16 * su(t); }); g.arma.rotation.z = 0;
+    async mago(g, b, dan, _c, x){ const i = fichas.indexOf(b); await tw(330, t => { g.arma.rotation.z = -2 * PI * su(t); g.position.y = ALTO + .16 * su(t); }); g.arma.rotation.z = 0;
       const a = mano(g).setY(1.3), z = pecho(i); let p = a; luzazo(z, 0xff9040, 22, 300); for(let k = 1; k <= 5; k++){ const q = a.clone().lerp(z, k / 5); if(k < 5) q.add(new T.Vector3((k % 2 ? .16 : -.16), (k % 2 ? -.1 : .12), (k % 2 ? -.12 : .1))); rayo(p, q, k % 2 ? 0xffb050 : 0xfff0c0, 280, .035); p = q; }
+      (x && x.ob || []).filter(o => o.i !== i && fichas[o.i]).forEach(o => { const w = pecho(o.i), m = z.clone().lerp(w, .5).add(new T.Vector3(.1, .16, -.08)); setTimeout(() => { rayo(z, m, 0xfff0c0, 260, .024); rayo(m, w, 0xffb050, 260, .024); chispas(w, 0xffc060, 8, 320); }, 120); });   // ⚡ la chispa salta al de al lado
       tw(200, t => { g.arma.rotation.x = .5 * seno(t); }); await dan(0xff9040); await tw(200, t => { g.position.y = ALTO + .16 * (1 - t); }); },
     // Levanta el cetro y al rival le cae un haz de luz del cielo.
     async support(g, b, dan){ await tw(280, t => { g.arma.position.y = .46 + .3 * su(t); g.cu.scale.y = 1 + .06 * su(t); if(g.orbe) g.orbe.scale.setScalar(1 + .5 * su(t)); });
@@ -871,7 +872,7 @@ export function crear(caja0, {dormir, sonar = () => {}, alTocar = () => {}, alPa
     if(x.crit) numero(x.p, '¡CRÍTICO!', 'crit');
     const k = x.k === 'invocar' ? {lobo: 'invocarLobo', sapo: 'invocarSapo'}[fichas[x.n].rol] || x.k : x.k;
     suenan(HABE[k] ? SON.hab[k] : SON.golpe[g.rol === 'summoner' ? {avispon: 'abejas', lobo: 'colmillos', sapo: 'burbujas'}[g.bi] || 'espinas' : g.rol]);
-    if(HABE[k]) await HABE[k](g, x, dan, b, alVida); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada);
+    if(HABE[k]) await HABE[k](g, x, dan, b, alVida); else await (GOLPE[g.rol] || GOLPE.warrior)(g, b, dan, x.crit || x.manada, x);
     if(g.visible && !g.muerto){ reposo(g); g.position.copy(pos(g.casilla, ALTO)); }
     x.ob.forEach(o => { const f = fichas[o.i]; if(f && f.visible && !f.muerto && f !== g) f.position.copy(pos(f.casilla, ALTO)); });
   }

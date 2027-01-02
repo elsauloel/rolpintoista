@@ -39,7 +39,7 @@ const tablero = RAD => {
     shooter: {n: 'Shooter', ico: '🎯', v: 5, m: 2, a: 2, r: 4, golpe: 'Disparo', sk: [
       {t: 'tiro', n: 'Tiro cargado', ico: '💥', esp: 2, alc: 5, d: 4, txt: '4 de daño. Gasta la acción y también el movimiento: solo si no se mueve en todo el turno.'},
       {t: 'salto', n: 'Salto', ico: '🦘', esp: 2, alc: 3, mueve: true, txt: 'En vez de caminar, salta por encima de todo. Es su movimiento y no gasta la acción: puede disparar antes o después.'}]},
-    mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', sk: [
+    mago: {n: 'Mago', ico: '🧙', v: 5, m: 2, a: 2, r: 3, golpe: 'Chispazo', salta: true, golpeTxt: 'La chispa salta: además le saca 1 a un rival que esté pegado al blanco (el de menos vida). A los tuyos no.', sk: [   // ⚡ el Chispazo salta (dueño, 2027-01-02; medido: de 44 a 51 de cada 100)
       {t: 'bola', n: 'Bola de fuego', ico: '☄️', esp: 2, alc: 4, d: 2, txt: 'La tira a cualquier casilla que vea, hasta a 4: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los propios. Quema lo que haya de madera, las plantas y las cajitas. El piso queda prendido hasta el final de la ronda: el que siga ahí cuando se apaga pierde 1.'},
       {t: 'teletransporte', n: 'Teletransporte', ico: '✨', esp: 2, alc: 4, mueve: true, txt: 'En vez de caminar, aparece en cualquier casilla libre. Es su movimiento y no gasta la acción: puede atacar o usar la Bola de fuego antes o después.'}]},
     support: {n: 'Support', ico: '✚', v: 8, m: 3, a: 2, r: 2, golpe: 'Destello', sk: [
@@ -450,7 +450,7 @@ const tablero = RAD => {
     const llega = (j, n) => dist(at, pos(j)) <= n && (n === 1 || ve(G, at, pos(j)));
     const enManada = j => R.manada && ami.some(q => q !== i && !quieta(G.P[q]) && dist(pos(q), pos(j)) === 1);   // (el lobo)
     const blanco = j => !G.P[j].sig && !nada(j) && puede(j), mas = p.sig ? CRITICO : 0;
-    riv.forEach(j => { if(blanco(j) && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: [j], d: R.a + mas + (enManada(j) ? R.manada : 0), ...(enManada(j) ? {manada: true} : {})}); });
+    riv.forEach(j => { if(blanco(j) && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: R.salta ? [j, ...riv.filter(x => x !== j && !G.P[x].sig && !nada(x) && dist(pos(x), pos(j)) === 1).sort((x, y) => G.P[x].v - G.P[y].v || x - y).slice(0, 1)] : [j], ...(R.salta ? {salta: 1, cen: j} : {}), d: R.a + mas + (enManada(j) ? R.manada : 0), ...(enManada(j) ? {manada: true} : {})}); });
     if(R.a) ami.forEach(j => { if(quieta(G.P[j]) && llega(j, R.r)) out.push({t: 'ataque', k: -1, b: j, ob: [j], d: R.a + mas}); });   // (la Wallnut propia también se puede romper)
     R.sk.forEach((s, k) => {
       if(p.cd[k] || s.mueve || p.emb && ['fuerte', 'embestida'].includes(s.t)) return;   // (`emb`: en un mismo turno, la Embestida o Pegar fuerte, las dos no; dueño, 2026-12-29)
@@ -491,7 +491,7 @@ const tablero = RAD => {
   }
   // Lo que suma el choque del empujón (`g`: cuánto de `d`). El Amuleto se come el golpe entero, con el choque.
   const chocan = (G, a, l) => l.map(x => x.ojo ? x : {...x, d: Math.min(G.P[x.i].v, x.d + CHOCA), g: CHOCA, m: x.d + CHOCA >= G.P[x.i].v}).concat(a.cho === 'algo' ? [] : [a.cho].map(i => { const q = G.P[i], d = q.ojo || q.tit ? 0 : CHOCA; return {i, d, m: d >= q.v, g: d, ...(q.tit ? {tit: 1} : q.ojo ? {ojo: 1} : {})}; }));
-  const efecto0 = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d - ((a.t === 'bola' || a.it === 'bomba') && j !== a.cen ? 1 : 0))) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(!a.saca && (a.t === 'curar' || a.it === 'antidoto') && enfermo(G, j) ? {sana: males(G, j)} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
+  const efecto0 = (G, a) => a.ob.map(j => { const q = G.P[j], d = a.d ? q.ojo || q.tit ? 0 : Math.min(q.v, pega(q, a.d - ((a.t === 'bola' || a.it === 'bomba' || a.salta) && j !== a.cen ? 1 : 0))) : a.t === 'curar' || a.cura ? -Math.min(a.cura || CURA, rol(q).v - q.v) : 0; return {i: j, d, m: d >= q.v, ...(a.saca ? {saca: a.saca} : {}), ...(!a.saca && (a.t === 'curar' || a.it === 'antidoto') && enfermo(G, j) ? {sana: males(G, j)} : {}), ...(a.d && q.tit ? {tit: 1} : a.d && q.ojo ? {ojo: 1} : {})}; });   // (con el Amuleto, ese golpe no hace nada)
   // El que cae queda tirado en su casilla (se le puede pasar por encima; quedarse ahí, no: `pisaCaido`). Hay CADAVER rondas, contando desde la siguiente, para levantarlo; si antes llega el fuego, se quema. Devuelve cuántas le quedan (0: ya no está).
   const CADAVER = 3;
   const cadaver = (G, i) => { const p = G.P[i]; return !p || viva(p) || esInv(p) || anillo(p.p) < limite(G, G.ronda) ? 0 : Math.max(0, Math.min(CADAVER, CADAVER + 1 + (p.cae || G.ronda) - G.ronda)); };

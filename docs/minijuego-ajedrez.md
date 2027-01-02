@@ -347,3 +347,7 @@ Idea de un amigo del dueño. El Summoner **entra a la batalla sin bicho**: en el
 - Con el bicho en el tablero, el cetro y el ataque pasan a ser los de ese bicho (Abejas / Colmillos / Burbujas). **Cuando el bicho cae, vuelve al neutro**, y al invocar de nuevo puede elegir otro.
 - El bicho que tiene no se guarda en la ficha: es el que está vivo en el tablero (`biDe(G, i)`). La compu elige en el momento (`queBicho`): lobo si ahí ya muerde en manada, sapo si tiene cerca a uno que pega de lejos, y si no el avispón.
 - Pendiente: las tablas de «Muy difícil» se vuelven a medir cuando cierre el balance.
+
+## ⚡ El Chispazo del Mago salta (dueño, 2027-01-02)
+
+Balance del Mago (era el más flojo: 44 de cada 100 en Difícil contra Difícil). El Chispazo le saca 2 al blanco y **1 a un rival pegado al blanco** (el de menos vida; solo, sin elegir; a los propios nunca). `ROLES.mago.salta`; la opción de ataque lleva los dos en `ob`, con `salta` y `cen`. Medido: 51 de cada 100 (476 partidas, margen ~4,5). La Bola de fuego y la vida quedan igual.

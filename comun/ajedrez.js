@@ -493,7 +493,7 @@ const tablero = RAD => {
   const golpear = (G, ef) => ef.forEach(x => { G.P[x.i].v -= x.d; if(x.d > 0) G.P[x.i].sig = 0; if(x.ojo) G.P[x.i].ojo = 0; });
   // Si cae el Summoner, se va con él todo lo que invocó.
   // ☠️ Morir limpia todo (dueño, 2026-12-29: «morir debe limpiar todo estado»), lo malo y lo bueno, también si lo levanta el Ankh. Los que había provocado quedan libres.
-  const limpia = (G, i) => { const p = G.P[i]; Object.assign(p, {ven: 0, raiz: 0, mal: 0, esc: 0, sig: 0, prov: -1}); ['cue', 'ojo'].forEach(k => { if(p[k]) p[k] = 0; }); ['malJ', 'malV', 'tit'].forEach(k => delete p[k]); G.P.forEach(q => { if(q.prov === i) q.prov = -1; }); };
+  const limpia = (G, i) => { const p = G.P[i]; Object.assign(p, {ven: 0, raiz: 0, mal: 0, esc: 0, sig: 0, prov: -1}); delete p.venB; ['cue', 'ojo'].forEach(k => { if(p[k]) p[k] = 0; }); ['malJ', 'malV', 'tit'].forEach(k => delete p[k]); G.P.forEach(q => { if(q.prov === i) q.prov = -1; }); };
   // 🐝💥 El avispón explota al caer (dueño, 2026-12-31): 1 de daño a todos los que tenga al lado, de cualquier equipo (el escudo, el amuleto y el titilar valen como con cualquier golpe). Muera de lo que muera,
   // menos cuando se va porque cayó su Summoner. `q.pum`: ya explotó (o no le toca). `G.pum`: la partida se armó con esta regla (las que ya estaban empezadas, no).
   const EXPLOTA = 1;
@@ -526,7 +526,7 @@ const tablero = RAD => {
   // 💧 El Agua bendita (dueño, 2026-12-28; antes, Antídoto; adentro sigue siendo `antidoto`): a los suyos les saca lo malo y a los rivales les rompe lo bueno. Qué le rompería a cada uno (el sigilo no: no se lo ve; titilando no se le puede hacer nada).
   const bueno = (G, j) => { const q = G.P[j]; return q.sig || q.tit ? [] : ['esc', 'ojo', 'cue'].filter(k => q[k]); };
   // Lo malo que tiene encima; lo sacan el Agua bendita y el Curar del Support (dueño, 2026-12-29).
-  const males = (G, j) => { const q = G.P[j]; return ['ven', 'raiz', 'mal'].filter(k => q[k]).concat(q.prov >= 0 && viva(G.P[q.prov]) ? ['prov'] : []); }, sana = q => { Object.assign(q, {ven: 0, raiz: 0, mal: 0, prov: -1}); delete q.malJ; delete q.malV; };
+  const males = (G, j) => { const q = G.P[j]; return ['ven', 'raiz', 'mal'].filter(k => q[k]).concat(q.prov >= 0 && viva(G.P[q.prov]) ? ['prov'] : []); }, sana = q => { Object.assign(q, {ven: 0, raiz: 0, mal: 0, prov: -1}); delete q.venB; delete q.malJ; delete q.malV; };
   const enfermo = (G, j) => { const q = G.P[j]; return !!(q.ven || q.raiz || q.mal || q.prov >= 0 && viva(G.P[q.prov])); };
   // Uno por ronda cada héroe (dueño, 2026-12-30: usó el suyo, juntó una cajita y usó el otro en el mismo turno). El Ankh se usa solo: no cuenta. `usoR`: en qué ronda usó el último.
   const yaUso = (G, p) => !!p.usoR && p.usoR === G.ronda;
@@ -704,7 +704,7 @@ const tablero = RAD => {
       const cj = a.t === 'bola' ? sacaCajas(G, a.zona) : []; let br = []; if(a.t === 'bola'){ rot = quema(G, a.zona); br = a.zona.filter(c => !T(G)[c]); G.sue = (G.sue || []).filter(x => !(x.t === 'brasa' && br.includes(x.c))).concat(br.map(c => ({c, t: 'brasa', h: G.ronda}))); }
       if(a.t === 'fuerte') p.emb = 1;
       if(a.t === 'sigilo') p.sig = 2;
-      else if(a.t === 'daga' || a.t === 'ataque' && rol(p).ven){ if(!ef[0].ojo && !ef[0].tit) o[0].ven = Math.max(o[0].ven || 0, a.t === 'daga' ? 2 : rol(p).ven); }
+      else if(a.t === 'daga' || a.t === 'ataque' && rol(p).ven){ if(!ef[0].ojo && !ef[0].tit){ if(a.t === 'daga') delete o[0].venB; else if(!o[0].ven) o[0].venB = 1; o[0].ven = Math.max(o[0].ven || 0, a.t === 'daga' ? 2 : rol(p).ven); } }   // (`venB`: es el del aguijón, y se ve como una avispita; dueño, 2027-01-02)
       else if(a.t === 'raices') o[0].raiz = 1;
       else if(a.t === 'curar') sana(o[0]);
       else if(a.t === 'maldicion'){ o[0].mal = 2; o[0].malDe = j.i; o[0].malJ = 1; delete o[0].malV; }
@@ -782,8 +782,8 @@ const tablero = RAD => {
         G.P.forEach((p, i) => {
           p.jugo = quieta(p); p.env = 0; if(p.mal && !viva(G.P[p.malDe])) vence(p);   // (cayó el que la echó: hasta el final de la ronda)
           p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--;
-          if(p.tit){ if(p.ven) p.ven--; return; }   // (titilando: ni el veneno ni el fuego)
-          if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); }
+          if(p.tit){ if(p.ven && !--p.ven) delete p.venB; return; }   // (titilando: ni el veneno ni el fuego)
+          if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); if(!p.ven) delete p.venB; }
           if(viva(p) && anillo(p.p) < l){ const d = Math.min(p.v, BORDE); p.v -= d; x.borde.push({i, d, m: p.v <= 0}); }
           else if(viva(p) && prendida(G, p.p)){ p.v--; x.borde.push({i, d: 1, m: p.v <= 0}); }
         });

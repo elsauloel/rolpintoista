@@ -60,7 +60,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez0102b').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez0102c').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -158,7 +158,7 @@ const ajT_et = (i, P) => { const e = document.querySelectorAll('#aj-3d .aj-et')[
 // ---------- El cartelito sobre cada ficha ----------
 const AJ_EST = [['ven', '🐍', 'Envenenado'], ['raiz', '🌿', 'Atrapado: no se mueve en su próximo turno'], ['mal', '🐈‍⬛', 'Con la Maldición: pega 1 menos y cada golpe que recibe le saca 1 más, hasta que termine el próximo turno del que se la echó (y al menos un turno suyo)'], ['esc', '🛡️', 'Con escudo: recibe 1 menos por golpe'], ['sig', '🥷', 'En sigilo: los rivales no lo ven'], ['cue', '📯', 'Con el Cuerno de guerra: 1 más de daño en su próximo golpe'], ['ojo', '🧿', 'Con el Amuleto: el próximo golpe no le hace nada'], ['tit', '✨', 'Titilando: nadie le puede hacer nada hasta que se mueva o actúe']];
 const ajIcoMal = k => k === 'prov' ? '😡' : AJ_EST.find(y => y[0] === k)[1];
-const ajEstados = p => AJ_EST.filter(([k]) => p[k]).map(([, ico, txt]) => [ico, txt]).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? [['😡', 'Provocado: lo hostil, solo contra el que lo provocó. Moverse, curar y ayudar, sí']] : []);
+const ajEstados = p => AJ_EST.filter(([k]) => p[k]).map(([k, ico, txt]) => [k === 'ven' && p.venB ? '🐝' : ico, txt]).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? [['😡', 'Provocado: lo hostil, solo contra el que lo provocó. Moverse, curar y ayudar, sí']] : []);
 // Quién la maneja, cortito (el primer nombre): la mesa quiere saber de quién es cada una (dueño, 2026-12-26).
 function ajDueno(i, p){
   if(AJ.quieta(p)) return ''; if(p.e && ajCasa()) return 'Tabernero'; if(ajPrac() || AJ.compu(D, p.e)) return '';   // (lo dice el color)
@@ -250,7 +250,7 @@ let ajVeEq = -1;
 const ajVeEqVa = () => ajVeEq >= 0 && !ajPendiente() && !!D && !!D.aj && !!D.aj.P && AJ.enTablero(D) && ajVeEq < AJ.cuantosEq(D.aj);
 // Cada estado, corto y con lo que dura: en rondas los que cuentan rondas; 1 los que se van en su próximo turno; sin número, los que duran hasta que pase algo.
 const AJ_CORTO = {ven: 'Veneno', raiz: 'Atrapado', mal: 'Maldición', esc: 'Escudo', sig: 'Sigilo', cue: 'Cuerno', ojo: 'Amuleto', tit: 'Titila'};
-const ajEstCortos = p => AJ_EST.filter(([k]) => p[k]).map(([k, ico]) => `${ico} ${AJ_CORTO[k]}${k === 'ven' || k === 'sig' ? ' · ' + p[k] : ['raiz', 'mal', 'esc'].includes(k) ? ' · 1' : ''}`).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? ['😡 Provocado · 1'] : []);
+const ajEstCortos = p => AJ_EST.filter(([k]) => p[k]).map(([k, ico]) => `${k === 'ven' && p.venB ? '🐝' : ico} ${AJ_CORTO[k]}${k === 'ven' || k === 'sig' ? ' · ' + p[k] : ['raiz', 'mal', 'esc'].includes(k) ? ' · 1' : ''}`).concat(p.prov >= 0 && ajP()[p.prov] && AJ.viva(ajP()[p.prov]) ? ['😡 Provocado · 1'] : []);
 function ajTarjeta(i, ver){
   const p = ajP()[i], R = AJ.TIPOS[p.rol], v = ajCorre && ajVida[i] != null ? Math.max(0, ajVida[i]) : p.v, inv = AJ.esInv(p), nom = `<b>${ajNombre(i)}</b>`;
   if(v <= 0){ const n = AJ.cadaver(D.aj, i); return `${nom}<small>${n ? `🪦 ${n} ronda${n > 1 ? 's' : ''} para levantarlo` : '🪦 ya no se levanta'}</small>`; }

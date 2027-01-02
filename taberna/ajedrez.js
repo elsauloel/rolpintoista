@@ -60,7 +60,7 @@ const ajMiTurno = () => !!D && !ajCorre && !ajManda && !ajPPT.u && (AJ.enTablero
 function ajTablero(){
   if(ajT || ajCarga) return ajCarga;
   ajEnganchar();
-  ajCarga = import('./ajedrez-3d.js?v=ajedrez0103e').then(m => {
+  ajCarga = import('./ajedrez-3d.js?v=ajedrez0103f').then(m => {
     ajT = m.crear($('#aj-3d'), {dormir, sonar: MusicaAjedrez.efecto, alTocar: ajToca, alPasar: (q, largo) => { if(ajPendiente() && !largo) return; if(ajPend){ ajPend = null; ajPintarHud(); } if(largo) ajFija = q; ajEncima = q; ajPintarTablero(); ajInfo(); }, sirve: ajSirve, quieto: sinMovimiento()});
     window.ajT = ajT;
   }).catch(e => { console.error(e); ajFalla = 'Este navegador no pudo mostrar el tablero en 3D. Probá con Chrome, y con la aceleración por hardware prendida.'; }).then(() => { if(ajEs()) pintar(); });
@@ -119,7 +119,7 @@ async function ajCola(){
       const todo = ajVelar(ev, P), kc = todo.findIndex(x => x.t === 'cae'), ver = kc < 0 ? todo : todo.slice(0, kc); ajEnfocaJugada(ver);
       const muestra = l => ajT.reproducir(l, P, {et: i => ajEtiqueta(i, P), alVida: (i, d) => { ajVida[i] = (ajVida[i] || 0) - d; ajT_et(i, P); },
         alRonda: x => { const nuevo = x.fuego > AJ.limite(D.aj, x.n - 1); if(ajT) ajT.fuego(x.fuego || 0); MusicaAjedrez.pone(AJ.musica(D)); if(nuevo && x.fuego > 1) MusicaAjedrez.efecto('fuego'); if(nuevo) cartelFase(x.fuego > 1 ? '🔥 ¡EL FUEGO AVANZA!' : '🔥 ¡ARDE EL BORDE!', 1300); return nuevo; },
-        alNueva: x => { if(!ajEs() || D.fase === 'fin') return 0; ajPagina(); cartelFase(`RONDA ${x.n}${ajFaltan3(D.aj)}`, 1200); return 1150; }});
+        alNueva: x => { if(!ajEs() || D.fase === 'fin') return 0; ajPagina(); cartelFase(`RONDA ${x.n}${ajFaltan3(D.aj)}`, 1800); return 1750; }});
       await muestra(ver);
       // 🎁 La caja que cae tiene su propio momento (dueño, 2026-12-27): termina el turno, una pausa, la cámara va hasta ahí, cae, una pausa más corta, y sigue el próximo.
       if(kc >= 0){ await ajT.calma(); await dormir(450); if(!ajEs() || !ajT) break; if(ajSigueCam){ ajT.enfoca([todo[kc].c]); await dormir(950); } await muestra(todo.slice(kc)); await ajT.calma(); cayo = true; }
@@ -1209,5 +1209,5 @@ function ajPintarGM(p){
 function ajPagina(){
   const t = $('#tablero'); if(!t || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   t.querySelectorAll('.aj-pagina').forEach(e => e.remove());
-  const e = document.createElement('div'); e.className = 'aj-pagina'; e.innerHTML = '<i></i>'; t.appendChild(e); setTimeout(() => e.remove(), 1500);
+  const e = document.createElement('div'); e.className = 'aj-pagina'; e.innerHTML = '<i></i>'; t.appendChild(e); setTimeout(() => e.remove(), 2500);
 }

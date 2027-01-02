@@ -367,3 +367,5 @@ Sin el veneno, el **Avispón volvió a 3 de vida** (dueño, 2027-01-03): medido,
 ## Balance cerrado (2027-01-03)
 
 Con la compu Difícil contra sí misma (un equipo con la clase, el otro sin ella; ~500 partidas, ±4): Guerrero 49–51, Asalto 52, Tanque 53, Tirador 49, Mago 51, Sanador 53, Brujo 51, Invocador 49. El Guerrero con 7 de vida daba 58: queda en 6. `FUERZA` (Muy difícil) se actualizó con estos números; `DUELO`, `JUNTO` y `RINDE_D` siguen con la medición del 2027-01-01 (pendiente volver a medirlos).
+
+**Agua bendita** (dueño, 2027-01-03: era mucho mejor que la poción): cura 1 (antes 2) y deja **bendito** (`ben` 2, baja con la ronda): hasta el final de la ronda siguiente no le entran veneno, raíces, maldición ni provocación (tampoco quedar atrapado por el cepo al que lo arrastra el sapo). Se puede usar también en un sano, para protegerlo.

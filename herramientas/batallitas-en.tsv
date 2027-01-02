@@ -70,7 +70,7 @@ Columnas, estatuas y paredes (tapan el paso y el tiro); un altar, vasijas y esco
 Pota	Potion
 Se la toma él y se cura 3.	He drinks it and heals 3.
 Agua bendita	Holy Water
-Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, y le cura 2. A un rival: le rompe el escudo, el amuleto y el cuerno.	Up to 2 tiles away. On himself or an ally: removes poison, roots, curse and taunt, and heals 2. On a rival: breaks the shield, the amulet and the horn.
+Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, le cura 1 y lo deja bendito: hasta el final de la ronda siguiente no le entra ninguno de esos males. A un rival: le rompe el escudo, el amuleto y el cuerno.	Up to 2 tiles away. On himself or an ally: removes poison, roots, curse and taunt, heals 1 and leaves them blessed: until the end of the next round none of those can affect them. On a rival: breaks the shield, the amulet and the horn.
 Cuerno de guerra	War Horn
 Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe. Si no pegan, se les va al final de la ronda siguiente.	He and any teammates within 2 tiles deal 1 more damage on their next hit. If they don't hit, it wears off at the end of the next round.
 Ankh de Reencarnación	Ankh of Rebirth
@@ -1379,3 +1379,5 @@ No lo puede traer: no hay lugar a su lado.	Can't pull them in: there's no room n
 La chispa salta: además le saca 1 a un rival que esté pegado al blanco (el de menos vida). A los tuyos no.	The spark jumps: it also deals 1 to a rival next to the target (the one with the least health). Never to your own.
 , hasta el final de la ronda {0}	, until the end of round {0}
 , hasta el final de esta ronda	, until the end of this round
+Bendito: no le entran veneno, raíces, maldición ni provocación	Blessed: poison, roots, curse and taunt can't affect them
+Bendito	Blessed

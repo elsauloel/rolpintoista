@@ -56,7 +56,7 @@ const tablero = RAD => {
   // **El Summoner y su bicho comparten el turno** (dueño, 2026-12-31: «el turno es de summoner más invocación juntos»; antes, al final de la ronda, y antes, de regalo en cualquier turno): juega uno y después el otro, en el orden que se quiera.
   // `G.sigue`: la ficha que quedó a mitad de su jugada. `G.debe`: ya jugó el bicho, falta su Summoner (ese índice + 1). `G.hecho`: ya jugó el Summoner (índice + 1) y su bicho todavía puede. La Wallnut no juega nunca (`quieta`).
   const INVOCA = {
-    avispon: {n: 'Avispón', ico: '🐝', v: 2, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, ya: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Sale volando de una: juega en la misma ronda en que aparece. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
+    avispon: {n: 'Avispón', ico: '🐝', v: 3, m: 4, a: 1, r: 1, golpe: 'Aguijón', vuela: true, ya: true, sk: [], txt: 'Vuela por encima de todo: obstáculos, rivales y cepos. Sale volando de una: juega en la misma ronda en que aparece. Junta las cajitas, y lo que traen es para su Summoner. Cuando cae, explota: 1 de daño a todos los que tenga al lado, de cualquier equipo.', corto: 'Vuela, junta las cajitas y explota al caer'},
     lobo: {n: 'Lobo', ico: '🐺', v: 4, m: 3, a: 1, r: 1, golpe: 'Mordida', manada: 1, sk: [], txt: 'En manada muerde 2: cuando al rival que muerde lo tiene al lado, además, otro héroe del equipo del lobo.', corto: 'Muerde más si un compañero también está al lado del rival'},
     sapo: {n: 'Sapo', ico: '🐸', v: 4, m: 2, a: 1, r: 1, golpe: 'Lengüetazo', sk: [{t: 'lengua', n: 'Lengua', ico: '👅', esp: 0, alc: 3, d: 1, tira: 2, txt: '1 de daño: agarra a un rival y lo trae 2 casillas.'}], txt: 'De lejos, usa la lengua.', corto: 'Con la lengua, arrastra al rival'},
     wallnut: {n: 'Wallnut', ico: '🥜', v: 1, m: 0, a: 0, r: 0, golpe: '', quieta: true, sk: [], txt: 'Tapa el paso y los tiros de los dos equipos. Cualquier golpe la rompe, también los de su equipo.'}
@@ -80,7 +80,7 @@ const tablero = RAD => {
   const ITEMS = {   // (`ojo` es el Amuleto: primero se llamó Ojo turco)
     potas: {n: 'Pota', ico: '🍺', cura: 3, txt: 'Se la toma él y se cura 3.'},
     antidoto: {n: 'Agua bendita', ico: '💧', alc: 2, cura: 2, txt: 'Hasta a 2 casillas. A él o a un aliado: le saca veneno, raíces, maldición y provocación, y le cura 2. A un rival: le rompe el escudo, el amuleto y el cuerno.'},
-    cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe.'},
+    cuerno: {n: 'Cuerno de guerra', ico: '📯', alc: 2, txt: 'Él y los suyos que estén hasta a 2 casillas hacen 1 más de daño en su próximo golpe. Si no pegan, se les va al final de la ronda siguiente.'},
     ankh: {n: 'Ankh de Reencarnación', ico: '☥', solo: true, txt: 'Se usa solo: la primera vez que caería, queda con 1 de vida y titilando: nadie le puede hacer nada hasta que se mueva o actúe.'},
     bomba: {n: 'Bomba', ico: '💣', alc: 3, d: 2, txt: 'La tira hasta a 3 casillas: 2 al que esté justo ahí y 1 a los de las seis casillas de al lado, también a los suyos. Rompe cualquier obstáculo, hasta los de piedra, y las cajitas que agarre.'},
     botella: {n: 'Botella incendiaria', ico: '🔥', alc: 3, d: 1, txt: 'Un muro de fuego de tres casillas, a rango 3: se elige el centro y se puede girar. Al caer, 1 de daño a los que estén ahí, también a los suyos. Quema lo que haya de madera, las plantas y las cajitas. Al terminar esta ronda y la siguiente, el que siga ahí pierde 1.'},
@@ -631,7 +631,7 @@ const tablero = RAD => {
     golpear(G, ef);
     if(it === 'ojo') G.P[a.b].ojo = 1;
     if(it === 'revive'){ const q = G.P[a.b]; Object.assign(q, {...ficha(q.rol, q.e, q.p, q.de), v: ANKH, jugo: true, cd: q.cd.map(() => 0), it: '', uso: q.uso || '', cae: 0, ojo: 0, cue: 0, env: 0, mov: 0, gan: 0, hizo: 0, emb: 0, tit: 1}); G.P.forEach(x => { if(x.prov === a.b) x.prov = -1; }); }   // (titila hasta que se mueva o actúe; dueño, 2026-12-27. El que él había provocado queda libre)
-    if(it === 'cuerno') a.ob.forEach(x => { G.P[x].cue = 1; });
+    if(it === 'cuerno') a.ob.forEach(x => { G.P[x].cue = 2; });   // (2: hasta el final de la ronda siguiente; dueño, 2027-01-03: «me parece un poco fuerte»)
     if(it === 'antidoto'){ if(a.saca) Object.assign(G.P[a.b], Object.fromEntries(a.saca.map(k => [k, 0]))); else sana(G.P[a.b]); }
     // Si en el camino del gancho (o donde iba a caer) hay un rival en sigilo, lo engancha a él: lo descubre y lo trae (dueño, 2026-12-31: «que lo capture y lo revele»). Si no, viaja o trae, según eligió.
     let ch = -1; if(it === 'gancho'){ const cap = [...linea(p.p, a.c, 1), ...(a.modo === 'va' ? [a.fin] : [])].map(c => ahi(G, j.i, c)).find(h => h >= 0);
@@ -789,7 +789,7 @@ const tablero = RAD => {
         const x = {t: 'ronda', n: G.ronda, ven: [], borde: []}, l = limite(G, G.ronda); x.fuego = l;
         G.P.forEach((p, i) => {
           p.jugo = quieta(p); p.env = 0; if(p.mal) p.mal--;
-          p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--; if(p.esc) p.esc--; delete p.escR;
+          p.cd = p.cd.map(c => Math.max(0, c - 1)); if(p.sig) p.sig--; if(p.esc) p.esc--; if(p.cue) p.cue--; delete p.escR;
           if(p.tit){ if(p.ven && !--p.ven) delete p.venB; return; }   // (titilando: ni el veneno ni el fuego)
           if(viva(p) && p.ven){ p.ven--; p.v--; x.ven.push({i, d: 1, m: p.v <= 0}); if(!p.ven) delete p.venB; }
           if(viva(p) && anillo(p.p) < l){ const d = Math.min(p.v, BORDE); p.v -= d; x.borde.push({i, d, m: p.v <= 0}); }

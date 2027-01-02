@@ -359,3 +359,7 @@ Balance del Tanque (45 de cada 100 en Difícil contra Difícil). **Provocar** ll
 ## Escudo y Maldición duran por rondas (dueño, 2027-01-03)
 
 Los dos estados que cambian lo que pasa **cuando te pegan** duran rondas enteras, no turnos: el Escudo, a los aliados hasta el final de la ronda siguiente (`esc` 2) y al Tanque que lo puso una más (`esc` 3); la Maldición, hasta el final de la ronda siguiente (`mal` 2). Bajan de a 1 al cambiar la ronda; jugar o pasar el turno ya no los saca. El resto de los estados (raíces, provocar, sigilo, veneno, amuleto, cuerno, titilar) sigue como estaba. Ese mismo día el aguijón del Avispón dejó de envenenar.
+
+El **Cuerno de guerra** también vence (dueño, 2027-01-03: «me parece un poco fuerte»): si no pegaron, se va al final de la ronda siguiente (`cue` 2, baja con la ronda). Y la ronda nueva **pasa una página** (`ajPagina`, `.aj-pagina`): una hoja cubre el tablero y se levanta en diagonal.
+
+Sin el veneno, el **Avispón volvió a 3 de vida** (dueño, 2027-01-03): medido, el Invocador daba 40 de cada 100 con 2 de vida y 49 con 3.
